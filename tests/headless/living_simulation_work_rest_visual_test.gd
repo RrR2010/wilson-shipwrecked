@@ -82,8 +82,8 @@ func _run() -> void:
 	if projection._gesture != &"":
 		_fail("Interrupted work or rest must return to locomotion")
 		return
-	print("PASS living_simulation_work_rest_visual_test (%s)" %
-		("with construct" if player != null and player.has_animation(&"construct") else "without construct"))
+	print("Visual fixture: ", "with construct" if player != null and player.has_animation(&"construct") else "without construct")
+	print("PASS living_simulation_work_rest_visual_test")
 	quit(0)
 
 

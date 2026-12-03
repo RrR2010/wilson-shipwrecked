@@ -157,7 +157,8 @@ func _run() -> void:
 	if rig != null and (not is_equal_approx(rig.gesture_time(), 1.04) or (tool.find_child("ANCHOR_GRIP", true, false) as Node3D).global_position.distance_to(projection._spyglass_visual.home_position()) > 0.15):
 		_fail("Spyglass transfer should occur when the hand is at the crate")
 		return
-	print("PASS living_simulation_contact_test (%s)" % ("animated" if rig != null else "placeholder"))
+	print("Visual fixture: ", "animated" if rig != null else "placeholder")
+	print("PASS living_simulation_contact_test")
 	quit(0)
 
 

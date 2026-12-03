@@ -20,7 +20,8 @@ func _run() -> void:
 		if rig != null or not visual.get_node("Body").visible:
 			_fail("Without the private model the placeholder must still work")
 			return
-		print("PASS living_simulation_wilson_rig_test (placeholder)")
+		print("Visual fixture: placeholder")
+		print("PASS living_simulation_wilson_rig_test")
 		quit(0)
 		return
 	if rig == null or visual.get_node("Body").visible or not rig.has_grip():
@@ -52,7 +53,8 @@ func _run() -> void:
 	if player.current_animation != "idle":
 		_fail("A stopped actor should return to idle without a T-pose")
 		return
-	print("PASS living_simulation_wilson_rig_test (animated)")
+	print("Visual fixture: animated")
+	print("PASS living_simulation_wilson_rig_test")
 	quit(0)
 
 

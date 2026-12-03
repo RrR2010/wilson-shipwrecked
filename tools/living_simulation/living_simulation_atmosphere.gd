@@ -6,6 +6,7 @@ extends Node3D
 const DROP_COUNT := 520
 const RIPPLE_COUNT := 58
 const FINISH_FLECK_COUNT := 32
+const EAVE_POINTS := 11
 const FINISH_DURATION := 1.45
 const PRECIPITATION_HEIGHT := 9.4
 const WIND := Vector3(1.15, 0.0, -0.44)
@@ -39,6 +40,11 @@ var _drops: MultiMeshInstance3D
 var _ripples: MultiMeshInstance3D
 var _flecks: MultiMeshInstance3D
 var _finish_ring: MeshInstance3D
+var _eave_runoff: MultiMeshInstance3D
+var _eave_splashes: MultiMeshInstance3D
+var _eave_material: StandardMaterial3D
+var _splash_material: StandardMaterial3D
+var _eave_phase: PackedFloat32Array
 var _drop_material: StandardMaterial3D
 var _ripple_material: StandardMaterial3D
 var _fleck_material: StandardMaterial3D
@@ -80,7 +86,7 @@ func project(snapshot: Dictionary, delta: float, shelter_origin: Vector3, shelte
 	else:
 		_weather_mix = move_toward(_weather_mix, goal, visual_delta * (0.90 if raining else 0.61))
 	_visual_time += visual_delta
-	var strength := smoothstep(0.0, 1.0, _weather_mix)
+	var strength := rain_strength()
 	_apply_lighting(strength)
 
 	var contributions := int(snapshot.get("project_contributions", 0))
@@ -92,6 +98,10 @@ func project(snapshot: Dictionary, delta: float, shelter_origin: Vector3, shelte
 	_project_rain(strength, to_local(shelter_origin), complete)
 	_project_finish()
 	_finish_age = minf(_finish_age + visual_delta, FINISH_DURATION)
+
+
+func rain_strength() -> float:
+	return smoothstep(0.0, 1.0, _weather_mix)
 
 
 func _apply_lighting(rain: float) -> void:
@@ -129,6 +139,15 @@ func _build_particles() -> void:
 		var radius := rng.randf_range(1.27, 1.64)
 		_ripple_seeds.append(Vector4(cos(polar) * 12.0 * radius, sin(polar) * 9.1 * radius, rng.randf(), rng.randf_range(0.15, 0.33)))
 
+	_eave_material = _mat(Color(0.71, 0.86, 0.95, 0.0))
+	var trickle := BoxMesh.new()
+	trickle.size = Vector3(0.034, 0.31, 0.034)
+	_eave_runoff = _instanced("ShelterEaveRunoff", trickle, _eave_material, EAVE_POINTS)
+	_splash_material = _mat(Color(0.63, 0.76, 0.77, 0.0))
+	_eave_splashes = _instanced("ShelterEaveSplashes", _torus(0.78, 1.0, 8), _splash_material, EAVE_POINTS)
+	for i in EAVE_POINTS:
+		_eave_phase.append(fposmod(float(i) * 0.618, 1.0))
+
 	_fleck_material = _mat(Color.WHITE)
 	var fleck := PrismMesh.new()
 	fleck.size = Vector3(0.13, 0.062, 0.098)
@@ -148,6 +167,7 @@ func _build_particles() -> void:
 
 
 func _project_rain(strength: float, shelter_pos: Vector3, roof_finished: bool) -> void:
+	_project_eave_runoff(strength, shelter_pos, roof_finished)
 	_drops.visible = strength > 0.015
 	_ripples.visible = strength > 0.05
 	_drop_material.albedo_color.a = strength * 0.45
@@ -181,6 +201,32 @@ func _project_rain(strength: float, shelter_pos: Vector3, roof_finished: bool) -
 		var radius := (0.12 + s.w * phase) * (1.0 - smoothstep(0.74, 1.0, phase))
 		var basis := Basis.IDENTITY.scaled(Vector3(radius, 0.12, radius))
 		_ripples.multimesh.set_instance_transform(i, Transform3D(basis, Vector3(s.x, -0.53, s.y)))
+
+
+func _project_eave_runoff(strength: float, shelter_pos: Vector3, roof_finished: bool) -> void:
+	var active := roof_finished and strength > 0.08
+	_eave_runoff.visible = active
+	_eave_splashes.visible = active
+	if not active:
+		return
+	_eave_material.albedo_color.a = strength * 0.57
+	_splash_material.albedo_color.a = strength * 0.36
+	if _headless:
+		return
+	_eave_runoff.custom_aabb = AABB(shelter_pos + Vector3(-2.0, -0.06, -2.0), Vector3(4.0, 3.0, 4.0))
+	_eave_splashes.custom_aabb = _eave_runoff.custom_aabb
+	for i in EAVE_POINTS:
+		var seed := _eave_phase[i]
+		var t := fposmod(_visual_time * lerpf(1.12, 1.59, seed) + seed, 1.0)
+		var x := lerpf(ROOF_WEST + 0.19, ROOF_EAST - 0.18, float(i) / (EAVE_POINTS - 1))
+		var edge_z := ROOF_BACK - lerpf(0.008, 0.115, seed)
+		var drop := shelter_pos + Vector3(x + 0.064 * t, lerpf(ROOF_LOW, 0.10, pow(minf(t / 0.78, 1.0), 2.0)), edge_z - 0.09 * t)
+		var drip_scale := maxf(0.001, (1.0 - smoothstep(0.76, 0.81, t)) * smoothstep(0.0, 0.15, t))
+		_eave_runoff.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(drip_scale, drip_scale, drip_scale)), drop))
+		var splash_time := smoothstep(0.76, 1.0, t)
+		var radius := maxf(0.001, (0.065 + 0.11 * splash_time) * sin(PI * splash_time))
+		var landing := shelter_pos + Vector3(x + 0.051, 0.018, edge_z - 0.072)
+		_eave_splashes.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(radius, 0.026, radius)), landing))
 
 
 func _project_finish() -> void:
