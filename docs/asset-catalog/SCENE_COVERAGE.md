@@ -144,3 +144,15 @@ Future scene proposals should follow the same rule:
 1. first try composition from existing domain semantics and catalog families;
 2. if reusable content is missing, add it to the appropriate catalog owner;
 3. only reopen canonical domain vocabulary when a genuinely reusable semantic gap cannot be represented without distortion.
+### Living diorama: salvage chest visual prototype
+
+The calibration scene's existing opaque-chest fixture has a salvaged wood chest
+with a hinged presentation-only lid. It reuses the fixture's world state and
+spatial marker; it does not introduce a new container definition or change
+collision, reach, perception or interaction timing. The `ship_crate` and
+`storage_box_secured` production families retain their separate backlog status.
+
+- Editable source: `assets/source/props/salvage_chest.blend`
+- Generator: `assets/generators/props/salvage_chest.py` (background Blender 4.3.2)
+- Runtime: `assets/models/props/salvage_chest.glb`
+- Test: `tests/headless/living_simulation_chest_visual_test.gd`

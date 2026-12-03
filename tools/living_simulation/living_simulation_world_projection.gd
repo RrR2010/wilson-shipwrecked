@@ -6,6 +6,7 @@ extends Node
 ## communication bubbles never feed back into navigation or semantic authority.
 
 const MOTION_ARRIVED := 2
+const ChestVisual = preload("res://tools/living_simulation/living_simulation_chest_visual.gd")
 
 var _simulation
 var _world_environment: WorldEnvironment
@@ -23,6 +24,7 @@ var _roof_b: MeshInstance3D
 var _roof_c: MeshInstance3D
 var _spatial_debug_labels: Dictionary = {}
 var _sleeping_area: MeshInstance3D
+var _chest_visual: Node3D
 
 var _clear_background := Color(0.16, 0.37, 0.55, 1.0)
 var _rain_background := Color(0.075, 0.13, 0.2, 1.0)
@@ -64,18 +66,33 @@ func _ready() -> void:
 		_gerald_bubble.outline_size = 9
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _simulation == null or not _simulation.has_method("observation_snapshot"):
 		return
 	var snapshot: Dictionary = _simulation.observation_snapshot()
 	_project_weather(String(snapshot.get("weather", &"")))
 	_project_shelter(int(snapshot.get("project_contributions", 0)))
+	_project_chest(bool(snapshot.get("chest_open", false)), delta)
 	_project_exposed_food("FoodPatch", int(snapshot.get("near_food_quantity", 0)))
 	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)))
 	_project_wilson(snapshot)
 	_project_gerald(snapshot)
 	_project_spatial_diagnostics()
 	_project_wilson_diagnostics()
+
+
+func _project_chest(is_open: bool, delta: float) -> void:
+	if _chest_visual == null:
+		# The simulation owns and creates this marker during its bootstrap.
+		var anchor := _simulation.get_node_or_null("OpaqueChestLocation") as Node3D
+		if anchor == null:
+			return
+		_chest_visual = ChestVisual.new()
+		_chest_visual.name = "SalvageChestVisual"
+		# The Blender +Y front imports as Godot -Z. Face the gameplay camera at +Z.
+		_chest_visual.rotation.y = PI + deg_to_rad(18.0)
+		anchor.add_child(_chest_visual)
+	_chest_visual.project_open_state(is_open, delta)
 
 
 ## Visual only: the fruit props reflect World quantity but never grant perception.
