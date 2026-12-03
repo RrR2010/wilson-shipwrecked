@@ -77,6 +77,16 @@ The validated scene currently demonstrates a small but coherent autonomous islan
 
 The structural/runtime foundation and this first observable-living-simulation milestone are complete.
 
+### Diorama debug panel
+
+- **Agora**: movement or action, current plan, recorded reason when available,
+  and the point when an action applies its effect.
+- **Inspecionar**: choose or click an object to compare World truth, Wilson's
+  beliefs, and actual contents. Scene labels only appear on this tab.
+- **Rastro**: raw IDs, scores and recent observed transitions.
+
+F3 hides/restores the panel; F4 cycles tabs; C changes the camera; Space/P pauses.
+
 ### Optional animated Wilson (diorama art branch)
 
 The scene runs with the placeholder in a clean checkout. To use the locally

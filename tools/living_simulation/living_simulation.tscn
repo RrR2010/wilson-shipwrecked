@@ -410,43 +410,5 @@ script = ExtResource("8_atmosphere")
 [node name="WorldProjection" type="Node" parent="."]
 script = ExtResource("3_projection")
 
-[node name="DebugUI" type="CanvasLayer" parent="."]
-
-[node name="Panel" type="PanelContainer" parent="DebugUI"]
-offset_left = 18.0
-offset_top = 18.0
-offset_right = 735.0
-offset_bottom = 250.0
-
-[node name="Margin" type="MarginContainer" parent="DebugUI/Panel"]
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
-
-[node name="VBox" type="VBoxContainer" parent="DebugUI/Panel/Margin"]
-theme_override_constants/separation = 5
-
-[node name="Title" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "WILSON — LIVING ISLAND PLAYGROUND"
-
-[node name="Status" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Runtime: bootstrapping..."
-
-[node name="Intention" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Intention: none"
-
-[node name="Drive" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Needs: -"
-
-[node name="Project" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Shelter: -"
-
-[node name="Motion" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Motion: -"
-
-[node name="Trace" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Semantic activity: -"
-
 [node name="CalibrationOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("2_overlay")

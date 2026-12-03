@@ -105,13 +105,6 @@ var _gerald_arrivals := 0
 var _trace_sink := TraceSink.new()
 var _boot_error := ""
 
-@onready var _status_label: Label = $DebugUI/Panel/Margin/VBox/Status
-@onready var _intention_label: Label = $DebugUI/Panel/Margin/VBox/Intention
-@onready var _drive_label: Label = $DebugUI/Panel/Margin/VBox/Drive
-@onready var _project_label: Label = $DebugUI/Panel/Margin/VBox/Project
-@onready var _motion_label: Label = $DebugUI/Panel/Margin/VBox/Motion
-@onready var _trace_label: Label = $DebugUI/Panel/Margin/VBox/Trace
-
 
 class TraceSink:
 	extends RefCounted
@@ -121,9 +114,13 @@ class TraceSink:
 	var grounded_explorations := 0
 	var grounded_intention_completions := 0
 	var grounded_project_contributions := 0
+	var latest_committed_decision
 
 	func record(trace) -> void:
 		traces.append(trace)
+		var decision_commit = trace.stage_results.get(&"intention_commit")
+		if decision_commit != null and decision_commit.ok:
+			latest_committed_decision = trace
 		var action_progress = trace.stage_results.get(&"action_progress")
 		if action_progress != null and action_progress.new_outcome != null:
 			var action_value := String(action_progress.new_outcome.action_id.value)
@@ -181,10 +178,6 @@ class ExposedWorldCandidates:
 
 func _ready() -> void:
 	call_deferred("_bootstrap_and_start")
-
-
-func _process(_delta: float) -> void:
-	_update_debug_projection()
 
 
 func _physics_process(_delta: float) -> void:
@@ -755,6 +748,7 @@ func observation_snapshot() -> Dictionary:
 		gerald_affinity = _owners.actor_relationships.affinity(_gerald_ref, _wilson_ref)
 	var intention_key := ""
 	var intention_target_key := ""
+	var intention_target_node := ""
 	if _owners != null and _owners.current_intention.has_current():
 		var selected = _owners.current_intention.current()
 		if selected != null and selected.intention_id != null:
@@ -763,6 +757,7 @@ func observation_snapshot() -> Dictionary:
 				var target = selected.bindings.get_subject(&"target")
 				if target != null:
 					intention_target_key = target.sort_key()
+					intention_target_node = _debug_target_node(target)
 	return {
 		"live": is_live(),
 		"active_action": _observed_action(),
@@ -772,11 +767,14 @@ func observation_snapshot() -> Dictionary:
 		"hunger_band": -1 if _owners == null else _owners.drives.band(DriveState.HUNGER),
 		"energy": -1.0 if _owners == null else _owners.drives.value(DriveState.ENERGY),
 		"energy_band": -1 if _owners == null else _owners.drives.band(DriveState.ENERGY),
+		"comfort": -1.0 if _owners == null else _owners.drives.value(DriveState.COMFORT),
+		"comfort_band": -1 if _owners == null else _owners.drives.band(DriveState.COMFORT),
 		"stimulation": -1.0 if _owners == null else _owners.drives.value(DriveState.STIMULATION),
 		"stimulation_band": -1 if _owners == null else _owners.drives.band(DriveState.STIMULATION),
 		"has_intention": false if _owners == null else _owners.current_intention.has_current(),
 		"intention_key": intention_key,
 		"intention_target_key": intention_target_key,
+		"intention_target_node": intention_target_node,
 		"motion_status": -1 if _motion == null or _wilson_ref == null else _motion.get_status(_wilson_ref),
 		"wilson_position": $Wilson.global_position,
 		"trace_count": _trace_sink.traces.size(),
@@ -818,21 +816,56 @@ func _observed_action() -> Dictionary:
 	if execution == null or not execution.is_active():
 		return {}
 	var target = execution.bindings.get_subject(&"target") if execution.bindings.has(&"target") else null
-	var target_node := ""
-	for pair in [[_food_ref, "FoodPatch"], [_second_food_ref, "FoodPatchFar"],
-			[_spyglass_ref, "SpyglassLocation"], [_curiosity_ref, "CuriositySpot"], [_rest_ref, "RestSpot"],
-			[_shelter_ref, "Shelter"]]:
-		if target != null and pair[0] != null and target.equals(pair[0]):
-			target_node = pair[1]
-			break
 	return {
 		"id": execution.execution_id,
 		"kind": execution.action_definition.id.value,
-		"target_node": target_node,
+		"target_node": _debug_target_node(target),
 		"elapsed": execution.elapsed,
 		"duration": execution.resolution_definition.duration,
 		"commit_fraction": execution.resolution_definition.commit_fraction,
 		"committed": execution.committed,
+	}
+
+
+func _debug_target_node(target) -> String:
+	if target == null:
+		return ""
+	for pair in [[_food_ref, "FoodPatch"], [_second_food_ref, "FoodPatchFar"],
+			[_spyglass_ref, "SpyglassLocation"], [_curiosity_ref, "CuriositySpot"], [_rest_ref, "RestSpot"],
+			[_shelter_ref, "Shelter"], [_chest_ref, "OpaqueChestLocation"]]:
+		if pair[0] != null and target.equals(pair[0]):
+			return pair[1]
+	return ""
+
+
+## Expose only evidence for the decision that actually produced the active intent.
+## An old selection must not explain a newly restored, changed, or absent intent.
+func debug_decision_snapshot() -> Dictionary:
+	if _owners == null:
+		return {}
+	var current = _owners.current_intention.current()
+	var trace = _trace_sink.latest_committed_decision
+	if current == null or trace == null or current.selected_step_id != trace.step_id:
+		return {}
+	var decision = trace.stage_results.get(&"decision")
+	if decision == null or not decision.has_selection():
+		return {}
+	var candidate = decision.selected_candidate
+	if not candidate.intention_id.equals(current.intention_id) or candidate.bindings.stable_key() != current.bindings.stable_key():
+		return {}
+	return {
+		"source": String(candidate.provenance.get("source", "")),
+		"drive": String(candidate.provenance.get("drive_id", "")),
+		"drive_value": candidate.provenance.get("drive_value", -1.0),
+		"claim": String(candidate.provenance.get("claim_key", "")),
+		"regime": String(decision.regime),
+		"score": candidate.total_score(),
+		"base": candidate.base_score,
+		"salience": candidate.salience_score,
+		"belief": candidate.belief_score,
+		"urgency": candidate.urgency_score,
+		"bias": candidate.external_bias,
+		"step": String(trace.step_id),
 	}
 
 
@@ -843,6 +876,7 @@ func debug_object_snapshot() -> Dictionary:
 		"FoodPatch": _food_ref,
 		"FoodPatchFar": _second_food_ref,
 		"Shelter": _shelter_ref,
+		"RestSpot": _rest_ref,
 		"CuriositySpot": _curiosity_ref,
 		"SpyglassLocation": _spyglass_ref,
 		"OpaqueChestLocation": _chest_ref,
@@ -857,7 +891,7 @@ func debug_object_snapshot() -> Dictionary:
 		var holders = _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), ref, _wilson_ref)
 		if not holders.is_empty():
 			world_items.append("held by Wilson")
-		var belief_items: Array[String] = []
+		var belief_items: Array[Dictionary] = []
 		for entry in _owners.beliefs.entries():
 			if entry == null or entry.proposition == null or entry.proposition.claim == null:
 				continue
@@ -867,23 +901,21 @@ func debug_object_snapshot() -> Dictionary:
 				relevant = relevant or claim.object.equals(ref)
 			if not relevant or entry.confidence < 0.05:
 				continue
-			var short_claim := ""
-			match claim.kind:
-				EpistemicClaim.Kind.PROPERTY:
-					short_claim = "%s=%s" % [String(claim.semantic_id.value), str(claim.value)]
-				EpistemicClaim.Kind.QUANTITY:
-					short_claim = "qty=%s" % str(claim.value)
-				EpistemicClaim.Kind.RELATION:
-					short_claim = String(claim.semantic_id.value)
-				EpistemicClaim.Kind.EVENT:
-					short_claim = "event:%s" % String(claim.semantic_id.value)
-			belief_items.append("%s (%.2f)" % [short_claim, entry.confidence])
-		belief_items.sort()
+			belief_items.append({
+				"kind": claim.kind,
+				"label": "" if claim.semantic_id == null else String(claim.semantic_id.value),
+				"value": claim.value,
+				"confidence": entry.confidence,
+				"modality": String(entry.last_modality),
+				"key": claim.sort_key(),
+			})
+		belief_items.sort_custom(func(a, b):
+			return a["key"] < b["key"] if is_equal_approx(a["confidence"], b["confidence"]) else a["confidence"] > b["confidence"])
 		if belief_items.size() > 3:
 			belief_items.resize(3)
 		display[node_name] = {
 			"world": ", ".join(world_items) if not world_items.is_empty() else "present",
-			"wilson": ", ".join(belief_items) if not belief_items.is_empty() else "unknown",
+			"beliefs": belief_items,
 		}
 	return display
 
@@ -986,78 +1018,6 @@ func _empty_food_belief_confidence() -> float:
 	var claim = BeliefProposition.new(EpistemicClaim.quantity_claim(_food_ref, 0))
 	var entry = _owners.beliefs.get_entry(claim)
 	return 0.0 if entry == null else entry.confidence
-
-
-func _update_debug_projection() -> void:
-	if _boot_error != "":
-		_status_label.text = "Runtime: ERROR — %s" % _boot_error
-		return
-	if _owners == null or _host == null:
-		_status_label.text = "Runtime: bootstrapping..."
-		return
-
-	_status_label.text = "Runtime: LIVE   sim %.1fs   step %d" % [_host.simulation_time(), _host.semantic_step_count()]
-	var intention := "none"
-	var target := ""
-	if _owners.current_intention.has_current():
-		var current = _owners.current_intention.current()
-		if current != null and current.intention_id != null:
-			intention = current.intention_id.sort_key()
-		if current != null and current.bindings != null:
-			var current_target = current.bindings.get_subject(&"target")
-			if current_target != null:
-				target = " → %s" % current_target.sort_key()
-	_intention_label.text = "Intention: %s%s" % [intention, target]
-	_drive_label.text = "Needs — hunger %.2f [%d]   energy %.2f [%d]   stimulation %.2f [%d]" % [
-		_owners.drives.value(DriveState.HUNGER),
-		_owners.drives.band(DriveState.HUNGER),
-		_owners.drives.value(DriveState.ENERGY),
-		_owners.drives.band(DriveState.ENERGY),
-		_owners.drives.value(DriveState.STIMULATION),
-		_owners.drives.band(DriveState.STIMULATION),
-	]
-	var project = _owners.projects.get_instance(_shelter_project_id)
-	_project_label.text = "Shelter: %d/%d   active=%s   food=%s meals=%d rests=%d explores=%d" % [
-		0 if project == null else project.contribution_count,
-		SHELTER_REQUIRED_CONTRIBUTIONS,
-		false if project == null else project.is_active(),
-		str(int(_owners.entities.get_quantity(_food_ref.id)) + int(_owners.entities.get_quantity(_second_food_ref.id))),
-		_trace_sink.grounded_consumptions,
-		_trace_sink.grounded_rests,
-		_trace_sink.grounded_explorations,
-	]
-	_motion_label.text = "Wilson motion: %s   pos (%.1f, %.1f)   Gerald: %s arrivals=%d" % [
-		_motion_status_name(_motion.get_status(_wilson_ref)),
-		$Wilson.global_position.x,
-		$Wilson.global_position.z,
-		_motion_status_name(_motion.get_status(_gerald_ref)),
-		_gerald_arrivals,
-	]
-	_trace_label.text = "Weather=%s   recent traces=%d   grounded work=%d   carrying=%s   chest=%s / known=%s / held=%s" % [
-		String(_owners.environment.weather),
-		_trace_sink.traces.size(),
-		_trace_sink.grounded_project_contributions,
-		"Spyglass" if _tool_world_query != null and not _tool_world_query.get_held_items(_wilson_ref, DomainId.relation_type(&"held_by")).is_empty() else "nothing",
-		"open" if _tool_world_query != null and _tool_world_query.get_instance_property(_chest_ref, DomainId.property(&"chest_open")) == true else "closed",
-		"yes" if _owners.beliefs.get_entry(BeliefProposition.new(EpistemicClaim.relation_claim(_chest_item_ref, DomainId.relation_type(&"inside"), _chest_ref))) != null else "no",
-		"yes" if _tool_world_query != null and not _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), _chest_item_ref, _wilson_ref).is_empty() else "no",
-	]
-
-
-func _motion_status_name(status: int) -> String:
-	match status:
-		GodotMotionAdapter.MotionStatus.IDLE:
-			return "IDLE"
-		GodotMotionAdapter.MotionStatus.MOVING:
-			return "MOVING"
-		GodotMotionAdapter.MotionStatus.ARRIVED:
-			return "ARRIVED"
-		GodotMotionAdapter.MotionStatus.BLOCKED:
-			return "BLOCKED"
-		GodotMotionAdapter.MotionStatus.ROUTE_INVALID:
-			return "ROUTE_INVALID"
-		_:
-			return "UNKNOWN(%d)" % status
 
 
 func _fail_boot(message: String) -> void:

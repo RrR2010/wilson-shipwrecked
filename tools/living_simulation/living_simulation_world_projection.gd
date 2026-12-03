@@ -17,6 +17,7 @@ const BedVisual = preload("res://tools/living_simulation/living_simulation_bed_v
 const ConstructionVisual = preload("res://tools/living_simulation/living_simulation_construction_visual.gd")
 const ChestVisual = preload("res://tools/living_simulation/living_simulation_chest_visual.gd")
 
+const DebugLabels = preload("res://tools/living_simulation/living_simulation_debug_labels.gd")
 const Atmosphere = preload("res://tools/living_simulation/living_simulation_atmosphere.gd")
 const IslandArt = preload("res://tools/living_simulation/living_simulation_island_visual.gd")
 
@@ -132,15 +133,17 @@ func _process(delta: float) -> void:
 	_project_wilson(snapshot)
 	_project_spyglass(bool(snapshot.get("spyglass_held", false)))
 	_project_gerald(snapshot, delta)
-	if _diagnostics_visible:
+	if _spatial_debug_labels.is_empty():
 		_project_spatial_diagnostics()
 		_project_wilson_diagnostics()
+		set_diagnostics_visible(_diagnostics_visible)
 
 
 func set_diagnostics_visible(show: bool) -> void:
 	_diagnostics_visible = show
-	for label in _spatial_debug_labels.values():
-		label.visible = show
+	for key in _spatial_debug_labels:
+		var label: Label3D = _spatial_debug_labels[key]
+		label.visible = show and (key != "SpyglassLocation" or not bool(_simulation.observation_snapshot().get("spyglass_held", false)))
 
 
 func _mount_spyglass() -> void:
@@ -332,41 +335,27 @@ func _project_gerald(snapshot: Dictionary, delta: float) -> void:
 			_gerald_bubble.text = "🐦"
 
 
-## Labels follow visual nodes, not screen corners. Data is a read-only debug
-## projection and explicitly labels World truth vs Wilson's inferred knowledge.
+## Labels mark inspectable scene anchors, without exposing World or belief state.
 func _project_spatial_diagnostics() -> void:
-	if not _simulation.has_method("debug_object_snapshot"):
-		return
-	var items: Dictionary = _simulation.debug_object_snapshot()
-	var aliases := {
-		"FoodPatch": "Food (near)",
-		"FoodPatchFar": "Food (far)",
-		"Shelter": "Shelter",
-		"CuriositySpot": "Shipwreck relic",
-		"SpyglassLocation": "Spyglass",
-		"OpaqueChestLocation": "Chest",
-	}
-	for node_name in items.keys():
+	for node_name in DebugLabels.TARGETS:
+		if node_name == "Wilson":
+			continue
 		var anchor = _simulation.get_node_or_null(node_name) as Node3D
 		if anchor == null:
 			continue
-		if not _spatial_debug_labels.has(node_name):
-			var label := Label3D.new()
-			label.name = "DebugObjectLabel"
-			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			label.no_depth_test = true
-			label.fixed_size = true
-			label.font_size = 14
-			label.outline_size = 4
-			label.pixel_size = 0.002
-			label.position = Vector3(0, 1.55, 0)
-			label.modulate = Color(0.94, 0.96, 1.0)
-			anchor.add_child(label)
-			_spatial_debug_labels[node_name] = label
-		var label: Label3D = _spatial_debug_labels[node_name]
-		var state: Dictionary = items[node_name]
-		label.text = String(aliases.get(node_name, node_name))
-
+		var label := Label3D.new()
+		label.name = "DebugObjectLabel"
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.fixed_size = true
+		label.font_size = 14
+		label.outline_size = 4
+		label.pixel_size = 0.002
+		label.position = Vector3(0, 1.55, 0)
+		label.modulate = Color(0.94, 0.96, 1.0)
+		label.text = DebugLabels.target(node_name)
+		anchor.add_child(label)
+		_spatial_debug_labels[node_name] = label
 
 func _project_wilson_diagnostics() -> void:
 	if not _simulation.has_method("debug_wilson_snapshot"):
@@ -386,7 +375,6 @@ func _project_wilson_diagnostics() -> void:
 		label.position = Vector3(0, 2.55, 0)
 		anchor.add_child(label)
 		_spatial_debug_labels["Wilson"] = label
-	var state: Dictionary = _simulation.debug_wilson_snapshot()
 	var label: Label3D = _spatial_debug_labels["Wilson"]
 	label.text = "Wilson"
 
