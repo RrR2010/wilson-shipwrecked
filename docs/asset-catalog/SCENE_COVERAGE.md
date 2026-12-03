@@ -192,3 +192,17 @@ protection or construction progress.
 - Regenerate: `blender -b --python assets/generators/structures/diorama_shelter.py`,
   then `godot --headless --path . --script tools/art/pack_diorama_shelter.gd`.
 - Test: `tests/headless/living_simulation_shelter_camera_test.gd`.
+
+### Living diorama: beach contour and forage readability
+
+The island outline, bands of dry and wet sand, shallow water and small
+shore-rock clusters replace the rectangular visual slab. The traversable
+area and the floor collider are unchanged; the decorative coast extends
+beyond them. The two existing forage markers now render faceted bushes
+with one fruit per available unit, up to their authored display capacity
+(three near, eight far). A depleted bush keeps its leaves and stem.
+
+These meshes are deterministic Godot presentation prototypes; they need no
+editor import cache and do not change simulation, visibility evidence, or
+motion. Wilson and the shelter are deliberately unchanged until a side-view
+scale review with the character model.

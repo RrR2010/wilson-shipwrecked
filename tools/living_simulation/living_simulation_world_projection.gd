@@ -114,12 +114,8 @@ func _project_chest(is_open: bool, delta: float) -> void:
 ## Wilson learns through passive spatial evidence, not this mesh projection.
 func _project_exposed_food(patch_name: String, quantity: int) -> void:
 	var patch = _simulation.get_node_or_null(patch_name)
-	if patch == null:
-		return
-	for fruit_name in ["FruitA", "FruitB", "FruitC"]:
-		var fruit = patch.get_node_or_null(fruit_name)
-		if fruit != null:
-			fruit.visible = quantity > 0
+	if patch != null:
+		patch.project_quantity(quantity)
 
 
 func _project_weather(weather: String) -> void:

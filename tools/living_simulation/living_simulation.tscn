@@ -1,6 +1,8 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation_camera.gd" id="5_camera"]
+[ext_resource type="Script" path="res://tools/living_simulation/living_simulation_island_visual.gd" id="6_shore"]
+[ext_resource type="Script" path="res://tools/living_simulation/living_simulation_fruit_visual.gd" id="7_fruit"]
 
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation.gd" id="1_script"]
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation_calibration_overlay.gd" id="2_overlay"]
@@ -27,14 +29,6 @@ height = 1.6
 radius = 0.24
 height = 0.9
 
-[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
-albedo_color = Color(0.34, 0.48, 0.25, 1)
-roughness = 1.0
-
-[sub_resource type="StandardMaterial3D" id="SandMaterial"]
-albedo_color = Color(0.82, 0.72, 0.46, 1)
-roughness = 1.0
-
 [sub_resource type="StandardMaterial3D" id="WilsonBodyMaterial"]
 albedo_color = Color(0.16, 0.34, 0.78, 1)
 roughness = 0.75
@@ -50,10 +44,6 @@ roughness = 0.65
 [sub_resource type="StandardMaterial3D" id="PlantMaterial"]
 albedo_color = Color(0.11, 0.54, 0.16, 1)
 roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="FoodMaterial"]
-albedo_color = Color(0.96, 0.48, 0.05, 1)
-roughness = 0.7
 
 [sub_resource type="StandardMaterial3D" id="WoodMaterial"]
 albedo_color = Color(0.38, 0.21, 0.1, 1)
@@ -98,10 +88,6 @@ emission_energy_multiplier = 1.4
 albedo_color = Color(0.42, 0.68, 0.92, 0.6)
 transparency = 1
 roughness = 0.3
-
-[sub_resource type="BoxMesh" id="GroundMesh"]
-material = SubResource("GroundMaterial")
-size = Vector3(22, 0.2, 16)
 
 [sub_resource type="CapsuleMesh" id="WilsonBodyMesh"]
 material = SubResource("WilsonBodyMaterial")
@@ -156,19 +142,12 @@ navigation_mesh = SubResource("NavigationMesh_island")
 collision_layer = 1
 collision_mask = 1
 
-[node name="Visual" type="MeshInstance3D" parent="Ground"]
-position = Vector3(0, -0.1, 0)
-mesh = SubResource("GroundMesh")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 position = Vector3(0, -0.1, 0)
 shape = SubResource("GroundShape")
 
-[node name="Shore" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.18, 0)
-scale = Vector3(1.08, 0.35, 1.1)
-mesh = SubResource("GroundMesh")
-material_override = SubResource("SandMaterial")
+[node name="IslandArt" type="Node3D" parent="."]
+script = ExtResource("6_shore")
 
 [node name="Palm" type="Node3D" parent="."]
 position = Vector3(-7.5, 0, 3.8)
@@ -325,79 +304,13 @@ max_speed = 2.4
 
 [node name="FoodPatch" type="Node3D" parent="."]
 position = Vector3(6, 0, -2)
-
-[node name="Stem" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(0, 0.45, 0)
-scale = Vector3(0.18, 0.9, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="LeafLeft" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(-0.38, 0.72, 0)
-rotation_degrees = Vector3(0, 0, -25)
-scale = Vector3(0.55, 0.12, 0.32)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="LeafRight" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(0.38, 0.68, 0.05)
-rotation_degrees = Vector3(0, 0, 25)
-scale = Vector3(0.55, 0.12, 0.32)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="FruitA" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(-0.22, 0.98, -0.18)
-scale = Vector3(0.22, 0.22, 0.22)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
-
-[node name="FruitB" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(0.12, 1.08, 0.02)
-scale = Vector3(0.2, 0.2, 0.2)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
-
-[node name="FruitC" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(0.36, 0.94, -0.13)
-scale = Vector3(0.18, 0.18, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
+script = ExtResource("7_fruit")
 
 [node name="FoodPatchFar" type="Node3D" parent="."]
 position = Vector3(-7, 0, -4)
-
-[node name="Stem" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(0, 0.45, 0)
-scale = Vector3(0.18, 0.9, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="LeafLeft" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(-0.38, 0.72, 0)
-rotation_degrees = Vector3(0, 0, -25)
-scale = Vector3(0.55, 0.12, 0.32)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="LeafRight" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(0.38, 0.68, 0.05)
-rotation_degrees = Vector3(0, 0, 25)
-scale = Vector3(0.55, 0.12, 0.32)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="FruitA" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(-0.22, 0.98, -0.18)
-scale = Vector3(0.22, 0.22, 0.22)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
-
-[node name="FruitB" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(0.12, 1.08, 0.02)
-scale = Vector3(0.2, 0.2, 0.2)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
+script = ExtResource("7_fruit")
+capacity = 8
+variation = 0.37
 
 [node name="Shelter" type="Node3D" parent="."]
 position = Vector3(3.2, 0, 4.5)
