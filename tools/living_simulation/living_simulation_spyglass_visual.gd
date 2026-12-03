@@ -35,6 +35,11 @@ func mount(wreck: Node3D, pickup_marker: Node3D, wilson_visual: Node3D) -> void:
 	_item.name = "SpyglassModel"
 
 
+func project_grip(grip_position: Vector3) -> void:
+	# The marker keeps its authored orientation; only its position tracks the hand.
+	_carry.global_position = grip_position
+
+
 func project_possession(is_held: bool) -> void:
 	var target := _carry if is_held else _home
 	var current := _item.get_parent()

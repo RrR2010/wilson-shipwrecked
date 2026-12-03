@@ -6,6 +6,7 @@ extends Node
 ## communication bubbles never feed back into navigation or semantic authority.
 
 const MOTION_ARRIVED := 2
+const RigDriver = preload("res://tools/living_simulation/living_simulation_wilson_rig.gd")
 const ShelterVisual = preload("res://tools/living_simulation/living_simulation_shelter_visual.gd")
 const SpyglassVisual = preload("res://tools/living_simulation/living_simulation_spyglass_visual.gd")
 const ChestVisual = preload("res://tools/living_simulation/living_simulation_chest_visual.gd")
@@ -15,6 +16,7 @@ var _world_environment: WorldEnvironment
 var _sun: DirectionalLight3D
 var _rain_visual: Node3D
 var _wilson_visual: Node3D
+var _wilson_rig: Node3D
 var _wilson_bubble: Label3D
 var _gerald_bubble: Label3D
 var _spatial_debug_labels: Dictionary = {}
@@ -35,6 +37,15 @@ func _ready() -> void:
 	_sun = _simulation.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
 	_rain_visual = _simulation.get_node_or_null("RainVisual") as Node3D
 	_wilson_visual = _simulation.get_node_or_null("Wilson/VisualRoot") as Node3D
+	var wilson := _simulation.get_node_or_null("Wilson") as CharacterBody3D
+	if _wilson_visual != null and wilson != null:
+		var driver := RigDriver.new()
+		if driver.mount(_wilson_visual, wilson):
+			driver.name = "WilsonRigDriver"
+			add_child(driver)
+			_wilson_rig = driver
+		else:
+			driver.free()
 	_wilson_bubble = _simulation.get_node_or_null("Wilson/ThoughtBubble") as Label3D
 	_gerald_bubble = _simulation.get_node_or_null("Gerald/StateBubble") as Label3D
 	_shelter_visual = ShelterVisual.new()
@@ -67,7 +78,7 @@ func _process(delta: float) -> void:
 	_project_chest(bool(snapshot.get("chest_open", false)), delta)
 	_project_exposed_food("FoodPatch", int(snapshot.get("near_food_quantity", 0)))
 	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)))
-	_project_wilson(snapshot)
+	_project_wilson(snapshot, delta)
 	_project_spyglass(bool(snapshot.get("spyglass_held", false)))
 	_project_gerald(snapshot)
 	if _diagnostics_visible:
@@ -90,6 +101,8 @@ func _project_spyglass(is_held: bool) -> void:
 		_spyglass_visual = SpyglassVisual.new()
 		add_child(_spyglass_visual)
 		_spyglass_visual.mount(wreck, pickup_marker, _wilson_visual)
+	if _wilson_rig != null and _wilson_rig.has_grip():
+		_spyglass_visual.project_grip(_wilson_rig.right_grip_position())
 	_spyglass_visual.project_possession(is_held)
 	# When carried, don't leave a diagnostic label at the empty pickup location.
 	if _spatial_debug_labels.has("SpyglassLocation"):
@@ -134,7 +147,7 @@ func _project_shelter(contributions: int) -> void:
 	_shelter_visual.project_contributions(contributions)
 
 
-func _project_wilson(snapshot: Dictionary) -> void:
+func _project_wilson(snapshot: Dictionary, delta: float) -> void:
 	var intention := String(snapshot.get("intention_key", ""))
 	var raining := String(snapshot.get("weather", &"")) == "rain"
 	var arrived := int(snapshot.get("motion_status", -1)) == MOTION_ARRIVED
@@ -153,6 +166,9 @@ func _project_wilson(snapshot: Dictionary) -> void:
 			_:
 				_wilson_bubble.text = "🌧 ?" if raining else ""
 
+	if _wilson_rig != null:
+		_wilson_rig.advance_pose(delta)
+		return
 	if _wilson_visual == null:
 		return
 	_wilson_visual.position = Vector3.ZERO

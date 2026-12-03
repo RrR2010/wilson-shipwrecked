@@ -77,6 +77,19 @@ The validated scene currently demonstrates a small but coherent autonomous islan
 
 The structural/runtime foundation and this first observable-living-simulation milestone are complete.
 
+### Optional animated Wilson (diorama art branch)
+
+The scene runs with the placeholder in a clean checkout. To use the locally
+supplied Wilson rig, put `wilson_animated.scn` at
+`assets/models/characters/wilson_animated.scn`, then open the scene above and
+press F6. If you have the local test ZIP, extract **only** its `assets/` folder
+into the checkout root; the code is already in this branch, so do not apply the
+ZIP's patch. The asset is ignored by Git and is not distributed with the public
+repository.
+
+The rig blends idle and walk based on Wilson's movement and provides the right
+hand anchor for the spyglass. Other included clips are not triggered yet.
+
 ## Current focus: from functioning to entertaining
 
 The leading work is no longer another foundation proof. It is to make the living island produce more varied, understandable and memorable situations from the systems already present.
