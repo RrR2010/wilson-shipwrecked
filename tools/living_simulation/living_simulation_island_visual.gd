@@ -7,8 +7,12 @@ const LAND_RZ := 8.75
 const CURVE_POWER := 4.5
 const DEEP_SEA := Color("#286e84")
 
+const Grove = preload("res://tools/living_simulation/living_simulation_grove.gd")
+const ShoreCrab = preload("res://tools/living_simulation/living_simulation_shore_crab.gd")
 const COAST_SHADER := preload("res://tools/living_simulation/living_simulation_shore.gdshader")
 
+var _grove: Grove
+var _crabs: Array[ShoreCrab] = []
 var _terrain_material: ShaderMaterial
 var _surface_wetness := 0.0
 var _roof_complete := false
@@ -23,6 +27,48 @@ func _ready() -> void:
 	_build_shore_rocks()
 	_build_trail_verges()
 	_build_shallow_reefs()
+
+
+func mount_life(palm: Node3D, rocks: Node3D) -> void:
+	_grove = Grove.new()
+	_grove.name = "IslandGrove"
+	add_child(_grove)
+	_grove.mount(to_local(palm.global_position), to_local(rocks.global_position))
+	# Keep the original anchors addressable and replace only primitive art.
+	for anchor in [palm, rocks]:
+		for child in anchor.get_children():
+			if child is MeshInstance3D:
+				child.hide()
+	var inner := _coast(LAND_RX, LAND_RZ, 0.0, 0.032, 0.58)
+	var sand := _coast(12.30, 9.00, -0.065, 0.048, 0.66)
+	for i in [6, 20, 37, 58]:
+		var a := inner[i].lerp(inner[(i + 1) % COAST_POINTS], 0.4)
+		var b := sand[i].lerp(sand[(i + 1) % COAST_POINTS], 0.4)
+		var origin := a.lerp(b, 0.49)
+		var tangent := (sand[(i + 1) % COAST_POINTS] - sand[i]).normalized()
+		var size := 0.75 if i == 20 else 0.94
+		_grove.add_driftwood(origin, atan2(tangent.z, tangent.x) + 0.1, size)
+	for i in [12, 53]:
+		var home := _sand_point(inner, sand, i, 0.17, 0.31)
+		var far := _sand_point(inner, sand, i, 0.83, 0.40)
+		var crab := ShoreCrab.new()
+		crab.name = "SandCrab%d" % i
+		add_child(crab)
+		crab.mount(home, far, 0.45 if i == 12 else 0.23, 1.08 if i == 12 else 0.86)
+		_crabs.append(crab)
+
+
+func _sand_point(inner: PackedVector3Array, sand: PackedVector3Array, i: int, along: float, across: float) -> Vector3:
+	var j := (i + 1) % COAST_POINTS
+	return inner[i].lerp(inner[j], along).lerp(sand[i].lerp(sand[j], along), across)
+
+
+func project_life(rain: float, real_delta: float) -> void:
+	if _grove == null or real_delta <= 0.0:
+		return
+	_grove.project_wind(rain, real_delta)
+	for crab in _crabs:
+		crab.project_motion(real_delta, rain)
 
 
 func project_surface(rain: float, real_delta: float, camp_origin: Vector3, has_roof: bool) -> void:
@@ -72,6 +118,12 @@ func _coast(ring_scale_x: float, ring_scale_z: float, height: float, wiggle: flo
 		var x := signf(cos(a)) * pow(absf(cos(a)), 2.0 / CURVE_POWER)
 		var z := signf(sin(a)) * pow(absf(sin(a)), 2.0 / CURVE_POWER)
 		var shift := 1.0 + wiggle * (0.50 * sin(a * 3.0 + around) + 0.31 * cos(a * 5.0 - .7) + 0.19 * sin(a * 8.0 + 1.3))
+		# The outside rings grow around two uneven headlands instead of
+		# following the rectangular navigation calibration floor.
+		var outward := smoothstep(7.4, LAND_RX, ring_scale_x)
+		var north := 0.125 * pow(maxf(0.0, cos(a - 4.97)), 23.0)
+		var southwest := 0.075 * pow(maxf(0.0, cos(a - 2.15)), 28.0)
+		shift += outward * (north + southwest)
 		result.append(Vector3(x * ring_scale_x * shift, height, z * ring_scale_z * shift))
 	return result
 

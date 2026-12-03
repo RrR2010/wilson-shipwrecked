@@ -21,6 +21,7 @@ const Atmosphere = preload("res://tools/living_simulation/living_simulation_atmo
 const IslandArt = preload("res://tools/living_simulation/living_simulation_island_visual.gd")
 
 var _simulation
+var _render_life := false
 var _atmosphere: Atmosphere
 var _island_art: IslandArt
 var _gerald_art: Node3D
@@ -47,8 +48,10 @@ var _gesture: StringName = &""
 
 func _ready() -> void:
 	_simulation = get_parent()
+	_render_life = DisplayServer.get_name() != "headless"
 	_atmosphere = _simulation.get_node("DioramaAtmosphere")
 	_island_art = _simulation.get_node("IslandArt")
+	_island_art.mount_life(_simulation.get_node("Palm"), _simulation.get_node("RockCluster"))
 	_island_art.set_roof_bounds(Vector2(Atmosphere.ROOF_WEST, Atmosphere.ROOF_BACK),
 		Vector2(Atmosphere.ROOF_EAST, Atmosphere.ROOF_FRONT))
 	_atmosphere.mount(_simulation.get_node("WorldEnvironment"), _simulation.get_node("DirectionalLight3D"))
@@ -110,8 +113,11 @@ func _process(delta: float) -> void:
 	if _atmosphere.is_inside_tree():
 		_atmosphere.project(snapshot, delta, _shelter_anchor.global_position, _simulation.SHELTER_REQUIRED_CONTRIBUTIONS)
 		var has_roof: bool = int(snapshot.get("project_contributions", 0)) >= _simulation.SHELTER_REQUIRED_CONTRIBUTIONS
-		_island_art.project_surface(_atmosphere.rain_strength(), delta / maxf(1.0, Engine.time_scale),
-			_shelter_anchor.global_position, has_roof)
+		var visual_delta := delta / maxf(1.0, Engine.time_scale)
+		var rain := _atmosphere.rain_strength()
+		_island_art.project_surface(rain, visual_delta, _shelter_anchor.global_position, has_roof)
+		if _render_life:
+			_island_art.project_life(rain, visual_delta)
 	_project_shelter(int(snapshot.get("project_contributions", 0)))
 	_project_chest(bool(snapshot.get("chest_open", false)), delta)
 	_mount_spyglass()
