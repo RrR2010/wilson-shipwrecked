@@ -161,7 +161,7 @@ func _build_ui() -> void:
 	header.add_theme_constant_override("separation", 8)
 	vbox.add_child(header)
 	var title := Label.new()
-	title.text = "LIVING ISLAND · Space/P pause · F3 HUD"
+	title.text = "LIVING ISLAND · Space/P pause · F3 HUD · C camera"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	for multiplier in ALLOWED_SPEEDS:

@@ -6,6 +6,7 @@ extends Node
 ## communication bubbles never feed back into navigation or semantic authority.
 
 const MOTION_ARRIVED := 2
+const ShelterVisual = preload("res://tools/living_simulation/living_simulation_shelter_visual.gd")
 const SpyglassVisual = preload("res://tools/living_simulation/living_simulation_spyglass_visual.gd")
 const ChestVisual = preload("res://tools/living_simulation/living_simulation_chest_visual.gd")
 
@@ -16,15 +17,8 @@ var _rain_visual: Node3D
 var _wilson_visual: Node3D
 var _wilson_bubble: Label3D
 var _gerald_bubble: Label3D
-var _base_frame: MeshInstance3D
-var _post_left: MeshInstance3D
-var _post_right: MeshInstance3D
-var _cross_beam: MeshInstance3D
-var _roof_a: MeshInstance3D
-var _roof_b: MeshInstance3D
-var _roof_c: MeshInstance3D
 var _spatial_debug_labels: Dictionary = {}
-var _sleeping_area: MeshInstance3D
+var _shelter_visual: Node3D
 var _chest_visual: Node3D
 var _spyglass_visual: Node3D
 var _diagnostics_visible := true
@@ -43,14 +37,9 @@ func _ready() -> void:
 	_wilson_visual = _simulation.get_node_or_null("Wilson/VisualRoot") as Node3D
 	_wilson_bubble = _simulation.get_node_or_null("Wilson/ThoughtBubble") as Label3D
 	_gerald_bubble = _simulation.get_node_or_null("Gerald/StateBubble") as Label3D
-	_base_frame = _simulation.get_node_or_null("Shelter/BaseFrame") as MeshInstance3D
-	_post_left = _simulation.get_node_or_null("Shelter/PostLeft") as MeshInstance3D
-	_post_right = _simulation.get_node_or_null("Shelter/PostRight") as MeshInstance3D
-	_cross_beam = _simulation.get_node_or_null("Shelter/CrossBeam") as MeshInstance3D
-	_roof_a = _simulation.get_node_or_null("Shelter/RoofA") as MeshInstance3D
-	_roof_b = _simulation.get_node_or_null("Shelter/RoofB") as MeshInstance3D
-	_roof_c = _simulation.get_node_or_null("Shelter/RoofC") as MeshInstance3D
-	_sleeping_area = _simulation.get_node_or_null("Shelter/SleepingArea") as MeshInstance3D
+	_shelter_visual = ShelterVisual.new()
+	_shelter_visual.name = "ShelterArt"
+	_simulation.get_node("Shelter").add_child(_shelter_visual)
 
 	# Keep visible props honest: the campfire has no authored affordance yet, so it
 	# should not read like an interactable object in this calibration scene.
@@ -146,22 +135,7 @@ func _project_weather(weather: String) -> void:
 
 
 func _project_shelter(contributions: int) -> void:
-	if _base_frame != null:
-		_base_frame.visible = contributions >= 1
-	if _post_left != null:
-		_post_left.visible = contributions >= 10
-	if _post_right != null:
-		_post_right.visible = contributions >= 25
-	if _sleeping_area != null:
-		_sleeping_area.visible = contributions >= 35
-	if _cross_beam != null:
-		_cross_beam.visible = contributions >= 45
-	if _roof_a != null:
-		_roof_a.visible = contributions >= 60
-	if _roof_b != null:
-		_roof_b.visible = contributions >= 75
-	if _roof_c != null:
-		_roof_c.visible = contributions >= 90
+	_shelter_visual.project_contributions(contributions)
 
 
 func _project_wilson(snapshot: Dictionary) -> void:

@@ -174,3 +174,21 @@ rig. The opaque chest near the shelter remains a separate fixture.
   `godot --headless --path . --script tools/art/pack_wreck_pickup.gd`.
 - Press F3 in the diorama to hide/restore operator panels and diagnostic labels.
 - Regression: `tests/headless/living_simulation_spyglass_visual_test.gd`.
+
+### Living diorama: campsite and staged shelter presentation
+
+The calibration scene has a three-quarter orthographic camera following Wilson
+at 40° azimuth / 35° elevation, with gentle look-ahead and a small dead zone.
+Press **C** to switch between tracking and the original full-island inspection
+view. **F3** still hides and restores the debugging overlay and labels.
+
+The campsite has a curved palm, rocks, grass and an irregular clearing. The
+project's existing contribution thresholds still control the stake foundation,
+two post groups, mat, beam and three frond panels. Newly visible groups settle
+briefly into position; the visual cannot affect collision, navigation, weather
+protection or construction progress.
+
+- Editable source: `assets/source/structures/diorama_shelter.blend`.
+- Regenerate: `blender -b --python assets/generators/structures/diorama_shelter.py`,
+  then `godot --headless --path . --script tools/art/pack_diorama_shelter.gd`.
+- Test: `tests/headless/living_simulation_shelter_camera_test.gd`.
