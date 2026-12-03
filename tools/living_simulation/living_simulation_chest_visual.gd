@@ -2,7 +2,7 @@ class_name LivingSimulationChestVisual
 extends Node3D
 ## Visual-only hinge. Observe committed world truth; never commit from a pose.
 
-const MODEL = preload("res://assets/models/props/salvage_chest.glb")
+const MODEL = preload("res://assets/models/props/salvage_chest.scn")
 const OPEN_ANGLE := deg_to_rad(104.0)
 const TRAVEL_SECONDS := 0.42
 
@@ -15,7 +15,7 @@ func _ready() -> void:
 	var model := MODEL.instantiate() as Node3D
 	add_child(model)
 	_hinge = model.find_child("SOCKET_LID", true, false) as Node3D
-	assert(_hinge != null, "The salvage chest GLB requires a SOCKET_LID node")
+	assert(_hinge != null, "The salvage chest scene requires a SOCKET_LID node")
 
 
 func project_open_state(is_open: bool, delta: float) -> void:

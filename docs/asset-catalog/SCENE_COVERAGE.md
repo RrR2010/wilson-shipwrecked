@@ -154,5 +154,7 @@ collision, reach, perception or interaction timing. The `ship_crate` and
 
 - Editable source: `assets/source/props/salvage_chest.blend`
 - Generator: `assets/generators/props/salvage_chest.py` (background Blender 4.3.2)
-- Runtime: `assets/models/props/salvage_chest.glb`
+- Blender interchange: `assets/models/props/salvage_chest.glb`
+- Runtime: self-contained `assets/models/props/salvage_chest.scn`; does not need the editor's GLB import cache.
+- After changing the GLB, rebuild the runtime scene with `godot --headless --path . --script tools/art/pack_salvage_chest.gd`.
 - Test: `tests/headless/living_simulation_chest_visual_test.gd`

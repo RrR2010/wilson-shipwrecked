@@ -23,6 +23,14 @@ func _run() -> void:
 	if hinge == null or grip == null or content == null or not hinge.is_ancestor_of(grip):
 		_fail("The imported chest is missing its lid, attached grip or content socket")
 		return
+	var visible_meshes := 0
+	for child in chest.find_children("*", "MeshInstance3D", true, false):
+		var part := child as MeshInstance3D
+		if part.mesh != null and part.mesh.get_surface_count() > 0 and part.is_visible_in_tree():
+			visible_meshes += 1
+	if visible_meshes < 2 or hinge.find_children("*", "MeshInstance3D", true, false).is_empty():
+		_fail("The packed chest must contain visible geometry, including a lid mesh")
+		return
 	if not is_zero_approx(hinge.rotation.x):
 		_fail("The uninspected chest must start closed")
 		return
