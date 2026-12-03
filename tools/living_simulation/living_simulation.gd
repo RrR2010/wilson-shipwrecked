@@ -758,7 +758,7 @@ func observation_snapshot() -> Dictionary:
 		"chest_open": false if _tool_world_query == null else _tool_world_query.get_instance_property(_chest_ref, DomainId.property(&"chest_open")) == true,
 		"chest_contents_known": false if _owners == null else _owners.beliefs.get_entry(BeliefProposition.new(EpistemicClaim.relation_claim(_chest_item_ref, DomainId.relation_type(&"inside"), _chest_ref))) != null,
 		"chest_item_held": false if _tool_world_query == null else not _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), _chest_item_ref, _wilson_ref).is_empty(),
-		"spyglass_held": false if _tool_world_query == null else not _tool_world_query.get_held_items(_wilson_ref, DomainId.relation_type(&"held_by")).is_empty(),
+		"spyglass_held": false if _tool_world_query == null else not _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), _spyglass_ref, _wilson_ref).is_empty(),
 		"grounded_intention_completions": _trace_sink.grounded_intention_completions,
 		"project_contributions": 0 if project == null else project.contribution_count,
 		"project_active": false if project == null else project.is_active(),

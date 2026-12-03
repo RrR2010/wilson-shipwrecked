@@ -38,15 +38,28 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_P or event.keycode == KEY_SPACE):
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if event.keycode == KEY_F3:
+		set_diagnostics_visible(not visible)
+	elif event.keycode == KEY_P or event.keycode == KEY_SPACE:
 		toggle_pause()
-		get_viewport().set_input_as_handled()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func set_diagnostics_visible(show: bool) -> void:
+	visible = show
+	var projection = _simulation.get_node_or_null("WorldProjection")
+	if projection != null:
+		projection.set_diagnostics_visible(show)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	if _simulation == null or _inspector_picker == null:
+	if not visible or _simulation == null or _inspector_picker == null:
 		return
 	var camera = _simulation.get_node_or_null("Camera3D") as Camera3D
 	if camera == null:
@@ -148,7 +161,7 @@ func _build_ui() -> void:
 	header.add_theme_constant_override("separation", 8)
 	vbox.add_child(header)
 	var title := Label.new()
-	title.text = "LIVING ISLAND · Space/P pause"
+	title.text = "LIVING ISLAND · Space/P pause · F3 HUD"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	for multiplier in ALLOWED_SPEEDS:

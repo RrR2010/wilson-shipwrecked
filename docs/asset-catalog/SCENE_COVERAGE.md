@@ -158,3 +158,19 @@ collision, reach, perception or interaction timing. The `ship_crate` and
 - Runtime: self-contained `assets/models/props/salvage_chest.scn`; does not need the editor's GLB import cache.
 - After changing the GLB, rebuild the runtime scene with `godot --headless --path . --script tools/art/pack_salvage_chest.gd`.
 - Test: `tests/headless/living_simulation_chest_visual_test.gd`
+
+### Living diorama: wreck-crate and spyglass retrieval
+
+The wreck's placeholder cube is replaced with an open ship crate and loose
+planks. A single brass/blue-leather spyglass rests above the existing
+`SpyglassLocation`; once the existing `held_by(spyglass, Wilson)` relation is
+committed, it visibly moves to a carry anchor on Wilson's visual root. This does
+not implement a container, change the pickup location, or require a character
+rig. The opaque chest near the shelter remains a separate fixture.
+
+- Source: `assets/source/props/wreck_pickup.blend`; regenerate the GLBs with
+  `blender -b --python assets/generators/props/wreck_pickup.py`.
+- Rebuild the self-contained runtime scenes with
+  `godot --headless --path . --script tools/art/pack_wreck_pickup.gd`.
+- Press F3 in the diorama to hide/restore operator panels and diagnostic labels.
+- Regression: `tests/headless/living_simulation_spyglass_visual_test.gd`.

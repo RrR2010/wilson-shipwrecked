@@ -6,6 +6,7 @@ extends Node
 ## communication bubbles never feed back into navigation or semantic authority.
 
 const MOTION_ARRIVED := 2
+const SpyglassVisual = preload("res://tools/living_simulation/living_simulation_spyglass_visual.gd")
 const ChestVisual = preload("res://tools/living_simulation/living_simulation_chest_visual.gd")
 
 var _simulation
@@ -25,6 +26,8 @@ var _roof_c: MeshInstance3D
 var _spatial_debug_labels: Dictionary = {}
 var _sleeping_area: MeshInstance3D
 var _chest_visual: Node3D
+var _spyglass_visual: Node3D
+var _diagnostics_visible := true
 
 var _clear_background := Color(0.16, 0.37, 0.55, 1.0)
 var _rain_background := Color(0.075, 0.13, 0.2, 1.0)
@@ -76,9 +79,32 @@ func _process(delta: float) -> void:
 	_project_exposed_food("FoodPatch", int(snapshot.get("near_food_quantity", 0)))
 	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)))
 	_project_wilson(snapshot)
+	_project_spyglass(bool(snapshot.get("spyglass_held", false)))
 	_project_gerald(snapshot)
-	_project_spatial_diagnostics()
-	_project_wilson_diagnostics()
+	if _diagnostics_visible:
+		_project_spatial_diagnostics()
+		_project_wilson_diagnostics()
+
+
+func set_diagnostics_visible(show: bool) -> void:
+	_diagnostics_visible = show
+	for label in _spatial_debug_labels.values():
+		label.visible = show
+
+
+func _project_spyglass(is_held: bool) -> void:
+	if _spyglass_visual == null:
+		var wreck := _simulation.get_node_or_null("CuriositySpot") as Node3D
+		var pickup_marker := _simulation.get_node_or_null("SpyglassLocation") as Node3D
+		if wreck == null or pickup_marker == null or _wilson_visual == null:
+			return
+		_spyglass_visual = SpyglassVisual.new()
+		add_child(_spyglass_visual)
+		_spyglass_visual.mount(wreck, pickup_marker, _wilson_visual)
+	_spyglass_visual.project_possession(is_held)
+	# When carried, don't leave a diagnostic label at the empty pickup location.
+	if _spatial_debug_labels.has("SpyglassLocation"):
+		_spatial_debug_labels["SpyglassLocation"].visible = _diagnostics_visible and not is_held
 
 
 func _project_chest(is_open: bool, delta: float) -> void:
