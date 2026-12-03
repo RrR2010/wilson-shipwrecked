@@ -109,6 +109,11 @@ To update an existing checkout, replace only that packed scene from the local
 animation bundle. Without it the diorama still runs; older rigs still play
 rest, but lack the dedicated construction motion. Celebration is not triggered.
 
+For the telescope inspection, Wilson raises the same carried spyglass to
+his right eye, supports it with his left hand, tracks the wreck briefly,
+and lowers it after the semantic inspection. The bare-eye gesture stays
+distinct. This pose uses the existing rig, so no new animation ZIP is needed.
+
 ## Current focus: from functioning to entertaining
 
 The leading work is no longer another foundation proof. It is to make the living island produce more varied, understandable and memorable situations from the systems already present.

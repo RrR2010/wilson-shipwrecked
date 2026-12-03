@@ -16,6 +16,13 @@ const RECOVERY := 3.34
 const MALLET_HEAD_OFFSET := 0.30
 const SLEEP_POSE := 0.9
 const STANDING_POSE := 6.10
+# Eye position on the painted Wilson head, in unscaled bone-axis scene meters.
+const SCOPE_RIGHT_EYE := Vector3(-0.092, 0.251, 0.184)
+const SCOPE_EYE_RELIEF := 0.052
+const SCOPE_RIGHT_CONTACT := Vector3(-0.371, -0.070, 0.061)
+const SCOPE_LEFT_CONTACT := Vector3(-0.271, -0.094, -0.066)
+const SCOPE_RIGHT_PALM := Vector3(0.012, 0.140, 0.030)
+const SCOPE_LEFT_PALM := Vector3(0.009, 0.163, 0.032)
 
 var _body: CharacterBody3D
 var _visual: Node3D
@@ -30,11 +37,13 @@ var _right_fingers := -1
 var _left_arm := -1
 var _left_forearm := -1
 var _left_hand := -1
+var _head := -1
 var _upper_legs: Array[int] = []
 var _shins: Array[int] = []
 var _feet: Array[int] = []
 var _idle_callback_mode: int
 var _mallet_pose := Transform3D.IDENTITY
+var _scope_pose := Transform3D.IDENTITY
 var _gesture_id: StringName = &""
 var _observed_elapsed := -1.0
 var _since_sample := 0.0
@@ -70,6 +79,7 @@ func mount(visual: Node3D, body: CharacterBody3D) -> bool:
 	_left_arm = _skeleton.find_bone("mixamorig_LeftArm")
 	_left_forearm = _skeleton.find_bone("mixamorig_LeftForeArm")
 	_left_hand = _skeleton.find_bone("mixamorig_LeftHand")
+	_head = _skeleton.find_bone("mixamorig_Head")
 	for side in ["Right", "Left"]:
 		_upper_legs.append(_skeleton.find_bone("mixamorig_" + side + "UpLeg"))
 		_shins.append(_skeleton.find_bone("mixamorig_" + side + "Leg"))
@@ -226,6 +236,94 @@ func project_construction(action: Dictionary, target: Vector3, delta: float) -> 
 	return true
 
 
+## The telescope is still the existing carried item. Only the pose changes.
+## Right hand controls the prop; the left follows the posed barrel, not a
+## second copy or an independent track that could slide during the move.
+func project_spyglass_scan(action: Dictionary, focus: Vector3, rest_grip: Vector3,
+		eyepiece: Vector3, delta: float) -> bool:
+	if mini(_head, mini(_right_hand, _left_hand)) < 0 or _body.global_position.distance_squared_to(focus) < 0.01:
+		return false
+	var duration := float(action.duration)
+	if duration <= 0.0:
+		return false
+	var sample := _gesture_sample(action, &"idle", delta)
+	var progress := clampf(sample / duration, 0.0, 1.0)
+	var checkpoint := clampf(float(action.commit_fraction), 0.05, 0.95)
+	# Establish the silhouette before the effect; only lower after the World
+	# has committed it. Sampling follows pause/speed like the other gestures.
+	var lifted_at := minf(0.42, checkpoint)
+	var lift := smoothstep(0.0, lifted_at, progress)
+	var lower_begin := clampf(maxf(0.72, checkpoint + 0.07), 0.72, 0.96)
+	if bool(action.committed):
+		lift *= 1.0 - smoothstep(lower_begin, 1.0, progress)
+	var direction := focus - _body.global_position
+	if Vector2(direction.x, direction.z).length_squared() > 0.006:
+		_facing = lerp_angle(_facing, atan2(direction.x, direction.z), 1.0 - exp(-19.0 * delta))
+		_visual.rotation.y = _facing
+	_art.position = _art_home
+	_gesture_time = minf(0.57 + 0.33 * progress, _anim.current_animation_length)
+	_anim.seek(_gesture_time, true, true)
+	_skeleton.force_update_all_bone_transforms()
+
+	var carry := spyglass_grip()
+	if is_zero_approx(lift):
+		_scope_pose = Transform3D(carry.basis, carry.origin - carry.basis * rest_grip)
+		return true
+	var eye := scope_eye()
+	var view_axis := (focus - eye).normalized()
+	if absf(view_axis.dot(Vector3.UP)) > 0.92:
+		view_axis = _visual.global_basis.z.normalized()
+	# One small search during the read, returning to the authored focus
+	# at the effect checkpoint rather than aiming at empty scenery.
+	var sweep_phase := clampf((progress - lifted_at) / maxf(0.001, checkpoint - lifted_at), 0.0, 1.0)
+	view_axis = view_axis.rotated(Vector3.UP, sin(TAU * sweep_phase) * deg_to_rad(3.4))
+	var up := Vector3.UP.slide(view_axis).normalized()
+	var raised := Basis(view_axis, up, view_axis.cross(up)).orthonormalized()
+	var scope_basis := carry.basis.slerp(raised, lift).orthonormalized()
+	var raised_position := eye + view_axis * SCOPE_EYE_RELIEF - raised * eyepiece
+	var contact := rest_grip.lerp(SCOPE_RIGHT_CONTACT, lift)
+	var grip_world := carry.origin.lerp(raised_position + raised * SCOPE_RIGHT_CONTACT, lift)
+	# Arc outward a little while the prop rotates, so the eyepiece doesn't
+	# cut through the face on its way in or out.
+	grip_world += view_axis * (sin(PI * lift) * 0.095)
+	var right_fingers := (raised.y * 0.84 + raised.x * 0.52 - raised.z * 0.17).normalized()
+	var right_palm_axis := (-raised.z * 0.86 + raised.x * 0.50).slide(right_fingers).normalized()
+	var right_basis := _wrist().basis.slerp(Basis(right_palm_axis, right_fingers,
+		right_palm_axis.cross(right_fingers)), lift).orthonormalized()
+	var right_offset := PALM_OFFSET.lerp(SCOPE_RIGHT_PALM, lift)
+	_aim_limb(_right_arm, _right_forearm, _right_hand,
+		grip_world - right_basis * right_offset, 1.0, raised.z * 0.83 - raised.y * 0.55, lift)
+	_set_hand_orientation(_right_hand, right_basis)
+	_scope_pose = Transform3D(scope_basis, _wrist() * right_offset - scope_basis * contact)
+
+	var support_world := _scope_pose * SCOPE_LEFT_CONTACT
+	var left_fingers := (raised.y * 0.78 + raised.x * 0.49 + raised.z * 0.39).normalized()
+	var left_palm_axis := (raised.z * 0.88 + raised.x * 0.47).slide(left_fingers).normalized()
+	var left_basis := _bone_world(_left_hand).basis.slerp(Basis(left_palm_axis, left_fingers,
+		left_palm_axis.cross(left_fingers)), lift).orthonormalized()
+	var support := smoothstep(0.05, 0.94, lift)
+	_aim_limb(_left_arm, _left_forearm, _left_hand,
+		support_world - left_basis * SCOPE_LEFT_PALM, support, -raised.z * 0.72 - raised.y * 0.73, support)
+	_set_hand_orientation(_left_hand, left_basis)
+	return true
+
+
+func scope_pose() -> Transform3D:
+	return _scope_pose
+
+
+func scope_eye() -> Vector3:
+	return _bone_world(_head) * SCOPE_RIGHT_EYE
+
+
+func scope_support_palm() -> Vector3:
+	return _bone_world(_left_hand) * SCOPE_LEFT_PALM
+
+
+func _bone_world(bone: int) -> Transform3D:
+	return (_skeleton.global_transform * _skeleton.get_bone_global_pose(bone)).orthonormalized()
+
+
 func _pose_point(in_meters: Vector3) -> Vector3:
 	return _art.global_position + _visual.global_basis.orthonormalized() * in_meters
 
@@ -300,7 +398,8 @@ func _aim_right_hand(target: Vector3, weight: float) -> void:
 	_aim_limb(_right_arm, _right_forearm, _right_hand, target, weight)
 
 
-func _aim_limb(arm: int, forearm: int, hand: int, target: Vector3, weight: float) -> void:
+func _aim_limb(arm: int, forearm: int, hand: int, target: Vector3, weight: float,
+		world_elbow_direction := Vector3.ZERO, elbow_weight := 0.0) -> void:
 	if mini(arm, mini(forearm, hand)) < 0:
 		return
 	var shoulder := _skeleton.get_bone_global_pose(arm).origin
@@ -315,6 +414,10 @@ func _aim_limb(arm: int, forearm: int, hand: int, target: Vector3, weight: float
 	var distance := clampf(shoulder.distance_to(destination), absf(upper - lower) + 0.001, upper + lower - 0.001)
 	var along := (upper * upper - lower * lower + distance * distance) / (2.0 * distance)
 	var bend := (elbow - shoulder).slide(axis).normalized()
+	if elbow_weight > 0.0:
+		var hinted_bend := (_skeleton.global_basis.inverse() * world_elbow_direction).slide(axis).normalized()
+		if not hinted_bend.is_zero_approx():
+			bend = bend.lerp(hinted_bend, elbow_weight).normalized()
 	if bend.is_zero_approx():
 		bend = Vector3.UP.slide(axis).normalized()
 	if bend.is_zero_approx():
@@ -337,8 +440,12 @@ func _rotate_bone_toward(bone: int, from: Vector3, to: Vector3) -> void:
 
 
 func _set_wrist_orientation(world_basis: Basis) -> void:
-	var parent := _skeleton.get_bone_parent(_right_hand)
+	_set_hand_orientation(_right_hand, world_basis)
+
+
+func _set_hand_orientation(bone: int, world_basis: Basis) -> void:
+	var parent := _skeleton.get_bone_parent(bone)
 	var parent_basis := (_skeleton.global_basis * _skeleton.get_bone_global_pose(parent).basis).orthonormalized()
 	var local_basis := (parent_basis.inverse() * world_basis).orthonormalized()
-	_skeleton.set_bone_pose_rotation(_right_hand, local_basis.get_rotation_quaternion())
+	_skeleton.set_bone_pose_rotation(bone, local_basis.get_rotation_quaternion())
 	_skeleton.force_update_all_bone_transforms()

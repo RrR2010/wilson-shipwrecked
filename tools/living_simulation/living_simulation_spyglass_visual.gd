@@ -10,6 +10,7 @@ var _carry: Marker3D
 var _item: Node3D
 var _flight: Tween
 var _grip_offset := Vector3.ZERO
+var _eyepiece_offset := Vector3.ZERO
 
 
 func mount(wreck: Node3D, pickup_marker: Node3D, wilson_visual: Node3D) -> void:
@@ -38,14 +39,32 @@ func mount(wreck: Node3D, pickup_marker: Node3D, wilson_visual: Node3D) -> void:
 	# The artist-authored anchor marks the center of the leather grip, not
 	# the model's origin. Offsetting the model keeps the tube inside the hand.
 	var grip := _item.find_child("ANCHOR_GRIP", true, false) as Node3D
-	if grip != null:
-		var relative := grip.transform
-		var cursor := grip.get_parent() as Node3D
-		while cursor != null and cursor != _item:
-			relative = cursor.transform * relative
-			cursor = cursor.get_parent() as Node3D
-		_grip_offset = relative.origin
+	_grip_offset = _model_offset(grip)
+	# Offset comes from the packed art, avoiding duplicate model dimensions.
+	_eyepiece_offset = _model_offset(_item.find_child("Back lens", true, false) as Node3D)
 
+
+func _model_offset(node: Node3D) -> Vector3:
+	if node == null:
+		return Vector3.ZERO
+	var relative := node.transform
+	var cursor := node.get_parent() as Node3D
+	while cursor != null and cursor != _item:
+		relative = cursor.transform * relative
+		cursor = cursor.get_parent() as Node3D
+	return relative.origin
+
+
+func grip_offset() -> Vector3:
+	return _grip_offset
+
+
+func eyepiece_offset() -> Vector3:
+	return _eyepiece_offset
+
+
+func project_scope_pose(pose: Transform3D) -> void:
+	_carry.global_transform = pose
 
 func project_grip(grip: Transform3D) -> void:
 	_carry.global_transform = Transform3D(grip.basis, grip.origin - grip.basis * _grip_offset)

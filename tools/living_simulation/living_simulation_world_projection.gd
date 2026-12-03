@@ -167,7 +167,9 @@ func _project_spyglass(is_held: bool) -> void:
 			var cot_side := _rest_pose.get_parent() as Node3D
 			_spyglass_visual.project_grip(Transform3D(cot_side.global_basis,
 				cot_side.to_global(Vector3(0.39, 0.43, 0.30))))
-		elif _gesture in [&"eat", &"build"]:
+		elif _gesture == &"spyglass":
+			_spyglass_visual.project_scope_pose(_wilson_rig.scope_pose())
+		elif _gesture in [&"eat", &"build", &"scan"]:
 			_spyglass_visual.project_stowed(_wilson_rig.belt_position(), _wilson_visual.global_basis)
 		else:
 			_spyglass_visual.project_grip(_wilson_rig.spyglass_grip())
@@ -199,8 +201,14 @@ func _project_action(snapshot: Dictionary, delta: float) -> void:
 			&"rest":
 				if _rest_pose != null and _wilson_rig.project_rest(action, _rest_pose, delta):
 					_gesture = &"sleep"
+			&"use_spyglass":
+				var focus := target.get_node_or_null("SightFocus") as Marker3D
+				if _spyglass_visual != null and focus != null and bool(snapshot.get("spyglass_held", false)) \
+						and _wilson_rig.project_spyglass_scan(action, focus.global_position, _spyglass_visual.grip_offset(),
+						_spyglass_visual.eyepiece_offset(), delta):
+					_gesture = &"spyglass"
 			&"inspect_curiosity":
-				if not snapshot.get("spyglass_held", false) and _wilson_rig.project_gesture(action, &"scan", target.global_position, delta):
+				if _wilson_rig.project_gesture(action, &"scan", target.global_position, delta):
 					_gesture = &"scan"
 	if _gesture != &"eat":
 		_clear_meal()
@@ -294,6 +302,9 @@ func _project_wilson(snapshot: Dictionary) -> void:
 				_wilson_bubble.text = "🌧 🏠"
 			_:
 				_wilson_bubble.text = "🌧 ?" if raining else ""
+
+	if _wilson_bubble != null and snapshot.get("active_action", {}).get("kind", &"") == &"use_spyglass":
+		_wilson_bubble.text = "🔭"
 
 	if _wilson_rig != null:
 		if _gesture == &"sleep" and _wilson_bubble != null:
