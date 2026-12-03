@@ -144,6 +144,26 @@ class TraceSink:
 			traces.pop_front()
 
 
+## Only the movement destination is swapped. The base executor still copies the
+## original intention bindings into ActionExecution, including the real target.
+## Different motion refs distinguish construction from rain sheltering even
+## when both intentions name the same semantic shelter.
+class ApproachActionExecutor extends TargetedActionExecutionCoordinator:
+	var _subject: RuntimeWorldRef
+	var _approach: RuntimeWorldRef
+
+	func approach_from(subject: RuntimeWorldRef, approach: RuntimeWorldRef) -> ApproachActionExecutor:
+		_subject = subject
+		_approach = approach
+		return self
+
+	func _admit(intention_state) -> Dictionary:
+		var admission := super._admit(intention_state)
+		if admission.valid and _subject.equals(admission.target_ref):
+			admission.target_ref = _approach
+		return admission
+
+
 ## Bounded broadphase of authored exposed objects, including portable tools.
 ## Metric distance and line-of-sight remain validated by SpatialQueryPort.
 class ExposedWorldCandidates:
@@ -369,6 +389,11 @@ func _bootstrap_and_start() -> void:
 	chest_marker.name = "OpaqueChestLocation"
 	add_child(chest_marker)
 	chest_marker.global_position = $Shelter.global_position + Vector3(2.5, 0.0, 1.5)
+
+	# These registry-only refs are route goals, not entities or perception targets.
+	var work_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_shelter_work_approach"))
+	var inspect_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_wreck_inspect_approach"))
+	var rest_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_cot_rest_approach"))
 	var spatial_bindings: Array = [
 		[_wilson_ref, wilson_body],
 		[_food_ref, $FoodPatch],
@@ -376,6 +401,9 @@ func _bootstrap_and_start() -> void:
 		[_shelter_ref, $Shelter],
 		[_rest_ref, $RestSpot],
 		[_curiosity_ref, $CuriositySpot],
+		[work_approach, $Shelter/WorkApproach],
+		[inspect_approach, $CuriositySpot/InspectApproach],
+		[rest_approach, $RestSpot/RestApproach],
 		[_spyglass_ref, spyglass_marker],
 		[_chest_ref, chest_marker],
 		[_gerald_ref, gerald_body],
@@ -457,9 +485,9 @@ func _bootstrap_and_start() -> void:
 		rest_action,
 		[&"actor", &"target"] as Array[StringName],
 		RequirementPredicate.all_of([]),
-		ActionDefinition.InterruptionClass.ANYTIME
+		ActionDefinition.InterruptionClass.PRE_COMMIT_ONLY
 	)
-	var rest_resolution = ActionResolutionDefinition.new(rest_action, 2.4, 0.65, [], rest_completed, &"rest_default")
+	var rest_resolution = ActionResolutionDefinition.new(rest_action, 4.8, 0.64, [], rest_completed, &"rest_default")
 	var explore_definition = ActionDefinition.new(
 		inspect_curiosity,
 		[&"actor", &"target"] as Array[StringName],
@@ -511,7 +539,7 @@ func _bootstrap_and_start() -> void:
 		tool_inspected, &"inspect_with_spyglass"
 	)
 	var pickup_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, collect_tool, pickup_definition, pickup_resolution)
-	var tool_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, investigate_with_tool, use_tool_definition, use_tool_resolution)
+	var tool_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, investigate_with_tool, use_tool_definition, use_tool_resolution).approach_from(_curiosity_ref, inspect_approach)
 	var inspect_chest_definition = ActionDefinition.new(inspect_chest_action, [&"actor", &"target", &"chest", &"item"] as Array[StringName], RequirementPredicate.property_compare(&"chest", chest_open_property, RequirementPredicate.CompareOp.EQ, false), ActionDefinition.InterruptionClass.ANYTIME)
 	var inspect_chest_resolution = ActionResolutionDefinition.new(inspect_chest_action, 2.2, 0.65, [ActionEffect.new(ActionEffect.Kind.SET_PROPERTY, &"chest", chest_open_property, true)], chest_opened_event, &"open_opaque_chest")
 	var withdraw_definition = ActionDefinition.new(withdraw_chest_action, [&"actor", &"target", &"chest", &"item"] as Array[StringName], RequirementPredicate.has_relation(&"item", inside_relation, &"chest"), ActionDefinition.InterruptionClass.ANYTIME)
@@ -529,9 +557,9 @@ func _bootstrap_and_start() -> void:
 	var withdraw_chest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, withdraw_chest_intention, withdraw_definition, withdraw_resolution)
 	var deposit_chest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, deposit_chest_intention, deposit_definition, deposit_resolution)
 	var food_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, seek_food, consume_definition, consume_resolution)
-	var rest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, seek_rest, rest_definition, rest_resolution)
-	var explore_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, seek_stimulation, explore_definition, explore_resolution)
-	var project_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, continue_shelter, shelter_action_definition, shelter_action_resolution)
+	var rest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, seek_rest, rest_definition, rest_resolution).approach_from(_rest_ref, rest_approach)
+	var explore_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, seek_stimulation, explore_definition, explore_resolution).approach_from(_curiosity_ref, inspect_approach)
+	var project_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, continue_shelter, shelter_action_definition, shelter_action_resolution).approach_from(_shelter_ref, work_approach)
 	var cover_executor = DirectTargetMotionExecutionCoordinator.new(_motion, _wilson_ref, [seek_cover])
 	var executor = CompositeSelectedIntentionExecutor.new([
 		inspect_chest_executor,
@@ -792,7 +820,8 @@ func _observed_action() -> Dictionary:
 	var target = execution.bindings.get_subject(&"target") if execution.bindings.has(&"target") else null
 	var target_node := ""
 	for pair in [[_food_ref, "FoodPatch"], [_second_food_ref, "FoodPatchFar"],
-			[_spyglass_ref, "SpyglassLocation"], [_curiosity_ref, "CuriositySpot"], [_rest_ref, "RestSpot"]]:
+			[_spyglass_ref, "SpyglassLocation"], [_curiosity_ref, "CuriositySpot"], [_rest_ref, "RestSpot"],
+			[_shelter_ref, "Shelter"]]:
 		if target != null and pair[0] != null and target.equals(pair[0]):
 			target_node = pair[1]
 			break

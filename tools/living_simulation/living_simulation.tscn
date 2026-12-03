@@ -266,8 +266,21 @@ variation = 0.37
 [node name="Shelter" type="Node3D" parent="."]
 position = Vector3(3.2, 0, 4.5)
 
+[node name="WorkApproach" type="Marker3D" parent="Shelter"]
+position = Vector3(0.95, 0, -1.43)
+
+[node name="WorkContact" type="Marker3D" parent="Shelter"]
+position = Vector3(1.02, 0.70, -0.84)
+
 [node name="RestSpot" type="Node3D" parent="."]
 position = Vector3(6.32, 0, 3.60)
+
+[node name="RestApproach" type="Marker3D" parent="RestSpot"]
+position = Vector3(1.18, 0, 0)
+
+[node name="PoseCenter" type="Marker3D" parent="RestSpot"]
+position = Vector3(0.33, 0.34, 0)
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Mat" type="MeshInstance3D" parent="RestSpot"]
 position = Vector3(0, 0.08, 0)
@@ -289,6 +302,9 @@ material_override = SubResource("WoodMaterial")
 
 [node name="CuriositySpot" type="Node3D" parent="."]
 position = Vector3(-5.5, 0, -5.55)
+
+[node name="InspectApproach" type="Marker3D" parent="CuriositySpot"]
+position = Vector3(0.05, 0, 1.23)
 
 [node name="Mast" type="MeshInstance3D" parent="CuriositySpot"]
 position = Vector3(-0.2, 1.35, 0)

@@ -14,11 +14,15 @@ const SpyglassVisual = preload("res://tools/living_simulation/living_simulation_
 const WreckVisual = preload("res://tools/living_simulation/living_simulation_wreck_visual.gd")
 const GeraldVisual = preload("res://tools/living_simulation/living_simulation_gerald_visual.gd")
 const BedVisual = preload("res://tools/living_simulation/living_simulation_bed_visual.gd")
+const ConstructionVisual = preload("res://tools/living_simulation/living_simulation_construction_visual.gd")
 const ChestVisual = preload("res://tools/living_simulation/living_simulation_chest_visual.gd")
 
 var _simulation
 var _atmosphere: Node3D
 var _gerald_art: Node3D
+var _build_art: Node3D
+var _work_contact: Marker3D
+var _rest_pose: Marker3D
 var _shelter_anchor: Node3D
 var _wilson_visual: Node3D
 var _wilson_rig: Node3D
@@ -57,6 +61,13 @@ func _ready() -> void:
 	_shelter_visual.name = "ShelterArt"
 	_shelter_anchor = _simulation.get_node("Shelter")
 	_shelter_anchor.add_child(_shelter_visual)
+	_work_contact = _shelter_anchor.get_node_or_null("WorkContact") as Marker3D
+	_rest_pose = _simulation.get_node_or_null("RestSpot/PoseCenter") as Marker3D
+	if _work_contact != null:
+		_build_art = ConstructionVisual.new()
+		_build_art.name = "ConstructionArt"
+		_shelter_anchor.add_child(_build_art)
+		_build_art.mount(_work_contact)
 	_gerald_art = GeraldVisual.new()
 	_gerald_art.name = "GeraldArt"
 	_simulation.get_node("Gerald").add_child(_gerald_art)
@@ -95,6 +106,11 @@ func _process(delta: float) -> void:
 	_project_chest(bool(snapshot.get("chest_open", false)), delta)
 	_mount_spyglass()
 	_project_action(snapshot, delta)
+	if _build_art != null:
+		var working := _gesture == &"build"
+		var mallet: Transform3D = _wilson_rig.mallet_pose() if working else Transform3D.IDENTITY
+		_build_art.project(mallet, working, int(snapshot.get("project_contributions", 0)),
+			_simulation.SHELTER_REQUIRED_CONTRIBUTIONS, delta)
 	_project_exposed_food("FoodPatch", int(snapshot.get("near_food_quantity", 0)))
 	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)))
 	_project_wilson(snapshot)
@@ -126,7 +142,13 @@ func _project_spyglass(is_held: bool) -> void:
 	if _spyglass_visual == null:
 		return
 	if _wilson_rig != null and _wilson_rig.has_grip():
-		if _gesture == &"eat":
+		if _gesture == &"sleep" and _rest_pose != null:
+			# Still owned by Wilson; keep the visible tool next to his bed
+			# instead of letting it follow the tucked sleeping hand.
+			var cot_side := _rest_pose.get_parent() as Node3D
+			_spyglass_visual.project_grip(Transform3D(cot_side.global_basis,
+				cot_side.to_global(Vector3(0.39, 0.43, 0.30))))
+		elif _gesture in [&"eat", &"build"]:
 			_spyglass_visual.project_stowed(_wilson_rig.belt_position(), _wilson_visual.global_basis)
 		else:
 			_spyglass_visual.project_grip(_wilson_rig.spyglass_grip())
@@ -152,6 +174,12 @@ func _project_action(snapshot: Dictionary, delta: float) -> void:
 			&"pick_up_tool":
 				if _spyglass_visual != null and _wilson_rig.project_gesture(action, &"pickup_waist", _spyglass_visual.home_position(), delta, GRAB_SPYGLASS_SECONDS, 2.25, true):
 					_gesture = &"pickup"
+			&"contribute_shelter":
+				if _work_contact != null and _wilson_rig.project_construction(action, _work_contact.global_position, delta):
+					_gesture = &"build"
+			&"rest":
+				if _rest_pose != null and _wilson_rig.project_rest(action, _rest_pose, delta):
+					_gesture = &"sleep"
 			&"inspect_curiosity":
 				if not snapshot.get("spyglass_held", false) and _wilson_rig.project_gesture(action, &"scan", target.global_position, delta):
 					_gesture = &"scan"
@@ -233,6 +261,7 @@ func _project_wilson(snapshot: Dictionary) -> void:
 	var raining := String(snapshot.get("weather", &"")) == "rain"
 	var arrived := int(snapshot.get("motion_status", -1)) == MOTION_ARRIVED
 	if _wilson_bubble != null:
+		_wilson_bubble.position = Vector3(0.0, 2.65, 0.0)
 		match intention:
 			"SemanticIntentionId:seek_food":
 				_wilson_bubble.text = "🌧  🍖" if raining else "🍖"
@@ -248,16 +277,20 @@ func _project_wilson(snapshot: Dictionary) -> void:
 				_wilson_bubble.text = "🌧 ?" if raining else ""
 
 	if _wilson_rig != null:
+		if _gesture == &"sleep" and _wilson_bubble != null:
+			_wilson_bubble.text = "💤"
+			_wilson_bubble.global_position = _wilson_rig.sleep_bubble_position()
 		return
 	if _wilson_visual == null:
 		return
 	_wilson_visual.position = Vector3.ZERO
 	_wilson_visual.rotation_degrees = Vector3.ZERO
 	_wilson_visual.scale = Vector3.ONE
-	if intention.contains("seek_rest") and arrived:
-		_wilson_visual.position = Vector3(0.0, 0.30, 0.0)
-		_wilson_visual.rotation_degrees = Vector3(0.0, 0.0, -68.0)
-		_wilson_visual.scale = Vector3(1.0, 0.9, 1.0)
+	if snapshot.get("active_action", {}).get("kind", &"") == &"rest" and _rest_pose != null:
+		var cot := _rest_pose.get_parent() as Node3D
+		_wilson_visual.global_position = cot.to_global(Vector3(0.62, 0.58, 0.0))
+		_wilson_visual.rotation_degrees.z = 90.0
+		_wilson_visual.scale = Vector3(0.82, 0.92, 0.82)
 	elif intention.contains("continue_shelter_project") and arrived:
 		_wilson_visual.rotation_degrees = Vector3(0.0, 0.0, 8.0)
 	elif intention.contains("seek_stimulation") and arrived:

@@ -92,7 +92,12 @@ hand anchor for the spyglass. Grounded berry eating and spyglass pickup play
 the contact animations. Fruit and spyglass handoffs project the World change;
 no animation callback grants possession or consumes stock. An ordinary relic
 inspection uses the scan gesture when Wilson doesn't hold the spyglass.
-The rest and celebration clips are not triggered yet.
+Rest uses the existing stand-up motion backwards to lie on the cot, then plays
+it forward on waking. The optional `construct` clip in the updated local
+`wilson_animated.scn` synchronizes the mallet strike to shelter progress.
+To update an existing checkout, replace only that packed scene from the local
+animation bundle. Without it the diorama still runs; older rigs still play
+rest, but lack the dedicated construction motion. Celebration is not triggered.
 
 ## Current focus: from functioning to entertaining
 
