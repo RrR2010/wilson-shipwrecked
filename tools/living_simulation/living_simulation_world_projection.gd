@@ -131,7 +131,8 @@ func _process(delta: float) -> void:
 	_project_exposed_food("FoodPatch", int(snapshot.get("near_food_quantity", 0)))
 	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)))
 	_project_wilson(snapshot)
-	_project_spyglass(bool(snapshot.get("spyglass_held", false)))
+	_project_chest_parcel(snapshot)
+	_project_spyglass(bool(snapshot.get("spyglass_held", false)), bool(snapshot.get("chest_item_held", false)))
 	_project_gerald(snapshot, delta)
 	if _spatial_debug_labels.is_empty():
 		_project_spatial_diagnostics()
@@ -157,7 +158,7 @@ func _mount_spyglass() -> void:
 		_spyglass_visual.mount(wreck, pickup_marker, _wilson_visual)
 
 
-func _project_spyglass(is_held: bool) -> void:
+func _project_spyglass(is_held: bool, parcel_held := false) -> void:
 	if _spyglass_visual == null:
 		return
 	if _wilson_rig != null and _wilson_rig.has_grip():
@@ -169,7 +170,7 @@ func _project_spyglass(is_held: bool) -> void:
 				cot_side.to_global(Vector3(0.39, 0.43, 0.30))))
 		elif _gesture == &"spyglass":
 			_spyglass_visual.project_scope_pose(_wilson_rig.scope_pose())
-		elif _gesture in [&"eat", &"build", &"scan"]:
+		elif parcel_held or _gesture in [&"eat", &"build", &"scan", &"chest_open", &"chest_transfer"]:
 			_spyglass_visual.project_stowed(_wilson_rig.belt_position(), _wilson_visual.global_basis)
 		else:
 			_spyglass_visual.project_grip(_wilson_rig.spyglass_grip())
@@ -207,6 +208,9 @@ func _project_action(snapshot: Dictionary, delta: float) -> void:
 						and _wilson_rig.project_spyglass_scan(action, focus.global_position, _spyglass_visual.grip_offset(),
 						_spyglass_visual.eyepiece_offset(), delta):
 					_gesture = &"spyglass"
+			&"inspect_chest", &"withdraw_chest_item", &"deposit_chest_item":
+				if _chest_visual != null and _wilson_rig.project_chest_gesture(action, _chest_visual, delta):
+					_gesture = &"chest_open" if action.kind == &"inspect_chest" else &"chest_transfer"
 			&"inspect_curiosity":
 				if _wilson_rig.project_gesture(action, &"scan", target.global_position, delta):
 					_gesture = &"scan"
@@ -265,10 +269,23 @@ func _project_chest(is_open: bool, delta: float) -> void:
 			return
 		_chest_visual = ChestVisual.new()
 		_chest_visual.name = "SalvageChestVisual"
-		# The Blender +Y front imports as Godot -Z. Face the gameplay camera at +Z.
-		_chest_visual.rotation.y = PI + deg_to_rad(18.0)
 		anchor.add_child(_chest_visual)
 	_chest_visual.project_open_state(is_open, delta)
+
+
+func _project_chest_parcel(snapshot: Dictionary) -> void:
+	if _chest_visual == null or _wilson_visual == null:
+		return
+	var carry := Transform3D(_wilson_visual.global_basis.orthonormalized(),
+		_wilson_visual.to_global(Vector3(-0.43, 0.69, 0.30)))
+	if _wilson_rig != null and _wilson_rig.has_grip():
+		if _gesture == &"chest_transfer" or _gesture == &"":
+			carry = _wilson_rig.ration_hand_pose()
+		else:
+			var hip: Vector3 = _wilson_rig.belt_position()
+			carry.origin = hip - _wilson_visual.global_basis.x.normalized() * 0.62
+	_chest_visual.project_parcel(bool(snapshot.get("chest_item_inside", false)),
+		bool(snapshot.get("chest_item_held", false)), carry)
 
 
 ## Visual only: the fruit props reflect World quantity but never grant perception.
@@ -321,6 +338,11 @@ func _project_wilson(snapshot: Dictionary) -> void:
 		_wilson_visual.global_position = cot.to_global(Vector3(0.62, 0.58, 0.0))
 		_wilson_visual.rotation_degrees.z = 90.0
 		_wilson_visual.scale = Vector3(0.82, 0.92, 0.82)
+	elif snapshot.get("active_action", {}).get("target_node", "") == "OpaqueChestLocation" and _chest_visual != null:
+		var direction := _chest_visual.global_position - _wilson_visual.global_position
+		var action: Dictionary = snapshot.active_action
+		var progress := clampf(float(action.elapsed) / float(action.duration), 0.0, 1.0)
+		_wilson_visual.rotation = Vector3(-sin(PI * progress) * 0.25, atan2(-direction.x, -direction.z), 0.0)
 	elif intention.contains("continue_shelter_project") and arrived:
 		_wilson_visual.rotation_degrees = Vector3(0.0, 0.0, 8.0)
 	elif intention.contains("seek_stimulation") and arrived:

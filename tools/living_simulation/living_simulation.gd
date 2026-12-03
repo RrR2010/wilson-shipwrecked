@@ -378,14 +378,11 @@ func _bootstrap_and_start() -> void:
 	spyglass_marker.name = "SpyglassLocation"
 	add_child(spyglass_marker)
 	spyglass_marker.global_position = $CuriositySpot.global_position + Vector3(1.65, 0.0, 0.14)
-	var chest_marker = Marker3D.new()
-	chest_marker.name = "OpaqueChestLocation"
-	add_child(chest_marker)
-	chest_marker.global_position = $Shelter.global_position + Vector3(2.5, 0.0, 1.5)
 
 	# These registry-only refs are route goals, not entities or perception targets.
 	var work_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_shelter_work_approach"))
 	var inspect_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_wreck_inspect_approach"))
+	var chest_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_chest_approach"))
 	var rest_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_cot_rest_approach"))
 	var spatial_bindings: Array = [
 		[_wilson_ref, wilson_body],
@@ -398,7 +395,8 @@ func _bootstrap_and_start() -> void:
 		[inspect_approach, $CuriositySpot/InspectApproach],
 		[rest_approach, $RestSpot/RestApproach],
 		[_spyglass_ref, spyglass_marker],
-		[_chest_ref, chest_marker],
+		[_chest_ref, $OpaqueChestLocation],
+		[chest_approach, $OpaqueChestLocation/ChestApproach],
 		[_gerald_ref, gerald_body],
 		[RuntimeWorldRef.place(gerald_roost), $GeraldTargets/Roost],
 		[RuntimeWorldRef.place(gerald_beach), $GeraldTargets/Beach],
@@ -546,9 +544,9 @@ func _bootstrap_and_start() -> void:
 		ActionEffect.new(ActionEffect.Kind.CREATE_RELATION, &"item", inside_relation, null, &"chest"),
 		ActionEffect.record_execution_receipt(&"chest", chest_cycle_receipt),
 	], chest_deposited_event, &"redeposit_chest_food")
-	var inspect_chest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, inspect_chest_intention, inspect_chest_definition, inspect_chest_resolution)
-	var withdraw_chest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, withdraw_chest_intention, withdraw_definition, withdraw_resolution)
-	var deposit_chest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, deposit_chest_intention, deposit_definition, deposit_resolution)
+	var inspect_chest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, inspect_chest_intention, inspect_chest_definition, inspect_chest_resolution).approach_from(_chest_ref, chest_approach)
+	var withdraw_chest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, withdraw_chest_intention, withdraw_definition, withdraw_resolution).approach_from(_chest_ref, chest_approach)
+	var deposit_chest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, deposit_chest_intention, deposit_definition, deposit_resolution).approach_from(_chest_ref, chest_approach)
 	var food_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, seek_food, consume_definition, consume_resolution)
 	var rest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, seek_rest, rest_definition, rest_resolution).approach_from(_rest_ref, rest_approach)
 	var explore_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, seek_stimulation, explore_definition, explore_resolution).approach_from(_curiosity_ref, inspect_approach)
@@ -788,6 +786,7 @@ func observation_snapshot() -> Dictionary:
 		"grounded_explorations": _trace_sink.grounded_explorations,
 		"chest_open": false if _tool_world_query == null else _tool_world_query.get_instance_property(_chest_ref, DomainId.property(&"chest_open")) == true,
 		"chest_contents_known": false if _owners == null else _owners.beliefs.get_entry(BeliefProposition.new(EpistemicClaim.relation_claim(_chest_item_ref, DomainId.relation_type(&"inside"), _chest_ref))) != null,
+		"chest_item_inside": false if _tool_world_query == null else not _tool_world_query.find_relations(DomainId.relation_type(&"inside"), _chest_item_ref, _chest_ref).is_empty(),
 		"chest_item_held": false if _tool_world_query == null else not _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), _chest_item_ref, _wilson_ref).is_empty(),
 		"spyglass_held": false if _tool_world_query == null else not _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), _spyglass_ref, _wilson_ref).is_empty(),
 		"grounded_intention_completions": _trace_sink.grounded_intention_completions,

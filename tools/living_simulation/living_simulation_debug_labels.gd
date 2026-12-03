@@ -13,14 +13,14 @@ const INTENTS := {
 	"seek_food":"Buscar alimento", "seek_rest":"Descansar", "seek_stimulation":"Explorar",
 	"continue_shelter_project":"Construir a cabana", "seek_safer_cover":"Buscar abrigo da chuva",
 	"collect_spyglass":"Recolher a luneta", "investigate_with_spyglass":"Explorar com a luneta",
-	"inspect_chest":"Abrir o baú", "withdraw_chest_item":"Retirar item do baú",
-	"deposit_chest_item":"Guardar item no baú",
+	"inspect_chest":"Abrir o baú", "withdraw_chest_item":"Retirar provisões do baú",
+	"deposit_chest_item":"Guardar provisões no baú",
 }
 const ACTIONS := {
 	"consume_food":"Comendo", "rest":"Descansando", "inspect_curiosity":"Examinando o naufrágio",
 	"contribute_shelter":"Trabalhando na cabana", "pick_up_tool":"Pegando a luneta",
 	"use_spyglass":"Observando com a luneta", "inspect_chest":"Abrindo o baú",
-	"withdraw_chest_item":"Retirando item do baú", "deposit_chest_item":"Guardando item no baú",
+	"withdraw_chest_item":"Retirando provisões do baú", "deposit_chest_item":"Guardando provisões no baú",
 }
 const SOURCE := {
 	"project":"Obra ainda em andamento.",

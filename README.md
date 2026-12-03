@@ -99,9 +99,9 @@ repository.
 
 The rig blends idle and walk based on Wilson's movement and provides the right
 hand anchor for the spyglass. Grounded berry eating and spyglass pickup play
-the contact animations. Fruit and spyglass handoffs project the World change;
+the contact animations. Prop handoffs project the World change;
 no animation callback grants possession or consumes stock. An ordinary relic
-inspection uses the scan gesture when Wilson doesn't hold the spyglass.
+inspection uses the scan gesture; the spyglass is raised for the separate tool action.
 Rest uses the existing stand-up motion backwards to lie on the cot, then plays
 it forward on waking. The optional `construct` clip in the updated local
 `wilson_animated.scn` synchronizes the mallet strike to shelter progress.
@@ -113,6 +113,11 @@ For the telescope inspection, Wilson raises the same carried spyglass to
 his right eye, supports it with his left hand, tracks the wreck briefly,
 and lowers it after the semantic inspection. The bare-eye gesture stays
 distinct. This pose uses the existing rig, so no new animation ZIP is needed.
+
+At the camp chest, Wilson approaches from outside, reaches for the latch and
+then handles the visible ration bundle. The same bundle follows the chest
+and hand across the authoritative withdrawal and deposit; the spyglass stays
+with Wilson. The chest and bundle also work without the optional character rig.
 
 ## Current focus: from functioning to entertaining
 

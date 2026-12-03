@@ -272,6 +272,13 @@ position = Vector3(0.95, 0, -1.43)
 [node name="WorkContact" type="Marker3D" parent="Shelter"]
 position = Vector3(1.02, 0.70, -0.84)
 
+[node name="OpaqueChestLocation" type="Marker3D" parent="."]
+position = Vector3(5.7, 0, 6)
+rotation_degrees = Vector3(0, 198, 0)
+
+[node name="ChestApproach" type="Marker3D" parent="OpaqueChestLocation"]
+position = Vector3(0.27, 0, -1.00)
+
 [node name="RestSpot" type="Node3D" parent="."]
 position = Vector3(6.32, 0, 3.60)
 

@@ -17,6 +17,11 @@ const MALLET_HEAD_OFFSET := 0.30
 const SLEEP_POSE := 0.9
 const STANDING_POSE := 6.10
 # Eye position on the painted Wilson head, in unscaled bone-axis scene meters.
+const PARCEL_PALM := Vector3(0.013, 0.115, 0.026)
+const PARCEL_KNOT_HEIGHT := 0.115
+const CHEST_BEND_START := 0.56
+const CHEST_FULL_BEND := 1.43
+
 const SCOPE_RIGHT_EYE := Vector3(-0.092, 0.251, 0.184)
 const SCOPE_EYE_RELIEF := 0.052
 const SCOPE_RIGHT_CONTACT := Vector3(-0.371, -0.070, 0.061)
@@ -306,6 +311,81 @@ func project_spyglass_scan(action: Dictionary, focus: Vector3, rest_grip: Vector
 		support_world - left_basis * SCOPE_LEFT_PALM, support, -raised.z * 0.72 - raised.y * 0.73, support)
 	_set_hand_orientation(_left_hand, left_basis)
 	return true
+
+
+## Use just the planted-feet portion of the forage clip. The spine bends
+## over the rim but the arm follows the latch or ration knot, not the clip's berry.
+func project_chest_gesture(action: Dictionary, chest: Node3D, delta: float) -> bool:
+	if not has_grip() or not _anim.has_animation(&"forage_eat"):
+		return false
+	var duration := float(action.duration)
+	var checkpoint := duration * float(action.commit_fraction)
+	var sample := _gesture_sample(action, &"forage_eat", delta)
+	var approach := smoothstep(0.0, checkpoint, minf(sample, checkpoint))
+	var recover := 0.0
+	if bool(action.committed):
+		if _commit_sample < 0.0:
+			_commit_sample = _observed_elapsed
+		var after := checkpoint + _since_sample if _observed_elapsed == _commit_sample else sample
+		recover = smoothstep(checkpoint, duration, after)
+	var reach := approach * (1.0 - recover)
+	var opening: bool = action.kind == &"inspect_chest"
+	var contact: Vector3 = chest.latch_position() if opening else chest.parcel_position() + Vector3.UP * PARCEL_KNOT_HEIGHT
+	# World may admit the next action on the same step that opens the lid.
+	# Carry the latch gesture into the beginning of the reach rather than
+	# snapping back to idle while the lid is still in flight.
+	var from_latch := 0.0
+	if action.kind == &"withdraw_chest_item":
+		from_latch = 1.0 - smoothstep(0.10, 0.87, float(chest.lid_progress()))
+
+	# Face the chest itself, not a moving hinge or the decorative prop.
+	var direction := chest.global_position - _body.global_position
+	if Vector2(direction.x, direction.z).length_squared() > 0.006:
+		_facing = lerp_angle(_facing, atan2(direction.x, direction.z) - 0.16, 1.0 - exp(-24.0 * delta))
+		_visual.rotation.y = _facing
+	_art.position = _art_home
+	var bend := lerpf(reach, 0.72, from_latch)
+	if opening:
+		# A modest stoop to find the latch, followed by a separate peek over the rim.
+		bend = 0.72 * reach
+		if action.committed:
+			bend = lerpf(bend, 0.80, sin(PI * recover))
+	_gesture_time = lerpf(CHEST_BEND_START, CHEST_FULL_BEND, bend)
+	_anim.seek(_gesture_time, true, true)
+	_skeleton.force_update_all_bone_transforms()
+
+	var weight := maxf(reach, from_latch)
+	if opening and action.committed:
+		# Follow the lid up through the first part of its travel, then let go.
+		weight *= 1.0 - smoothstep(0.06, 0.47, recover)
+	var forward := _visual.global_basis.z.normalized()
+	var right := -_visual.global_basis.x.normalized()
+	var fingers := (0.24 * forward - Vector3.UP).normalized()
+	var palm_axis := (-right).slide(fingers).normalized()
+	var hand_basis := _wrist().basis.slerp(Basis(palm_axis, fingers, palm_axis.cross(fingers)), weight).orthonormalized()
+	var aim := (_wrist() * PARCEL_PALM).lerp(contact, weight)
+	if not opening:
+		# Clear the front plank on the way in and on the way out, without
+		# moving the parcel in the chest before World transfers ownership.
+		var above := contact + Vector3.UP * 0.38
+		var idle := _wrist() * PARCEL_PALM
+		aim = idle.lerp(above, smoothstep(0.0, 0.66, reach))
+		aim.y += sin(PI * smoothstep(0.0, 0.47, reach)) * 0.16
+		aim = aim.lerp(contact, smoothstep(0.69, 1.0, reach))
+		if from_latch > 0.0:
+			aim = aim.lerp(chest.latch_position(), from_latch)
+	_aim_limb(_right_arm, _right_forearm, _right_hand,
+		aim - hand_basis * PARCEL_PALM, 1.0, right + Vector3.UP * 0.12, 0.9 * weight)
+	_set_wrist_orientation(hand_basis)
+	return true
+
+
+func chest_hand_contact() -> Vector3:
+	return _wrist() * PARCEL_PALM
+
+
+func ration_hand_pose() -> Transform3D:
+	return Transform3D(_visual.global_basis.orthonormalized(), chest_hand_contact() - Vector3.UP * PARCEL_KNOT_HEIGHT)
 
 
 func scope_pose() -> Transform3D:
