@@ -7,6 +7,7 @@ const MILESTONES := {
 	"CrossBeam": 45, "RoofA": 60, "RoofB": 75, "RoofC": 90,
 }
 const SETTLE_SECONDS := 0.29
+const FRAME_SCALE := Vector3(1.18, 1.39, 1.10)
 
 var _started := false
 var _stages := {}
@@ -20,6 +21,11 @@ func _ready() -> void:
 	for key in MILESTONES:
 		var piece := model.find_child(key, true, false) as Node3D
 		assert(piece != null, "Shelter model is missing stage " + key)
+		# Widen the footprint and raise the eaves, not the campsite/palm or mat.
+		var fit := FRAME_SCALE
+		if key == "SleepingArea" or key == "BaseFrame":
+			fit.y = 1.0
+		piece.scale *= fit
 		_stages[key] = piece
 		_rests[key] = piece.position
 		piece.hide()

@@ -9,13 +9,15 @@ var _home: Marker3D
 var _carry: Marker3D
 var _item: Node3D
 var _flight: Tween
+var _grip_offset := Vector3.ZERO
 
 
 func mount(wreck: Node3D, pickup_marker: Node3D, wilson_visual: Node3D) -> void:
 	var crate := CRATE.instantiate() as Node3D
 	crate.name = "WreckCrateVisual"
-	crate.position = Vector3(0.95, 0.0, 0.0)
 	wreck.add_child(crate)
+	crate.global_position = pickup_marker.global_position + Vector3(-0.55, 0.0, 0.0)
+	crate.rotation.y = deg_to_rad(-8.0)
 
 	_home = Marker3D.new()
 	_home.name = "SpyglassRestAnchor"
@@ -33,15 +35,29 @@ func mount(wreck: Node3D, pickup_marker: Node3D, wilson_visual: Node3D) -> void:
 
 	_item = SPYGLASS.instantiate() as Node3D
 	_item.name = "SpyglassModel"
+	# The artist-authored anchor marks the center of the leather grip, not
+	# the model's origin. Offsetting the model keeps the tube inside the hand.
+	var grip := _item.find_child("ANCHOR_GRIP", true, false) as Node3D
+	if grip != null:
+		var relative := grip.transform
+		var cursor := grip.get_parent() as Node3D
+		while cursor != null and cursor != _item:
+			relative = cursor.transform * relative
+			cursor = cursor.get_parent() as Node3D
+		_grip_offset = relative.origin
 
 
-func project_grip(grip_position: Vector3) -> void:
-	# The marker keeps its authored orientation; only its position tracks the hand.
-	_carry.global_position = grip_position
+func project_grip(grip: Transform3D) -> void:
+	_carry.global_transform = Transform3D(grip.basis, grip.origin - grip.basis * _grip_offset)
+
+
+func project_stowed(at: Vector3, facing: Basis) -> void:
+	var angled := facing.orthonormalized() * Basis(Vector3.FORWARD, deg_to_rad(74.0))
+	project_grip(Transform3D(angled, at))
 
 
 func home_position() -> Vector3:
-	return _home.global_position
+	return _home.to_global(_grip_offset)
 
 
 func project_possession(is_held: bool, animated_contact := false) -> void:

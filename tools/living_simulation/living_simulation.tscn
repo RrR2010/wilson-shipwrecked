@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation_camera.gd" id="5_camera"]
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation_island_visual.gd" id="6_shore"]
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation_fruit_visual.gd" id="7_fruit"]
+[ext_resource type="Script" path="res://tools/living_simulation/living_simulation_atmosphere.gd" id="8_atmosphere"]
 
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation.gd" id="1_script"]
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation_calibration_overlay.gd" id="2_overlay"]
@@ -83,11 +84,6 @@ albedo_color = Color(0.95, 0.32, 0.04, 1)
 emission_enabled = true
 emission = Color(0.75, 0.18, 0.02, 1)
 emission_energy_multiplier = 1.4
-
-[sub_resource type="StandardMaterial3D" id="RainMaterial"]
-albedo_color = Color(0.42, 0.68, 0.92, 0.6)
-transparency = 1
-roughness = 0.3
 
 [sub_resource type="CapsuleMesh" id="WilsonBodyMesh"]
 material = SubResource("WilsonBodyMaterial")
@@ -215,51 +211,6 @@ scale = Vector3(0.28, 0.65, 0.28)
 mesh = SubResource("SmallBoxMesh")
 material_override = SubResource("FireMaterial")
 
-[node name="RainVisual" type="Node3D" parent="."]
-visible = false
-
-[node name="Drop1" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(-7, 4.5, -4)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.2, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop2" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(-4, 4.2, 1)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.0, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop3" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(-1, 4.7, -2.5)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.4, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop4" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(2, 4.3, 3.5)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.1, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop5" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(5, 4.8, -4.5)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.5, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop6" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(7, 4.4, 1.5)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.2, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
 [node name="Wilson" type="CharacterBody3D" parent="."]
 position = Vector3(-6, 0, 1)
 collision_layer = 1
@@ -316,7 +267,7 @@ variation = 0.37
 position = Vector3(3.2, 0, 4.5)
 
 [node name="RestSpot" type="Node3D" parent="."]
-position = Vector3(5.6, 0, 4.1)
+position = Vector3(6.32, 0, 3.60)
 
 [node name="Mat" type="MeshInstance3D" parent="RestSpot"]
 position = Vector3(0, 0.08, 0)
@@ -337,7 +288,7 @@ mesh = SubResource("SmallBoxMesh")
 material_override = SubResource("WoodMaterial")
 
 [node name="CuriositySpot" type="Node3D" parent="."]
-position = Vector3(-6.0, 0, -4.2)
+position = Vector3(-5.5, 0, -5.55)
 
 [node name="Mast" type="MeshInstance3D" parent="CuriositySpot"]
 position = Vector3(-0.2, 1.35, 0)
@@ -436,6 +387,9 @@ projection = 1
 size = 20.5
 current = true
 script = ExtResource("5_camera")
+
+[node name="DioramaAtmosphere" type="Node3D" parent="."]
+script = ExtResource("8_atmosphere")
 
 [node name="WorldProjection" type="Node" parent="."]
 script = ExtResource("3_projection")

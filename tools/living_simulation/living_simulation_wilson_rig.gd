@@ -8,6 +8,8 @@ const DEFAULT_WALK_RATE := 1.48
 const START_SPEED := 0.17
 const STOP_SPEED := 0.09
 const CROSSFADE := 0.18
+const PALM_OFFSET := Vector3(0.052, 0.082, 0.020)
+const TOOL_ANGLE := deg_to_rad(29.0)
 
 var _body: CharacterBody3D
 var _visual: Node3D
@@ -92,9 +94,18 @@ func has_grip() -> bool:
 	return _right_hand >= 0
 
 
+func _wrist() -> Transform3D:
+	var hand := _skeleton.global_transform * _skeleton.get_bone_global_pose(_right_hand)
+	return hand.orthonormalized()
+
+
 func right_grip_position() -> Vector3:
-	var hand := _skeleton.get_bone_global_pose(_right_hand)
-	return _skeleton.global_transform * hand.origin
+	return _wrist().origin
+
+
+func spyglass_grip() -> Transform3D:
+	var wrist := _wrist()
+	return Transform3D(wrist.basis * Basis(Vector3.UP, TOOL_ANGLE), wrist * PALM_OFFSET)
 
 
 ## The simulation clock leads. Sample the clip at the corresponding pose; no
@@ -146,10 +157,17 @@ func project_gesture(action: Dictionary, clip: StringName, target: Vector3, delt
 		var weight := smoothstep(contact_time - 0.48, contact_time - 0.06, _gesture_time)
 		weight *= 1.0 - smoothstep(contact_time, contact_time + 0.22, _gesture_time)
 		if weight > 0.0:
-			_aim_right_hand(target, weight)
+			var with_tool := clip == &"pickup_waist"
+			var wrist := _wrist()
+			var aim := target - wrist.basis * PALM_OFFSET if with_tool else target
+			_aim_right_hand(aim, weight)
+			if with_tool:
+				# Let the reaching arm move, but preserve the authored palm
+				# orientation so the grasp remains aligned with the prop.
+				_set_wrist_orientation(wrist.basis)
 			# Close small residual gaps when a berry hangs on the far side of
 			# the shrub. This is visual weight shift, never actor movement.
-			var remaining := target - right_grip_position()
+			var remaining := target - (spyglass_grip().origin if with_tool else right_grip_position())
 			if remaining.length() > 0.08:
 				var lean := remaining.limit_length(0.22) * weight * smoothstep(0.08, 0.16, remaining.length())
 				lean.y = clampf(lean.y, -0.06, 0.06)
@@ -206,4 +224,12 @@ func _rotate_bone_toward(bone: int, from: Vector3, to: Vector3) -> void:
 	var turn := Quaternion(from.normalized(), to.normalized())
 	var local_turn := parent_rotation.inverse() * turn * parent_rotation
 	_skeleton.set_bone_pose_rotation(bone, (local_turn * _skeleton.get_bone_pose_rotation(bone)).normalized())
+	_skeleton.force_update_all_bone_transforms()
+
+
+func _set_wrist_orientation(world_basis: Basis) -> void:
+	var parent := _skeleton.get_bone_parent(_right_hand)
+	var parent_basis := (_skeleton.global_basis * _skeleton.get_bone_global_pose(parent).basis).orthonormalized()
+	var local_basis := (parent_basis.inverse() * world_basis).orthonormalized()
+	_skeleton.set_bone_pose_rotation(_right_hand, local_basis.get_rotation_quaternion())
 	_skeleton.force_update_all_bone_transforms()

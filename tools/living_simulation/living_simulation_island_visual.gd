@@ -106,12 +106,18 @@ func _tri(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ca: Color, c
 	if normal.y < 0.0:
 		normal = -normal
 	surface.set_normal(normal)
-	surface.set_color(ca)
+	surface.set_color(_coast_vertex_color(ca))
 	surface.add_vertex(a)
-	surface.set_color(cb)
+	surface.set_color(_coast_vertex_color(cb))
 	surface.add_vertex(b)
-	surface.set_color(cc)
+	surface.set_color(_coast_vertex_color(cc))
 	surface.add_vertex(c)
+
+
+func _coast_vertex_color(swatch: Color) -> Color:
+	# SurfaceTool colors feed albedo directly. Bring the sRGB swatches most of
+	# the way to linear so the sun doesn't turn grass and sand fluorescent.
+	return swatch.lerp(swatch.srgb_to_linear(), 0.72)
 
 
 func _build_shore_rocks() -> void:

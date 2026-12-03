@@ -11,12 +11,15 @@ const GRAB_SPYGLASS_SECONDS := 1.04
 const RigDriver = preload("res://tools/living_simulation/living_simulation_wilson_rig.gd")
 const ShelterVisual = preload("res://tools/living_simulation/living_simulation_shelter_visual.gd")
 const SpyglassVisual = preload("res://tools/living_simulation/living_simulation_spyglass_visual.gd")
+const WreckVisual = preload("res://tools/living_simulation/living_simulation_wreck_visual.gd")
+const GeraldVisual = preload("res://tools/living_simulation/living_simulation_gerald_visual.gd")
+const BedVisual = preload("res://tools/living_simulation/living_simulation_bed_visual.gd")
 const ChestVisual = preload("res://tools/living_simulation/living_simulation_chest_visual.gd")
 
 var _simulation
-var _world_environment: WorldEnvironment
-var _sun: DirectionalLight3D
-var _rain_visual: Node3D
+var _atmosphere: Node3D
+var _gerald_art: Node3D
+var _shelter_anchor: Node3D
 var _wilson_visual: Node3D
 var _wilson_rig: Node3D
 var _wilson_bubble: Label3D
@@ -33,17 +36,11 @@ var _meal_initial_quantity := 0
 var _meal_consumed := false
 var _gesture: StringName = &""
 
-var _clear_background := Color(0.16, 0.37, 0.55, 1.0)
-var _rain_background := Color(0.075, 0.13, 0.2, 1.0)
-var _clear_ambient := Color(0.72, 0.78, 0.84, 1.0)
-var _rain_ambient := Color(0.38, 0.45, 0.57, 1.0)
-
 
 func _ready() -> void:
 	_simulation = get_parent()
-	_world_environment = _simulation.get_node_or_null("WorldEnvironment") as WorldEnvironment
-	_sun = _simulation.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
-	_rain_visual = _simulation.get_node_or_null("RainVisual") as Node3D
+	_atmosphere = _simulation.get_node("DioramaAtmosphere")
+	_atmosphere.mount(_simulation.get_node("WorldEnvironment"), _simulation.get_node("DirectionalLight3D"))
 	_wilson_visual = _simulation.get_node_or_null("Wilson/VisualRoot") as Node3D
 	var wilson := _simulation.get_node_or_null("Wilson") as CharacterBody3D
 	if _wilson_visual != null and wilson != null:
@@ -58,7 +55,18 @@ func _ready() -> void:
 	_gerald_bubble = _simulation.get_node_or_null("Gerald/StateBubble") as Label3D
 	_shelter_visual = ShelterVisual.new()
 	_shelter_visual.name = "ShelterArt"
-	_simulation.get_node("Shelter").add_child(_shelter_visual)
+	_shelter_anchor = _simulation.get_node("Shelter")
+	_shelter_anchor.add_child(_shelter_visual)
+	_gerald_art = GeraldVisual.new()
+	_gerald_art.name = "GeraldArt"
+	_simulation.get_node("Gerald").add_child(_gerald_art)
+	var bed_art := BedVisual.new()
+	bed_art.name = "BedArt"
+	_simulation.get_node("RestSpot").add_child(bed_art)
+
+	var wreck_art := WreckVisual.new()
+	wreck_art.name = "WreckArt"
+	_simulation.get_node("CuriositySpot").add_child(wreck_art)
 
 	# Keep visible props honest: the campfire has no authored affordance yet, so it
 	# should not read like an interactable object in this calibration scene.
@@ -81,7 +89,8 @@ func _process(delta: float) -> void:
 	if _simulation == null or not _simulation.has_method("observation_snapshot"):
 		return
 	var snapshot: Dictionary = _simulation.observation_snapshot()
-	_project_weather(String(snapshot.get("weather", &"")))
+	if _atmosphere.is_inside_tree():
+		_atmosphere.project(snapshot, delta, _shelter_anchor.global_position, _simulation.SHELTER_REQUIRED_CONTRIBUTIONS)
 	_project_shelter(int(snapshot.get("project_contributions", 0)))
 	_project_chest(bool(snapshot.get("chest_open", false)), delta)
 	_mount_spyglass()
@@ -90,7 +99,7 @@ func _process(delta: float) -> void:
 	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)))
 	_project_wilson(snapshot)
 	_project_spyglass(bool(snapshot.get("spyglass_held", false)))
-	_project_gerald(snapshot)
+	_project_gerald(snapshot, delta)
 	if _diagnostics_visible:
 		_project_spatial_diagnostics()
 		_project_wilson_diagnostics()
@@ -117,8 +126,10 @@ func _project_spyglass(is_held: bool) -> void:
 	if _spyglass_visual == null:
 		return
 	if _wilson_rig != null and _wilson_rig.has_grip():
-		var grip: Vector3 = _wilson_rig.belt_position() if _gesture == &"eat" else _wilson_rig.right_grip_position()
-		_spyglass_visual.project_grip(grip)
+		if _gesture == &"eat":
+			_spyglass_visual.project_stowed(_wilson_rig.belt_position(), _wilson_visual.global_basis)
+		else:
+			_spyglass_visual.project_grip(_wilson_rig.spyglass_grip())
 	_spyglass_visual.project_possession(is_held, _gesture == &"pickup")
 	# When carried, don't leave a diagnostic label at the empty pickup location.
 	if _spatial_debug_labels.has("SpyglassLocation"):
@@ -213,18 +224,6 @@ func _project_exposed_food(patch_name: String, quantity: int) -> void:
 		patch.project_quantity(quantity)
 
 
-func _project_weather(weather: String) -> void:
-	var raining := weather == "rain"
-	if _world_environment != null and _world_environment.environment != null:
-		_world_environment.environment.background_color = _rain_background if raining else _clear_background
-		_world_environment.environment.ambient_light_color = _rain_ambient if raining else _clear_ambient
-		_world_environment.environment.ambient_light_energy = 0.48 if raining else 0.8
-	if _sun != null:
-		_sun.light_energy = 0.48 if raining else 1.15
-	if _rain_visual != null:
-		_rain_visual.visible = raining
-
-
 func _project_shelter(contributions: int) -> void:
 	_shelter_visual.project_contributions(contributions)
 
@@ -265,10 +264,12 @@ func _project_wilson(snapshot: Dictionary) -> void:
 		_wilson_visual.scale = Vector3(1.0, 1.06, 1.0)
 
 
-func _project_gerald(snapshot: Dictionary) -> void:
+func _project_gerald(snapshot: Dictionary, delta: float) -> void:
+	var mode := String(snapshot.get("gerald_mode", &""))
+	if _gerald_art != null:
+		_gerald_art.project_pose(mode, delta)
 	if _gerald_bubble == null:
 		return
-	var mode := String(snapshot.get("gerald_mode", &""))
 	match mode:
 		"roost":
 			_gerald_bubble.text = "🐦"

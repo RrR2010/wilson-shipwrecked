@@ -364,7 +364,7 @@ func _bootstrap_and_start() -> void:
 	var spyglass_marker = Marker3D.new()
 	spyglass_marker.name = "SpyglassLocation"
 	add_child(spyglass_marker)
-	spyglass_marker.global_position = $CuriositySpot.global_position + Vector3(1.5, 0.0, 0.0)
+	spyglass_marker.global_position = $CuriositySpot.global_position + Vector3(1.65, 0.0, 0.14)
 	var chest_marker = Marker3D.new()
 	chest_marker.name = "OpaqueChestLocation"
 	add_child(chest_marker)

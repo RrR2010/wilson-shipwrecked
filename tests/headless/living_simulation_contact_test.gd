@@ -154,7 +154,7 @@ func _run() -> void:
 	if not scene.observation_snapshot().spyglass_held or tool.get_parent() != carry:
 		_fail("Pickup must move the same spyglass instance after World possession changes")
 		return
-	if rig != null and (not is_equal_approx(rig.gesture_time(), 1.04) or tool.global_position.distance_to(stand.global_position) > 0.15):
+	if rig != null and (not is_equal_approx(rig.gesture_time(), 1.04) or (tool.find_child("ANCHOR_GRIP", true, false) as Node3D).global_position.distance_to(projection._spyglass_visual.home_position()) > 0.15):
 		_fail("Spyglass transfer should occur when the hand is at the crate")
 		return
 	print("PASS living_simulation_contact_test (%s)" % ("animated" if rig != null else "placeholder"))
