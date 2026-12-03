@@ -144,3 +144,65 @@ Future scene proposals should follow the same rule:
 1. first try composition from existing domain semantics and catalog families;
 2. if reusable content is missing, add it to the appropriate catalog owner;
 3. only reopen canonical domain vocabulary when a genuinely reusable semantic gap cannot be represented without distortion.
+### Living diorama: salvage chest visual prototype
+
+The calibration scene's existing opaque-chest fixture has a salvaged wood chest
+with a hinged presentation-only lid. It reuses the fixture's world state and
+spatial marker; it does not introduce a new container definition or change
+collision, reach, perception or interaction timing. The `ship_crate` and
+`storage_box_secured` production families retain their separate backlog status.
+
+- Editable source: `assets/source/props/salvage_chest.blend`
+- Generator: `assets/generators/props/salvage_chest.py` (background Blender 4.3.2)
+- Blender interchange: `assets/models/props/salvage_chest.glb`
+- Runtime: self-contained `assets/models/props/salvage_chest.scn`; does not need the editor's GLB import cache.
+- After changing the GLB, rebuild the runtime scene with `godot --headless --path . --script tools/art/pack_salvage_chest.gd`.
+- Test: `tests/headless/living_simulation_chest_visual_test.gd`
+
+### Living diorama: wreck-crate and spyglass retrieval
+
+The wreck's placeholder cube is replaced with an open ship crate and loose
+planks. A single brass/blue-leather spyglass rests above the existing
+`SpyglassLocation`; once the existing `held_by(spyglass, Wilson)` relation is
+committed, it visibly moves to a carry anchor on Wilson's visual root. This does
+not implement a container, change the pickup location, or require a character
+rig. The opaque chest near the shelter remains a separate fixture.
+
+- Source: `assets/source/props/wreck_pickup.blend`; regenerate the GLBs with
+  `blender -b --python assets/generators/props/wreck_pickup.py`.
+- Rebuild the self-contained runtime scenes with
+  `godot --headless --path . --script tools/art/pack_wreck_pickup.gd`.
+- Press F3 in the diorama to hide/restore operator panels and diagnostic labels.
+- Regression: `tests/headless/living_simulation_spyglass_visual_test.gd`.
+
+### Living diorama: campsite and staged shelter presentation
+
+The calibration scene has a three-quarter orthographic camera following Wilson
+at 40° azimuth / 35° elevation, with gentle look-ahead and a small dead zone.
+Press **C** to switch between tracking and the original full-island inspection
+view. **F3** still hides and restores the debugging overlay and labels.
+
+The campsite has a curved palm, rocks, grass and an irregular clearing. The
+project's existing contribution thresholds still control the stake foundation,
+two post groups, mat, beam and three frond panels. Newly visible groups settle
+briefly into position; the visual cannot affect collision, navigation, weather
+protection or construction progress.
+
+- Editable source: `assets/source/structures/diorama_shelter.blend`.
+- Regenerate: `blender -b --python assets/generators/structures/diorama_shelter.py`,
+  then `godot --headless --path . --script tools/art/pack_diorama_shelter.gd`.
+- Test: `tests/headless/living_simulation_shelter_camera_test.gd`.
+
+### Living diorama: beach contour and forage readability
+
+The island outline, bands of dry and wet sand, shallow water and small
+shore-rock clusters replace the rectangular visual slab. The traversable
+area and the floor collider are unchanged; the decorative coast extends
+beyond them. The two existing forage markers now render faceted bushes
+with one fruit per available unit, up to their authored display capacity
+(three near, eight far). A depleted bush keeps its leaves and stem.
+
+These meshes are deterministic Godot presentation prototypes; they need no
+editor import cache and do not change simulation, visibility evidence, or
+motion. Wilson and the shelter are deliberately unchanged until a side-view
+scale review with the character model.
