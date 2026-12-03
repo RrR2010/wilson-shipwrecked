@@ -77,6 +77,48 @@ The validated scene currently demonstrates a small but coherent autonomous islan
 
 The structural/runtime foundation and this first observable-living-simulation milestone are complete.
 
+### Diorama debug panel
+
+- **Agora**: movement or action, current plan, recorded reason when available,
+  and the point when an action applies its effect.
+- **Inspecionar**: choose or click an object to compare World truth, Wilson's
+  beliefs, and actual contents. Scene labels only appear on this tab.
+- **Rastro**: raw IDs, scores and recent observed transitions.
+
+F3 hides/restores the panel; F4 cycles tabs; C changes the camera; Space/P pauses.
+
+### Optional animated Wilson (diorama art branch)
+
+The scene runs with the placeholder in a clean checkout. To use the locally
+supplied Wilson rig, put `wilson_animated.scn` at
+`assets/models/characters/wilson_animated.scn`, then open the scene above and
+press F6. If you have the local test ZIP, extract **only** its `assets/` folder
+into the checkout root; the code is already in this branch, so do not apply the
+ZIP's patch. The asset is ignored by Git and is not distributed with the public
+repository.
+
+The rig blends idle and walk based on Wilson's movement and provides the right
+hand anchor for the spyglass. Grounded berry eating and spyglass pickup play
+the contact animations. Prop handoffs project the World change;
+no animation callback grants possession or consumes stock. An ordinary relic
+inspection uses the scan gesture; the spyglass is raised for the separate tool action.
+Rest uses the existing stand-up motion backwards to lie on the cot, then plays
+it forward on waking. The optional `construct` clip in the updated local
+`wilson_animated.scn` synchronizes the mallet strike to shelter progress.
+To update an existing checkout, replace only that packed scene from the local
+animation bundle. Without it the diorama still runs; older rigs still play
+rest, but lack the dedicated construction motion. Celebration is not triggered.
+
+For the telescope inspection, Wilson raises the same carried spyglass to
+his right eye, supports it with his left hand, tracks the wreck briefly,
+and lowers it after the semantic inspection. The bare-eye gesture stays
+distinct. This pose uses the existing rig, so no new animation ZIP is needed.
+
+At the camp chest, Wilson approaches from outside, reaches for the latch and
+then handles the visible ration bundle. The same bundle follows the chest
+and hand across the authoritative withdrawal and deposit; the spyglass stays
+with Wilson. The chest and bundle also work without the optional character rig.
+
 ## Current focus: from functioning to entertaining
 
 The leading work is no longer another foundation proof. It is to make the living island produce more varied, understandable and memorable situations from the systems already present.

@@ -83,6 +83,8 @@ const RAIN_DURATION_SECONDS := 12.0
 var _owners
 var _motion
 var _host
+var _action_execution
+var _activity_query
 var _wilson_ref
 var _food_ref
 var _second_food_ref
@@ -103,13 +105,6 @@ var _gerald_arrivals := 0
 var _trace_sink := TraceSink.new()
 var _boot_error := ""
 
-@onready var _status_label: Label = $DebugUI/Panel/Margin/VBox/Status
-@onready var _intention_label: Label = $DebugUI/Panel/Margin/VBox/Intention
-@onready var _drive_label: Label = $DebugUI/Panel/Margin/VBox/Drive
-@onready var _project_label: Label = $DebugUI/Panel/Margin/VBox/Project
-@onready var _motion_label: Label = $DebugUI/Panel/Margin/VBox/Motion
-@onready var _trace_label: Label = $DebugUI/Panel/Margin/VBox/Trace
-
 
 class TraceSink:
 	extends RefCounted
@@ -119,9 +114,13 @@ class TraceSink:
 	var grounded_explorations := 0
 	var grounded_intention_completions := 0
 	var grounded_project_contributions := 0
+	var latest_committed_decision
 
 	func record(trace) -> void:
 		traces.append(trace)
+		var decision_commit = trace.stage_results.get(&"intention_commit")
+		if decision_commit != null and decision_commit.ok:
+			latest_committed_decision = trace
 		var action_progress = trace.stage_results.get(&"action_progress")
 		if action_progress != null and action_progress.new_outcome != null:
 			var action_value := String(action_progress.new_outcome.action_id.value)
@@ -142,6 +141,26 @@ class TraceSink:
 			traces.pop_front()
 
 
+## Only the movement destination is swapped. The base executor still copies the
+## original intention bindings into ActionExecution, including the real target.
+## Different motion refs distinguish construction from rain sheltering even
+## when both intentions name the same semantic shelter.
+class ApproachActionExecutor extends TargetedActionExecutionCoordinator:
+	var _subject: RuntimeWorldRef
+	var _approach: RuntimeWorldRef
+
+	func approach_from(subject: RuntimeWorldRef, approach: RuntimeWorldRef) -> ApproachActionExecutor:
+		_subject = subject
+		_approach = approach
+		return self
+
+	func _admit(intention_state) -> Dictionary:
+		var admission := super._admit(intention_state)
+		if admission.valid and _subject.equals(admission.target_ref):
+			admission.target_ref = _approach
+		return admission
+
+
 ## Bounded broadphase of authored exposed objects, including portable tools.
 ## Metric distance and line-of-sight remain validated by SpatialQueryPort.
 class ExposedWorldCandidates:
@@ -159,10 +178,6 @@ class ExposedWorldCandidates:
 
 func _ready() -> void:
 	call_deferred("_bootstrap_and_start")
-
-
-func _process(_delta: float) -> void:
-	_update_debug_projection()
 
 
 func _physics_process(_delta: float) -> void:
@@ -348,6 +363,8 @@ func _bootstrap_and_start() -> void:
 		return
 	_owners = boot.owners
 	var runtime = boot.runtime
+	_action_execution = runtime.action_execution
+	_activity_query = runtime.activity_query
 	if runtime.world_advance == null:
 		_fail_boot("Runtime composition did not provide authoritative World advance")
 		return
@@ -360,11 +377,13 @@ func _bootstrap_and_start() -> void:
 	var spyglass_marker = Marker3D.new()
 	spyglass_marker.name = "SpyglassLocation"
 	add_child(spyglass_marker)
-	spyglass_marker.global_position = $CuriositySpot.global_position + Vector3(1.5, 0.0, 0.0)
-	var chest_marker = Marker3D.new()
-	chest_marker.name = "OpaqueChestLocation"
-	add_child(chest_marker)
-	chest_marker.global_position = $Shelter.global_position + Vector3(2.5, 0.0, 1.5)
+	spyglass_marker.global_position = $CuriositySpot.global_position + Vector3(1.65, 0.0, 0.14)
+
+	# These registry-only refs are route goals, not entities or perception targets.
+	var work_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_shelter_work_approach"))
+	var inspect_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_wreck_inspect_approach"))
+	var chest_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_chest_approach"))
+	var rest_approach: RuntimeWorldRef = RuntimeWorldRef.region(DomainId.region(&"diorama_cot_rest_approach"))
 	var spatial_bindings: Array = [
 		[_wilson_ref, wilson_body],
 		[_food_ref, $FoodPatch],
@@ -372,8 +391,12 @@ func _bootstrap_and_start() -> void:
 		[_shelter_ref, $Shelter],
 		[_rest_ref, $RestSpot],
 		[_curiosity_ref, $CuriositySpot],
+		[work_approach, $Shelter/WorkApproach],
+		[inspect_approach, $CuriositySpot/InspectApproach],
+		[rest_approach, $RestSpot/RestApproach],
 		[_spyglass_ref, spyglass_marker],
-		[_chest_ref, chest_marker],
+		[_chest_ref, $OpaqueChestLocation],
+		[chest_approach, $OpaqueChestLocation/ChestApproach],
 		[_gerald_ref, gerald_body],
 		[RuntimeWorldRef.place(gerald_roost), $GeraldTargets/Roost],
 		[RuntimeWorldRef.place(gerald_beach), $GeraldTargets/Beach],
@@ -439,12 +462,12 @@ func _bootstrap_and_start() -> void:
 		consume_food,
 		[&"actor", &"target"] as Array[StringName],
 		RequirementPredicate.quantity_at_least(&"target", 1),
-		ActionDefinition.InterruptionClass.ANYTIME
+		ActionDefinition.InterruptionClass.PRE_COMMIT_ONLY
 	)
 	var consume_resolution = ActionResolutionDefinition.new(
 		consume_food,
-		0.8,
-		0.5,
+		3.2, # Reach, take a fruit, then finish eating.
+		0.3125,
 		[ActionEffect.change_quantity(&"target", -1)],
 		food_consumed,
 		&"consume_food_default"
@@ -453,9 +476,9 @@ func _bootstrap_and_start() -> void:
 		rest_action,
 		[&"actor", &"target"] as Array[StringName],
 		RequirementPredicate.all_of([]),
-		ActionDefinition.InterruptionClass.ANYTIME
+		ActionDefinition.InterruptionClass.PRE_COMMIT_ONLY
 	)
-	var rest_resolution = ActionResolutionDefinition.new(rest_action, 2.4, 0.65, [], rest_completed, &"rest_default")
+	var rest_resolution = ActionResolutionDefinition.new(rest_action, 4.8, 0.64, [], rest_completed, &"rest_default")
 	var explore_definition = ActionDefinition.new(
 		inspect_curiosity,
 		[&"actor", &"target"] as Array[StringName],
@@ -488,10 +511,10 @@ func _bootstrap_and_start() -> void:
 		pick_up_tool,
 		[&"actor", &"target", &"tool"] as Array[StringName],
 		RequirementPredicate.negate(RequirementPredicate.has_relation(&"tool", held_by_relation, &"actor")),
-		ActionDefinition.InterruptionClass.ANYTIME
+		ActionDefinition.InterruptionClass.PRE_COMMIT_ONLY
 	)
 	var pickup_resolution = ActionResolutionDefinition.new(
-		pick_up_tool, 1.0, 0.55,
+		pick_up_tool, 2.1, 0.48,
 		[ActionEffect.new(ActionEffect.Kind.CREATE_RELATION, &"tool", held_by_relation, null, &"actor")],
 		tool_picked_up, &"pickup_spyglass"
 	)
@@ -507,7 +530,7 @@ func _bootstrap_and_start() -> void:
 		tool_inspected, &"inspect_with_spyglass"
 	)
 	var pickup_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, collect_tool, pickup_definition, pickup_resolution)
-	var tool_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, investigate_with_tool, use_tool_definition, use_tool_resolution)
+	var tool_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, investigate_with_tool, use_tool_definition, use_tool_resolution).approach_from(_curiosity_ref, inspect_approach)
 	var inspect_chest_definition = ActionDefinition.new(inspect_chest_action, [&"actor", &"target", &"chest", &"item"] as Array[StringName], RequirementPredicate.property_compare(&"chest", chest_open_property, RequirementPredicate.CompareOp.EQ, false), ActionDefinition.InterruptionClass.ANYTIME)
 	var inspect_chest_resolution = ActionResolutionDefinition.new(inspect_chest_action, 2.2, 0.65, [ActionEffect.new(ActionEffect.Kind.SET_PROPERTY, &"chest", chest_open_property, true)], chest_opened_event, &"open_opaque_chest")
 	var withdraw_definition = ActionDefinition.new(withdraw_chest_action, [&"actor", &"target", &"chest", &"item"] as Array[StringName], RequirementPredicate.has_relation(&"item", inside_relation, &"chest"), ActionDefinition.InterruptionClass.ANYTIME)
@@ -521,13 +544,13 @@ func _bootstrap_and_start() -> void:
 		ActionEffect.new(ActionEffect.Kind.CREATE_RELATION, &"item", inside_relation, null, &"chest"),
 		ActionEffect.record_execution_receipt(&"chest", chest_cycle_receipt),
 	], chest_deposited_event, &"redeposit_chest_food")
-	var inspect_chest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, inspect_chest_intention, inspect_chest_definition, inspect_chest_resolution)
-	var withdraw_chest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, withdraw_chest_intention, withdraw_definition, withdraw_resolution)
-	var deposit_chest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, deposit_chest_intention, deposit_definition, deposit_resolution)
+	var inspect_chest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, inspect_chest_intention, inspect_chest_definition, inspect_chest_resolution).approach_from(_chest_ref, chest_approach)
+	var withdraw_chest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, withdraw_chest_intention, withdraw_definition, withdraw_resolution).approach_from(_chest_ref, chest_approach)
+	var deposit_chest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, deposit_chest_intention, deposit_definition, deposit_resolution).approach_from(_chest_ref, chest_approach)
 	var food_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, seek_food, consume_definition, consume_resolution)
-	var rest_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, seek_rest, rest_definition, rest_resolution)
-	var explore_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, seek_stimulation, explore_definition, explore_resolution)
-	var project_executor = TargetedActionExecutionCoordinator.new(_motion, runtime.action_execution, _wilson_ref, continue_shelter, shelter_action_definition, shelter_action_resolution)
+	var rest_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, seek_rest, rest_definition, rest_resolution).approach_from(_rest_ref, rest_approach)
+	var explore_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, seek_stimulation, explore_definition, explore_resolution).approach_from(_curiosity_ref, inspect_approach)
+	var project_executor = ApproachActionExecutor.new(_motion, runtime.action_execution, _wilson_ref, continue_shelter, shelter_action_definition, shelter_action_resolution).approach_from(_shelter_ref, work_approach)
 	var cover_executor = DirectTargetMotionExecutionCoordinator.new(_motion, _wilson_ref, [seek_cover])
 	var executor = CompositeSelectedIntentionExecutor.new([
 		inspect_chest_executor,
@@ -723,6 +746,7 @@ func observation_snapshot() -> Dictionary:
 		gerald_affinity = _owners.actor_relationships.affinity(_gerald_ref, _wilson_ref)
 	var intention_key := ""
 	var intention_target_key := ""
+	var intention_target_node := ""
 	if _owners != null and _owners.current_intention.has_current():
 		var selected = _owners.current_intention.current()
 		if selected != null and selected.intention_id != null:
@@ -731,19 +755,24 @@ func observation_snapshot() -> Dictionary:
 				var target = selected.bindings.get_subject(&"target")
 				if target != null:
 					intention_target_key = target.sort_key()
+					intention_target_node = _debug_target_node(target)
 	return {
 		"live": is_live(),
+		"active_action": _observed_action(),
 		"simulation_time": -1.0 if _host == null else _host.simulation_time(),
 		"semantic_step": -1 if _host == null else _host.semantic_step_count(),
 		"hunger": -1.0 if _owners == null else _owners.drives.value(DriveState.HUNGER),
 		"hunger_band": -1 if _owners == null else _owners.drives.band(DriveState.HUNGER),
 		"energy": -1.0 if _owners == null else _owners.drives.value(DriveState.ENERGY),
 		"energy_band": -1 if _owners == null else _owners.drives.band(DriveState.ENERGY),
+		"comfort": -1.0 if _owners == null else _owners.drives.value(DriveState.COMFORT),
+		"comfort_band": -1 if _owners == null else _owners.drives.band(DriveState.COMFORT),
 		"stimulation": -1.0 if _owners == null else _owners.drives.value(DriveState.STIMULATION),
 		"stimulation_band": -1 if _owners == null else _owners.drives.band(DriveState.STIMULATION),
 		"has_intention": false if _owners == null else _owners.current_intention.has_current(),
 		"intention_key": intention_key,
 		"intention_target_key": intention_target_key,
+		"intention_target_node": intention_target_node,
 		"motion_status": -1 if _motion == null or _wilson_ref == null else _motion.get_status(_wilson_ref),
 		"wilson_position": $Wilson.global_position,
 		"trace_count": _trace_sink.traces.size(),
@@ -757,8 +786,9 @@ func observation_snapshot() -> Dictionary:
 		"grounded_explorations": _trace_sink.grounded_explorations,
 		"chest_open": false if _tool_world_query == null else _tool_world_query.get_instance_property(_chest_ref, DomainId.property(&"chest_open")) == true,
 		"chest_contents_known": false if _owners == null else _owners.beliefs.get_entry(BeliefProposition.new(EpistemicClaim.relation_claim(_chest_item_ref, DomainId.relation_type(&"inside"), _chest_ref))) != null,
+		"chest_item_inside": false if _tool_world_query == null else not _tool_world_query.find_relations(DomainId.relation_type(&"inside"), _chest_item_ref, _chest_ref).is_empty(),
 		"chest_item_held": false if _tool_world_query == null else not _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), _chest_item_ref, _wilson_ref).is_empty(),
-		"spyglass_held": false if _tool_world_query == null else not _tool_world_query.get_held_items(_wilson_ref, DomainId.relation_type(&"held_by")).is_empty(),
+		"spyglass_held": false if _tool_world_query == null else not _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), _spyglass_ref, _wilson_ref).is_empty(),
 		"grounded_intention_completions": _trace_sink.grounded_intention_completions,
 		"project_contributions": 0 if project == null else project.contribution_count,
 		"project_active": false if project == null else project.is_active(),
@@ -777,6 +807,67 @@ func observation_snapshot() -> Dictionary:
 	}
 
 
+## Minimal read model of the active semantic execution, not animation state.
+func _observed_action() -> Dictionary:
+	if _activity_query == null or _action_execution == null:
+		return {}
+	var execution = _action_execution.get_state(_activity_query.active_execution_id())
+	if execution == null or not execution.is_active():
+		return {}
+	var target = execution.bindings.get_subject(&"target") if execution.bindings.has(&"target") else null
+	return {
+		"id": execution.execution_id,
+		"kind": execution.action_definition.id.value,
+		"target_node": _debug_target_node(target),
+		"elapsed": execution.elapsed,
+		"duration": execution.resolution_definition.duration,
+		"commit_fraction": execution.resolution_definition.commit_fraction,
+		"committed": execution.committed,
+	}
+
+
+func _debug_target_node(target) -> String:
+	if target == null:
+		return ""
+	for pair in [[_food_ref, "FoodPatch"], [_second_food_ref, "FoodPatchFar"],
+			[_spyglass_ref, "SpyglassLocation"], [_curiosity_ref, "CuriositySpot"], [_rest_ref, "RestSpot"],
+			[_shelter_ref, "Shelter"], [_chest_ref, "OpaqueChestLocation"]]:
+		if pair[0] != null and target.equals(pair[0]):
+			return pair[1]
+	return ""
+
+
+## Expose only evidence for the decision that actually produced the active intent.
+## An old selection must not explain a newly restored, changed, or absent intent.
+func debug_decision_snapshot() -> Dictionary:
+	if _owners == null:
+		return {}
+	var current = _owners.current_intention.current()
+	var trace = _trace_sink.latest_committed_decision
+	if current == null or trace == null or current.selected_step_id != trace.step_id:
+		return {}
+	var decision = trace.stage_results.get(&"decision")
+	if decision == null or not decision.has_selection():
+		return {}
+	var candidate = decision.selected_candidate
+	if not candidate.intention_id.equals(current.intention_id) or candidate.bindings.stable_key() != current.bindings.stable_key():
+		return {}
+	return {
+		"source": String(candidate.provenance.get("source", "")),
+		"drive": String(candidate.provenance.get("drive_id", "")),
+		"drive_value": candidate.provenance.get("drive_value", -1.0),
+		"claim": String(candidate.provenance.get("claim_key", "")),
+		"regime": String(decision.regime),
+		"score": candidate.total_score(),
+		"base": candidate.base_score,
+		"salience": candidate.salience_score,
+		"belief": candidate.belief_score,
+		"urgency": candidate.urgency_score,
+		"bias": candidate.external_bias,
+		"step": String(trace.step_id),
+	}
+
+
 func debug_object_snapshot() -> Dictionary:
 	if _owners == null or _tool_world_query == null:
 		return {}
@@ -784,6 +875,7 @@ func debug_object_snapshot() -> Dictionary:
 		"FoodPatch": _food_ref,
 		"FoodPatchFar": _second_food_ref,
 		"Shelter": _shelter_ref,
+		"RestSpot": _rest_ref,
 		"CuriositySpot": _curiosity_ref,
 		"SpyglassLocation": _spyglass_ref,
 		"OpaqueChestLocation": _chest_ref,
@@ -798,7 +890,7 @@ func debug_object_snapshot() -> Dictionary:
 		var holders = _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), ref, _wilson_ref)
 		if not holders.is_empty():
 			world_items.append("held by Wilson")
-		var belief_items: Array[String] = []
+		var belief_items: Array[Dictionary] = []
 		for entry in _owners.beliefs.entries():
 			if entry == null or entry.proposition == null or entry.proposition.claim == null:
 				continue
@@ -808,23 +900,21 @@ func debug_object_snapshot() -> Dictionary:
 				relevant = relevant or claim.object.equals(ref)
 			if not relevant or entry.confidence < 0.05:
 				continue
-			var short_claim := ""
-			match claim.kind:
-				EpistemicClaim.Kind.PROPERTY:
-					short_claim = "%s=%s" % [String(claim.semantic_id.value), str(claim.value)]
-				EpistemicClaim.Kind.QUANTITY:
-					short_claim = "qty=%s" % str(claim.value)
-				EpistemicClaim.Kind.RELATION:
-					short_claim = String(claim.semantic_id.value)
-				EpistemicClaim.Kind.EVENT:
-					short_claim = "event:%s" % String(claim.semantic_id.value)
-			belief_items.append("%s (%.2f)" % [short_claim, entry.confidence])
-		belief_items.sort()
+			belief_items.append({
+				"kind": claim.kind,
+				"label": "" if claim.semantic_id == null else String(claim.semantic_id.value),
+				"value": claim.value,
+				"confidence": entry.confidence,
+				"modality": String(entry.last_modality),
+				"key": claim.sort_key(),
+			})
+		belief_items.sort_custom(func(a, b):
+			return a["key"] < b["key"] if is_equal_approx(a["confidence"], b["confidence"]) else a["confidence"] > b["confidence"])
 		if belief_items.size() > 3:
 			belief_items.resize(3)
 		display[node_name] = {
 			"world": ", ".join(world_items) if not world_items.is_empty() else "present",
-			"wilson": ", ".join(belief_items) if not belief_items.is_empty() else "unknown",
+			"beliefs": belief_items,
 		}
 	return display
 
@@ -927,78 +1017,6 @@ func _empty_food_belief_confidence() -> float:
 	var claim = BeliefProposition.new(EpistemicClaim.quantity_claim(_food_ref, 0))
 	var entry = _owners.beliefs.get_entry(claim)
 	return 0.0 if entry == null else entry.confidence
-
-
-func _update_debug_projection() -> void:
-	if _boot_error != "":
-		_status_label.text = "Runtime: ERROR — %s" % _boot_error
-		return
-	if _owners == null or _host == null:
-		_status_label.text = "Runtime: bootstrapping..."
-		return
-
-	_status_label.text = "Runtime: LIVE   sim %.1fs   step %d" % [_host.simulation_time(), _host.semantic_step_count()]
-	var intention := "none"
-	var target := ""
-	if _owners.current_intention.has_current():
-		var current = _owners.current_intention.current()
-		if current != null and current.intention_id != null:
-			intention = current.intention_id.sort_key()
-		if current != null and current.bindings != null:
-			var current_target = current.bindings.get_subject(&"target")
-			if current_target != null:
-				target = " → %s" % current_target.sort_key()
-	_intention_label.text = "Intention: %s%s" % [intention, target]
-	_drive_label.text = "Needs — hunger %.2f [%d]   energy %.2f [%d]   stimulation %.2f [%d]" % [
-		_owners.drives.value(DriveState.HUNGER),
-		_owners.drives.band(DriveState.HUNGER),
-		_owners.drives.value(DriveState.ENERGY),
-		_owners.drives.band(DriveState.ENERGY),
-		_owners.drives.value(DriveState.STIMULATION),
-		_owners.drives.band(DriveState.STIMULATION),
-	]
-	var project = _owners.projects.get_instance(_shelter_project_id)
-	_project_label.text = "Shelter: %d/%d   active=%s   food=%s meals=%d rests=%d explores=%d" % [
-		0 if project == null else project.contribution_count,
-		SHELTER_REQUIRED_CONTRIBUTIONS,
-		false if project == null else project.is_active(),
-		str(int(_owners.entities.get_quantity(_food_ref.id)) + int(_owners.entities.get_quantity(_second_food_ref.id))),
-		_trace_sink.grounded_consumptions,
-		_trace_sink.grounded_rests,
-		_trace_sink.grounded_explorations,
-	]
-	_motion_label.text = "Wilson motion: %s   pos (%.1f, %.1f)   Gerald: %s arrivals=%d" % [
-		_motion_status_name(_motion.get_status(_wilson_ref)),
-		$Wilson.global_position.x,
-		$Wilson.global_position.z,
-		_motion_status_name(_motion.get_status(_gerald_ref)),
-		_gerald_arrivals,
-	]
-	_trace_label.text = "Weather=%s   recent traces=%d   grounded work=%d   carrying=%s   chest=%s / known=%s / held=%s" % [
-		String(_owners.environment.weather),
-		_trace_sink.traces.size(),
-		_trace_sink.grounded_project_contributions,
-		"Spyglass" if _tool_world_query != null and not _tool_world_query.get_held_items(_wilson_ref, DomainId.relation_type(&"held_by")).is_empty() else "nothing",
-		"open" if _tool_world_query != null and _tool_world_query.get_instance_property(_chest_ref, DomainId.property(&"chest_open")) == true else "closed",
-		"yes" if _owners.beliefs.get_entry(BeliefProposition.new(EpistemicClaim.relation_claim(_chest_item_ref, DomainId.relation_type(&"inside"), _chest_ref))) != null else "no",
-		"yes" if _tool_world_query != null and not _tool_world_query.find_relations(DomainId.relation_type(&"held_by"), _chest_item_ref, _wilson_ref).is_empty() else "no",
-	]
-
-
-func _motion_status_name(status: int) -> String:
-	match status:
-		GodotMotionAdapter.MotionStatus.IDLE:
-			return "IDLE"
-		GodotMotionAdapter.MotionStatus.MOVING:
-			return "MOVING"
-		GodotMotionAdapter.MotionStatus.ARRIVED:
-			return "ARRIVED"
-		GodotMotionAdapter.MotionStatus.BLOCKED:
-			return "BLOCKED"
-		GodotMotionAdapter.MotionStatus.ROUTE_INVALID:
-			return "ROUTE_INVALID"
-		_:
-			return "UNKNOWN(%d)" % status
 
 
 func _fail_boot(message: String) -> void:

@@ -1,4 +1,9 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://tools/living_simulation/living_simulation_camera.gd" id="5_camera"]
+[ext_resource type="Script" path="res://tools/living_simulation/living_simulation_island_visual.gd" id="6_shore"]
+[ext_resource type="Script" path="res://tools/living_simulation/living_simulation_fruit_visual.gd" id="7_fruit"]
+[ext_resource type="Script" path="res://tools/living_simulation/living_simulation_atmosphere.gd" id="8_atmosphere"]
 
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation.gd" id="1_script"]
 [ext_resource type="Script" path="res://tools/living_simulation/living_simulation_calibration_overlay.gd" id="2_overlay"]
@@ -25,14 +30,6 @@ height = 1.6
 radius = 0.24
 height = 0.9
 
-[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
-albedo_color = Color(0.34, 0.48, 0.25, 1)
-roughness = 1.0
-
-[sub_resource type="StandardMaterial3D" id="SandMaterial"]
-albedo_color = Color(0.82, 0.72, 0.46, 1)
-roughness = 1.0
-
 [sub_resource type="StandardMaterial3D" id="WilsonBodyMaterial"]
 albedo_color = Color(0.16, 0.34, 0.78, 1)
 roughness = 0.75
@@ -49,16 +46,8 @@ roughness = 0.65
 albedo_color = Color(0.11, 0.54, 0.16, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="FoodMaterial"]
-albedo_color = Color(0.96, 0.48, 0.05, 1)
-roughness = 0.7
-
 [sub_resource type="StandardMaterial3D" id="WoodMaterial"]
 albedo_color = Color(0.38, 0.21, 0.1, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="RoofMaterial"]
-albedo_color = Color(0.56, 0.43, 0.18, 1)
 roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="RestMaterial"]
@@ -95,15 +84,6 @@ albedo_color = Color(0.95, 0.32, 0.04, 1)
 emission_enabled = true
 emission = Color(0.75, 0.18, 0.02, 1)
 emission_energy_multiplier = 1.4
-
-[sub_resource type="StandardMaterial3D" id="RainMaterial"]
-albedo_color = Color(0.42, 0.68, 0.92, 0.6)
-transparency = 1
-roughness = 0.3
-
-[sub_resource type="BoxMesh" id="GroundMesh"]
-material = SubResource("GroundMaterial")
-size = Vector3(22, 0.2, 16)
 
 [sub_resource type="CapsuleMesh" id="WilsonBodyMesh"]
 material = SubResource("WilsonBodyMaterial")
@@ -158,19 +138,12 @@ navigation_mesh = SubResource("NavigationMesh_island")
 collision_layer = 1
 collision_mask = 1
 
-[node name="Visual" type="MeshInstance3D" parent="Ground"]
-position = Vector3(0, -0.1, 0)
-mesh = SubResource("GroundMesh")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
 position = Vector3(0, -0.1, 0)
 shape = SubResource("GroundShape")
 
-[node name="Shore" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.18, 0)
-scale = Vector3(1.08, 0.35, 1.1)
-mesh = SubResource("GroundMesh")
-material_override = SubResource("SandMaterial")
+[node name="IslandArt" type="Node3D" parent="."]
+script = ExtResource("6_shore")
 
 [node name="Palm" type="Node3D" parent="."]
 position = Vector3(-7.5, 0, 3.8)
@@ -238,51 +211,6 @@ scale = Vector3(0.28, 0.65, 0.28)
 mesh = SubResource("SmallBoxMesh")
 material_override = SubResource("FireMaterial")
 
-[node name="RainVisual" type="Node3D" parent="."]
-visible = false
-
-[node name="Drop1" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(-7, 4.5, -4)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.2, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop2" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(-4, 4.2, 1)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.0, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop3" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(-1, 4.7, -2.5)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.4, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop4" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(2, 4.3, 3.5)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.1, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop5" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(5, 4.8, -4.5)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.5, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
-[node name="Drop6" type="MeshInstance3D" parent="RainVisual"]
-position = Vector3(7, 4.4, 1.5)
-rotation_degrees = Vector3(0, 0, 15)
-scale = Vector3(0.04, 2.2, 0.04)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RainMaterial")
-
 [node name="Wilson" type="CharacterBody3D" parent="."]
 position = Vector3(-6, 0, 1)
 collision_layer = 1
@@ -327,136 +255,39 @@ max_speed = 2.4
 
 [node name="FoodPatch" type="Node3D" parent="."]
 position = Vector3(6, 0, -2)
-
-[node name="Stem" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(0, 0.45, 0)
-scale = Vector3(0.18, 0.9, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="LeafLeft" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(-0.38, 0.72, 0)
-rotation_degrees = Vector3(0, 0, -25)
-scale = Vector3(0.55, 0.12, 0.32)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="LeafRight" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(0.38, 0.68, 0.05)
-rotation_degrees = Vector3(0, 0, 25)
-scale = Vector3(0.55, 0.12, 0.32)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="FruitA" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(-0.22, 0.98, -0.18)
-scale = Vector3(0.22, 0.22, 0.22)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
-
-[node name="FruitB" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(0.12, 1.08, 0.02)
-scale = Vector3(0.2, 0.2, 0.2)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
-
-[node name="FruitC" type="MeshInstance3D" parent="FoodPatch"]
-position = Vector3(0.36, 0.94, -0.13)
-scale = Vector3(0.18, 0.18, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
+script = ExtResource("7_fruit")
 
 [node name="FoodPatchFar" type="Node3D" parent="."]
 position = Vector3(-7, 0, -4)
-
-[node name="Stem" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(0, 0.45, 0)
-scale = Vector3(0.18, 0.9, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="LeafLeft" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(-0.38, 0.72, 0)
-rotation_degrees = Vector3(0, 0, -25)
-scale = Vector3(0.55, 0.12, 0.32)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="LeafRight" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(0.38, 0.68, 0.05)
-rotation_degrees = Vector3(0, 0, 25)
-scale = Vector3(0.55, 0.12, 0.32)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("PlantMaterial")
-
-[node name="FruitA" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(-0.22, 0.98, -0.18)
-scale = Vector3(0.22, 0.22, 0.22)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
-
-[node name="FruitB" type="MeshInstance3D" parent="FoodPatchFar"]
-position = Vector3(0.12, 1.08, 0.02)
-scale = Vector3(0.2, 0.2, 0.2)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("FoodMaterial")
+script = ExtResource("7_fruit")
+capacity = 8
+variation = 0.37
 
 [node name="Shelter" type="Node3D" parent="."]
 position = Vector3(3.2, 0, 4.5)
 
-[node name="BaseFrame" type="MeshInstance3D" parent="Shelter"]
-position = Vector3(0, 0.1, 0)
-scale = Vector3(2.6, 0.12, 1.8)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("SandMaterial")
+[node name="WorkApproach" type="Marker3D" parent="Shelter"]
+position = Vector3(0.95, 0, -1.43)
 
-[node name="PostLeft" type="MeshInstance3D" parent="Shelter"]
-position = Vector3(-1.0, 0.85, 0)
-scale = Vector3(0.18, 1.7, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("WoodMaterial")
+[node name="WorkContact" type="Marker3D" parent="Shelter"]
+position = Vector3(1.02, 0.70, -0.84)
 
-[node name="PostRight" type="MeshInstance3D" parent="Shelter"]
-position = Vector3(1.0, 0.85, 0)
-scale = Vector3(0.18, 1.7, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("WoodMaterial")
+[node name="OpaqueChestLocation" type="Marker3D" parent="."]
+position = Vector3(5.7, 0, 6)
+rotation_degrees = Vector3(0, 198, 0)
 
-[node name="CrossBeam" type="MeshInstance3D" parent="Shelter"]
-position = Vector3(0, 1.62, 0)
-scale = Vector3(2.25, 0.16, 0.18)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("WoodMaterial")
-
-[node name="RoofA" type="MeshInstance3D" parent="Shelter"]
-position = Vector3(-0.78, 1.85, 0)
-rotation_degrees = Vector3(0, 0, -8)
-scale = Vector3(0.92, 0.16, 1.9)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RoofMaterial")
-
-[node name="RoofB" type="MeshInstance3D" parent="Shelter"]
-position = Vector3(0, 1.85, 0)
-rotation_degrees = Vector3(0, 0, -8)
-scale = Vector3(0.92, 0.16, 1.9)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RoofMaterial")
-
-[node name="RoofC" type="MeshInstance3D" parent="Shelter"]
-position = Vector3(0.78, 1.85, 0)
-rotation_degrees = Vector3(0, 0, -8)
-scale = Vector3(0.92, 0.16, 1.9)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RoofMaterial")
-
-[node name="SleepingArea" type="MeshInstance3D" parent="Shelter"]
-position = Vector3(0, 0.23, 0)
-scale = Vector3(1.6, 0.12, 1.0)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("RestMaterial")
+[node name="ChestApproach" type="Marker3D" parent="OpaqueChestLocation"]
+position = Vector3(0.27, 0, -1.00)
 
 [node name="RestSpot" type="Node3D" parent="."]
-position = Vector3(5.6, 0, 4.1)
+position = Vector3(6.32, 0, 3.60)
+
+[node name="RestApproach" type="Marker3D" parent="RestSpot"]
+position = Vector3(1.18, 0, 0)
+
+[node name="PoseCenter" type="Marker3D" parent="RestSpot"]
+position = Vector3(0.33, 0.34, 0)
+rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Mat" type="MeshInstance3D" parent="RestSpot"]
 position = Vector3(0, 0.08, 0)
@@ -477,14 +308,13 @@ mesh = SubResource("SmallBoxMesh")
 material_override = SubResource("WoodMaterial")
 
 [node name="CuriositySpot" type="Node3D" parent="."]
-position = Vector3(-6.0, 0, -4.2)
+position = Vector3(-5.5, 0, -5.55)
 
-[node name="Crate" type="MeshInstance3D" parent="CuriositySpot"]
-position = Vector3(0.55, 0.45, 0.35)
-rotation_degrees = Vector3(0, 18, 0)
-scale = Vector3(0.9, 0.9, 0.9)
-mesh = SubResource("SmallBoxMesh")
-material_override = SubResource("WoodMaterial")
+[node name="InspectApproach" type="Marker3D" parent="CuriositySpot"]
+position = Vector3(0.05, 0, 1.23)
+
+[node name="SightFocus" type="Marker3D" parent="CuriositySpot"]
+position = Vector3(-0.60, 1.48, 0.12)
 
 [node name="Mast" type="MeshInstance3D" parent="CuriositySpot"]
 position = Vector3(-0.2, 1.35, 0)
@@ -582,47 +412,13 @@ rotation_degrees = Vector3(-50, 0, 0)
 projection = 1
 size = 20.5
 current = true
+script = ExtResource("5_camera")
+
+[node name="DioramaAtmosphere" type="Node3D" parent="."]
+script = ExtResource("8_atmosphere")
 
 [node name="WorldProjection" type="Node" parent="."]
 script = ExtResource("3_projection")
-
-[node name="DebugUI" type="CanvasLayer" parent="."]
-
-[node name="Panel" type="PanelContainer" parent="DebugUI"]
-offset_left = 18.0
-offset_top = 18.0
-offset_right = 735.0
-offset_bottom = 250.0
-
-[node name="Margin" type="MarginContainer" parent="DebugUI/Panel"]
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
-
-[node name="VBox" type="VBoxContainer" parent="DebugUI/Panel/Margin"]
-theme_override_constants/separation = 5
-
-[node name="Title" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "WILSON — LIVING ISLAND PLAYGROUND"
-
-[node name="Status" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Runtime: bootstrapping..."
-
-[node name="Intention" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Intention: none"
-
-[node name="Drive" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Needs: -"
-
-[node name="Project" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Shelter: -"
-
-[node name="Motion" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Motion: -"
-
-[node name="Trace" type="Label" parent="DebugUI/Panel/Margin/VBox"]
-text = "Semantic activity: -"
 
 [node name="CalibrationOverlay" type="CanvasLayer" parent="."]
 script = ExtResource("2_overlay")
