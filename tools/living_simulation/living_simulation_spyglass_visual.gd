@@ -40,7 +40,11 @@ func project_grip(grip_position: Vector3) -> void:
 	_carry.global_position = grip_position
 
 
-func project_possession(is_held: bool) -> void:
+func home_position() -> Vector3:
+	return _home.global_position
+
+
+func project_possession(is_held: bool, animated_contact := false) -> void:
 	var target := _carry if is_held else _home
 	var current := _item.get_parent()
 	if current == target:
@@ -53,7 +57,7 @@ func project_possession(is_held: bool) -> void:
 		_item.transform = Transform3D.IDENTITY
 		return
 	_item.reparent(target, true)
-	if not is_held:
+	if not is_held or animated_contact:
 		_item.transform = Transform3D.IDENTITY
 		return
 	# Only the visible motion is eased. The World has already committed pickup.

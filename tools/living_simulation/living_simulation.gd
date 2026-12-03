@@ -83,6 +83,8 @@ const RAIN_DURATION_SECONDS := 12.0
 var _owners
 var _motion
 var _host
+var _action_execution
+var _activity_query
 var _wilson_ref
 var _food_ref
 var _second_food_ref
@@ -348,6 +350,8 @@ func _bootstrap_and_start() -> void:
 		return
 	_owners = boot.owners
 	var runtime = boot.runtime
+	_action_execution = runtime.action_execution
+	_activity_query = runtime.activity_query
 	if runtime.world_advance == null:
 		_fail_boot("Runtime composition did not provide authoritative World advance")
 		return
@@ -439,12 +443,12 @@ func _bootstrap_and_start() -> void:
 		consume_food,
 		[&"actor", &"target"] as Array[StringName],
 		RequirementPredicate.quantity_at_least(&"target", 1),
-		ActionDefinition.InterruptionClass.ANYTIME
+		ActionDefinition.InterruptionClass.PRE_COMMIT_ONLY
 	)
 	var consume_resolution = ActionResolutionDefinition.new(
 		consume_food,
-		0.8,
-		0.5,
+		3.2, # Reach, take a fruit, then finish eating.
+		0.3125,
 		[ActionEffect.change_quantity(&"target", -1)],
 		food_consumed,
 		&"consume_food_default"
@@ -488,10 +492,10 @@ func _bootstrap_and_start() -> void:
 		pick_up_tool,
 		[&"actor", &"target", &"tool"] as Array[StringName],
 		RequirementPredicate.negate(RequirementPredicate.has_relation(&"tool", held_by_relation, &"actor")),
-		ActionDefinition.InterruptionClass.ANYTIME
+		ActionDefinition.InterruptionClass.PRE_COMMIT_ONLY
 	)
 	var pickup_resolution = ActionResolutionDefinition.new(
-		pick_up_tool, 1.0, 0.55,
+		pick_up_tool, 2.1, 0.48,
 		[ActionEffect.new(ActionEffect.Kind.CREATE_RELATION, &"tool", held_by_relation, null, &"actor")],
 		tool_picked_up, &"pickup_spyglass"
 	)
@@ -733,6 +737,7 @@ func observation_snapshot() -> Dictionary:
 					intention_target_key = target.sort_key()
 	return {
 		"live": is_live(),
+		"active_action": _observed_action(),
 		"simulation_time": -1.0 if _host == null else _host.simulation_time(),
 		"semantic_step": -1 if _host == null else _host.semantic_step_count(),
 		"hunger": -1.0 if _owners == null else _owners.drives.value(DriveState.HUNGER),
@@ -774,6 +779,31 @@ func observation_snapshot() -> Dictionary:
 		"gerald_affinity": gerald_affinity,
 		"gerald_motion_requests": _gerald_motion_requests,
 		"gerald_arrivals": _gerald_arrivals,
+	}
+
+
+## Minimal read model of the active semantic execution, not animation state.
+func _observed_action() -> Dictionary:
+	if _activity_query == null or _action_execution == null:
+		return {}
+	var execution = _action_execution.get_state(_activity_query.active_execution_id())
+	if execution == null or not execution.is_active():
+		return {}
+	var target = execution.bindings.get_subject(&"target") if execution.bindings.has(&"target") else null
+	var target_node := ""
+	for pair in [[_food_ref, "FoodPatch"], [_second_food_ref, "FoodPatchFar"],
+			[_spyglass_ref, "SpyglassLocation"], [_curiosity_ref, "CuriositySpot"], [_rest_ref, "RestSpot"]]:
+		if target != null and pair[0] != null and target.equals(pair[0]):
+			target_node = pair[1]
+			break
+	return {
+		"id": execution.execution_id,
+		"kind": execution.action_definition.id.value,
+		"target_node": target_node,
+		"elapsed": execution.elapsed,
+		"duration": execution.resolution_definition.duration,
+		"commit_fraction": execution.resolution_definition.commit_fraction,
+		"committed": execution.committed,
 	}
 
 

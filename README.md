@@ -88,7 +88,11 @@ ZIP's patch. The asset is ignored by Git and is not distributed with the public
 repository.
 
 The rig blends idle and walk based on Wilson's movement and provides the right
-hand anchor for the spyglass. Other included clips are not triggered yet.
+hand anchor for the spyglass. Grounded berry eating and spyglass pickup play
+the contact animations. Fruit and spyglass handoffs project the World change;
+no animation callback grants possession or consumes stock. An ordinary relic
+inspection uses the scan gesture when Wilson doesn't hold the spyglass.
+The rest and celebration clips are not triggered yet.
 
 ## Current focus: from functioning to entertaining
 

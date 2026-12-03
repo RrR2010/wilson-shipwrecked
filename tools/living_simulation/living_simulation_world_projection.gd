@@ -6,6 +6,8 @@ extends Node
 ## communication bubbles never feed back into navigation or semantic authority.
 
 const MOTION_ARRIVED := 2
+const GRAB_FRUIT_SECONDS := 1.42
+const GRAB_SPYGLASS_SECONDS := 1.04
 const RigDriver = preload("res://tools/living_simulation/living_simulation_wilson_rig.gd")
 const ShelterVisual = preload("res://tools/living_simulation/living_simulation_shelter_visual.gd")
 const SpyglassVisual = preload("res://tools/living_simulation/living_simulation_spyglass_visual.gd")
@@ -24,6 +26,12 @@ var _shelter_visual: Node3D
 var _chest_visual: Node3D
 var _spyglass_visual: Node3D
 var _diagnostics_visible := true
+var _meal_id: StringName = &""
+var _meal_source: MeshInstance3D
+var _meal_prop: MeshInstance3D
+var _meal_initial_quantity := 0
+var _meal_consumed := false
+var _gesture: StringName = &""
 
 var _clear_background := Color(0.16, 0.37, 0.55, 1.0)
 var _rain_background := Color(0.075, 0.13, 0.2, 1.0)
@@ -76,9 +84,11 @@ func _process(delta: float) -> void:
 	_project_weather(String(snapshot.get("weather", &"")))
 	_project_shelter(int(snapshot.get("project_contributions", 0)))
 	_project_chest(bool(snapshot.get("chest_open", false)), delta)
+	_mount_spyglass()
+	_project_action(snapshot, delta)
 	_project_exposed_food("FoodPatch", int(snapshot.get("near_food_quantity", 0)))
 	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)))
-	_project_wilson(snapshot, delta)
+	_project_wilson(snapshot)
 	_project_spyglass(bool(snapshot.get("spyglass_held", false)))
 	_project_gerald(snapshot)
 	if _diagnostics_visible:
@@ -92,7 +102,7 @@ func set_diagnostics_visible(show: bool) -> void:
 		label.visible = show
 
 
-func _project_spyglass(is_held: bool) -> void:
+func _mount_spyglass() -> void:
 	if _spyglass_visual == null:
 		var wreck := _simulation.get_node_or_null("CuriositySpot") as Node3D
 		var pickup_marker := _simulation.get_node_or_null("SpyglassLocation") as Node3D
@@ -101,12 +111,84 @@ func _project_spyglass(is_held: bool) -> void:
 		_spyglass_visual = SpyglassVisual.new()
 		add_child(_spyglass_visual)
 		_spyglass_visual.mount(wreck, pickup_marker, _wilson_visual)
+
+
+func _project_spyglass(is_held: bool) -> void:
+	if _spyglass_visual == null:
+		return
 	if _wilson_rig != null and _wilson_rig.has_grip():
-		_spyglass_visual.project_grip(_wilson_rig.right_grip_position())
-	_spyglass_visual.project_possession(is_held)
+		var grip: Vector3 = _wilson_rig.belt_position() if _gesture == &"eat" else _wilson_rig.right_grip_position()
+		_spyglass_visual.project_grip(grip)
+	_spyglass_visual.project_possession(is_held, _gesture == &"pickup")
 	# When carried, don't leave a diagnostic label at the empty pickup location.
 	if _spatial_debug_labels.has("SpyglassLocation"):
 		_spatial_debug_labels["SpyglassLocation"].visible = _diagnostics_visible and not is_held
+
+
+func _project_action(snapshot: Dictionary, delta: float) -> void:
+	if _wilson_rig == null:
+		return
+	var action: Dictionary = snapshot.get("active_action", {})
+	var target = _simulation.get_node_or_null(NodePath(action.target_node)) if not action.is_empty() and action.target_node != "" else null
+	_gesture = &""
+	if target != null:
+		match action.kind:
+			&"consume_food":
+				if target.has_method("contact_fruit") and _wilson_rig.has_grip():
+					var stock := int(snapshot.get("near_food_quantity" if action.target_node == "FoodPatch" else "far_food_quantity", 0))
+					if _project_meal(action, target, stock, delta):
+						_gesture = &"eat"
+			&"pick_up_tool":
+				if _spyglass_visual != null and _wilson_rig.project_gesture(action, &"pickup_waist", _spyglass_visual.home_position(), delta, GRAB_SPYGLASS_SECONDS, 2.25, true):
+					_gesture = &"pickup"
+			&"inspect_curiosity":
+				if not snapshot.get("spyglass_held", false) and _wilson_rig.project_gesture(action, &"scan", target.global_position, delta):
+					_gesture = &"scan"
+	if _gesture != &"eat":
+		_clear_meal()
+	if _gesture == &"":
+		_wilson_rig.advance_pose(delta)
+
+
+func _project_meal(action: Dictionary, patch: Node3D, stock: int, delta: float) -> bool:
+	if _meal_id != action.id:
+		_clear_meal()
+		_meal_id = action.id
+		_meal_initial_quantity = stock
+		if not action.committed:
+			_meal_source = patch.contact_fruit(stock, _wilson_visual.global_position)
+	if _meal_source == null:
+		return false
+	if not _wilson_rig.project_gesture(action, &"forage_eat", _meal_source.global_position, delta, GRAB_FRUIT_SECONDS, 4.52, true):
+		return false
+	# A pose crossing alone cannot create fruit. Require the authoritative
+	# stock change; the original mesh is hidden by project_quantity this frame.
+	if action.committed and stock < _meal_initial_quantity:
+		_meal_consumed = true
+	var clip_time: float = _wilson_rig.gesture_time()
+	if _meal_consumed and clip_time < 2.57:
+		if _meal_prop == null:
+			_meal_prop = MeshInstance3D.new()
+			_meal_prop.name = "FruitInHand"
+			_meal_prop.mesh = _meal_source.mesh
+			_wilson_visual.add_child(_meal_prop)
+		_meal_prop.global_position = _wilson_rig.fruit_grip_position(GRAB_FRUIT_SECONDS)
+		_meal_prop.scale = _meal_source.scale * (1.0 - smoothstep(2.22, 2.57, clip_time))
+	elif _meal_prop != null:
+		_meal_prop.hide()
+		_meal_prop.queue_free()
+		_meal_prop = null
+	return true
+
+
+func _clear_meal() -> void:
+	if _meal_prop != null:
+		_meal_prop.hide()
+		_meal_prop.queue_free()
+	_meal_prop = null
+	_meal_source = null
+	_meal_id = &""
+	_meal_consumed = false
 
 
 func _project_chest(is_open: bool, delta: float) -> void:
@@ -147,7 +229,7 @@ func _project_shelter(contributions: int) -> void:
 	_shelter_visual.project_contributions(contributions)
 
 
-func _project_wilson(snapshot: Dictionary, delta: float) -> void:
+func _project_wilson(snapshot: Dictionary) -> void:
 	var intention := String(snapshot.get("intention_key", ""))
 	var raining := String(snapshot.get("weather", &"")) == "rain"
 	var arrived := int(snapshot.get("motion_status", -1)) == MOTION_ARRIVED
@@ -167,7 +249,6 @@ func _project_wilson(snapshot: Dictionary, delta: float) -> void:
 				_wilson_bubble.text = "🌧 ?" if raining else ""
 
 	if _wilson_rig != null:
-		_wilson_rig.advance_pose(delta)
 		return
 	if _wilson_visual == null:
 		return

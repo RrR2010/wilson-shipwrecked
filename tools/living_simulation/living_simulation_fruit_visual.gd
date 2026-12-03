@@ -53,6 +53,22 @@ func project_quantity(quantity: int) -> void:
 		_fruits[i].visible = i < quantity
 
 
+## Reserve an existing fruit without changing what the player can see. The last
+## visible slot is the one that disappears when the World's count drops by one.
+func contact_fruit(quantity: int, near: Vector3) -> MeshInstance3D:
+	var count := clampi(quantity, 0, _fruits.size())
+	if count == 0:
+		return null
+	var nearest := 0
+	for i in range(1, count):
+		if _fruits[i].global_position.distance_squared_to(near) < _fruits[nearest].global_position.distance_squared_to(near):
+			nearest = i
+	var selected := _fruits[nearest]
+	_fruits[nearest] = _fruits[count - 1]
+	_fruits[count - 1] = selected
+	return selected
+
+
 func _make_material(hex: String) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color.html(hex)
