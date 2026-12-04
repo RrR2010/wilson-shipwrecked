@@ -12,6 +12,8 @@ const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const PerceivedOpportunityDefinition = preload("res://src/domain/cognition/perceived_opportunity_definition.gd")
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
+const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 
 var _failures: Array[String] = []
 
@@ -58,6 +60,14 @@ func _run() -> void:
 	# A generic hunger investigation must remain lower priority than a
 	# concrete, already-discovered item interaction.
 	_expect(candidates[0].total_score() < 0.28, "Hunger fallback must not tie or defeat grounded chest follow-through")
+	# Exercise real tie-breaking rather than only the numeric threshold.
+	var withdraw = DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, &"withdraw_chest_item")
+	var chest_bindings = RoleBinding.new()
+	chest_bindings.bind(&"target", RuntimeWorldRef.entity(DomainId.entity(&"known_chest")))
+	var grounded_chest = DecisionCandidate.new(withdraw, chest_bindings, DecisionCandidate.Scope.INTENTIONAL, 0.28)
+	var decision = DecisionRouter.new().resolve([candidates[0], grounded_chest])
+	_expect(decision.has_selection() and decision.selected_candidate.intention_id.equals(withdraw),
+		"Known chest follow-through must beat repeated hunger-driven investigation")
 	var known_food_ref = RuntimeWorldRef.entity(DomainId.entity(&"exhausted_food"))
 	empty_beliefs.restore_entry(BeliefProposition.new(EpistemicClaim.property_claim(known_food_ref, edible, true)), 0.95, 1)
 	empty_beliefs.restore_entry(BeliefProposition.new(EpistemicClaim.quantity_claim(known_food_ref, 0)), 0.95, 1)
