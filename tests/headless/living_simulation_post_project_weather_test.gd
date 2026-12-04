@@ -74,7 +74,8 @@ func _run() -> void:
 			# A completed shelter can already protect Wilson at its location.
 			# Do not require redundant seek_cover when protection is satisfied.
 			var shelter: Node3D = scene.get_node("Shelter")
-			var near_shelter := (final.get("wilson_position", Vector3.ZERO) as Vector3).distance_to(shelter.global_position) <= 1.5
+			var position: Vector3 = final.get("wilson_position", Vector3.ZERO)
+			var near_shelter := position.distance_to(shelter.global_position) <= 1.5
 			if near_shelter:
 				saw_protected_during_post_completion_rain = true
 				if not intention.contains("seek_safer_cover"):
