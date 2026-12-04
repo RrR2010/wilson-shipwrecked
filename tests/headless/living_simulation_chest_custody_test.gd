@@ -106,11 +106,13 @@ func _run() -> void:
 			quit(0)
 			return
 	_fail(
-		"The seed did not complete inspection, withdrawal and deposit in order " +
-		"(seen=%s chest_intention=%s chest_intention_frames=%d speed_switched=%s " +
-		"time=%.2f last_intention=%s target=%s motion=%s chest_open=%s " +
-		"contents_known=%s inside=%s held=%s project=%d/100 meals=%d " +
-		"explores=%d hunger=%.2f)" % [
+		(
+			"The seed did not complete inspection, withdrawal and deposit in order " +
+			"(seen=%s chest_intention=%s chest_intention_frames=%d speed_switched=%s " +
+			"time=%.2f last_intention=%s target=%s motion=%s chest_open=%s " +
+			"contents_known=%s inside=%s held=%s project=%d/100 meals=%d " +
+			"explores=%d hunger=%.2f)"
+		) % [
 			str(seen),
 			str(saw_chest_intention),
 			chest_intention_frames,
