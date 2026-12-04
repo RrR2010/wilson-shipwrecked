@@ -53,6 +53,11 @@ func _run() -> void:
 	# Contextual cross-need priorities are a separate architecture follow-up.
 	_expect(candidates[0].total_score() > 0.08, "Urgent hunger must affect investigation competition")
 	_expect(candidates[0].total_score() < 0.35, "Fallback investigation must not monopolize the authored project")
+	# A grounded chest follow-through is authored at 0.28. At a tie the
+	# router's stable-key ordering selects seek_stimulation before withdrawal.
+	# A generic hunger investigation must remain lower priority than a
+	# concrete, already-discovered item interaction.
+	_expect(candidates[0].total_score() < 0.28, "Hunger fallback must not tie or defeat grounded chest follow-through")
 	var known_food_ref = RuntimeWorldRef.entity(DomainId.entity(&"exhausted_food"))
 	empty_beliefs.restore_entry(BeliefProposition.new(EpistemicClaim.property_claim(known_food_ref, edible, true)), 0.95, 1)
 	empty_beliefs.restore_entry(BeliefProposition.new(EpistemicClaim.quantity_claim(known_food_ref, 0)), 0.95, 1)
