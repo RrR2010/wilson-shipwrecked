@@ -8,6 +8,10 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 
 ## Reuses a known investigation affordance when a critical need has no
 ## actionable known resource. Never invents a target or queries World truth.
+## Investigation remains a fallback, not a perpetual substitute for work or
+## other grounded actions after the same clue has been visited.
+const MAX_URGENCY_CONTRIBUTION := 0.20
+
 var _drives
 var _beliefs
 var _resource_property
@@ -41,9 +45,10 @@ func generate() -> Array:
 			bindings.bind(&"target", claim.subject)
 			investigations.append(DecisionCandidate.new(
 				_investigation_intention, bindings, DecisionCandidate.Scope.INTENTIONAL,
-				0.08, 0.0, entry.confidence, _drives.urgency(DriveState.HUNGER),
+				0.08, 0.0, 0.0, MAX_URGENCY_CONTRIBUTION * _drives.urgency(DriveState.HUNGER),
 				0.0, {"source": "need_driven_investigation", "drive_id": "hunger",
-					"claim_key": claim.sort_key(), "belief_modality": String(entry.last_modality)}
+					"claim_key": claim.sort_key(), "belief_confidence": entry.confidence,
+					"belief_modality": String(entry.last_modality)}
 			))
 	if known_food:
 		return []
