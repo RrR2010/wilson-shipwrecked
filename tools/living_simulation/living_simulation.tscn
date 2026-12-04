@@ -308,7 +308,7 @@ mesh = SubResource("SmallBoxMesh")
 material_override = SubResource("WoodMaterial")
 
 [node name="CuriositySpot" type="Node3D" parent="."]
-position = Vector3(-5.5, 0, -5.55)
+position = Vector3(-4.25, 0, -5.55)
 
 [node name="InspectApproach" type="Marker3D" parent="CuriositySpot"]
 position = Vector3(0.05, 0, 1.23)

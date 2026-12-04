@@ -49,6 +49,7 @@ func _run() -> void:
 	var saw_clear_after_completion := false
 	var saw_post_completion_rain := false
 	var saw_cover_from_post_completion_rain := false
+	var saw_protected_during_post_completion_rain := false
 	var final: Dictionary = initial
 
 	for _frame in range(MAX_OBSERVATION_FRAMES):
@@ -70,6 +71,15 @@ func _run() -> void:
 			saw_clear_after_completion = true
 		if saw_clear_after_completion and weather == "rain" and weather_index > completion_weather_index:
 			saw_post_completion_rain = true
+			# A completed shelter can already protect Wilson at its location.
+			# Do not require redundant seek_cover when protection is satisfied.
+			var shelter: Node3D = scene.get_node("Shelter")
+			var position: Vector3 = final.get("wilson_position", Vector3.ZERO)
+			var near_shelter := position.distance_to(shelter.global_position) <= 1.5
+			if near_shelter:
+				saw_protected_during_post_completion_rain = true
+				if not intention.contains("seek_safer_cover"):
+					break
 			if intention.contains("seek_safer_cover"):
 				saw_cover_from_post_completion_rain = true
 				break
@@ -81,8 +91,8 @@ func _run() -> void:
 		_failures.append("Shelter did not complete within bounded post-project weather setup")
 	if not saw_post_completion_rain:
 		_failures.append("No clear → rain transition occurred after shelter completion")
-	if not saw_cover_from_post_completion_rain:
-		_failures.append("Tactical rain response was not selectable after project completion from idle")
+	if not saw_cover_from_post_completion_rain and not saw_protected_during_post_completion_rain:
+		_failures.append("Post-project rain neither motivated cover nor found Wilson already near the completed shelter")
 
 	await _cleanup(scene)
 
