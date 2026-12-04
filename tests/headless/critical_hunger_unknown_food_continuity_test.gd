@@ -48,6 +48,11 @@ func _run() -> void:
 			has_investigation = true
 	_expect(has_investigation, "Critical hunger without known food should motivate an admissible investigation, not idle")
 	_expect(candidates.size() == 1 and candidates[0].bindings.get_subject(&"target").equals(known_place), "Investigation must only target known curiosity")
+	# The investigation is motivated by hunger but must not permanently
+	# outscore an active grounded project simply due to landmark confidence.
+	# Contextual cross-need priorities are a separate architecture follow-up.
+	_expect(candidates[0].total_score() > 0.08, "Urgent hunger must affect investigation competition")
+	_expect(candidates[0].total_score() < 0.35, "Fallback investigation must not monopolize the authored project")
 	var known_food_ref = RuntimeWorldRef.entity(DomainId.entity(&"exhausted_food"))
 	empty_beliefs.restore_entry(BeliefProposition.new(EpistemicClaim.property_claim(known_food_ref, edible, true)), 0.95, 1)
 	empty_beliefs.restore_entry(BeliefProposition.new(EpistemicClaim.quantity_claim(known_food_ref, 0)), 0.95, 1)
