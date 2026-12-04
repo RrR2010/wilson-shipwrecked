@@ -42,10 +42,17 @@ func _run() -> void:
 	var previous_open := false
 	var previous_held := false
 	var switched_speed := false
+	var saw_chest_intention := false
+	var chest_intention_frames := 0
+	var last: Dictionary = {}
 	hud.set_speed_multiplier(16.0)
 	for i in range(9500):
 		await probe.projected
 		var s: Dictionary = scene.observation_snapshot()
+		last = s
+		if s.intention_target_node == "OpaqueChestLocation":
+			saw_chest_intention = true
+			chest_intention_frames += 1
 		if s.simulation_time >= 600.0:
 			break
 		if s.intention_target_node == "OpaqueChestLocation" and not switched_speed:
@@ -98,7 +105,30 @@ func _run() -> void:
 			print("PASS living_simulation_chest_custody_test")
 			quit(0)
 			return
-	_fail("The seed did not complete inspection, withdrawal and deposit in order")
+	_fail(
+		"The seed did not complete inspection, withdrawal and deposit in order " +
+		"(seen=%s chest_intention=%s chest_intention_frames=%d speed_switched=%s " +
+		"time=%.2f last_intention=%s target=%s motion=%s chest_open=%s " +
+		"contents_known=%s inside=%s held=%s project=%d/100 meals=%d " +
+		"explores=%d hunger=%.2f)" % [
+			str(seen),
+			str(saw_chest_intention),
+			chest_intention_frames,
+			str(switched_speed),
+			float(last.get("simulation_time", -1.0)),
+			String(last.get("intention_key", "")),
+			String(last.get("intention_target_node", "")),
+			str(last.get("motion_status", -1)),
+			str(last.get("chest_open", false)),
+			str(last.get("chest_contents_known", false)),
+			str(last.get("chest_item_inside", false)),
+			str(last.get("chest_item_held", false)),
+			int(last.get("project_contributions", -1)),
+			int(last.get("grounded_consumptions", -1)),
+			int(last.get("grounded_explorations", -1)),
+			float(last.get("hunger", -1.0)),
+		]
+	)
 
 
 func _fail(reason: String) -> void:
