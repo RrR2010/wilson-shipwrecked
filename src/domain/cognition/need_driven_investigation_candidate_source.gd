@@ -10,7 +10,9 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 ## actionable known resource. Never invents a target or queries World truth.
 ## Investigation remains a fallback, not a perpetual substitute for work or
 ## other grounded actions after the same clue has been visited.
-const MAX_URGENCY_CONTRIBUTION := 0.20
+## Keep a desperate fallback below the authored 0.28 chest follow-through.
+## At 0.20 both candidates tie, and stable-key ordering favors explore.
+const MAX_URGENCY_CONTRIBUTION := 0.15
 
 var _drives
 var _beliefs
