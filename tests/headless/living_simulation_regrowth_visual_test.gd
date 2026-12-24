@@ -15,6 +15,11 @@ func _init() -> void:
 func _run() -> void:
 	var near = _bush(3)
 	var far = _bush(8)
+	# The variant is authored content, independent of how many units the bush holds.
+	far.project_variant(&"large_crimson")
+	var roomy = _bush(8)
+	_check_ripe_material(roomy, "e79739", "a large capacity alone does not change the fruit variant")
+	_check_radius(roomy, 0.11, "a large capacity alone does not change the fruit size")
 	_check_visible(near, 0, 0.1, 0, 0, "near empty bush shows no fruit before the first bud threshold")
 	_check_visible(near, 0, 0.5, 0, 2, "near unripe bush shows two green buds")
 	_check_green_growth(near, 0, 0.5, "the next bud grows with progress while the others stay small")

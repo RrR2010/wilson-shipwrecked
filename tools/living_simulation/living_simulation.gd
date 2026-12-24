@@ -208,10 +208,12 @@ func _bootstrap_and_start() -> void:
 	var chest_open_property = DomainId.property(&"chest_open")
 	var regrowth_capacity_property = DomainId.property(&"regrowth_capacity")
 	var regrowth_progress_property = DomainId.property(&"regrowth_progress")
+	var visual_variant_property = DomainId.property(&"visual_variant")
 	var authored_results: Array = [
 		content.register_property_definition(PropertyDefinition.new(hunger_relief_property, PropertyDefinition.ValueFamily.NUMBER, 0.0, 1.0)),
 		content.register_property_definition(PropertyDefinition.new(regrowth_capacity_property, PropertyDefinition.ValueFamily.NUMBER, 0.0)),
 		content.register_property_definition(PropertyDefinition.new(regrowth_progress_property, PropertyDefinition.ValueFamily.NUMBER, 0.0, 1.0)),
+		content.register_property_definition(PropertyDefinition.new(visual_variant_property, PropertyDefinition.ValueFamily.SYMBOL)),
 		content.register_quantity_replenishment_definition(QuantityReplenishmentDefinition.new(&"food_patch_regrowth", regrowth_capacity_property, regrowth_progress_property)),
 		content.register_property_definition(PropertyDefinition.new(chest_open_property, PropertyDefinition.ValueFamily.BOOLEAN)),
 		content.register_event_definition(EventDefinition.new(
@@ -342,7 +344,7 @@ func _bootstrap_and_start() -> void:
 		island_place_id,
 		[
 			EntityBootstrapSeed.new(food_entity_id, DomainId.entity_type(&"food_patch"), island_place_id, 0, {edible_property.key(): true, hunger_relief_property.key(): 0.20, regrowth_capacity_property.key(): FOOD_INITIAL_QUANTITY, regrowth_progress_property.key(): 0.0}, FOOD_INITIAL_QUANTITY),
-			EntityBootstrapSeed.new(second_food_entity_id, DomainId.entity_type(&"food_patch"), island_place_id, 0, {edible_property.key(): true, hunger_relief_property.key(): 0.45, regrowth_capacity_property.key(): SECOND_FOOD_INITIAL_QUANTITY, regrowth_progress_property.key(): 0.0}, SECOND_FOOD_INITIAL_QUANTITY),
+			EntityBootstrapSeed.new(second_food_entity_id, DomainId.entity_type(&"food_patch"), island_place_id, 0, {edible_property.key(): true, hunger_relief_property.key(): 0.45, regrowth_capacity_property.key(): SECOND_FOOD_INITIAL_QUANTITY, visual_variant_property.key(): &"large_crimson", regrowth_progress_property.key(): 0.0}, SECOND_FOOD_INITIAL_QUANTITY),
 			EntityBootstrapSeed.new(shelter_entity_id, DomainId.entity_type(&"shelter"), island_place_id),
 			EntityBootstrapSeed.new(plank_entity_id, DomainId.entity_type(&"plank_stack"), island_place_id, 0, {}, SHELTER_RESOURCE_QUANTITY),
 			EntityBootstrapSeed.new(fiber_entity_id, DomainId.entity_type(&"fiber_bundle"), island_place_id, 0, {}, SHELTER_RESOURCE_QUANTITY),
@@ -837,6 +839,7 @@ func observation_snapshot() -> Dictionary:
 		"food_regrown_units": 0 if _regrowth_observer == null else _regrowth_observer.regrown_units,
 		"near_food_regrowth_progress": -1.0 if _owners == null else float(_owners.entities.get_entity(_food_ref.id).get_property_override(DomainId.property(&"regrowth_progress"))),
 		"far_food_regrowth_progress": -1.0 if _owners == null else float(_owners.entities.get_entity(_second_food_ref.id).get_property_override(DomainId.property(&"regrowth_progress"))),
+		"far_food_visual_variant": &"" if _owners == null else StringName(_owners.entities.get_entity(_second_food_ref.id).get_property_override(DomainId.property(&"visual_variant"))),
 		"far_food_edible_confidence": _far_food_edible_confidence(),
 		"observed_food_empty_confidence": _empty_food_belief_confidence(),
 		"observed_near_food_quantity_confidence": _food_quantity_belief_confidence(),

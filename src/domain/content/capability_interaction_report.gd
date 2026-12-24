@@ -17,8 +17,8 @@ const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 ## Flags:
 ##   unused_tag              an admitted capability is declared but no site reads it
 ##                           (reserved capabilities are exempt; they are counted instead)
-##   unsatisfiable_requirement  a requirement, outcome condition, assembly slot or
-##                           environmental requirement no entity combination can meet
+##   unsatisfiable_requirement  a requirement, outcome condition, assembly slot,
+##                           environmental or renewal requirement no entity combination can meet
 ##   unprovided_term         a capability or category term no entity provides
 ##   isolated_entity         no tag or base property of the entity is read or written by any site
 ##
@@ -108,6 +108,15 @@ func _collect_sites() -> void:
 		_consume(site, response.target_property.key())
 		if response.susceptibility_property != null:
 			_consume(site, response.susceptibility_property.key())
+	for renewal in _registry.quantity_replenishment_definitions():
+		var site := "renewal:%s" % String(renewal.id)
+		if renewal.required_capability != null:
+			_check_predicate(site, RequirementPredicate.has_capability(&"subject", renewal.required_capability))
+		if renewal.requirement != null:
+			_check_predicate(site, renewal.requirement)
+		if renewal.partner_requirement != null:
+			_check_predicate(site + "/partner", renewal.partner_requirement)
+		_consume(site, renewal.capacity_property.key())
 	for derivation in _registry.property_derivation_definitions():
 		var site := "derivation:%s" % String(derivation.id)
 		for selector in derivation.input_selectors:

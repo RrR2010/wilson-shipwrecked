@@ -13,21 +13,38 @@ const GREEN_SCALE_MAX := 0.75
 var _fruits: Array[MeshInstance3D] = []
 var _ripe_mats: Array[StandardMaterial3D] = []
 var _green_mat: StandardMaterial3D
+## Authored content tag of this source; it selects the look, never the capacity.
+var _variant := &""
 
 
 func _ready() -> void:
+	_build()
+
+
+func project_variant(variant: StringName) -> void:
+	if variant == _variant:
+		return
+	_variant = variant
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	_fruits.clear()
+	_build()
+
+
+func _build() -> void:
 	var leaves := [
 		_make_material("355931"), _make_material("4a7135"), _make_material("658347")
 	]
 	var stem_mat := _make_material("665035")
-	var far := capacity > 3
-	# Near bush keeps the orange fruit; the far bush carries a larger crimson fruit.
-	var ripe_hexes := ["b8433a", "9e3038"] if far else ["e79739", "d77b30"]
+	var large := _variant == &"large_crimson"
+	# The default keeps the orange fruit; the tagged variant is larger and crimson.
+	var ripe_hexes := ["b8433a", "9e3038"] if large else ["e79739", "d77b30"]
 	_ripe_mats = []
 	for hex in ripe_hexes:
 		_ripe_mats.append(_make_material(hex))
 	_green_mat = _make_material(GREEN_HEX)
-	var ripe_radius := 0.14 if far else 0.11
+	var ripe_radius := 0.14 if large else 0.11
 	var base := Vector3(0.0, 0.05, 0.0)
 	var crown := Vector3(-0.05, 0.78, 0.0)
 	_stem(base, crown, 0.070, stem_mat)

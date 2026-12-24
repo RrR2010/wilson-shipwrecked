@@ -44,7 +44,7 @@ func _init(
 	if relation_failure_advance != null:
 		assert(relation_failure_advance.has_method("advance"), "Relation failure service must implement advance()")
 	if quantity_replenishment_advance != null:
-		assert(quantity_replenishment_advance.has_method("advance"), "Quantity replenishment service must implement advance(elapsed)")
+		assert(quantity_replenishment_advance.has_method("advance"), "Quantity replenishment service must implement advance(elapsed, conditions)")
 	_dynamic_process_advance = dynamic_process_advance
 	_actor_advance = actor_advance
 	_actor_stimulus_provider = actor_stimulus_provider
@@ -76,17 +76,16 @@ func advance(elapsed: float, step):
 				step.step_id
 			))
 
-	if _environmental_response_advance != null:
-		if _weather_progression != null:
-			for segment in weather_segments:
-				var response_result: Dictionary = _environmental_response_advance.advance(
-					float(segment.get("elapsed", 0.0)),
-					Dictionary(segment.get("conditions", {}))
-				)
-				_append_environmental_response(response_result, combined_change_set, gradual_transitions, diagnostics)
-		else:
-			var response_result: Dictionary = _environmental_response_advance.advance(elapsed)
-			_append_environmental_response(response_result, combined_change_set, gradual_transitions, diagnostics)
+	# Gradual rules run segment by segment, so a rule never sees weather or property
+	# values from a later segment. Dynamic processes take the whole step; they run
+	# before the last segment's renewal, which keeps slow renewal after them.
+	var segments: Array = weather_segments if _weather_progression != null else [{"elapsed": elapsed}]
+	var regrown_units := 0
+	for index in range(segments.size() - 1):
+		_advance_response(segments[index], combined_change_set, gradual_transitions, diagnostics)
+		regrown_units += _advance_renewal(segments[index], combined_change_set, diagnostics)
+	if not segments.is_empty():
+		_advance_response(segments[-1], combined_change_set, gradual_transitions, diagnostics)
 
 	var process_elapsed: float = elapsed
 	if _dynamic_process_due_gate != null:
@@ -97,15 +96,10 @@ func advance(elapsed: float, step):
 	for diagnostic in process_result["diagnostics"]:
 		diagnostics.append(String(diagnostic))
 
-	# Slow regrowth of finite stock runs after this step's dynamic processes. It is
-	# a continuous World process: it does not wait for Wilson, perception or due gates.
-	var regrown_units := 0
-	if _quantity_replenishment_advance != null:
-		var regrowth_result: Dictionary = _quantity_replenishment_advance.advance(elapsed)
-		combined_change_set.append_set(regrowth_result["change_set"])
-		regrown_units = int(regrowth_result["regrown_units"])
-		for diagnostic in regrowth_result["diagnostics"]:
-			diagnostics.append(String(diagnostic))
+	# Renewal is a continuous World process: it does not wait for Wilson, perception
+	# or due gates.
+	if not segments.is_empty():
+		regrown_units += _advance_renewal(segments[-1], combined_change_set, diagnostics)
 
 	# Relation-failure thresholds are evaluated after all authoritative property
 	# mutations for this environment step. They intentionally read raw World truth,
@@ -133,13 +127,28 @@ func advance(elapsed: float, step):
 	return result
 
 
-func _append_environmental_response(
-	response_result: Dictionary,
-	combined_change_set,
-	gradual_transitions: Array,
-	diagnostics: Array[String]
-) -> void:
+func _advance_response(segment: Dictionary, combined_change_set, gradual_transitions: Array, diagnostics: Array[String]) -> void:
+	if _environmental_response_advance == null:
+		return
+	var response_result: Dictionary = _environmental_response_advance.advance(
+		float(segment.get("elapsed", 0.0)),
+		Dictionary(segment.get("conditions", {}))
+	)
 	combined_change_set.append_set(response_result["change_set"])
 	gradual_transitions.append_array(Array(response_result.get("transitions", [])))
 	for diagnostic in response_result.get("diagnostics", []):
 		diagnostics.append(String(diagnostic))
+
+
+## Returns the whole units gained in this segment.
+func _advance_renewal(segment: Dictionary, combined_change_set, diagnostics: Array[String]) -> int:
+	if _quantity_replenishment_advance == null:
+		return 0
+	var renewal_result: Dictionary = _quantity_replenishment_advance.advance(
+		float(segment.get("elapsed", 0.0)),
+		Dictionary(segment.get("conditions", {}))
+	)
+	combined_change_set.append_set(renewal_result["change_set"])
+	for diagnostic in renewal_result["diagnostics"]:
+		diagnostics.append(String(diagnostic))
+	return int(renewal_result["regrown_units"])

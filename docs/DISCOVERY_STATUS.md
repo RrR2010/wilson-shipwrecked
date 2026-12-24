@@ -388,6 +388,10 @@ The living scene wires neither `LocationPerceptionSource` nor the peek, so it be
 
 ---
 
+## Renewal generalised with weather (#128)
+
+`QuantityReplenishmentDefinition` is now the one content-driven renewal rule (contract: `DOMAIN_OPERATIONS.md`, renewal): several definitions, each its own scarcity pool; capability selector; weather conditions (required, speeds up, harms); subject and partner requirements; keyed chance per completed unit. `tests/headless/renewal_rules_test.gd` covers a rain-refilled source beside bushes that its scarcity does not affect. The living scene keeps one bush rule with the same numbers; its far bush's look now comes from a `visual_variant` property instead of its capacity. No living-scene object uses weather, partner or chance rules yet, and the content pack loader does not load renewal. Snapshot schema unchanged (the attempt counter is an ordinary property override).
+
 ## Decision core (#142; headless only)
 
 `src/domain/cognition/decision_core.gd` implements `DOMAIN_OPERATIONS.md` §13 worth terms, mental state (focus, reach), merging, routing, "what now?" (keyed draw over `RunRandomState`) and "is this worth stopping for?", with a replayable trace (`DecisionRecord`). The §2.13 worked cases of the consumed proposal are regression tests.
