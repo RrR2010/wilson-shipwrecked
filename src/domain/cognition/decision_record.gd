@@ -20,6 +20,8 @@ class Entry:
 	var just_left_penalty: float = 0.0
 	## Empty when the candidate took part.
 	var exclusion: StringName = &""
+	## Its rung was beyond reach and a player suggestion opened it.
+	var opened_by_suggestion: bool = false
 	## Keyed number in [0,1); -1 when the question draws no dice.
 	var draw: float = -1.0
 
@@ -90,6 +92,7 @@ func to_dictionary() -> Dictionary:
 			"reasons": candidate_entry.reasons.map(func(reason): return reason.to_dictionary()),
 			"just_left_penalty": candidate_entry.just_left_penalty,
 			"exclusion": String(candidate_entry.exclusion),
+			"opened_by_suggestion": candidate_entry.opened_by_suggestion,
 			"draw": candidate_entry.draw,
 		}
 	var rungs := {}

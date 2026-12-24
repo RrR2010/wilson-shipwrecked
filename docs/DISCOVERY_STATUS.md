@@ -352,13 +352,13 @@ Do not implement these merely to clear a backlog.
 
 ## Accepted and not implemented (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 6 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags; and the headless decision core, step executor and experience ledger slice described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 7 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags; and the headless decision core, step executor, experience ledger, rungs, expressive actions and suggestion rung described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
 
 ```text
 decision core wired into a running scene (the router still takes the maximum by fixed scope precedence)
 the choice of profile in a running scene, and any consumer of traits outside headless tests
 thirst in a running scene (no candidate source, drink action content or consequence of extreme thirst)
-reach/rungs/whims, wants, emotions
+wants, emotions
 look as an action for requirements that are unknown rather than believed
 believed chance or relief before anything was felt (starting knowledge)
 last-seen locations, searching and the remembered-source peek in a running scene (built headless, below)
@@ -392,7 +392,7 @@ The living scene wires neither `LocationPerceptionSource` nor the peek, so it be
 
 `src/domain/cognition/decision_core.gd` implements `DOMAIN_OPERATIONS.md` §13 worth terms, mental state (focus, reach), merging, routing, "what now?" (keyed draw over `RunRandomState`) and "is this worth stopping for?", with a replayable trace (`DecisionRecord`). The §2.13 worked cases of the consumed proposal are regression tests.
 
-The ledger slice below feeds it headless; `DecisionRouter`, `DecisionCandidate` and the current scene are unchanged. Believed chance, unknown, monotony, emotion, suggestion trust and rung are plain inputs that later steps must supply. Wants, the want bonus, agenda clearing and the suggestion rung shift are not implemented.
+The ledger slice below feeds it headless; `DecisionRouter`, `DecisionCandidate` and the current scene are unchanged. Believed chance, unknown, monotony, emotion, suggestion trust and rung are plain inputs. Rung and the suggestion rung shift are supplied since step 7 (below). Wants, the want bonus and agenda clearing are not implemented.
 
 ---
 
@@ -436,7 +436,19 @@ Around it: `CoarseSightPerceptionSource` (kind and look tags of co-located thing
 godot --headless --path . --script tools/experience_trace/experience_trace.gd -- --pack=res://tests/headless/fixtures/experience_island.json --seed=1 --profile=explorer
 ```
 
-Not included: quantity consumption by eating or drinking in the fixture, sleep, expressive or whim options, liking, emotion and suggestion terms, and a choice of which resolution of an action to plan (the first by id is used). Proven by `tests/headless/experience_ledger_test.gd` and `experience_activity_test.gd`.
+Not included: quantity consumption by eating or drinking in the fixture, sleep, liking, emotion and suggestion terms, and a choice of which resolution of an action to plan (the first by id is used). Proven by `tests/headless/experience_ledger_test.gd` and `experience_activity_test.gd`.
+
+---
+
+## Rungs, expressive actions and suggestion rung (#146; headless only)
+
+Actions may declare `"expressive": true` with a `"pose"` (load rejects a missing pose; nothing presents poses yet). `ExperienceCandidateSource` puts an expressive act on the whim rung until Wilson's ledger holds that act with that perceived kind, then on familiar; same-tag experience does not lift it. Reach (`DecisionMind`) and closed rungs already existed: whims need curiosity and restlessness, and desperation stops short of them.
+
+`SuggestedWorthSource` wraps the other sources and adds the suggestion term to an option they already offer. The core lets a `player_suggestion` reason open one rung beyond reach for that option alone, when it carries no danger; whims still never interrupt. It never invents an option nobody offers. No scene wires it, the trust factor is an input (the mapping from `PresenceRelationship.trust` is not decided), and insistence is not applied.
+
+Effort has one formula, `DecisionRules.effort_value(distance, fetches, tiredness)`: walk plus 0.05 per fetch plus 0.10 x tiredness, at most 0.25. The canon names these inputs but not how they combine; the sum is a calibration start. The experience source passes distance 0 (it only sees what is around him).
+
+Observed in `experience_island.json` (seed 1, explorer): no whim occurs in the default trace. Energy has nothing to relieve it, so from about 165 s tiredness holds focus at 1, which leaves a whim worth less than idling just as stimulation opens the rung. Before that, stimulation is too low for reach 0.60. A test island needs a way to rest that Wilson believes in (starting knowledge) before whims can be calibrated. Proven by `tests/headless/reach_whims_test.gd`.
 
 ---
 

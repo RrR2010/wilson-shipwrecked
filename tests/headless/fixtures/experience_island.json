@@ -12,7 +12,10 @@
 		{"id": "ate", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "split_open", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
 		{"id": "attempt_missed", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
-		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
+		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "licked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "balanced", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
 	],
 	"entities": [
 		{
@@ -68,6 +71,30 @@
 			"requirements": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}
 		},
 		{
+			"id": "talk_to",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "all_of"},
+			"expressive": true,
+			"pose": "lean_in"
+		},
+		{
+			"id": "lick",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"},
+			"expressive": true,
+			"pose": "bring_to_mouth"
+		},
+		{
+			"id": "balance_on_head",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "all_of", "children": [
+				{"kind": "has_capability", "role": "target", "capability": "graspable"},
+				{"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}
+			]},
+			"expressive": true,
+			"pose": "arms_out"
+		},
+		{
 			"id": "strike",
 			"roles": ["actor", "target", "tool"],
 			"requirements": {"kind": "all_of", "children": [
@@ -85,6 +112,9 @@
 		{"id": "drink_default", "action": "drink", "duration": 2.0, "commit_fraction": 0.5, "event": "drank", "effects": []},
 		{"id": "eat_default", "action": "eat", "duration": 2.0, "commit_fraction": 0.5, "event": "ate", "effects": []},
 		{"id": "tap_default", "action": "tap", "duration": 1.0, "commit_fraction": 0.5, "event": "tapped", "effects": []},
+		{"id": "talk_to_default", "action": "talk_to", "duration": 2.0, "commit_fraction": 0.5, "event": "talked", "effects": []},
+		{"id": "lick_default", "action": "lick", "duration": 1.0, "commit_fraction": 0.5, "event": "licked", "effects": []},
+		{"id": "balance_on_head_default", "action": "balance_on_head", "duration": 2.0, "commit_fraction": 0.5, "event": "balanced", "effects": []},
 		{
 			"id": "strike_default", "action": "strike", "duration": 2.0, "commit_fraction": 0.5,
 			"outcomes": [
@@ -103,7 +133,10 @@
 		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"},
 		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
 		{"need": "stimulation", "action": "tap", "event": "tapped", "amount": 0.15},
-		{"need": "stimulation", "action": "strike", "event": "split_open", "amount": 0.5}
+		{"need": "stimulation", "action": "strike", "event": "split_open", "amount": 0.5},
+		{"need": "stimulation", "action": "talk_to", "event": "talked", "amount": 0.15},
+		{"need": "stimulation", "action": "lick", "event": "licked", "amount": 0.15},
+		{"need": "stimulation", "action": "balance_on_head", "event": "balanced", "amount": 0.15}
 	],
 	"scenario": {
 		"name": "experience_island",

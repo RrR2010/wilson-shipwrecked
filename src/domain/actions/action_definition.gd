@@ -15,18 +15,25 @@ var id
 var roles: Array[StringName] = []
 var requirements
 var interruption_class: int
+## Done for its own sake: a whim until he has tried it with that kind of thing.
+var expressive: bool
+## Readable pose presentation shows; required when expressive.
+var pose: StringName
 
 
 func _init(
 	p_id,
 	p_roles: Array[StringName],
 	p_requirements,
-	p_interruption_class: int = InterruptionClass.PRE_COMMIT_ONLY
+	p_interruption_class: int = InterruptionClass.PRE_COMMIT_ONLY,
+	p_expressive: bool = false,
+	p_pose: StringName = &""
 ) -> void:
 	assert(p_id != null, "ActionDefinition requires ActionId")
 	p_id.assert_kind(DomainId.Kind.ACTION)
 	assert(p_requirements != null, "ActionDefinition requires RequirementPredicate")
 	assert(p_interruption_class >= 0 and p_interruption_class < InterruptionClass.size(), "Invalid action interruption class")
+	assert(not p_expressive or p_pose != &"", "An expressive action requires a pose")
 	var seen: Dictionary = {}
 	for role_name in p_roles:
 		assert(role_name != &"", "ActionDefinition role cannot be empty")
@@ -37,3 +44,5 @@ func _init(
 	id = p_id
 	requirements = p_requirements
 	interruption_class = p_interruption_class
+	expressive = p_expressive
+	pose = p_pose
