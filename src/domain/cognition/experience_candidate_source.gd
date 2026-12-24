@@ -26,6 +26,8 @@ const MAX_BINDINGS_PER_ACTION := 6
 const MAX_FETCHES := 3
 ## Weight of same-tag experience while own evidence is thin.
 const BORROWED_WEIGHT := 1.0
+## Weight of starting knowledge beside experience.
+const KNOWLEDGE_WEIGHT := 1.0
 
 var _beliefs
 var _ledger
@@ -191,17 +193,18 @@ func _candidate(action, bindings, steps: Array, believed):
 		kinds[role] = believed.kind_of(bindings.get_subject(role))
 	var own = _ledger.entry(action.id.value, kinds)
 	var similar: Array = _similar_entries(action.id.value, kinds, believed)
+	var known: Dictionary = believed.known_reliefs(action.id.value, bindings)
 	var rung: int = Rules.Rung.NEW
 	if own != null:
 		rung = Rules.Rung.FAMILIAR
 	elif action.expressive:
 		# Only his own try with this kind makes it less than a whim.
 		rung = Rules.Rung.WHIM
-	elif not similar.is_empty():
+	elif not similar.is_empty() or not known.is_empty():
 		rung = Rules.Rung.SIMILAR
 
 	var reasons: Array = []
-	_add_need_reasons(reasons, own, similar)
+	_add_need_reasons(reasons, own, similar, known)
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(own.outcomes.size()))
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
@@ -225,9 +228,11 @@ func _add(reasons: Array, term: int, value: float, source: StringName, key: Stri
 		reasons.append(WorthReason.new(term, value, source, key, detail))
 
 
-## Pressure x share of the deficit removed x believed chance it works. Only felt
-## relief creates a belief that an act helps.
-func _add_need_reasons(reasons: Array, own, similar: Array) -> void:
+## Pressure x share of the deficit removed x believed chance it works. He believes
+## an act helps from relief he felt or from what he already knew; knowledge counts
+## as one more observation as strong as his confidence in it, and felt amounts
+## replace the expected one.
+func _add_need_reasons(reasons: Array, own, similar: Array, known: Dictionary) -> void:
 	var boredom: Array = _content.need_set().boredom_ids()
 	for need_id in _drives.need_ids():
 		var need_pressure := Rules.pressure(_drives.urgency(need_id))
@@ -248,16 +253,22 @@ func _add_need_reasons(reasons: Array, own, similar: Array) -> void:
 				total_drop += held[1]
 		var borrowed_weight := BORROWED_WEIGHT if borrowed_count > 0 else 0.0
 		var borrowed_rate := 0.0 if borrowed_count == 0 else float(borrowed_felt) / borrowed_count
-		if own_count + borrowed_weight <= 0.0 or felt == 0:
+		var knowledge = known.get(need_id)
+		var knowledge_weight := 0.0 if knowledge == null else KNOWLEDGE_WEIGHT
+		var support: float = float(own_felt[0]) + borrowed_weight * borrowed_rate
+		if knowledge != null:
+			support += knowledge_weight * float(knowledge["confidence"])
+		if support <= 0.0 or (felt == 0 and knowledge == null):
 			continue
-		var chance: float = (float(own_felt[0]) + borrowed_weight * borrowed_rate) / (own_count + borrowed_weight)
-		var share := Rules.deficit_share(_drives.value(need_id), total_drop / felt)
+		var chance: float = support / (own_count + borrowed_weight + knowledge_weight)
+		var drop: float = knowledge["expected"] if felt == 0 else total_drop / felt
+		var share := Rules.deficit_share(_drives.value(need_id), drop)
 		var value := Rules.need_relief(need_pressure, share, chance)
 		var term: int = Rules.Term.BODILY_NEED
 		if boredom.has(need_id):
 			term = Rules.Term.BOREDOM_RELIEF
 			value *= 1.0 if own == null else own.freshness()
-		_add(reasons, term, value, &"ledger", need_id, {"chance": chance, "share": share})
+		_add(reasons, term, value, &"knowledge" if felt == 0 else &"ledger", need_id, {"chance": chance, "share": share})
 
 
 ## Experience of the same act with other kinds that share a believed tag with

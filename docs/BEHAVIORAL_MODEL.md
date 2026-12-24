@@ -362,7 +362,7 @@ this spoon is normally beside the cooking area
 
 The scene analysis requires several scopes:
 
-- **basic/universal concepts:** ordinary adult/basic physical knowledge. Starting knowledge is seeded at world creation (decided, not implemented); Wilson discovers all other knowledge;
+- **basic/universal concepts:** ordinary adult/basic physical knowledge. Starting knowledge is data seeded at world creation (which actions relieve which needs, see `DOMAIN_OPERATIONS.md` §13; implemented headless); experience can contradict it, and Wilson discovers all other knowledge;
 - **general principle:** e.g. sufficiently hard/heavy impact can break a vulnerable target;
 - **category expectation:** stones tend to be hard;
 - **type knowledge:** this recognizable mushroom type caused sickness;

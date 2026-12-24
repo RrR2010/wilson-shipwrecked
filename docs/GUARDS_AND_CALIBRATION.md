@@ -575,6 +575,10 @@ Runtime correction, if used, should target repeated opportunity selection throug
 
 Test invariant: once a need reaches about 0.82 and Wilson knows a near, safe solution he trusts, no combination of optional reasons is worth more. This holds by construction of the worth formula, without a priority hack. It bounds ranking; a close lower option can still be drawn when he is free.
 
+## 11.7 Revising starting knowledge
+
+Support moves confidence by 0.25 of the remaining distance to 1; contradiction removes 0.5 of it (0.8 to 0.4 to 0.2). Start values for calibration, saturating by construction.
+
 ---
 
 # 12. Memory growth guards

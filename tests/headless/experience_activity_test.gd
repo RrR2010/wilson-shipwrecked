@@ -178,6 +178,12 @@ func _execution_ids_survive_loading() -> void:
 func _rig(change_pack: Callable = Callable(), change_definition: Callable = Callable()):
 	var pack = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
+	# A blank Wilson: these cover what he learns with no starting knowledge
+	# (starting_knowledge_test covers the fixture's).
+	pack.scenario.erase("knowledge")
+	pack.actions = pack.actions.filter(func(action): return action.id != "rest")
+	pack.resolutions = pack.resolutions.filter(func(resolution): return resolution.action != "rest")
+	pack.need_reliefs = pack.need_reliefs.filter(func(relief): return relief.action != "rest")
 	if change_pack.is_valid():
 		change_pack.call(pack)
 	var content = ContentPackLoader.new().load_dictionary(pack)
