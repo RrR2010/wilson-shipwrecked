@@ -1,0 +1,70 @@
+{
+	"schema_version": 1,
+	"properties": [
+		{"id": "moisture", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "sealed", "family": "boolean"}
+	],
+	"entities": [
+		{
+			"id": "spring",
+			"capabilities": ["container", "drinkable"],
+			"perceivable": [{"capability": "container", "how": "look"}]
+		},
+		{
+			"id": "fallen_log",
+			"capabilities": ["absorbent", "growth_substrate"],
+			"base_properties": {"moisture": 0.0},
+			"perceivable": [
+				{"capability": "absorbent", "how": "look"},
+				{"property": "moisture", "how": "look"}
+			]
+		},
+		{
+			"id": "coconut",
+			"capabilities": ["container", "impact_surface", "receives_impact"],
+			"base_properties": {"sealed": true},
+			"perceivable": [
+				{"capability": "container", "how": "look"},
+				{"property": "sealed", "how": "look"},
+				{"capability": "impact_surface", "how": "handle"}
+			]
+		},
+		{
+			"id": "stone",
+			"capabilities": ["graspable", "impact_surface"],
+			"perceivable": [
+				{"capability": "impact_surface", "how": "look"},
+				{"capability": "graspable", "how": "handle"}
+			]
+		},
+		{
+			"id": "handle",
+			"capabilities": ["graspable", "structural_member"],
+			"perceivable": [{"capability": "graspable", "how": "handle"}]
+		},
+		{
+			"id": "fibre",
+			"capabilities": ["binding_component"],
+			"perceivable": [{"capability": "binding_component", "how": "handle"}]
+		},
+		{
+			"id": "berry_bush",
+			"capabilities": ["edible"],
+			"perceivable": [{"capability": "edible", "how": "look"}]
+		}
+	],
+	"scenario": {
+		"name": "content_island",
+		"gameplay_seed": 141,
+		"wilson_place": "beach",
+		"placements": [
+			{"id": "spring_1", "type": "spring", "place": "beach", "quantity": 1.0},
+			{"id": "log_1", "type": "fallen_log", "place": "beach"},
+			{"id": "coconut_1", "type": "coconut", "place": "beach", "quantity": 1.0},
+			{"id": "stone_1", "type": "stone", "place": "beach"},
+			{"id": "handle_1", "type": "handle", "place": "beach"},
+			{"id": "fibre_1", "type": "fibre", "place": "beach"},
+			{"id": "bush_1", "type": "berry_bush", "place": "beach", "quantity": 3.0}
+		]
+	}
+}

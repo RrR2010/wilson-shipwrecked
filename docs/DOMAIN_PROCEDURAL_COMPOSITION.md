@@ -606,7 +606,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Assembly slots, validity, bindings | exists | `domain/physical/assembly_slot_definition.gd`, `assembly_validity_service.gd`, `assembly_binding_projection.gd:19` |
 | Decision routing and intention state | partial | `domain/cognition/decision_router.gd` takes the highest score by fixed scope precedence; `current_intention_store.gd` has current and one suspended slot; `drive_state.gd` has a fixed drive list |
 | Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:25`, `need_driven_investigation_candidate_source.gd:33` (property-based). Object-specific: `authored_chest_opportunity_source.gd:41`, `authored_tool_opportunity_source.gd:39`, which also read World relations and properties |
-| Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions and no perceivable-tag declaration in `src/` |
+| Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions; perceivable-tag declarations and their read-only claim source exist (`domain/content/perceivable_tag.gd`, `application/simulation/perceivable_tag_claim_source.gd`, #141) but no candidate source consumes them yet |
 | Assembly break-apart and crafting | missing | optional flag exists (`assembly_slot_definition.gd:11`) |
 | Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only; no quantity effect or predicate, no renewal, no materials, no transformations |
 | Run seed for World chance | missing | `domain/world/weather_progression_service.gd:7-9` |

@@ -1,0 +1,59 @@
+class_name ScenarioLayoutLoader
+extends RefCounted
+
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const MutationResult = preload("res://src/domain/core/mutation_result.gd")
+const DeterministicScenarioDefinition = preload("res://src/application/bootstrap/deterministic_scenario_definition.gd")
+const SimulationBootstrapDefinition = preload("res://src/application/bootstrap/simulation_bootstrap_definition.gd")
+const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
+
+const SCHEMA_VERSION := 1
+
+## Authored starting layout: which entities exist where, and Wilson's place, read from the
+## "scenario" section of a content file. Definitions come from ContentPackLoader; the result
+## is a plain bootstrap input that must still enter through DeterministicScenarioBootstrapService.
+
+
+func load_json(json_text: String) -> MutationResult:
+	var parsed = JSON.parse_string(json_text)
+	if not (parsed is Dictionary):
+		return MutationResult.failure(&"invalid_scenario_json", ["Scenario layout must decode to a Dictionary"])
+	return load_dictionary(parsed)
+
+
+func load_dictionary(pack: Dictionary) -> MutationResult:
+	if int(pack.get("schema_version", -1)) != SCHEMA_VERSION:
+		return MutationResult.failure(&"unsupported_scenario_schema", ["Expected scenario schema version %d" % SCHEMA_VERSION])
+	var scenario = pack.get("scenario")
+	if not (scenario is Dictionary):
+		return _shape_failure("scenario section is required")
+	if not scenario.has("name") or not scenario.has("gameplay_seed") or not scenario.has("wilson_place"):
+		return _shape_failure("scenario requires name, gameplay_seed and wilson_place")
+	var placements = scenario.get("placements", [])
+	if not (placements is Array):
+		return _shape_failure("scenario placements must be an Array")
+	var entity_seeds: Array = []
+	for record in placements:
+		if not (record is Dictionary) or not record.has("id") or not record.has("type") or not record.has("place"):
+			return _shape_failure("placement requires id, type and place")
+		var quantity = record.get("quantity")
+		if quantity != null and (not (quantity is int or quantity is float) or not is_finite(float(quantity)) or float(quantity) < 0.0):
+			return _shape_failure("placement quantity must be a finite non-negative number")
+		entity_seeds.append(EntityBootstrapSeed.new(
+			DomainId.entity(StringName(record["id"])),
+			DomainId.entity_type(StringName(record["type"])),
+			DomainId.place(StringName(record["place"])),
+			0,
+			{},
+			quantity
+		))
+	var simulation = SimulationBootstrapDefinition.new(DomainId.place(StringName(scenario["wilson_place"])), entity_seeds)
+	return MutationResult.success(&"scenario_layout_loaded", DeterministicScenarioDefinition.new(
+		StringName(scenario["name"]),
+		int(scenario["gameplay_seed"]),
+		simulation
+	))
+
+
+func _shape_failure(message: String) -> MutationResult:
+	return MutationResult.failure(&"invalid_scenario_shape", [message])
