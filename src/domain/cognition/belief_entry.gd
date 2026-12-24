@@ -6,6 +6,9 @@ var confidence: float
 var evidence_count: int = 0
 var last_source_execution_id: StringName = &""
 var last_modality: StringName = &""
+## Seconds since Wilson last perceived this quantity entry's subject (QUANTITY only).
+## Reset by evidence and by in-view refresh; advanced by BeliefStore.advance().
+var observed_age: float = 0.0
 
 func _init(p_proposition, p_confidence: float = 0.0) -> void:
 	assert(p_proposition != null, "BeliefEntry requires proposition")
@@ -24,3 +27,4 @@ func apply_evidence(evidence) -> void:
 	evidence_count += 1
 	last_source_execution_id = evidence.source_execution_id
 	last_modality = evidence.modality
+	observed_age = 0.0

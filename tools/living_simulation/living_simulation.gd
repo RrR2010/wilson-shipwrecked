@@ -656,7 +656,8 @@ func _bootstrap_and_start() -> void:
 	var perceptual_learning = BeliefLearningCoordinator.new(
 		belief_learner,
 		_owners.beliefs,
-		BeliefReconciliationService.new(belief_learner)
+		BeliefReconciliationService.new(belief_learner),
+		exposed_food
 	)
 	var base_decision_commit = DecisionCommitCoordinator.new(_owners.current_intention)
 	var decision_commit = InterruptingDecisionCommitCoordinator.new(
@@ -915,6 +916,7 @@ func debug_decision_snapshot() -> Dictionary:
 		"drive": String(candidate.provenance.get("drive_id", "")),
 		"drive_value": candidate.provenance.get("drive_value", -1.0),
 		"claim": String(candidate.provenance.get("claim_key", "")),
+		"expectation": String(candidate.provenance.get("expectation", "")),
 		"regime": String(decision.regime),
 		"score": candidate.total_score(),
 		"base": candidate.base_score,

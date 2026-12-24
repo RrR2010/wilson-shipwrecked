@@ -26,7 +26,7 @@ const RestoredSimulationState = preload("res://src/infrastructure/persistence/re
 const SimulationSnapshotBootstrapDecoder = preload("res://src/infrastructure/persistence/simulation_snapshot_bootstrap_decoder.gd")
 const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
 
-const SCHEMA_VERSION := 12
+const SCHEMA_VERSION := 13
 
 var _codec
 
@@ -171,6 +171,7 @@ func _capture_beliefs(belief_store) -> Array:
 			"evidence_count": entry.evidence_count,
 			"last_source_execution_id": String(entry.last_source_execution_id),
 			"last_modality": String(entry.last_modality),
+			"observed_age": entry.observed_age,
 		})
 	return result
 

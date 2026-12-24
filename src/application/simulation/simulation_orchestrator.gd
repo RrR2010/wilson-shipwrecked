@@ -227,6 +227,10 @@ func advance(step):
 
 	var learning_result = _learning.process(perception_result)
 	trace.record_result(&"immediate_learning", learning_result)
+	var expectation_stale := false
+	if _learning.has_method("advance"):
+		expectation_stale = bool(_learning.advance(step.elapsed))
+	trace.record_result(&"belief_expectation_stale", expectation_stale)
 
 	var drive_progress = null
 	if _drive_progression != null:
@@ -247,6 +251,8 @@ func advance(step):
 	trace.record_result(&"perception_reconsideration_triggers", perception_triggers)
 	if drive_progress != null and drive_progress.has_method("requires_reconsideration") and drive_progress.requires_reconsideration():
 		raw_triggers.append(ReconsiderationGate.Trigger.DRIVE_URGENCY_CHANGE)
+	if expectation_stale:
+		raw_triggers.append(ReconsiderationGate.Trigger.PERIODIC_REVIEW)
 	var admitted_triggers: Array[int] = _reconsideration_gate.coalesce(raw_triggers)
 	trace.record_result(&"reconsideration_triggers", admitted_triggers)
 	var candidates: Array = []
