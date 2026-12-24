@@ -159,7 +159,7 @@ func _check_actor_takes_tool_during_work() -> void:
 
 func _mind(drives, unsolved: Array):
 	var urgencies := {}
-	for drive_id in DriveState.DRIVE_IDS:
+	for drive_id in drives.need_ids():
 		urgencies[drive_id] = drives.urgency(drive_id)
 	return DecisionMind.derive(urgencies, CURIOSITY, 0.0, unsolved)
 

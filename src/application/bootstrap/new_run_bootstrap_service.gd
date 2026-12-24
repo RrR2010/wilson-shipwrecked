@@ -20,7 +20,7 @@ func bootstrap(definition, content):
 	assert(definition != null, "bootstrap requires NewRunDefinition")
 	assert(content != null, "bootstrap requires sealed ContentRegistry")
 
-	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed))
+	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed), content.need_set())
 	if not owner_result.ok:
 		return NewRunBootstrapResult.failure(
 			owner_result.code,

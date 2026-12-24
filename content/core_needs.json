@@ -1,0 +1,9 @@
+{
+	"needs": [
+		{"id": "hunger", "kind": "bodily", "rate_per_second": 0.006},
+		{"id": "thirst", "kind": "bodily", "rate_per_second": 0.006},
+		{"id": "energy", "kind": "bodily", "rate_per_second": 0.006},
+		{"id": "comfort", "kind": "bodily", "rate_per_second": 0.0},
+		{"id": "stimulation", "kind": "boredom", "rate_per_second": 0.005}
+	]
+}

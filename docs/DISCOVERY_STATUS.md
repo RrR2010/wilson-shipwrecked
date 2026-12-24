@@ -311,7 +311,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v15
+SimulationSnapshotService schema:      v16
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -352,12 +352,13 @@ Do not implement these merely to clear a backlog.
 
 ## Accepted and not implemented (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 4 landed separately: keyed draws; content-declared entities with perceivable tags loaded as a headless test island that nothing consumes yet; and the headless decision core and step executor described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 5 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags loaded as a headless test island that nothing consumes yet; and the headless decision core and step executor described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
 
 ```text
 decision core wired into a running scene (the router still takes the maximum by fixed scope precedence)
 generic candidate source (it must also derive the fetch chain)
-thirst, data-defined needs, traits and player-chosen profiles
+the choice of profile in a running scene, and any consumer of traits outside headless tests
+thirst in a running scene (no candidate source, drink action content or consequence of extreme thirst)
 experience ledger, reach/rungs, wants, emotions
 last-seen locations and searching (pulls forward negative/absence evidence)
 interaction contract: transformation, runtime create/destroy, assembly break-apart, weather renewal
@@ -456,3 +457,12 @@ Work is assigned by GitHub Issues (queue in [PROJECT_CONTROL.md](PROJECT_CONTROL
 A runtime capability is marked PASS here only after the corresponding strict local Godot gate has been reported successful.
 
 Do not record inferred test counts, unexecuted smoke results or architectural intent as validated runtime behavior.
+
+---
+
+## Needs and traits as data (#144; headless only)
+
+Needs are content. The core five (hunger, thirst, energy, comfort, stimulation) are in `content/core_needs.json`; a pack's `needs` add to them and `need_reliefs` declare which action outcome relieves one (an amount, or a property of a participant). A pack need that nothing relieves is rejected at load. `DriveState`, bootstrap, snapshots and `DecisionMind` read the run's `NeedSet`; a sixth need is proved by data alone (`tests/headless/fixtures/need_island.json`). Core needs are not held to the reliever rule: comfort has no reliever yet.
+
+The three profiles are in `content/wilson_profiles.json`. `ProductNewRunParameters.wilson_profile_id` selects one; the run owns an immutable `TraitProfile`, persisted with its values. No profile is chosen by default, and the living scene chooses none. Nothing outside tests reads the traits yet. The living scene keeps its own drive rates, so thirst stays at zero there.
+

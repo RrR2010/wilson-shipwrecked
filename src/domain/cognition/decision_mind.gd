@@ -4,9 +4,10 @@ extends RefCounted
 ## Focus and reach, derived at each decision from plain inputs and never stored.
 ## `need_urgencies` maps need id to DriveState.urgency; `unsolved_needs` names the
 ## needs with no familiar solution; monotony and joy come from later systems.
+## `boredom_needs` comes from the run's NeedSet; null means the core set.
 
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
-const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const NeedSet = preload("res://src/domain/content/need_set.gd")
 
 var focus: float
 var reach: float
@@ -18,19 +19,24 @@ static func derive(
 	curiosity: float,
 	monotony: float,
 	unsolved_needs: Array,
-	joy_shift: float = 0.0
+	joy_shift: float = 0.0,
+	boredom_needs = null
 ):
 	assert(is_finite(curiosity) and is_finite(monotony) and is_finite(joy_shift), "Mind inputs must be finite")
+	var boredom: Array = boredom_needs if boredom_needs != null else NeedSet.core().boredom_ids()
 	var highest := 0.0
 	var desperation := 0.0
+	var boredom_urgency := 0.0
 	for need_id in need_urgencies:
 		var need_pressure := Rules.pressure(float(need_urgencies[need_id]))
-		if need_id != DriveState.STIMULATION:
+		if boredom.has(need_id):
+			boredom_urgency = maxf(boredom_urgency, float(need_urgencies[need_id]))
+		else:
 			highest = maxf(highest, need_pressure)
 		if unsolved_needs.has(need_id):
 			desperation = maxf(desperation, need_pressure)
 	var restlessness := maxf(
-		clampf(float(need_urgencies.get(DriveState.STIMULATION, 0.0)), 0.0, 1.0),
+		clampf(boredom_urgency, 0.0, 1.0),
 		clampf(monotony, 0.0, 1.0)
 	)
 	var mind = new()

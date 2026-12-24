@@ -17,7 +17,7 @@ func _init(
 	p_base_score: float = 0.0,
 	p_minimum_band: int = DriveState.UrgencyBand.PRESSING
 ) -> void:
-	assert(DriveState.DRIVE_IDS.has(p_drive_id), "DriveCandidateDefinition requires a known drive")
+	assert(p_drive_id != &"", "DriveCandidateDefinition requires a drive")
 	assert(p_intention_id != null, "DriveCandidateDefinition requires SemanticIntentionId")
 	p_intention_id.assert_kind(DomainId.Kind.SEMANTIC_INTENTION)
 	assert(is_finite(p_base_score), "Drive candidate base score must be finite")

@@ -30,6 +30,12 @@ const WeatherTransitionDefinition = preload("res://src/domain/world/weather_tran
 const EnvironmentalResponseDefinition = preload("res://src/domain/world/environmental_response_definition.gd")
 const EnvironmentalResponseTargetSelector = preload("res://src/domain/world/environmental_response_target_selector.gd")
 const RelationFailureDefinition = preload("res://src/domain/world/relation_failure_definition.gd")
+const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
+const WilsonProfileDefinition = preload("res://src/domain/content/wilson_profile_definition.gd")
+const DriveConsequenceDefinition = preload("res://src/domain/cognition/drive_consequence_definition.gd")
+
+const PROFILE_KEYS: Array[String] = ["id", "curiosity", "risk_tolerance", "independence", "pros", "cons"]
+const TRAIT_KEYS: Array[String] = ["curiosity", "risk_tolerance", "independence"]
 
 const SCHEMA_VERSION := 1
 
@@ -72,6 +78,12 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_actions(pack.get("actions", []), registry)
 	if not result.ok: return result
 	result = _load_resolutions(pack.get("resolutions", []), registry)
+	if not result.ok: return result
+	result = _load_needs(pack.get("needs", []), registry)
+	if not result.ok: return result
+	result = _load_need_reliefs(pack.get("need_reliefs", []), registry)
+	if not result.ok: return result
+	result = _load_wilson_profiles(pack.get("profiles", []), registry)
 	if not result.ok: return result
 	var seal_result = registry.seal()
 	if not seal_result.ok:
@@ -425,6 +437,74 @@ func _load_relation_failures(records, registry) -> MutationResult:
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_relation_failures_loaded")
+
+
+func _load_needs(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("needs must be an Array")
+	for record in records:
+		var definition = NeedDefinition.from_record(record)
+		if definition == null:
+			return _shape_failure("need requires id, a known need kind and a finite rate_per_second")
+		var result = registry.register_need_definition(definition)
+		if not result.ok: return result
+	return MutationResult.success(&"content_needs_loaded")
+
+
+## A relief removes either an authored amount or the value of a property of one
+## participant, and only for the outcome that raised the named event.
+func _load_need_reliefs(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("need_reliefs must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has("need") or not record.has("action") or not record.has("event"):
+			return _shape_failure("need relief requires need, action and event")
+		if record.has("amount") == record.has("property"):
+			return _shape_failure("need relief requires exactly one of amount or property")
+		var delta := -1.0
+		var property_id = null
+		if record.has("property"):
+			property_id = DomainId.property(StringName(record["property"]))
+		else:
+			var amount = record["amount"]
+			if not (amount is int or amount is float) or not (float(amount) > 0.0 and float(amount) <= 1.0):
+				return _shape_failure("need relief amount must be within (0,1]")
+			delta = -float(amount)
+		var result = registry.register_need_relief_definition(DriveConsequenceDefinition.new(
+			DomainId.action(StringName(record["action"])), StringName(record["need"]), delta,
+			DomainId.event_definition(StringName(record["event"])), property_id,
+			StringName(record.get("role", "target"))
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_need_reliefs_loaded")
+
+
+func _load_wilson_profiles(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("profiles must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has_all(PROFILE_KEYS) or record.size() != PROFILE_KEYS.size():
+			return _shape_failure("profile requires exactly: %s" % ", ".join(PROFILE_KEYS))
+		for trait_name in TRAIT_KEYS:
+			var value = record[trait_name]
+			if not (value is int or value is float) or not (float(value) >= 0.0 and float(value) <= 1.0):
+				return _shape_failure("profile %s must be within [0,1]" % trait_name)
+		var pros = _string_name_array(record["pros"], "profile pros")
+		if not pros.ok: return pros
+		var cons = _string_name_array(record["cons"], "profile cons")
+		if not cons.ok: return cons
+		if pros.value.is_empty() or cons.value.is_empty():
+			return _shape_failure("profile requires pros and cons text")
+		var result = registry.register_wilson_profile_definition(WilsonProfileDefinition.new(
+			StringName(record["id"]), float(record["curiosity"]), float(record["risk_tolerance"]),
+			float(record["independence"]), _strings(pros.value), _strings(cons.value)
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_profiles_loaded")
+
+
+func _strings(values: Array) -> Array[String]:
+	var result: Array[String] = []
+	for value in values:
+		result.append(String(value))
+	return result
 
 
 func _parse_environmental_response_target(record) -> MutationResult:

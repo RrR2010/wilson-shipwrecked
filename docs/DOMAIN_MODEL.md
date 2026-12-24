@@ -615,7 +615,7 @@ risk_tolerance
 independence
 ```
 
-Stable dispositions, not ordinary learned state. `TraitProfile` is set once at run creation from a player-chosen `WilsonProfileDefinition` (content: id, three trait values, pros and cons text). Not implemented.
+Stable dispositions, not ordinary learned state. `TraitProfile` is set once at run creation from a player-chosen `WilsonProfileDefinition` (content: id, three trait values, pros and cons text); absent when no profile was chosen.
 
 ## Drives
 
@@ -627,7 +627,7 @@ discomfort
 stimulation need
 ```
 
-Higher values mean stronger motivational pressure. The set of drives and each one's relievers are content; thirst is not implemented.
+Higher values mean stronger motivational pressure. The set of drives and each one's relievers are content.
 
 ## Emotions (not implemented)
 

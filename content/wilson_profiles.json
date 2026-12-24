@@ -1,0 +1,29 @@
+{
+	"schema_version": 1,
+	"profiles": [
+		{
+			"id": "explorer",
+			"curiosity": 0.85,
+			"risk_tolerance": 0.65,
+			"independence": 0.50,
+			"pros": ["tries more", "finds more ideas", "does odd things"],
+			"cons": ["takes more risks", "leaves work to chase novelty"]
+		},
+		{
+			"id": "cautious",
+			"curiosity": 0.60,
+			"risk_tolerance": 0.30,
+			"independence": 0.40,
+			"pros": ["rarely gets hurt", "open to suggestions"],
+			"cons": ["discovers slowly", "almost never fools around"]
+		},
+		{
+			"id": "stubborn",
+			"curiosity": 0.62,
+			"risk_tolerance": 0.55,
+			"independence": 0.85,
+			"pros": ["decides for himself", "hard to make dependent"],
+			"cons": ["suggestions move him little"]
+		}
+	]
+}

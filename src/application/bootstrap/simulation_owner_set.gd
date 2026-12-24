@@ -21,6 +21,8 @@ var dynamic_processes
 var actors
 var actor_relationships
 var run_random
+## Null when no profile was chosen.
+var traits
 
 func _init(
 	p_entities,
@@ -39,7 +41,8 @@ func _init(
 	p_dynamic_processes,
 	p_actors,
 	p_actor_relationships,
-	p_run_random = null
+	p_run_random = null,
+	p_traits = null
 ) -> void:
 	entities = p_entities
 	relations = p_relations
@@ -58,3 +61,4 @@ func _init(
 	actors = p_actors
 	actor_relationships = p_actor_relationships
 	run_random = p_run_random
+	traits = p_traits

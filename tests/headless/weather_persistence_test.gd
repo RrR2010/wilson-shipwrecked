@@ -44,7 +44,7 @@ func _run_slice() -> void:
 		null,
 		environment
 	)
-	_expect_equal(snapshot["schema_version"], 15, "procedural weather persistence advances simulation schema")
+	_expect_equal(snapshot["schema_version"], 16, "procedural weather persistence advances simulation schema")
 	_expect_true(is_equal_approx(float(snapshot["environment"]["weather_elapsed"]), 0.75), "snapshot captures weather elapsed")
 	_expect_true(is_equal_approx(float(snapshot["environment"]["weather_planned_duration"]), 3.5), "snapshot captures planned regime duration")
 	_expect_equal(int(snapshot["environment"]["weather_transition_index"]), 7, "snapshot captures deterministic transition index")

@@ -3,7 +3,8 @@ extends RefCounted
 
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
-const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const NeedSet = preload("res://src/domain/content/need_set.gd")
+const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const DomainValueCodec = preload("res://src/infrastructure/persistence/domain_value_codec.gd")
 const SimulationBootstrapDefinition = preload("res://src/application/bootstrap/simulation_bootstrap_definition.gd")
@@ -29,7 +30,7 @@ var _codec
 func _init(codec = null) -> void:
 	_codec = codec if codec != null else DomainValueCodec.new()
 
-func decode(snapshot: Dictionary) -> SimulationBootstrapDefinition:
+func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinition:
 	var wilson_record = snapshot.get("wilson_world")
 	assert(wilson_record is Dictionary and wilson_record.has("place_id"), "Snapshot missing Wilson world state")
 	var body_record = snapshot.get("wilson_body")
@@ -106,20 +107,26 @@ func decode(snapshot: Dictionary) -> SimulationBootstrapDefinition:
 			StringName(record.get("last_source_execution_id", ""))
 		))
 
+	assert(snapshot.has("traits"), "Snapshot missing Wilson traits")
+	var trait_record = snapshot["traits"]
+	var traits = null if trait_record == null else TraitProfile.from_record(trait_record)
+
 	return SimulationBootstrapDefinition.new(
 		_codec.decode(wilson_record["place_id"]), entity_seeds, relation_seeds, belief_seeds, intention_seed,
-		float(body_record["vitality"]), _decode_drives(drive_record), project_seeds, association_seeds,
+		float(body_record["vitality"]), _decode_drives(drive_record, need_set if need_set != null else NeedSet.core()), project_seeds, association_seeds,
 		habit_seeds, episode_seeds, presence_seed, StringName(environment_record["weather"]),
 		StringName(environment_record["daylight_phase"]), dynamic_process_seeds, actor_state_seeds,
 		actor_relationship_seeds,
 		float(environment_record["weather_elapsed"]),
 		float(environment_record["weather_planned_duration"]),
-		int(environment_record["weather_transition_index"])
+		int(environment_record["weather_transition_index"]),
+		traits
 	)
 
-func _decode_drives(record: Dictionary) -> Dictionary:
+func _decode_drives(record: Dictionary, needs) -> Dictionary:
+	assert(record.size() == needs.ids().size(), "Drive snapshot does not match the content's needs")
 	var result: Dictionary = {}
-	for drive_id in DriveState.DRIVE_IDS:
+	for drive_id in needs.ids():
 		var key: String = String(drive_id)
 		assert(record.has(key), "Drive snapshot missing %s" % key)
 		result[drive_id] = float(record[key])

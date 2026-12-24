@@ -2,7 +2,6 @@ class_name DriveConsequenceDefinition
 extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
-const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 
 ## Immutable authored policy mapping a grounded action outcome to a DriveState delta.
 ##
@@ -27,7 +26,7 @@ func _init(
 ) -> void:
 	assert(p_action_id != null, "DriveConsequenceDefinition requires ActionId")
 	p_action_id.assert_kind(DomainId.Kind.ACTION)
-	assert(DriveState.DRIVE_IDS.has(p_drive_id), "DriveConsequenceDefinition requires known drive")
+	assert(p_drive_id != &"", "DriveConsequenceDefinition requires a drive")
 	assert(is_finite(p_delta) and p_delta != 0.0, "Drive consequence delta must be finite and non-zero")
 	assert(p_delta >= -1.0 and p_delta <= 1.0, "Drive consequence delta must be within [-1,1]")
 	if p_relief_property_id != null:

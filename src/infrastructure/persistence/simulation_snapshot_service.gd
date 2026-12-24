@@ -27,7 +27,7 @@ const SimulationSnapshotBootstrapDecoder = preload("res://src/infrastructure/per
 const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 
-const SCHEMA_VERSION := 15
+const SCHEMA_VERSION := 16
 
 var _codec
 
@@ -53,7 +53,8 @@ func capture(
 	actor_state_store = null,
 	wilson_body_state = null,
 	actor_relationship_store = null,
-	run_random = null
+	run_random = null,
+	trait_profile = null
 ) -> Dictionary:
 	assert(entity_store != null, "capture requires EntityStore")
 	assert(relation_store != null, "capture requires WorldRelationStore")
@@ -91,14 +92,16 @@ func capture(
 		"actors": _capture_actors(actors),
 		"actor_relationships": _capture_actor_relationships(actor_relationships),
 		"run_random": _capture_run_random(randomness),
+		"traits": null if trait_profile == null else trait_profile.to_record(),
 	}
 
 
-func restore(snapshot: Dictionary):
+## need_set is the content's needs; null means the core needs.
+func restore(snapshot: Dictionary, need_set = null):
 	assert(int(snapshot.get("schema_version", -1)) == SCHEMA_VERSION, "Unsupported simulation snapshot schema")
-	var definition = SimulationSnapshotBootstrapDecoder.new(_codec).decode(snapshot)
+	var definition = SimulationSnapshotBootstrapDecoder.new(_codec).decode(snapshot, need_set)
 	var run_random = _decode_run_random(snapshot)
-	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition, run_random)
+	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition, run_random, need_set)
 	assert(owner_result.ok, "Failed to restore core simulation owners: %s" % str(owner_result.diagnostics))
 	var owners = owner_result.owners
 	var entities = owners.entities
@@ -139,7 +142,8 @@ func restore(snapshot: Dictionary):
 		actors,
 		actor_relationships,
 		epistemic_projection,
-		restored_run_random
+		restored_run_random,
+		owners.traits
 	)
 
 
@@ -222,7 +226,7 @@ func _capture_step(step) -> Dictionary:
 
 func _capture_drives(drive_state) -> Dictionary:
 	var result: Dictionary = {}
-	for drive_id in DriveState.DRIVE_IDS:
+	for drive_id in drive_state.need_ids():
 		result[String(drive_id)] = drive_state.value(drive_id)
 	return result
 

@@ -12,6 +12,8 @@ func _init(drive_state, definitions: Array) -> void:
 	assert(drive_state != null, "DriveCandidateSource requires DriveState")
 	_drive_state = drive_state
 	_definitions = definitions.duplicate()
+	for definition in _definitions:
+		assert(definition == null or drive_state.has_need(definition.drive_id), "DriveCandidateSource definition names an unknown drive")
 
 
 func generate() -> Array:

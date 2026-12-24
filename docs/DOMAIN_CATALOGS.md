@@ -509,7 +509,7 @@ Capabilities are few and broad; magnitude and variation live in properties. Befo
 |---|---|---|---|---|
 | `graspable` | can be picked up and held | mass_class, bulk_class | pick-up action | admitted |
 | `container` | holds entities or a liquid stock | liquid_capacity, sealed, opaque | rain filling, storage | admitted |
-| `drinkable` | its stock can be drunk | hydration_relief | drink action and the thirst drive (neither exists) | admitted |
+| `drinkable` | its stock can be drunk | hydration_relief | thirst need (exists); drink action (no authored content outside test fixtures) | admitted |
 | `edible` | its stock can be eaten | hunger_relief | eat action | admitted |
 | `impact_surface` | can be used to strike | hardness, mass_class | strike action | admitted |
 | `receives_impact` | striking it can have a result | impact_resistance | strike action, transformation | admitted |

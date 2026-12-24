@@ -12,7 +12,7 @@ const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 func bootstrap(definition, content):
 	assert(definition != null, "bootstrap requires DeterministicScenarioDefinition")
 	assert(content != null, "bootstrap requires sealed ContentRegistry")
-	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed))
+	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed), content.need_set())
 	if not owner_result.ok:
 		return DeterministicScenarioBootstrapResult.failure(
 			owner_result.code,
