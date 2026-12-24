@@ -40,6 +40,9 @@ const JOY_SHIFT_CAP := 0.15
 const COMPARISON_EPSILON := 0.000001
 ## Believed distance at which effort reaches its maximum.
 const EFFORT_FULL_DISTANCE := 30.0
+## Effort of one fetch, and of acting while exhausted.
+const EFFORT_PER_FETCH := 0.05
+const EFFORT_TIRED := 0.10
 
 
 static func pressure(urgency: float) -> float:

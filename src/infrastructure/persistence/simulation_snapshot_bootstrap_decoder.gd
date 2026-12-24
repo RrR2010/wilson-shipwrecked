@@ -111,6 +111,8 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 	var trait_record = snapshot["traits"]
 	var traits = null if trait_record == null else TraitProfile.from_record(trait_record)
 
+	assert(snapshot.get("experience") is Dictionary, "Snapshot missing experience ledger")
+
 	return SimulationBootstrapDefinition.new(
 		_codec.decode(wilson_record["place_id"]), entity_seeds, relation_seeds, belief_seeds, intention_seed,
 		float(body_record["vitality"]), _decode_drives(drive_record, need_set if need_set != null else NeedSet.core()), project_seeds, association_seeds,
@@ -120,7 +122,8 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		float(environment_record["weather_elapsed"]),
 		float(environment_record["weather_planned_duration"]),
 		int(environment_record["weather_transition_index"]),
-		traits
+		traits,
+		snapshot["experience"]
 	)
 
 func _decode_drives(record: Dictionary, needs) -> Dictionary:

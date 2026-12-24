@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **184 PASS / 184 TOTAL** on branch `runtime/133-last-seen-search` from main b2e7865 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 184 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v16.
+Latest recorded strict local validation: **186 PASS / 186 TOTAL** on branch `runtime/133-last-seen-search` synced with main e7b6625 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 186 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -311,7 +311,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v16
+SimulationSnapshotService schema:      v17
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -352,14 +352,15 @@ Do not implement these merely to clear a backlog.
 
 ## Accepted and not implemented (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 5 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags loaded as a headless test island that nothing consumes yet; and the headless decision core and step executor described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 6 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags; and the headless decision core, step executor and experience ledger slice described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
 
 ```text
 decision core wired into a running scene (the router still takes the maximum by fixed scope precedence)
-generic candidate source (it must also derive the fetch chain)
 the choice of profile in a running scene, and any consumer of traits outside headless tests
 thirst in a running scene (no candidate source, drink action content or consequence of extreme thirst)
-experience ledger, reach/rungs, wants, emotions
+reach/rungs/whims, wants, emotions
+look as an action for requirements that are unknown rather than believed
+believed chance or relief before anything was felt (starting knowledge)
 last-seen locations, searching and the remembered-source peek in a running scene (built headless, below)
 suspecting a taker of a missing thing (the search accepts suspects; nothing chooses them)
 interaction contract: transformation, runtime create/destroy, assembly break-apart, weather renewal
@@ -375,7 +376,7 @@ systemic test island and its success criteria
 
 `ActionResolutionDefinition` holds an ordered outcome list chosen at commit: first entry whose World-truth condition holds and whose keyed draw falls inside `clamp(bias + Σ weight × participant property, 0, 1)`; the last entry always applies. Proof: `tests/headless/fixtures/step_executor_island.json`.
 
-Nothing in the current scene uses either: its per-intention executors are unchanged and no candidate source emits steps. A rejected start yields the trigger and reason but no perceptual evidence; only committed outcomes are perceived. A suspended intention is still not persisted.
+Nothing in the current scene uses either: its per-intention executors are unchanged. A refused start or World commit yields the trigger, the reason and an `attempt_rejected` event that goes to perception only (no reason reaches Wilson). A suspended intention is still not persisted.
 
 ---
 
@@ -391,7 +392,7 @@ The living scene wires neither `LocationPerceptionSource` nor the peek, so it be
 
 `src/domain/cognition/decision_core.gd` implements `DOMAIN_OPERATIONS.md` §13 worth terms, mental state (focus, reach), merging, routing, "what now?" (keyed draw over `RunRandomState`) and "is this worth stopping for?", with a replayable trace (`DecisionRecord`). The §2.13 worked cases of the consumed proposal are regression tests.
 
-Nothing feeds or consumes it yet: no candidate source emits worth terms, and `DecisionRouter`, `DecisionCandidate` and the current scene are unchanged. Believed chance, unknown, monotony, emotion, suggestion trust and rung are plain inputs that later steps must supply. Wants, the want bonus, agenda clearing and the suggestion rung shift are not implemented.
+The ledger slice below feeds it headless; `DecisionRouter`, `DecisionCandidate` and the current scene are unchanged. Believed chance, unknown, monotony, emotion, suggestion trust and rung are plain inputs that later steps must supply. Wants, the want bonus, agenda clearing and the suggestion rung shift are not implemented.
 
 ---
 
@@ -420,6 +421,24 @@ Flags: `unused_tag` (an admitted capability declared but read by no site; reserv
 Not evaluated: `gaining_cycle`. The anti-cycle rules in `DOMAIN_OPERATIONS.md` concern transformations, which content cannot express yet (`transformation` is missing). Nothing is inferred for it; it is named in every report.
 
 Not modelled: role distinctness (two roles requiring the same capability may bind one entity), relation and quantity requirements (not provable from content alone, since placements and effects can satisfy them), and property requirements (treated as satisfiable). Proven by `tests/headless/capability_interaction_report_test.gd`, which triggers each flag once with inline fixtures, includes a clean pack, and reports the island fixture: all ten admitted tags are unused and all seven entities are isolated because the island declares no actions yet.
+
+## Experience ledger and generic candidate source (#145; headless only)
+
+`ExperienceLedger` is Wilson's record per action and perceived kind of each participant: counts per perceived outcome, felt relief or harm, ages and freshness; monotony derives from it. At most 256 entries. It is persisted (`SimulationSnapshotService` v17, key `experience`; older development snapshots are refused).
+
+`ExperienceCandidateSource` is one generic source over authored actions, Wilson's beliefs, hands, needs and ledger. `BelievedRequirementEvaluator` applies the requirement grammar to beliefs with unknown distinct from false; only believed-true acts are offered. The only chaining is gathering (at most three fetches and one act). Relief is believed only after it was felt, on the same or a same-tag kind. No source names an object.
+
+Around it: `CoarseSightPerceptionSource` (kind and look tags of co-located things not inside something; handle tags of held things), `ExperienceRecorder` (writes only acts whose participants he all perceived), `DecisionCoreRouter`, and execution ids taken from the persisted decision counter so they stay unique after a load.
+
+`tools/experience_trace/experience_rig.gd` composes the real services; no scene uses them. Trace:
+
+```text
+godot --headless --path . --script tools/experience_trace/experience_trace.gd -- --pack=res://tests/headless/fixtures/experience_island.json --seed=1 --profile=explorer
+```
+
+Not included: quantity consumption by eating or drinking in the fixture, sleep, expressive or whim options, liking, emotion and suggestion terms, and a choice of which resolution of an action to plan (the first by id is used). Proven by `tests/headless/experience_ledger_test.gd` and `experience_activity_test.gd`.
+
+---
 
 # Current calibration pressures
 

@@ -8,6 +8,7 @@ extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 
 const IDLE: StringName = &"idle"
 
@@ -16,6 +17,10 @@ var bindings
 var rung: int
 var reasons: Array
 var goals: Array[StringName] = []
+## Activity steps to commit with the intention.
+var steps: Array = []
+## Ordinary intention for the commit coordinator; threats never reach worth.
+var scope: int = DecisionCandidate.Scope.INTENTIONAL
 
 
 func _init(p_intention_id, p_bindings, p_rung: int, p_reasons: Array = [], p_continues_goal: StringName = &"") -> void:
