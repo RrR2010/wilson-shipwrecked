@@ -66,6 +66,10 @@ This is a functional description, not a mandated runtime pipeline.
 
 ---
 
+The decision system, emotions, agenda, profiles, thirst, project unlocking and search behaviour below were accepted on 2026-12-24 (#131, #133) and are **not implemented**; `DISCOVERY_STATUS.md` describes the running code.
+
+---
+
 ## 2. World truth versus Wilson belief
 
 The simulation has authoritative world truth. Wilson does not automatically know it.
@@ -178,6 +182,18 @@ It should affect:
 
 Independence is not the same as learned dependency.
 
+### 4.4 Profiles
+
+The player chooses Wilson's profile when a run starts and sees its pros and cons (no numbers). There is no hidden per-run trait variation, and traits do not drift during a run. Starting set; values are calibration starting points:
+
+| Profile | curiosity | risk tolerance | independence | Pros shown | Cons shown |
+|---|---|---|---|---|---|
+| Explorer | 0.85 | 0.65 | 0.50 | tries more, finds more ideas, does odd things | takes more risks, leaves work to chase novelty |
+| Cautious | 0.60 | 0.30 | 0.40 | rarely gets hurt, open to suggestions | discovers slowly, almost never fools around |
+| Stubborn | 0.62 | 0.55 | 0.85 | decides for himself, hard to make dependent | suggestions move him little |
+
+A profile only sets the three traits. It grants no rule of its own (in particular, no persistence trait).
+
 ### Rejected or deferred traits
 
 Do **not** currently add:
@@ -199,14 +215,17 @@ The scenes currently explain the corresponding behavior with history, habits, pr
 
 ## 5. Drives
 
-The validated core drives are intentionally small:
+The core drives are intentionally small:
 
 ```text
 hunger
+thirst (admitted 2026-12-24, not implemented; fire and cooking come later)
 energy
 comfort
 stimulation
 ```
+
+Anything perceived as drinkable can relieve thirst: a spring, a cup, an opened coconut.
 
 ### Hunger
 
@@ -236,7 +255,7 @@ When urgent needs are low and the world is repetitive, stimulation increases the
 - a self-created physical challenge;
 - a preferred leisure routine.
 
-Boredom must **not** simply increase randomness.
+Boredom must **not** simply increase randomness. It widens how far from routine Wilson looks (§11.3) and makes fresh activity worth more; it does not add noise. **Monotony** (time since something was last new to him) feeds the same pressure, because he relieves boredom long before the bar gets high.
 
 A useful distinction is:
 
@@ -401,7 +420,7 @@ Wilson needs selected expectations about relevant world arrangement, for example
 
 Do **not** imply that Wilson keeps a complete snapshot of the world. Spatial expectations should be limited to important, recently used, deliberately arranged, stored, attached or habitual subjects.
 
-Decided, not implemented (#133, 2026-12-24): Wilson remembers where he last saw a thing. When it is not there, he searches around before giving up. Dispositions vary this search (see `brainstorming/representative-scene-catalog.md`, "The Thing Is Gone"). No impatience trait is added unless a scene proves it.
+Decided, not implemented (#133, 2026-12-24): Wilson remembers where he last saw a thing. When it is not there, he searches around before giving up. A curious Wilson searches longer; a hungry or incurious one gives up sooner; belief in the unseen presence and history with Gerald decide whom he suspects (see `brainstorming/representative-scene-catalog.md`, "The Thing Is Gone"). No impatience trait is added unless a scene proves it. Contract: `DOMAIN_EPISTEMIC_INVESTIGATION.md`.
 
 ### 7.6 Source accessibility
 
@@ -612,77 +631,60 @@ Keep these separate:
 2. **Consideration** — would Wilson plausibly think of it now?
 3. **Desire/tendency** — how strongly does Wilson want it now?
 
-An eligible physical action is not automatically a candidate intention.
+An eligible physical action is not automatically a candidate intention. To *try* something Wilson needs only its visible **attempt conditions** (two things he can hold and something that ties); whether it works is decided by the World, so he can fail.
 
-### 11.2 Contributions
+### 11.2 One scale of worth
 
-A candidate intention may receive positive and negative pressures such as:
+Needs, emotions, traits, memory, the world, Gerald and the player all influence choice the same way: they make some option worth more or less on one shared scale.
 
 ```text
-positive:
-  need relief
-  project value
-  preference / association
-  attachment relevance
-  curiosity / information value
-  habit
-  opportunity urgency
-  player suggestion
-  directed-event relevance
-  current-intention continuity
-
-negative:
-  perceived danger
-  effort
-  negative association
-  uncertainty
-  opportunity cost
-  switching cost
+worth = bodily need it relieves
+      + optional reasons (boredom relief, curiosity, liking/habit/project,
+                          emotion, suggestion, closing window; capped, reduced by focus)
+      - effort - perceived danger
 ```
 
-Traits modify relevant terms rather than behaving like independent goals:
+A need counts only as much as Wilson **believes** the option will help. Belief is not desire. The terms and formulae are in `DOMAIN_OPERATIONS.md` §13; constants are in `GUARDS_AND_CALIBRATION.md` §11.
 
-- curiosity amplifies information value;
-- risk tolerance attenuates perceived-risk inhibition;
-- independence attenuates external influence / learned dependence.
+Two values are derived at each decision and never stored:
 
-A final scalar tendency may be useful later for competition, but it must not be interpreted as one universal notion of objective rational utility.
+- **focus** — how much the worst bodily need occupies him; it shrinks everything optional;
+- **reach** — how far from routine he will look; it rises with curiosity combined with boredom or monotony, and less far when a pressing need has no known solution.
 
-### 11.3 Suboptimal but comprehensible behavior
+### 11.3 The ladder
 
-Wilson should often choose something objectively worse because his subjective reasons differ from the player's.
+Reach opens rungs:
 
-Do not add `stupidity`, `chaos`, `irrationality`, or `sanity` to create this effect.
+| Rung | Example | Reach needed |
+|---|---|---|
+| Routine | continue the shelter, eat known food | 0 |
+| Familiar | something he has done and remembers | 0 |
+| Similar | a new object like one he knows | 0.20 |
+| New | can be tried, outcome unknown | 0.40 |
+| Whim | lick a stone, talk to a coconut | 0.60 |
 
-Useful sources of understandable inefficiency include:
+Experimentation is **plausible**: Wilson combines things whose visible traits suggest a use (hard, long, stringy) and often fails. Blind combinations are whims only. Whims happen about 2-4 times per simulated hour when he is curious and restless, and otherwise not at all. Desperation opens "new" but never "whim".
 
-- personal preference;
-- attachment;
-- incomplete or wrong knowledge;
-- current emotion;
-- habit;
-- project completion proximity;
-- current-intention inertia;
-- curiosity;
-- risk tolerance;
-- opportunity urgency;
-- stochastic choice among close plausible candidates.
+### 11.4 Two questions
 
-### 11.4 Stochasticity
+| Question | When | How |
+|---|---|---|
+| **What now?** | he is free: something ended, failed or was abandoned, or he has idled | a weighted, seeded draw among good options; surprise lives here |
+| **Is this worth stopping for?** | he is busy and something changed | no dice: the new option must clearly beat the current one |
 
-Do not always select the numerically strongest plausible intention when several are close.
+Chance is never redrawn while he is busy; otherwise rare acts stop being rare and nothing is finished. Idling is always an option, so doing nothing for a while is a choice.
 
-The desired behavior is a weighted probabilistic choice among sufficiently plausible candidates, with strong reasons still dominating weak reasons.
+Suboptimal but comprehensible behaviour comes from preference, attachment, incomplete or wrong knowledge, emotion, habit, completion proximity, inertia, curiosity, risk tolerance, opportunity urgency and the draw. Do not add `stupidity`, `chaos`, `irrationality` or `sanity`. An option with no reason never enters the draw, however physically possible.
 
-A very low-probability action with no contextual reason should **not** remain in the lottery merely because it is physically possible.
+### 11.5 Consequences of curiosity
 
-### 11.5 Immediate emergency
+Curiosity can seriously weaken Wilson (a bad mushroom), but one experiment never kills him by itself; death follows only if he then ignores other problems.
 
-Immediate threat is not just a high safety drive.
+### 11.6 Immediate emergency
 
-When a palm is actively falling, a small defensive/reactive set should dominate ordinary deliberation. Emergency response remains distinct from normal choice competition.
+Immediate threat is not just a high safety drive. When a palm is actively falling, a small defensive/reactive set acts with no scoring and no draw.
 
-### 11.6 Opportunity urgency
+### 11.7 Opportunity urgency
 
 Distinguish:
 
@@ -698,23 +700,21 @@ A decorative object about to blow into the sea can temporarily outrank stored fo
 
 ---
 
-## 12. Current intention, suspended intentions and inertia
+## 12. Current activity, wants and inertia
 
-Wilson needs a current intention that creates short-term behavioral continuity.
+Wilson has one current activity (the current intention: goal, reason, remaining steps) and up to three loose **wants** waiting behind it. A plan is at most three fetches and then the act. Longer efforts belong to Projects.
 
-Small changes in candidate desirability should not cause constant ping-pong between activities.
+| What happens | Effect |
+|---|---|
+| Finish | activity ends; "What now?", and wants compete with everything else |
+| Cancel | it stopped making sense; dropped with a reason |
+| Jump | something clearly better appears; the old activity becomes a want |
+| Clear | overwhelming need or emotion; wants that do not serve it are dropped with a reason |
+| Threat | reflex path; the interrupted activity waits in the single suspended slot |
 
-As Wilson invests in a short sequence — collecting a material, carrying it, positioning it, beginning work — switching should become less likely unless a sufficiently stronger stimulus appears.
+A want is an intention, not a promise: it fades, it is not a stack, it has no execution order, and it returns only by winning. "Next: swim" can appear and Wilson can still change his mind.
 
-This is conceptual **intention inertia / hysteresis**, not a personality trait.
-
-Interrupted intentions may remain suspended where appropriate.
-
-Examples:
-
-- hunger interrupts table work; Wilson may resume after eating;
-- an unresolved bottle can remain interesting for hours or days;
-- a storm interrupts decoration work; the incomplete arrangement remains meaningful.
+Switching cost grows with progress, and an option he just left is briefly worth less, so small changes do not cause ping-pong. This is inertia, not a personality trait. Interrupted work stays meaningful through visible partial progress, wants and Projects.
 
 ---
 
@@ -739,6 +739,15 @@ A project requires behaviorally:
 Projects generate immediate intentions such as gathering a suitable material, carrying it, installing a component, inspecting progress or repairing damage.
 
 Do not require a deep hierarchical task planner. A project may simply make procurement or the next valid contribution attractive.
+
+### Unlocking a project
+
+A project becomes available to Wilson in one of two ways:
+
+- **by need:** he has learned every interaction the project requires (starting and Legacy Knowledge count); the project that serves a need then unlocks;
+- **by curiosity (rare):** exploring something gives him an insight of a useful, beautiful or fun project, granting its interactions without his having performed them.
+
+An inspired idea is a **belief**, not knowledge. It must come from something he is exploring. He tries it, may fail, adjusts (another plausible participant), and may conclude it does not work.
 
 ### Project competition
 
@@ -800,6 +809,10 @@ Triggered by negative outcome plus an obstacle/culprit Wilson can meaningfully c
 ### Joy / excitement
 
 Triggered by positive or unexpectedly successful outcomes. Can briefly increase celebration, continuation or overconfidence. `Victory Lap` demonstrates why this must affect behavior rather than only animation.
+
+### First set and how they act
+
+Fear, anger and joy come first. They come from **appraisal** of perceived evidence against what Wilson wants, expects and values: harm expected, goal blocked by an actor, something valued lost, better than expected, goal reached after effort. Each emotion is **about a subject**, fades, and changes only related options. In extreme states emotions (and needs) may also produce outbursts, such as striking the thing that frustrates him, which compete like other options; they never take control away.
 
 ### Concern / sadness
 
@@ -968,7 +981,7 @@ Current scenes do not require separate persistent `faith`, `benevolence`, `relia
 
 ## 18. Player suggestions
 
-A player suggestion increases the desirability of a valid/plausible intention; it never becomes a command.
+A player suggestion increases the desirability of a valid/plausible intention; it never becomes a command. It may also open **one rung** beyond Wilson's current reach, for that option alone, if he sees no danger in it.
 
 Suggestion influence should be modulated by:
 
@@ -1023,6 +1036,8 @@ physical action
 → learned semantic interaction
 ```
 
+An attempt can fail or go wrong, and the failure is something Wilson perceives and learns from.
+
 The system should support:
 
 - property discovery;
@@ -1051,6 +1066,8 @@ Partial progress should favor variations of a promising strategy rather than res
 When Wilson is comfortable but under-stimulated, he may create a short objective with no survival utility, such as trying to kick a coconut onto a line or improve a stone-skipping result.
 
 This does **not** currently justify a `playfulness` trait or a separate mini-game planner.
+
+These are the upper rungs of §11.3, not a separate mode.
 
 It requires only:
 
@@ -1196,6 +1213,7 @@ TRAITS
 
 DRIVES
   hunger
+  thirst
   energy
   comfort
   stimulation
@@ -1217,15 +1235,19 @@ EPISODIC HISTORY
   meaningful prior choices
   expected vs observed outcome
 
+EXPERIENCE
+  what he did to what kind of thing, and what he saw happen
+
 HABITS
   cue/context → action tendency
   strength
   formation / disruption / extinction
 
 INTENTIONAL STATE
-  current intention
-  suspended intentions
-  projects
+  current intention (activity)
+  wants (at most three)
+  threat-suspended slot
+  projects and unlocked project ideas
   short self-generated goals
   intention inertia / completion proximity
 

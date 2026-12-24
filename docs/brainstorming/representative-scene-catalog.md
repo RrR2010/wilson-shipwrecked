@@ -2125,7 +2125,7 @@ A patch of fungus appears in the damp shade. Wilson, who has been walking past t
 **Possible variations:**
 
 - a brief shower fills only a little water, so the spring is worth less;
-- no rain, so the spring stays dry and the fungus never appears.
+- no water supply (no rain), so the spring stays dry and the fungus never appears.
 
 **Player opportunities:**
 
@@ -2133,7 +2133,7 @@ A patch of fungus appears in the damp shade. Wilson, who has been walking past t
 - let the dry spell run longer before the rain.
 
 **Persistent consequences:**  
-The spring and fungus become renewable food and drink sources, with rain as the trigger rather than a fixed timer.
+The spring and fungus become renewable food and drink sources, with water supply such as rain as the trigger rather than a fixed timer.
 
 **Why this scene belongs in Wilson Shipwrecked:**  
 It is the first renewal that depends on weather and on another object. Status: decided as a renewal target (#128), not implemented.

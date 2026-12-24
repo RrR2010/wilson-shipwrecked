@@ -126,12 +126,12 @@ Not every state needs a fixed timeout. These labels describe expected behavioral
 | Persist? | Yes |
 | Lifetime | Run-long |
 | Scope | Wilson-global |
-| Initial source | Canonical Wilson baseline + modest per-run variation |
+| Initial source | Player-chosen profile at run creation (`BEHAVIORAL_MODEL.md` §4.4); no hidden variation |
 | Updated by experience? | No strong requirement for ordinary runtime drift; avoid casually rewriting personality from individual events |
 | Decay | None required within a run |
 | Offline | Unchanged unless a future explicit personality-shaping feature is admitted |
 | Resurrection | Survives |
-| Cross-run | Does not transfer; new run receives canonical baseline + variation |
+| Cross-run | Does not transfer; each new run chooses a profile |
 | Content dependency | Novelty/unknown-status, information-bearing affordances, experimental actions |
 | Validating scenes | Scientific Method, Bowling Ball, Mushroom, Bottle, Faster Than Walking |
 
@@ -145,7 +145,7 @@ Functional role: increases the value of information gain, unresolved uncertainty
 | Persist? | Yes |
 | Lifetime | Run-long |
 | Scope | Wilson-global |
-| Initial source | Canonical baseline + modest per-run variation |
+| Initial source | Player-chosen profile at run creation (`BEHAVIORAL_MODEL.md` §4.4); no hidden variation |
 | Runtime update | No general experience-driven drift required; learned caution belongs primarily in beliefs/associations |
 | Decay | None required |
 | Offline | Unchanged |
@@ -164,7 +164,7 @@ Functional role: changes how strongly **perceived** danger inhibits action. It d
 | Persist? | Yes |
 | Lifetime | Run-long |
 | Scope | Wilson-global |
-| Initial source | Canonical baseline + modest variation |
+| Initial source | Player-chosen profile at run creation (`BEHAVIORAL_MODEL.md` §4.4); no hidden variation |
 | Runtime update | No ordinary drift currently required |
 | Decay | None required |
 | Offline | Unchanged |
@@ -245,6 +245,12 @@ Comfort remains distinct from danger/safety. The validated model does not contai
 | Validating scenes | Interior Design, Bottle, boredom/self-entertainment regression, Good Chair contrast |
 
 Stimulation is not randomness and not a `fun` meter. It increases the value of optional activity when instrumental pressures are weak.
+
+---
+
+## 4.5 Thirst
+
+Admitted 2026-12-24, not implemented. Same persistence, offline and resurrection rules as hunger; relieved by anything perceived as drinkable. Consequences of extreme thirst are not decided (#83).
 
 ---
 
@@ -349,6 +355,10 @@ WILSON KNOWLEDGE
 ```
 
 Do not require knowledge entries such as every concrete `stone + coconut = opened_coconut` pair when the relationship can be represented by a reusable impact-tool/breakable-target principle.
+
+## 6.3a Experience ledger and location memory
+
+Not implemented. The experience ledger (what Wilson did to what kind of thing and what he saw) and location claims (`DOMAIN_EPISTEMIC_INVESTIGATION.md`) are Wilson-relative persistent, bounded state. Unknown does not regrow with time; freshness does. They survive resurrection like ordinary knowledge and do not transfer across runs except through eligible Legacy Knowledge.
 
 ## 6.4 Discovery eligibility and acquisition
 
@@ -560,6 +570,14 @@ This supports “returning to unfinished thoughts” without making every unfini
 
 ---
 
+## 9.3 Wants
+
+Not implemented. At most three, short-lived (minutes), persisted with the agenda, never restored automatically, cleared by overwhelming states, do not survive death.
+
+This supports "next: swim" and returning to unfinished thoughts.
+
+---
+
 # 10. Projects
 
 `Project` is a first-class functional concept because the desired outcome and partial world progress persist across interruptions.
@@ -570,7 +588,7 @@ This supports “returning to unfinished thoughts” without making every unfini
 | Persist? | Yes |
 | Lifetime | Medium to run-long |
 | Scope | Project instance / target world outcome |
-| Creation | Contextually appropriate authored/systemic project becomes desired/started |
+| Creation | Contextually appropriate authored/systemic project becomes desired/started, once unlocked by known interactions or an idea (`BEHAVIORAL_MODEL.md` §13; not implemented) |
 | Progress | Visible contributions/stages modify authoritative world state |
 | Pause | Required; project remains desirable but currently not pursued |
 | Resume | Required |
@@ -859,7 +877,7 @@ Treat these primarily as reactions/conditions:
 
 | Requirement | Decision |
 |---|---|
-| Persist? | Only enough to carry the current scene/action sequence across pause/save if needed |
+| Persist? | Yes while active (bounded intensity, subject, cause, expiry), so a restore continues the same scene |
 | Lifetime | Moment to short |
 | Scope | Current Wilson state, usually with subject/cause |
 | Long-term consequence | Must update memory/belief/association/habit/relationship where appropriate |

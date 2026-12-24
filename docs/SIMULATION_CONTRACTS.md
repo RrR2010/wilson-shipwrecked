@@ -172,9 +172,9 @@ Optional derived contracts for negative evidence/anomaly reasoning. Non-observat
 Bounded read-only context exposing only admitted Wilson-relative/current projections needed by one decision cycle:
 
 ```text
-current/suspended intention
-relevant drives/traits
-belief/association/habit/episode projections
+agenda (current, suspended, wants)
+relevant drives/traits/emotions
+belief/experience/association/habit/episode projections
 current perception/salience
 project opportunities
 suggestion/Director signals
@@ -192,7 +192,7 @@ Equivalent triggers are coalesced/debounced. Trigger urgency controls **when** t
 
 ## DecisionCandidate
 
-Derived semantic option with intention ID/bindings, decision scope, bounded score contributions/provenance.
+Derived semantic option with intention ID/bindings, decision scope, rung and named bounded terms, each with its source record (terms: `DOMAIN_OPERATIONS.md` §13).
 
 Candidate sources are composable; semantic duplicates should merge reasons instead of becoming duplicate lottery tickets.
 
@@ -214,7 +214,7 @@ TACTICAL
 INTENTIONAL
 ```
 
-Immediate threat uses a narrow perceived defensive set. Tactical stays within the current objective; intentional compares broader objectives.
+Immediate threat uses a narrow perceived defensive set. Tactical stays within the current objective; intentional compares broader objectives. Neither has precedence over the other: routing asks *what now* (seeded draw) or *worth stopping for* (deterministic comparison); see `SIMULATION_ORCHESTRATION.md` §9.
 
 ---
 

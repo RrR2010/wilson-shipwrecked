@@ -396,7 +396,16 @@ Decorative animation never blocks gameplay. Missing presentation assets never ch
 - `EpistemicGraphProjection` indexes cognition-owned beliefs only; it never imports hidden World truth.
 - hidden World changes do not directly synchronize Wilson beliefs.
 - mutually exclusive property beliefs may be reconciled only from new accessible perceptual evidence.
-- same-chain learning occurs before the next tactical choice when it can affect that choice.
+- same-chain learning occurs before the next choice that it can affect.
+
+## Decisions
+
+Accepted, not yet implemented (`DOMAIN_OPERATIONS.md` §13):
+
+- free Wilson asks "what now?" with a weighted, keyed-seeded draw; busy Wilson asks "is this worth stopping for?" with a deterministic margin;
+- tactical scope is not a precedence over intentional choice;
+- attempt conditions are separate from success: the World chooses the outcome at commit and attempts can fail;
+- plans are at most three fetches and one act; longer efforts are Projects.
 
 ## Habits
 
@@ -422,7 +431,7 @@ Player intervention matters to Presence cognition only through an actual World c
 
 Immediate threat uses a separate routing regime, never infinite/giant utility. Wilson consumes `PerceivedThreat`, not hidden `HazardProjection`.
 
-A threat may temporarily suspend an ordinary current intention and later restore it. This is a narrow single suspended-intention semantic proven by representative pressure, not admission of an arbitrary generic intention stack. Restored activity must still respect current validity/context; do not treat suspension as rewind.
+A threat may temporarily suspend an ordinary current intention and later restore it, using one slot reserved for threats. Separately, the agenda holds at most three loose wants: fading interests that compete again, never restore themselves and have no execution order. Neither is a generic intention stack. Restored activity must still respect current validity/context; do not treat suspension as rewind.
 
 ## Non-Wilson actors
 

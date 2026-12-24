@@ -117,8 +117,9 @@ BeliefStore
 AssociationStore
 HabitStore
 EpisodeStore
-IntentionalState
+IntentionalState (agenda)
 PresenceRelationship
+EmotionStore, ExperienceLedger, project ideas (accepted, not implemented)
 ```
 
 Derived attention, expectations, reactions, causal hypotheses and candidate scores do not become durable stores by default.

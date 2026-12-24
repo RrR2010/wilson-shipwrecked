@@ -519,4 +519,4 @@ Decided 2026-12-24 under EPIC #131. Each new object is reviewed before it is add
 - **emptied or destroyed:** what happens when its resource is used up or it is destroyed;
 - **renewal:** whether and how it renews (see `DOMAIN_OPERATIONS.md`, quantity replenishment).
 
-The capability vocabulary is illustrative until reviewed in the #131 catalogue.
+The capability vocabulary is `DOMAIN_CATALOGS.md` §17 (not implemented).

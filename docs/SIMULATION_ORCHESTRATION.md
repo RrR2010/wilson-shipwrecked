@@ -133,7 +133,7 @@ J. derive event-driven + passive spatial PerceptionResult
 K. derive/apply immediate relevant learning from accessible evidence
 L. advance due gradual cognition such as drives
 M. derive/coalesce immediate-threat and other reconsideration triggers
-N. route IMMEDIATE_THREAT / TACTICAL / INTENTIONAL / NONE
+N. route IMMEDIATE_THREAT / WHAT_NOW / WORTH_STOPPING / NONE
 O. generate/evaluate/select only within an admitted routed regime
 P. owner commits intentional transition when selection changes it
 Q. optionally start/redirect execution for the newly committed intention
@@ -149,7 +149,7 @@ World acceptance before cross-owner consequence
 World mutation before derived invalidation consumers re-query
 current committed intention may continue without broad reconsideration
 perception after authoritative consequence
-same-chain learning before next tactical choice when relevant
+same-chain learning before the next choice it can affect
 selection before intentional-state mutation
 semantic expression timing may delay incompatible physical execution without changing past authority
 presentation after domain meaning is established
@@ -348,16 +348,24 @@ Triggers may enter the semantic step from already-known boundary facts (for exam
 
 Equivalent triggers are coalesced/debounced. Trigger priority determines **when** to reconsider, not utility magnitude.
 
-Routing result:
+Routing result (accepted 2026-12-24; the implemented router still returns immediate threat, tactical or intentional by fixed precedence):
 
 ```text
 IMMEDIATE_THREAT
-TACTICAL
-INTENTIONAL
+WHAT_NOW          he is free
+WORTH_STOPPING    he is busy and something changed
 NONE
 ```
 
-When no meaningful trigger survives gating, ordinary behavior continues and broad candidate competition is skipped. `NONE` is an expected steady-state routing result, not an error condition.
+| Trigger | Result |
+|---|---|
+| activity ended, failed or became impossible | WHAT_NOW |
+| useful outcome, goal unresolved | WHAT_NOW, TACTICAL scope |
+| need entered a higher band, strong emotion, closing window, player signal, new evidence that matters | WORTH_STOPPING (WHAT_NOW if free) |
+| idle for about 10 s | WHAT_NOW |
+| perceived immediate threat | IMMEDIATE_THREAT |
+
+When no meaningful trigger survives gating, ordinary behavior continues and candidate competition is skipped. `NONE` is an expected steady-state result, not an error.
 
 ### Immediate threat
 
@@ -365,15 +373,11 @@ Uses perceived threat/body consequences and a narrow defensive candidate space. 
 
 A newly accessible immediate threat must be able to reach this regime at the next admissible semantic boundary without waiting for ordinary periodic review or motion arrival.
 
-### Tactical
+### What now and worth stopping for
 
-Asks how to continue/refine the current intention after new evidence/outcome.
+Selection rules are in `DOMAIN_OPERATIONS.md` §13. There is no tactical-over-intentional precedence: a rain response competes on worth like anything else.
 
-### Intentional
-
-Asks whether the broader objective remains preferable to other needs/projects/opportunities.
-
-Do not run broad intentional competition after every ordinary tactic failure, every perceptual update, or every fixed semantic bridge step.
+Do not run broad competition after every ordinary tactic failure, perceptual update or fixed semantic bridge step.
 
 ---
 
@@ -381,7 +385,7 @@ Do not run broad intentional competition after every ordinary tactic failure, ev
 
 Composable candidate sources may include drives, learned interactions, exploration, habits, projects, suspended interests, suggestions, Director opportunities and transient reaction.
 
-Candidate generation should respect the routed reconsideration regime. Expensive or broad candidate sources need not run when routing is `NONE`, and narrow threat/tactical routing should not implicitly become a full intentional competition pass.
+Candidate generation should respect the routed result. Expensive or broad candidate sources need not run when routing is `NONE`, and threat or continuation-scope routing should not implicitly become a full competition pass. `WORTH_STOPPING` may skip rungs above familiar.
 
 Equivalent semantic candidates should deduplicate and preserve multiple provenance reasons rather than become duplicate lottery tickets.
 
@@ -389,17 +393,18 @@ Evaluation contributions are finite/bounded and explainable, e.g. need pressure,
 
 No evaluator mutates state.
 
-Selection may use seeded deterministic randomness among plausible options. Stable semantic ordering precedes tie-break/random choice.
+Only `WHAT_NOW` draws, from keyed seeded numbers. Stable semantic ordering precedes tie-break.
 
 ---
 
 # 11. Intention transitions
 
-Only the intentional-state owner mutates:
+Only the agenda owner mutates:
 
 ```text
 current intention
-bounded suspended intentions
+threat-suspended slot
+wants (at most three)
 completion/discard state
 ```
 
@@ -409,9 +414,17 @@ Transitions:
 
 Current objective remains valid/preferred.
 
+### Jump
+
+A clearly better option replaces the current one, which becomes a want.
+
 ### Suspend
 
-Objective remains meaningful but a temporary stronger pressure/opportunity interrupts it; preserve only semantic resume context, not an arbitrary service call stack.
+Only for immediate threat: one slot, semantic resume context only, never an arbitrary service call stack. Resume respects current validity.
+
+### Clear
+
+Overwhelming need or emotion: wants that do not serve it are dropped with a reason.
 
 ### Complete
 
@@ -421,7 +434,7 @@ Meaningful objective achieved/resolved.
 
 Objective permanently irrelevant/impossible/abandoned.
 
-Suspended intentions remain bounded/selective.
+Nothing leaves the agenda without a recorded reason.
 
 ---
 
@@ -449,6 +462,8 @@ derive concrete action/binding or movement target
 Execution coordinators do not own durable gameplay truth. They derive requests/transitions from the current intention and explicit ports/authoritative action state.
 
 A newly selected intention does not imply that incompatible physical execution must start in the same instant. If Wilson is still inside a semantic action/reaction recovery or expression beat that is defined as occupying him, the next physical execution may remain pending until that phase completes or is validly interrupted. This is semantic scheduling, not renderer authority.
+
+One generic step executor advances an activity (move, fetch, act) instead of per-intention executors (not implemented). Every step has a time limit, and every rejected start or failed movement raises `ACTION_INVALIDATION` with a reason, so Wilson never waits silently.
 
 The orchestrator must not spin indefinitely inside one macrocycle trying candidate after candidate. Retry/reconsideration is bounded and traceable.
 

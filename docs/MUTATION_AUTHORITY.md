@@ -51,9 +51,10 @@ Concrete package layout may split these responsibilities further; one normal own
 | Wilson body truth | **M** | R via bodily/perceptual projection | P | — | P | — | R admitted projection | P evidence only | O | R/restore | O |
 | Wilson traits | — | **M** | R where explicitly needed | R | — | R bounded eligibility only | R | — | O | R/restore | O |
 | Wilson drives | — | **M** | R effort/context only | R | — | R bounded eligibility only | R | P grounded update evidence | O | R/restore | O |
+| Emotions, experience ledger, project ideas | — | **M** | — | R bounded | — | R bounded | R | **P** | O | R/restore | O |
 | BeliefStore / typed claims | — | **M** | R through cognition-facing query only | R bounded | bootstrap seed only | R bounded context | R | **P** | O | R/restore | O |
 | Associations / habits / episodes | — | **M** | R only through chosen context where justified | R bounded | — | R bounded context | R | **P** | O | R/restore | O |
-| Current/suspended intentions | — | **M** | R | R | — | O/R bounded | **P** selection/transition | — | O | R/restore | O |
+| Agenda: current, suspended, wants | — | **M** | R | R | — | O/R bounded | **P** selection/transition | — | O | R/restore | O |
 | Presence belief/trust/dependency | — | **M** | — | — | R UX only | R bounded | R | **P** | O | R/restore | O |
 | Project lifecycle/progress metadata | R linkage | R | P grounded outcome | **M** | P | P | R | P if grounded learning requires | O | R/restore | O |
 | ActionExecution causal state | R context | R | **M** | R outcome | — | — | R | R outcome/evidence | O | R/restore | O |
@@ -142,7 +143,8 @@ BeliefStore typed EpistemicClaims
 associations
 habits
 episodes
-current/suspended intentions
+agenda (current/suspended intentions, wants)
+emotions, experience ledger, project ideas
 Presence relationship
 ```
 
@@ -156,9 +158,13 @@ AssociationImpact
 HabitEvidence
 EpisodeCandidate
 PresenceEvidence
+ExperienceRecord
+EmotionImpact
 ```
 
 Each destination owner applies only its own mutation. No learning processor cascades private writes into sibling stores.
+
+Traits are written only at run creation, from the chosen profile.
 
 Legacy Knowledge may seed initial claims/knowledge at run bootstrap through an explicit lifecycle operation; after bootstrap, PlayerProfile is not a second writable copy of run cognition.
 

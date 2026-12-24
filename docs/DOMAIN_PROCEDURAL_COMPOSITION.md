@@ -12,6 +12,8 @@ It complements:
 - `DOMAIN_OPERATIONS.md` — single canonical operation surface;
 - `DOMAIN_MICRO_LOOP.md` — semantic execution cadence and experimentation behavior.
 
+The interaction contract (#131), its example, status and open questions are in §10/§12 of `DOMAIN_MODEL.md` and §14-15 here.
+
 `DOMAIN_FIXTURE_IMPROVISED_HAMMER.md` remains regression evidence for composite-object semantics; it is not a competing specification.
 
 There is no longer a separate operation-refinement document. Accepted operation signatures belong directly in `DOMAIN_OPERATIONS.md`.
@@ -90,6 +92,19 @@ Decided, not implemented (#131, 2026-12-24): materials are a **behaviour layer**
 - Each object or part has exactly one material.
 - An inseparable mixture is its own new material (fibre woven with clay is not fibre).
 - An object made of different materials is an **assembly**: its parts keep their identity, material, condition and behaviour. If a part is destroyed, the assembly falls back into its surviving source objects, so crafting works in both directions (see §5).
+
+Contract (#131, NOT IMPLEMENTED):
+
+```text
+MaterialDefinition      id, capabilities, categories, numeric properties
+EntityDefinition        one material id, plus per tag and per property:
+                        inherit (default) | add / subtract | replace
+
+effective authored value = material → object compose or replace
+effective instance value = instance override, if any, else authored value
+```
+
+Adding and subtracting a property is numeric only, clamped to the property bounds; booleans and symbols can only be replaced. For tags, the object may add tags or remove inherited ones, or replace the whole set. Resolution happens at content load for authored values, so predicates and derivations need no new read path.
 
 ---
 
@@ -347,6 +362,17 @@ Structural dependency used for recursive composition/aggregation must be acyclic
 
 Where mutually exclusive role occupancy is required, express it through explicit relation/assembly constraints rather than assuming relation-key uniqueness enforces it.
 
+## Break-apart and recombination (#131; decided, NOT IMPLEMENTED)
+
+Parts keep their identity, material, behaviour and wear.
+
+- A slot is **essential** when it is not `optional`. Destroying a part that leaves an essential slot below `min_count` breaks the assembly.
+- Losing an optional part keeps the assembly whole and removes that part's effect (its derived properties recompute without it).
+- **Break-apart:** remove every binding of the host and retire the host identity. Surviving parts are the same entities, so wear is kept by construction; the destroyed part does not return.
+- **Assembling** is the reverse direction: validate the slots, then bind the parts to a host.
+- A binding that only **detaches** (the part still exists) is not destruction: the assembly stays `INCOMPLETE`, awaiting repair (operator decision, 2026-12-24).
+- What the host is when it is created and retired (a new entity, or one of the parts) is an open engineering choice; it needs runtime entity creation in the first case.
+
 ## Presentation sockets
 
 Asset identifiers such as `SOCKET_TOOL_HEAD` are adapters. They may map to `AssemblySlotId` but are never domain identity.
@@ -536,3 +562,79 @@ experimentation with incomplete Wilson knowledge
 ```
 
 without target-specific recipes, hidden knowledge leaks or duplicate physical authority.
+
+---
+
+# 14. Interaction contract: example, status and sequence (#131)
+
+Shape: `DOMAIN_MODEL.md` §10 and §12. Order and checks: `DOMAIN_OPERATIONS.md` §15. Capabilities: `DOMAIN_CATALOGS.md` §17. **Nothing in this contract is implemented unless the table below says so.**
+
+## 14.1 End-to-end example (NOT IMPLEMENTED as a whole)
+
+Objects: a rock pool (`container`, `drinkable`, unsealed), a fallen log (`absorbent`, `growth_substrate`), a closed coconut (`impact_surface`, `receives_impact`, `container`, sealed, medium hardness, holds water), a stone (`impact_surface`, hard).
+
+| Step | Interaction | Requirements | Effect | Today |
+|---|---|---|---|---|
+| 1. Rain starts | weather progression | — | condition `rain = 1` | exists |
+| 2. Pool fills | WORLD, GRADUAL | `container`, `drinkable`, not sealed, exposed | stock rises up to `liquid_capacity` | missing: renewal is time-only |
+| 3. Log gets wet | WORLD, GRADUAL | `absorbent`, exposed | `moisture` rises | exists (environmental response) |
+| 4. Fungus appears | WORLD, INSTANT + seeded chance | `growth_substrate`, moisture high for a while | create fungus, its own entity, attached to the log (bridge until creation exists: a flag on the log) | missing: creation, chance, duration |
+| 5. Coconut struck | ACTOR (`strike`) | attempt: tool `impact_surface`; target `receives_impact` | outcomes: hard enough tool requests a transformation, else nothing; odds from tool, force and target; any sufficient impact counts | action part exists; outcome lists do not |
+| 6. Coconut opens | transformation | closed coconut definition | same id → opened coconut: `container`, `drinkable`, unsealed; stock COPY | missing |
+| 7. Rain again | rule of step 2 | unchanged | the opened coconut fills too | follows from 2 and 6 |
+
+Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviour code. Wilson does not know any of this until he perceives it.
+
+## 14.2 What exists (as of `4996373`; paths under `src/`)
+
+| Piece | State | Where / what is missing |
+|---|---|---|
+| Entity definition: categories, base properties, capabilities | partial | `domain/content/entity_definition.gd:11`; no material; living scene registers none |
+| Capability predicate and query | exists | `domain/actions/requirement_predicate.gd:59`; `domain/world/default_world_query.gd:77` (authored only) |
+| Property and quantity predicates | exists | `domain/actions/requirement_predicate_evaluator.gd:77`, `:121`; no environment-condition predicate |
+| Instance override over definition value | exists | `domain/world/default_world_query.gd:29` |
+| Actor interaction (roles, requirements, duration, commit, effects, event) | exists | `domain/actions/action_definition.gd:18`, `action_resolution_definition.gd:11` |
+| Effects | partial | `domain/actions/action_effect.gd:10`: set property, relations, quantity, receipt; no create, destroy, transform |
+| Validated ordered effect batch | exists | `domain/world/default_world_command_port.gd:29` |
+| Gradual weather response | exists | `domain/world/environmental_response_advance_service.gd:59`; properties only, not quantity |
+| Renewal of quantity | partial | `domain/world/quantity_replenishment_advance_service.gd:30`; one definition, time only (#128) |
+| Threshold consequence | partial | `domain/world/relation_failure_advance_service.gd:33` (detach); `gradual_semantic_boundary_rule.gd` (event only) |
+| World advance order | partial | `application/simulation/environment_world_advance_service.gd:60` |
+| Transformation | missing | `entity_instance.gd:11` has an unused `TRANSFORMED` lifecycle; no command |
+| Runtime create / destroy | missing | entities are added only at bootstrap; no lifecycle command |
+| Materials | missing | — |
+| Assembly slots, validity, bindings | exists | `domain/physical/assembly_slot_definition.gd`, `assembly_validity_service.gd`, `assembly_binding_projection.gd:19` |
+| Decision routing and intention state | partial | `domain/cognition/decision_router.gd` takes the highest score by fixed scope precedence; `current_intention_store.gd` has current and one suspended slot; `drive_state.gd` has a fixed drive list |
+| Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:25`, `need_driven_investigation_candidate_source.gd:33` (property-based). Object-specific: `authored_chest_opportunity_source.gd:41`, `authored_tool_opportunity_source.gd:39`, which also read World relations and properties |
+| Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions and no perceivable-tag declaration in `src/` |
+| Assembly break-apart and crafting | missing | optional flag exists (`assembly_slot_definition.gd:11`) |
+| Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only; no quantity effect or predicate, no renewal, no materials, no transformations |
+| Run seed for World chance | missing | `domain/world/weather_progression_service.gd:7-9` |
+| Content id migration | missing | — |
+| Derived capability/interaction graph | missing | property derivation cycle check only (`property_dependency_graph.gd:69`) |
+
+## 14.3 Implementation sequence
+
+The single build order for these rules and the decision system is in `PROJECT_CONTROL.md`. Rules are proven headless per system; the test island (`SCENE_VALIDATION.md` §13) is assembled at the end.
+
+# 15. Product questions (#131)
+
+Decided by the operator (2026-12-24):
+
+- actions may fail or go wrong, with odds derived from properties;
+- what grows, such as fungus, is its own object; a state flag on the host is only a bridge until runtime creation exists;
+- an essential part that comes loose but survives leaves the assembly incomplete, awaiting repair; destruction of an essential part breaks it apart;
+- thirst gets a need now, so water is drunk; fire comes later;
+- a resource source always recovers (#128), and weather weight is authored per object.
+
+Outcomes come from systems and data, not from per-scene defaults:
+
+- **What opening costs.** A strike has ordered outcomes whose odds derive from force, tool hardness and shape and target properties: it may open cleanly, open and lose some or all of the water, or do nothing. Each outcome states what is kept. Keyed draws (build step 1) and ordered outcomes (step 4) come before transformation (step 13), so no always-succeed coconut is planned; "always succeed" is allowed only for an action built before steps 1 and 4.
+- **By-products** are whatever the transformation data declares (possibly none). They appear once runtime creation exists (step 14).
+- **Who can trigger it.** There is no actor list. Any cause that delivers enough impact (Wilson's strike, a fall onto rock, another actor) satisfies the same rule, limited only by which causes are implemented.
+- **Refill.** Any interaction that supplies water refills a source; rain is one. Slow seepage is an optional property a source declares in content.
+- **Afterwards.** The entity keeps its identity, so fondness stays with it; being upset that someone else opened it can only come from appraisal of what Wilson saw.
+
+Open:
+
+1. **Food and water in one object** (one entity tracks one stock today): a further transformation into halves with pulp needs no new mechanism; two stocks on one object would.

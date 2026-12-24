@@ -336,12 +336,13 @@ risk_tolerance
 independence
 ```
 
-These are stable disposition modifiers rather than goals or continuously self-correcting values.
+These are stable disposition modifiers rather than goals or continuously self-correcting values. The player picks a profile for each run and sees its pros and cons: Explorer, Cautious or Stubborn to start (`BEHAVIORAL_MODEL.md` §4.4; not implemented).
 
 ### Core drives
 
 ```text
 hunger
+thirst
 energy
 comfort
 stimulation
@@ -389,6 +390,8 @@ Visible social, cautious, ritualistic, playful or regret-like behavior should co
 ## Projects and construction
 
 Wilson may maintain up to roughly three projects, with a preferred pattern of one principal project and up to two secondary/paused projects.
+
+A project unlocks when Wilson has learned everything it requires and it serves a need, or, rarely, from an idea he gets while exploring something; an idea may turn out wrong (`BEHAVIORAL_MODEL.md` §13).
 
 Projects are persistent intentions composed of short work stages. Wilson should not work continuously until completion:
 
@@ -598,10 +601,10 @@ Simple visible passage-of-time markers such as beard growth, worn clothing and s
 The default presentation is the world itself. UI should retreat when unused.
 
 - God Power may remain as a small persistent indicator.
-- Selecting Wilson may reveal need/status bars without exact numeric values.
+- Selecting Wilson may reveal need/status bars without exact numeric values, plus his current activity, a short reason and up to three wants.
 - A secondary panel may expose more qualitative detail.
 - Do not expose utility scores, hidden properties, directed-scene state, unmet discovery requirements or exact probabilities to normal players.
-- Wilson's animation should communicate intention rather than a persistent textual `current plan` display.
+- Wilson's animation should communicate intention; the activity, reason and wants appear only when he is selected, never as a persistent overlay.
 - Speech/thought bubbles are sparse and may communicate acceptance/refusal of a suggestion.
 - Small draggable objects may support physical drag-and-drop where placement rules remain understandable; large/static objects need not.
 

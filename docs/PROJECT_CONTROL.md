@@ -54,16 +54,36 @@ These observations are snapshots. Refresh against GitHub before any operation; a
 1. Local audit: the 2026-10-11 observation (camp-props worktree clean; two `.blend` sources under `assets/generated/props/camp/` still to be added in a separate asset PR) is not re-verified; refresh it with the commands below.
 2. Triage PR #79 and the remaining remote branches against current `main`.
 3. Final operator visual smoke on current HEAD for PR #108 and #109, then V5 review (earlier V4 smoke is recorded in #106 comments; no final acceptance yet).
-4. Current runtime queue (GitHub Issues assign the work; each item is a bounded TASK or EPIC, in this order):
-   1. **EPIC #131** systemic composition foundation: interaction contract and capability catalogue (one end-to-end example: rain, spring, fungus, opened coconut), then the living scene using entity definitions and capabilities, then generalised replenishment (#128), then a derived capability/interaction graph report. Order as stated in the EPIC body.
-   2. **#128** generalise replenishment (multiple definitions, scarcity groups, conditions; proof with a non-food renewable). Part of #131.
-   3. **#133** Wilson remembers where he last saw things. Part of #131; designed with its interaction contract.
-   4. **#111 remainder** lazy peek at a nearer remembered-empty source and repeated wreck inspection. The peek needs #133 for a legitimate distance (no hidden World reads).
-   5. **#124** data-defined advanced scenarios.
-   6. **#83** extreme drive and condition consequences (also slice 3 of EPIC #118).
-
-   Do not assume any of #95, #99 or #106 is complete (see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md)).
+4. Current runtime queue: **EPIC #131**, in the build order below. #111 remainder, #124 and #83 attach to steps 11, 2 and 9. Do not assume any of #95, #99 or #106 is complete (see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md)).
 5. Resume runtime and art work in small isolated PRs following [WORKFLOW.md](WORKFLOW.md).
+
+## Build order (#131, accepted 2026-12-24; nothing below is implemented)
+
+One reviewable PR per step (split a step if it grows). Each proves its rules headless; strict suite and architecture guard pass every time. The current scene stays until step 19 passes.
+
+| # | PR | Acceptance |
+|---|---|---|
+| 1 | Persisted run seed, decision counter, keyed draws | same key gives same number; snapshot round trip |
+| 2 | Content-only entity declarations, perceivable tags, loader gaps (#124) | headless test island loads from data; closed contents yield no claim |
+| 3 | Decision core: named terms, merging, two questions, draw, trace | worked cases from the consumed proposal §2.13 as tests; reorder and unrelated candidate change no other draw; urgent-need ranking invariant |
+| 4 | Generic step executor, attempt conditions, ordered outcomes with odds | blocked route or rejected start never stalls; a failed attempt is perceived; restore mid-activity |
+| 5 | Needs and traits as data, profiles, thirst | a sixth need by data only; three profiles bootstrap |
+| 6 | Experience ledger and generic candidate source | second object works with no code; nothing hidden read; up to three fetches |
+| 7 | Reach, rungs, expressive actions, suggestion rung | whims only when curious and restless; suggestion opens one rung only |
+| 8 | Agenda wants: jump, clear, expiry | every exit has a reason; no restore without winning |
+| 9 | Emotions, appraisal, outbursts; bounded weakening (#83) | fear stays on its subject; outbursts compete; one experiment never kills |
+| 10 | Gerald selects by tags; his acts are World events | theft, perceived, raises anger; chase, or shout and keep working, both reachable |
+| 11 | Last-seen location and search (#133, #111 peek) | checks in `DOMAIN_EPISTEMIC_INVESTIGATION.md` |
+| 12 | Renewal generalised with weather (#128) | rain refills the spring; bushes unaffected by its scarcity |
+| 13 | Transformation with transfer policies | coconut opens, keeps id; step-12 rule fills it; missing policy rejected at load |
+| 14 | Runtime create/destroy, by-products, seeded growth | mushrooms on the log with replay-stable ids and population cap |
+| 15 | Materials layer | second object inherits behaviour from material alone |
+| 16 | Assembly: assembling and break-apart | axe from three parts; wear kept; optional loss keeps it whole |
+| 17 | Project unlock by need and by idea | shelter-like project unlocks when its interactions are known; an idea can end unworkable |
+| 18 | Derived capability/interaction graph report | flags unused tags, unsatisfiable requirements, isolated objects, gaining cycles |
+| 19 | Test island scene, poses, reason/wants panel, profile choice, probe options; calibration | `SCENE_VALIDATION.md` §13 criteria and operator check; then a follow-up PR removes the old scene and authored sources |
+
+Steps 12-15 can run in parallel with 3-11 after step 2; they need step 1 for chance. Step 16 needs 4, 6 and 14.
 
 ## Local operator audit
 
