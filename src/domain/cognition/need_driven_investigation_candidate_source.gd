@@ -5,6 +5,7 @@ const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 
 ## Reuses a known investigation affordance when a critical need has no
 ## actionable known resource. Never invents a target or queries World truth.
@@ -41,7 +42,8 @@ func generate() -> Array:
 		if claim.kind != EpistemicClaim.Kind.PROPERTY or claim.value != true:
 			continue
 		if claim.semantic_id.equals(_resource_property):
-			known_food = known_food or not _believes_empty(claim.subject)
+			# A stale-empty patch still counts as known food: Wilson checks it instead of wrecks.
+			known_food = known_food or _beliefs.quantity_expectation(claim.subject) != BeliefStore.Expectation.EMPTY
 		elif claim.semantic_id.equals(_investigation_property):
 			var bindings = RoleBinding.new()
 			bindings.bind(&"target", claim.subject)
@@ -56,18 +58,3 @@ func generate() -> Array:
 		return []
 	investigations.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
 	return investigations
-
-
-## Known edible identity is not a usable opportunity if Wilson's strongest
-## current quantity expectation says the resource is empty.
-func _believes_empty(subject) -> bool:
-	var confidence := -1.0
-	var expected: Variant = null
-	for entry in _beliefs.entries():
-		var claim = entry.proposition.claim
-		if claim.kind != EpistemicClaim.Kind.QUANTITY or not claim.subject.equals(subject):
-			continue
-		if entry.confidence > confidence:
-			confidence = entry.confidence
-			expected = claim.value
-	return expected != null and float(expected) <= 0.0

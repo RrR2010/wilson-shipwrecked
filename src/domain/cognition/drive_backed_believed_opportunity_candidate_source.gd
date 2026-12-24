@@ -4,6 +4,7 @@ extends RefCounted
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
+const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 
 ## Produces target-bound intentional candidates only while their backing drive is
 ## in an authored meaningful urgency band. This composes Wilson-owned need state
@@ -31,11 +32,17 @@ func _init(
 
 func generate() -> Array:
 	var result: Array = []
+	# A remembered-empty source is only re-offered (STALE_EMPTY: not seen for a while)
+	# when no stocked-or-unknown source is available, so Wilson checks it as a fallback.
+	var stale_result: Array = []
 	for entry in _belief_store.entries():
 		if entry == null or entry.proposition == null or entry.proposition.claim == null:
 			continue
 		var claim = entry.proposition.claim
-		if entry.confidence <= 0.0 or _believes_empty(claim.subject):
+		if entry.confidence <= 0.0:
+			continue
+		var expectation: int = _belief_store.quantity_expectation(claim.subject)
+		if expectation == BeliefStore.Expectation.EMPTY:
 			continue
 		for opportunity in _opportunity_definitions:
 			if opportunity == null or not opportunity.matches(claim):
@@ -48,7 +55,7 @@ func generate() -> Array:
 					continue
 				var binding = RoleBinding.new()
 				binding.bind(opportunity.target_role, _opportunity_target(claim))
-				result.append(DecisionCandidate.new(
+				var candidate = DecisionCandidate.new(
 					opportunity.intention_id,
 					binding,
 					opportunity.scope,
@@ -67,8 +74,15 @@ func generate() -> Array:
 						"evidence_count": entry.evidence_count,
 						"belief_source_execution_id": String(entry.last_source_execution_id),
 						"belief_modality": String(entry.last_modality),
+						"expectation": "stale_empty" if expectation == BeliefStore.Expectation.STALE_EMPTY else "stocked_or_unknown",
 					}
-				))
+				)
+				if expectation == BeliefStore.Expectation.STALE_EMPTY:
+					stale_result.append(candidate)
+				else:
+					result.append(candidate)
+	if result.is_empty():
+		result = stale_result
 	result.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
 	return result
 
@@ -77,19 +91,3 @@ func _opportunity_target(claim):
 	if claim.kind == EpistemicClaim.Kind.RELATION:
 		return claim.object
 	return claim.subject
-
-
-## Consults Wilson-owned quantity beliefs, never World quantity.
-## A newer contradictory observation lowers prior quantity confidence; the strongest
-## remaining quantity belief is the currently supported expectation.
-func _believes_empty(subject) -> bool:
-	var strongest := -1.0
-	var expected: Variant = null
-	for entry in _belief_store.entries():
-		var claim = entry.proposition.claim
-		if claim.kind != EpistemicClaim.Kind.QUANTITY or not claim.subject.equals(subject):
-			continue
-		if entry.confidence > strongest:
-			strongest = entry.confidence
-			expected = claim.value
-	return expected != null and float(expected) <= 0.0

@@ -14,6 +14,10 @@ It formalizes:
 
 It introduces no new state-owning system. Durable belief identity follows the typed `EpistemicClaim` model in `DOMAIN_MODEL.md` / `DOMAIN_VOCABULARY.md`.
 
+## Remembered empty quantities (checking old food)
+
+A quantity belief of zero is Wilson's remembered expectation, not current World truth. Its age (`BeliefEntry.observed_age`) is reset by new evidence and by an in-view refresh, and advances with elapsed time otherwise. After `BeliefStore.EMPTY_STALE_SECONDS` without perception the expectation is `STALE_EMPTY`: a remembered-empty source is then offered only as a fallback when no stocked-or-unknown source exists, and it still counts as known food for the investigation fallback. The crossing into `STALE_EMPTY` is reported once as a periodic reconsideration. Aging uses only Wilson-owned beliefs and perception access; it never reads World quantity.
+
 ---
 
 # 1. Core invariant

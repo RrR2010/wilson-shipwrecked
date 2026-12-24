@@ -64,6 +64,8 @@ static func motion(status: int) -> String:
 
 static func reason(decision: Dictionary) -> String:
 	var source := String(decision.get("source", ""))
+	if source == "drive_backed_belief" and String(decision.get("expectation", "")) == "stale_empty":
+		return "Fome: conferindo um arbusto que estava vazio."
 	if source == "drive" or source == "drive_backed_belief":
 		var drive_name := String(DRIVE.get(String(decision.get("drive", "")), "Necessidade"))
 		var amount := float(decision.get("drive_value", -1.0))

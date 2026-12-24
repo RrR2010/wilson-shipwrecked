@@ -10,14 +10,26 @@ var _belief_store
 var _reconciliation
 
 
-func _init(learner, belief_store, reconciliation = null) -> void:
+var _accessible_source
+
+
+func _init(learner, belief_store, reconciliation = null, accessible_source = null) -> void:
 	assert(learner != null, "BeliefLearningCoordinator requires learner")
 	assert(belief_store != null, "BeliefLearningCoordinator requires BeliefStore")
 	if reconciliation != null:
 		assert(reconciliation.has_method("derive"), "Belief reconciliation must implement derive(perceptual_evidence, existing_entries)")
+	assert(accessible_source == null or accessible_source.has_method("accessible_keys"), "Accessible source must implement accessible_keys()")
 	_learner = learner
 	_belief_store = belief_store
 	_reconciliation = reconciliation
+	_accessible_source = accessible_source
+
+
+## Ages remembered quantities. Returns true when a remembered-empty expectation
+## becomes stale on this call (a reconsideration opportunity, reported once).
+func advance(elapsed: float) -> bool:
+	var in_view: Dictionary = {} if _accessible_source == null else _accessible_source.accessible_keys()
+	return _belief_store.advance(elapsed, in_view)
 
 
 func process(perception_result) -> Dictionary:

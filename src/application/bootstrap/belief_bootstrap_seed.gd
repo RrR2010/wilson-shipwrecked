@@ -6,6 +6,7 @@ var confidence: float
 var evidence_count: int
 var last_source_execution_id: StringName
 var last_modality: StringName
+var observed_age: float
 
 
 func _init(
@@ -13,7 +14,8 @@ func _init(
 	p_confidence: float,
 	p_evidence_count: int,
 	p_last_source_execution_id: StringName = &"",
-	p_last_modality: StringName = &""
+	p_last_modality: StringName = &"",
+	p_observed_age: float = 0.0
 ) -> void:
 	assert(p_proposition != null, "BeliefBootstrapSeed requires proposition")
 	assert(p_confidence >= 0.0 and p_confidence <= 1.0, "BeliefBootstrapSeed confidence must be within [0,1]")
@@ -23,3 +25,5 @@ func _init(
 	evidence_count = p_evidence_count
 	last_source_execution_id = p_last_source_execution_id
 	last_modality = p_last_modality
+	assert(is_finite(p_observed_age) and p_observed_age >= 0.0, "BeliefBootstrapSeed observed_age must be finite and >= 0")
+	observed_age = p_observed_age

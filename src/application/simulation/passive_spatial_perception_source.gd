@@ -66,6 +66,12 @@ func _init(
 	_observable_property_ids = observable_property_ids.duplicate()
 
 
+## Subjects currently accessible to Wilson, keyed by `subject.key()`.
+## Read-only copy; used to refresh remembered-quantity age for subjects in view.
+func accessible_keys() -> Dictionary:
+	return _accessible_by_key.duplicate()
+
+
 func notify_semantic_changes(change_set) -> void:
 	if change_set == null or change_set.is_empty():
 		return
