@@ -230,17 +230,20 @@ func advance(step):
 		perception_result = _merge_perception(perception_result, inspection)
 	trace.record_result(&"perception", perception_result)
 
+	# What he did is filed under what he believed he did it to, before this step's
+	# perception can show that the thing is something else now.
+	if _experience_recorder != null:
+		var outcome_id: StringName = &""
+		if action_progress != null and action_progress.new_outcome != null:
+			outcome_id = action_progress.new_outcome.execution_id
+		trace.record_result(&"experience", _experience_recorder.record(perception_result, outcome_id, drive_consequence_result, step.elapsed))
+
 	var learning_result = _learning.process(perception_result)
 	trace.record_result(&"immediate_learning", learning_result)
 	var expectation_stale := false
 	if _learning.has_method("advance"):
 		expectation_stale = bool(_learning.advance(step.elapsed))
 	trace.record_result(&"belief_expectation_stale", expectation_stale)
-	if _experience_recorder != null:
-		var outcome_id: StringName = &""
-		if action_progress != null and action_progress.new_outcome != null:
-			outcome_id = action_progress.new_outcome.execution_id
-		trace.record_result(&"experience", _experience_recorder.record(perception_result, outcome_id, drive_consequence_result, step.elapsed))
 
 	if _decision_commit.has_method("advance_agenda"):
 		_decision_commit.advance_agenda(step.elapsed)

@@ -4,7 +4,8 @@ extends RefCounted
 ## Passive perception for the coarse spatial model: what Wilson sees in his place
 ## and what he handles. It yields the kind of each thing and its declared
 ## perceivable tags, only when he does not already hold that belief. Things inside
-## something are not in view, so closed contents stay unknown.
+## something are not in view, so closed contents stay unknown. When a thing now looks
+## like another kind, what he believed it could do and no longer sees is withdrawn.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
@@ -14,6 +15,7 @@ const BeliefProposition = preload("res://src/domain/cognition/belief_proposition
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 
 const INSIDE_RELATION: StringName = &"inside"
 const HELD_BY_RELATION: StringName = &"held_by"
@@ -38,6 +40,7 @@ func _init(world_query, entities, tag_claims, beliefs) -> void:
 func collect(step) -> PerceptionResult:
 	var wilson = RuntimeWorldRef.wilson()
 	var evidence: Array = []
+	var believed = BelievedWorld.new(_beliefs)
 	for entity in _entities.entities():
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			continue
@@ -51,8 +54,23 @@ func collect(step) -> PerceptionResult:
 			routes.append(&"handle")
 		var claims: Array = [EpistemicClaim.property_claim(subject, DomainId.property(BelievedWorld.KIND_PROPERTY), String(entity.type_id.value))]
 		claims.append_array(_claims.collect([subject], routes))
+		var held_kind: StringName = believed.kind_of(subject)
+		if held_kind != &"" and held_kind != entity.type_id.value:
+			claims.append_array(_withdrawn(believed, subject, claims))
 		for claim in claims:
 			var held = _beliefs.get_entry(BeliefProposition.new(claim))
 			if held == null or held.confidence < SETTLED_CONFIDENCE:
 				evidence.append(PerceptualEvidence.new(claim, 1.0, StringName("sight_%s" % step.step_id), &"vision"))
 	return PerceptionResult.new([], evidence, [])
+
+
+## Reads only his beliefs and what this look shows.
+func _withdrawn(believed, subject, seen: Array) -> Array:
+	var shown: Dictionary = {}
+	for claim in seen:
+		shown[claim.semantic_id.value] = true
+	var result: Array = []
+	for capability_name in CapabilityCatalog.ADMITTED + CapabilityCatalog.RESERVED:
+		if not shown.has(capability_name) and believed.property_value(subject, capability_name) == true:
+			result.append(EpistemicClaim.property_claim(subject, DomainId.property(capability_name), false))
+	return result

@@ -22,8 +22,12 @@ const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 ##   unprovided_term         a capability or category term no entity provides
 ##   isolated_entity         no tag or base property of the entity is read or written by any site
 ##
-## Not evaluated: gaining_cycle. Transformations are not expressible in content yet; the
-## anti-cycle rules in DOMAIN_OPERATIONS.md apply once they are.
+## Transformations link their source and result, which therefore are not isolated.
+##
+## Not evaluated: gaining_cycle. Load already refuses a SCALE above 1, so no transfer
+## can raise a quantity or a property. The other rules in DOMAIN_OPERATIONS.md §15 need
+## content to say which properties are nutrition, mass, freshness, wear or progress,
+## which way is better and what a change consumes; it cannot yet.
 
 const MAX_FREE_LEAVES := 16
 const NOT_EVALUATED: Array[String] = ["gaining_cycle"]
@@ -40,6 +44,8 @@ var _unanalysed := 0
 var _flags: Dictionary = {}
 var _entity_tags: Array = []
 var _reserved_awaiting := 0
+var _transformed: Dictionary = {}
+var _transformations := 0
 
 
 ## Returns {flags: Array[{kind, subject, detail}], not_evaluated: Array[String], counts: Dictionary}.
@@ -52,6 +58,7 @@ func _run(registry) -> Dictionary:
 	_registry = registry
 	_collect_entities()
 	_collect_sites()
+	_collect_transformations()
 	_check_tags()
 	var flags: Array = _flags.values()
 	flags.sort_custom(func(a, b): return "%s|%s" % [a.kind, a.subject] < "%s|%s" % [b.kind, b.subject])
@@ -130,6 +137,20 @@ func _collect_sites() -> void:
 		_consume(site, rule.strength_property.key())
 	for failure in _registry.relation_failure_definitions():
 		_consume("relation_failure:%s" % String(failure.id), failure.monitored_property.key())
+
+
+func _collect_transformations() -> void:
+	for transformation in _registry.transformation_definitions():
+		var site := "transformation:%s" % String(transformation.id)
+		var source := "entity:%s" % String(transformation.source_type.value)
+		var result := "entity:%s" % String(transformation.result_type.value)
+		if transformation.requirement != null:
+			_check_predicate(site, transformation.requirement)
+		_add_node(site)
+		_edges += 2
+		_transformed[source] = true
+		_transformed[result] = true
+		_transformations += 1
 
 
 func _consume_effects(site: String, effects: Array) -> void:
@@ -250,7 +271,7 @@ func _check_tags() -> void:
 		if int(_providers.get(key, 0)) > 0 and not _consumers.has(key):
 			_reserved_awaiting += 1
 	for entry in _entity_tags:
-		var connected := false
+		var connected := _transformed.has(entry.label)
 		for key in entry.tags:
 			if _consumers.has(key):
 				connected = true
@@ -271,6 +292,7 @@ func _counts(flags: Array) -> Dictionary:
 			isolated += 1
 	return {
 		"entities": _entity_tags.size(),
+		"transformations": _transformations,
 		"sites": _sites,
 		"nodes": _nodes.size(),
 		"edges": _edges,

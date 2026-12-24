@@ -703,6 +703,8 @@ Anti-cycle and accumulation checks, run at content load or by the derived graph 
 | two rules writing the same property in opposite directions | flag |
 | capability with no consumer and not marked reserved; unsatisfiable requirement; isolated object | flag |
 
+Of these, content load enforces the `SCALE` factor (#150). The two transformation-cycle checks are not evaluated: content cannot yet say which properties are nutrition, mass, freshness, wear or progress, which direction is better, or what a change consumes (#155).
+
 Bounded effects do not bound chains, so each new rule also needs a long-run accumulation scenario test.
 
 ## Dynamic processes/hazards

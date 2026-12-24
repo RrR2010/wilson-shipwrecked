@@ -1,0 +1,127 @@
+class_name TransformationService
+extends RefCounted
+
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
+const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
+const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
+
+## Finds and applies authored transformations. It reads World truth only and names no
+## actor or cause, so any World owner may ask for one.
+
+var _entities
+var _relations
+var _content
+var _evaluator
+var _profiles
+
+
+func _init(entities, relations, content, predicate_evaluator, physical_profiles) -> void:
+	assert(entities != null and relations != null and content != null, "TransformationService requires World stores and content")
+	assert(predicate_evaluator != null and physical_profiles != null, "TransformationService requires predicate evaluation")
+	_entities = entities
+	_relations = relations
+	_content = content
+	_evaluator = predicate_evaluator
+	_profiles = physical_profiles
+
+
+## The definition that would apply to the subject now, or null.
+func find(subject, trigger: StringName):
+	if subject.kind != RuntimeWorldRef.Kind.ENTITY:
+		return null
+	var entity = _entities.get_entity(subject.id)
+	if entity == null or entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
+		return null
+	for definition in _content.transformations_for(entity.type_id, trigger):
+		if definition.requirement == null or _passes(definition.requirement, &"subject", subject):
+			return definition
+	return null
+
+
+## Changes the subject's definition in place. `definition` must come from find().
+func apply(subject, definition, change_set):
+	var entity = _entities.get_entity(subject.id)
+	var overrides: Dictionary = {}
+	var held: Dictionary = entity.state_overrides()
+	for key in held:
+		# State with no declared policy is not carried over.
+		var policy = definition.property_policies.get(key)
+		if policy == null or not _carries(policy):
+			continue
+		var value: Variant = held[key]
+		if policy["policy"] == TransformationDefinition.Policy.SCALE:
+			value = _clamped(key, float(value) * policy["factor"])
+		overrides[key] = value
+	var result = _entities.transform(subject.id, definition.result_type, overrides, _quantity(entity.quantity, definition.quantity_policy))
+	if not result.ok:
+		return result
+	change_set.add(SemanticChange.type_change(subject))
+	_transfer_relations(subject, definition, change_set)
+	return result
+
+
+func _carries(policy: Dictionary) -> bool:
+	return policy["policy"] == TransformationDefinition.Policy.COPY or policy["policy"] == TransformationDefinition.Policy.SCALE
+
+
+func _clamped(property_key: StringName, value: float) -> float:
+	var property_definition = _content.property_definition_by_key(property_key)
+	if property_definition.min_value != null:
+		value = maxf(value, float(property_definition.min_value))
+	if property_definition.max_value != null:
+		value = minf(value, float(property_definition.max_value))
+	return value
+
+
+## Reset leaves a tracked stock empty; drop stops tracking it.
+func _quantity(quantity: Variant, policy: Dictionary) -> Variant:
+	if quantity == null:
+		return null
+	match policy["policy"]:
+		TransformationDefinition.Policy.COPY:
+			return quantity
+		TransformationDefinition.Policy.SCALE:
+			var scaled: float = float(quantity) * policy["factor"]
+			return int(floorf(scaled)) if quantity is int else scaled
+		TransformationDefinition.Policy.RESET:
+			return 0
+	return null
+
+
+## Relations without a declared policy stay: they are facts about the same entity.
+func _transfer_relations(subject, definition, change_set) -> void:
+	_profiles.invalidate(subject)
+	var touching: Array = _relations.get_outgoing(subject)
+	for relation in _relations.get_incoming(subject):
+		if not relation.subject.equals(subject):
+			touching.append(relation)
+	for relation in touching:
+		var removed: bool = definition.relation_policies.get(relation.relation_type.key(), TransformationDefinition.RelationPolicy.KEEP) == TransformationDefinition.RelationPolicy.REMOVE
+		if not removed and relation.subject.equals(subject):
+			removed = not _slot_still_accepts(subject, relation.qualifier)
+		if removed and _relations.remove_relation(relation).ok:
+			change_set.add(SemanticChange.relation_change(relation.subject, relation.relation_type, relation.object))
+
+
+## A relation that fills an assembly slot needs the new form to fit some slot of that id.
+func _slot_still_accepts(component, qualifier: Variant) -> bool:
+	if not (qualifier is DomainId) or qualifier.kind != DomainId.Kind.ASSEMBLY_SLOT:
+		return true
+	var found := false
+	for assembly in _content.assembly_definitions():
+		var slot = assembly.get_slot(qualifier)
+		if slot == null:
+			continue
+		found = true
+		if _passes(slot.accepted_component_predicate, &"component", component):
+			return true
+	return not found
+
+
+func _passes(predicate, role: StringName, subject) -> bool:
+	var bindings = RoleBinding.new()
+	bindings.bind(role, subject)
+	return _evaluator.evaluate(predicate, bindings).passed
