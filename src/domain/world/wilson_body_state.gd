@@ -31,6 +31,20 @@ func apply_damage(amount: float):
 	})
 
 
+## Wears him down, never below `floor`: weakening alone does not kill. It never
+## raises a vitality already under the floor.
+func weaken(amount: float, floor: float) -> void:
+	assert(is_finite(amount) and amount >= 0.0 and floor > 0.0, "Weakening must be finite, non-negative and floored above death")
+	if alive:
+		vitality = minf(vitality, maxf(floor, vitality - amount))
+
+
+func recover(amount: float) -> void:
+	assert(is_finite(amount) and amount >= 0.0, "Recovery must be finite and non-negative")
+	if alive:
+		vitality = minf(1.0, vitality + amount)
+
+
 func resurrect_wilson(_run_id: StringName):
 	if alive:
 		return MutationResult.failure(&"wilson_body_not_dead", ["Physical resurrection requires dead Wilson body truth"])

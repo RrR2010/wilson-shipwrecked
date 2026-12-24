@@ -42,6 +42,8 @@ var _need_relief_definitions: Dictionary = {}
 var _wilson_profile_definitions: Dictionary = {}
 var _transformation_definitions: Dictionary = {}
 var _attempt_rejected_definition = null
+var _emotion_definitions: Dictionary = {}
+var _weakening_definitions: Array = []
 var _sealed := false
 
 
@@ -227,6 +229,61 @@ func wilson_profile_ids() -> Array[String]:
 	return _named_definition_ids(_wilson_profile_definitions)
 
 
+func register_emotion_definition(definition) -> MutationResult:
+	if _sealed:
+		return _sealed_failure()
+	if _emotion_definitions.has(definition.id):
+		return MutationResult.failure(&"duplicate_emotion_definition", ["Duplicate emotion: %s" % String(definition.id)])
+	_emotion_definitions[definition.id] = definition
+	return MutationResult.success(&"emotion_definition_registered", definition)
+
+
+func register_weakening_definition(definition) -> MutationResult:
+	if _sealed:
+		return _sealed_failure()
+	if _weakening_definitions.any(func(held): return held.stable_key() == definition.stable_key()):
+		return MutationResult.failure(&"duplicate_weakening_definition", ["Duplicate weakening: %s" % definition.stable_key()])
+	_weakening_definitions.append(definition)
+	return MutationResult.success(&"weakening_definition_registered", definition)
+
+
+func get_emotion_definition(emotion_id: StringName):
+	return _emotion_definitions.get(emotion_id)
+
+
+## Stable id order.
+func emotion_definitions() -> Array:
+	var ids: Array = _emotion_definitions.keys()
+	ids.sort_custom(func(a, b): return String(a) < String(b))
+	return ids.map(func(emotion_id): return _emotion_definitions[emotion_id])
+
+
+func weakening_definitions() -> Array:
+	return _weakening_definitions.duplicate()
+
+
+func get_action_definition_by_name(action_name: StringName):
+	return get_action_definition(DomainId.action(action_name))
+
+
+func _validate_emotions() -> MutationResult:
+	for definition in _emotion_definitions.values():
+		for appraisal in definition.appraisals:
+			for event_name in definition.appraisals[appraisal]["events"]:
+				if event_name != ATTEMPT_REJECTED_EVENT and not _event_definitions.has(DomainId.event_definition(event_name).key()):
+					return MutationResult.failure(&"missing_event_definition", ["Emotion %s names unknown event %s" % [definition.id, event_name]])
+	for definition in _weakening_definitions:
+		if definition.need_id != &"":
+			if not need_set().has(definition.need_id):
+				return MutationResult.failure(&"unknown_need", ["Weakening by unknown need %s" % definition.need_id])
+			continue
+		if get_action_definition_by_name(definition.action_id) == null:
+			return MutationResult.failure(&"missing_action_definition", ["Weakening by unknown action %s" % definition.action_id])
+		if not _event_definitions.has(DomainId.event_definition(definition.event_id).key()):
+			return MutationResult.failure(&"missing_event_definition", ["Weakening by unknown event %s" % definition.event_id])
+	return MutationResult.success(&"emotions_valid")
+
+
 func seal() -> MutationResult:
 	if not _property_definitions.is_empty():
 		var property_validation = _validate_property_references()
@@ -264,6 +321,9 @@ func seal() -> MutationResult:
 	var transformation_validation = _validate_transformations()
 	if not transformation_validation.ok:
 		return transformation_validation
+	var emotion_validation = _validate_emotions()
+	if not emotion_validation.ok:
+		return emotion_validation
 	_attempt_rejected_definition = _build_attempt_rejected_definition()
 	_sealed = true
 	return MutationResult.success(&"content_registry_sealed")

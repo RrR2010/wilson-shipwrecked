@@ -36,6 +36,10 @@ const DriveConsequenceDefinition = preload("res://src/domain/cognition/drive_con
 const QuantityReplenishmentDefinition = preload("res://src/domain/world/quantity_replenishment_definition.gd")
 const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
+const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
+const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
+
+const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift"]
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement"]
 
@@ -98,6 +102,10 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_need_reliefs(pack.get("need_reliefs", []), registry)
 	if not result.ok: return result
 	result = _load_wilson_profiles(pack.get("profiles", []), registry)
+	if not result.ok: return result
+	result = _load_emotions(pack.get("emotions", []), registry)
+	if not result.ok: return result
+	result = _load_weakenings(pack.get("weakenings", []), registry)
 	if not result.ok: return result
 	var seal_result = registry.seal()
 	if not seal_result.ok:
@@ -657,6 +665,75 @@ func _load_need_reliefs(records, registry) -> MutationResult:
 	return MutationResult.success(&"content_need_reliefs_loaded")
 
 
+func _load_emotions(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("emotions must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has_all(["id", "fade_seconds", "appraisals", "responses"]):
+			return _shape_failure("emotion requires id, fade_seconds, appraisals and responses")
+		for key in record:
+			if not EMOTION_KEYS.has(key):
+				return _shape_failure("unknown emotion key: %s" % key)
+		if not _positive(record["fade_seconds"]):
+			return _shape_failure("emotion %s must fade over a positive time" % record["id"])
+		if not (record["appraisals"] is Array) or not (record["responses"] is Array):
+			return _shape_failure("emotion appraisals and responses must be Arrays")
+		var appraisals: Dictionary = {}
+		for appraisal in record["appraisals"]:
+			if not (appraisal is Dictionary) or not EmotionDefinition.APPRAISALS.has(StringName(appraisal.get("appraisal", ""))):
+				return MutationResult.failure(&"unknown_appraisal", [str(appraisal)])
+			var name := StringName(appraisal["appraisal"])
+			var intensity = appraisal.get("intensity")
+			if not _positive(intensity) or float(intensity) > 1.0:
+				return _shape_failure("appraisal intensity must be within (0,1]")
+			var events = _string_name_array(appraisal.get("events", []), "appraisal events")
+			if not events.ok: return events
+			if EmotionDefinition.EVENT_APPRAISALS.has(name) == events.value.is_empty():
+				return _shape_failure("%s %s events" % [name, "requires" if events.value.is_empty() else "takes no"])
+			var after = appraisal.get("after", 1)
+			if not _positive(after) or int(after) < 1:
+				return _shape_failure("appraisal after must be at least 1")
+			appraisals[name] = {"intensity": float(intensity), "events": events.value, "after": int(after)}
+		var responses: Dictionary = {}
+		for response in record["responses"]:
+			if not (response is Dictionary) or not EmotionDefinition.RESPONSES.has(StringName(response.get("response", ""))):
+				return MutationResult.failure(&"unknown_emotion_response", [str(response)])
+			var from = response.get("from")
+			if not _positive(from) or float(from) > 1.0:
+				return _shape_failure("response threshold must be within (0,1]")
+			responses[StringName(response["response"])] = float(from)
+		var shift = record.get("reach_shift", 0.0)
+		if not (shift is int or shift is float) or float(shift) < 0.0 or float(shift) > 0.15:
+			return _shape_failure("reach_shift must be within [0,0.15]")
+		var result = registry.register_emotion_definition(EmotionDefinition.new(
+			StringName(record["id"]), float(record["fade_seconds"]), appraisals, responses, float(shift)
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_emotions_loaded")
+
+
+func _load_weakenings(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("weakenings must be an Array")
+	for record in records:
+		var definition = null
+		if record is Dictionary and record.size() == 3 and record.has_all(["action", "event", "amount"]):
+			if not _positive(record["amount"]) or float(record["amount"]) >= 1.0:
+				return _shape_failure("weakening amount must be within (0,1)")
+			definition = WeakeningDefinition.from_outcome(StringName(record["action"]), StringName(record["event"]), float(record["amount"]))
+		elif record is Dictionary and record.size() == 3 and record.has_all(["need", "at", "per_second"]):
+			if not _positive(record["at"]) or float(record["at"]) > 1.0 or not _positive(record["per_second"]):
+				return _shape_failure("need weakening requires a level within (0,1] and a positive rate")
+			definition = WeakeningDefinition.from_need(StringName(record["need"]), float(record["at"]), float(record["per_second"]))
+		else:
+			return _shape_failure("weakening requires action, event and amount, or need, at and per_second")
+		var result = registry.register_weakening_definition(definition)
+		if not result.ok: return result
+	return MutationResult.success(&"content_weakenings_loaded")
+
+
+func _positive(value) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and float(value) > 0.0
+
+
 func _load_wilson_profiles(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("profiles must be an Array")
 	for record in records:
@@ -737,9 +814,16 @@ func _load_actions(records, registry) -> MutationResult:
 		if not (pose is String): return _shape_failure("action pose must be a string")
 		if expressive_result.value and pose.is_empty():
 			return MutationResult.failure(&"expressive_without_pose", [String(record["id"])])
+		var responses_result = _string_name_array(record.get("responses", []), "action responses")
+		if not responses_result.ok: return responses_result
+		var responses: Array[StringName] = []
+		for response in responses_result.value:
+			if not EmotionDefinition.RESPONSES.has(response):
+				return MutationResult.failure(&"unknown_emotion_response", [String(response)])
+			responses.append(response)
 		var result = registry.register_action_definition(ActionDefinition.new(
 			DomainId.action(StringName(record["id"])), roles_result.value, predicate_result.value, interruption_class,
-			expressive_result.value, StringName(pose)
+			expressive_result.value, StringName(pose), responses
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_actions_loaded")

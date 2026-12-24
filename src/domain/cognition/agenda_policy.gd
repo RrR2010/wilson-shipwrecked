@@ -34,6 +34,11 @@ static func serves(offers: Array, overwhelming: Array) -> bool:
 	return false
 
 
+## True when one of these offers acts on an emotion.
+static func answers_emotion(offers: Array) -> bool:
+	return offers.any(func(offer): return offer.reasons.any(func(reason): return reason.term == Rules.Term.EMOTION))
+
+
 ## The offers under `key`.
 static func offers_of(candidates: Array, key: String) -> Array:
 	return candidates.filter(func(candidate): return candidate.stable_key() == key)
