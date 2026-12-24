@@ -14,13 +14,15 @@ var _drive_state
 var _belief_store
 var _drive_definitions: Array
 var _opportunity_definitions: Array
+var _peek
 
 
 func _init(
 	p_drive_state,
 	p_belief_store,
 	p_drive_definitions: Array,
-	p_opportunity_definitions: Array
+	p_opportunity_definitions: Array,
+	p_peek = null
 ) -> void:
 	assert(p_drive_state != null, "Drive-backed opportunity source requires DriveState")
 	assert(p_belief_store != null, "Drive-backed opportunity source requires BeliefStore")
@@ -28,6 +30,7 @@ func _init(
 	_belief_store = p_belief_store
 	_drive_definitions = p_drive_definitions.duplicate()
 	_opportunity_definitions = p_opportunity_definitions.duplicate()
+	_peek = p_peek
 
 
 func generate() -> Array:
@@ -35,6 +38,7 @@ func generate() -> Array:
 	# A remembered-empty source is only re-offered (STALE_EMPTY: not seen for a while)
 	# when no stocked-or-unknown source is available, so Wilson checks it as a fallback.
 	var stale_result: Array = []
+	var remembered := {}  # candidate -> the remembered source it is about
 	for entry in _belief_store.entries():
 		if entry == null or entry.proposition == null or entry.proposition.claim == null:
 			continue
@@ -77,13 +81,44 @@ func generate() -> Array:
 						"expectation": "stale_empty" if expectation == BeliefStore.Expectation.STALE_EMPTY else "stocked_or_unknown",
 					}
 				)
+				remembered[candidate] = claim.subject
 				if expectation == BeliefStore.Expectation.STALE_EMPTY:
 					stale_result.append(candidate)
 				else:
 					result.append(candidate)
 	if result.is_empty():
 		result = stale_result
+	elif _peek != null and not stale_result.is_empty():
+		result = _with_peeks(result, stale_result, remembered)
 	result.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
+	return result
+
+
+## Now and then, per intention, a clearly nearer remembered-empty source takes the
+## place of the stocked ones (#111).
+func _with_peeks(stocked: Array, stale: Array, remembered: Dictionary) -> Array:
+	var result: Array = []
+	var peeked := {}
+	for candidate in stale:
+		var intention: String = candidate.intention_id.sort_key()
+		if peeked.has(intention):
+			continue
+		var same: Callable = func(other): return other.intention_id.equals(candidate.intention_id)
+		var chosen = _peek.choose(
+			stale.filter(same).map(func(other): return remembered[other]),
+			stocked.filter(same).map(func(other): return remembered[other])
+		)
+		if chosen == null:
+			continue
+		for other in stale.filter(same):
+			if remembered[other].equals(chosen):
+				other.provenance["expectation"] = "peek"
+				peeked[intention] = other
+				break
+	for candidate in stocked:
+		if not peeked.has(candidate.intention_id.sort_key()):
+			result.append(candidate)
+	result.append_array(peeked.values())
 	return result
 
 

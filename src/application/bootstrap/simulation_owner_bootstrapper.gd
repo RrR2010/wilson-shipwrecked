@@ -65,7 +65,7 @@ func bootstrap(definition, run_random = null, need_set = null):
 
 	var beliefs = BeliefStore.new()
 	for seed in definition.belief_seeds:
-		var belief_result = beliefs.restore_entry(seed.proposition, seed.confidence, seed.evidence_count, seed.last_source_execution_id, seed.last_modality, seed.observed_age)
+		var belief_result = beliefs.restore_entry(seed.proposition, seed.confidence, seed.evidence_count, seed.last_source_execution_id, seed.last_modality, seed.observed_age, seed.missing, seed.searched)
 		if not belief_result.ok:
 			return SimulationBootstrapResult.failure(belief_result.code, belief_result.diagnostics)
 

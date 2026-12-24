@@ -72,6 +72,13 @@ func accessible_keys() -> Dictionary:
 	return _accessible_by_key.duplicate()
 
 
+## The accessible subjects themselves, in stable order.
+func accessible_subjects() -> Array:
+	var result: Array = _accessible_by_key.values()
+	result.sort_custom(func(a, b): return a.sort_key() < b.sort_key())
+	return result
+
+
 func notify_semantic_changes(change_set) -> void:
 	if change_set == null or change_set.is_empty():
 		return
@@ -109,7 +116,7 @@ func collect(_step_context = null):
 			continue
 
 		var newly_accessible := not _accessible_by_key.has(key)
-		_accessible_by_key[key] = true
+		_accessible_by_key[key] = subject
 		if newly_accessible:
 			evidence.append(_evidence(EpistemicClaim.relation_claim(_observer, _relation_type, subject)))
 

@@ -202,6 +202,8 @@ func _capture_beliefs(belief_store) -> Array:
 			"last_source_execution_id": String(entry.last_source_execution_id),
 			"last_modality": String(entry.last_modality),
 			"observed_age": entry.observed_age,
+			"missing": entry.missing,
+			"searched": entry.searched.duplicate(),
 		})
 	return result
 

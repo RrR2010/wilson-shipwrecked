@@ -6,9 +6,14 @@ var confidence: float
 var evidence_count: int = 0
 var last_source_execution_id: StringName = &""
 var last_modality: StringName = &""
-## Seconds since Wilson last perceived this quantity entry's subject (QUANTITY only).
-## Reset by evidence and by in-view refresh; advanced by BeliefStore.advance().
+## Seconds since Wilson last perceived this entry's subject (quantity and location
+## claims). Reset by evidence and by in-view refresh; advanced by BeliefStore.advance().
 var observed_age: float = 0.0
+## Location claims only: he looked there and the subject was not there. The claim is
+## kept as the search origin.
+var missing := false
+## Location claims only: sort keys of the places already searched for the subject.
+var searched: Array[String] = []
 
 func _init(p_proposition, p_confidence: float = 0.0) -> void:
 	assert(p_proposition != null, "BeliefEntry requires proposition")
@@ -28,3 +33,6 @@ func apply_evidence(evidence) -> void:
 	last_source_execution_id = evidence.source_execution_id
 	last_modality = evidence.modality
 	observed_age = 0.0
+	if evidence.supports:
+		missing = false
+		searched.clear()

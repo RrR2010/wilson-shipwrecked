@@ -20,7 +20,7 @@ A quantity belief of zero is Wilson's remembered expectation, not current World 
 
 ---
 
-## Last-seen location and searching (#133; NOT IMPLEMENTED)
+## Last-seen location and searching (#133; headless only)
 
 **State.** A location claim is an ordinary `RELATION` belief (`at_place`, `inside`, `on_top_of`, `held_by`, `carried_by` or `attached_to`) with its observed age. Each subject has at most one current location claim; newer accessible evidence replaces it. No new store, no World mirror. It persists with `BeliefStore`; the number kept is bounded (`GUARDS_AND_CALIBRATION.md` §11.1).
 
@@ -50,9 +50,16 @@ Finding X later (perception) restores `KNOWN` and may revise the attribution.
 
 **Acceptance:** nothing hidden is read; a moved object is sought at the old place; no `MISSING` without coverage; a search always terminates; restore mid-search keeps the claims; two dispositions search different numbers of places with the same seed; a second object type needs no code.
 
-Open: how `MISSING` is represented in `BeliefEntry`; whether age alone lowers confidence in a location.
+As built:
 
-A remembered empty source (above) may later be peeked at when it is nearer than a known one (#111).
+- `MISSING` is a flag on the location `BeliefEntry`, next to the searched places; both persist and a new sighting clears them.
+- `LocationPerceptionSource` writes claims only for subjects the passive source already perceives, and derives coverage from where Wilson is and what he sees: his place (`HIGH`), what a seen thing holds or carries (`HIGH`), the inside of a seen open container (`EXHAUSTIVE_FOR_QUERY`) or closed one (`LOW`). Only `HIGH` or better contradicts.
+- "Around" the last-seen location is the place it is believed to be at, then containers and other things remembered there. "That kind" is anything with every tag Wilson believes the subject has.
+- Passive looking never counts as searching. Whoever runs a search step calls `SearchCandidateSource.record_outcome` when it ends, arrived or not.
+
+Open: whether age alone lowers confidence in a location (it does not yet); how suspicion picks a taker (suspects are an input to the search, nothing chooses them yet).
+
+A remembered empty source (above) is sometimes peeked at when it is clearly nearer (at most half the believed distance) than every stocked one, more often when tired (`RememberedSourcePeek`, #111; headless only). One keyed roll per observation of the source.
 
 # 1. Core invariant
 

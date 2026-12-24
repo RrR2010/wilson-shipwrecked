@@ -1,0 +1,105 @@
+class_name LocationPerceptionSource
+extends RefCounted
+
+## World -> perception boundary for where things are (RememberLocation) and for what
+## was looked at (ObservationCoverage). It reads a location only for subjects the
+## accessible source already perceives, so it must be collected after that source.
+## Coverage is derived from where Wilson is and what he sees, never from where the
+## remembered things really are.
+
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
+const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
+const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
+const ObservationCoverage = preload("res://src/domain/cognition/observation_coverage.gd")
+
+## A thing with several such relations is remembered by the first of these.
+const RELATION_PRIORITY: Array[StringName] = [&"held_by", &"carried_by", &"attached_to", &"inside", &"on_top_of"]
+## Relations whose subjects are seen whenever the other end is seen.
+const OUTSIDE_RELATIONS: Array[StringName] = [&"held_by", &"carried_by", &"attached_to", &"on_top_of"]
+
+var _accessible_source
+var _world
+var _spatial
+var _observer
+var _max_distance: float
+var _exposure
+var _modality: StringName
+var _confidence: float
+var _claim_by_key: Dictionary = {}
+var _sequence := 0
+
+
+func _init(
+	accessible_source,
+	world_query,
+	spatial_query,
+	observer,
+	max_distance: float,
+	exposure_resolver = null,
+	modality: StringName = &"vision",
+	confidence: float = 0.9
+) -> void:
+	assert(accessible_source != null and accessible_source.has_method("accessible_subjects"), "Accessible source must implement accessible_subjects()")
+	assert(world_query != null and spatial_query != null and observer != null, "LocationPerceptionSource requires World query, spatial query and observer")
+	assert(is_finite(max_distance) and max_distance > 0.0, "max_distance must be finite and positive")
+	_accessible_source = accessible_source
+	_world = world_query
+	_spatial = spatial_query
+	_observer = observer
+	_max_distance = max_distance
+	_exposure = exposure_resolver
+	_modality = modality
+	_confidence = confidence
+
+
+func collect(_step_context = null):
+	var subjects: Array = _accessible_source.accessible_subjects()
+	var perceived := {}
+	for subject in subjects:
+		perceived[subject.key()] = true
+	var evidence: Array = []
+	var coverage: Array = []
+
+	var claim_by_key := {}
+	for subject in subjects:
+		var claim = _location_claim(subject)
+		if claim == null:
+			continue
+		claim_by_key[subject.key()] = claim.key()
+		# Edge-driven: newly in view, or somewhere else than a moment ago.
+		if _claim_by_key.get(subject.key(), &"") != claim.key():
+			_sequence += 1
+			evidence.append(PerceptualEvidence.new(claim, _confidence, StringName("location_%d" % _sequence), _modality))
+	_claim_by_key = claim_by_key
+
+	var here = _world.get_runtime_place(_observer)
+	if here != null:
+		var place = RuntimeWorldRef.place(here)
+		if _spatial.metric_distance(_observer, place) <= _max_distance and _spatial.has_line_of_sight(_observer, place):
+			coverage.append(_coverage(place, [&"at_place"], ObservationCoverage.CoverageClass.HIGH, perceived))
+	for subject in subjects:
+		coverage.append(_coverage(subject, OUTSIDE_RELATIONS, ObservationCoverage.CoverageClass.HIGH, perceived))
+		if _exposure != null:
+			# A closed container was looked at, but says nothing about its inside.
+			var inside_class: int = (ObservationCoverage.CoverageClass.EXHAUSTIVE_FOR_QUERY
+				if _exposure.shows_contents(subject) else ObservationCoverage.CoverageClass.LOW)
+			coverage.append(_coverage(subject, [&"inside"], inside_class, perceived))
+	return PerceptionResult.new([], evidence, [] as Array[String], coverage)
+
+
+func _location_claim(subject):
+	for relation_name in RELATION_PRIORITY:
+		var relation_type = DomainId.relation_type(relation_name)
+		var relations: Array = _world.get_outgoing_relations(subject, relation_type)
+		if relations.is_empty():
+			continue
+		relations.sort_custom(func(a, b): return a.object.sort_key() < b.object.sort_key())
+		return EpistemicClaim.relation_claim(subject, relation_type, relations[0].object)
+	var place = _world.get_runtime_place(subject)
+	return null if place == null else EpistemicClaim.relation_claim(subject, DomainId.relation_type(&"at_place"), RuntimeWorldRef.place(place))
+
+
+func _coverage(scope, relation_types: Array, coverage_class: int, perceived: Dictionary):
+	return ObservationCoverage.new(scope, relation_types, _modality, coverage_class, perceived)

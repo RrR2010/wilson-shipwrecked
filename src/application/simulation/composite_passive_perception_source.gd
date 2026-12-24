@@ -14,12 +14,14 @@ func collect(step = null):
 	var events: Array = []
 	var evidence: Array = []
 	var diagnostics: Array[String] = []
+	var coverage: Array = []
 	for source in _sources:
 		var part = source.collect(step)
 		events.append_array(part.observed_events)
 		evidence.append_array(part.evidence)
 		diagnostics.append_array(part.diagnostics)
-	return PerceptionResult.new(events, evidence, diagnostics)
+		coverage.append_array(part.coverage)
+	return PerceptionResult.new(events, evidence, diagnostics, coverage)
 
 
 func notify_semantic_changes(changes) -> void:

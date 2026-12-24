@@ -57,6 +57,11 @@ func is_exposed(subject) -> bool:
 	return true
 
 
+## Whether whatever is inside `container` would be visible right now.
+func shows_contents(container) -> bool:
+	return not _blocks_visual_access(container) and is_exposed(container)
+
+
 func _blocks_visual_access(container) -> bool:
 	if not _world_query.has_authored_capability(container, _occluding_container_capability):
 		return false

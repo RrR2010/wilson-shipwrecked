@@ -1,6 +1,8 @@
 class_name BeliefLearningCoordinator
 extends RefCounted
 
+const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
+
 ## Application-layer bridge from perceptual evidence proposals to Wilson's
 ## authoritative BeliefStore. The domain learner derives evidence; this
 ## coordinator is the named owner boundary that applies it.
@@ -11,9 +13,13 @@ var _reconciliation
 
 
 var _accessible_source
+var _locations
+var _protected_keys: Callable
 
 
-func _init(learner, belief_store, reconciliation = null, accessible_source = null) -> void:
+## `protected_keys` returns the subject keys whose location is forgotten last
+## (things Wilson is attached to).
+func _init(learner, belief_store, reconciliation = null, accessible_source = null, protected_keys: Callable = Callable()) -> void:
 	assert(learner != null, "BeliefLearningCoordinator requires learner")
 	assert(belief_store != null, "BeliefLearningCoordinator requires BeliefStore")
 	if reconciliation != null:
@@ -23,6 +29,8 @@ func _init(learner, belief_store, reconciliation = null, accessible_source = nul
 	_belief_store = belief_store
 	_reconciliation = reconciliation
 	_accessible_source = accessible_source
+	_locations = LocationMemory.new(belief_store)
+	_protected_keys = protected_keys
 
 
 ## Ages remembered quantities. Returns true when a remembered-empty expectation
@@ -44,8 +52,13 @@ func process(perception_result) -> Dictionary:
 			derived = _learner.derive(perceptual_evidence)
 		for belief_evidence in derived:
 			derived_evidence.append(belief_evidence)
-			mutation_results.append(_belief_store.apply_evidence(belief_evidence))
+			mutation_results.append(_belief_store.apply_evidence(
+				belief_evidence, _protected_keys.call() if _protected_keys.is_valid() else {}
+			))
+	# Sightings first, so a thing seen elsewhere in the same step is not "missing".
+	var mismatches: Array = _locations.apply_coverages(perception_result.coverage)
 	return {
 		"derived_evidence": derived_evidence,
 		"mutation_results": mutation_results,
+		"expectation_mismatches": mismatches,
 	}
