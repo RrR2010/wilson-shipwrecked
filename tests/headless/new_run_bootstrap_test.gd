@@ -60,6 +60,8 @@ func _run_slice() -> void:
 	_expect_equal(first.run_id, &"run_new_001", "run id is preserved")
 	_expect_equal(first.gameplay_seed, 73001, "gameplay seed is preserved")
 	_expect_true(first.owners != null, "authoritative simulation owners are returned")
+	_expect_equal(first.owners.run_random.run_seed, 73001, "fresh run carries its persisted run seed")
+	_expect_equal(first.owners.run_random.decision_number, 0, "fresh run starts at decision zero")
 	_expect_true(first.runtime != null, "reconstructible runtime is composed")
 	_expect_true(first.run_lifecycle != null, "current-run lifecycle owner is created")
 	_expect_true(first.director != null, "director owner is created")

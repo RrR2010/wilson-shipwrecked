@@ -21,6 +21,7 @@ var dynamic_processes
 var actors
 var actor_relationships
 var epistemic_projection
+var run_random
 
 
 func _init(
@@ -40,7 +41,8 @@ func _init(
 	p_dynamic_processes,
 	p_actors,
 	p_actor_relationships,
-	p_epistemic_projection
+	p_epistemic_projection,
+	p_run_random = null
 ) -> void:
 	entities = p_entities
 	relations = p_relations
@@ -59,3 +61,4 @@ func _init(
 	actors = p_actors
 	actor_relationships = p_actor_relationships
 	epistemic_projection = p_epistemic_projection
+	run_random = p_run_random

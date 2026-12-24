@@ -25,8 +25,9 @@ const DomainValueCodec = preload("res://src/infrastructure/persistence/domain_va
 const RestoredSimulationState = preload("res://src/infrastructure/persistence/restored_simulation_state.gd")
 const SimulationSnapshotBootstrapDecoder = preload("res://src/infrastructure/persistence/simulation_snapshot_bootstrap_decoder.gd")
 const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 
-const SCHEMA_VERSION := 13
+const SCHEMA_VERSION := 14
 
 var _codec
 
@@ -51,7 +52,8 @@ func capture(
 	dynamic_process_store = null,
 	actor_state_store = null,
 	wilson_body_state = null,
-	actor_relationship_store = null
+	actor_relationship_store = null,
+	run_random = null
 ) -> Dictionary:
 	assert(entity_store != null, "capture requires EntityStore")
 	assert(relation_store != null, "capture requires WorldRelationStore")
@@ -69,6 +71,7 @@ func capture(
 	var actors = actor_state_store if actor_state_store != null else ActorStateStore.new()
 	var actor_relationships = actor_relationship_store if actor_relationship_store != null else ActorRelationshipStore.new()
 	var body_vitality: float = 1.0 if wilson_body_state == null else float(wilson_body_state.vitality)
+	var randomness = run_random if run_random != null else RunRandomState.new()
 	return {
 		"schema_version": SCHEMA_VERSION,
 		"entities": _capture_entities(entity_store),
@@ -87,13 +90,15 @@ func capture(
 		"dynamic_processes": _capture_dynamic_processes(dynamic_processes),
 		"actors": _capture_actors(actors),
 		"actor_relationships": _capture_actor_relationships(actor_relationships),
+		"run_random": _capture_run_random(randomness),
 	}
 
 
 func restore(snapshot: Dictionary):
 	assert(int(snapshot.get("schema_version", -1)) == SCHEMA_VERSION, "Unsupported simulation snapshot schema")
 	var definition = SimulationSnapshotBootstrapDecoder.new(_codec).decode(snapshot)
-	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition)
+	var run_random = _decode_run_random(snapshot)
+	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition, run_random)
 	assert(owner_result.ok, "Failed to restore core simulation owners: %s" % str(owner_result.diagnostics))
 	var owners = owner_result.owners
 	var entities = owners.entities
@@ -112,6 +117,7 @@ func restore(snapshot: Dictionary):
 	var dynamic_processes = owners.dynamic_processes
 	var actors = owners.actors
 	var actor_relationships = owners.actor_relationships
+	var restored_run_random = owners.run_random
 
 	var epistemic_projection = EpistemicGraphProjection.new()
 	epistemic_projection.rebuild(beliefs)
@@ -132,8 +138,24 @@ func restore(snapshot: Dictionary):
 		dynamic_processes,
 		actors,
 		actor_relationships,
-		epistemic_projection
+		epistemic_projection,
+		restored_run_random
 	)
+
+
+## The run seed is a 64-bit integer that JSON numbers cannot always carry exactly,
+## so it is persisted as a decimal string.
+func _capture_run_random(run_random) -> Dictionary:
+	return {
+		"run_seed": str(run_random.run_seed),
+		"decision_number": run_random.decision_number,
+	}
+
+
+func _decode_run_random(snapshot: Dictionary):
+	var record = snapshot.get("run_random")
+	assert(record is Dictionary and record.has("run_seed") and record.has("decision_number"), "Snapshot missing run random state")
+	return RunRandomState.new(String(record["run_seed"]).to_int(), int(record["decision_number"]))
 
 
 func _capture_entities(entity_store) -> Array:

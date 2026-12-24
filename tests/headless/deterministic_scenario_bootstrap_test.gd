@@ -47,6 +47,7 @@ func _test_named_scenario_builds_fresh_owners_and_runtime() -> void:
 		return
 	_expect_equal(result.scenario_name, &"hungry_wilson_near_food", "scenario name remains development metadata")
 	_expect_equal(result.gameplay_seed, 424242, "explicit gameplay seed survives bootstrap metadata")
+	_expect_equal(result.owners.run_random.run_seed, 424242, "scenario owners carry the explicit run seed")
 	_expect_equal(result.owners.entities.entities().size(), 1, "bootstrap constructs authoritative entity owner")
 	_expect_equal(result.owners.beliefs.entry_count(), 1, "bootstrap reconstructs supplied cognition cause")
 	_expect_true(result.owners.current_intention.has_current(), "bootstrap reconstructs supplied intention cause")
