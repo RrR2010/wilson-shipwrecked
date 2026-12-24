@@ -12,6 +12,7 @@ actor_relationship_persistence_test
 actor_simulation_integration_test
 actor_state_bootstrap_test
 ambient_event_perception_test
+architecture_guard_test
 assembly_validity_test
 belief_learning_test
 believed_opportunity_candidate_source_test

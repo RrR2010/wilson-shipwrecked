@@ -1,0 +1,25 @@
+# Architecture guard baseline: content-term violations per file (issue #132).
+# Format: <count> <path relative to res://>. Counts may only shrink; a count below its
+# entry fails until this file is tightened. Regenerate with the command in
+# tests/headless/architecture_guard_test.gd (never raises a count).
+3 src/application/simulation/already_protected_candidate_filter.gd
+18 src/domain/cognition/authored_chest_opportunity_source.gd
+4 tools/art/pack_diorama_shelter.gd
+3 tools/art/pack_salvage_chest.gd
+3 tools/art/pack_wreck_pickup.gd
+410 tools/living_simulation/living_simulation.gd
+20 tools/living_simulation/living_simulation_atmosphere.gd
+23 tools/living_simulation/living_simulation_calibration_overlay.gd
+4 tools/living_simulation/living_simulation_chest_visual.gd
+28 tools/living_simulation/living_simulation_debug_labels.gd
+18 tools/living_simulation/living_simulation_fruit_visual.gd
+2 tools/living_simulation/living_simulation_gerald_visual.gd
+20 tools/living_simulation/living_simulation_grove.gd
+31 tools/living_simulation/living_simulation_island_visual.gd
+6 tools/living_simulation/living_simulation_shelter_visual.gd
+17 tools/living_simulation/living_simulation_spyglass_visual.gd
+51 tools/living_simulation/living_simulation_wilson_rig.gd
+172 tools/living_simulation/living_simulation_world_projection.gd
+1 tools/living_simulation/simulation_probe_options.gd
+5 tools/living_simulation/simulation_probe_recorder.gd
+1 tools/living_simulation/simulation_probe_report.gd
