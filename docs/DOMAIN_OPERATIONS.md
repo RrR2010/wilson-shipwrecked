@@ -496,6 +496,29 @@ CombineContributions(...)
 SelectIntention(...)
 ```
 
+## Interaction candidates (#131; proposed, NOT IMPLEMENTED)
+
+One generic intentional candidate source lets Wilson come to try an interaction. It replaces `AuthoredChestOpportunitySource` and `AuthoredToolOpportunitySource`, and no source names an object.
+
+```text
+GenerateInteractionCandidates(context) → DecisionCandidate[]
+  reads   Wilson beliefs and current perception (subjects, capabilities, properties, relations)
+          Wilson's own body and what he holds
+          drive bands, action definitions (roles + requirements), learned interactions
+  never   WorldQuery truth about other things, ActionAttemptability, hidden contents
+```
+
+1. **Perceivable tags.** Content declares which capabilities and properties perception can reveal, and how (look, handle, open). Only those become typed claims; a capability is carried as a boolean property claim unless a claim kind is justified. A closed container's contents stay unknown.
+2. **Matching.** Role requirements of an `ActionDefinition` are evaluated against the believed projection with the same predicate grammar. A requirement with no belief is unknown, not false.
+3. **Known interactions.** Where a `LearnedSemanticInteraction` says an action on such participants yields an outcome that serves a drive or intention, propose it with that purpose.
+4. **Experimentation.** Where the capabilities needed to attempt an action are perceived but the outcome is unknown, propose trying it, at lower weight, gated by stimulation or curiosity, or by an urgent need with nothing known to satisfy it.
+5. **One prerequisite step.** If the only unmet requirement is holding a participant, propose picking it up. No planner and no chains beyond this.
+6. **Learning.** The perceived outcome, including failure or mishap, updates beliefs and evidence, which changes later candidates. Repetition is damped by that history, not by a universal failure counter (`DOMAIN_MICRO_LOOP.md` §9). What was already done comes from Wilson's memory, not from a World receipt.
+
+**Bounds:** at most a fixed number of subjects considered (perceived first, then remembered), bindings per action and candidates returned; contributions finite and below ongoing work unless a need is urgent; stable ordering before any seeded tie-break.
+
+Physical legality is still decided by attemptability when the action starts: a wrong belief produces a failed attempt and new evidence, not a silently missing candidate.
+
 ## Immediate threat
 
 ```text

@@ -413,7 +413,8 @@ Interaction
                      quantity, relation, environment condition
   timing             INSTANT | GRADUAL(rate per second, bounds)
   effects            bounded, ordered list of typed effects
-  chance             optional seeded probability per bounded window
+  chance             WORLD: optional seeded probability per bounded window
+                     ACTOR: odds of failure or mishap, derived from role properties
   event              EventDefinitionId for what becomes perceptible
 ```
 
@@ -424,6 +425,12 @@ Rules:
 - `INSTANT` applies once, at the commit point or threshold crossing. `GRADUAL` applies `rate × elapsed`, clamped to bounds, and must give the same result for one long step and many short steps.
 - Effects come only from the effect catalogue (`DOMAIN_CATALOGS.md` §8). Every numeric effect has finite bounds; every effect names a role, never an entity type or instance.
 - A rule names capabilities and properties, never a specific object. A second object with the same tags must work without new behaviour code.
+
+**Actions may fail or go wrong** (operator decision, 2026-12-24). The odds derive from properties of the participants (for example tool hardness against target resistance), never from a per-object constant, and the draw is seeded. A failed or mishandled attempt is a committed outcome with its own bounded effects and event, so Wilson can perceive and learn from it. The first version may always succeed until a persisted run seed exists.
+
+**Grown things are objects** (operator decision, 2026-12-24). What grows on something, such as fungus, is its own entity. A state flag on the host is only a bridge until runtime creation exists, and is removed then.
+
+**Wanting to try** is not part of the interaction definition: Wilson's candidates come from the generic source in `DOMAIN_OPERATIONS.md` §13.
 
 Evaluation order, determinism and restore rules are in `DOMAIN_OPERATIONS.md` §15. Existing pieces and the build sequence are in `DOMAIN_PROCEDURAL_COMPOSITION.md` §14.
 
