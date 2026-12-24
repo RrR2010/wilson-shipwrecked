@@ -715,9 +715,9 @@ A new scene built from content and the shared systems only. The current living s
 
 | Content | Exercises |
 |---|---|
-| spring + rain (scene 42: it can run dry, rain refills it) | weather renewal, thirst, drinking |
-| fallen log that grows mushrooms after wet weather | environmental response, creation, seeded chance, a bad mushroom that weakens |
-| coconut + stone | plausible experimentation, failure, transformation; the opened coconut refills with rain |
+| spring + rain (scene 42: it can run dry; any water supply refills it, rain being the one here) | weather renewal, thirst, drinking |
+| fallen log that grows mushrooms while it stays damp | environmental response, creation, seeded chance, a bad mushroom that weakens |
+| coconut + stone | plausible experimentation, outcomes from tool and force (including lost water), transformation by any sufficient impact; the opened coconut refills with rain |
 | stone + handle + fibre | gathering (three fetches), assembly into an axe, break-apart |
 | berry bushes | renewal, hunger, remembered empties |
 | Gerald | acts by tags as World events, theft, anger, search for moved things |

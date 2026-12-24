@@ -430,7 +430,7 @@ Rules:
 
 **Attempt is not success.** `requirements` say what it takes to try; `outcomes` say what happens. Success conditions placed in `requirements` would let Wilson attempt only what works.
 
-**Actions may fail or go wrong** (operator decision, 2026-12-24). The odds derive from properties of the participants (for example tool hardness against target resistance), never from a per-object constant, and the draw is seeded. A failed or mishandled attempt is a committed outcome with its own bounded effects and event, so Wilson can perceive and learn from it. The first version may always succeed until a persisted run seed exists.
+**Actions may fail or go wrong** (operator decision, 2026-12-24). The odds derive from properties of the participants (for example tool hardness against target resistance), never from a per-object constant, and the draw is seeded. A failed or mishandled attempt is a committed outcome with its own bounded effects and event, so Wilson can perceive and learn from it. An action may always succeed only until the persisted run seed and ordered outcomes exist (build steps 1 and 4).
 
 **Grown things are objects** (operator decision, 2026-12-24). What grows on something, such as fungus, is its own entity. A state flag on the host is only a bridge until runtime creation exists, and is removed then.
 
@@ -506,7 +506,7 @@ Contract (#131, NOT IMPLEMENTED). `source_requirements` selects by source defini
 TransformationDefinition
   id
   source definition + requirements
-  trigger            interaction outcome
+  trigger            interaction outcome, from any cause (no actor list)
   result definition
   property transfer  per stateful property: COPY | SCALE(factor) | RESET | DROP
   quantity transfer  COPY | SCALE(factor) | RESET | DROP

@@ -579,7 +579,7 @@ Objects: a rock pool (`container`, `drinkable`, unsealed), a fallen log (`absorb
 | 2. Pool fills | WORLD, GRADUAL | `container`, `drinkable`, not sealed, exposed | stock rises up to `liquid_capacity` | missing: renewal is time-only |
 | 3. Log gets wet | WORLD, GRADUAL | `absorbent`, exposed | `moisture` rises | exists (environmental response) |
 | 4. Fungus appears | WORLD, INSTANT + seeded chance | `growth_substrate`, moisture high for a while | create fungus, its own entity, attached to the log (bridge until creation exists: a flag on the log) | missing: creation, chance, duration |
-| 5. Coconut struck | ACTOR (`strike`) | attempt: tool `impact_surface`; target `receives_impact` | outcomes: hard enough tool requests a transformation, else nothing; odds once seeded | action part exists; outcome lists do not |
+| 5. Coconut struck | ACTOR (`strike`) | attempt: tool `impact_surface`; target `receives_impact` | outcomes: hard enough tool requests a transformation, else nothing; odds from tool, force and target; any sufficient impact counts | action part exists; outcome lists do not |
 | 6. Coconut opens | transformation | closed coconut definition | same id → opened coconut: `container`, `drinkable`, unsealed; stock COPY | missing |
 | 7. Rain again | rule of step 2 | unchanged | the opened coconut fills too | follows from 2 and 6 |
 
@@ -621,19 +621,20 @@ The single build order for these rules and the decision system is in `PROJECT_CO
 
 Decided by the operator (2026-12-24):
 
-- actions may fail or go wrong, with odds derived from properties; the first version may always succeed until a persisted seed exists;
+- actions may fail or go wrong, with odds derived from properties;
 - what grows, such as fungus, is its own object; a state flag on the host is only a bridge until runtime creation exists;
 - an essential part that comes loose but survives leaves the assembly incomplete, awaiting repair; destruction of an essential part breaks it apart;
 - thirst gets a need now, so water is drunk; fire comes later;
 - a resource source always recovers (#128), and weather weight is authored per object.
 
+Outcomes come from systems and data, not from per-scene defaults:
+
+- **What opening costs.** A strike has ordered outcomes whose odds derive from force, tool hardness and shape and target properties: it may open cleanly, open and lose some or all of the water, or do nothing. Each outcome states what is kept. Keyed draws (build step 1) and ordered outcomes (step 4) come before transformation (step 13), so no always-succeed coconut is planned; "always succeed" is allowed only for an action built before steps 1 and 4.
+- **By-products** are whatever the transformation data declares (possibly none). They appear once runtime creation exists (step 14).
+- **Who can trigger it.** There is no actor list. Any cause that delivers enough impact (Wilson's strike, a fall onto rock, another actor) satisfies the same rule, limited only by which causes are implemented.
+- **Refill.** Any interaction that supplies water refills a source; rain is one. Slow seepage is an optional property a source declares in content.
+- **Afterwards.** The entity keeps its identity, so fondness stays with it; being upset that someone else opened it can only come from appraisal of what Wilson saw.
+
 Open:
 
-1. **Opening by force: is anything lost?** (a) nothing: the opened coconut keeps all its water; (b) some spills: Wilson smashes it and gets half; (c) depends on the tool: a sharp shell opens it cleanly, a big rock wastes water.
-2. **By-products of the first coconut:** (a) none; (b) husk or shell pieces appear, later usable as fibre or a cup.
-3. **Food and water in one object** (one entity tracks one stock today): (a) the coconut is only water; (b) after the water, a further transformation into halves with pulp; (c) two stocks on one object (needs a new mechanism).
-4. **Who else can trigger it?** (a) only Wilson; (b) also the World: a coconut falling on rock splits, and Wilson finds it open.
-5. **Attachment after a change:** Wilson is fond of a coconut and it is opened: (a) the fondness carries over (same entity); (b) it fades, or turns into upset if someone else opened it.
-6. **Dry spell:** does the spring also seep slowly? Scene 42 has it refilled only by rain; that is the default until decided.
-
-Until decided, content may assume: (1a) all water is kept, (2a) no by-products, (3a) the coconut holds only water, (4a) only Wilson triggers it, (5a) fondness carries over.
+1. **Food and water in one object** (one entity tracks one stock today): a further transformation into halves with pulp needs no new mechanism; two stocks on one object would.
