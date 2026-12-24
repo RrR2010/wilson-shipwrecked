@@ -604,7 +604,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Runtime create / destroy | missing | entities are added only at bootstrap; no lifecycle command |
 | Materials | missing | — |
 | Assembly slots, validity, bindings | exists | `domain/physical/assembly_slot_definition.gd`, `assembly_validity_service.gd`, `assembly_binding_projection.gd:19` |
-| Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:19`, `need_driven_investigation_candidate_source.gd:41` (property-based). Object-specific: `authored_chest_opportunity_source.gd:6`, `authored_tool_opportunity_source.gd:7`, which also read World relations and properties |
+| Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:25`, `need_driven_investigation_candidate_source.gd:33` (property-based). Object-specific: `authored_chest_opportunity_source.gd:41`, `authored_tool_opportunity_source.gd:39`, which also read World relations and properties |
 | Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions and no perceivable-tag declaration in `src/` |
 | Assembly break-apart and crafting | missing | optional flag exists (`assembly_slot_definition.gd:11`) |
 | Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only; no quantity effect or predicate, no renewal, no materials, no transformations |
