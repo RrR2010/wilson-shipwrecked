@@ -14,6 +14,8 @@ const RequirementPredicate = preload("res://src/domain/actions/requirement_predi
 const ActionDefinition = preload("res://src/domain/actions/action_definition.gd")
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const ActionResolutionDefinition = preload("res://src/domain/actions/action_resolution_definition.gd")
+const ActionOutcomeDefinition = preload("res://src/domain/actions/action_outcome_definition.gd")
+const ActionOdds = preload("res://src/domain/actions/action_odds.gd")
 const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 const AssemblySlotDefinition = preload("res://src/domain/physical/assembly_slot_definition.gd")
 const PropertyDerivationDefinition = preload("res://src/domain/physical/property_derivation_definition.gd")
@@ -373,26 +375,91 @@ func _load_actions(records, registry) -> MutationResult:
 func _load_resolutions(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("resolutions must be an Array")
 	for record in records:
-		if not (record is Dictionary) or not record.has("id") or not record.has("action") or not record.has("event"):
-			return _shape_failure("resolution record requires id, action and event")
+		if not (record is Dictionary) or not record.has("id") or not record.has("action") or record.has("event") == record.has("outcomes"):
+			return _shape_failure("resolution record requires id, action and exactly one of event or outcomes")
+		if record.has("outcomes") and record.has("effects"):
+			return _shape_failure("a resolution with outcomes declares effects per outcome")
 		var action_id = DomainId.action(StringName(record["action"]))
 		if registry.get_action_definition(action_id) == null:
 			return MutationResult.failure(&"unknown_resolution_action", [action_id.sort_key()])
-		var effects: Array = []
-		for effect_record in record.get("effects", []):
-			var effect_result = _parse_effect(effect_record)
-			if not effect_result.ok: return effect_result
-			effects.append(effect_result.value)
-		var result = registry.register_action_resolution_definition(ActionResolutionDefinition.new(
-			action_id,
-			float(record.get("duration", 1.0)),
-			float(record.get("commit_fraction", 1.0)),
-			effects,
-			DomainId.event_definition(StringName(record["event"])),
-			StringName(record["id"])
-		))
+		var duration := float(record.get("duration", 1.0))
+		var commit_fraction := float(record.get("commit_fraction", 1.0))
+		var definition = null
+		if record.has("outcomes"):
+			var outcomes_result = _parse_outcomes(record["outcomes"])
+			if not outcomes_result.ok: return outcomes_result
+			definition = ActionResolutionDefinition.with_outcomes(
+				action_id, duration, commit_fraction, outcomes_result.value, StringName(record["id"])
+			)
+		else:
+			var effects_result = _parse_effects(record.get("effects", []))
+			if not effects_result.ok: return effects_result
+			definition = ActionResolutionDefinition.new(
+				action_id, duration, commit_fraction, effects_result.value,
+				DomainId.event_definition(StringName(record["event"])), StringName(record["id"])
+			)
+		var result = registry.register_action_resolution_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_resolutions_loaded")
+
+
+func _parse_effects(records) -> MutationResult:
+	if not (records is Array): return _shape_failure("effects must be an Array")
+	var effects: Array = []
+	for effect_record in records:
+		var effect_result = _parse_effect(effect_record)
+		if not effect_result.ok: return effect_result
+		effects.append(effect_result.value)
+	return MutationResult.success(&"effects_parsed", effects)
+
+
+## An ordered list whose last entry has neither "when" nor "odds"; every earlier
+## entry has at least one, so none is unreachable.
+func _parse_outcomes(records) -> MutationResult:
+	if not (records is Array) or records.is_empty():
+		return _shape_failure("outcomes must be a non-empty Array")
+	var outcomes: Array = []
+	var seen: Dictionary = {}
+	for index in range(records.size()):
+		var record = records[index]
+		if not (record is Dictionary) or not record.has("id") or not record.has("event"):
+			return _shape_failure("outcome requires id and event")
+		if seen.has(String(record["id"])):
+			return MutationResult.failure(&"duplicate_outcome", [String(record["id"])])
+		seen[String(record["id"])] = true
+		var is_last: bool = index == records.size() - 1
+		if (not record.has("when") and not record.has("odds")) != is_last:
+			return MutationResult.failure(&"missing_fallback_outcome", ["Exactly the last outcome must have neither when nor odds"])
+		var condition = null
+		if record.has("when"):
+			var predicate_result = _parse_predicate(record["when"])
+			if not predicate_result.ok: return predicate_result
+			condition = predicate_result.value
+		var odds = null
+		if record.has("odds"):
+			var odds_result = _parse_odds(record["odds"])
+			if not odds_result.ok: return odds_result
+			odds = odds_result.value
+		var effects_result = _parse_effects(record.get("effects", []))
+		if not effects_result.ok: return effects_result
+		outcomes.append(ActionOutcomeDefinition.new(
+			StringName(record["id"]), effects_result.value,
+			DomainId.event_definition(StringName(record["event"])), condition, odds
+		))
+	return MutationResult.success(&"outcomes_parsed", outcomes)
+
+
+func _parse_odds(record) -> MutationResult:
+	if not (record is Dictionary) or not (record.get("terms") is Array) or record["terms"].is_empty():
+		return _shape_failure("odds require a non-empty terms Array")
+	var terms: Array = []
+	for term in record["terms"]:
+		if not (term is Dictionary) or not term.has("role") or not term.has("property") or not term.has("weight"):
+			return _shape_failure("odds term requires role, property and weight")
+		terms.append(ActionOdds.Term.new(
+			StringName(term["role"]), DomainId.property(StringName(term["property"])), float(term["weight"])
+		))
+	return MutationResult.success(&"odds_parsed", ActionOdds.new(float(record.get("bias", 0.0)), terms))
 
 
 func _parse_predicate(record) -> MutationResult:

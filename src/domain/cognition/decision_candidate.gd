@@ -14,6 +14,9 @@ var belief_score: float
 var urgency_score: float
 var external_bias: float
 var provenance: Dictionary
+## Activity steps to commit with the intention; empty when an authored executor
+## drives it.
+var steps: Array = []
 
 func _init(
 	p_intention_id,

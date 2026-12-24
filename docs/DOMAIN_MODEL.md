@@ -440,7 +440,7 @@ Evaluation order, determinism and restore rules are in `DOMAIN_OPERATIONS.md` §
 
 ## ActionResolutionDefinition
 
-Binds an action to duration/commit point and its outcomes, each with effects and one typed `EventDefinitionId` describing the committed occurrence kind. Implemented today: a single outcome, fixed at start; the ordered list chosen at commit is not implemented.
+Binds an action to duration/commit point and its outcomes, each with effects and one typed `EventDefinitionId` describing the committed occurrence kind. The ordered list chosen at commit is implemented (#143): per outcome an optional condition and optional odds (a bias plus weighted participant properties), the last with neither.
 
 ---
 

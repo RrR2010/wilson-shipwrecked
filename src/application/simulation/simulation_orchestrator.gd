@@ -196,9 +196,7 @@ func advance(step):
 				intention_completion_result = _grounded_intention_completion.apply_grounded(action_progress.new_outcome, commit_result)
 				trace.record_result(&"intention_completion", intention_completion_result)
 
-	var intention_execution_progress = null
-	if _selected_intention_executor != null and _selected_intention_executor.has_method("advance"):
-		intention_execution_progress = _selected_intention_executor.advance(_activity_query.current_intention())
+	var intention_execution_progress = _progress_intention_execution(step, action_progress, commit_result)
 	trace.record_result(&"intention_execution_progression", intention_execution_progress)
 
 	var committed_events: Array = world_advance_result.events.duplicate()
@@ -242,8 +240,12 @@ func advance(step):
 		trace.record_result(&"drive_progression", drive_progress)
 
 	var raw_triggers: Array = [] if step.trigger_set == null else Array(step.trigger_set).duplicate()
-	if action_progress is ActionProgressResult and action_progress.completed:
+	# A finished step of a longer activity is not the end of what Wilson is doing.
+	var activity_continues: bool = intention_execution_progress != null and intention_execution_progress.get("continuing", false)
+	if action_progress is ActionProgressResult and action_progress.completed and not activity_continues:
 		raw_triggers.append(ReconsiderationGate.Trigger.ACTION_OR_INTENTION_COMPLETION)
+	if intention_execution_progress != null and intention_execution_progress.get("trigger", -1) >= 0:
+		raw_triggers.append(intention_execution_progress["trigger"])
 	var perception_triggers: Array = []
 	if _perception_trigger_source != null:
 		perception_triggers = _perception_trigger_source.derive(perception_result)
@@ -318,6 +320,19 @@ func advance(step):
 	trace.complete(result)
 	_trace_sink.record(trace)
 	return result
+
+
+func _progress_intention_execution(step, action_progress, commit_result):
+	if _selected_intention_executor == null or not _selected_intention_executor.has_method("advance"):
+		return null
+	var current = _activity_query.current_intention()
+	if commit_result != null and not commit_result.ok and _selected_intention_executor.has_method("commit_rejected"):
+		var rejected: Dictionary = _selected_intention_executor.commit_rejected(current, action_progress.new_outcome.execution_id)
+		if rejected.get("handled", false):
+			return rejected
+	if _selected_intention_executor.has_method("advance_activity"):
+		return _selected_intention_executor.advance_activity(current, step.elapsed)
+	return _selected_intention_executor.advance(current)
 
 
 func _notify_passive_semantic_changes(change_set) -> void:

@@ -29,7 +29,8 @@ func bootstrap(definition, content):
 		owners.current_intention,
 		content,
 		owners.environment,
-		owners.dynamic_processes
+		owners.dynamic_processes,
+		owners.run_random
 	)
 	if not runtime_result.ok:
 		return DeterministicScenarioBootstrapResult.failure(

@@ -28,9 +28,27 @@ func has_suspended() -> bool:
 	return _suspended != null
 
 
-func select(intention_id, bindings, selected_step_id: StringName):
-	_current = CurrentIntentionState.new(intention_id, bindings, selected_step_id)
+func select(intention_id, bindings, selected_step_id: StringName, steps: Array = []):
+	_current = CurrentIntentionState.new(intention_id, bindings, selected_step_id, steps)
 	return MutationResult.success(&"current_intention_selected", _current)
+
+
+## Records time the current activity step has waited to start.
+func add_step_time(elapsed: float):
+	assert(is_finite(elapsed) and elapsed >= 0.0, "Step time must be finite and non-negative")
+	if _current == null or _current.steps.is_empty():
+		return MutationResult.failure(&"no_current_activity", ["No activity step is current"])
+	_current.step_elapsed += elapsed
+	return MutationResult.success(&"activity_step_time_added", _current)
+
+
+## Drops the finished step; the next one becomes current.
+func complete_step():
+	if _current == null or _current.steps.is_empty():
+		return MutationResult.failure(&"no_current_activity", ["No activity step is current"])
+	_current.steps.remove_at(0)
+	_current.step_elapsed = 0.0
+	return MutationResult.success(&"activity_step_completed", _current)
 
 
 func suspend_current():

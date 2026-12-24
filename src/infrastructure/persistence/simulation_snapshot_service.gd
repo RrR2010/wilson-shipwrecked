@@ -27,7 +27,7 @@ const SimulationSnapshotBootstrapDecoder = preload("res://src/infrastructure/per
 const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 
-const SCHEMA_VERSION := 14
+const SCHEMA_VERSION := 15
 
 var _codec
 
@@ -206,6 +206,17 @@ func _capture_intention(intention_store):
 		"intention_id": _codec.encode(current.intention_id),
 		"bindings": _encode_binding(current.bindings),
 		"selected_step_id": String(current.selected_step_id),
+		"steps": current.steps.map(_capture_step),
+		"step_elapsed": current.step_elapsed,
+	}
+
+
+func _capture_step(step) -> Dictionary:
+	return {
+		"kind": step.kind,
+		"role": String(step.role_name),
+		"resolution_id": String(step.resolution_id),
+		"time_limit": step.time_limit,
 	}
 
 

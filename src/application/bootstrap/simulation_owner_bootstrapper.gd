@@ -63,9 +63,12 @@ func bootstrap(definition, run_random = null):
 
 	var intentions = CurrentIntentionStore.new()
 	if definition.intention_seed != null:
-		var intention_result = intentions.select(definition.intention_seed.intention_id, definition.intention_seed.bindings, definition.intention_seed.selected_step_id)
+		var seed = definition.intention_seed
+		var intention_result = intentions.select(seed.intention_id, seed.bindings, seed.selected_step_id, seed.steps)
 		if not intention_result.ok:
 			return SimulationBootstrapResult.failure(intention_result.code, intention_result.diagnostics)
+		if not seed.steps.is_empty():
+			intentions.add_step_time(seed.step_elapsed)
 
 	var projects = ProjectStore.new()
 	for seed in definition.project_seeds:
