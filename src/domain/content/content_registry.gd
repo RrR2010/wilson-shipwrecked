@@ -391,6 +391,31 @@ func action_resolution_definition_ids() -> Array[String]:
 	return _named_definition_ids(_action_resolution_definitions)
 
 
+## Read-only sorted views for the derived capability/interaction report (#155).
+func entity_definitions() -> Array:
+	return _sorted_nominal_definitions(_entity_definitions)
+
+
+func action_definitions() -> Array:
+	return _sorted_nominal_definitions(_action_definitions)
+
+
+func action_resolution_definitions() -> Array:
+	var result: Array = _action_resolution_definitions.values()
+	result.sort_custom(func(a, b): return String(a.definition_id) < String(b.definition_id))
+	return result
+
+
+func assembly_definitions() -> Array:
+	return _sorted_nominal_definitions(_assembly_definitions)
+
+
+func _sorted_nominal_definitions(source: Dictionary) -> Array:
+	var result: Array = source.values()
+	result.sort_custom(func(a, b): return a.id.sort_key() < b.id.sort_key())
+	return result
+
+
 func _register_named_definition(source: Dictionary, definition, success_code: StringName, duplicate_code: StringName) -> MutationResult:
 	if _sealed:
 		return _sealed_failure()
