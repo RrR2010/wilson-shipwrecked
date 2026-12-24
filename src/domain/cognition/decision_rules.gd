@@ -1,0 +1,101 @@
+class_name DecisionRules
+extends RefCounted
+
+## Closed vocabulary, constants and formulae of the decision core
+## (DOMAIN_OPERATIONS.md §13 "Mental state" and "Worth", GUARDS_AND_CALIBRATION.md
+## §11). Every number is a starting point for calibration. Changing the vocabulary
+## (terms, rungs) is a code change; content only supplies inputs.
+
+const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+
+enum Term { BODILY_NEED, BOREDOM_RELIEF, CURIOSITY, LIKING, EMOTION, SUGGESTION, WINDOW, EFFORT, DANGER }
+const TERM_NAMES: Array[String] = [
+	"bodily_need", "boredom_relief", "curiosity", "liking", "emotion", "suggestion", "window", "effort", "danger",
+]
+const TERM_MIN: Array[float] = [0.0, 0.0, 0.0, -0.15, 0.0, 0.0, 0.0, 0.0, 0.0]
+const TERM_MAX: Array[float] = [1.0, 1.0, 0.35, 0.35, 0.75, 0.25, 0.20, 0.25, 0.75]
+## Terms summed under one cap and reduced by focus.
+const OPTIONAL_TERMS: Array[int] = [
+	Term.BOREDOM_RELIEF, Term.CURIOSITY, Term.LIKING, Term.EMOTION, Term.SUGGESTION, Term.WINDOW,
+]
+const OPTIONAL_CAP := 0.75
+const FOCUS_SHRINK := 0.7
+
+enum Rung { ROUTINE, FAMILIAR, SIMILAR, NEW, WHIM }
+const RUNG_NAMES: Array[String] = ["routine", "familiar", "similar", "new", "whim"]
+const RUNG_REACH: Array[float] = [0.0, 0.0, 0.20, 0.40, 0.60]
+const RUNG_WEIGHT: Array[float] = [1.0, 1.0, 0.8, 0.6, 0.05]
+
+const IDLE_FLOOR := 0.12
+const RELATIVE_FLOOR := 0.5
+const WEIGHT_EXPONENT := 3.0
+const SWITCH_MARGIN := 0.10
+const SWITCH_PROGRESS_COST := 0.15
+const JUST_LEFT_PENALTY := 0.15
+const JUST_LEFT_SECONDS := 30.0
+const MAX_CANDIDATES := 64
+const MAX_CONTINUATIONS := 3
+const DESPERATION_REACH_CAP := 0.5
+const JOY_SHIFT_CAP := 0.15
+const COMPARISON_EPSILON := 0.000001
+
+
+static func pressure(urgency: float) -> float:
+	return pow(_unit(urgency), 1.5)
+
+
+## Share of the deficit above the calm band that an expected drop removes.
+static func deficit_share(need_value: float, expected_drop: float) -> float:
+	var deficit := _unit(need_value) - DriveState.PRESSING_EXIT
+	if deficit <= 0.0:
+		return 0.0
+	return minf(1.0, _unit(expected_drop) / deficit)
+
+
+## Bodily need and boredom relief share one formula; the drive decides the term.
+static func need_relief(need_pressure: float, share: float, believed_chance: float) -> float:
+	return _unit(need_pressure) * _unit(share) * _unit(believed_chance)
+
+
+static func curiosity_value(curiosity: float, unknown: float) -> float:
+	return TERM_MAX[Term.CURIOSITY] * _unit(curiosity) * _unit(unknown)
+
+
+static func liking_value(habit: float, association: float, project: float) -> float:
+	var total := clampf(habit, 0.0, 0.20) + clampf(association, -0.15, 0.15) + clampf(project, 0.0, 0.35)
+	return clampf(total, TERM_MIN[Term.LIKING], TERM_MAX[Term.LIKING])
+
+
+static func emotion_value(intensity: float, fit: float) -> float:
+	return TERM_MAX[Term.EMOTION] * _unit(intensity) * _unit(fit)
+
+
+static func suggestion_value(independence: float, trust_factor: float) -> float:
+	return TERM_MAX[Term.SUGGESTION] * (1.0 - 0.6 * _unit(independence)) * clampf(trust_factor, 0.5, 1.0)
+
+
+static func danger_value(believed_harm: float, risk_tolerance: float, fear: float) -> float:
+	var value := _unit(believed_harm) * (1.0 - 0.7 * _unit(risk_tolerance)) * (1.0 + _unit(fear))
+	return minf(TERM_MAX[Term.DANGER], value)
+
+
+## worth = N + min(cap, optional) x (1 - 0.7 x focus) - E - D
+static func worth(terms: Dictionary, focus: float) -> float:
+	var optional := 0.0
+	for term in OPTIONAL_TERMS:
+		optional += float(terms.get(term, 0.0))
+	return (
+		float(terms.get(Term.BODILY_NEED, 0.0))
+		+ minf(OPTIONAL_CAP, optional) * (1.0 - FOCUS_SHRINK * _unit(focus))
+		- float(terms.get(Term.EFFORT, 0.0))
+		- float(terms.get(Term.DANGER, 0.0))
+	)
+
+
+static func rung_open(rung: int, reach: float) -> bool:
+	return reach + COMPARISON_EPSILON >= RUNG_REACH[rung]
+
+
+static func _unit(value: float) -> float:
+	assert(is_finite(value), "Decision inputs must be finite")
+	return clampf(value, 0.0, 1.0)

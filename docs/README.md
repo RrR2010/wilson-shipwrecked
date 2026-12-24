@@ -104,7 +104,7 @@ Stage 3 should prove a narrow example of several core phenomenon families before
 - [`GUARDS_AND_CALIBRATION.md`](GUARDS_AND_CALIBRATION.md) — bounds, feedback-loop control and adaptive-policy constraints.
 - [`AI.md`](AI.md) — optional runtime LLM authority/fallback boundary.
 
-The accepted decision system (two questions, seeded draw, agenda; `DOMAIN_OPERATIONS.md` §13) is not implemented. The running router still uses fixed scope precedence; see `DISCOVERY_STATUS.md`.
+The accepted decision system (two questions, seeded draw, agenda; `DOMAIN_OPERATIONS.md` §13) is only partly implemented (a headless decision core, not wired; no agenda). The running router still uses fixed scope precedence; see `DISCOVERY_STATUS.md`.
 
 For action/reaction presentation work, preserve this split:
 

@@ -1,0 +1,301 @@
+class_name DecisionCore
+extends RefCounted
+
+## The two questions (DOMAIN_OPERATIONS.md §13). "What now?" is a seeded draw
+## among good options; "Is this worth stopping for?" is a deterministic
+## comparison. Candidate sources supply WorthCandidates built from Wilson-relative
+## state only; this core reads nothing else. Its single mutation is advancing the
+## run's decision counter on "what now?".
+##
+## Immediate threat is a separate regime: route() reports it and no worth or draw
+## applies. The running scene still uses DecisionRouter; see DISCOVERY_STATUS.md.
+
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
+const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
+const DecisionRecord = preload("res://src/domain/cognition/decision_record.gd")
+
+enum Question { NONE, IMMEDIATE_THREAT, WHAT_NOW, WORTH_STOPPING }
+
+const VERDICT_CHOSEN: StringName = &"chosen"
+const VERDICT_KEEP: StringName = &"keep"
+const VERDICT_SWITCH: StringName = &"switch"
+const VERDICT_SWITCH_WHEN_SAFE: StringName = &"switch_when_safe"
+
+
+static func route(threat_perceived: bool, has_trigger: bool, is_free: bool) -> int:
+	if threat_perceived:
+		return Question.IMMEDIATE_THREAT
+	if not has_trigger:
+		return Question.NONE
+	return Question.WHAT_NOW if is_free else Question.WORTH_STOPPING
+
+
+## `continuation_goal` restricts the competition to ways of continuing it, at most
+## MAX_CONTINUATIONS times in a row (`continuation_count` so far).
+## `recently_left` maps candidate key to seconds since he left it; omit options
+## whose situation changed.
+func what_now(
+	candidates: Array,
+	mind,
+	run_random,
+	continuation_goal: StringName = &"",
+	continuation_count: int = 0,
+	recently_left: Dictionary = {},
+	trigger: StringName = &""
+):
+	assert(run_random != null, "what_now requires RunRandomState")
+	var record = _new_record(&"what_now", trigger, mind)
+	record.decision_number = run_random.advance_decision()
+	record.run_seed = run_random.run_seed
+
+	var entries: Array = _evaluate(_merge(candidates), mind, recently_left)
+	_exclude_closed_rungs(entries, mind)
+	_apply_cap(entries)
+	_ensure_idle(entries, mind)
+	record.entries = entries
+	for entry in entries:
+		entry.draw = run_random.unit("candidate:" + entry.key)
+
+	if continuation_goal != &"" and continuation_count < Rules.MAX_CONTINUATIONS:
+		record.continued = entries.any(func(entry): return _continues(entry, continuation_goal))
+	if record.continued:
+		for entry in entries:
+			if entry.exclusion == &"" and not entry.candidate.goals.has(continuation_goal):
+				entry.exclusion = &"not_continuation"
+
+	_apply_floors(entries)
+	var best_by_rung := {}
+	for entry in entries:
+		if entry.exclusion == &"":
+			best_by_rung[entry.rung] = maxf(entry.worth, best_by_rung.get(entry.rung, 0.0))
+
+	# A weighted draw as a race of exponential clocks: each rung and candidate keeps
+	# its own keyed number, so an unrelated option never moves another one's.
+	var chosen_rung := -1
+	var chosen_rung_time := INF
+	for rung in range(Rules.Rung.size()):
+		if not best_by_rung.has(rung):
+			continue
+		var weight: float = Rules.RUNG_WEIGHT[rung] * pow(best_by_rung[rung], Rules.WEIGHT_EXPONENT)
+		var draw: float = run_random.unit("rung:" + Rules.RUNG_NAMES[rung])
+		record.rung_draws[rung] = {"weight": weight, "draw": draw}
+		var time := _clock(draw, weight)
+		if time < chosen_rung_time:
+			chosen_rung_time = time
+			chosen_rung = rung
+	var chosen_time := INF
+	for entry in entries:
+		if entry.exclusion != &"" or entry.rung != chosen_rung:
+			continue
+		var time := _clock(entry.draw, pow(entry.worth, Rules.WEIGHT_EXPONENT))
+		if time < chosen_time:
+			chosen_time = time
+			record.winner = entry.candidate
+	record.verdict = VERDICT_CHOSEN
+	return record
+
+
+## `current` is the running activity with its worth terms recomputed now;
+## `progress` is that of its current step. Candidates with its identity add their
+## reasons to it. No dice; whims do not take part.
+func worth_stopping(
+	candidates: Array,
+	current,
+	progress: float,
+	mind,
+	current_can_stop: bool,
+	recently_left: Dictionary = {},
+	trigger: StringName = &""
+):
+	assert(current != null, "worth_stopping requires the current activity")
+	assert(is_finite(progress), "Progress must be finite")
+	var record = _new_record(&"worth_stopping", trigger, mind)
+	record.progress = clampf(progress, 0.0, 1.0)
+	record.current_key = current.stable_key()
+
+	var others: Array = []
+	var current_parts: Array = [current]
+	for candidate in candidates:
+		if candidate == current:
+			continue
+		if candidate.stable_key() == record.current_key:
+			current_parts.append(candidate)
+		else:
+			others.append(candidate)
+	var current_entry = _evaluate(_merge(current_parts), mind, {})[0]
+	record.current_worth = current_entry.worth
+	record.threshold = (
+		current_entry.worth + Rules.SWITCH_MARGIN + Rules.SWITCH_PROGRESS_COST * record.progress
+	)
+
+	var entries: Array = _evaluate(_merge(others), mind, recently_left)
+	_exclude_closed_rungs(entries, mind)
+	for entry in entries:
+		if entry.exclusion != &"":
+			continue
+		if entry.rung == Rules.Rung.WHIM:
+			entry.exclusion = &"whim_while_busy"
+		elif entry.worth < Rules.IDLE_FLOOR - Rules.COMPARISON_EPSILON:
+			entry.exclusion = &"below_idle_floor"
+	_apply_cap(entries)
+
+	var best = null
+	for entry in entries:
+		# Entries are in key order, so an exact tie keeps the first key.
+		if entry.exclusion == &"" and (best == null or entry.worth > best.worth):
+			best = entry
+	entries.append(current_entry)
+	entries.sort_custom(func(a, b): return a.key < b.key)
+	record.entries = entries
+
+	if best != null and best.worth > record.threshold + Rules.COMPARISON_EPSILON:
+		record.winner = best.candidate
+		record.verdict = VERDICT_SWITCH if current_can_stop else VERDICT_SWITCH_WHEN_SAFE
+	else:
+		record.winner = current_entry.candidate
+		record.verdict = VERDICT_KEEP
+	return record
+
+
+func _new_record(question: StringName, trigger: StringName, mind):
+	assert(mind != null, "A decision requires DecisionMind")
+	var record = DecisionRecord.new()
+	record.question = question
+	record.trigger = trigger
+	record.mind = mind
+	return record
+
+
+## The same act from several sources becomes one candidate with every reason and
+## the most routine rung. Result is in stable key order.
+func _merge(candidates: Array) -> Array:
+	var groups := {}
+	for candidate in candidates:
+		assert(candidate is WorthCandidate, "DecisionCore accepts only WorthCandidate")
+		var key: String = candidate.stable_key()
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(candidate)
+	var keys: Array = groups.keys()
+	keys.sort()
+	var merged: Array = []
+	for key in keys:
+		var first = groups[key][0]
+		var reasons: Array = []
+		var goals: Array[StringName] = []
+		var rung: int = first.rung
+		for candidate in groups[key]:
+			reasons.append_array(candidate.reasons)
+			rung = mini(rung, candidate.rung)
+			for goal in candidate.goals:
+				if not goals.has(goal):
+					goals.append(goal)
+		reasons.sort_custom(WorthReason.less)
+		goals.sort_custom(func(a, b): return String(a) < String(b))
+		var result = WorthCandidate.new(first.intention_id, first.bindings, rung, reasons)
+		result.goals = goals
+		merged.append(result)
+	return merged
+
+
+func _evaluate(merged: Array, mind, recently_left: Dictionary) -> Array:
+	var entries: Array = []
+	for candidate in merged:
+		var entry = DecisionRecord.Entry.new()
+		entry.key = candidate.stable_key()
+		entry.candidate = candidate
+		entry.rung = candidate.rung
+		entry.reasons = candidate.reasons
+		entry.terms = _terms(candidate.reasons)
+		entry.worth = Rules.worth(entry.terms, mind.focus)
+		if recently_left.has(entry.key):
+			var age := maxf(0.0, float(recently_left[entry.key]))
+			entry.just_left_penalty = Rules.JUST_LEFT_PENALTY * clampf(1.0 - age / Rules.JUST_LEFT_SECONDS, 0.0, 1.0)
+			entry.worth -= entry.just_left_penalty
+		entries.append(entry)
+	return entries
+
+
+## Per term: one value per fact (the strongest report of it), facts added, then
+## bounded to the term's range.
+func _terms(reasons: Array) -> Dictionary:
+	var facts := {}
+	for reason in reasons:
+		if not facts.has(reason.term):
+			facts[reason.term] = {}
+		var held = facts[reason.term].get(reason.key)
+		if held == null or absf(reason.value) > absf(held) or (absf(reason.value) == absf(held) and reason.value > held):
+			facts[reason.term][reason.key] = reason.value
+	var terms := {}
+	for term in facts:
+		var total := 0.0
+		# Reasons are sorted, so facts add in the same order every time.
+		for fact in facts[term]:
+			total += facts[term][fact]
+		terms[term] = clampf(total, Rules.TERM_MIN[term], Rules.TERM_MAX[term])
+	return terms
+
+
+func _exclude_closed_rungs(entries: Array, mind) -> void:
+	for entry in entries:
+		if not Rules.rung_open(entry.rung, mind.reach):
+			entry.exclusion = &"closed_rung"
+
+
+func _apply_cap(entries: Array) -> void:
+	var open: Array = entries.filter(func(entry): return entry.exclusion == &"")
+	if open.size() <= Rules.MAX_CANDIDATES:
+		return
+	open.sort_custom(func(a, b):
+		if a.worth != b.worth:
+			return a.worth > b.worth
+		return a.key < b.key
+	)
+	for entry in open.slice(Rules.MAX_CANDIDATES):
+		entry.exclusion = &"candidate_cap"
+
+
+## Idling is always an option, worth the idle floor.
+func _ensure_idle(entries: Array, mind) -> void:
+	var idle = WorthCandidate.new(
+		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, WorthCandidate.IDLE), RoleBinding.new(), Rules.Rung.ROUTINE
+	)
+	var key: String = idle.stable_key()
+	for entry in entries:
+		if entry.key == key:
+			entry.worth = maxf(entry.worth, Rules.IDLE_FLOOR)
+			return
+	var added = _evaluate([idle], mind, {})[0]
+	added.worth = Rules.IDLE_FLOOR
+	entries.append(added)
+	entries.sort_custom(func(a, b): return a.key < b.key)
+
+
+func _continues(entry, goal: StringName) -> bool:
+	return (
+		entry.exclusion == &""
+		and entry.candidate.goals.has(goal)
+		and entry.worth >= Rules.IDLE_FLOOR - Rules.COMPARISON_EPSILON
+	)
+
+
+func _apply_floors(entries: Array) -> void:
+	for entry in entries:
+		if entry.exclusion == &"" and entry.worth < Rules.IDLE_FLOOR - Rules.COMPARISON_EPSILON:
+			entry.exclusion = &"below_idle_floor"
+	var best := 0.0
+	for entry in entries:
+		if entry.exclusion == &"":
+			best = maxf(best, entry.worth)
+	for entry in entries:
+		if entry.exclusion == &"" and entry.worth < Rules.RELATIVE_FLOOR * best - Rules.COMPARISON_EPSILON:
+			entry.exclusion = &"below_relative_floor"
+
+
+## Time of an exponential clock with the given rate; the earliest wins, with
+## probability proportional to its rate.
+static func _clock(draw: float, rate: float) -> float:
+	return -log(1.0 - draw) / rate
