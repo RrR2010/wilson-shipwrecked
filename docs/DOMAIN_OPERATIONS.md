@@ -558,6 +558,8 @@ Boredom is a need but sits with the optional reasons, so a bored, starving Wilso
 2. Drop candidates below the idle floor or below half of the best.
 3. Pick a rung with weight `rung weight x best^3`, then a candidate inside it with weight `worth^3`.
 
+**Merged values** (operator decision, 2026-12-24): within one term, reports of the same fact count once, at the strongest value; different facts add; the sum is bounded by the term's range. Two sources of one term therefore share its budget.
+
 Choosing the rung first keeps many experiments from drowning a few routines. Each rung and candidate gets its own number from a keyed hash of `(run seed, decision number, key)`, so an unrelated candidate changes no other draw.
 
 ## Is this worth stopping for?
@@ -566,7 +568,7 @@ Choosing the rung first keeps many experiments from drowning a few routines. Eac
 switch if worth(best new) > worth(current, recomputed) + margin + progress cost x progress of current step
 ```
 
-No draw, and whims do not take part. The switch waits for a safe point when `InterruptionClass` forbids stopping.
+No draw, and whims do not take part. Options on closed rungs, and options worth less than the idle floor, never interrupt (operator decision, 2026-12-24). The switch waits for a safe point when `InterruptionClass` forbids stopping.
 
 ## Experience and emotion operations
 
