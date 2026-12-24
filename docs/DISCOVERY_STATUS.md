@@ -8,20 +8,45 @@ This file records the **currently implemented and locally validated runtime base
 
 # Current validated baseline
 
-Strict external runner: **Godot 4.7.1**.
+Strict external runner: **Godot 4.7.2** (used for the latest recorded runs below; earlier entries used 4.7.1).
 
-Current integrated `main` checkpoint after PR #74:
+Current integrated `main` checkpoint (squash merge of PR #108, 2026-12-24; `main` may have moved since):
+
+```text
+b0554126d330d786718792c999923df3188ebad4
+```
+
+Previous checkpoint after PR #74:
 
 ```text
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest operator-reported strict local validation before squash integration:
+Latest recorded strict local validation, reported in PR #108's final comment on branch head `7b3aed2` before squash merge:
 
 ```text
-RESULT: 131 PASS / 131 TOTAL
-PASS headless_suite (131 tests)
+RESULT: 162 PASS / 162 TOTAL (Godot 4.7.2)
 ```
+
+No strict run on the squash merge commit `b0554126` is recorded in the sources reviewed. Operator visual smoke (V4) and player-visible acceptance (V5) for PR #108 were NOT RUN; the operator authorized the merge without them. An agent-run screenshot/log smoke is recorded only as non-substitute evidence.
+
+Earlier: PR #109 reported 160 PASS on its head `1d62854`, and PR #108's operator run on `40d25ab` reported 159 PASS / 162 TOTAL (2 FAIL, 1 ERROR) before the remediation that the 162-test run above reflects.
+
+## Integrated since the PR #74 checkpoint
+
+Brief summary from merged PR descriptions and titles (implementation claims are as stated there):
+
+- Docs and governance: PR #76–#77 (stages), #80–#81 (project control, asset factory), #84 (task interviews and escalation).
+- PR #78: authoritative finite entity quantities, quantity claims and reconciliation, passive perception filtered by semantic containment; living-scene food stock is finite.
+- PR #82 / #85: exposed depleted food expectations reconciled; closed opaque storage stays concealed.
+- PR #89 / #90: hunger relief bound to each food resource's World-readable benefit.
+- PR #91 / #92: shelter material placement recorded as receipts in the same World batch; Projects reconcile from durable receipts.
+- PR #93 / #94: spyglass pickup and use through a World `held_by` relation after perception-grounded discovery (#94 body records the scene integration as incomplete at its time; see #93 closure).
+- PR #97 / #98: inspection overlay with 0x pause and stacked World/belief sidebar.
+- PR #100 / #101: opaque chest integrated with the inventory sidebar. PR #96 (original #95 contract) was closed unmerged.
+- PR #104: targeted resource selection requires a Wilson-owned identity belief; the playground's far food starts epistemically unknown.
+- PR #108 (#106): critical hunger with no believed food yields a Wilson-owned investigation candidate; ambient rain persists as semantic evidence after eating; a completed shelter counts as protection. Operator validation not run.
+- PR #109: island art, camera modes, optional Wilson animation rig path (rig local-only; clean checkout uses a placeholder), chest/spyglass/food/construction/rest presentation, debug HUD reorganization. Presentation only; V4/V5 not run.
 
 No GitHub Actions status check currently replaces this runtime gate; the operator-run strict Godot suite remains authoritative.
 
@@ -179,7 +204,13 @@ PlayerProfile cross-run separation                          PASS
 Deterministic EngineScenarioHarness                         PASS
 Continuous observable living-island playground              PASS
 10-minute accelerated living-simulation stress gate         PASS
-Strict integrated feature suite                             PASS — 131 tests
+Finite quantity inventory / perceptual containment (#78)    PASS
+Resource-authored hunger relief (#89)                       PASS
+Shelter material receipts / recoverable Projects (#91)      PASS
+Opaque chest inspection and World transfer (#101)           PASS (core of #95; #95 still open)
+Epistemically gated targeted resource selection (#104)      PASS
+Critical-hunger investigation / rain-cover continuity (#108) PASS (headless; operator V4/V5 NOT RUN)
+Strict integrated feature suite                             PASS — 162 tests (PR #108 head 7b3aed2)
 ```
 
 ---
@@ -296,6 +327,7 @@ broader collision/grounding/fall consequence policies
 relationship decay/generalization/social-graph breadth
 broader production interaction producers for actor relationships
 snapshot guarantees for mid-interruption suspended intention
+remembered last-observed location for moving unseen targets (#99 remainder; not in PR #104)
 derived component properties feeding assembly-slot derivations
 explicit mid-step invalidation for rules consuming freshly mutated derived state
 automatic detached-component dynamic-process creation
@@ -337,6 +369,8 @@ Most important next pressures:
    Presence/intervention foundations are available, but should be added only after
    the autonomous scene is interesting enough to perturb rather than rescue
 ```
+
+Observed in the agent-run smoke recorded on PR #108 (not operator-validated): once food is exhausted the run becomes repetitive, with rapid intention changes (see #111 and #83). Rain streaks were visible in some frames whose HUD read clear weather; the cause is not confirmed.
 
 `BEHAVIORAL_MODEL.md` already treats stimulation/boredom as anti-stagnation pressure; do not add a separate generic `boredom` owner merely to implement idle acceleration.
 
