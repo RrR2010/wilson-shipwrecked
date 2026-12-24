@@ -22,6 +22,7 @@ const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
 const PresenceRelationship = preload("res://src/domain/cognition/presence_relationship.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const ProjectStore = preload("res://src/domain/projects/project_store.gd")
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const SimulationOwnerSet = preload("res://src/application/bootstrap/simulation_owner_set.gd")
 const SimulationBootstrapResult = preload("res://src/application/bootstrap/simulation_bootstrap_result.gd")
 
@@ -29,8 +30,12 @@ const SimulationBootstrapResult = preload("res://src/application/bootstrap/simul
 ## composition/bootstrap. Declarative seeds are copied into fresh owner instances;
 ## callers cannot manufacture post-bootstrap state by retaining mutable owner refs.
 
-func bootstrap(definition):
+## run_random is copied so callers cannot keep mutating the run's decision counter
+## after bootstrap. Null means a fresh run with seed 0 and decision 0.
+func bootstrap(definition, run_random = null):
 	assert(definition != null, "bootstrap requires SimulationBootstrapDefinition")
+	var run_random_source = run_random if run_random != null else RunRandomState.new()
+	assert(run_random_source is RunRandomState, "bootstrap requires RunRandomState")
 
 	var entities = EntityStore.new()
 	for seed in definition.entity_seeds:
@@ -124,5 +129,6 @@ func bootstrap(definition):
 		environment,
 		dynamic_processes,
 		actors,
-		actor_relationships
+		actor_relationships,
+		RunRandomState.new(run_random_source.run_seed, run_random_source.decision_number)
 	))

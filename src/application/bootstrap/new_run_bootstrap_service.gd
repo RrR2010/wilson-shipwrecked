@@ -7,6 +7,7 @@ const RunLifecycleState = preload("res://src/application/lifecycle/run_lifecycle
 const DirectorStateStore = preload("res://src/domain/director/director_state_store.gd")
 const PlayerRunState = preload("res://src/domain/player/player_run_state.gd")
 const NewRunBootstrapResult = preload("res://src/application/bootstrap/new_run_bootstrap_result.gd")
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 
 ## Production-facing fresh-run bootstrap boundary.
 ##
@@ -19,7 +20,7 @@ func bootstrap(definition, content):
 	assert(definition != null, "bootstrap requires NewRunDefinition")
 	assert(content != null, "bootstrap requires sealed ContentRegistry")
 
-	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation)
+	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed))
 	if not owner_result.ok:
 		return NewRunBootstrapResult.failure(
 			owner_result.code,
