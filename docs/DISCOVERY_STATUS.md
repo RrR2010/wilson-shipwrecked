@@ -363,7 +363,6 @@ experience ledger, reach/rungs, wants, emotions
 last-seen locations and searching (pulls forward negative/absence evidence)
 interaction contract: transformation, runtime create/destroy, assembly break-apart, weather renewal
 project unlock by need and inspired project ideas
-derived capability/interaction graph
 systemic test island and its success criteria
 ```
 
@@ -402,6 +401,16 @@ Materials cannot themselves inherit. Proven by `tests/headless/material_composit
 Not implemented: material-driven transformation or quantity, assembly parts that keep their own material (assembly is a later step), and any scene object that uses a material (the living scene still registers none).
 
 ---
+
+## Derived capability/interaction report (#155; headless only)
+
+`CapabilityInteractionReport` (`src/domain/content/capability_interaction_report.gd`) derives a graph from one sealed content registry: entities provide capabilities, categories and base properties; actions (requirements), outcome conditions and odds, resolution effects, assembly slots, environmental responses, derivations, dynamic processes, protection rules and relation failures consume them. It is read-only and never authored or read by simulation. Run it with `tools/content/capability_graph_report.gd` (`-- --pack=<res path to content JSON> [--strict]`).
+
+Flags: `unused_tag` (an admitted capability declared but read by no site; reserved capabilities are exempt and counted as awaiting a consumer), `unsatisfiable_requirement` (no combination of entities can meet a predicate, including self-contradictory ones; a non-optional or optional slot may be named), `unprovided_term` (a capability or category term no entity provides, even inside a satisfiable branch), `isolated_entity` (no capability, category or property is read or written by any site). A predicate with more than 16 free terms is counted as unanalysed, not passed.
+
+Not evaluated: `gaining_cycle`. The anti-cycle rules in `DOMAIN_OPERATIONS.md` concern transformations, which content cannot express yet (`transformation` is missing). Nothing is inferred for it; it is named in every report.
+
+Not modelled: role distinctness (two roles requiring the same capability may bind one entity), relation and quantity requirements (not provable from content alone, since placements and effects can satisfy them), and property requirements (treated as satisfiable). Proven by `tests/headless/capability_interaction_report_test.gd`, which triggers each flag once with inline fixtures, includes a clean pack, and reports the island fixture: all ten admitted tags are unused and all seven entities are isolated because the island declares no actions yet.
 
 # Current calibration pressures
 

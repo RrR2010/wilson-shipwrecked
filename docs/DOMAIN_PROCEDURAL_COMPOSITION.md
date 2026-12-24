@@ -611,7 +611,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only; no quantity effect or predicate, no renewal, no materials, no transformations |
 | Run seed for World chance | missing | `domain/world/weather_progression_service.gd:7-9` |
 | Content id migration | missing | — |
-| Derived capability/interaction graph | missing | property derivation cycle check only (`property_dependency_graph.gd:69`) |
+| Derived capability/interaction graph | partial (headless report, #155) | `domain/content/capability_interaction_report.gd`; unused tags, unsatisfiable requirements, unprovided terms, isolated entities; gaining cycles not evaluated (no transformations yet) |
 
 ## 14.3 Implementation sequence
 
