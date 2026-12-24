@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **190 PASS / 190 TOTAL** on branch `runtime/starting-knowledge` from main 2b7cd79 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 190 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
+Latest recorded strict local validation: **194 PASS / 194 TOTAL** on branch `runtime/147-agenda-wants` synced with main 32ae6fe (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 194 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v18.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
