@@ -27,6 +27,7 @@ func _run() -> void:
 		DriveState.ENERGY: 0.31,
 		DriveState.COMFORT: 0.44,
 		DriveState.STIMULATION: 0.63,
+		&"thirst": 0.21,
 	}
 	var definition = SimulationBootstrapDefinition.new(place_id, [], [], [], null, 1.0, drive_values)
 	var first = SimulationOwnerBootstrapper.new().bootstrap(definition)
@@ -46,7 +47,7 @@ func _run() -> void:
 	var default_result = SimulationOwnerBootstrapper.new().bootstrap(SimulationBootstrapDefinition.new(place_id))
 	_expect_true(default_result.ok, "default drive bootstrap succeeds")
 	if default_result.ok:
-		for drive_id in DriveState.DRIVE_IDS:
+		for drive_id in default_result.owners.drives.need_ids():
 			_expect_true(is_zero_approx(default_result.owners.drives.value(drive_id)), "new-run default drive starts at zero: %s" % String(drive_id))
 
 

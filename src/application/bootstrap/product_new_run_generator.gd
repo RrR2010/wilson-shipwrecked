@@ -31,6 +31,15 @@ func generate(parameters, profile, content):
 			["Requested profile '%s' but received '%s'" % [String(parameters.generation_profile_id), String(profile.id)]] as Array[String]
 		)
 
+	var wilson_profile = null
+	if parameters.wilson_profile_id != &"":
+		wilson_profile = content.get_wilson_profile_definition(parameters.wilson_profile_id)
+		if wilson_profile == null:
+			return ProductNewRunGenerationResult.failure(
+				&"generation_missing_wilson_profile",
+				["Unknown Wilson profile: %s" % String(parameters.wilson_profile_id)] as Array[String]
+			)
+
 	var rules: Array = profile.entity_rules.duplicate()
 	rules.sort_custom(func(a, b): return String(a.id_prefix) < String(b.id_prefix))
 	for rule in rules:
@@ -126,6 +135,8 @@ func generate(parameters, profile, content):
 		profile.environment_weather,
 		profile.environment_daylight_phase
 	)
+	if wilson_profile != null:
+		simulation.traits = wilson_profile.create_traits()
 	return ProductNewRunGenerationResult.success(NewRunDefinition.new(
 		parameters.run_id,
 		parameters.gameplay_seed,

@@ -21,6 +21,8 @@ var actor_relationship_seeds: Array
 var environment_weather_elapsed: float
 var environment_weather_planned_duration: float
 var environment_weather_transition_index: int
+## TraitProfile of the chosen Wilson profile; null when none was chosen.
+var traits
 
 func _init(
 	p_wilson_place_id,
@@ -42,7 +44,8 @@ func _init(
 	p_actor_relationship_seeds: Array = [],
 	p_environment_weather_elapsed: float = 0.0,
 	p_environment_weather_planned_duration: float = 0.0,
-	p_environment_weather_transition_index: int = 0
+	p_environment_weather_transition_index: int = 0,
+	p_traits = null
 ) -> void:
 	assert(p_wilson_place_id != null, "SimulationBootstrapDefinition requires Wilson place id")
 	assert(is_finite(p_wilson_body_vitality) and p_wilson_body_vitality >= 0.0 and p_wilson_body_vitality <= 1.0, "Wilson body vitality must be within [0,1]")
@@ -72,3 +75,4 @@ func _init(
 	environment_weather_elapsed = p_environment_weather_elapsed
 	environment_weather_planned_duration = p_environment_weather_planned_duration
 	environment_weather_transition_index = p_environment_weather_transition_index
+	traits = p_traits

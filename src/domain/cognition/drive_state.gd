@@ -2,31 +2,44 @@ class_name DriveState
 extends RefCounted
 
 const DriveAdvanceResult = preload("res://src/domain/cognition/drive_advance_result.gd")
+const NeedSet = preload("res://src/domain/content/need_set.gd")
 
 enum UrgencyBand { CALM, PRESSING, URGENT }
 
+## Ids of the core needs that code still names; the set of needs itself is data.
 const HUNGER: StringName = &"hunger"
 const ENERGY: StringName = &"energy"
 const COMFORT: StringName = &"comfort"
 const STIMULATION: StringName = &"stimulation"
-const DRIVE_IDS: Array[StringName] = [HUNGER, ENERGY, COMFORT, STIMULATION]
 
 const PRESSING_ENTER := 0.55
 const PRESSING_EXIT := 0.45
 const URGENT_ENTER := 0.80
 const URGENT_EXIT := 0.70
 
+var _need_ids: Array[StringName]
 var _values: Dictionary = {}
 var _bands: Dictionary = {}
 
 
-func _init(initial_values: Dictionary = {}) -> void:
-	for drive_id in DRIVE_IDS:
+func _init(initial_values: Dictionary = {}, need_set = null) -> void:
+	_need_ids = (need_set if need_set != null else NeedSet.core()).ids()
+	for drive_id in initial_values:
+		assert(_need_ids.has(drive_id), "Unknown drive: %s" % String(drive_id))
+	for drive_id in _need_ids:
 		var value := float(initial_values.get(drive_id, 0.0))
 		assert(is_finite(value), "Drive values must be finite")
 		assert(value >= 0.0 and value <= 1.0, "Drive values must be within [0,1]")
 		_values[drive_id] = value
 		_bands[drive_id] = _band_from_value(value)
+
+
+func need_ids() -> Array[StringName]:
+	return _need_ids.duplicate()
+
+
+func has_need(drive_id: StringName) -> bool:
+	return _values.has(drive_id)
 
 
 func value(drive_id: StringName) -> float:
@@ -59,7 +72,7 @@ func advance(elapsed: float, rates_per_second: Dictionary) -> DriveAdvanceResult
 	assert(is_finite(elapsed) and elapsed >= 0.0, "Drive advance elapsed must be finite and non-negative")
 	var previous := snapshot_values()
 	var crossings: Array[StringName] = []
-	for drive_id in DRIVE_IDS:
+	for drive_id in _need_ids:
 		var rate := float(rates_per_second.get(drive_id, 0.0))
 		assert(is_finite(rate), "Drive progression rates must be finite")
 		var previous_band := int(_bands[drive_id])
@@ -77,7 +90,7 @@ func snapshot_values() -> Dictionary:
 
 
 func restore_values(values: Dictionary) -> void:
-	for drive_id in DRIVE_IDS:
+	for drive_id in _need_ids:
 		assert(values.has(drive_id), "Drive snapshot missing %s" % String(drive_id))
 		set_value(drive_id, float(values[drive_id]))
 
@@ -111,4 +124,4 @@ func _band_with_hysteresis(previous_band: int, drive_value: float) -> int:
 
 
 func _assert_drive(drive_id: StringName) -> void:
-	assert(DRIVE_IDS.has(drive_id), "Unknown drive: %s" % String(drive_id))
+	assert(_values.has(drive_id), "Unknown drive: %s" % String(drive_id))

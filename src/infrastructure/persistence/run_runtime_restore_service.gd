@@ -35,7 +35,7 @@ func restore(
 			["Run lifecycle and Director/player snapshots must be supplied together"]
 		)
 
-	var simulation = SimulationSnapshotService.new().restore(simulation_snapshot)
+	var simulation = SimulationSnapshotService.new().restore(simulation_snapshot, content.need_set())
 	if simulation == null:
 		return RunRuntimeRestoreResult.failure(
 			&"simulation_restore_failed",

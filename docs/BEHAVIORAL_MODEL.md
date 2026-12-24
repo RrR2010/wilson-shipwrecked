@@ -66,7 +66,7 @@ This is a functional description, not a mandated runtime pipeline.
 
 ---
 
-The decision system, emotions, agenda, profiles, thirst, project unlocking and search behaviour below were accepted on 2026-12-24 (#131, #133) and are **not implemented**; `DISCOVERY_STATUS.md` describes the running code.
+The decision system, emotions, agenda, profiles, thirst, project unlocking and search behaviour below were accepted on 2026-12-24 (#131, #133) and are **not implemented** in the running scene; `DISCOVERY_STATUS.md` describes what exists headless.
 
 ---
 
@@ -219,7 +219,7 @@ The core drives are intentionally small:
 
 ```text
 hunger
-thirst (admitted 2026-12-24, not implemented; fire and cooking come later)
+thirst (admitted 2026-12-24; fire and cooking come later)
 energy
 comfort
 stimulation

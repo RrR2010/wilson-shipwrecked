@@ -23,6 +23,7 @@ const PresenceRelationship = preload("res://src/domain/cognition/presence_relati
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const ProjectStore = preload("res://src/domain/projects/project_store.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
+const NeedSet = preload("res://src/domain/content/need_set.gd")
 const SimulationOwnerSet = preload("res://src/application/bootstrap/simulation_owner_set.gd")
 const SimulationBootstrapResult = preload("res://src/application/bootstrap/simulation_bootstrap_result.gd")
 
@@ -32,10 +33,16 @@ const SimulationBootstrapResult = preload("res://src/application/bootstrap/simul
 
 ## run_random is copied so callers cannot keep mutating the run's decision counter
 ## after bootstrap. Null means a fresh run with seed 0 and decision 0.
-func bootstrap(definition, run_random = null):
+## need_set is the content's needs; null means the core needs.
+func bootstrap(definition, run_random = null, need_set = null):
 	assert(definition != null, "bootstrap requires SimulationBootstrapDefinition")
 	var run_random_source = run_random if run_random != null else RunRandomState.new()
 	assert(run_random_source is RunRandomState, "bootstrap requires RunRandomState")
+
+	var needs = need_set if need_set != null else NeedSet.core()
+	for need_id in definition.drive_values:
+		if not needs.has(need_id):
+			return SimulationBootstrapResult.failure(&"unknown_need", ["Initial value for unknown need: %s" % String(need_id)])
 
 	var entities = EntityStore.new()
 	for seed in definition.entity_seeds:
@@ -123,7 +130,7 @@ func bootstrap(definition, run_random = null):
 		beliefs,
 		intentions,
 		WilsonBodyState.new(definition.wilson_body_vitality),
-		DriveState.new(definition.drive_values),
+		DriveState.new(definition.drive_values, needs),
 		projects,
 		associations,
 		habits,
@@ -133,5 +140,6 @@ func bootstrap(definition, run_random = null):
 		dynamic_processes,
 		actors,
 		actor_relationships,
-		RunRandomState.new(run_random_source.run_seed, run_random_source.decision_number)
+		RunRandomState.new(run_random_source.run_seed, run_random_source.decision_number),
+		definition.traits
 	))

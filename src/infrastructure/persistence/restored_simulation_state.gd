@@ -22,6 +22,8 @@ var actors
 var actor_relationships
 var epistemic_projection
 var run_random
+## Null when no profile was chosen.
+var traits
 
 
 func _init(
@@ -42,7 +44,8 @@ func _init(
 	p_actors,
 	p_actor_relationships,
 	p_epistemic_projection,
-	p_run_random = null
+	p_run_random = null,
+	p_traits = null
 ) -> void:
 	entities = p_entities
 	relations = p_relations
@@ -62,3 +65,4 @@ func _init(
 	actor_relationships = p_actor_relationships
 	epistemic_projection = p_epistemic_projection
 	run_random = p_run_random
+	traits = p_traits

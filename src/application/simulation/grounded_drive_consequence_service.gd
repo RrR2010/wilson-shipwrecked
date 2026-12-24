@@ -26,6 +26,7 @@ func _init(drive_state, definitions: Array, resource_query = null) -> void:
 	var seen: Dictionary = {}
 	for definition in _definitions:
 		assert(definition != null and definition.has_method("matches"), "Drive consequences require valid definitions")
+		assert(drive_state.has_need(definition.drive_id), "Drive consequence names an unknown drive: %s" % String(definition.drive_id))
 		var key: String = definition.stable_key()
 		assert(not seen.has(key), "Duplicate drive consequence definition: %s" % key)
 		seen[key] = true

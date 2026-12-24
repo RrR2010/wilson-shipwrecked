@@ -6,6 +6,7 @@ const PropertyInputSelector = preload("res://src/domain/physical/property_input_
 const EntityDefinition = preload("res://src/domain/content/entity_definition.gd")
 const MaterialDefinition = preload("res://src/domain/content/material_definition.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
+const NeedSet = preload("res://src/domain/content/need_set.gd")
 
 ## Validated authored-definition registry.
 ## Definitions may be registered only during bootstrap; seal() makes accidental
@@ -26,6 +27,9 @@ var _weather_transition_definitions: Dictionary = {}
 var _environmental_response_definitions: Dictionary = {}
 var _protection_rule_definitions: Dictionary = {}
 var _relation_failure_definitions: Dictionary = {}
+var _need_definitions: Dictionary = {}
+var _need_relief_definitions: Dictionary = {}
+var _wilson_profile_definitions: Dictionary = {}
 var _sealed := false
 
 
@@ -157,6 +161,46 @@ func register_relation_failure_definition(definition) -> MutationResult:
 	return _register_named_definition(_relation_failure_definitions, definition, &"relation_failure_definition_registered", &"duplicate_relation_failure_definition")
 
 
+## A need added on top of the core needs.
+func register_need_definition(definition) -> MutationResult:
+	if not _sealed and NeedSet.core().has(definition.id):
+		return MutationResult.failure(&"duplicate_need_definition", ["Need %s is already a core need" % String(definition.id)])
+	return _register_named_definition(_need_definitions, definition, &"need_definition_registered", &"duplicate_need_definition")
+
+
+## A DriveConsequenceDefinition authored as content.
+func register_need_relief_definition(definition) -> MutationResult:
+	if _sealed:
+		return _sealed_failure()
+	var key := StringName(definition.stable_key())
+	if _need_relief_definitions.has(key):
+		return MutationResult.failure(&"duplicate_need_relief_definition", ["Duplicate need relief: %s" % definition.stable_key()])
+	_need_relief_definitions[key] = definition
+	return MutationResult.success(&"need_relief_definition_registered", definition)
+
+
+func register_wilson_profile_definition(definition) -> MutationResult:
+	return _register_named_definition(_wilson_profile_definitions, definition, &"wilson_profile_definition_registered", &"duplicate_wilson_profile_definition")
+
+
+func need_set():
+	return NeedSet.core().extended(_need_definitions.values())
+
+
+func need_relief_definitions() -> Array:
+	var result: Array = _need_relief_definitions.values()
+	result.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
+	return result
+
+
+func get_wilson_profile_definition(profile_id: StringName):
+	return _wilson_profile_definitions.get(profile_id)
+
+
+func wilson_profile_ids() -> Array[String]:
+	return _named_definition_ids(_wilson_profile_definitions)
+
+
 func seal() -> MutationResult:
 	if not _property_definitions.is_empty():
 		var property_validation = _validate_property_references()
@@ -185,6 +229,9 @@ func seal() -> MutationResult:
 					return MutationResult.failure(&"unknown_odds_role", ["Odds role %s is not a role of %s" % [String(term.role_name), resolution.action_id.sort_key()]])
 				if not _property_definitions.has(term.property_id.key()):
 					return MutationResult.failure(&"missing_property_definition", ["Missing odds property definition %s" % term.property_id.sort_key()])
+	var need_validation = _validate_needs()
+	if not need_validation.ok:
+		return need_validation
 	_sealed = true
 	return MutationResult.success(&"content_registry_sealed")
 
@@ -260,6 +307,25 @@ func _validate_environment_references() -> MutationResult:
 		if not _property_definitions.has(definition.monitored_property.key()):
 			return MutationResult.failure(&"missing_property_definition", ["Missing relation-failure monitored property for %s" % String(definition.id)])
 	return MutationResult.success(&"environment_references_valid")
+
+
+func _validate_needs() -> MutationResult:
+	var needs = need_set()
+	var relieved: Dictionary = {}
+	for relief in _need_relief_definitions.values():
+		if not needs.has(relief.drive_id):
+			return MutationResult.failure(&"unknown_need", ["Relief names unknown need %s" % String(relief.drive_id)])
+		if not _action_definitions.has(relief.action_id.key()):
+			return MutationResult.failure(&"missing_action_definition", ["Missing action definition for %s" % relief.action_id.sort_key()])
+		if not _event_definitions.has(relief.event_type.key()):
+			return MutationResult.failure(&"missing_event_definition", ["Missing event definition for %s" % relief.event_type.sort_key()])
+		if relief.relief_property_id != null and not _property_definitions.has(relief.relief_property_id.key()):
+			return MutationResult.failure(&"missing_property_definition", ["Missing relief property definition %s" % relief.relief_property_id.sort_key()])
+		relieved[relief.drive_id] = true
+	for need_id in _need_definitions:
+		if not relieved.has(need_id):
+			return MutationResult.failure(&"unrelievable_need", ["Need %s has nothing to relieve it" % String(need_id)])
+	return MutationResult.success(&"needs_valid")
 
 
 func is_sealed() -> bool:
