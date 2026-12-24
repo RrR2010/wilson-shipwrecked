@@ -74,20 +74,10 @@ func advance(elapsed: float, in_view_keys: Dictionary) -> bool:
 ## A newer contradictory observation lowers prior quantity confidence.
 func quantity_expectation(subject) -> int:
 	assert(subject != null, "quantity_expectation requires subject")
-	var strongest := -1.0
-	var expected: Variant = null
-	var age := 0.0
-	for entry in entries():
-		var claim = entry.proposition.claim
-		if claim.kind != EpistemicClaim.Kind.QUANTITY or not claim.subject.equals(subject):
-			continue
-		if entry.confidence > strongest:
-			strongest = entry.confidence
-			expected = claim.value
-			age = entry.observed_age
-	if expected == null or float(expected) > 0.0:
+	var entry = _strongest_quantity_entries().get(subject.key())
+	if entry == null:
 		return Expectation.STOCKED_OR_UNKNOWN
-	return Expectation.STALE_EMPTY if age >= EMPTY_STALE_SECONDS else Expectation.EMPTY
+	return _expectation_of(entry)
 
 func get_entry(proposition):
 	assert(proposition != null, "get_entry requires proposition")
@@ -102,12 +92,33 @@ func entry_count() -> int:
 	return _entries.size()
 
 
-func _stale_subject_keys() -> Dictionary:
-	var result := {}
-	for entry in entries():
+func _expectation_of(entry) -> int:
+	var expected: Variant = entry.proposition.claim.value
+	if expected == null or float(expected) > 0.0:
+		return Expectation.STOCKED_OR_UNKNOWN
+	return Expectation.STALE_EMPTY if entry.observed_age >= EMPTY_STALE_SECONDS else Expectation.EMPTY
+
+
+## One unsorted pass, so per-step aging does not sort the whole store. Ties on
+## confidence resolve to the smallest sort_key, matching the first sorted entry.
+func _strongest_quantity_entries() -> Dictionary:
+	var best := {}
+	for entry in _entries.values():
 		var claim = entry.proposition.claim
 		if claim.kind != EpistemicClaim.Kind.QUANTITY:
 			continue
-		if quantity_expectation(claim.subject) == Expectation.STALE_EMPTY:
-			result[claim.subject.key()] = true
+		var key = claim.subject.key()
+		var current = best.get(key)
+		if current == null or entry.confidence > current.confidence \
+				or (entry.confidence == current.confidence and entry.proposition.sort_key() < current.proposition.sort_key()):
+			best[key] = entry
+	return best
+
+
+func _stale_subject_keys() -> Dictionary:
+	var result := {}
+	var best := _strongest_quantity_entries()
+	for key in best:
+		if _expectation_of(best[key]) == Expectation.STALE_EMPTY:
+			result[key] = true
 	return result
