@@ -463,7 +463,7 @@ Execution coordinators do not own durable gameplay truth. They derive requests/t
 
 A newly selected intention does not imply that incompatible physical execution must start in the same instant. If Wilson is still inside a semantic action/reaction recovery or expression beat that is defined as occupying him, the next physical execution may remain pending until that phase completes or is validly interrupted. This is semantic scheduling, not renderer authority.
 
-One generic step executor advances an activity (move, fetch, act) instead of per-intention executors (not implemented). Every step has a time limit, and every rejected start or failed movement raises `ACTION_INVALIDATION` with a reason, so Wilson never waits silently.
+One generic step executor advances an activity (move, fetch, act) instead of per-intention executors (implemented headless, #143; the current scene still uses its own executors). Every step has a time limit, and every rejected start or failed movement raises `ACTION_INVALIDATION` with a reason, so Wilson never waits silently.
 
 The orchestrator must not spin indefinitely inside one macrocycle trying candidate after candidate. Retry/reconsideration is bounded and traceable.
 

@@ -26,9 +26,28 @@ func advance(current_intention) -> Dictionary:
 	return _dispatch(&"advance", current_intention)
 
 
-func _dispatch(method: StringName, current_intention) -> Dictionary:
+## Timed progression for delegates that need it; others advance as before.
+func advance_activity(current_intention, elapsed: float) -> Dictionary:
+	return _dispatch(&"advance_activity", current_intention, elapsed)
+
+
+func commit_rejected(current_intention, execution_id: StringName) -> Dictionary:
 	for delegate in _delegates:
-		var result: Dictionary = delegate.call(method, current_intention)
+		if not delegate.has_method("commit_rejected"):
+			continue
+		var result: Dictionary = delegate.commit_rejected(current_intention, execution_id)
+		if bool(result.get("handled", false)):
+			return result
+	return {"handled": false}
+
+
+func _dispatch(method: StringName, current_intention, elapsed: float = 0.0) -> Dictionary:
+	for delegate in _delegates:
+		var result: Dictionary
+		if method == &"advance_activity":
+			result = delegate.advance_activity(current_intention, elapsed) if delegate.has_method(method) else delegate.advance(current_intention)
+		else:
+			result = delegate.call(method, current_intention)
 		if bool(result.get("handled", false)):
 			return result
 	return {

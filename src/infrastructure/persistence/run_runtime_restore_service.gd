@@ -50,7 +50,8 @@ func restore(
 		simulation.current_intention,
 		content,
 		simulation.environment,
-		simulation.dynamic_processes
+		simulation.dynamic_processes,
+		simulation.run_random
 	)
 	if not composition_result.ok:
 		return RunRuntimeRestoreResult.failure(

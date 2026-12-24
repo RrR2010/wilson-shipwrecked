@@ -174,8 +174,17 @@ func seal() -> MutationResult:
 	for resolution in _action_resolution_definitions.values():
 		if not _action_definitions.has(resolution.action_id.key()):
 			return MutationResult.failure(&"missing_action_definition", ["Missing action definition for %s" % resolution.action_id.sort_key()])
-		if not _event_definitions.has(resolution.event_type.key()):
-			return MutationResult.failure(&"missing_event_definition", ["Missing event definition for %s" % resolution.event_type.sort_key()])
+		var roles: Array[StringName] = _action_definitions[resolution.action_id.key()].roles
+		for outcome in resolution.outcomes:
+			if not _event_definitions.has(outcome.event_type.key()):
+				return MutationResult.failure(&"missing_event_definition", ["Missing event definition for %s" % outcome.event_type.sort_key()])
+			if outcome.odds == null:
+				continue
+			for term in outcome.odds.terms:
+				if not roles.has(term.role_name):
+					return MutationResult.failure(&"unknown_odds_role", ["Odds role %s is not a role of %s" % [String(term.role_name), resolution.action_id.sort_key()]])
+				if not _property_definitions.has(term.property_id.key()):
+					return MutationResult.failure(&"missing_property_definition", ["Missing odds property definition %s" % term.property_id.sort_key()])
 	_sealed = true
 	return MutationResult.success(&"content_registry_sealed")
 

@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **175 PASS / 175 TOTAL** on branch `runtime/152-materials` from main 695ad9f (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 175 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v14.
+Latest recorded strict local validation: **177 PASS / 177 TOTAL** on branch `runtime/143-step-executor` synced with main 54fc7c3 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 177 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v15.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -311,7 +311,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v14
+SimulationSnapshotService schema:      v15
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -352,11 +352,11 @@ Do not implement these merely to clear a backlog.
 
 ## Accepted and not implemented (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 3 landed separately: keyed draws; content-declared entities with perceivable tags loaded as a headless test island that nothing consumes yet; and the headless decision core described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 4 landed separately: keyed draws; content-declared entities with perceivable tags loaded as a headless test island that nothing consumes yet; and the headless decision core and step executor described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
 
 ```text
 decision core wired into a running scene (the router still takes the maximum by fixed scope precedence)
-generic candidate source and step executor; ordered action outcomes and failure
+generic candidate source (it must also derive the fetch chain)
 thirst, data-defined needs, traits and player-chosen profiles
 experience ledger, reach/rungs, wants, emotions
 last-seen locations and searching (pulls forward negative/absence evidence)
@@ -365,6 +365,16 @@ project unlock by need and inspired project ideas
 derived capability/interaction graph
 systemic test island and its success criteria
 ```
+
+---
+
+## Step executor and ordered outcomes (#143; headless only)
+
+`ActivityStepExecutor` advances the current intention's activity steps (`MOVE`, `FETCH`, `ACT`; at most four) from authored data. A rejected move or start, a blocked or invalid route, a refused World commit, an interrupted execution and a step time limit each end the activity with `ACTION_INVALIDATION` and a reason. Steps and step time are in the simulation snapshot, so an activity restores mid-way.
+
+`ActionResolutionDefinition` holds an ordered outcome list chosen at commit: first entry whose World-truth condition holds and whose keyed draw falls inside `clamp(bias + Σ weight × participant property, 0, 1)`; the last entry always applies. Proof: `tests/headless/fixtures/step_executor_island.json`.
+
+Nothing in the current scene uses either: its per-intention executors are unchanged and no candidate source emits steps. A rejected start yields the trigger and reason but no perceptual evidence; only committed outcomes are perceived. A suspended intention is still not persisted.
 
 ---
 

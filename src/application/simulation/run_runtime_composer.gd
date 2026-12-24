@@ -19,6 +19,8 @@ const ExposureResolver = preload("res://src/domain/physical/exposure_resolver.gd
 const RequirementPredicateEvaluator = preload("res://src/domain/actions/requirement_predicate_evaluator.gd")
 const ActionAttemptabilityService = preload("res://src/domain/actions/action_attemptability_service.gd")
 const ActionExecutionService = preload("res://src/domain/actions/action_execution_service.gd")
+const ActionOutcomeSelector = preload("res://src/domain/actions/action_outcome_selector.gd")
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const PerceptionService = preload("res://src/domain/cognition/perception_service.gd")
 const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
@@ -48,7 +50,8 @@ func compose(
 	current_intention,
 	content,
 	environment = null,
-	dynamic_processes = null
+	dynamic_processes = null,
+	run_random = null
 ):
 	assert(entities != null, "compose requires EntityStore")
 	assert(relations != null, "compose requires WorldRelationStore")
@@ -72,7 +75,8 @@ func compose(
 	var property_values = EffectivePropertyValueResolver.new(query, profiles)
 	var evaluator = RequirementPredicateEvaluator.new(query, profiles, property_values)
 	var attemptability = ActionAttemptabilityService.new(evaluator)
-	var execution = ActionExecutionService.new(attemptability)
+	var outcome_selector = ActionOutcomeSelector.new(evaluator, property_values, run_random if run_random != null else RunRandomState.new())
+	var execution = ActionExecutionService.new(attemptability, outcome_selector)
 	var commands = DefaultWorldCommandPort.new(entities, relations, query)
 	var invalidator = DerivedStateInvalidator.new(profiles, composition_dependencies)
 	var perception_access = CoarsePerceptionAccessResolver.new(query)

@@ -4,6 +4,7 @@ extends RefCounted
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const DomainValueCodec = preload("res://src/infrastructure/persistence/domain_value_codec.gd")
 const SimulationBootstrapDefinition = preload("res://src/application/bootstrap/simulation_bootstrap_definition.gd")
 const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
@@ -58,7 +59,10 @@ func decode(snapshot: Dictionary) -> SimulationBootstrapDefinition:
 	var intention_seed = null
 	var intention_record = snapshot.get("current_intention")
 	if intention_record != null:
-		intention_seed = IntentionBootstrapSeed.new(_codec.decode(intention_record["intention_id"]), _decode_binding(intention_record["bindings"]), StringName(intention_record["selected_step_id"]))
+		var steps: Array = []
+		for record in intention_record["steps"]:
+			steps.append(ActivityStep.new(int(record["kind"]), StringName(record["role"]), StringName(record["resolution_id"]), float(record["time_limit"])))
+		intention_seed = IntentionBootstrapSeed.new(_codec.decode(intention_record["intention_id"]), _decode_binding(intention_record["bindings"]), StringName(intention_record["selected_step_id"]), steps, float(intention_record["step_elapsed"]))
 
 	var project_seeds: Array = []
 	for record in snapshot.get("projects", []):

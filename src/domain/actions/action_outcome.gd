@@ -11,6 +11,8 @@ var action_id
 var bindings
 var effects: Array
 var event_type
+## Which entry of the authored outcome list was chosen.
+var outcome_id: StringName
 
 
 func _init(
@@ -18,7 +20,8 @@ func _init(
 	p_action_id,
 	p_bindings,
 	p_effects: Array,
-	p_event_type
+	p_event_type,
+	p_outcome_id: StringName = &"default"
 ) -> void:
 	assert(p_execution_id != &"", "ActionOutcome requires execution id")
 	assert(p_action_id != null, "ActionOutcome requires action id")
@@ -32,3 +35,4 @@ func _init(
 	bindings = p_bindings.duplicate_binding()
 	effects = p_effects.duplicate()
 	event_type = p_event_type
+	outcome_id = p_outcome_id

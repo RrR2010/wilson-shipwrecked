@@ -9,11 +9,14 @@ const ActionOutcome = preload("res://src/domain/actions/action_outcome.gd")
 
 var _attemptability
 var _states: Dictionary = {}
+var _outcome_selector
 
 
-func _init(attemptability_service) -> void:
+## `outcome_selector` is required only for resolutions with more than one outcome.
+func _init(attemptability_service, outcome_selector = null) -> void:
 	assert(attemptability_service != null, "ActionExecutionService requires attemptability service")
 	_attemptability = attemptability_service
+	_outcome_selector = outcome_selector
 
 
 func start(execution_id: StringName, action_definition, resolution_definition, bindings):
@@ -103,18 +106,28 @@ func advance(execution_id: StringName, elapsed: float):
 		state.committed = true
 		if not state.outcome_emitted:
 			state.outcome_emitted = true
+			var chosen = _choose_outcome(state)
 			outcome = ActionOutcome.new(
 				state.execution_id,
 				state.action_definition.id,
 				state.bindings,
-				state.resolution_definition.effects,
-				state.resolution_definition.event_type
+				chosen.effects,
+				chosen.event_type,
+				chosen.id
 			)
 
 	if state.elapsed >= state.resolution_definition.duration:
 		state.completed = true
 
 	return ActionProgressResult.new(execution_id, progress, state.committed, state.completed, outcome, false)
+
+
+func _choose_outcome(state):
+	var outcomes: Array = state.resolution_definition.outcomes
+	if outcomes.size() == 1:
+		return outcomes[0]
+	assert(_outcome_selector != null, "Ordered outcomes require an outcome selector")
+	return _outcome_selector.select(outcomes, state.bindings, state.execution_id)
 
 
 func can_interrupt(execution_id: StringName) -> bool:
