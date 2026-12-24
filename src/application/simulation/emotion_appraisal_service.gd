@@ -1,0 +1,166 @@
+class_name EmotionAppraisalService
+extends RefCounted
+
+## Appraises what Wilson perceived against what he wanted, expected and values,
+## and raises short-lived emotions about a subject. Lasting effects go to the
+## ledger, beliefs and, for another actor he blames, associations. It reads no
+## World truth.
+
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const AssociationImpact = preload("res://src/domain/cognition/association_impact.gd")
+const Emotion = preload("res://src/domain/content/emotion_definition.gd")
+const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
+
+## Calibration starts.
+const FULL_HARM := 0.5
+const FULL_RELIEF := 0.5
+const FULL_EFFORT_TRIES := 3.0
+## Stake of losing or being kept from something he was only pursuing.
+const PURSUED_STAKE := 0.5
+const ASSOCIATION_SCALE := 0.5
+const BLAME := -0.2
+
+var _emotions
+var _content
+var _beliefs
+var _associations
+var _drives
+var _intentions
+var _actor_role: StringName
+
+
+func _init(emotions, content, beliefs, associations, drives, intention_store, actor_role: StringName = &"actor") -> void:
+	assert(emotions != null and content != null and beliefs != null, "EmotionAppraisalService requires emotions, content and beliefs")
+	assert(associations != null and drives != null and intention_store != null, "EmotionAppraisalService requires associations, drives and agenda")
+	_emotions = emotions
+	_content = content
+	_beliefs = beliefs
+	_associations = associations
+	_drives = drives
+	_intentions = intention_store
+	_actor_role = actor_role
+
+
+## `records` are the step's ExperienceRecorder entries of his own acts. Returns
+## the emotions raised.
+func appraise(perception_result, records: Array, elapsed: float) -> Array:
+	_emotions.advance(elapsed)
+	var raised: Array = []
+	for record in records:
+		_answer(record)
+	for record in records:
+		_appraise_own(record, raised)
+	var believed = null
+	for observed in perception_result.observed_events:
+		var actor = observed.perceived_bindings.get(_actor_role)
+		if actor == null or actor.equals(RuntimeWorldRef.wilson()):
+			continue
+		if believed == null:
+			believed = BelievedWorld.new(_beliefs)
+		_appraise_other(observed, actor, believed, raised)
+	return raised
+
+
+## What he just did vents the emotions that called for it.
+func _answer(record: Dictionary) -> void:
+	var action = _content.get_action_definition_by_name(record["action"])
+	if action == null:
+		return
+	for called in Responses.called_for(_emotions, _content, action, record["bindings"], record["kinds"]):
+		_emotions.mark_answered(called[0])
+
+
+func _appraise_own(record: Dictionary, raised: Array) -> void:
+	if not record["bindings"].has(Responses.TARGET):
+		return
+	var target = record["bindings"].get_subject(Responses.TARGET)
+	var kind: StringName = record["kinds"].get(Responses.TARGET, &"")
+	var action: StringName = record["action"]
+	var harm: float = record["harm"]
+	if harm > 0.0:
+		# Fear is about the kind: whatever else looks like it frightens him too.
+		_raise(Emotion.HARM_EXPECTED, minf(1.0, harm / FULL_HARM), target, raised, [null, kind, action, harm])
+	var blocked_stake := func(rule: Dictionary) -> float:
+		return maxf(_bodily_pressure(), minf(1.0, (record["times"] - rule["after"] + 1) / FULL_EFFORT_TRIES))
+	_raise_on_event(Emotion.GOAL_BLOCKED, record["outcome"], record["times"], blocked_stake, target, raised, [target, kind, action, 0.0])
+	var felt := 0.0
+	for need_id in record["relief"]:
+		felt += float(record["relief"][need_id])
+	if felt <= 0.0:
+		return
+	if not record["expected"]:
+		_raise(Emotion.BETTER_THAN_EXPECTED, minf(1.0, felt / FULL_RELIEF), target, raised, [target, kind, action, 0.0])
+	if record["failures"] > 0:
+		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, record["failures"] / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0])
+
+
+## Another actor's act: blame it for what was taken or for what kept him from it.
+func _appraise_other(observed, actor, believed, raised: Array) -> void:
+	var event: StringName = observed.event_type.value
+	var roles: Array = observed.perceived_bindings.keys()
+	roles.sort_custom(func(a, b): return String(a) < String(b))
+	for role in roles:
+		var thing = observed.perceived_bindings[role]
+		if role == _actor_role or thing.equals(RuntimeWorldRef.wilson()):
+			continue
+		var association = _associations.get_association(thing)
+		var attachment: float = 0.0 if association == null else float(association["attachment"])
+		var pursued := _pursues(thing)
+		var about: Array = [actor, believed.kind_of(actor), &"", 0.0]
+		var before := raised.size()
+		if attachment > 0.0 or pursued:
+			var stake := maxf(attachment, PURSUED_STAKE if pursued else 0.0)
+			_raise_on_event(Emotion.LOST_VALUED, event, 1, func(_rule): return stake, actor, raised, about)
+		if pursued:
+			var stake := maxf(PURSUED_STAKE, _bodily_pressure())
+			_raise_on_event(Emotion.GOAL_BLOCKED, event, -1, func(_rule): return stake, actor, raised, about)
+		if raised.size() > before:
+			_associations.apply_impact(AssociationImpact.new(actor, BLAME, 0.0, 1.0, observed.execution_id))
+
+
+## Raises every emotion this appraisal feeds. `about` is [subject, kind, action, harm].
+func _raise(appraisal: StringName, stake: float, felt_about, raised: Array, about: Array) -> void:
+	for definition in _content.emotion_definitions():
+		if definition.appraisals.has(appraisal):
+			_apply(definition, appraisal, stake, felt_about, raised, about)
+
+
+## As _raise, for appraisals content ties to events. A negative `times` skips the
+## repetition an own attempt needs.
+func _raise_on_event(appraisal: StringName, event: StringName, times: int, stake: Callable, felt_about, raised: Array, about: Array) -> void:
+	for definition in _content.emotion_definitions():
+		var rule = definition.appraisals.get(appraisal)
+		if rule == null or not rule["events"].has(event) or (times >= 0 and times < rule["after"]):
+			continue
+		_apply(definition, appraisal, stake.call(rule), felt_about, raised, about)
+
+
+func _apply(definition, appraisal: StringName, stake: float, felt_about, raised: Array, about: Array) -> void:
+	var association = _associations.get_association(felt_about)
+	var valence: float = 0.0 if association == null else float(association["valence"])
+	var pleasant: bool = appraisal == Emotion.BETTER_THAN_EXPECTED or appraisal == Emotion.REACHED_AFTER_EFFORT
+	var scale := 1.0 + ASSOCIATION_SCALE * maxf(0.0, valence if pleasant else -valence)
+	var intensity: float = definition.appraisals[appraisal]["intensity"] * (0.5 + 0.5 * clampf(stake, 0.0, 1.0)) * scale
+	var state = _emotions.raise(definition.id, appraisal, intensity, definition.fade_seconds, about[0], about[1], about[2], about[3])
+	if not raised.has(state):
+		raised.append(state)
+
+
+func _pursues(thing) -> bool:
+	var held: Array = _intentions.wants()
+	if _intentions.has_current():
+		held.append(_intentions.current())
+	return held.any(func(entry): return entry.bindings.role_names().any(
+		func(role): return entry.bindings.get_subject(role).equals(thing)
+	))
+
+
+func _bodily_pressure() -> float:
+	var boredom: Array = _content.need_set().boredom_ids()
+	var result := 0.0
+	for need_id in _drives.need_ids():
+		if not boredom.has(need_id):
+			result = maxf(result, Rules.pressure(_drives.urgency(need_id)))
+	return result

@@ -24,6 +24,7 @@ const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const ProjectStore = preload("res://src/domain/projects/project_store.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
+const EmotionStore = preload("res://src/domain/cognition/emotion_store.gd")
 const NeedSet = preload("res://src/domain/content/need_set.gd")
 const SimulationOwnerSet = preload("res://src/application/bootstrap/simulation_owner_set.gd")
 const SimulationBootstrapResult = preload("res://src/application/bootstrap/simulation_bootstrap_result.gd")
@@ -135,6 +136,10 @@ func bootstrap(definition, run_random = null, need_set = null):
 	if not experience_result.ok:
 		return SimulationBootstrapResult.failure(experience_result.code, experience_result.diagnostics)
 
+	var emotions = EmotionStore.new()
+	for state in definition.emotion_seeds:
+		emotions.restore_entry(state)
+
 	return SimulationBootstrapResult.success(SimulationOwnerSet.new(
 		entities,
 		relations,
@@ -154,5 +159,6 @@ func bootstrap(definition, run_random = null, need_set = null):
 		actor_relationships,
 		RunRandomState.new(run_random_source.run_seed, run_random_source.decision_number),
 		definition.traits,
-		experience
+		experience,
+		emotions
 	))

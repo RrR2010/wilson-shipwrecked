@@ -18,6 +18,8 @@ const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
+const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
+const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_SUBJECTS := 12
@@ -38,11 +40,14 @@ var _random
 var _curiosity: float
 var _risk_tolerance: float
 var _actor_role: StringName
+## EmotionStore and Wilson's body, read only; null runs without them.
+var _emotions
+var _body
 
 
 ## `self_state` answers `holds(subject, relation_name)`; `random` is the run's
 ## persisted decision counter, used only to rotate which subjects the caps skip.
-func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor") -> void:
+func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor", emotions = null, body = null) -> void:
 	assert(beliefs != null and ledger != null and drives != null, "ExperienceCandidateSource requires Wilson's own state")
 	assert(content != null and self_state != null and random != null, "ExperienceCandidateSource requires content, self state and run random")
 	_beliefs = beliefs
@@ -54,6 +59,8 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 	_curiosity = clampf(curiosity, 0.0, 1.0)
 	_risk_tolerance = clampf(risk_tolerance, 0.0, 1.0)
 	_actor_role = actor_role
+	_emotions = emotions
+	_body = body
 
 
 func generate() -> Array:
@@ -71,8 +78,31 @@ func generate() -> Array:
 			var plan = _plan(action, resolution, bindings, evaluator)
 			if plan != null:
 				plans.append([bindings, plan])
-		for planned in _rotate(plans, MAX_BINDINGS_PER_ACTION):
+		var offered: Array = _rotate(plans, MAX_BINDINGS_PER_ACTION)
+		offered.append_array(_answers(action, resolution, roles, believed, evaluator, offered))
+		for planned in offered:
 			result.append(_candidate(action, planned[0], planned[1], believed))
+	return result
+
+
+## What an emotion calls for is never lost to the caps: the act on its subject.
+func _answers(action, resolution, roles: Array, believed, evaluator, offered: Array) -> Array:
+	var result: Array = []
+	if _emotions == null or _emotions.active().is_empty() or roles != [Responses.TARGET]:
+		return result
+	var seen := {}
+	for planned in offered:
+		seen[planned[0].stable_key()] = true
+	for subject in believed.known_subjects():
+		var bindings = RoleBinding.new()
+		bindings.bind(Responses.TARGET, subject)
+		if seen.has(bindings.stable_key()):
+			continue
+		if Responses.called_for(_emotions, _content, action, bindings, {Responses.TARGET: believed.kind_of(subject)}).is_empty():
+			continue
+		var plan = _plan(action, resolution, bindings, evaluator)
+		if plan != null:
+			result.append([bindings, plan])
 	return result
 
 
@@ -209,12 +239,32 @@ func _candidate(action, bindings, steps: Array, believed):
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
 	var tiredness := Rules.pressure(_drives.urgency(DriveState.ENERGY)) if _drives.has_need(DriveState.ENERGY) else 0.0
+	if _body != null:
+		# A weakened body finds everything more tiring.
+		tiredness = maxf(tiredness, 1.0 - _body.vitality)
 	# Sight reaches only what is around him, so no walking distance is believed here.
 	var effort := Rules.effort_value(0.0, fetches, tiredness)
 	_add(reasons, Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": fetches, "tiredness": tiredness})
-	if own != null and own.harm_count > 0:
-		var harm: float = own.harm_total / float(own.total())
-		_add(reasons, Rules.Term.DANGER, Rules.danger_value(harm, _risk_tolerance, 0.0), &"ledger", &"harm", {"believed_harm": harm})
+	var harm: float = 0.0 if own == null or own.harm_count == 0 else own.harm_total / float(own.total())
+	var dread = null if _emotions == null else Responses.threatening(_emotions, action, bindings, kinds)
+	var fear: float = 0.0
+	if dread != null:
+		harm = maxf(harm, dread.harm)
+		fear = dread.intensity()
+	if harm > 0.0:
+		var detail := {"believed_harm": harm}
+		if fear > 0.0:
+			detail["fear"] = fear
+		_add(reasons, Rules.Term.DANGER, Rules.danger_value(harm, _risk_tolerance, fear), &"ledger", &"harm", detail)
+	if _emotions != null:
+		for called in Responses.called_for(_emotions, _content, action, bindings, kinds):
+			var state = called[0]
+			_add(reasons, Rules.Term.EMOTION, Rules.emotion_value(state.intensity(), 1.0), &"emotion", StringName(state.key()), {
+				"emotion": state.emotion, "response": called[1], "intensity": state.intensity(),
+			})
+			# Acting on an emotion takes no reach; doing it again keeps its own rung.
+			if called[1] != EmotionDefinition.REPEAT:
+				rung = Rules.Rung.ROUTINE
 
 	var candidate = WorthCandidate.new(
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons

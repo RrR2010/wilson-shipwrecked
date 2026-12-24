@@ -29,6 +29,8 @@ const ReconsiderationGate = preload("res://src/application/simulation/reconsider
 const SimulationSnapshotService = preload("res://src/infrastructure/persistence/simulation_snapshot_service.gd")
 const ActionExecutionSnapshotService = preload("res://src/infrastructure/persistence/action_execution_snapshot_service.gd")
 const RunRuntimeRestoreService = preload("res://src/infrastructure/persistence/run_runtime_restore_service.gd")
+const EmotionAppraisalService = preload("res://src/application/simulation/emotion_appraisal_service.gd")
+const BodyWeakeningService = preload("res://src/application/simulation/body_weakening_service.gd")
 const HeadlessMotion = preload("res://tools/experience_trace/headless_motion.gd")
 
 const STEP_SECONDS := 0.5
@@ -76,6 +78,9 @@ var router
 var recorder
 var executor
 var commit
+var emotions
+var appraisal
+var weakening
 var orchestrator
 var clock := 0
 var _sink := OneTraceSink.new()
@@ -122,8 +127,8 @@ func restored_copy():
 	var simulation_snapshot = SimulationSnapshotService.new().capture(
 		owners.entities, owners.relations, owners.wilson_world_state, owners.beliefs, owners.current_intention,
 		owners.drives, owners.projects, owners.associations, owners.habits, owners.episodes, owners.presence,
-		owners.environment, owners.dynamic_processes, owners.actors, owners.wilson_body_state,
-		owners.actor_relationships, owners.run_random, owners.traits, owners.experience
+		owners.environment, owners.dynamic_processes, owners.actors, _body(),
+		owners.actor_relationships, owners.run_random, owners.traits, owners.experience, owners.emotions
 	)
 	var action_snapshot = ActionExecutionSnapshotService.new().capture(runtime.action_execution)
 	var result = RunRuntimeRestoreService.new().restore(
@@ -142,16 +147,27 @@ func restored_copy():
 	return copy
 
 
+## Fresh owners and a restored run name the body differently.
+func _body():
+	return owners.wilson_body_state if "wilson_body_state" in owners else owners.wilson_body
+
+
 func _wire() -> void:
 	motion = HeadlessMotion.new()
 	source = ExperienceCandidateSource.new(
 		owners.beliefs, owners.experience, owners.drives, content, Hands.new(runtime.world_query),
-		owners.run_random, owners.traits.curiosity, owners.traits.risk_tolerance
+		owners.run_random, owners.traits.curiosity, owners.traits.risk_tolerance, &"actor",
+		owners.emotions, _body()
 	)
 	router = DecisionCoreRouter.new(
 		owners.drives, owners.experience, owners.run_random, runtime.action_execution,
-		owners.traits.curiosity, content.need_set(), owners.current_intention
+		owners.traits.curiosity, content.need_set(), owners.current_intention, owners.emotions, content
 	)
+	emotions = owners.emotions
+	appraisal = EmotionAppraisalService.new(
+		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention
+	)
+	weakening = BodyWeakeningService.new(_body(), owners.drives, content.weakening_definitions())
 	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
 	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson())
 	commit = InterruptingDecisionCommitCoordinator.new(
@@ -170,5 +186,5 @@ func _wire() -> void:
 		runtime.activity_query, runtime.perception_access, runtime.perception, learning,
 		PerceivedOpportunityService.new(), owners.beliefs, [], router, commit, _sink,
 		null, null, null, null, [source], null, null, sight, null, null, executor,
-		null, consequences, null, null, null, recorder
+		null, consequences, null, null, null, recorder, weakening, appraisal
 	)

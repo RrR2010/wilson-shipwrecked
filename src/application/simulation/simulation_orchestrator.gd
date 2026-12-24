@@ -50,6 +50,8 @@ var _perceived_habit_candidate_source
 var _grounded_intention_completion
 var _container_inspection_evidence
 var _experience_recorder
+var _body_weakening
+var _emotion_appraisal
 var _malformed_candidate_reported := false
 
 
@@ -84,7 +86,9 @@ func _init(
 	perceived_habit_candidate_source = null,
 	grounded_intention_completion = null,
 	container_inspection_evidence = null,
-	experience_recorder = null
+	experience_recorder = null,
+	body_weakening = null,
+	emotion_appraisal = null
 ) -> void:
 	assert(world_advance != null, "SimulationOrchestrator requires world advance service")
 	assert(action_execution != null, "SimulationOrchestrator requires action execution")
@@ -153,6 +157,8 @@ func _init(
 	_grounded_intention_completion = grounded_intention_completion
 	_container_inspection_evidence = container_inspection_evidence
 	_experience_recorder = experience_recorder
+	_body_weakening = body_weakening
+	_emotion_appraisal = emotion_appraisal
 
 
 func advance(step):
@@ -178,6 +184,7 @@ func advance(step):
 	var drive_consequence_result = null
 	var intention_completion_result = null
 	var project_progress = null
+	var body_harm := 0.0
 	var execution_id: StringName = _activity_query.active_execution_id()
 	if execution_id != &"":
 		action_progress = _action_execution.advance(execution_id, step.elapsed)
@@ -192,6 +199,9 @@ func advance(step):
 			if _grounded_drive_consequence != null:
 				drive_consequence_result = _grounded_drive_consequence.apply_grounded(action_progress.new_outcome, commit_result)
 				trace.record_result(&"drive_consequence", drive_consequence_result)
+			if _body_weakening != null:
+				body_harm = _body_weakening.apply_grounded(action_progress.new_outcome, commit_result)
+				trace.record_result(&"body_weakening", body_harm)
 			if _project_contribution != null:
 				project_progress = _project_contribution.apply_grounded(action_progress.new_outcome, commit_result)
 				trace.record_result(&"project_progression", project_progress)
@@ -232,11 +242,18 @@ func advance(step):
 
 	# What he did is filed under what he believed he did it to, before this step's
 	# perception can show that the thing is something else now.
+	var recorded: Array = []
 	if _experience_recorder != null:
 		var outcome_id: StringName = &""
 		if action_progress != null and action_progress.new_outcome != null:
 			outcome_id = action_progress.new_outcome.execution_id
-		trace.record_result(&"experience", _experience_recorder.record(perception_result, outcome_id, drive_consequence_result, step.elapsed))
+		recorded = _experience_recorder.record(perception_result, outcome_id, drive_consequence_result, step.elapsed, body_harm)
+		trace.record_result(&"experience", recorded)
+
+	var raised_emotions: Array = []
+	if _emotion_appraisal != null:
+		raised_emotions = _emotion_appraisal.appraise(perception_result, recorded, step.elapsed)
+		trace.record_result(&"emotions_raised", raised_emotions)
 
 	var learning_result = _learning.process(perception_result)
 	trace.record_result(&"immediate_learning", learning_result)
@@ -257,6 +274,9 @@ func advance(step):
 		drive_progress = _drive_progression.advance(drive_elapsed)
 		trace.record_result(&"drive_progression", drive_progress)
 
+	if _body_weakening != null:
+		_body_weakening.advance(step.elapsed)
+
 	var raw_triggers: Array = [] if step.trigger_set == null else Array(step.trigger_set).duplicate()
 	# A finished step of a longer activity is not the end of what Wilson is doing.
 	var activity_continues: bool = intention_execution_progress != null and intention_execution_progress.get("continuing", false)
@@ -271,6 +291,8 @@ func advance(step):
 	trace.record_result(&"perception_reconsideration_triggers", perception_triggers)
 	if drive_progress != null and drive_progress.has_method("requires_reconsideration") and drive_progress.requires_reconsideration():
 		raw_triggers.append(ReconsiderationGate.Trigger.DRIVE_URGENCY_CHANGE)
+	if not raised_emotions.is_empty():
+		raw_triggers.append(ReconsiderationGate.Trigger.MAJOR_EVENT_OR_OPPORTUNITY)
 	if expectation_stale:
 		raw_triggers.append(ReconsiderationGate.Trigger.PERIODIC_REVIEW)
 	# Something was not where Wilson remembered it.

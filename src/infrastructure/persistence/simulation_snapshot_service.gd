@@ -28,7 +28,7 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 18
+const SCHEMA_VERSION := 19
 
 var _codec
 
@@ -56,7 +56,8 @@ func capture(
 	actor_relationship_store = null,
 	run_random = null,
 	trait_profile = null,
-	experience_ledger = null
+	experience_ledger = null,
+	emotion_store = null
 ) -> Dictionary:
 	assert(entity_store != null, "capture requires EntityStore")
 	assert(relation_store != null, "capture requires WorldRelationStore")
@@ -97,6 +98,7 @@ func capture(
 		"run_random": _capture_run_random(randomness),
 		"traits": null if trait_profile == null else trait_profile.to_record(),
 		"experience": (experience_ledger if experience_ledger != null else ExperienceLedger.new()).to_record(),
+		"emotions": [] if emotion_store == null else _capture_emotions(emotion_store),
 	}
 
 
@@ -148,7 +150,8 @@ func restore(snapshot: Dictionary, need_set = null):
 		epistemic_projection,
 		restored_run_random,
 		owners.traits,
-		owners.experience
+		owners.experience,
+		owners.emotions
 	)
 
 
@@ -217,6 +220,21 @@ func _capture_wants(intention_store) -> Array:
 		"strength": want.strength,
 		"age": want.age,
 		"facts": want.facts.duplicate(),
+	})
+
+
+func _capture_emotions(emotion_store) -> Array:
+	return emotion_store.active().map(func(state): return {
+		"emotion": String(state.emotion),
+		"appraisal": String(state.appraisal),
+		"peak": state.peak,
+		"age": state.age,
+		"fade": state.fade,
+		"subject": null if state.subject == null else _codec.encode(state.subject),
+		"kind": String(state.kind),
+		"action": String(state.action),
+		"harm": state.harm,
+		"answered": state.answered,
 	})
 
 
