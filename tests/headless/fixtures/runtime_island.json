@@ -1,0 +1,168 @@
+{
+	"schema_version": 1,
+	"properties": [
+		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "satiety", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "hydration_relief", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "portions", "family": "number", "min": 0.0},
+		{"id": "dryness", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "growth_progress", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "growth_cycle", "family": "number", "min": 0.0}
+	],
+	"weather": [
+		{"id": "clear", "min_duration": 100, "max_duration": 100, "conditions": {"rain": 0.0}},
+		{"id": "rain", "min_duration": 100, "max_duration": 100, "conditions": {"rain": 1.0}}
+	],
+	"weather_transitions": [
+		{"from": "clear", "to": "rain"},
+		{"from": "rain", "to": "clear"}
+	],
+	"events": [
+		{"id": "item_taken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "drank", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "ate", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "swallowed", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "split_open", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]}
+	],
+	"entities": [
+		{
+			"id": "coconut",
+			"capabilities": ["receives_impact", "graspable"],
+			"perceivable": [
+				{"capability": "receives_impact", "how": "look"},
+				{"capability": "graspable", "how": "look"}
+			]
+		},
+		{
+			"id": "coconut_half",
+			"capabilities": ["container", "drinkable", "edible", "graspable"],
+			"base_properties": {"portions": 3, "satiety": 0.2, "hydration_relief": 0.3},
+			"perceivable": [
+				{"capability": "container", "how": "look"},
+				{"capability": "drinkable", "how": "look"},
+				{"capability": "edible", "how": "look"},
+				{"capability": "graspable", "how": "look"},
+				{"property": "portions", "how": "look"}
+			]
+		},
+		{
+			"id": "stone",
+			"capabilities": ["graspable", "impact_surface"],
+			"base_properties": {"hardness": 0.9},
+			"perceivable": [{"capability": "impact_surface", "how": "look"}]
+		},
+		{
+			"id": "log",
+			"capabilities": ["growth_substrate"],
+			"base_properties": {"dryness": 0.0},
+			"perceivable": [{"capability": "growth_substrate", "how": "look"}]
+		},
+		{
+			"id": "mushroom",
+			"capabilities": ["edible", "graspable"],
+			"base_properties": {"satiety": 0.1},
+			"perceivable": [
+				{"capability": "edible", "how": "look"},
+				{"capability": "graspable", "how": "look"}
+			]
+		}
+	],
+	"actions": [
+		{
+			"id": "take",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}
+		},
+		{
+			"id": "drink",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "all_of", "children": [
+				{"kind": "has_capability", "role": "target", "capability": "drinkable"},
+				{"kind": "quantity_at_least", "role": "target", "amount": 1}
+			]}
+		},
+		{
+			"id": "eat",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "all_of", "children": [
+				{"kind": "has_capability", "role": "target", "capability": "edible"},
+				{"kind": "property_compare", "role": "target", "property": "portions", "op": ">=", "value": 1}
+			]}
+		},
+		{
+			"id": "swallow",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "all_of", "children": [
+				{"kind": "has_capability", "role": "target", "capability": "edible"},
+				{"kind": "not", "child": {"kind": "has_capability", "role": "target", "capability": "container"}}
+			]}
+		},
+		{
+			"id": "strike",
+			"roles": ["actor", "target", "tool"],
+			"requirements": {"kind": "all_of", "children": [
+				{"kind": "has_capability", "role": "tool", "capability": "impact_surface"},
+				{"kind": "has_capability", "role": "target", "capability": "receives_impact"}
+			]}
+		}
+	],
+	"resolutions": [
+		{
+			"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken",
+			"effects": [
+				{"kind": "detach", "subject_role": "target", "relation": "grows_on"},
+				{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}
+			]
+		},
+		{
+			"id": "drink_default", "action": "drink", "duration": 1.0, "commit_fraction": 0.5, "event": "drank",
+			"effects": [{"kind": "change_quantity", "subject_role": "target", "delta": -1}]
+		},
+		{
+			"id": "eat_default", "action": "eat", "duration": 1.0, "commit_fraction": 0.5, "event": "ate",
+			"effects": [{"kind": "change_property", "subject_role": "target", "property": "portions", "delta": -1}]
+		},
+		{
+			"id": "swallow_default", "action": "swallow", "duration": 1.0, "commit_fraction": 0.5, "event": "swallowed",
+			"effects": [{"kind": "destroy", "subject_role": "target"}]
+		},
+		{
+			"id": "strike_default", "action": "strike", "duration": 1.0, "commit_fraction": 0.5, "event": "split_open",
+			"effects": [{"kind": "transform", "subject_role": "target", "trigger": "split"}]
+		}
+	],
+	"need_reliefs": [
+		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
+		{"need": "hunger", "action": "swallow", "event": "swallowed", "property": "satiety", "role": "target"},
+		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"}
+	],
+	"transformations": [
+		{
+			"id": "split_coconut", "source": "coconut", "trigger": "split", "result": "coconut_half",
+			"quantity": {"scale": 0.5},
+			"by_products": [{"result": "coconut_half", "quantity": "remainder"}],
+			"relations": {"held_by": "keep", "grows_on": "remove"}
+		}
+	],
+	"growth": [
+		{
+			"id": "log_fungus", "product": "mushroom", "required_capability": "growth_substrate",
+			"progress_property": "growth_progress", "cycle_property": "growth_cycle",
+			"seconds_per_attempt": 20, "chance": 0.5,
+			"requirement": {"kind": "property_compare", "role": "subject", "property": "dryness", "op": "<=", "value": 0.5},
+			"conditions": [{"condition": "rain", "without": 0.5, "with": 1.0}],
+			"relation": "grows_on", "max_per_host": 3, "max_per_place": 4
+		}
+	],
+	"scenario": {
+		"name": "runtime_island",
+		"gameplay_seed": 151,
+		"wilson_place": "beach",
+		"placements": [
+			{"id": "coconut_1", "type": "coconut", "place": "beach", "quantity": 4},
+			{"id": "stone_1", "type": "stone", "place": "beach"},
+			{"id": "log_1", "type": "log", "place": "beach"},
+			{"id": "log_2", "type": "log", "place": "beach"}
+		]
+	}
+}

@@ -26,7 +26,7 @@ static func written_on(definition, registry) -> Dictionary:
 				var roles: Array = []
 				var target: Dictionary = relations
 				match effect.kind:
-					ActionEffect.Kind.SET_PROPERTY:
+					ActionEffect.Kind.SET_PROPERTY, ActionEffect.Kind.CHANGE_PROPERTY:
 						target = properties
 						roles = [effect.subject_role]
 					ActionEffect.Kind.CREATE_RELATION:
@@ -45,6 +45,17 @@ static func written_on(definition, registry) -> Dictionary:
 		properties[renewal.progress_property.key()] = writer
 		if renewal.chance < 1.0:
 			properties[renewal.cycle_property.key()] = writer
+	for growth in registry.growth_definitions():
+		var writer := "growth %s" % String(growth.id)
+		# The product is related to its host.
+		if definition.id.equals(growth.product_type):
+			relations[growth.relation_type.key()] = writer
+		if not definition.has_capability(growth.required_capability) or not _may_fill(growth.requirement, &"subject", definition):
+			continue
+		relations[growth.relation_type.key()] = writer
+		properties[growth.progress_property.key()] = writer
+		if growth.chance < 1.0:
+			properties[growth.cycle_property.key()] = writer
 	for response in registry.environmental_response_definitions():
 		# A slot target writes on a component, which the required capability does not describe.
 		if response.target_selector.kind == TargetSelector.Kind.SELF \

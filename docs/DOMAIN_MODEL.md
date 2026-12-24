@@ -432,7 +432,7 @@ Rules:
 
 **Actions may fail or go wrong** (operator decision, 2026-12-24). The odds derive from properties of the participants (for example tool hardness against target resistance), never from a per-object constant, and the draw is seeded. A failed or mishandled attempt is a committed outcome with its own bounded effects and event, so Wilson can perceive and learn from it. An action may always succeed only until the persisted run seed and ordered outcomes exist (build steps 1 and 4).
 
-**Grown things are objects** (operator decision, 2026-12-24). What grows on something, such as fungus, is its own entity. A state flag on the host is only a bridge until runtime creation exists, and is removed then.
+**Grown things are objects** (operator decision, 2026-12-24). What grows on something, such as fungus, is its own entity, created by a growth rule (`DOMAIN_OPERATIONS.md`, seeded growth).
 
 **Wanting to try** is not part of the interaction definition: Wilson's candidates come from the generic source in `DOMAIN_OPERATIONS.md` §13.
 
@@ -484,9 +484,26 @@ The generic interaction decides what happened physically; the transformation des
 
 - a state change that changes capabilities is a transformation into another definition. The transformed object **stays the same entity** (same entity id; its definition changes). By-products are new entities;
 - each stateful property has an explicit transfer policy, validated at load;
-- a transformation may yield a primary result plus by-products (e.g. burning → burnt form + ash). By-products need runtime entity creation, which does not exist yet (#151); content that declares them is rejected.
+- a transformation may yield a primary result plus by-products (e.g. burning → burnt form + ash). By-products are new entities (#151; see below).
 
-Operator decisions (2026-12-24): opening a coconut leads to two halves; each holds water, has pulp to eat and can later serve as a container. Until by-products exist, the coconut turns into **one** half, keeping its identity and what Wilson remembers of it; the second half is born as a by-product in build step 14.
+Operator decisions (2026-12-24): opening a coconut yields two halves. The coconut becomes one half and keeps its identity and what Wilson remembers of it; the second half is born as a by-product. The water is split half and half: each half has its own water and pulp. Pulp is finite: each meal consumes a portion until only the shell remains, which still serves as a container. There is no infinite food.
+
+## By-products
+
+A transformation record may declare `by_products`, each with `result`, `quantity` and `properties`.
+
+- A by-product takes its transfer policies from the source's state as it was before the change; the same load check demands a policy for everything content writes.
+- `quantity` may be `"remainder"`: what the changed thing did not keep. At most one by-product takes it. A `scale` of a whole-unit stock is rounded down, so with `scale 0.5` and `remainder` an odd stock gives the extra unit to the new thing and nothing is lost or made.
+- A by-product is born in the source's place with no relations. Its id derives from `(source id, transformation id, index)`.
+- Load rejects a by-product that can lead back to the source through other transformations.
+
+## Finite stock
+
+A consumable stock is either the entity quantity or a number property with a minimum, both declared by content. An outcome spends it with `change_quantity` or `change_property`; the action requires `quantity_at_least` or `property_compare`. The World refuses a result outside the bounds. A property Wilson can see is declared perceivable, so he learns it is running out by looking. The thing and its capabilities remain when a stock is empty.
+
+## Destruction
+
+The `destroy` outcome effect ends an entity: its lifecycle becomes destroyed and its relations are removed. The record stays, because beliefs, history and derived ids refer to it. No action can then be attempted with it and no effect may touch it. Wilson learns it is gone only by looking where it was (the place recorded on the entity); until then he believes what he last saw. The `detach` effect removes a thing's outgoing relations of one type, for example when a grown thing is picked.
 
 ## Declaration
 

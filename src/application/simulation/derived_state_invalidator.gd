@@ -33,10 +33,10 @@ func apply(change_set) -> Array:
 					"affected_outputs": affected,
 					"composition_dependents": _sort_keys(dependents),
 				})
-			SemanticChange.Kind.TYPE:
+			SemanticChange.Kind.TYPE, SemanticChange.Kind.LIFECYCLE:
 				_physical_profiles.invalidate(change.subject)
 				diagnostics.append({
-					"kind": "type",
+					"kind": "type" if change.kind == SemanticChange.Kind.TYPE else "lifecycle",
 					"subject": change.subject.sort_key(),
 					"composition_dependents": _sort_keys(_invalidate_composition_dependents(change.subject)),
 				})

@@ -30,6 +30,7 @@ const DefaultSimulationActivityQuery = preload("res://src/application/simulation
 const DerivedStateInvalidator = preload("res://src/application/simulation/derived_state_invalidator.gd")
 const EnvironmentWorldAdvanceService = preload("res://src/application/simulation/environment_world_advance_service.gd")
 const QuantityReplenishmentAdvanceService = preload("res://src/domain/world/quantity_replenishment_advance_service.gd")
+const GrowthAdvanceService = preload("res://src/domain/world/growth_advance_service.gd")
 const WeatherTransitionEventProjector = preload("res://src/application/simulation/weather_transition_event_projector.gd")
 const RunRuntimeComposition = preload("res://src/application/simulation/run_runtime_composition.gd")
 const RunRuntimeCompositionResult = preload("res://src/application/simulation/run_runtime_composition_result.gd")
@@ -102,6 +103,10 @@ func compose(
 		var replenishment_definitions: Array = content.quantity_replenishment_definitions()
 		if not replenishment_definitions.is_empty():
 			quantity_replenishment_advance = QuantityReplenishmentAdvanceService.new(entities, query, replenishment_definitions, evaluator, run_random)
+		var growth_advance = null
+		var growth_definitions: Array = content.growth_definitions()
+		if not growth_definitions.is_empty():
+			growth_advance = GrowthAdvanceService.new(entities, relations, query, growth_definitions, evaluator, run_random)
 		var weather_definitions: Array = content.weather_definitions()
 		var weather_transitions: Array = content.weather_transition_definitions()
 		var environmental_responses: Array = content.environmental_response_definitions()
@@ -158,7 +163,8 @@ func compose(
 			weather_event_projector,
 			environmental_response_advance,
 			relation_failure_advance,
-			quantity_replenishment_advance
+			quantity_replenishment_advance,
+			growth_advance
 		)
 
 	return RunRuntimeCompositionResult.success(RunRuntimeComposition.new(

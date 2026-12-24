@@ -594,21 +594,21 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Property and quantity predicates | exists | `domain/actions/requirement_predicate_evaluator.gd:77`, `:121`; no environment-condition predicate |
 | Instance override over definition value | exists | `domain/world/default_world_query.gd:29` |
 | Actor interaction (roles, requirements, duration, commit, effects, event) | exists | `domain/actions/action_definition.gd:18`, `action_resolution_definition.gd:11` |
-| Effects | partial | `domain/actions/action_effect.gd:10`: set property, relations, quantity, receipt, transform; no create or destroy |
+| Effects | partial | `domain/actions/action_effect.gd:10`: set property, change property, relations, detach, quantity, receipt, transform, destroy; creation only through by-products and growth |
 | Validated ordered effect batch | exists | `domain/world/default_world_command_port.gd:29` |
 | Gradual weather response | exists | `domain/world/environmental_response_advance_service.gd:59`; properties only, not quantity |
 | Renewal of quantity | exists (headless) | `domain/world/quantity_replenishment_advance_service.gd`; many definitions with own scarcity pools, weather/subject/partner conditions, keyed chance (#128) |
 | Threshold consequence | partial | `domain/world/relation_failure_advance_service.gd:33` (detach); `gradual_semantic_boundary_rule.gd` (event only) |
 | World advance order | partial | `application/simulation/environment_world_advance_service.gd:60` |
-| Transformation | exists (headless, #150) | `domain/content/transformation_definition.gd`, `domain/world/transformation_service.gd`; asked for by action outcomes only (no WORLD threshold rule yet); no by-products |
-| Runtime create / destroy | missing | entities are added only at bootstrap; no lifecycle command |
+| Transformation | exists (headless, #150) | `domain/content/transformation_definition.gd`, `domain/world/transformation_service.gd`; asked for by action outcomes only (no WORLD threshold rule yet); by-products (#151) |
+| Runtime create / destroy | exists (headless, #151) | by-products, `domain/world/growth_advance_service.gd`, `destroy` effect; no WORLD destruction rule |
 | Materials | partial (headless, #152) | `domain/content/material_definition.gd`, `material_composition.gd`, `material_adjustment.gd`; no living-scene object uses one |
 | Assembly slots, validity, bindings | exists | `domain/physical/assembly_slot_definition.gd`, `assembly_validity_service.gd`, `assembly_binding_projection.gd:19` |
 | Decision routing and intention state | partial | `domain/cognition/decision_router.gd` takes the highest score by fixed scope precedence; `current_intention_store.gd` has current and one suspended slot; `drive_state.gd` has a fixed drive list |
 | Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:25`, `need_driven_investigation_candidate_source.gd:33` (property-based). Object-specific: `authored_chest_opportunity_source.gd:41`, `authored_tool_opportunity_source.gd:39`, which also read World relations and properties |
 | Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions; perceivable-tag declarations and their read-only claim source exist (`domain/content/perceivable_tag.gd`, `application/simulation/perceivable_tag_claim_source.gd`, #141) but no candidate source consumes them yet |
 | Assembly break-apart and crafting | missing | optional flag exists (`assembly_slot_definition.gd:11`) |
-| Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only; no quantity effect or predicate |
+| Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only |
 | Run seed for World chance | missing | `domain/world/weather_progression_service.gd:7-9` |
 | Content id migration | missing | — |
 | Derived capability/interaction graph | partial (headless report, #155) | `domain/content/capability_interaction_report.gd`; unused tags, unsatisfiable requirements, unprovided terms, isolated entities; transformations counted; gaining cycles not evaluated (content cannot yet say what nutrition, mass or a better value is) |
@@ -622,7 +622,7 @@ The single build order for these rules and the decision system is in `PROJECT_CO
 Decided by the operator (2026-12-24):
 
 - actions may fail or go wrong, with odds derived from properties;
-- what grows, such as fungus, is its own object; a state flag on the host is only a bridge until runtime creation exists;
+- what grows, such as fungus, is its own object, created by a growth rule;
 - an essential part that comes loose but survives leaves the assembly incomplete, awaiting repair; destruction of an essential part breaks it apart;
 - thirst gets a need now, so water is drunk; fire comes later;
 - a resource source always recovers (#128), and weather weight is authored per object.
@@ -637,4 +637,4 @@ Outcomes come from systems and data, not from per-scene defaults:
 
 Open:
 
-1. **Food and water in one object**: decided (2026-12-24) as halves, each holding water and pulp (`DOMAIN_MODEL.md` §12). One entity still tracks one stock: the water. Eating the pulp consumes nothing yet.
+1. **Food and water in one object**: closed (2026-12-24) as two halves, each with its own water (quantity) and finite pulp (a number property spent by each meal) (`DOMAIN_MODEL.md` §12, #151).

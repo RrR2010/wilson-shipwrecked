@@ -8,7 +8,8 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 ## neither the source nor the result. Everything the instance carries over is declared
 ## here, so nothing is copied wholesale.
 
-enum Policy { COPY, SCALE, RESET, DROP }
+## REMAINDER is for a by-product's stock: what the changed thing did not keep.
+enum Policy { COPY, SCALE, RESET, DROP, REMAINDER }
 enum RelationPolicy { KEEP, REMOVE }
 
 var id: StringName
@@ -17,6 +18,9 @@ var trigger: StringName
 var result_type: DomainId
 ## Optional predicate about the single role &"subject".
 var requirement
+## New things born with the change: {"result_type": DomainId, "property_policies": {},
+## "quantity_policy": {}}. They get the source's place and no relations.
+var by_products: Array
 ## property key -> {"policy": Policy, "factor": float}
 var property_policies: Dictionary
 ## {"policy": Policy, "factor": float}
@@ -33,7 +37,8 @@ func _init(
 	p_property_policies: Dictionary,
 	p_quantity_policy: Dictionary,
 	p_relation_policies: Dictionary,
-	p_requirement = null
+	p_requirement = null,
+	p_by_products: Array = []
 ) -> void:
 	assert(p_id != &"" and p_trigger != &"", "TransformationDefinition requires id and trigger")
 	p_source_type.assert_kind(DomainId.Kind.ENTITY_TYPE)
@@ -46,3 +51,4 @@ func _init(
 	quantity_policy = p_quantity_policy.duplicate()
 	relation_policies = p_relation_policies.duplicate()
 	requirement = p_requirement
+	by_products = p_by_products.duplicate(true)

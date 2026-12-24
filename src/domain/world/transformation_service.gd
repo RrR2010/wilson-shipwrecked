@@ -44,23 +44,38 @@ func find(subject, trigger: StringName):
 ## Changes the subject's definition in place. `definition` must come from find().
 func apply(subject, definition, change_set):
 	var entity = _entities.get_entity(subject.id)
-	var overrides: Dictionary = {}
 	var held: Dictionary = entity.state_overrides()
+	var stock: Variant = entity.quantity
+	var kept: Variant = _quantity(stock, definition.quantity_policy)
+	var result = _entities.transform(subject.id, definition.result_type, _overrides(held, definition.property_policies), kept)
+	if not result.ok:
+		return result
+	change_set.add(SemanticChange.type_change(subject))
+	_transfer_relations(subject, definition, change_set)
+	for by_product in definition.by_products:
+		var born = EntityInstance.new(
+			_entities.next_derived_id(subject.id, definition.id), by_product["result_type"], entity.place_id,
+			_overrides(held, by_product["property_policies"]), _quantity(stock, by_product["quantity_policy"], kept)
+		)
+		var added = _entities.add_entity(born)
+		if not added.ok:
+			return added
+		change_set.add(SemanticChange.lifecycle_change(RuntimeWorldRef.entity(born.id)))
+	return result
+
+
+## State with no declared policy is not carried over.
+func _overrides(held: Dictionary, policies: Dictionary) -> Dictionary:
+	var overrides: Dictionary = {}
 	for key in held:
-		# State with no declared policy is not carried over.
-		var policy = definition.property_policies.get(key)
+		var policy = policies.get(key)
 		if policy == null or not _carries(policy):
 			continue
 		var value: Variant = held[key]
 		if policy["policy"] == TransformationDefinition.Policy.SCALE:
 			value = _clamped(key, float(value) * policy["factor"])
 		overrides[key] = value
-	var result = _entities.transform(subject.id, definition.result_type, overrides, _quantity(entity.quantity, definition.quantity_policy))
-	if not result.ok:
-		return result
-	change_set.add(SemanticChange.type_change(subject))
-	_transfer_relations(subject, definition, change_set)
-	return result
+	return overrides
 
 
 func _carries(policy: Dictionary) -> bool:
@@ -77,7 +92,7 @@ func _clamped(property_key: StringName, value: float) -> float:
 
 
 ## Reset leaves a tracked stock empty; drop stops tracking it.
-func _quantity(quantity: Variant, policy: Dictionary) -> Variant:
+func _quantity(quantity: Variant, policy: Dictionary, kept: Variant = null) -> Variant:
 	if quantity == null:
 		return null
 	match policy["policy"]:
@@ -85,9 +100,14 @@ func _quantity(quantity: Variant, policy: Dictionary) -> Variant:
 			return quantity
 		TransformationDefinition.Policy.SCALE:
 			var scaled: float = float(quantity) * policy["factor"]
-			return int(floorf(scaled)) if quantity is int else scaled
+			# A stock of whole units stays whole, whichever way the number was read.
+			if quantity is int:
+				return int(floorf(scaled))
+			return floorf(scaled) if float(quantity) == floorf(float(quantity)) else scaled
 		TransformationDefinition.Policy.RESET:
 			return 0
+		TransformationDefinition.Policy.REMAINDER:
+			return quantity - (0 if kept == null else kept)
 	return null
 
 

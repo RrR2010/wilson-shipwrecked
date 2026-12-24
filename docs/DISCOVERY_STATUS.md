@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **200 PASS / 200 TOTAL** on branch `runtime/148-emotions` from main 8ff2327 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 200 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v19.
+Latest recorded strict local validation: **201 PASS / 201 TOTAL** on branch `runtime/151-create-destroy` synced with main f469e38 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 201 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v19.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -432,7 +432,7 @@ A `transformations` content array declares source, trigger, result and the trans
 
 `CoarseSightPerceptionSource` contradicts capabilities a thing no longer shows once it looks like another kind. The orchestrator now records experience before the step's learning, so an act is filed under the kind Wilson acted on. In `experience_island` the coconut turns into one half (drinkable, edible) and can no longer be split twice. The living scene is unchanged.
 
-Not implemented: by-products (#151), WORLD threshold transformations (burning from heat rather than from an action), pulp consumption.
+Not implemented: WORLD threshold transformations (burning from heat rather than from an action). By-products and finite pulp arrived with #151 (below).
 
 ## Experience ledger and generic candidate source (#145; headless only)
 
@@ -496,6 +496,10 @@ godot --headless --path . --script tools/experience_trace/experience_trace.gd --
 ```
 
 Proven by `emotion_content_test.gd`, `emotion_store_test.gd`, `emotion_scope_test.gd`, `emotion_appraisal_test.gd`, `bounded_weakening_test.gd` and `emotion_activity_test.gd`.
+
+## Runtime create, destroy, by-products and growth (#151; headless only)
+
+Transformations declare `by_products` (the changed thing keeps its identity; `remainder` splits a stock), outcomes spend finite stock with `change_quantity` or `change_property`, end things with `destroy` and pick them with `detach`, and `growth` rules create entities with derived ids under required per-host and per-place caps. Contract: `DOMAIN_MODEL.md` §12, `DOMAIN_OPERATIONS.md` (seeded growth). Destroyed entities keep their record; sight withdraws what Wilson believed about them when he looks where they were. Actions with a destroyed participant are refused. #151 itself adds no snapshot change: entities, lifecycle, relations and property overrides were already stored. Proven by `runtime_creation_test.gd`. The living scene declares none of this and is unchanged.
 
 ---
 

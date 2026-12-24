@@ -33,6 +33,27 @@ func has_entity(entity_id: DomainId) -> bool:
 	return _entities.has(entity_id.key())
 
 
+## Id of the next thing `rule_id` makes from `source_id`. Records are never removed,
+## so the store itself is the per-source counter and a replay gets the same ids.
+func next_derived_id(source_id: DomainId, rule_id: StringName) -> DomainId:
+	var index := 1
+	while true:
+		var candidate = DomainId.entity(StringName("%s~%s~%d" % [String(source_id.value), String(rule_id), index]))
+		if not has_entity(candidate):
+			return candidate
+		index += 1
+	return null
+
+
+## Ends a thing. Its record stays: beliefs, history and derived ids refer to it.
+func destroy(entity_id: DomainId) -> MutationResult:
+	var entity := get_entity(entity_id)
+	if entity == null or entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
+		return MutationResult.failure(&"entity_not_active", [entity_id.sort_key()])
+	entity.lifecycle = EntityInstance.Lifecycle.DESTROYED
+	return MutationResult.success(&"entity_destroyed", entity)
+
+
 func get_quantity(entity_id: DomainId) -> Variant:
 	var entity := get_entity(entity_id)
 	return null if entity == null else entity.quantity
