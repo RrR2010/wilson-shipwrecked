@@ -183,6 +183,7 @@ Independence is not the same as learned dependency.
 Do **not** currently add:
 
 - persistence;
+- impatience (decided 2026-12-24: impatient behaviour is composed from low curiosity, urgency and frustration until a scene proves otherwise);
 - sociability;
 - playfulness;
 - orderliness;
@@ -342,7 +343,7 @@ this spoon is normally beside the cooking area
 
 The scene analysis requires several scopes:
 
-- **basic/universal concepts:** ordinary adult/basic physical knowledge Wilson starts with;
+- **basic/universal concepts:** ordinary adult/basic physical knowledge. Starting knowledge is seeded at world creation (decided, not implemented); Wilson discovers all other knowledge;
 - **general principle:** e.g. sufficiently hard/heavy impact can break a vulnerable target;
 - **category expectation:** stones tend to be hard;
 - **type knowledge:** this recognizable mushroom type caused sickness;
@@ -399,6 +400,8 @@ Wilson needs selected expectations about relevant world arrangement, for example
 - habitual path normally clear.
 
 Do **not** imply that Wilson keeps a complete snapshot of the world. Spatial expectations should be limited to important, recently used, deliberately arranged, stored, attached or habitual subjects.
+
+Decided, not implemented (#133, 2026-12-24): Wilson remembers where he last saw a thing. When it is not there, he searches around before giving up. Dispositions vary this search (see `brainstorming/representative-scene-catalog.md`, "The Thing Is Gone"). No impatience trait is added unless a scene proves it.
 
 ### 7.6 Source accessibility
 

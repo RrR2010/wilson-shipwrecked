@@ -507,3 +507,16 @@ small canonical domain vocabulary
 + explicit production status
 = broad emergent scene coverage
 ```
+
+---
+
+# 16. Per-object review (decided, not implemented)
+
+Decided 2026-12-24 under EPIC #131. Each new object is reviewed before it is added to the catalogue:
+
+- **capabilities:** which existing capabilities it has, and which new ones (if any) it needs;
+- **affected systems:** which systems read its capabilities or properties;
+- **emptied or destroyed:** what happens when its resource is used up or it is destroyed;
+- **renewal:** whether and how it renews (see `DOMAIN_OPERATIONS.md`, quantity replenishment).
+
+The capability vocabulary is illustrative until reviewed in the #131 catalogue.

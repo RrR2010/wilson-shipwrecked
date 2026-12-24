@@ -10,7 +10,13 @@ This file records the **currently implemented and locally validated runtime base
 
 Strict external runner: **Godot 4.7.2** (used for the latest recorded runs below; earlier entries used 4.7.1).
 
-Current integrated `main` checkpoint (squash merge of PR #108, 2026-12-24; `main` may have moved since):
+Current integrated `main` checkpoint at this refresh (squash merge of PR #130, 2026-12-24; `main` may have moved since):
+
+```text
+9e9a93126a4d0f06adf673669026c96ca9439ddf
+```
+
+Previous integrated checkpoint (squash merge of PR #108):
 
 ```text
 b0554126d330d786718792c999923df3188ebad4
@@ -22,7 +28,9 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation, reported in PR #108's final comment on branch head `7b3aed2` before squash merge:
+Latest recorded strict local validation: **169 PASS / 169 TOTAL** on `main` `9e9a931`, as reported by the orchestration session on 2026-12-24. The count equals the 169 headless test files in `tests/headless/` (one test per file). This documentation refresh did not re-execute the suite. Snapshot schema: `SimulationSnapshotService` v13.
+
+Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
 ```text
 RESULT: 162 PASS / 162 TOTAL (Godot 4.7.2)
@@ -37,7 +45,7 @@ Earlier: PR #109 reported 160 PASS on its head `1d62854`, and PR #108's operator
 Brief summary from merged PR descriptions and titles (implementation claims are as stated there):
 
 - Docs and governance: PR #76–#77 (stages), #80–#81 (project control, asset factory), #84 (task interviews and escalation).
-- PR #78: authoritative finite entity quantities, quantity claims and reconciliation, passive perception filtered by semantic containment; living-scene food stock is finite.
+- PR #78: authoritative entity quantities, quantity claims and reconciliation, passive perception filtered by semantic containment.
 - PR #82 / #85: exposed depleted food expectations reconciled; closed opaque storage stays concealed.
 - PR #89 / #90: hunger relief bound to each food resource's World-readable benefit.
 - PR #91 / #92: shelter material placement recorded as receipts in the same World batch; Projects reconcile from durable receipts.
@@ -47,6 +55,11 @@ Brief summary from merged PR descriptions and titles (implementation claims are 
 - PR #104: targeted resource selection requires a Wilson-owned identity belief; the playground's far food starts epistemically unknown.
 - PR #108 (#106): critical hunger with no believed food yields a Wilson-owned investigation candidate; ambient rain persists as semantic evidence after eating; a completed shelter counts as protection. Operator validation not run.
 - PR #109: island art, camera modes, optional Wilson animation rig path (rig local-only; clean checkout uses a placeholder), chest/spyglass/food/construction/rest presentation, debug HUD reorganization. Presentation only; V4/V5 not run.
+- PR #122: read-only headless living-simulation probe (#121).
+- PR #126: parallel headless runner, per-test timing and a fast tier (`tests/fast_tier.txt`); the fast tier is iteration only, not the gate.
+- PR #127: regrowing food bushes (#115). Each bush keeps a capacity and partial progress as World properties; stock restores in whole units after dynamic processes, with a bounded scarcity multiplier. Hunger rate halved (0.012 to 0.006).
+- PR #130: remembered empty food is rechecked after `BeliefStore.EMPTY_STALE_SECONDS` (slice of #111; see `DOMAIN_EPISTEMIC_INVESTIGATION.md`). Not implemented: the lazy peek at a nearer remembered-empty source and repeated wreck inspection.
+- PR #134: architecture guard against content-specific names in `src/` and `tools/` (`tests/headless/architecture_guard_test.gd`, baseline in `tests/architecture/`).
 
 No GitHub Actions status check currently replaces this runtime gate; the operator-run strict Godot suite remains authoritative.
 
@@ -210,7 +223,8 @@ Shelter material receipts / recoverable Projects (#91)      PASS
 Opaque chest inspection and World transfer (#101)           PASS (core of #95; #95 still open)
 Epistemically gated targeted resource selection (#104)      PASS
 Critical-hunger investigation / rain-cover continuity (#108) PASS (headless; final-head V4/V5 not granted)
-Strict integrated feature suite                             PASS — 162 tests (PR #108 head 7b3aed2)
+Regrowing food / remembered-empty recheck / content guard (#127, #130, #134) PASS (covered by the 169/169 report above)
+Strict integrated feature suite                             PASS — 169 tests on main 9e9a931 (reported; see checkpoint)
 ```
 
 ---
@@ -331,6 +345,7 @@ remembered last-observed location for moving unseen targets (#99 remainder; not 
 derived component properties feeding assembly-slot derivations
 explicit mid-step invalidation for rules consuming freshly mutated derived state
 automatic detached-component dynamic-process creation
+lazy peek at a nearer remembered-empty source and repeated wreck inspection (#111 remainder; decided, not implemented; the peek needs #133 for a legitimate distance)
 ```
 
 Do not implement these merely to clear a backlog.
@@ -370,7 +385,7 @@ Most important next pressures:
    the autonomous scene is interesting enough to perturb rather than rescue
 ```
 
-Observed in the agent-run smoke recorded on PR #108 (not operator-validated): once food is exhausted the run becomes repetitive, with rapid intention changes (see #111 and #83). Rain streaks were visible in some frames whose HUD read clear weather; the cause is not confirmed.
+Observed in the agent-run smoke recorded on PR #108 (not operator-validated, before regrowth #127): once food is exhausted the run becomes repetitive, with rapid intention changes (see #111 and #83). Rain streaks were visible in some frames whose HUD read clear weather; the cause is not confirmed.
 
 `BEHAVIORAL_MODEL.md` already treats stimulation/boredom as anti-stagnation pressure; do not add a separate generic `boredom` owner merely to implement idle acceleration.
 
@@ -382,13 +397,7 @@ Target question:
 
 > Can several minutes of autonomous play produce understandable situations that feel like small stories rather than a rotation through maintenance meters?
 
-The next active transition context is:
-
-```text
-docs/handoffs/observable-living-simulation-to-entertaining-systemic-diorama.md
-```
-
-The previous observable-living-simulation handoff is complete and historical.
+Work is assigned by GitHub Issues (queue in [PROJECT_CONTROL.md](PROJECT_CONTROL.md)). The Stage-3 handoff `docs/handoffs/observable-living-simulation-to-entertaining-systemic-diorama.md` is historical design context, not active task authority.
 
 ---
 

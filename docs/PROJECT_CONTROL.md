@@ -35,7 +35,7 @@ Can a short autonomous run yield legible, memorable causal situations, including
 | `assets/modeling-pilot-batch-01` | Remote branch: 2 ahead, 40 behind `main`; no open PR | Inspect the two tooling edits for applicability before cherry-pick/rewrite; avoid deleting without local check |
 | Local uncommitted or unpushed work | UNKNOWN: GitHub cannot see operator filesystem | Run read-only local audit (below); decide explicitly what to commit/push |
 
-Merged since the previous review (no longer queue items): PR #78, #98, #101, #104, #108, #109.
+Merged since the previous review (no longer queue items): PR #78, #98, #101, #104, #108, #109, #122, #126, #127, #130, #134.
 
 These observations are snapshots. Refresh against GitHub before any operation; avoid maintaining a second manual running issue tracker in this file.
 
@@ -54,7 +54,15 @@ These observations are snapshots. Refresh against GitHub before any operation; a
 1. Local audit: the 2026-10-11 observation (camp-props worktree clean; two `.blend` sources under `assets/generated/props/camp/` still to be added in a separate asset PR) is not re-verified; refresh it with the commands below.
 2. Triage PR #79 and the remaining remote branches against current `main`.
 3. Final operator visual smoke on current HEAD for PR #108 and #109, then V5 review (earlier V4 smoke is recorded in #106 comments; no final acceptance yet).
-4. Select the next Stage-3 vertical task from open Issues. #95 and #99 are partly delivered and #106 is implemented with final operator smoke pending (see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md)); do not assume any of them is complete.
+4. Current runtime queue (GitHub Issues assign the work; each item is a bounded TASK or EPIC, in this order):
+   1. **EPIC #131** systemic composition foundation: interaction contract and capability catalogue (one end-to-end example: rain, spring, fungus, opened coconut), then the living scene using entity definitions and capabilities, then generalised replenishment (#128), then a derived capability/interaction graph report. Order as stated in the EPIC body.
+   2. **#128** generalise replenishment (multiple definitions, scarcity groups, conditions; proof with a non-food renewable). Part of #131.
+   3. **#133** Wilson remembers where he last saw things. Part of #131; designed with its interaction contract.
+   4. **#111 remainder** lazy peek at a nearer remembered-empty source and repeated wreck inspection. The peek needs #133 for a legitimate distance (no hidden World reads).
+   5. **#124** data-defined advanced scenarios.
+   6. **#83** extreme drive and condition consequences (also slice 3 of EPIC #118).
+
+   Do not assume any of #95, #99 or #106 is complete (see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md)).
 5. Resume runtime and art work in small isolated PRs following [WORKFLOW.md](WORKFLOW.md).
 
 ## Local operator audit

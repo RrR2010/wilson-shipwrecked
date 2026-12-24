@@ -85,6 +85,12 @@ Useful defaults may include hardness, rigidity, flexibility, flammability, absor
 
 A material profile is not a realism simulator. Entity form may override material defaults when representative gameplay needs it.
 
+Decided, not implemented (#131, 2026-12-24): materials are a **behaviour layer**. A material defines tags and numeric characteristics. An object defines its own and may add to/subtract from the material's values or replace them.
+
+- Each object or part has exactly one material.
+- An inseparable mixture is its own new material (fibre woven with clay is not fibre).
+- An object made of different materials is an **assembly**: its parts keep their identity, material, condition and behaviour. If a part is destroyed, the assembly falls back into its surviving source objects, so crafting works in both directions (see §5).
+
 ---
 
 # 3. EffectivePhysicalProfile
@@ -236,6 +242,12 @@ use_as_cutting_tool
 ```
 
 An affordance/attemptability result does not guarantee goal success.
+
+Decided, not implemented (#131, 2026-12-24):
+
+- few broad capabilities, refined by properties (for example a liquid container is a container whose capacity is a property), rather than one capability per object kind. The capability list above is illustrative and will be reviewed in the #131 catalogue;
+- a tag with no consumer yet is marked **reserved**;
+- interactions declare requirements and bounded effects (see `DOMAIN_MODEL.md` §10); the capability/interaction graph is **derived** from content, never authored. It should report unused tags, unsatisfiable requirements and isolated objects.
 
 ---
 
