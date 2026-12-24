@@ -51,7 +51,7 @@ func generate(wants: Array, curiosity: float, distance_to: Callable, tiredness: 
 		))
 		var where = _memory.believed_place(place)
 		var distance: float = INF if where == null else float(distance_to.call(where))
-		reasons.append(WorthReason.new(Rules.Term.EFFORT, Rules.effort_value(distance, tiredness), &"distance", &"search"))
+		reasons.append(WorthReason.new(Rules.Term.EFFORT, Rules.effort_value(distance, 0, tiredness), &"distance", &"search"))
 		var bindings = RoleBinding.new()
 		bindings.bind(&"target", subject)
 		bindings.bind(&"place", place)

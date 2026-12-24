@@ -551,8 +551,15 @@ func _load_actions(records, registry) -> MutationResult:
 		var interruption_class = _interruption_class(String(record.get("interruption", "pre_commit_only")))
 		if interruption_class < 0:
 			return MutationResult.failure(&"unknown_interruption_class", [String(record.get("interruption"))])
+		var expressive_result = _flag(record, "expressive")
+		if not expressive_result.ok: return expressive_result
+		var pose = record.get("pose", "")
+		if not (pose is String): return _shape_failure("action pose must be a string")
+		if expressive_result.value and pose.is_empty():
+			return MutationResult.failure(&"expressive_without_pose", [String(record["id"])])
 		var result = registry.register_action_definition(ActionDefinition.new(
-			DomainId.action(StringName(record["id"])), roles_result.value, predicate_result.value, interruption_class
+			DomainId.action(StringName(record["id"])), roles_result.value, predicate_result.value, interruption_class,
+			expressive_result.value, StringName(pose)
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_actions_loaded")

@@ -245,8 +245,25 @@ func _terms(reasons: Array) -> Dictionary:
 
 func _exclude_closed_rungs(entries: Array, mind) -> void:
 	for entry in entries:
-		if not Rules.rung_open(entry.rung, mind.reach):
+		if Rules.rung_open(entry.rung, mind.reach):
+			continue
+		if _suggestion_opens(entry, mind):
+			entry.opened_by_suggestion = true
+		else:
 			entry.exclusion = &"closed_rung"
+
+
+## A player suggestion opens one rung beyond reach, for its own option alone, and
+## only if he sees no danger in it.
+func _suggestion_opens(entry, mind) -> bool:
+	if entry.rung == 0 or not Rules.rung_open(entry.rung - 1, mind.reach):
+		return false
+	if float(entry.terms.get(Rules.Term.DANGER, 0.0)) > 0.0:
+		return false
+	for reason in entry.reasons:
+		if reason.term == Rules.Term.SUGGESTION and reason.source == Rules.PLAYER_SUGGESTION_SOURCE and reason.value > 0.0:
+			return true
+	return false
 
 
 func _apply_cap(entries: Array) -> void:
