@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **172 PASS / 172 TOTAL** on branch `runtime/141-content-island` synced with main ff17b26 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 172 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v14.
+Latest recorded strict local validation: **174 PASS / 174 TOTAL** on branch `runtime/142-decision-core` from main eff1b98 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 174 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v14.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -352,10 +352,10 @@ Do not implement these merely to clear a backlog.
 
 ## Accepted and not implemented (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/` (build steps 1 and 2 landed separately: keyed draws, and content-declared entities with perceivable tags loaded as a headless test island that nothing consumes yet); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 3 landed separately: keyed draws; content-declared entities with perceivable tags loaded as a headless test island that nothing consumes yet; and the headless decision core described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
 
 ```text
-two-question decision core (router still takes the maximum by fixed scope precedence)
+decision core wired into a running scene (the router still takes the maximum by fixed scope precedence)
 generic candidate source and step executor; ordered action outcomes and failure
 thirst, data-defined needs, traits and player-chosen profiles
 experience ledger, reach/rungs, wants, emotions
@@ -365,6 +365,14 @@ project unlock by need and inspired project ideas
 derived capability/interaction graph
 systemic test island and its success criteria
 ```
+
+---
+
+## Decision core (#142; headless only)
+
+`src/domain/cognition/decision_core.gd` implements `DOMAIN_OPERATIONS.md` §13 worth terms, mental state (focus, reach), merging, routing, "what now?" (keyed draw over `RunRandomState`) and "is this worth stopping for?", with a replayable trace (`DecisionRecord`). The §2.13 worked cases of the consumed proposal are regression tests.
+
+Nothing feeds or consumes it yet: no candidate source emits worth terms, and `DecisionRouter`, `DecisionCandidate` and the current scene are unchanged. Believed chance, unknown, monotony, emotion, suggestion trust and rung are plain inputs that later steps must supply. Wants, the want bonus, agenda clearing and the suggestion rung shift are not implemented.
 
 ---
 

@@ -479,6 +479,8 @@ Investigation working sets are bounded/transient unless a minimal resumable cont
 
 # 13. Decision operations (accepted 2026-12-24; NOT IMPLEMENTED unless said)
 
+The worth terms, mental state, merging, routing, both questions and the trace exist headless (`DecisionCore`), not wired to any scene; see `DISCOVERY_STATUS.md`.
+
 ```text
 RouteReconsideration(...)      -> IMMEDIATE_THREAT | WHAT_NOW | WORTH_STOPPING | NONE
 GenerateCandidates(context)    -> DecisionCandidate[]
