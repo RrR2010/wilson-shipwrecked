@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **186 PASS / 186 TOTAL** on branch `runtime/133-last-seen-search` synced with main e7b6625 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 186 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
+Latest recorded strict local validation: **189 PASS / 189 TOTAL** on branch `runtime/128-renewal-weather` synced with main f11d4da (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 189 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
