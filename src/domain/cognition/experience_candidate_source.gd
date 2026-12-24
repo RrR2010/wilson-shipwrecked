@@ -194,6 +194,9 @@ func _candidate(action, bindings, steps: Array, believed):
 	var rung: int = Rules.Rung.NEW
 	if own != null:
 		rung = Rules.Rung.FAMILIAR
+	elif action.expressive:
+		# Only his own try with this kind makes it less than a whim.
+		rung = Rules.Rung.WHIM
 	elif not similar.is_empty():
 		rung = Rules.Rung.SIMILAR
 
@@ -203,7 +206,8 @@ func _candidate(action, bindings, steps: Array, believed):
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
 	var tiredness := Rules.pressure(_drives.urgency(DriveState.ENERGY)) if _drives.has_need(DriveState.ENERGY) else 0.0
-	var effort := minf(Rules.TERM_MAX[Rules.Term.EFFORT], Rules.EFFORT_PER_FETCH * fetches + Rules.EFFORT_TIRED * tiredness)
+	# Sight reaches only what is around him, so no walking distance is believed here.
+	var effort := Rules.effort_value(0.0, fetches, tiredness)
 	_add(reasons, Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": fetches, "tiredness": tiredness})
 	if own != null and own.harm_count > 0:
 		var harm: float = own.harm_total / float(own.total())

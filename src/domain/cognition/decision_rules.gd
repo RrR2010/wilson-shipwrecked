@@ -38,6 +38,8 @@ const MAX_CONTINUATIONS := 3
 const DESPERATION_REACH_CAP := 0.5
 const JOY_SHIFT_CAP := 0.15
 const COMPARISON_EPSILON := 0.000001
+## Reason source that may open one rung; other suggesters (Director) do not.
+const PLAYER_SUGGESTION_SOURCE: StringName = &"player_suggestion"
 ## Believed distance at which effort reaches its maximum.
 const EFFORT_FULL_DISTANCE := 30.0
 ## Effort of one fetch, and of acting while exhausted.
@@ -79,11 +81,13 @@ static func suggestion_value(independence: float, trust_factor: float) -> float:
 	return TERM_MAX[Term.SUGGESTION] * (1.0 - 0.6 * _unit(independence)) * clampf(trust_factor, 0.5, 1.0)
 
 
-## Believed distance, made heavier by tiredness. An unknown distance (INF) is the maximum.
-static func effort_value(distance: float, tiredness: float) -> float:
+## The one effort formula: the walk over the believed distance, plus each fetch,
+## plus acting while tired. An unknown distance (INF) is a full walk.
+static func effort_value(distance: float, fetches: int, tiredness: float) -> float:
 	assert(not is_nan(distance) and distance >= 0.0, "Distance must be non-negative")
-	var share := minf(1.0, distance / EFFORT_FULL_DISTANCE)
-	return TERM_MAX[Term.EFFORT] * minf(1.0, share * (1.0 + _unit(tiredness)))
+	assert(fetches >= 0, "Fetches cannot be negative")
+	var walk := TERM_MAX[Term.EFFORT] * minf(1.0, distance / EFFORT_FULL_DISTANCE)
+	return minf(TERM_MAX[Term.EFFORT], walk + EFFORT_PER_FETCH * fetches + EFFORT_TIRED * _unit(tiredness))
 
 
 static func danger_value(believed_harm: float, risk_tolerance: float, fear: float) -> float:

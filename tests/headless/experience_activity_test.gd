@@ -54,9 +54,15 @@ func _offers_only_what_he_perceived() -> void:
 	_expect_equal(rig.source.generate(), [], "nothing is offered before he has perceived anything")
 	_look(rig)
 	var offered := _acts(rig)
-	_expect_equal(offered.keys(), ["drink spring_1", "eat bush_1", "strike coconut_1 stone_1", "take stone_1", "tap coconut_1"], "what his senses support")
+	var ordinary := ["drink spring_1", "eat bush_1", "strike coconut_1 stone_1", "take stone_1", "tap coconut_1"]
+	var whims := ["balance_on_head stone_1", "lick stone_1", "talk_to bush_1", "talk_to coconut_1", "talk_to spring_1", "talk_to stone_1"]
+	var expected: Array = ordinary + whims
+	expected.sort()
+	_expect_equal(offered.keys(), expected, "what his senses support")
+	for act in offered:
+		var rung: int = DecisionRules.Rung.WHIM if whims.has(act) else DecisionRules.Rung.NEW
+		_expect_equal(offered[act].rung, rung, "nothing has been tried: %s" % act)
 	for candidate in offered.values():
-		_expect_equal(candidate.rung, DecisionRules.Rung.NEW, "nothing has been tried")
 		_expect(candidate.reasons.all(func(reason): return reason.term == DecisionRules.Term.CURIOSITY or reason.term == DecisionRules.Term.EFFORT), "no relief is believed before it is felt")
 	var strike = offered["strike coconut_1 stone_1"]
 	_expect_equal(strike.steps.map(func(step): return step.kind), [ActivityStep.Kind.FETCH, ActivityStep.Kind.ACT], "he picks up the tool first")
