@@ -838,6 +838,7 @@ func observation_snapshot() -> Dictionary:
 		"far_food_regrowth_progress": -1.0 if _owners == null else float(_owners.entities.get_entity(_second_food_ref.id).get_property_override(DomainId.property(&"regrowth_progress"))),
 		"far_food_edible_confidence": _far_food_edible_confidence(),
 		"observed_food_empty_confidence": _empty_food_belief_confidence(),
+		"observed_near_food_quantity_confidence": _food_quantity_belief_confidence(),
 		"grounded_rests": _trace_sink.grounded_rests,
 		"grounded_explorations": _trace_sink.grounded_explorations,
 		"chest_open": false if _tool_world_query == null else _tool_world_query.get_instance_property(_chest_ref, DomainId.property(&"chest_open")) == true,
@@ -1072,6 +1073,19 @@ func _empty_food_belief_confidence() -> float:
 	if _owners == null or _food_ref == null:
 		return 0.0
 	var claim = BeliefProposition.new(EpistemicClaim.quantity_claim(_food_ref, 0))
+	var entry = _owners.beliefs.get_entry(claim)
+	return 0.0 if entry == null else entry.confidence
+
+
+## Confidence Wilson holds that the near patch has exactly its current World stock.
+## Beliefs change only through perceptual evidence, so this stays flat while hidden.
+func _food_quantity_belief_confidence() -> float:
+	if _owners == null or _food_ref == null:
+		return 0.0
+	var quantity = _owners.entities.get_quantity(_food_ref.id)
+	if not (quantity is int or quantity is float):
+		return 0.0
+	var claim = BeliefProposition.new(EpistemicClaim.quantity_claim(_food_ref, quantity))
 	var entry = _owners.beliefs.get_entry(claim)
 	return 0.0 if entry == null else entry.confidence
 

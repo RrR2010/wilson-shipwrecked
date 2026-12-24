@@ -151,3 +151,4 @@ world_truth_belief_orchestrator_integration_test
 world_truth_belief_reconciliation_test
 quantity_replenishment_test
 living_simulation_regrowth_visual_test
+regrowth_persistence_test
