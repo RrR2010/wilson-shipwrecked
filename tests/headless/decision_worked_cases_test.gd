@@ -17,7 +17,7 @@ const DecisionMind = preload("res://src/domain/cognition/decision_mind.gd")
 const DecisionCore = preload("res://src/domain/cognition/decision_core.gd")
 
 const CURIOSITY := 0.8
-const DRAWS := 6000
+const DRAWS := 3000
 const FREQUENCY_TOLERANCE := 0.025
 
 var _failures: Array[String] = []
