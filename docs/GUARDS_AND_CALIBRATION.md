@@ -809,6 +809,8 @@ This changes short-term attractiveness, not history.
 
 Keep basic renewable resources inside authored ecological availability ranges where required to avoid dead worlds, without spawning resources directly in response to Wilson's hidden needs.
 
+A resource source always recovers: no permanent depletion and no over-harvest slowdown (decided 2026-12-24, #128; not yet implemented as a general rule). Whether a destroyed thing recovers depends on the object and is decided case by case.
+
 ## 18.4 Director pacing
 
 Maintain broad rhythm between ordinary time, microevents and rare/directed opportunities.

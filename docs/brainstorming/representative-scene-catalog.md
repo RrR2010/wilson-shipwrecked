@@ -2075,6 +2075,71 @@ It turns dozens of small persistent interactions into one ambiguous moment where
 
 ---
 
+## Scene 41 — The Thing Is Gone
+
+**Category:** object permanence, search behavior, disposition, presence attribution
+
+**Setup:**  
+Wilson left his spoon beside the cooking area. Gerald has not been near it and the player has not touched it. When Wilson returns, the spoon is not there.
+
+**Visible sequence (the same disappearance, four Wilsons):**
+
+- **Curious:** he goes to the place he last saw the spoon, then searches around it: nearby rocks, the path, under the log. Each search is information-seeking, so he keeps looking longer than is efficient.
+- **Impatient** (low curiosity, high urgency and frustration; no impatience trait): he checks the spot once, shrugs, and makes another spoon.
+- **Low presence belief:** he searches a little, then declines to blame Gerald. He demands evidence first (Gerald near the cooking area, a trace) and keeps the cause as an unknown ordinary one.
+- **High presence belief:** he suspects Gerald or the unseen presence straight away, without evidence. The question is no longer where the spoon is, but who took it.
+
+**Possible variations:**
+
+- the spoon really is with Gerald, who is visible nearby; a curious Wilson finds it, a low-belief Wilson still hesitates;
+- the player moves the spoon out of sight; Wilson searches the old place first and is surprised;
+- Gerald is in sight but the spoon is elsewhere, so suspicion attaches to the wrong actor.
+
+**Player opportunities:**
+
+- move the spoon while Wilson is away;
+- leave it where a curious Wilson would search first;
+- place Gerald near the spot without moving the spoon;
+- return the spoon to the old spot after Wilson has given up.
+
+**Persistent consequences:**  
+Blaming Gerald, or believing in an unseen presence, changes the attributed actor and later relationship evidence. Finding the spoon later should let Wilson reconsider.
+
+**Why this scene belongs in Wilson Shipwrecked:**  
+One small loss shows how disposition, memory of the last place seen, and presence belief produce different behavior and different stories. No new trait is needed. Status: decided (#133), not implemented.
+
+---
+
+## Scene 42 — Rain Refills the Spring
+
+**Category:** renewal, environment interaction, consequence
+
+**Setup:**  
+A spring dried up in the last dry spell. Damp shade beside it is where fungus grows after wet weather.
+
+**Visible sequence:**  
+Rain falls for a while. The spring's basin fills slowly and the ground around it darkens.
+
+A patch of fungus appears in the damp shade. Wilson, who has been walking past the dry spring, notices it again and goes to drink.
+
+**Possible variations:**
+
+- a brief shower fills only a little water, so the spring is worth less;
+- no rain, so the spring stays dry and the fungus never appears.
+
+**Player opportunities:**
+
+- block or drop something into the basin;
+- let the dry spell run longer before the rain.
+
+**Persistent consequences:**  
+The spring and fungus become renewable food and drink sources, with rain as the trigger rather than a fixed timer.
+
+**Why this scene belongs in Wilson Shipwrecked:**  
+It is the first renewal that depends on weather and on another object. Status: decided as a renewal target (#128), not implemented.
+
+---
+
 # Independent Analysis
 
 ## Recurring player fantasies

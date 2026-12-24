@@ -85,6 +85,8 @@ Useful defaults may include hardness, rigidity, flexibility, flammability, absor
 
 A material profile is not a realism simulator. Entity form may override material defaults when representative gameplay needs it.
 
+Decided, not implemented (#131, 2026-12-24): materials are a **behaviour layer**. A material defines tags and numeric characteristics. An object defines its own and may add to/subtract from the material's values or replace them. An object supports at least 2–3 materials (composite objects).
+
 ---
 
 # 3. EffectivePhysicalProfile
@@ -236,6 +238,12 @@ use_as_cutting_tool
 ```
 
 An affordance/attemptability result does not guarantee goal success.
+
+Decided, not implemented (#131, 2026-12-24):
+
+- few broad capabilities, refined by properties (for example a liquid container is a container whose capacity is a property), rather than one capability per object kind;
+- a tag with no consumer yet is marked **reserved**;
+- interactions declare requirements and bounded effects (see `DOMAIN_MODEL.md` §10); the capability/interaction graph is **derived** from content, never authored. It should report unused tags, unsatisfiable requirements and isolated objects.
 
 ---
 

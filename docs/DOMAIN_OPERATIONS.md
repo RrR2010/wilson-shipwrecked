@@ -595,6 +595,15 @@ Contract:
 - A quantity change is emitted only when a whole unit is gained; stock never exceeds capacity.
 - Runs after dynamic processes in `EnvironmentWorldAdvanceService`. Hidden regrowth changes World truth only; Wilson's beliefs change solely through perceptual evidence on re-access.
 
+Current limits (tracked in #128; not yet generalised):
+
+- one replenishment definition per run (`multiple_quantity_replenishment_definitions` rejects a second);
+- the scarcity multiplier pools every entity that uses the capacity property, so unrelated resources influence each other;
+- renewal depends on elapsed time only: no conditions such as rain filling a spring, fungus after wet weather, or a trap set in water;
+- the fruit visual picks its variant from `capacity > 3`, not from a content tag.
+
+Decided, not implemented (#128, #131): several definitions, each with its own scarcity group; conditions and rate modifiers from environment and entity properties, only as far as a second real case requires; visuals chosen from content tags; whether a renewable is a quantity in place or new physical objects is decided per object.
+
 ---
 
 # 16. Player / Director / run lifecycle
