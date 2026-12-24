@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **177 PASS / 177 TOTAL** on branch `runtime/143-step-executor` synced with main 54fc7c3 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 177 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v15.
+Latest recorded strict local validation: **180 PASS / 180 TOTAL** on branch `runtime/144-needs-profiles` synced with main 9ee7c8f (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 180 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v16.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
