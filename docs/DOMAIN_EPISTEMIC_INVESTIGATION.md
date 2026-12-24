@@ -20,6 +20,40 @@ A quantity belief of zero is Wilson's remembered expectation, not current World 
 
 ---
 
+## Last-seen location and searching (#133; NOT IMPLEMENTED)
+
+**State.** A location claim is an ordinary `RELATION` belief (`at_place`, `inside`, `on_top_of`, `held_by`, `carried_by` or `attached_to`) with its observed age. Each subject has at most one current location claim; newer accessible evidence replaces it. No new store, no World mirror. It persists with `BeliefStore`; the number kept is bounded (`GUARDS_AND_CALIBRATION.md` §11.1).
+
+```text
+RememberLocation(subject, location, evidence)      written only from perception; resets age
+QueryLastSeen(subject) -> location, age, status    KNOWN | MISSING | UNKNOWN
+MarkNotThere(subject, ObservationCoverage)         KNOWN -> MISSING
+DeriveSearchPlaces(subject) -> Place[]             bounded, stably ordered
+```
+
+**Use.** The location gives the believed distance for effort and where to go. A thing moved while Wilson was away keeps its old claim: he goes to the old place.
+
+**Not there.** When Wilson is at the location with enough coverage for that subject and does not perceive it, the claim becomes `MISSING`. The old place is kept as the search origin, and an expectation mismatch triggers reconsideration. Closed or occluded places give no coverage of their inside, so they contradict nothing.
+
+**Searching.** "Search this place for X" is an ordinary candidate, one place per step. Places come from Wilson's memory only: around the last-seen place, containers there, places where that kind was seen, and places tied to a suspected taker. Its value is what he wants X for (N or L) plus curiosity about unsearched places, minus effort. A searched place is no longer unknown, so the worth falls and the search ends by itself; at most four places per search, kept in bounded continuation context. A search that stops may leave a want "find X".
+
+**Dispositions** (no new trait; scene 41, "The Thing Is Gone"):
+
+| Wilson | Difference comes from |
+|---|---|
+| curious | higher curiosity value, searches more places |
+| gives up fast | low curiosity, need pressure reduces optional worth |
+| low presence belief | unknown ordinary cause; blames nobody without evidence |
+| high presence belief | suspects Gerald or the unseen presence at once (`BEHAVIORAL_MODEL.md` §16-17) |
+
+Finding X later (perception) restores `KNOWN` and may revise the attribution.
+
+**Acceptance:** nothing hidden is read; a moved object is sought at the old place; no `MISSING` without coverage; a search always terminates; restore mid-search keeps the claims; two dispositions search different numbers of places with the same seed; a second object type needs no code.
+
+Open: how `MISSING` is represented in `BeliefEntry`; whether age alone lowers confidence in a location.
+
+A remembered empty source (above) may later be peeked at when it is nearer than a known one (#111).
+
 # 1. Core invariant
 
 ```text

@@ -454,7 +454,7 @@ outcome
 → perception/evidence
 → immediate relevant learning
 → perceived tactical opportunities
-→ tactical candidate generation
+→ continuation candidates (TACTICAL scope)
 ```
 
 ---
@@ -477,47 +477,109 @@ Investigation working sets are bounded/transient unless a minimal resumable cont
 
 ---
 
-# 13. Decision operations
-
-## Tactical
+# 13. Decision operations (accepted 2026-12-24; NOT IMPLEMENTED unless said)
 
 ```text
-GenerateTacticalCandidates(context)
-EvaluateTacticalCandidate(...)
-SelectTactic(...)
+RouteReconsideration(...)      -> IMMEDIATE_THREAT | WHAT_NOW | WORTH_STOPPING | NONE
+GenerateCandidates(context)    -> DecisionCandidate[]
+MergeCandidates(...)           same act from several sources = one candidate, all reasons kept
+EvaluateCandidate(...)         -> named terms with source records
+SelectByDraw(...)              WHAT_NOW
+CompareWithCurrent(...)        WORTH_STOPPING
+CommitSelectedIntention(...)
+AddWant / DropWant(reason) / ClearWants(reason)
+SuspendForThreat / ResumeSuspendedIntention
+CompleteCurrentIntention / DiscardCurrentIntention(reason)
 ```
 
-## Intentional
+Candidate contributions are finite/bounded. Suggestions/Director influence are inputs to competition, never commands. Today `DecisionRouter` takes the highest score inside fixed scope precedence; that is replaced by this section.
 
-```text
-GenerateCandidates(DecisionContext)
-EvaluateCandidate(...)
-CombineContributions(...)
-SelectIntention(...)
-```
+## Candidate sources
 
-## Interaction candidates (#131; proposed, NOT IMPLEMENTED)
+All sources produce the same candidate kind and read **only** beliefs, perception and Wilson's own state: never `WorldQuery` truth about other things, `ActionAttemptability` or hidden contents.
 
-One generic intentional candidate source lets Wilson come to try an interaction. It replaces `AuthoredChestOpportunitySource` and `AuthoredToolOpportunitySource`, and no source names an object.
+| Source | Rung |
+|---|---|
+| projects (unlocked), habits, wants | routine |
+| ledger: this action on this kind of thing had this result | familiar |
+| ledger evidence for things with the same tags, not this kind | similar |
+| attempt conditions perceived as met, no evidence | new |
+| actions marked `expressive` | whim until tried, then familiar with that subject |
+| player suggestion, Director | adds its reason to a matching candidate, or proposes one |
 
-```text
-GenerateInteractionCandidates(context) → DecisionCandidate[]
-  reads   Wilson beliefs and current perception (subjects, capabilities, properties, relations)
-          Wilson's own body and what he holds
-          drive bands, action definitions (roles + requirements), learned interactions
-  never   WorldQuery truth about other things, ActionAttemptability, hidden contents
-```
+One generic source covers the ledger and attempt rows; it replaces `AuthoredChestOpportunitySource` and `AuthoredToolOpportunitySource`, and no source names an object.
 
 1. **Perceivable tags.** Content declares which capabilities and properties perception can reveal, and how (look, handle, open). Only those become typed claims; a capability is carried as a boolean property claim unless a claim kind is justified. A closed container's contents stay unknown.
-2. **Matching.** Role requirements of an `ActionDefinition` are evaluated against the believed projection with the same predicate grammar. A requirement with no belief is unknown, not false.
-3. **Known interactions.** Where a `LearnedSemanticInteraction` says an action on such participants yields an outcome that serves a drive or intention, propose it with that purpose.
-4. **Experimentation.** Where the capabilities needed to attempt an action are perceived but the outcome is unknown, propose trying it, at lower weight, gated by stimulation or curiosity, or by an urgent need with nothing known to satisfy it.
-5. **One prerequisite step.** If the only unmet requirement is holding a participant, propose picking it up. No planner and no chains beyond this.
-6. **Learning.** The perceived outcome, including failure or mishap, updates beliefs and evidence, which changes later candidates. Repetition is damped by that history, not by a universal failure counter (`DOMAIN_MICRO_LOOP.md` §9). What was already done comes from Wilson's memory, not from a World receipt.
-
-**Bounds:** at most a fixed number of subjects considered (perceived first, then remembered), bindings per action and candidates returned; contributions finite and below ongoing work unless a need is urgent; stable ordering before any seeded tie-break.
+2. **Attempt matching.** Role requirements of an `ActionDefinition` are evaluated against the believed projection with the same predicate grammar. A requirement with no belief is unknown, not false; it can motivate looking.
+3. **Gathering is the only chaining.** If the only thing missing is a participant, the activity is fetch, fetch, act: at most three fetches and one act. Any other unmet condition excludes the candidate. No planner and no authored methods.
+4. **Learning.** The perceived outcome, including failure or mishap, updates beliefs and the ledger, which changes later candidates. What was already done comes from Wilson's memory, not from a World receipt.
 
 Physical legality is still decided by attemptability when the action starts: a wrong belief produces a failed attempt and new evidence, not a silently missing candidate.
+
+## Mental state (derived per decision)
+
+```text
+u(need)        = DriveState.urgency (0 below 0.45, 1 at 1.0)
+pressure(need) = u^1.5
+focus          = highest pressure among needs other than stimulation
+restlessness   = max(u(stimulation), monotony)
+monotony       = time since something was new to him / 10 min, capped at 1
+reach          = max(curiosity x (0.3 + 0.7 x restlessness),
+                     min(0.5, pressure of a need with no familiar solution))
+                 + small shift from joy (<= 0.15), clamped to 0..1
+```
+
+## Worth
+
+| Term | Formula | Range |
+|---|---|---|
+| N bodily need | sum of pressure x share of the deficit removed x believed chance it works | 0..1 |
+| B boredom relief | the same for stimulation; shrinks with repetition | 0..1 |
+| K curiosity | 0.35 x curiosity x unknown | 0..0.35 |
+| L liking | habit <= 0.20, association +/-0.15, project <= 0.35 | -0.15..0.35 |
+| M emotion | 0.75 x intensity x fit | 0..0.75 |
+| P suggestion | 0.25 x (1 - 0.6 x independence) x trust factor (0.5 to 1) | 0..0.25 |
+| W window | how soon the chance disappears | 0..0.20 |
+| E effort | believed distance, fetches, tiredness | 0..0.25 |
+| D danger | believed harm x (1 - 0.7 x risk tolerance) x (1 + fear of this subject) | 0..0.75 |
+
+```text
+worth = N + min(0.75, B + K + L + M + P + W) x (1 - 0.7 x focus) - E - D
+share of the deficit removed = min(1, expected drop / (need - 0.45))
+```
+
+Boredom is a need but sits with the optional reasons, so a bored, starving Wilson does not prefer a game to food. Attachment raises how readily he notices a thing, not its worth. Director bias uses P's budget.
+
+## What now?
+
+1. Keep candidates on open rungs (`BEHAVIORAL_MODEL.md` §11.3). If the last step taught him something and the goal is unresolved, compete only among ways to continue it (TACTICAL scope), at most three times in a row.
+2. Drop candidates below the idle floor or below half of the best.
+3. Pick a rung with weight `rung weight x best^3`, then a candidate inside it with weight `worth^3`.
+
+Choosing the rung first keeps many experiments from drowning a few routines. Each rung and candidate gets its own number from a keyed hash of `(run seed, decision number, key)`, so an unrelated candidate changes no other draw.
+
+## Is this worth stopping for?
+
+```text
+switch if worth(best new) > worth(current, recomputed) + margin + progress cost x progress of current step
+```
+
+No draw, and whims do not take part. The switch waits for a safe point when `InterruptionClass` forbids stopping.
+
+## Experience and emotion operations
+
+```text
+RecordExperience(perceived own outcome, felt relief/harm)   Wilson cognition
+QueryExperience(action, participant kinds | tags)
+AppraiseEvidence(evidence, wants, beliefs, associations) -> EmotionImpact
+ApplyEmotion / ExpireEmotions
+```
+
+Appraisals are a closed list: `harm_expected`, `goal_blocked_by_actor`, `lost_something_valued`, `better_than_expected`, `goal_reached_after_effort`. Responses are candidates from a closed list: `avoid`, `confront`, `repeat`, `celebrate`. Each is scoped to the emotion's subject.
+
+## Content by data
+
+A new object, need, trait, emotion or action is content using a closed vocabulary; code changes only when the vocabulary needs a new word (worth terms, reach shifts, appraisals, responses, rungs, predicate grammar, World effects). Load validation rejects unknown tags, a need nothing can relieve, an action without a fallback outcome, an emotion without a fade and an `expressive` action without a pose.
 
 ## Immediate threat
 
@@ -527,20 +589,7 @@ GenerateDefensiveCandidates(...)
 SelectFeasibleDefense(...)
 ```
 
-Immediate threat is a separate regime, not an infinity-score contribution.
-
-## Routing / intentional state
-
-```text
-RouteReconsideration(...) → TACTICAL | INTENTIONAL | IMMEDIATE_THREAT | NONE
-CommitSelectedIntention(...)
-SuspendCurrentIntention(...)
-CompleteCurrentIntention(...)
-DiscardCurrentIntention(...)
-ResumeSuspendedIntention(...)
-```
-
-Candidate contributions are finite/bounded. Suggestions/Director influence are inputs to competition, never commands.
+Immediate threat is a separate regime with no worth scoring or draw, not an infinity-score contribution.
 
 ---
 
@@ -552,6 +601,14 @@ ValidateProjectContribution(...)
 ApplyGroundedProjectProgress(...)
 Complete/Pause/AbandonProject(...)
 ```
+
+```text
+QueryUnlockedProjects(Wilson knowledge, project definitions)        derived
+ProposeProjectIdea(explored subject, keyed draw) -> ProjectIdea?    rare
+ApplyProjectIdeaEvidence(idea, perceived outcome)                   PROVEN | UNWORKABLE | adjusted
+```
+
+Unlock and idea rules (not implemented) are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson cognition state.
 
 Project metadata/lifecycle is owner state; physical structure truth remains World-owned.
 
@@ -587,7 +644,7 @@ ResolveEnvironmentalResponse(candidate, elapsed, RandomSource?)
 → WorldMutationPlan | EnvironmentalProcessPlan
 ```
 
-## World rule evaluation (#131; proposed, NOT IMPLEMENTED)
+## World rule evaluation (#131; NOT IMPLEMENTED)
 
 One World advance runs these stages once, in this order. It extends the order already used by `EnvironmentWorldAdvanceService`.
 

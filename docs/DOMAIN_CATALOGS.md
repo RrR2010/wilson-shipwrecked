@@ -499,7 +499,7 @@ The initial catalogues have passed the structural-domain and runtime-foundation 
 
 ---
 
-# 17. Capability catalogue (#131; proposed, NOT IMPLEMENTED as a catalogue)
+# 17. Capability catalogue (#131; NOT IMPLEMENTED as a catalogue)
 
 Capabilities are few and broad; magnitude and variation live in properties. Before adding one, apply §15 and check that a property on an existing capability will not do.
 
@@ -509,7 +509,7 @@ Capabilities are few and broad; magnitude and variation live in properties. Befo
 |---|---|---|---|---|
 | `graspable` | can be picked up and held | mass_class, bulk_class | pick-up action | admitted |
 | `container` | holds entities or a liquid stock | liquid_capacity, sealed, opaque | rain filling, storage | admitted |
-| `drinkable` | its stock can be drunk | hydration_relief | a thirst drive, which does not exist | reserved |
+| `drinkable` | its stock can be drunk | hydration_relief | drink action and the thirst drive (neither exists) | admitted |
 | `edible` | its stock can be eaten | hunger_relief | eat action | admitted |
 | `impact_surface` | can be used to strike | hardness, mass_class | strike action | admitted |
 | `receives_impact` | striking it can have a result | impact_resistance | strike action, transformation | admitted |

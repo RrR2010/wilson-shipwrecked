@@ -1,6 +1,6 @@
 # Decision system: proposal
 
-Status: PROPOSAL (2026-12-24, Refs #131). **Not canon, not implemented.** It builds on [decision-system-research.md](decision-system-research.md) and says where it departs from it. All numbers are starting points for calibration. Code claims were checked on `main` at `4996373`; paths are under `src/`.
+Status: CONSUMED (2026-12-24, Refs #131). Accepted content now lives in canon (`DOMAIN_OPERATIONS.md` §13, `BEHAVIORAL_MODEL.md`, `GUARDS_AND_CALIBRATION.md` §11, `SCENE_VALIDATION.md` §13, `PROJECT_CONTROL.md`); where this file differs, canon wins. Part 3 is answered on #131. Original proposal status: **not canon, not implemented.** It builds on [decision-system-research.md](decision-system-research.md) and says where it departs from it. All numbers are starting points for calibration. Code claims were checked on `main` at `4996373`; paths are under `src/`.
 
 - **Part 1** (two pages): the design, for discussion.
 - **Part 2**: the detail an implementer needs.

@@ -398,7 +398,7 @@ Not:
 specific object pair → bespoke recipe
 ```
 
-## Interaction contract (#131; proposed, NOT IMPLEMENTED)
+## Interaction contract (#131; NOT IMPLEMENTED)
 
 One shape covers everything that can happen between things. It is a shared authoring vocabulary, not a general rule engine, event bus or planner.
 
@@ -410,11 +410,13 @@ Interaction
                      ACTOR: an ActionId reaching its commit point (Wilson or another actor)
   roles              named participants (target, tool, source, host), each with a RequirementPredicate
   requirements       predicate over roles: capability, category, effective property,
-                     quantity, relation, environment condition
+                     quantity, relation, environment condition. ACTOR: attempt conditions only
+  outcomes           ACTOR: ordered list chosen at commit from World truth (predicate, odds,
+                     effects, event); the last is "nothing useful happens"
   timing             INSTANT | GRADUAL(rate per second, bounds)
   effects            bounded, ordered list of typed effects
   chance             WORLD: optional seeded probability per bounded window
-                     ACTOR: odds of failure or mishap, derived from role properties
+                     ACTOR: per outcome, derived from role properties
   event              EventDefinitionId for what becomes perceptible
 ```
 
@@ -426,6 +428,8 @@ Rules:
 - Effects come only from the effect catalogue (`DOMAIN_CATALOGS.md` §8). Every numeric effect has finite bounds; every effect names a role, never an entity type or instance.
 - A rule names capabilities and properties, never a specific object. A second object with the same tags must work without new behaviour code.
 
+**Attempt is not success.** `requirements` say what it takes to try; `outcomes` say what happens. Success conditions placed in `requirements` would let Wilson attempt only what works.
+
 **Actions may fail or go wrong** (operator decision, 2026-12-24). The odds derive from properties of the participants (for example tool hardness against target resistance), never from a per-object constant, and the draw is seeded. A failed or mishandled attempt is a committed outcome with its own bounded effects and event, so Wilson can perceive and learn from it. The first version may always succeed until a persisted run seed exists.
 
 **Grown things are objects** (operator decision, 2026-12-24). What grows on something, such as fungus, is its own entity. A state flag on the host is only a bridge until runtime creation exists, and is removed then.
@@ -436,7 +440,7 @@ Evaluation order, determinism and restore rules are in `DOMAIN_OPERATIONS.md` §
 
 ## ActionResolutionDefinition
 
-Binds an action to duration/commit point/effects and one typed `EventDefinitionId` describing the committed occurrence kind.
+Binds an action to duration/commit point and its outcomes, each with effects and one typed `EventDefinitionId` describing the committed occurrence kind. Implemented today: a single outcome, fixed at start; the ordered list chosen at commit is not implemented.
 
 ---
 
@@ -496,7 +500,7 @@ Decided, not implemented (#131, 2026-12-24):
 - a transformation may yield a primary result plus by-products (e.g. burning → burnt form + ash). By-products need runtime entity creation, which does not exist yet;
 - where a transformation is declared is open.
 
-Proposed contract (#131, NOT IMPLEMENTED). `source_requirements` selects by source definition and predicate; "trigger outcome semantics" is the interaction outcome that asks for it.
+Contract (#131, NOT IMPLEMENTED). `source_requirements` selects by source definition and predicate; "trigger outcome semantics" is the interaction outcome that asks for it.
 
 ```text
 TransformationDefinition
@@ -592,11 +596,14 @@ Authoritative `ActionAttemptability` is separate from Wilson-relative `Perceived
 WilsonCognitionState
   traits
   drives
+  emotions          (not implemented)
   beliefs
+  experience        (not implemented)
   associations
   habits
   episodes
-  intentions
+  agenda
+  project ideas     (not implemented)
   presence
 ```
 
@@ -608,18 +615,39 @@ risk_tolerance
 independence
 ```
 
-Stable dispositions, not ordinary learned state.
+Stable dispositions, not ordinary learned state. `TraitProfile` is set once at run creation from a player-chosen `WilsonProfileDefinition` (content: id, three trait values, pros and cons text). Not implemented.
 
 ## Drives
 
 ```text
 hunger urgency
+thirst urgency
 energy need
 discomfort
 stimulation need
 ```
 
-Higher values mean stronger motivational pressure.
+Higher values mean stronger motivational pressure. The set of drives and each one's relievers are content; thirst is not implemented.
+
+## Emotions (not implemented)
+
+```text
+EmotionState
+  kind: fear | anger | joy
+  intensity: UnitInterval
+  subject
+  cause
+  expiry
+```
+
+## Experience ledger (not implemented)
+
+```text
+key    (action, perceived kind of each participant)
+value  counts per perceived outcome, felt relief or harm, first and last time
+```
+
+One record of Wilson's own attempts. Believed chance it works, how unknown it still is, how stale it is and monotony are derived from it, as are learned semantic interactions (no second store). *Unknown* falls with evidence and does not regrow; *freshness* recovers. It records outcomes, not a failure counter.
 
 ## Typed epistemic model
 
@@ -650,7 +678,7 @@ Future epistemic concepts such as explicit causal claims may be added as new typ
 
 ### Expectations
 
-Expected arrangements/locations are Wilson-relative relation/property claims with confidence, not duplicate World relations or an ownership/routine primitive.
+Expected arrangements/locations are Wilson-relative relation/property claims with confidence, not duplicate World relations or an ownership/routine primitive. Last-seen location (#133) is such a relation claim with an age; see `DOMAIN_EPISTEMIC_INVESTIGATION.md`.
 
 ### Knowledge
 
@@ -716,26 +744,27 @@ Static property/relation/quantity discovery may create typed claims directly whe
 # 17. Intentions and decision state
 
 ```text
-IntentionalState
-  current?
-  bounded suspended intentions
+Agenda (IntentionalState)
+  current?     goal, bindings, reason, scope, steps left (<= 4: up to 3 fetches + act), progress
+  suspended?   one slot, only for immediate-threat interruption
+  wants[<= 3]  goal, bindings, reason, strength, expiry
 ```
 
-An intention is a purposeful semantic objective; an action is concrete execution toward it.
+Implemented today: `current` and the one suspended slot. Steps and wants are not.
 
-Candidate sources may include drives, known interactions, exploration, habits, projects, suspended interests, player suggestions, Director opportunities and transient reactions.
+An intention is a purposeful semantic objective; an action is concrete execution toward it. Wants are bounded interests, not a stack or an execution queue: they never restore themselves.
 
-Derived candidates/evaluations are not canonical save state.
+Candidate sources and the worth terms are in `DOMAIN_OPERATIONS.md` §13. Derived candidates, focus, reach and evaluations are not canonical save state.
 
-Decision regimes remain:
+Candidate scopes remain:
 
 ```text
 IMMEDIATE_THREAT
-TACTICAL
-INTENTIONAL
+TACTICAL       continue the current goal after it taught him something
+INTENTIONAL    everything else
 ```
 
-Immediate threat is separate rather than represented by extreme utility values.
+Immediate threat is separate rather than represented by extreme utility values. TACTICAL is a scope, not a precedence over INTENTIONAL.
 
 ---
 
@@ -753,6 +782,16 @@ ProjectInstance
   lifecycle
   subject bindings
   bounded metadata
+```
+
+A project definition lists the interactions it requires. It is available to Wilson when all of them are known to him (derived), or when he holds a `ProjectIdea` for it (cognition state, not project state; not implemented):
+
+```text
+ProjectIdea
+  project definition id
+  inspiring subject
+  per required interaction: hypothesised participant pattern (perceivable tags)
+  status: HYPOTHESIS | PROVEN | UNWORKABLE
 ```
 
 Physical structure truth remains World-owned. Projects update only from grounded outcomes/contributions.
@@ -856,7 +895,9 @@ Conceptually persist:
 ```text
 World authoritative state
 Wilson durable cognition
-Current/suspended intentions where justified
+Agenda (current, suspended, wants) where justified
+Experience ledger, emotions, project ideas, trait profile
+Run seed and decision counter
 ActionExecution causality needed for continuity
 Projects
 Director continuity
@@ -883,7 +924,7 @@ Development schema/version details live in `DISCOVERY_STATUS.md`.
 
 # 25. Seeded randomness
 
-Gameplay randomness uses injected deterministic semantic streams, e.g. world generation, decision selection, Director events, actor behavior, luck-sensitive resolution and Legacy selection.
+Gameplay randomness uses injected deterministic semantic streams, e.g. world generation, Director events, actor behavior, luck-sensitive resolution and Legacy selection. Decision draws and World/action chance (not implemented) instead use keyed hashing of the persisted run seed, so adding an object or reordering sources does not change other draws.
 
 Presentation randomness is separate and must not perturb gameplay RNG order.
 

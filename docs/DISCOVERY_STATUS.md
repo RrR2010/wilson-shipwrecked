@@ -350,6 +350,23 @@ lazy peek at a nearer remembered-empty source and repeated wreck inspection (#11
 
 Do not implement these merely to clear a backlog.
 
+## Accepted and not implemented (#131, #133; 2026-12-24)
+
+Canon was updated ahead of code. None of the following is in `src/`; build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+
+```text
+persisted run seed and keyed draws
+two-question decision core (router still takes the maximum by fixed scope precedence)
+generic candidate source and step executor; ordered action outcomes and failure
+thirst, data-defined needs, traits and player-chosen profiles
+experience ledger, reach/rungs, wants, emotions
+last-seen locations and searching (pulls forward negative/absence evidence)
+interaction contract: transformation, runtime create/destroy, materials, assembly break-apart, weather renewal
+project unlock by need and inspired project ideas
+derived capability/interaction graph
+systemic test island and its success criteria
+```
+
 ---
 
 # Current calibration pressures

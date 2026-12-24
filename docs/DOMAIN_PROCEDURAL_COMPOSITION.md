@@ -12,7 +12,7 @@ It complements:
 - `DOMAIN_OPERATIONS.md` — single canonical operation surface;
 - `DOMAIN_MICRO_LOOP.md` — semantic execution cadence and experimentation behavior.
 
-The proposed interaction contract (#131), its example, status and open questions are in §10/§12 of `DOMAIN_MODEL.md` and §14-15 here.
+The interaction contract (#131), its example, status and open questions are in §10/§12 of `DOMAIN_MODEL.md` and §14-15 here.
 
 `DOMAIN_FIXTURE_IMPROVISED_HAMMER.md` remains regression evidence for composite-object semantics; it is not a competing specification.
 
@@ -93,7 +93,7 @@ Decided, not implemented (#131, 2026-12-24): materials are a **behaviour layer**
 - An inseparable mixture is its own new material (fibre woven with clay is not fibre).
 - An object made of different materials is an **assembly**: its parts keep their identity, material, condition and behaviour. If a part is destroyed, the assembly falls back into its surviving source objects, so crafting works in both directions (see §5).
 
-Proposed contract (#131, NOT IMPLEMENTED):
+Contract (#131, NOT IMPLEMENTED):
 
 ```text
 MaterialDefinition      id, capabilities, categories, numeric properties
@@ -567,7 +567,7 @@ without target-specific recipes, hidden knowledge leaks or duplicate physical au
 
 # 14. Interaction contract: example, status and sequence (#131)
 
-Shape: `DOMAIN_MODEL.md` §10 and §12. Order and checks: `DOMAIN_OPERATIONS.md` §15. Capabilities: `DOMAIN_CATALOGS.md` §17. **Nothing in the proposed contract is implemented unless the table below says so.**
+Shape: `DOMAIN_MODEL.md` §10 and §12. Order and checks: `DOMAIN_OPERATIONS.md` §15. Capabilities: `DOMAIN_CATALOGS.md` §17. **Nothing in this contract is implemented unless the table below says so.**
 
 ## 14.1 End-to-end example (NOT IMPLEMENTED as a whole)
 
@@ -579,7 +579,7 @@ Objects: a rock pool (`container`, `drinkable`, unsealed), a fallen log (`absorb
 | 2. Pool fills | WORLD, GRADUAL | `container`, `drinkable`, not sealed, exposed | stock rises up to `liquid_capacity` | missing: renewal is time-only |
 | 3. Log gets wet | WORLD, GRADUAL | `absorbent`, exposed | `moisture` rises | exists (environmental response) |
 | 4. Fungus appears | WORLD, INSTANT + seeded chance | `growth_substrate`, moisture high for a while | create fungus, its own entity, attached to the log (bridge until creation exists: a flag on the log) | missing: creation, chance, duration |
-| 5. Coconut struck | ACTOR (`strike`) | tool `impact_surface`, hard enough; target `receives_impact` | commit requests a transformation; may fail or go wrong once seeded (first version always succeeds) | action part exists |
+| 5. Coconut struck | ACTOR (`strike`) | attempt: tool `impact_surface`; target `receives_impact` | outcomes: hard enough tool requests a transformation, else nothing; odds once seeded | action part exists; outcome lists do not |
 | 6. Coconut opens | transformation | closed coconut definition | same id → opened coconut: `container`, `drinkable`, unsealed; stock COPY | missing |
 | 7. Rain again | rule of step 2 | unchanged | the opened coconut fills too | follows from 2 and 6 |
 
@@ -604,6 +604,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Runtime create / destroy | missing | entities are added only at bootstrap; no lifecycle command |
 | Materials | missing | — |
 | Assembly slots, validity, bindings | exists | `domain/physical/assembly_slot_definition.gd`, `assembly_validity_service.gd`, `assembly_binding_projection.gd:19` |
+| Decision routing and intention state | partial | `domain/cognition/decision_router.gd` takes the highest score by fixed scope precedence; `current_intention_store.gd` has current and one suspended slot; `drive_state.gd` has a fixed drive list |
 | Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:25`, `need_driven_investigation_candidate_source.gd:33` (property-based). Object-specific: `authored_chest_opportunity_source.gd:41`, `authored_tool_opportunity_source.gd:39`, which also read World relations and properties |
 | Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions and no perceivable-tag declaration in `src/` |
 | Assembly break-apart and crafting | missing | optional flag exists (`assembly_slot_definition.gd:11`) |
@@ -612,22 +613,9 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Content id migration | missing | — |
 | Derived capability/interaction graph | missing | property derivation cycle check only (`property_dependency_graph.gd:69`) |
 
-## 14.3 Implementation sequence, smallest first (NOT IMPLEMENTED)
+## 14.3 Implementation sequence
 
-The operator wants the test scene rebuilt around these systems with all requirements implemented together (2026-12-24). The list is therefore a build order with focused headless tests per step, not a series of changes to the current scene. The new scene is assembled once the pieces it needs exist.
-
-1. Entity definitions and capabilities as the only way the new scene declares objects, including perceivable tags.
-2. Generalise renewal (#128): several definitions and groups, a weather condition. Proof: rain fills the pool.
-3. Generic interaction candidate source and learned interactions (`DOMAIN_OPERATIONS.md` §13); it replaces the authored chest and tool sources.
-4. Transformation: definition, transfer policies, one World command, restore test. Proof: coconut opens and the step-2 rule fills it.
-5. Runtime create and destroy with deterministic ids; by-products.
-6. Persisted run seed: seeded growth (fungus as its own object) and action failure or mishap.
-7. Materials layer.
-8. Assembly break-apart, then assembling.
-9. Derived graph report over loaded content.
-10. New test scene composed from content only; the architecture guard baseline shrinks as authored code is removed.
-
-Wilson's memory of where things are (#133) reads perception only and is a separate contract; destruction and by-products will give it "not there any more" cases.
+The single build order for these rules and the decision system is in `PROJECT_CONTROL.md`. Rules are proven headless per system; the test island (`SCENE_VALIDATION.md` §13) is assembled at the end.
 
 # 15. Product questions (#131)
 
@@ -635,7 +623,9 @@ Decided by the operator (2026-12-24):
 
 - actions may fail or go wrong, with odds derived from properties; the first version may always succeed until a persisted seed exists;
 - what grows, such as fungus, is its own object; a state flag on the host is only a bridge until runtime creation exists;
-- an essential part that comes loose but survives leaves the assembly incomplete, awaiting repair; destruction of an essential part breaks it apart.
+- an essential part that comes loose but survives leaves the assembly incomplete, awaiting repair; destruction of an essential part breaks it apart;
+- thirst gets a need now, so water is drunk; fire comes later;
+- a resource source always recovers (#128), and weather weight is authored per object.
 
 Open:
 
@@ -644,5 +634,6 @@ Open:
 3. **Food and water in one object** (one entity tracks one stock today): (a) the coconut is only water; (b) after the water, a further transformation into halves with pulp; (c) two stocks on one object (needs a new mechanism).
 4. **Who else can trigger it?** (a) only Wilson; (b) also the World: a coconut falling on rock splits, and Wilson finds it open.
 5. **Attachment after a change:** Wilson is fond of a coconut and it is opened: (a) the fondness carries over (same entity); (b) it fades, or turns into upset if someone else opened it.
-6. **Does water get a need now?** (a) add thirst with this slice so Wilson drinks from the pool; (b) water stays unused and `drinkable` reserved until later.
-7. **Empty source in dry weather:** (a) the pool only fills with rain and can stay dry for long; (b) it also seeps slowly, and rain speeds it up.
+6. **Dry spell:** does the spring also seep slowly? Scene 42 has it refilled only by rain; that is the default until decided.
+
+Until decided, content may assume: (1a) all water is kept, (2a) no by-products, (3a) the coconut holds only water, (4a) only Wilson triggers it, (5a) fondness carries over.

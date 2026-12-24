@@ -704,3 +704,56 @@ Before choosing engine architecture or schemas, derive a **functional persistent
 - what content registries/vocabularies are required.
 
 Only after that inventory should architecture/data-model work begin.
+
+---
+
+## 13. Systemic test island (#131; NOT IMPLEMENTED)
+
+A new scene built from content and the shared systems only. The current living scene stays untouched until this one passes; then it and the authored sources are removed.
+
+### Content
+
+| Content | Exercises |
+|---|---|
+| spring + rain (scene 42: it can run dry, rain refills it) | weather renewal, thirst, drinking |
+| fallen log that grows mushrooms after wet weather | environmental response, creation, seeded chance, a bad mushroom that weakens |
+| coconut + stone | plausible experimentation, failure, transformation; the opened coconut refills with rain |
+| stone + handle + fibre | gathering (three fetches), assembly into an axe, break-apart |
+| berry bushes | renewal, hunger, remembered empties |
+| Gerald | acts by tags as World events, theft, anger, search for moved things |
+
+Needs include thirst. Fire and cooking come later.
+
+The same content also forms a headless test island without graphics, used to prove the rules before the scene exists.
+
+### Success criteria
+
+All numbers are starting envelopes, not measurements. "Run" means a 30 simulated-minute headless probe.
+
+**Content, not code**
+
+1. The architecture guard passes with no new baseline entry for this work; new content names are added to `tests/architecture/content_terms.txt`. Names appear only in content data, tests and presentation assets selected by tag.
+2. For each rule used by the scene, a second unrelated content object triggers it with no code change (headless test).
+
+**Different seeds, different stories.** 20 seeds, one profile, identical content. A *story chain* is a trace path where an event changed Wilson's state, that state was among the two largest terms of a later decision, and that decision changed the World or another actor. A *chain* counts with at least three such links across at least two systems. Its *shape* is the ordered list of (event kind and outcome, state family, action, participant category), without entity ids.
+
+3. The same seed, profile and content gives an identical trace.
+4. Median chains per run >= 3.
+5. Mean pairwise Jaccard overlap of the runs' chain-shape sets <= 0.5.
+6. Every run has at least one shape found in fewer than half of the runs.
+7. Median run has at least one callback: a decision caused by something more than five minutes old.
+8. Each content row above occurs in at least one seed; none is required in every seed.
+
+**Behaviour health** (same runs; also run all three profiles)
+
+9. Whims: 2-4 per hour for Explorer when curious and restless; near zero for Cautious and Stubborn.
+10. Abandoned activities < 0.5 per minute; never more than 2 s with neither an activity nor chosen idle.
+11. Time at maximum need while a known solution exists is about 0; no death from a single experiment.
+12. No activity family exceeds 40% of free time.
+
+**Tests that can prove the design wrong**
+
+13. Switch off one system at a time (traits, emotions, ledger, wants). If chains and variety barely change, that system is cut.
+14. The operator watches three ten-minute runs and retells them; the retelling is compared with the trace. A chain nobody noticed does not count.
+
+The probe needs scene, seed and profile options and chain extraction before criteria 3-12 can be measured.

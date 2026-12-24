@@ -1,6 +1,6 @@
 # Decision system: research and design input
 
-Exploratory (2026-12-24, Refs #131). **Not canon and not implemented.** Canon stays in `BEHAVIORAL_MODEL.md`, `SIMULATION_ORCHESTRATION.md` and `DOMAIN_OPERATIONS.md`. All numbers are illustrative.
+Status: CONSUMED (2026-12-24). Exploratory (Refs #131). **Not canon and not implemented.** Canon stays in `BEHAVIORAL_MODEL.md`, `SIMULATION_ORCHESTRATION.md` and `DOMAIN_OPERATIONS.md`. All numbers are illustrative.
 
 Target: an autonomous, Sims-like queue driven by needs, emotions and traits, but less linear: actions cancel each other, extreme states jump or clear the queue, and a bored, curious Wilson sometimes does something far outside routine.
 

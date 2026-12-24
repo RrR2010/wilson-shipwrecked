@@ -85,7 +85,7 @@ Asset/modeling production can proceed in independent branches; cross-system inte
 
 ## Validation/background
 
-- [`SCENE_VALIDATION.md`](SCENE_VALIDATION.md) — representative-scene behavioral coverage.
+- [`SCENE_VALIDATION.md`](SCENE_VALIDATION.md) — representative-scene behavioral coverage, and the systemic test island with its success criteria (§13).
 - [`brainstorming/representative-scene-catalog.md`](brainstorming/representative-scene-catalog.md) — original scene-design evidence.
 - [`SIMULATION.md`](SIMULATION.md) — broad early vocabulary; newer stabilized behavior/domain docs win on conflicts.
 
@@ -104,7 +104,7 @@ Stage 3 should prove a narrow example of several core phenomenon families before
 - [`GUARDS_AND_CALIBRATION.md`](GUARDS_AND_CALIBRATION.md) — bounds, feedback-loop control and adaptive-policy constraints.
 - [`AI.md`](AI.md) — optional runtime LLM authority/fallback boundary.
 
-Current validated routing refinement: `TACTICAL` responses may begin from idle as well as refine/interrupt an active ordinary intention. Concrete checkpoint evidence lives in `DISCOVERY_STATUS.md` and tests.
+The accepted decision system (two questions, seeded draw, agenda; `DOMAIN_OPERATIONS.md` §13) is not implemented. The running router still uses fixed scope precedence; see `DISCOVERY_STATUS.md`.
 
 For action/reaction presentation work, preserve this split:
 

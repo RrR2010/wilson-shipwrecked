@@ -196,7 +196,7 @@ independence
 
 Guards:
 
-- initialize inside a deliberately narrow Wilson-canonical range;
+- set from the player-chosen profile (`BEHAVIORAL_MODEL.md` §4.4), inside a narrow Wilson-canonical range (curiosity about 0.55-0.85);
 - do not drift from ordinary outcomes;
 - do not dynamically normalize toward population means;
 - resurrection does not rewrite them;
@@ -214,6 +214,7 @@ Current drives:
 
 ```text
 hunger
+thirst
 energy
 comfort
 stimulation
@@ -433,6 +434,8 @@ anger(culprit)
 
 A fear of mushrooms must not globally suppress unrelated beach exploration.
 
+Start bounds: at most 4 active emotions; intensity at or above 0.85 clears unrelated wants. Lasting effects go to associations, beliefs and the ledger; there is no mood.
+
 ---
 
 # 9. Project guards
@@ -524,37 +527,53 @@ Self-calibration must never rewrite independence because dependency became high.
 
 # 11. Intention competition guards
 
+All numbers are starting points for calibration (not implemented).
+
 ## 11.1 Small candidate set
 
-Candidate generation is bounded before evaluation.
+Candidate generation is bounded before evaluation. Wilson never scores all entities x verbs x goals.
 
-Wilson should not score the Cartesian product of all entities × verbs × goals every reconsideration.
+| Bound | Start value |
+|---|---|
+| subjects considered (perceived first, then remembered) | 12 |
+| fillers per role / bindings per action | 4 / 6 |
+| candidates after merging | 64 |
+| fetches per activity / wants / active emotions | 3 / 3 / 4 |
+| experience ledger entries (oldest, least informative removed first) | 256 |
+| remembered locations (oldest unattached removed first) | 64 |
 
-## 11.2 Plausibility floor
+A subject skipped by the cap gains priority next time. Work happens on triggers only, never per frame.
 
-Candidates that are technically possible but contextually meaningless stay outside the final probability distribution.
+## 11.2 Plausibility floor and draw
 
-Randomness selects among plausible candidates; it does not rescue zero-motivation nonsense.
+| Constant | Start value |
+|---|---|
+| idle floor (worth of looking around) | 0.12 |
+| relative floor | half of the best |
+| rung weights, routine to whim | 1, 1, 0.8, 0.6, 0.05 |
+| weight exponent (rung best and candidate worth) | 3 |
+| minimum worth for a losing runner-up to become a want | 0.30 |
+| want bonus / want lifetime | 0.05 / about 5 min |
+
+Technically possible but contextually meaningless options stay outside the draw.
 
 ## 11.3 Hysteresis
 
-The current intention receives continuity bias / switching cost.
+Switch margin 0.10 plus 0.15 x progress of the current step. An option just left loses 0.15, fading over 30 s, unless its situation changed. Need bands keep their own hysteresis. Need pressure or emotion intensity at or above 0.85 clears unrelated wants. Immediate emergency bypasses hysteresis.
 
-A new candidate must exceed the current intention by a meaningful margin to cause ordinary interruption.
+## 11.4 No added noise
 
-Immediate emergency bypasses hysteresis.
-
-## 11.4 Probability temperature bounds
-
-If probabilistic selection uses a temperature/noise concept, its range must be bounded by context class.
-
-Do not let boredom or an LLM proposal arbitrarily increase global randomness.
+There is no temperature. Chance exists only in the "what now?" draw. Boredom, emotion or an LLM proposal never increases global randomness; boredom only opens rungs.
 
 ## 11.5 Candidate family anti-monopoly
 
 Development metrics should detect if one candidate family consumes an excessive fraction of discretionary decisions.
 
 Runtime correction, if used, should target repeated opportunity selection through temporary diminishing novelty/repeat value, not by editing Wilson's personality.
+
+## 11.6 Urgent needs
+
+Test invariant: once a need reaches about 0.82 and Wilson knows a near, safe solution he trusts, no combination of optional reasons is worth more. This holds by construction of the worth formula, without a priority hack. It bounds ranking; a close lower option can still be drawn when he is free.
 
 ---
 
@@ -650,6 +669,8 @@ Prefer milestone/novelty-based reward over raw event count.
 # 15. Death-frequency guards
 
 Death is allowed and important, but uncontrolled autonomous death frequency can destroy attachment.
+
+A single curiosity-driven experiment may weaken Wilson but never kills him by itself (operator decision, 2026-12-24).
 
 ## 15.1 Never directly lower Wilson's risk tolerance at runtime to hit a target death rate
 

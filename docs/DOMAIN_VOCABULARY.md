@@ -297,7 +297,19 @@ An affordance is a derived opportunity. `ActionAttemptability` is authoritative 
 
 ## 7.4 LearnedSemanticInteraction
 
-Links operational knowledge to a semantic intention/applicability pattern. It never bypasses authoritative action validation.
+Links operational knowledge to a semantic intention/applicability pattern. It is derived from experience-ledger evidence, beliefs and starting/Legacy knowledge, not stored separately. It never bypasses authoritative action validation.
+
+## 7.5 Agenda terms
+
+```text
+activity           the current intention
+want               a loose, fading interest waiting behind it (at most three)
+focus / reach      derived per decision; never stored
+rung               routine | familiar | similar | new | whim
+attempt condition  what it takes to try; not what it takes to succeed
+experience ledger  Wilson's record of his own attempts and what he saw
+project idea       inspired, unproven belief that a project can work
+```
 
 ---
 

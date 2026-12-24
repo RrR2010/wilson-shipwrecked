@@ -305,6 +305,8 @@ last meaningful progress?
 
 It is bounded continuation context, not autobiographical memory.
 
+The experience ledger (`DOMAIN_MODEL.md` §15) is allowed and different: it counts perceived **outcomes** per action and participant kind, including useful ones. It is not a failure counter and never forbids a retry.
+
 ---
 
 # 10. InteractionRegion
@@ -465,6 +467,8 @@ The fixture is valid only if reusable semantics permit variants such as:
 | urgent drive-band transition | INTENTIONAL |
 | major external opportunity/signal | INTENTIONAL at admitted boundary |
 | immediate perceived threat | IMMEDIATE_THREAT |
+
+Scope here says which candidates compete. Whether there is a draw depends on whether Wilson is free or busy (`SIMULATION_ORCHESTRATION.md` §9); continuation-only scope lasts at most three decisions in a row.
 
 Triggers in one boundary are coalesced. The strongest required scope wins, but committed physical consequences always resolve first.
 
