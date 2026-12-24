@@ -1,0 +1,52 @@
+# Content terms for the architecture guard (tests/headless/architecture_guard_test.gd).
+#
+# A term names a concrete object, place or actor of the current content. A code word
+# (identifier part or string/StringName literal, split on '_' and camelCase; comments
+# ignored) that contains the term's words as a contiguous run is a violation.
+#   food_patch_001 -> words food, patch, 001 -> matches term "food_patch".
+#   _shelter_ref   -> matches "shelter"; ShelterVisual -> matches "shelter".
+#   shelters, sheltered -> do NOT match (whole words only).
+#
+# Format: one term per line, lowercase words separated by '_'. '#' starts a comment.
+# Adding a term makes existing code that names it a violation: count it in the baseline
+# (see the regeneration note in the guard test) or remove it.
+#
+# Deliberately NOT listed (generic domain or engine words, or too pervasive to be a signal):
+#   wilson (protagonist role name used throughout canonical domain code, e.g. _wilson_ref),
+#   food, hunger, tool, curiosity, rest (drive/need/role vocabulary),
+#   diorama (the product's genre word, see AGENTS.md),
+#   tree, log, water, wood, shell (generic English / engine or animation vocabulary).
+# Terms that appear only in design docs (coconut, berry, bush) are listed so that the first
+# code naming them fails the guard.
+
+# Plants and food
+food_patch
+fruit
+coconut
+berry
+bush
+palm
+grove
+# Shelter and construction
+shelter
+plank
+fiber
+# Found objects and tools
+spyglass
+chest
+crate
+wreck
+shipwreck
+relic
+salvage
+# Places and actors
+island
+beach
+camp
+campfire
+lookout
+roost
+bed
+rock
+gerald
+seagull

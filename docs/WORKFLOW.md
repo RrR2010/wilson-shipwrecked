@@ -27,6 +27,7 @@ For operator interviews, handoff cadence, agent autonomy and architect escalatio
 ```md
 ## Product pressure / why
 ## Observable behavior / spec
+## Systems analysis (reused, extended, connected or new)
 ## Required reading (only necessary canonical paths)
 ## Architecture boundaries / prohibited shortcuts
 ## Acceptance criteria (semantic + player-visible, if applicable)
@@ -38,6 +39,15 @@ For operator interviews, handoff cadence, agent autonomy and architect escalatio
 ```
 
 No agent may widen the scope to build adjacent general systems without operator/macro-architect approval. Record unknowns and proposals on the Issue. Do not turn PR bodies or new docs into perpetual task registers.
+
+## Systems analysis before features
+
+The goal is situations that emerge from interacting systems and authored tags/properties (see `DOMAIN_PROCEDURAL_COMPOSITION.md`), not behavior or recipes coded for one moment. This applies to every feature, including one framed as reproducing a scene or fixing a behavior.
+
+1. Before implementation, the Issue states which systems produce the result: reused, extended, connected or new, and which content properties drive them.
+2. **When a system must be created or expanded, the operator and the orchestrator/macro-architect brainstorm first**: alternatives, triggers, usage scenarios beyond the current case and interaction with other systems. Record the decision on the Issue.
+3. Generalize only as far as concrete cases justify; name at least one plausible second use and do not build a universal framework for hypothetical ones.
+4. Executors report any content-specific assumption left in domain code.
 
 ## SDD + TDD
 
