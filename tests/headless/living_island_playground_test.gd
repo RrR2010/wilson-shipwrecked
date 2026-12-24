@@ -106,8 +106,9 @@ func _run() -> void:
 		_failures.append("Playground produced too little grounded hunger activity")
 	if final_food_quantity < 0:
 		_failures.append("Finite food quantity became negative")
-	if initial_food_quantity > 0 and final_food_quantity != initial_food_quantity - final_meals:
-		_failures.append("Authoritative food quantity did not match grounded consumption count")
+	var final_regrown_units := int(final.get("food_regrown_units", 0))
+	if initial_food_quantity > 0 and final_food_quantity != initial_food_quantity - final_meals + final_regrown_units:
+		_failures.append("Authoritative food quantity did not match grounded consumption plus regrowth")
 	if int(final.get("grounded_rests", 0)) < 1 or not rest_drop_observed:
 		_failures.append("Energy/rest loop did not ground and materially reduce energy")
 	if int(final.get("grounded_explorations", 0)) < 1 or not stimulation_drop_observed:

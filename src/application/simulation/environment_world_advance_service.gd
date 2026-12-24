@@ -13,6 +13,7 @@ var _weather_progression
 var _weather_event_projector
 var _environmental_response_advance
 var _relation_failure_advance
+var _quantity_replenishment_advance
 
 
 func _init(
@@ -24,7 +25,8 @@ func _init(
 	weather_progression = null,
 	weather_event_projector = null,
 	environmental_response_advance = null,
-	relation_failure_advance = null
+	relation_failure_advance = null,
+	quantity_replenishment_advance = null
 ) -> void:
 	assert(dynamic_process_advance != null, "EnvironmentWorldAdvanceService requires dynamic process advance service")
 	assert(actor_advance != null or actor_stimulus_provider == null, "Actor stimulus provider requires actor advance service")
@@ -41,6 +43,8 @@ func _init(
 		assert(environmental_response_advance.has_method("advance"), "Environmental response service must implement advance(elapsed, conditions)")
 	if relation_failure_advance != null:
 		assert(relation_failure_advance.has_method("advance"), "Relation failure service must implement advance()")
+	if quantity_replenishment_advance != null:
+		assert(quantity_replenishment_advance.has_method("advance"), "Quantity replenishment service must implement advance(elapsed)")
 	_dynamic_process_advance = dynamic_process_advance
 	_actor_advance = actor_advance
 	_actor_stimulus_provider = actor_stimulus_provider
@@ -50,6 +54,7 @@ func _init(
 	_weather_event_projector = weather_event_projector
 	_environmental_response_advance = environmental_response_advance
 	_relation_failure_advance = relation_failure_advance
+	_quantity_replenishment_advance = quantity_replenishment_advance
 
 
 func advance(elapsed: float, step):
@@ -92,6 +97,16 @@ func advance(elapsed: float, step):
 	for diagnostic in process_result["diagnostics"]:
 		diagnostics.append(String(diagnostic))
 
+	# Slow regrowth of finite stock runs after this step's dynamic processes. It is
+	# a continuous World process: it does not wait for Wilson, perception or due gates.
+	var regrown_units := 0
+	if _quantity_replenishment_advance != null:
+		var regrowth_result: Dictionary = _quantity_replenishment_advance.advance(elapsed)
+		combined_change_set.append_set(regrowth_result["change_set"])
+		regrown_units = int(regrowth_result["regrown_units"])
+		for diagnostic in regrowth_result["diagnostics"]:
+			diagnostics.append(String(diagnostic))
+
 	# Relation-failure thresholds are evaluated after all authoritative property
 	# mutations for this environment step. They intentionally read raw World truth,
 	# so freshly degraded bindings can detach in the same causal boundary without
@@ -113,7 +128,9 @@ func advance(elapsed: float, step):
 		for diagnostic in actor_result["diagnostics"]:
 			diagnostics.append(String(diagnostic))
 
-	return WorldAdvanceResult.new(events, diagnostics, combined_change_set)
+	var result = WorldAdvanceResult.new(events, diagnostics, combined_change_set)
+	result.regrown_units = regrown_units
+	return result
 
 
 func _append_environmental_response(

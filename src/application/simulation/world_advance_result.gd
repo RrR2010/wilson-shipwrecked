@@ -10,6 +10,8 @@ const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd
 var events: Array
 var diagnostics: Array[String]
 var change_set
+## Whole units regrown this advance; observation-only, not gameplay state.
+var regrown_units: int = 0
 
 
 func _init(
