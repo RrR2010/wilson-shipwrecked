@@ -121,8 +121,13 @@ class TraceSink:
 	var grounded_project_contributions := 0
 	var latest_committed_decision
 	var need_driven_investigation_offers := 0
+	## Optional read-only observer (diagnostics). Receives every step trace before
+	## the bounded buffer drops it. Never a gameplay input.
+	var observer := Callable()
 
 	func record(trace) -> void:
+		if observer.is_valid():
+			observer.call(trace)
 		traces.append(trace)
 		for candidate in trace.stage_results.get(&"decision_candidates", []):
 			if candidate != null and candidate.provenance.get("source", "") == "need_driven_investigation":
@@ -737,6 +742,12 @@ func _advance_gerald() -> void:
 	for decision in actor_result.get("movement_requests", []):
 		if _gerald_motion_coordinator.request(decision):
 			_gerald_motion_requests += 1
+
+
+## Diagnostics hook: call before the first semantic step (before the scene is live)
+## so that no trace is missed. The observer must treat the trace as read-only.
+func set_trace_observer(observer: Callable) -> void:
+	_trace_sink.observer = observer
 
 
 func is_live() -> bool:
