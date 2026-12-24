@@ -496,3 +496,36 @@ If no concrete requirement exists, do not add it yet.
 # 16. Catalogue gate
 
 The initial catalogues have passed the structural-domain and runtime-foundation gates. The next work is to expand authored/system breadth through these semantics and add a new primitive only when a representative scenario cannot be expressed cleanly without it.
+
+---
+
+# 17. Capability catalogue (#131; proposed, NOT IMPLEMENTED as a catalogue)
+
+Capabilities are few and broad; magnitude and variation live in properties. Before adding one, apply §15 and check that a property on an existing capability will not do.
+
+**admitted** = a consumer is specified for the current sequence. **reserved** = listed so content can tag it, with no consumer yet; requirements must not depend on it. Today no living-scene object carries any capability, and capability requirements are exercised by headless tests only.
+
+| Capability | Meaning | Refining properties | First consumer | Status |
+|---|---|---|---|---|
+| `graspable` | can be picked up and held | mass_class, bulk_class | pick-up action | admitted |
+| `container` | holds entities or a liquid stock | liquid_capacity, sealed, opaque | rain filling, storage | admitted |
+| `drinkable` | its stock can be drunk | hydration_relief | a thirst drive, which does not exist | reserved |
+| `edible` | its stock can be eaten | hunger_relief | eat action | admitted |
+| `impact_surface` | can be used to strike | hardness, mass_class | strike action | admitted |
+| `receives_impact` | striking it can have a result | impact_resistance | strike action, transformation | admitted |
+| `absorbent` | takes up water | absorbency, moisture | environmental response | admitted |
+| `growth_substrate` | something can grow on it | moisture | growth rule | admitted |
+| `covering` | can shield what is under it | coverage, water_resistance | protection rules | admitted |
+| `structural_member` | can fill a load-bearing slot | structural_integrity | assembly slot | admitted |
+| `binding_component` | can fill a binding slot | binding_integrity | assembly slot | admitted |
+| `cutting_edge` | can cut | sharpness | — | reserved |
+| `fuel` / `tinder` | burns / starts a fire | flammability | — | reserved |
+| `cookable` | changes under heat | cooking_progress | — | reserved |
+| `sittable` / `sleepable` / `work_surface` | supports a body or work | stability | — | reserved |
+| `climbable` / `perchable` / `habitat` / `harvestable` | actor and resource use | — | — | reserved |
+
+Notes:
+
+- A liquid container is `container` with `liquid_capacity > 0`, not a separate capability. A water source is an unsealed container that holds stock; `drinkable` says the stock can be drunk.
+- The code already has a `visually_occluding_container` seam (`semantic_perceptual_exposure_resolver.gd`). It should become `container` + `opaque` when the living scene registers definitions; until then it stays.
+- Capabilities come from the material plus the object definition (`DOMAIN_PROCEDURAL_COMPOSITION.md` §2). A change of capabilities during a run is a transformation, not a computed capability.

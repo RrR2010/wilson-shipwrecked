@@ -398,6 +398,35 @@ Not:
 specific object pair → bespoke recipe
 ```
 
+## Interaction contract (#131; proposed, NOT IMPLEMENTED)
+
+One shape covers everything that can happen between things. It is a shared authoring vocabulary, not a general rule engine, event bus or planner.
+
+```text
+Interaction
+  id
+  initiator          WORLD | ACTOR
+  trigger            WORLD: an environment condition, elapsed time or a property crossing a threshold
+                     ACTOR: an ActionId reaching its commit point (Wilson or another actor)
+  roles              named participants (target, tool, source, host), each with a RequirementPredicate
+  requirements       predicate over roles: capability, category, effective property,
+                     quantity, relation, environment condition
+  timing             INSTANT | GRADUAL(rate per second, bounds)
+  effects            bounded, ordered list of typed effects
+  chance             optional seeded probability per bounded window
+  event              EventDefinitionId for what becomes perceptible
+```
+
+Rules:
+
+- ACTOR interactions are `ActionDefinition` + `ActionResolutionDefinition`. Do not add a parallel definition for them. Duration and commit point already express a gradual actor process.
+- WORLD interactions are typed rule families (environmental response, renewal, relation failure, threshold transformation) that share this vocabulary. They never read Wilson state, perception or beliefs, and need no initiator being aware of them.
+- `INSTANT` applies once, at the commit point or threshold crossing. `GRADUAL` applies `rate × elapsed`, clamped to bounds, and must give the same result for one long step and many short steps.
+- Effects come only from the effect catalogue (`DOMAIN_CATALOGS.md` §8). Every numeric effect has finite bounds; every effect names a role, never an entity type or instance.
+- A rule names capabilities and properties, never a specific object. A second object with the same tags must work without new behaviour code.
+
+Evaluation order, determinism and restore rules are in `DOMAIN_OPERATIONS.md` §15. Existing pieces and the build sequence are in `DOMAIN_PROCEDURAL_COMPOSITION.md` §14.
+
 ## ActionResolutionDefinition
 
 Binds an action to duration/commit point/effects and one typed `EventDefinitionId` describing the committed occurrence kind.
@@ -459,6 +488,26 @@ Decided, not implemented (#131, 2026-12-24):
 - each stateful property has an explicit transfer policy: copy, scale, reset or drop; validated at load;
 - a transformation may yield a primary result plus by-products (e.g. burning → burnt form + ash). By-products need runtime entity creation, which does not exist yet;
 - where a transformation is declared is open.
+
+Proposed contract (#131, NOT IMPLEMENTED). `source_requirements` selects by source definition and predicate; "trigger outcome semantics" is the interaction outcome that asks for it.
+
+```text
+TransformationDefinition
+  id
+  source definition + requirements
+  trigger            interaction outcome
+  result definition
+  property transfer  per stateful property: COPY | SCALE(factor) | RESET | DROP
+  quantity transfer  COPY | SCALE(factor) | RESET | DROP
+  relation transfer  per relation type: KEEP | REMOVE
+  by-products        bounded list: definition, count, initial state, placement
+```
+
+- Entity id and place are unchanged. Only `type_id` and the transferred state change, in one validated World command. `Lifecycle.TRANSFORMED` is not used for this in-place change.
+- **Stateful property:** any property some rule, effect, process or assembly derivation can write on an instance of the source. Content load rejects a transformation that leaves one without a policy.
+- `RESET` removes the instance override, so the result definition (and its material) supplies the value. `COPY` and `SCALE` are clamped to the property's bounds; `SCALE` is numeric only and its factor is within `[0, 1]`.
+- A kept relation must still be admissible for the result definition; otherwise it is removed by the same command (for example an assembly slot that no longer accepts the component).
+- Beliefs are not rewritten: Wilson learns the new properties only through perception. Associations and history keyed by entity id stay with the entity.
 
 ---
 

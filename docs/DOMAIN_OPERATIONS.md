@@ -564,6 +564,43 @@ ResolveEnvironmentalResponse(candidate, elapsed, RandomSource?)
 → WorldMutationPlan | EnvironmentalProcessPlan
 ```
 
+## World rule evaluation (#131; proposed, NOT IMPLEMENTED)
+
+One World advance runs these stages once, in this order. It extends the order already used by `EnvironmentWorldAdvanceService`.
+
+```text
+1. weather progression (yields segments of constant conditions)
+2. gradual rules, per segment: environmental responses, dynamic processes, renewal
+3. threshold rules: transformation, by-product/creation, destruction, relation failure
+4. assembly consequences of stage 3 (slot lost, break-apart)
+5. derived invalidation, then semantic events
+```
+
+- **Stable order:** inside a stage, rules run by rule id, then subjects by entity id. Insertion order never matters.
+- **One pass:** stage 3 runs once. An entity transforms at most once per pass; an entity created in a pass is evaluated from the next advance. A chain therefore takes several advances and cannot loop inside one.
+- **Partition invariance:** a long advance must equal many short ones. A rule that can cross a threshold mid-segment splits the segment at the crossing (renewal already does this per gained unit).
+- **Actor interactions** commit through the action path, not in this pass; their threshold consequences are seen by the next pass.
+
+Determinism and restore:
+
+- chance is keyed hashing of `(run seed, rule id, subject id, window index)`, never a shared random stream; this requires a persisted run seed, which does not exist;
+- durable state is entity definition id, property overrides, quantity, lifecycle and relations. Rule progress and window index are property overrides, not service fields;
+- ids of created entities derive from `(source id, rule id, per-source counter)`, so replay creates the same ids;
+- saves carry content ids; renaming or removing a definition needs a migration record.
+
+Anti-cycle and accumulation checks, run at content load or by the derived graph report:
+
+| Check | Rejects or flags |
+|---|---|
+| transformation cycle that increases quantity, nutrition or mass | reject |
+| transformation path that resets freshness, wear or progress back to a better value without consuming something | reject |
+| `SCALE` factor above 1 | reject |
+| creation rule without a population cap per source and per place | reject |
+| two rules writing the same property in opposite directions | flag |
+| capability with no consumer and not marked reserved; unsatisfiable requirement; isolated object | flag |
+
+Bounded effects do not bound chains, so each new rule also needs a long-run accumulation scenario test.
+
 ## Dynamic processes/hazards
 
 ```text
