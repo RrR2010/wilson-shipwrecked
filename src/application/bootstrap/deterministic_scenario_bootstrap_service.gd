@@ -4,6 +4,7 @@ extends RefCounted
 const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
 const RunRuntimeComposer = preload("res://src/application/simulation/run_runtime_composer.gd")
 const DeterministicScenarioBootstrapResult = preload("res://src/application/bootstrap/deterministic_scenario_bootstrap_result.gd")
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 
 ## Development scenario adapter over the normal bootstrap/composition path.
 ## Scenario names and seeds remain development metadata, not gameplay identity.
@@ -11,7 +12,7 @@ const DeterministicScenarioBootstrapResult = preload("res://src/application/boot
 func bootstrap(definition, content):
 	assert(definition != null, "bootstrap requires DeterministicScenarioDefinition")
 	assert(content != null, "bootstrap requires sealed ContentRegistry")
-	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation)
+	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed))
 	if not owner_result.ok:
 		return DeterministicScenarioBootstrapResult.failure(
 			owner_result.code,

@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **169 PASS / 169 TOTAL** on `main` `9e9a931`, as reported by the orchestration session on 2026-12-24. The count equals the 169 headless test files in `tests/headless/` (one test per file). This documentation refresh did not re-execute the suite. Snapshot schema: `SimulationSnapshotService` v13.
+Latest recorded strict local validation: **171 PASS / 171 TOTAL** on branch `runtime/140-seeded-determinism` (run locally for #140 on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 171 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v14.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -311,7 +311,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v13
+SimulationSnapshotService schema:      v14
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -355,7 +355,6 @@ Do not implement these merely to clear a backlog.
 Canon was updated ahead of code. None of the following is in `src/`; build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
 
 ```text
-persisted run seed and keyed draws
 two-question decision core (router still takes the maximum by fixed scope precedence)
 generic candidate source and step executor; ordered action outcomes and failure
 thirst, data-defined needs, traits and player-chosen profiles
