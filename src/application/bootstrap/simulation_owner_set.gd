@@ -23,6 +23,7 @@ var actor_relationships
 var run_random
 ## Null when no profile was chosen.
 var traits
+var experience
 
 func _init(
 	p_entities,
@@ -42,7 +43,8 @@ func _init(
 	p_actors,
 	p_actor_relationships,
 	p_run_random = null,
-	p_traits = null
+	p_traits = null,
+	p_experience = null
 ) -> void:
 	entities = p_entities
 	relations = p_relations
@@ -62,3 +64,4 @@ func _init(
 	actor_relationships = p_actor_relationships
 	run_random = p_run_random
 	traits = p_traits
+	experience = p_experience

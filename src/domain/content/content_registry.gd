@@ -7,6 +7,11 @@ const EntityDefinition = preload("res://src/domain/content/entity_definition.gd"
 const MaterialDefinition = preload("res://src/domain/content/material_definition.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const NeedSet = preload("res://src/domain/content/need_set.gd")
+const EventDefinition = preload("res://src/domain/content/event_definition.gd")
+
+## Built-in event of an act that could not start or did nothing: Wilson sees that
+## his try came to nothing, and no reason why.
+const ATTEMPT_REJECTED_EVENT: StringName = &"attempt_rejected"
 
 ## Validated authored-definition registry.
 ## Definitions may be registered only during bootstrap; seal() makes accidental
@@ -30,6 +35,7 @@ var _relation_failure_definitions: Dictionary = {}
 var _need_definitions: Dictionary = {}
 var _need_relief_definitions: Dictionary = {}
 var _wilson_profile_definitions: Dictionary = {}
+var _attempt_rejected_definition = null
 var _sealed := false
 
 
@@ -232,6 +238,7 @@ func seal() -> MutationResult:
 	var need_validation = _validate_needs()
 	if not need_validation.ok:
 		return need_validation
+	_attempt_rejected_definition = _build_attempt_rejected_definition()
 	_sealed = true
 	return MutationResult.success(&"content_registry_sealed")
 
@@ -309,6 +316,17 @@ func _validate_environment_references() -> MutationResult:
 	return MutationResult.success(&"environment_references_valid")
 
 
+func _build_attempt_rejected_definition():
+	var seen: Dictionary = {}
+	for action in _action_definitions.values():
+		for role_name in action.roles:
+			seen[role_name] = true
+	var roles: Array[StringName] = []
+	roles.assign(seen.keys())
+	var modalities: Array[StringName] = [&"vision"]
+	return EventDefinition.new(DomainId.event_definition(ATTEMPT_REJECTED_EVENT), roles, modalities)
+
+
 func _validate_needs() -> MutationResult:
 	var needs = need_set()
 	var relieved: Dictionary = {}
@@ -346,6 +364,8 @@ func validate_property_value(property_id, value: Variant) -> bool:
 func get_event_definition(event_id):
 	assert(event_id != null, "get_event_definition requires EventDefinitionId")
 	event_id.assert_kind(DomainId.Kind.EVENT_DEFINITION)
+	if event_id.value == ATTEMPT_REJECTED_EVENT and not _event_definitions.has(event_id.key()):
+		return _attempt_rejected_definition
 	return _event_definitions.get(event_id.key())
 
 

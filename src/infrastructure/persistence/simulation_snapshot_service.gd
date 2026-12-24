@@ -26,8 +26,9 @@ const RestoredSimulationState = preload("res://src/infrastructure/persistence/re
 const SimulationSnapshotBootstrapDecoder = preload("res://src/infrastructure/persistence/simulation_snapshot_bootstrap_decoder.gd")
 const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
+const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 16
+const SCHEMA_VERSION := 17
 
 var _codec
 
@@ -54,7 +55,8 @@ func capture(
 	wilson_body_state = null,
 	actor_relationship_store = null,
 	run_random = null,
-	trait_profile = null
+	trait_profile = null,
+	experience_ledger = null
 ) -> Dictionary:
 	assert(entity_store != null, "capture requires EntityStore")
 	assert(relation_store != null, "capture requires WorldRelationStore")
@@ -93,6 +95,7 @@ func capture(
 		"actor_relationships": _capture_actor_relationships(actor_relationships),
 		"run_random": _capture_run_random(randomness),
 		"traits": null if trait_profile == null else trait_profile.to_record(),
+		"experience": (experience_ledger if experience_ledger != null else ExperienceLedger.new()).to_record(),
 	}
 
 
@@ -143,7 +146,8 @@ func restore(snapshot: Dictionary, need_set = null):
 		actor_relationships,
 		epistemic_projection,
 		restored_run_random,
-		owners.traits
+		owners.traits,
+		owners.experience
 	)
 
 
