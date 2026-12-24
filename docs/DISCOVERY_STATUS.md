@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **194 PASS / 194 TOTAL** on branch `runtime/147-agenda-wants` synced with main 32ae6fe (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 194 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v18.
+Latest recorded strict local validation: **195 PASS / 195 TOTAL** on branch `runtime/151-create-destroy` from main 8ff2327 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 195 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v18.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -432,7 +432,7 @@ A `transformations` content array declares source, trigger, result and the trans
 
 `CoarseSightPerceptionSource` contradicts capabilities a thing no longer shows once it looks like another kind. The orchestrator now records experience before the step's learning, so an act is filed under the kind Wilson acted on. In `experience_island` the coconut turns into one half (drinkable, edible) and can no longer be split twice. The living scene is unchanged.
 
-Not implemented: by-products (#151), WORLD threshold transformations (burning from heat rather than from an action), pulp consumption.
+Not implemented: WORLD threshold transformations (burning from heat rather than from an action). By-products and finite pulp arrived with #151 (below).
 
 ## Experience ledger and generic candidate source (#145; headless only)
 
@@ -477,6 +477,10 @@ A relief cut short because the need ran out now counts as felt but stays out of 
 ## Agenda wants (#147; headless only)
 
 `CurrentIntentionStore` owns up to three wants beside the current and suspended intentions; `AgendaPolicy` holds the pure rules and `DecisionCoreRouter` proposes changes that `DecisionCommitCoordinator` applies. Contract: `DOMAIN_OPERATIONS.md` §13. Losing runners-up of a draw and jumped-from activities are kept, compete with a bonus, fade after 300 s, are cleared by an overwhelming bodily need and return only by winning. Exits of the current, suspended and wanted entries carry a reason (diagnostics, not saved). Wants are persisted (`SimulationSnapshotService` v18, key `wants`; older development snapshots are refused). The trace prints them and its rig now interrupts the running act on a jump. No running scene uses the router, so the living scene is unchanged. Emotion clearing waits for step 9. Proven by `agenda_wants_test.gd` and `agenda_persistence_test.gd`.
+
+## Runtime create, destroy, by-products and growth (#151; headless only)
+
+Transformations declare `by_products` (the changed thing keeps its identity; `remainder` splits a stock), outcomes spend finite stock with `change_quantity` or `change_property`, end things with `destroy` and pick them with `detach`, and `growth` rules create entities with derived ids under required per-host and per-place caps. Contract: `DOMAIN_MODEL.md` §12, `DOMAIN_OPERATIONS.md` (seeded growth). Destroyed entities keep their record; sight withdraws what Wilson believed about them when he looks where they were. Actions with a destroyed participant are refused. The snapshot schema stays v18: entities, lifecycle, relations and property overrides were already stored. Proven by `runtime_creation_test.gd`. The living scene declares none of this and is unchanged.
 
 ---
 

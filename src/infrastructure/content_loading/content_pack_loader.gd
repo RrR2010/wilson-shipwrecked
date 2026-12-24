@@ -35,9 +35,15 @@ const WilsonProfileDefinition = preload("res://src/domain/content/wilson_profile
 const DriveConsequenceDefinition = preload("res://src/domain/cognition/drive_consequence_definition.gd")
 const QuantityReplenishmentDefinition = preload("res://src/domain/world/quantity_replenishment_definition.gd")
 const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
+const GrowthDefinition = preload("res://src/domain/world/growth_definition.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 
-const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement"]
+const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
+const BY_PRODUCT_KEYS: Array[String] = ["result", "quantity", "properties"]
+const GROWTH_KEYS: Array[String] = [
+	"id", "product", "required_capability", "progress_property", "seconds_per_attempt", "relation",
+	"max_per_host", "max_per_place", "conditions", "requirement", "chance", "cycle_property",
+]
 
 const RENEWAL_KEYS: Array[String] = [
 	"id", "capacity_property", "progress_property", "seconds_empty_to_full", "scarcity_threshold",
@@ -90,6 +96,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_actions(pack.get("actions", []), registry)
 	if not result.ok: return result
 	result = _load_resolutions(pack.get("resolutions", []), registry)
+	if not result.ok: return result
+	result = _load_growth(pack.get("growth", []), registry)
 	if not result.ok: return result
 	result = _load_transformations(pack.get("transformations", []), registry)
 	if not result.ok: return result
@@ -532,15 +540,13 @@ func _load_transformations(records, registry) -> MutationResult:
 				return _shape_failure("transformation %s must be a non-empty string" % key)
 		var quantity = _parse_transfer_policy(record["quantity"])
 		if not quantity.ok: return quantity
-		var properties = record.get("properties", {})
 		var relations = record.get("relations", {})
-		if not (properties is Dictionary) or not (relations is Dictionary):
-			return _shape_failure("transformation properties and relations must be Dictionaries")
-		var property_policies: Dictionary = {}
-		for property_name in properties:
-			var policy = _parse_transfer_policy(properties[property_name])
-			if not policy.ok: return policy
-			property_policies[DomainId.property(StringName(property_name)).key()] = policy.value
+		if not (relations is Dictionary):
+			return _shape_failure("transformation relations must be a Dictionary")
+		var property_policies = _parse_property_policies(record.get("properties", {}))
+		if not property_policies.ok: return property_policies
+		var by_products = _parse_by_products(record.get("by_products", []))
+		if not by_products.ok: return by_products
 		var relation_policies: Dictionary = {}
 		for relation_name in relations:
 			var index: int = ["keep", "remove"].find(str(relations[relation_name]))
@@ -554,10 +560,98 @@ func _load_transformations(records, registry) -> MutationResult:
 			requirement = predicate_result.value
 		var result = registry.register_transformation_definition(TransformationDefinition.new(
 			StringName(record["id"]), DomainId.entity_type(StringName(record["source"])), StringName(record["trigger"]),
-			DomainId.entity_type(StringName(record["result"])), property_policies, quantity.value, relation_policies, requirement
+			DomainId.entity_type(StringName(record["result"])), property_policies.value, quantity.value, relation_policies, requirement, by_products.value
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_transformations_loaded")
+
+
+func _parse_property_policies(record) -> MutationResult:
+	if not (record is Dictionary):
+		return _shape_failure("transformation properties must be a Dictionary")
+	var policies: Dictionary = {}
+	for property_name in record:
+		var policy = _parse_transfer_policy(record[property_name])
+		if not policy.ok: return policy
+		policies[DomainId.property(StringName(property_name)).key()] = policy.value
+	return MutationResult.success(&"property_policies_parsed", policies)
+
+
+## Only a by-product's quantity may be "remainder", and only one may take it.
+func _parse_by_products(records) -> MutationResult:
+	if not (records is Array): return _shape_failure("by_products must be an Array")
+	var by_products: Array = []
+	var remainders := 0
+	for record in records:
+		if not (record is Dictionary) or not _is_name(record.get("result")) or not record.has("quantity"):
+			return _shape_failure("by-product requires result and quantity")
+		for key in record:
+			if not BY_PRODUCT_KEYS.has(String(key)):
+				return _shape_failure("by-product has unknown field %s" % String(key))
+		var quantity: MutationResult
+		if str(record["quantity"]) == "remainder":
+			remainders += 1
+			quantity = MutationResult.success(&"policy_parsed", {"policy": TransformationDefinition.Policy.REMAINDER, "factor": 1.0})
+		else:
+			quantity = _parse_transfer_policy(record["quantity"])
+		if not quantity.ok: return quantity
+		var properties = _parse_property_policies(record.get("properties", {}))
+		if not properties.ok: return properties
+		by_products.append({
+			"result_type": DomainId.entity_type(StringName(record["result"])),
+			"property_policies": properties.value,
+			"quantity_policy": quantity.value,
+		})
+	if remainders > 1:
+		return _shape_failure("only one by-product can take the remainder")
+	return MutationResult.success(&"by_products_parsed", by_products)
+
+
+## Seeded growth. A rule without both population caps is rejected.
+func _load_growth(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("growth must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has_all(["id", "product", "required_capability", "progress_property", "seconds_per_attempt", "relation", "max_per_host", "max_per_place"]):
+			return _shape_failure("growth requires id, product, required_capability, progress_property, seconds_per_attempt, relation, max_per_host and max_per_place")
+		for key in record:
+			if not GROWTH_KEYS.has(String(key)):
+				return _shape_failure("growth has unknown field %s" % String(key))
+		for key in ["id", "product", "required_capability", "progress_property", "relation", "cycle_property"]:
+			if record.has(key) and not _is_name(record[key]):
+				return _shape_failure("growth %s must be a non-empty string" % key)
+		var seconds = record["seconds_per_attempt"]
+		if not _is_number(seconds) or float(seconds) <= 0.0:
+			return _shape_failure("growth seconds_per_attempt must be positive")
+		for key in ["max_per_host", "max_per_place"]:
+			var cap = record[key]
+			if not _is_number(cap) or float(cap) != floorf(float(cap)) or float(cap) < 1.0 or float(cap) > GrowthDefinition.MAX_CAP:
+				return _shape_failure("growth %s must be a whole number within [1,%d]" % [key, GrowthDefinition.MAX_CAP])
+		var chance = record.get("chance", 1.0)
+		if not _is_number(chance) or float(chance) <= 0.0 or float(chance) > 1.0:
+			return _shape_failure("growth chance must be within (0,1]")
+		if float(chance) < 1.0 and not record.has("cycle_property"):
+			return _shape_failure("growth with chance requires cycle_property")
+		if not CapabilityCatalog.is_known(StringName(record["required_capability"])):
+			return MutationResult.failure(&"unknown_capability", [String(record["required_capability"])])
+		var conditions_result = _parse_renewal_conditions(record.get("conditions", []))
+		if not conditions_result.ok: return conditions_result
+		var requirement = null
+		if record.has("requirement"):
+			var predicate_result = _parse_renewal_predicate(record["requirement"])
+			if not predicate_result.ok: return predicate_result
+			requirement = predicate_result.value
+		var cycle_property = null
+		if record.has("cycle_property"):
+			cycle_property = DomainId.property(StringName(record["cycle_property"]))
+		var result = registry.register_growth_definition(GrowthDefinition.new(
+			StringName(record["id"]), DomainId.entity_type(StringName(record["product"])),
+			DomainId.capability(StringName(record["required_capability"])),
+			DomainId.property(StringName(record["progress_property"])), float(seconds),
+			DomainId.relation_type(StringName(record["relation"])), int(record["max_per_host"]), int(record["max_per_place"]),
+			conditions_result.value, requirement, float(chance), cycle_property
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_growth_loaded")
 
 
 ## "copy", "reset", "drop" or {"scale": factor within [0,1]}.
@@ -865,6 +959,11 @@ func _parse_predicate(record) -> MutationResult:
 			var op = _compare_op(String(record["op"]))
 			if op < 0: return MutationResult.failure(&"unknown_compare_op", [String(record["op"])])
 			return MutationResult.success(&"predicate_parsed", RequirementPredicate.property_compare(StringName(record["role"]), DomainId.property(StringName(record["property"])), op, record["value"]))
+		"quantity_at_least":
+			var amount = record.get("amount")
+			if not record.has("role") or not _is_number(amount) or float(amount) < 0.0:
+				return _shape_failure("quantity_at_least requires role and a non-negative amount")
+			return MutationResult.success(&"predicate_parsed", RequirementPredicate.quantity_at_least(StringName(record["role"]), amount))
 		"has_relation":
 			if not record.has("subject_role") or not record.has("relation") or not record.has("object_role"):
 				return _shape_failure("has_relation requires subject_role/relation/object_role")
@@ -896,6 +995,24 @@ func _parse_effect(record) -> MutationResult:
 			if record.size() != 3 or not _is_name(record.get("trigger")):
 				return _shape_failure("transform requires exactly subject_role and trigger")
 			return MutationResult.success(&"effect_parsed", ActionEffect.transform(StringName(record["subject_role"]), StringName(record["trigger"])))
+		"change_quantity":
+			var delta = record.get("delta")
+			if record.size() != 3 or not _is_number(delta) or float(delta) != floorf(float(delta)):
+				return _shape_failure("change_quantity requires exactly subject_role and a whole delta")
+			return MutationResult.success(&"effect_parsed", ActionEffect.change_quantity(StringName(record["subject_role"]), int(delta)))
+		"change_property":
+			var delta = record.get("delta")
+			if record.size() != 4 or not _is_name(record.get("property")) or not _is_number(delta):
+				return _shape_failure("change_property requires exactly subject_role, property and delta")
+			return MutationResult.success(&"effect_parsed", ActionEffect.change_property(StringName(record["subject_role"]), DomainId.property(StringName(record["property"])), float(delta)))
+		"detach":
+			if record.size() != 3 or not _is_name(record.get("relation")):
+				return _shape_failure("detach requires exactly subject_role and relation")
+			return MutationResult.success(&"effect_parsed", ActionEffect.new(ActionEffect.Kind.DETACH, StringName(record["subject_role"]), DomainId.relation_type(StringName(record["relation"]))))
+		"destroy":
+			if record.size() != 2:
+				return _shape_failure("destroy requires exactly subject_role")
+			return MutationResult.success(&"effect_parsed", ActionEffect.new(ActionEffect.Kind.DESTROY, StringName(record["subject_role"])))
 	return MutationResult.failure(&"unknown_effect_kind", [kind])
 
 

@@ -24,6 +24,11 @@ func evaluate(predicate, bindings):
 	return _evaluate_node(predicate, bindings)
 
 
+## True for a participant that was destroyed.
+func has_ended(subject) -> bool:
+	return _world_query.has_method("has_ended") and _world_query.has_ended(subject)
+
+
 func _evaluate_node(predicate, bindings):
 	match predicate.kind:
 		RequirementPredicate.Kind.ALL_OF:

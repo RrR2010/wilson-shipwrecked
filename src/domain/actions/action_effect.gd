@@ -14,6 +14,9 @@ enum Kind {
 	CHANGE_QUANTITY,
 	RECORD_EXECUTION_RECEIPT,
 	TRANSFORM,
+	CHANGE_PROPERTY,
+	DETACH,
+	DESTROY,
 }
 
 var kind: int
@@ -59,11 +62,28 @@ func _init(
 		Kind.TRANSFORM:
 			assert(semantic_id == null and object_role == &"", "TRANSFORM names only its subject and trigger")
 			assert(value is StringName and value != &"", "TRANSFORM requires a trigger")
+		Kind.CHANGE_PROPERTY:
+			assert(semantic_id != null, "CHANGE_PROPERTY requires semantic id")
+			semantic_id.assert_kind(DomainId.Kind.PROPERTY)
+			assert(object_role == &"", "CHANGE_PROPERTY does not use object role")
+			assert((value is int or value is float) and is_finite(float(value)), "CHANGE_PROPERTY requires a finite delta")
+		Kind.DETACH:
+			assert(semantic_id != null, "DETACH requires a relation type")
+			semantic_id.assert_kind(DomainId.Kind.RELATION_TYPE)
+			assert(object_role == &"" and value == null, "DETACH names only its subject and relation type")
+		Kind.DESTROY:
+			assert(semantic_id == null and object_role == &"" and value == null, "DESTROY names only its subject")
 
 
 ## Asks the World to turn the subject into whatever content declares for `trigger`.
 static func transform(p_subject_role: StringName, trigger: StringName):
 	return new(Kind.TRANSFORM, p_subject_role, null, trigger)
+
+
+## Adds `delta` to a numeric property. The World refuses a result outside its bounds,
+## so a property with a minimum is a finite stock.
+static func change_property(p_subject_role: StringName, property_id, delta: float):
+	return new(Kind.CHANGE_PROPERTY, p_subject_role, property_id, delta)
 
 
 static func change_quantity(p_subject_role: StringName, delta: Variant):

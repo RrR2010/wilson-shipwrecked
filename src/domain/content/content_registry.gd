@@ -41,6 +41,7 @@ var _need_definitions: Dictionary = {}
 var _need_relief_definitions: Dictionary = {}
 var _wilson_profile_definitions: Dictionary = {}
 var _transformation_definitions: Dictionary = {}
+var _growth_definitions: Dictionary = {}
 var _attempt_rejected_definition = null
 var _sealed := false
 
@@ -173,6 +174,14 @@ func register_relation_failure_definition(definition) -> MutationResult:
 	return _register_named_definition(_relation_failure_definitions, definition, &"relation_failure_definition_registered", &"duplicate_relation_failure_definition")
 
 
+func register_growth_definition(definition) -> MutationResult:
+	return _register_named_definition(_growth_definitions, definition, &"growth_definition_registered", &"duplicate_growth_definition")
+
+
+func growth_definitions() -> Array:
+	return _sorted_named_definitions(_growth_definitions)
+
+
 func register_transformation_definition(definition) -> MutationResult:
 	return _register_named_definition(_transformation_definitions, definition, &"transformation_definition_registered", &"duplicate_transformation_definition")
 
@@ -264,6 +273,12 @@ func seal() -> MutationResult:
 	var transformation_validation = _validate_transformations()
 	if not transformation_validation.ok:
 		return transformation_validation
+	var effect_validation = _validate_effects()
+	if not effect_validation.ok:
+		return effect_validation
+	var growth_validation = _validate_growth()
+	if not growth_validation.ok:
+		return growth_validation
 	_attempt_rejected_definition = _build_attempt_rejected_definition()
 	_sealed = true
 	return MutationResult.success(&"content_registry_sealed")
@@ -406,7 +421,13 @@ func _validate_transformations() -> MutationResult:
 					and property_definition.value_family != PropertyDefinition.ValueFamily.NUMBER:
 				return MutationResult.failure(&"invalid_transformation", ["Transformation %s scales the non-numeric %s" % [label, String(key)]])
 		var written: Dictionary = TransformationCoverage.written_on(source, self)
-		for family in [["property", written["properties"], definition.property_policies], ["relation", written["relations"], definition.relation_policies]]:
+		var families: Array = [["property", written["properties"], definition.property_policies], ["relation", written["relations"], definition.relation_policies]]
+		for by_product in definition.by_products:
+			var by_product_validation = _validate_by_product(definition, by_product)
+			if not by_product_validation.ok:
+				return by_product_validation
+			families.append(["property (by-product)", written["properties"], by_product["property_policies"]])
+		for family in families:
 			for key in family[1]:
 				if not family[2].has(key):
 					return MutationResult.failure(&"missing_transfer_policy", [
@@ -419,7 +440,9 @@ func _validate_transformations() -> MutationResult:
 			var transformed: Dictionary = {}
 			for effect in outcome.effects:
 				if transformed.has(effect.subject_role) or transformed.has(effect.object_role):
-					return MutationResult.failure(&"effect_after_transformation", ["%s changes a thing after transforming it" % String(resolution.definition_id)])
+					return MutationResult.failure(&"effect_after_transformation", ["%s changes a thing after transforming or destroying it" % String(resolution.definition_id)])
+				if effect.kind == ActionEffect.Kind.DESTROY:
+					transformed[effect.subject_role] = true
 				if effect.kind != ActionEffect.Kind.TRANSFORM:
 					continue
 				if not roles.has(effect.subject_role):
@@ -428,6 +451,85 @@ func _validate_transformations() -> MutationResult:
 					return MutationResult.failure(&"unknown_transformation_trigger", ["No transformation declares the trigger %s" % String(effect.value)])
 				transformed[effect.subject_role] = true
 	return MutationResult.success(&"transformations_valid")
+
+
+## A by-product is a creation: it must not lead back to its source, or splitting
+## would make things without bound.
+func _validate_by_product(definition, by_product: Dictionary) -> MutationResult:
+	var label := String(definition.id)
+	var result_type = by_product["result_type"]
+	if not _entity_definitions.has(result_type.key()):
+		return MutationResult.failure(&"missing_entity_definition", ["Transformation %s names an unknown by-product" % label])
+	for key in by_product["property_policies"]:
+		var property_definition = _property_definitions.get(key)
+		if property_definition == null:
+			return MutationResult.failure(&"missing_property_definition", ["Transformation %s has a by-product policy for unknown property %s" % [label, String(key)]])
+		if by_product["property_policies"][key]["policy"] == TransformationDefinition.Policy.SCALE \
+				and property_definition.value_family != PropertyDefinition.ValueFamily.NUMBER:
+			return MutationResult.failure(&"invalid_transformation", ["Transformation %s scales the non-numeric %s" % [label, String(key)]])
+	var pending: Array = [result_type]
+	var seen: Dictionary = {}
+	while not pending.is_empty():
+		var type_id = pending.pop_back()
+		if type_id.equals(definition.source_type):
+			return MutationResult.failure(&"unbounded_by_product", ["Transformation %s by-product leads back to its source" % label])
+		if seen.has(type_id.key()):
+			continue
+		seen[type_id.key()] = true
+		for other in _transformation_definitions.values():
+			if not other.source_type.equals(type_id):
+				continue
+			pending.append(other.result_type)
+			for next in other.by_products:
+				pending.append(next["result_type"])
+	return MutationResult.success(&"by_product_valid")
+
+
+## Effects that change or end a thing must name a role of their action.
+func _validate_effects() -> MutationResult:
+	for resolution in action_resolution_definitions():
+		var roles: Array[StringName] = _action_definitions[resolution.action_id.key()].roles
+		for outcome in resolution.outcomes:
+			for effect in outcome.effects:
+				if not [ActionEffect.Kind.CHANGE_QUANTITY, ActionEffect.Kind.CHANGE_PROPERTY, ActionEffect.Kind.DETACH, ActionEffect.Kind.DESTROY].has(effect.kind):
+					continue
+				if not roles.has(effect.subject_role):
+					return MutationResult.failure(&"unknown_effect_role", ["%s changes a role the action lacks: %s" % [String(resolution.definition_id), String(effect.subject_role)]])
+				if effect.kind == ActionEffect.Kind.CHANGE_PROPERTY:
+					var property_definition = _property_definitions.get(effect.semantic_id.key())
+					if property_definition == null or property_definition.value_family != PropertyDefinition.ValueFamily.NUMBER:
+						return MutationResult.failure(&"invalid_effect_property", ["%s changes a property that is not a number: %s" % [String(resolution.definition_id), effect.semantic_id.sort_key()]])
+	return MutationResult.success(&"effects_valid")
+
+
+func _validate_growth() -> MutationResult:
+	var provided: Dictionary = {}
+	for weather in _weather_definitions.values():
+		for condition_id in weather.conditions:
+			provided[condition_id] = true
+	## Progress properties another rule already keeps on a host.
+	var owned: Dictionary = {}
+	for renewal in _quantity_replenishment_definitions.values():
+		owned[renewal.progress_property.key()] = true
+	for definition in growth_definitions():
+		var label := String(definition.id)
+		if not _entity_definitions.has(definition.product_type.key()):
+			return MutationResult.failure(&"missing_entity_definition", ["Growth %s grows an unknown product" % label])
+		for property_id in [definition.progress_property, definition.cycle_property]:
+			if property_id == null:
+				continue
+			var property_definition = _property_definitions.get(property_id.key())
+			if property_definition == null or property_definition.value_family != PropertyDefinition.ValueFamily.NUMBER:
+				return MutationResult.failure(&"invalid_growth_property", ["Growth %s needs a numeric property: %s" % [label, property_id.sort_key()]])
+			if owned.has(property_id.key()):
+				return MutationResult.failure(&"invalid_growth_property", ["Growth %s shares rule state: %s" % [label, property_id.sort_key()]])
+			owned[property_id.key()] = true
+		for condition in definition.conditions:
+			if not provided.has(condition.condition_id):
+				return MutationResult.failure(&"unknown_growth_condition", ["Growth %s reads a condition no weather provides: %s" % [label, String(condition.condition_id)]])
+		if definition.requirement != null and not _is_valid_renewal_predicate(definition.requirement, &"subject"):
+			return MutationResult.failure(&"invalid_growth_requirement", ["Growth %s has an invalid requirement about role subject" % label])
+	return MutationResult.success(&"growth_valid")
 
 
 func _build_attempt_rejected_definition():

@@ -110,6 +110,14 @@ func is_live_subject(subject) -> bool:
 	return entity != null and entity.lifecycle == EntityInstance.Lifecycle.ACTIVE
 
 
+## True only for a thing that has a record and is no longer there to act on.
+func has_ended(subject) -> bool:
+	if subject.kind != RuntimeWorldRef.Kind.ENTITY:
+		return false
+	var entity = _entities.get_entity(subject.id)
+	return entity != null and entity.lifecycle != EntityInstance.Lifecycle.ACTIVE
+
+
 func get_runtime_place(subject):
 	assert(subject != null, "get_runtime_place requires RuntimeWorldRef")
 	match subject.kind:

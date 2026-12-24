@@ -14,6 +14,7 @@ var _weather_event_projector
 var _environmental_response_advance
 var _relation_failure_advance
 var _quantity_replenishment_advance
+var _growth_advance
 
 
 func _init(
@@ -26,7 +27,8 @@ func _init(
 	weather_event_projector = null,
 	environmental_response_advance = null,
 	relation_failure_advance = null,
-	quantity_replenishment_advance = null
+	quantity_replenishment_advance = null,
+	growth_advance = null
 ) -> void:
 	assert(dynamic_process_advance != null, "EnvironmentWorldAdvanceService requires dynamic process advance service")
 	assert(actor_advance != null or actor_stimulus_provider == null, "Actor stimulus provider requires actor advance service")
@@ -55,6 +57,7 @@ func _init(
 	_environmental_response_advance = environmental_response_advance
 	_relation_failure_advance = relation_failure_advance
 	_quantity_replenishment_advance = quantity_replenishment_advance
+	_growth_advance = growth_advance
 
 
 func advance(elapsed: float, step):
@@ -84,6 +87,7 @@ func advance(elapsed: float, step):
 	for index in range(segments.size() - 1):
 		_advance_response(segments[index], combined_change_set, gradual_transitions, diagnostics)
 		regrown_units += _advance_renewal(segments[index], combined_change_set, diagnostics)
+		_advance_growth(segments[index], combined_change_set, diagnostics)
 	if not segments.is_empty():
 		_advance_response(segments[-1], combined_change_set, gradual_transitions, diagnostics)
 
@@ -100,6 +104,7 @@ func advance(elapsed: float, step):
 	# or due gates.
 	if not segments.is_empty():
 		regrown_units += _advance_renewal(segments[-1], combined_change_set, diagnostics)
+		_advance_growth(segments[-1], combined_change_set, diagnostics)
 
 	# Relation-failure thresholds are evaluated after all authoritative property
 	# mutations for this environment step. They intentionally read raw World truth,
@@ -137,6 +142,18 @@ func _advance_response(segment: Dictionary, combined_change_set, gradual_transit
 	combined_change_set.append_set(response_result["change_set"])
 	gradual_transitions.append_array(Array(response_result.get("transitions", [])))
 	for diagnostic in response_result.get("diagnostics", []):
+		diagnostics.append(String(diagnostic))
+
+
+func _advance_growth(segment: Dictionary, combined_change_set, diagnostics: Array[String]) -> void:
+	if _growth_advance == null:
+		return
+	var growth_result: Dictionary = _growth_advance.advance(
+		float(segment.get("elapsed", 0.0)),
+		Dictionary(segment.get("conditions", {}))
+	)
+	combined_change_set.append_set(growth_result["change_set"])
+	for diagnostic in growth_result["diagnostics"]:
 		diagnostics.append(String(diagnostic))
 
 

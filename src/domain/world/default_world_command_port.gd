@@ -8,6 +8,8 @@ const WorldEvent = preload("res://src/domain/actions/world_event.gd")
 const WorldCommitResult = preload("res://src/domain/world/world_commit_result.gd")
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
+const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
+const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 
 ## Owner-local mutation boundary for committed ActionOutcome effects.
 ## Prevalidation simulates relation presence and quantity values in effect order so
@@ -36,14 +38,34 @@ func apply_outcome(outcome):
 	var quantity_shadow: Dictionary = {}
 	## subject key -> the transformation found for it before the batch mutates anything.
 	var forms: Dictionary = {}
+	## subject key -> true once the batch transforms or destroys it.
+	var ended: Dictionary = {}
+	var property_shadow: Dictionary = {}
 	for effect in outcome.effects:
-		if _touches_any(effect, outcome.bindings, forms):
-			validation_errors.append("No effect may follow a transformation of its subject")
+		if _touches_any(effect, outcome.bindings, ended):
+			validation_errors.append("No effect may follow a transformation or destruction of its subject")
 			continue
-		if effect.kind == ActionEffect.Kind.TRANSFORM:
-			_validate_transformation(effect, outcome.bindings, validation_errors, forms)
+		var gone := _gone_participant(effect, outcome.bindings)
+		if gone != "":
+			validation_errors.append("Effect on a destroyed thing: %s" % gone)
 			continue
-		_validate_effect(effect, outcome, validation_errors, relation_shadow, relation_pending, quantity_shadow)
+		match effect.kind:
+			ActionEffect.Kind.TRANSFORM:
+				_validate_transformation(effect, outcome.bindings, validation_errors, forms)
+				_end(effect, outcome.bindings, ended)
+			ActionEffect.Kind.DESTROY, ActionEffect.Kind.DETACH:
+				if not outcome.bindings.has(effect.subject_role) \
+						or outcome.bindings.get_subject(effect.subject_role).kind != RuntimeWorldRef.Kind.ENTITY \
+						or not _entities.has_entity(outcome.bindings.get_subject(effect.subject_role).id):
+					validation_errors.append("Effect subject must be an existing entity: %s" % String(effect.subject_role))
+				elif effect.kind == ActionEffect.Kind.DESTROY:
+					_end(effect, outcome.bindings, ended)
+			ActionEffect.Kind.CHANGE_PROPERTY:
+				_validate_property_change(effect, outcome.bindings, validation_errors, property_shadow)
+			_:
+				_validate_effect(effect, outcome, validation_errors, relation_shadow, relation_pending, quantity_shadow)
+				if effect.kind == ActionEffect.Kind.SET_PROPERTY and outcome.bindings.has(effect.subject_role):
+					property_shadow[_property_key(outcome.bindings.get_subject(effect.subject_role), effect)] = effect.value
 	if not validation_errors.is_empty():
 		return WorldCommitResult.new(false, [], [], validation_errors)
 
@@ -51,11 +73,16 @@ func apply_outcome(outcome):
 	var change_set = SemanticChangeSet.new()
 	for effect in outcome.effects:
 		var result = null
-		if effect.kind == ActionEffect.Kind.TRANSFORM:
-			var subject = outcome.bindings.get_subject(effect.subject_role)
-			result = _transformations.apply(subject, forms[subject.key()], change_set)
-		else:
-			result = _apply_effect(effect, outcome)
+		match effect.kind:
+			ActionEffect.Kind.TRANSFORM:
+				var subject = outcome.bindings.get_subject(effect.subject_role)
+				result = _transformations.apply(subject, forms[subject.key()], change_set)
+			ActionEffect.Kind.DESTROY:
+				result = _destroy(outcome.bindings.get_subject(effect.subject_role), change_set)
+			ActionEffect.Kind.DETACH:
+				result = _detach(outcome.bindings.get_subject(effect.subject_role), effect.semantic_id, change_set)
+			_:
+				result = _apply_effect(effect, outcome)
 		mutation_results.append(result)
 		if result.ok:
 			_record_change(effect, outcome, change_set)
@@ -179,6 +206,69 @@ func _validate_transformation(effect, bindings, errors: Array[String], forms: Di
 	forms[subject.key()] = definition
 
 
+func _end(effect, bindings, ended: Dictionary) -> void:
+	if bindings.has(effect.subject_role):
+		ended[bindings.get_subject(effect.subject_role).key()] = true
+
+
+func _gone_participant(effect, bindings) -> String:
+	for role in [effect.subject_role, effect.object_role]:
+		if not bindings.has(role) or bindings.get_subject(role).kind != RuntimeWorldRef.Kind.ENTITY:
+			continue
+		var entity = _entities.get_entity(bindings.get_subject(role).id)
+		if entity != null and entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
+			return bindings.get_subject(role).sort_key()
+	return ""
+
+
+func _property_key(subject, effect) -> String:
+	return "%s|%s" % [String(subject.key()), String(effect.semantic_id.key())]
+
+
+func _validate_property_change(effect, bindings, errors: Array[String], shadow: Dictionary) -> void:
+	if not bindings.has(effect.subject_role) or bindings.get_subject(effect.subject_role).kind != RuntimeWorldRef.Kind.ENTITY:
+		errors.append("CHANGE_PROPERTY subject must be an entity: %s" % String(effect.subject_role))
+		return
+	var subject = bindings.get_subject(effect.subject_role)
+	if _property_schema_query == null:
+		errors.append("CHANGE_PROPERTY needs a property query")
+		return
+	var key := _property_key(subject, effect)
+	var current: Variant = shadow[key] if shadow.has(key) else _property_schema_query.get_instance_property(subject, effect.semantic_id)
+	if not (current is int or current is float):
+		errors.append("CHANGE_PROPERTY subject lacks numeric %s: %s" % [effect.semantic_id.sort_key(), subject.sort_key()])
+		return
+	var next := float(current) + float(effect.value)
+	if not _property_schema_query.validate_property_value(effect.semantic_id, next):
+		errors.append("CHANGE_PROPERTY leaves the bounds of %s: %s" % [effect.semantic_id.sort_key(), subject.sort_key()])
+		return
+	shadow[key] = next
+
+
+func _destroy(subject, change_set):
+	var result = _entities.destroy(subject.id)
+	if not result.ok:
+		return result
+	var touching: Array = _relations.get_outgoing(subject)
+	for relation in _relations.get_incoming(subject):
+		if not relation.subject.equals(subject):
+			touching.append(relation)
+	for relation in touching:
+		if _relations.remove_relation(relation).ok:
+			change_set.add(SemanticChange.relation_change(relation.subject, relation.relation_type, relation.object))
+	return result
+
+
+## Removes every outgoing relation of one type; having none is not an error.
+func _detach(subject, relation_type, change_set):
+	for relation in _relations.get_outgoing(subject, relation_type):
+		var removed = _relations.remove_relation(relation)
+		if not removed.ok:
+			return removed
+		change_set.add(SemanticChange.relation_change(subject, relation_type, relation.object))
+	return MutationResult.success(&"relations_detached")
+
+
 func _touches_any(effect, bindings, subjects: Dictionary) -> bool:
 	for role in [effect.subject_role, effect.object_role]:
 		if bindings.has(role) and subjects.has(bindings.get_subject(role).key()):
@@ -202,6 +292,9 @@ func _apply_effect(effect, outcome):
 			return _relations.remove_relation(stored)
 		ActionEffect.Kind.CHANGE_QUANTITY:
 			return _entities.change_quantity(subject.id, effect.value)
+		ActionEffect.Kind.CHANGE_PROPERTY:
+			var current: float = float(_property_schema_query.get_instance_property(subject, effect.semantic_id))
+			return _entities.set_property_override(subject.id, effect.semantic_id, current + float(effect.value))
 	assert(false, "Unsupported ActionEffect kind")
 	return null
 
@@ -221,7 +314,9 @@ func _record_change(effect, outcome, change_set) -> void:
 	var bindings = outcome.bindings
 	var subject = bindings.get_subject(effect.subject_role)
 	match effect.kind:
-		ActionEffect.Kind.SET_PROPERTY:
+		ActionEffect.Kind.DESTROY:
+			change_set.add(SemanticChange.lifecycle_change(subject))
+		ActionEffect.Kind.SET_PROPERTY, ActionEffect.Kind.CHANGE_PROPERTY:
 			change_set.add(SemanticChange.property_change(subject, effect.semantic_id))
 		ActionEffect.Kind.RECORD_EXECUTION_RECEIPT:
 			change_set.add(SemanticChange.relation_change(subject, effect.semantic_id, subject))

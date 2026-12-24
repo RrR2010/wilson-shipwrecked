@@ -66,7 +66,7 @@ func _loader_rejects_bad_transformations() -> void:
 		["unknown result", func(p): p.transformations[0].result = "nothing"],
 		["result equal to source", func(p): p.transformations[0].result = "coconut"],
 		["unknown policy property", func(p): p.transformations[0].properties["nowhere"] = "copy"],
-		["by-products are not implemented", func(p): p.transformations[0]["by_products"] = []],
+		["by-products that are not a list", func(p): p.transformations[0]["by_products"] = {}],
 		["trigger nothing declares", func(p): p.resolutions[2].outcomes[0].effects[0].trigger = "melt"],
 		["effect on a role the action lacks", func(p): p.resolutions[2].outcomes[0].effects[0].subject_role = "other"],
 		["a later effect on the transformed thing", func(p): p.resolutions[2].outcomes[0].effects.append({"kind": "set_property", "subject_role": "target", "property": "soot", "value": 1.0})],

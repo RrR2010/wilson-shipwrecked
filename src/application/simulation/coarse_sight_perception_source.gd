@@ -6,6 +6,7 @@ extends RefCounted
 ## perceivable tags, only when he does not already hold that belief. Things inside
 ## something are not in view, so closed contents stay unknown. When a thing now looks
 ## like another kind, what he believed it could do and no longer sees is withdrawn.
+## A thing that was destroyed is seen to be gone, by the same withdrawal.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
@@ -42,10 +43,14 @@ func collect(step) -> PerceptionResult:
 	var evidence: Array = []
 	var believed = BelievedWorld.new(_beliefs)
 	for entity in _entities.entities():
-		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
-			continue
 		var subject = RuntimeWorldRef.entity(entity.id)
 		if not _world.are_co_located(wilson, subject):
+			continue
+		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
+			if believed.kind_of(subject) != &"":
+				var absent: Array = [EpistemicClaim.property_claim(subject, DomainId.property(BelievedWorld.KIND_PROPERTY), "")]
+				absent.append_array(_withdrawn(believed, subject, absent))
+				evidence.append_array(_unsettled(absent, step))
 			continue
 		if not _world.find_relations(DomainId.relation_type(INSIDE_RELATION), subject).is_empty():
 			continue
@@ -57,11 +62,17 @@ func collect(step) -> PerceptionResult:
 		var held_kind: StringName = believed.kind_of(subject)
 		if held_kind != &"" and held_kind != entity.type_id.value:
 			claims.append_array(_withdrawn(believed, subject, claims))
-		for claim in claims:
-			var held = _beliefs.get_entry(BeliefProposition.new(claim))
-			if held == null or held.confidence < SETTLED_CONFIDENCE:
-				evidence.append(PerceptualEvidence.new(claim, 1.0, StringName("sight_%s" % step.step_id), &"vision"))
+		evidence.append_array(_unsettled(claims, step))
 	return PerceptionResult.new([], evidence, [])
+
+
+func _unsettled(claims: Array, step) -> Array:
+	var evidence: Array = []
+	for claim in claims:
+		var held = _beliefs.get_entry(BeliefProposition.new(claim))
+		if held == null or held.confidence < SETTLED_CONFIDENCE:
+			evidence.append(PerceptualEvidence.new(claim, 1.0, StringName("sight_%s" % step.step_id), &"vision"))
+	return evidence
 
 
 ## Reads only his beliefs and what this look shows.

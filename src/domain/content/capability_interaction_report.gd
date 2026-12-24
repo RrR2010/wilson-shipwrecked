@@ -22,7 +22,8 @@ const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 ##   unprovided_term         a capability or category term no entity provides
 ##   isolated_entity         no tag or base property of the entity is read or written by any site
 ##
-## Transformations link their source and result, which therefore are not isolated.
+## Transformations link their source, result and by-products, and growth links its
+## product, so those are not isolated.
 ##
 ## Not evaluated: gaining_cycle. Load already refuses a SCALE above 1, so no transfer
 ## can raise a quantity or a property. The other rules in DOMAIN_OPERATIONS.md §15 need
@@ -46,6 +47,7 @@ var _entity_tags: Array = []
 var _reserved_awaiting := 0
 var _transformed: Dictionary = {}
 var _transformations := 0
+var _growth_rules := 0
 
 
 ## Returns {flags: Array[{kind, subject, detail}], not_evaluated: Array[String], counts: Dictionary}.
@@ -59,6 +61,7 @@ func _run(registry) -> Dictionary:
 	_collect_entities()
 	_collect_sites()
 	_collect_transformations()
+	_collect_growth()
 	_check_tags()
 	var flags: Array = _flags.values()
 	flags.sort_custom(func(a, b): return "%s|%s" % [a.kind, a.subject] < "%s|%s" % [b.kind, b.subject])
@@ -150,12 +153,26 @@ func _collect_transformations() -> void:
 		_edges += 2
 		_transformed[source] = true
 		_transformed[result] = true
+		for by_product in transformation.by_products:
+			_edges += 1
+			_transformed["entity:%s" % String(by_product["result_type"].value)] = true
 		_transformations += 1
+
+
+func _collect_growth() -> void:
+	for growth in _registry.growth_definitions():
+		var site := "growth:%s" % String(growth.id)
+		_check_predicate(site, RequirementPredicate.has_capability(&"subject", growth.required_capability))
+		if growth.requirement != null:
+			_check_predicate(site, growth.requirement)
+		_edges += 1
+		_transformed["entity:%s" % String(growth.product_type.value)] = true
+		_growth_rules += 1
 
 
 func _consume_effects(site: String, effects: Array) -> void:
 	for effect in effects:
-		if effect.kind == ActionEffect.Kind.SET_PROPERTY:
+		if effect.kind == ActionEffect.Kind.SET_PROPERTY or effect.kind == ActionEffect.Kind.CHANGE_PROPERTY:
 			_consume(site, String(effect.semantic_id.key()))
 
 
@@ -293,6 +310,7 @@ func _counts(flags: Array) -> Dictionary:
 	return {
 		"entities": _entity_tags.size(),
 		"transformations": _transformations,
+		"growth_rules": _growth_rules,
 		"sites": _sites,
 		"nodes": _nodes.size(),
 		"edges": _edges,

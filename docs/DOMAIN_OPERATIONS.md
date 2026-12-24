@@ -668,7 +668,7 @@ ResolveEnvironmentalResponse(candidate, elapsed, RandomSource?)
 → WorldMutationPlan | EnvironmentalProcessPlan
 ```
 
-## World rule evaluation (#131; NOT IMPLEMENTED)
+## World rule evaluation (#131; partly implemented)
 
 One World advance runs these stages once, in this order. It extends the order already used by `EnvironmentWorldAdvanceService`.
 
@@ -758,7 +758,27 @@ Current limits:
 
 - a `requirement` on a property that another gradual rule changes is read once per segment; the segment is not split where the property crosses the threshold;
 - conditions ignore shelter/exposure;
-- renewal adds quantity to an existing entity; new physical objects need runtime creation (#131 step 14).
+- renewal adds quantity to an existing entity; new physical objects come from by-products (`DOMAIN_MODEL.md` §12) or growth.
+
+## Seeded growth (World)
+
+Content declares rules under `growth` (#151). While a host qualifies, progress accumulates; each completed attempt may create one `product` entity in the host's place, with `product --relation--> host`.
+
+| Field | Meaning |
+|---|---|
+| `product` | entity definition to create |
+| `required_capability` | selects the hosts |
+| `progress_property`, `seconds_per_attempt` | progress in `[0, 1)` kept on the host |
+| `requirement`, `conditions` | as in renewal: predicate on role `subject`; factors over environment magnitudes |
+| `chance`, `cycle_property` | keyed attempt `(run seed, attempt number, rule id, host id)` |
+| `relation` | relation type from the product to its host |
+| `max_per_host`, `max_per_place` | both required, whole, within `[1, 64]` |
+
+- Hosts run in entity id order, rules in rule id order. Ids derive from `(host id, rule id, index)` and are never reused, so a replay creates the same ids.
+- `max_per_host` counts live products related to the host; `max_per_place` counts live products of that definition in the place, wherever they came from, including picked ones that stayed there.
+- An unmet requirement keeps progress. At a cap the host does not progress, and progress is reset.
+- Runs once per weather segment, after renewal. A created thing is evaluated from the next advance. Advance is partition-invariant for elapsed time, weather and chance; a requirement on a property that another gradual rule changes has the same limit as renewal.
+- Creation and destruction are `SemanticChange` invalidations, not events: Wilson finds new things by sight.
 
 ---
 

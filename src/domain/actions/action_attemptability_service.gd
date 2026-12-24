@@ -22,6 +22,11 @@ func query(action_definition, bindings):
 				["Missing required role: %s" % String(role_name)]
 			)
 
+	if _predicate_evaluator.has_method("has_ended"):
+		for role_name in bindings.role_names():
+			if _predicate_evaluator.has_ended(bindings.get_subject(role_name)):
+				return ActionAttemptabilityResult.rejected(&"participant_gone", ["Participant no longer exists: %s" % String(role_name)])
+
 	var evaluation = _predicate_evaluator.evaluate(action_definition.requirements, bindings)
 	if not evaluation.passed:
 		return ActionAttemptabilityResult.rejected(&"requirements_failed", evaluation.diagnostics)
