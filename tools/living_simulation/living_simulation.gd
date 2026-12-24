@@ -6,6 +6,7 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 const EventDefinition = preload("res://src/domain/content/event_definition.gd")
 const PropertyDefinition = preload("res://src/domain/content/property_definition.gd")
+const QuantityReplenishmentDefinition = preload("res://src/domain/world/quantity_replenishment_definition.gd")
 const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
 const RelationBootstrapSeed = preload("res://src/application/bootstrap/relation_bootstrap_seed.gd")
 const BeliefBootstrapSeed = preload("res://src/application/bootstrap/belief_bootstrap_seed.gd")
@@ -108,6 +109,7 @@ var _gerald_last_semantic_time := 0.0
 var _gerald_motion_requests := 0
 var _gerald_arrivals := 0
 var _trace_sink := TraceSink.new()
+var _regrowth_observer
 var _boot_error := ""
 
 
@@ -204,8 +206,13 @@ func _bootstrap_and_start() -> void:
 	var weather_improved = DomainId.event_definition(&"weather_improved")
 	var hunger_relief_property = DomainId.property(&"hunger_relief")
 	var chest_open_property = DomainId.property(&"chest_open")
+	var regrowth_capacity_property = DomainId.property(&"regrowth_capacity")
+	var regrowth_progress_property = DomainId.property(&"regrowth_progress")
 	var authored_results: Array = [
 		content.register_property_definition(PropertyDefinition.new(hunger_relief_property, PropertyDefinition.ValueFamily.NUMBER, 0.0, 1.0)),
+		content.register_property_definition(PropertyDefinition.new(regrowth_capacity_property, PropertyDefinition.ValueFamily.NUMBER, 0.0)),
+		content.register_property_definition(PropertyDefinition.new(regrowth_progress_property, PropertyDefinition.ValueFamily.NUMBER, 0.0, 1.0)),
+		content.register_quantity_replenishment_definition(QuantityReplenishmentDefinition.new(&"food_patch_regrowth", regrowth_capacity_property, regrowth_progress_property)),
 		content.register_property_definition(PropertyDefinition.new(chest_open_property, PropertyDefinition.ValueFamily.BOOLEAN)),
 		content.register_event_definition(EventDefinition.new(
 			weather_worsened,
@@ -334,8 +341,8 @@ func _bootstrap_and_start() -> void:
 	var simulation = SimulationBootstrapDefinition.new(
 		island_place_id,
 		[
-			EntityBootstrapSeed.new(food_entity_id, DomainId.entity_type(&"food_patch"), island_place_id, 0, {edible_property.key(): true, hunger_relief_property.key(): 0.20}, FOOD_INITIAL_QUANTITY),
-			EntityBootstrapSeed.new(second_food_entity_id, DomainId.entity_type(&"food_patch"), island_place_id, 0, {edible_property.key(): true, hunger_relief_property.key(): 0.45}, SECOND_FOOD_INITIAL_QUANTITY),
+			EntityBootstrapSeed.new(food_entity_id, DomainId.entity_type(&"food_patch"), island_place_id, 0, {edible_property.key(): true, hunger_relief_property.key(): 0.20, regrowth_capacity_property.key(): FOOD_INITIAL_QUANTITY, regrowth_progress_property.key(): 0.0}, FOOD_INITIAL_QUANTITY),
+			EntityBootstrapSeed.new(second_food_entity_id, DomainId.entity_type(&"food_patch"), island_place_id, 0, {edible_property.key(): true, hunger_relief_property.key(): 0.45, regrowth_capacity_property.key(): SECOND_FOOD_INITIAL_QUANTITY, regrowth_progress_property.key(): 0.0}, SECOND_FOOD_INITIAL_QUANTITY),
 			EntityBootstrapSeed.new(shelter_entity_id, DomainId.entity_type(&"shelter"), island_place_id),
 			EntityBootstrapSeed.new(plank_entity_id, DomainId.entity_type(&"plank_stack"), island_place_id, 0, {}, SHELTER_RESOURCE_QUANTITY),
 			EntityBootstrapSeed.new(fiber_entity_id, DomainId.entity_type(&"fiber_bundle"), island_place_id, 0, {}, SHELTER_RESOURCE_QUANTITY),
@@ -456,7 +463,7 @@ func _bootstrap_and_start() -> void:
 	# Playground rates intentionally leave meaningful neutral windows for persistent
 	# work between recurring needs. The domain thresholds/consequences remain unchanged.
 	var drive_progression = DriveProgressionService.new(_owners.drives, {
-		DriveState.HUNGER: 0.012,
+		DriveState.HUNGER: 0.006,
 		DriveState.ENERGY: 0.006,
 		DriveState.STIMULATION: 0.005,
 	})
@@ -663,7 +670,7 @@ func _bootstrap_and_start() -> void:
 	var spyglass_opportunities = AuthoredToolOpportunitySource.new(runtime.world_query, _owners.beliefs, _spyglass_ref, _wilson_ref, _curiosity_ref, known_spyglass, known_curiosity, held_by_relation, explored_with_tool_receipt, collect_tool, investigate_with_tool)
 	_tool_world_query = runtime.world_query
 	var orchestrator = SimulationOrchestrator.new(
-		runtime.world_advance,
+		_observe_regrowth(runtime.world_advance),
 		runtime.action_execution,
 		runtime.world_commands,
 		runtime.derived_invalidator,
@@ -758,6 +765,28 @@ func boot_error() -> String:
 	return _boot_error
 
 
+## Observation-only tally of whole food units regrown by the World process.
+## It forwards to the real advance service and never feeds back into simulation.
+class RegrowthObserver extends RefCounted:
+	var inner
+	var regrown_units := 0
+
+	func _init(p_inner) -> void:
+		inner = p_inner
+
+	func advance(elapsed: float, step):
+		var result = inner.advance(elapsed, step)
+		regrown_units += int(result.regrown_units)
+		return result
+
+
+func _observe_regrowth(world_advance):
+	if world_advance == null:
+		return null
+	_regrowth_observer = RegrowthObserver.new(world_advance)
+	return _regrowth_observer
+
+
 func observation_snapshot() -> Dictionary:
 	var project = null
 	var gerald_state = null
@@ -804,8 +833,12 @@ func observation_snapshot() -> Dictionary:
 		"food_quantity": null if _owners == null else int(_owners.entities.get_quantity(_food_ref.id)) + int(_owners.entities.get_quantity(_second_food_ref.id)),
 		"near_food_quantity": null if _owners == null else _owners.entities.get_quantity(_food_ref.id),
 		"far_food_quantity": null if _owners == null else _owners.entities.get_quantity(_second_food_ref.id),
+		"food_regrown_units": 0 if _regrowth_observer == null else _regrowth_observer.regrown_units,
+		"near_food_regrowth_progress": -1.0 if _owners == null else float(_owners.entities.get_entity(_food_ref.id).get_property_override(DomainId.property(&"regrowth_progress"))),
+		"far_food_regrowth_progress": -1.0 if _owners == null else float(_owners.entities.get_entity(_second_food_ref.id).get_property_override(DomainId.property(&"regrowth_progress"))),
 		"far_food_edible_confidence": _far_food_edible_confidence(),
 		"observed_food_empty_confidence": _empty_food_belief_confidence(),
+		"observed_near_food_quantity_confidence": _food_quantity_belief_confidence(),
 		"grounded_rests": _trace_sink.grounded_rests,
 		"grounded_explorations": _trace_sink.grounded_explorations,
 		"chest_open": false if _tool_world_query == null else _tool_world_query.get_instance_property(_chest_ref, DomainId.property(&"chest_open")) == true,
@@ -1040,6 +1073,19 @@ func _empty_food_belief_confidence() -> float:
 	if _owners == null or _food_ref == null:
 		return 0.0
 	var claim = BeliefProposition.new(EpistemicClaim.quantity_claim(_food_ref, 0))
+	var entry = _owners.beliefs.get_entry(claim)
+	return 0.0 if entry == null else entry.confidence
+
+
+## Confidence Wilson holds that the near patch has exactly its current World stock.
+## Beliefs change only through perceptual evidence, so this stays flat while hidden.
+func _food_quantity_belief_confidence() -> float:
+	if _owners == null or _food_ref == null:
+		return 0.0
+	var quantity = _owners.entities.get_quantity(_food_ref.id)
+	if not (quantity is int or quantity is float):
+		return 0.0
+	var claim = BeliefProposition.new(EpistemicClaim.quantity_claim(_food_ref, quantity))
 	var entry = _owners.beliefs.get_entry(claim)
 	return 0.0 if entry == null else entry.confidence
 

@@ -26,6 +26,7 @@ const CoarsePerceptionAccessResolver = preload("res://src/application/simulation
 const DefaultSimulationActivityQuery = preload("res://src/application/simulation/default_simulation_activity_query.gd")
 const DerivedStateInvalidator = preload("res://src/application/simulation/derived_state_invalidator.gd")
 const EnvironmentWorldAdvanceService = preload("res://src/application/simulation/environment_world_advance_service.gd")
+const QuantityReplenishmentAdvanceService = preload("res://src/domain/world/quantity_replenishment_advance_service.gd")
 const WeatherTransitionEventProjector = preload("res://src/application/simulation/weather_transition_event_projector.gd")
 const RunRuntimeComposition = preload("res://src/application/simulation/run_runtime_composition.gd")
 const RunRuntimeCompositionResult = preload("res://src/application/simulation/run_runtime_composition_result.gd")
@@ -91,6 +92,15 @@ func compose(
 		var weather_event_projector = null
 		var environmental_response_advance = null
 		var relation_failure_advance = null
+		var quantity_replenishment_advance = null
+		var replenishment_definitions: Array = content.quantity_replenishment_definitions()
+		if replenishment_definitions.size() > 1:
+			return RunRuntimeCompositionResult.failure(
+				&"multiple_quantity_replenishment_definitions",
+				["Only one quantity replenishment definition is supported per run"] as Array[String]
+			)
+		if not replenishment_definitions.is_empty():
+			quantity_replenishment_advance = QuantityReplenishmentAdvanceService.new(entities, query, replenishment_definitions[0])
 		var weather_definitions: Array = content.weather_definitions()
 		var weather_transitions: Array = content.weather_transition_definitions()
 		var environmental_responses: Array = content.environmental_response_definitions()
@@ -146,7 +156,8 @@ func compose(
 			weather_progression,
 			weather_event_projector,
 			environmental_response_advance,
-			relation_failure_advance
+			relation_failure_advance,
+			quantity_replenishment_advance
 		)
 
 	return RunRuntimeCompositionResult.success(RunRuntimeComposition.new(

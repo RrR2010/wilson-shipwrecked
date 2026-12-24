@@ -581,6 +581,20 @@ committed process != committed future collision victim/result
 
 Wilson emergency decisions consume perceived threat only.
 
+## Quantity replenishment (World)
+
+```text
+AdvanceQuantityReplenishment(elapsed)   -> whole-unit quantity changes + progress overrides
+```
+
+Contract:
+
+- Stock stays in `EntityInstance.quantity`; per-entity capacity (`regrowth_capacity`) and partial progress in `[0, 1)` (`regrowth_progress`) are World property overrides and persist through the snapshot path.
+- Scarcity multiplier is a bounded function of total stock / total capacity of the regrowing patches, capped at the authored maximum. It never reads Wilson state, perception or beliefs.
+- Advance is partition-invariant: one long step equals the same time split into many steps.
+- A quantity change is emitted only when a whole unit is gained; stock never exceeds capacity.
+- Runs after dynamic processes in `EnvironmentWorldAdvanceService`. Hidden regrowth changes World truth only; Wilson's beliefs change solely through perceptual evidence on re-access.
+
 ---
 
 # 16. Player / Director / run lifecycle

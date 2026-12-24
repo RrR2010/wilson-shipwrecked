@@ -222,10 +222,12 @@ func _run() -> void:
 		_failures.append("Wilson did not switch to the distant food source after local depletion")
 	if final_food_quantity < 0:
 		_failures.append("Finite food quantity became negative during long run")
-	if initial_food_quantity > 0 and final_food_quantity != initial_food_quantity - final_meals:
-		_failures.append("Long-run authoritative food quantity diverged from grounded consumption count")
-	if initial_food_quantity > 0 and final_meals > initial_food_quantity:
-		_failures.append("Grounded consumption exceeded finite bootstrapped food stock")
+	var final_regrown_units := int(final.get("food_regrown_units", 0))
+	if initial_food_quantity > 0 and final_food_quantity != initial_food_quantity - final_meals + final_regrown_units:
+		_failures.append("Long-run authoritative food quantity diverged from consumption plus regrowth")
+	var final_regrown_units_bound := int(final.get("food_regrown_units", 0))
+	if initial_food_quantity > 0 and final_meals > initial_food_quantity + final_regrown_units_bound:
+		_failures.append("Grounded consumption exceeded bootstrapped food stock plus regrown units")
 	var final_rests := int(final.get("grounded_rests", 0))
 	var final_explores := int(final.get("grounded_explorations", 0))
 	if final_meals < 5:

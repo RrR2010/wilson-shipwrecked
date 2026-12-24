@@ -1,10 +1,18 @@
 extends Node3D
-## The count is read from World; stems and leaves remain after depletion.
+## Ripe count and regrowth progress are read from World; stems and leaves remain
+## after depletion. Presentation keeps no timer: green buds are a pure projection
+## of (quantity, progress), so they are reconstructed identically after restore.
 
 @export_range(1, 8) var capacity := 3
 @export var variation := 0.0
 
+const GREEN_HEX := "b5cc4a"
+const GREEN_SCALE_MIN := 0.45
+const GREEN_SCALE_MAX := 0.75
+
 var _fruits: Array[MeshInstance3D] = []
+var _ripe_mats: Array[StandardMaterial3D] = []
+var _green_mat: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -12,7 +20,14 @@ func _ready() -> void:
 		_make_material("355931"), _make_material("4a7135"), _make_material("658347")
 	]
 	var stem_mat := _make_material("665035")
-	var fruit_mats := [_make_material("e79739"), _make_material("d77b30")]
+	var far := capacity > 3
+	# Near bush keeps the orange fruit; the far bush carries a larger crimson fruit.
+	var ripe_hexes := ["b8433a", "9e3038"] if far else ["e79739", "d77b30"]
+	_ripe_mats = []
+	for hex in ripe_hexes:
+		_ripe_mats.append(_make_material(hex))
+	_green_mat = _make_material(GREEN_HEX)
+	var ripe_radius := 0.14 if far else 0.11
 	var base := Vector3(0.0, 0.05, 0.0)
 	var crown := Vector3(-0.05, 0.78, 0.0)
 	_stem(base, crown, 0.070, stem_mat)
@@ -33,11 +48,10 @@ func _ready() -> void:
 		_stem(crown.lerp(base, 0.21), spot - Vector3.UP * 0.04, 0.020, stem_mat)
 		var fruit := MeshInstance3D.new()
 		var shape := SphereMesh.new()
-		shape.radius = 0.122
-		shape.height = 0.245
+		shape.radius = ripe_radius
+		shape.height = ripe_radius * 2.0
 		shape.radial_segments = 7
 		shape.rings = 4
-		shape.material = fruit_mats[i % 2]
 		fruit.name = "Fruit%02d" % (i + 1)
 		fruit.mesh = shape
 		fruit.position = spot
@@ -45,12 +59,32 @@ func _ready() -> void:
 		fruit.rotation.z = 0.26 * sin(a)
 		_fruits.append(fruit)
 		add_child(fruit)
-	project_quantity(0)
+	project_quantity(0, 0.0)
 
 
-func project_quantity(quantity: int) -> void:
+## quantity: whole ripe units in World. progress: regrowth progress toward the next
+## unit, in [0, 1). Ripe slots come first; green buds follow while below capacity.
+func project_quantity(quantity: int, progress: float = 0.0) -> void:
+	var ripe := clampi(quantity, 0, _fruits.size())
+	var green_slots := 0
+	if ripe < capacity and not (ripe == 0 and progress < 0.25):
+		green_slots = mini(2 if capacity <= 3 else 3, capacity - ripe)
+	var growing := clampf(progress, 0.0, 1.0)
 	for i in range(_fruits.size()):
-		_fruits[i].visible = i < quantity
+		var fruit := _fruits[i]
+		if i < ripe:
+			_style(fruit, _ripe_mats[i % _ripe_mats.size()], 1.0)
+		elif i < ripe + green_slots:
+			var bud_scale := lerpf(GREEN_SCALE_MIN, GREEN_SCALE_MAX, growing) if i == ripe else GREEN_SCALE_MIN
+			_style(fruit, _green_mat, bud_scale)
+		else:
+			fruit.visible = false
+
+
+func _style(fruit: MeshInstance3D, mat: StandardMaterial3D, slot_scale: float) -> void:
+	fruit.visible = true
+	fruit.material_override = mat
+	fruit.scale = Vector3(1.0, 0.9, 0.91) * slot_scale
 
 
 ## Reserve an existing fruit without changing what the player can see. The last

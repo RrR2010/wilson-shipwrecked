@@ -18,6 +18,7 @@ var _property_derivation_definitions: Dictionary = {}
 var _action_definitions: Dictionary = {}
 var _action_resolution_definitions: Dictionary = {}
 var _dynamic_process_definitions: Dictionary = {}
+var _quantity_replenishment_definitions: Dictionary = {}
 var _weather_definitions: Dictionary = {}
 var _weather_transition_definitions: Dictionary = {}
 var _environmental_response_definitions: Dictionary = {}
@@ -110,6 +111,10 @@ func register_action_resolution_definition(definition) -> MutationResult:
 
 func register_dynamic_process_definition(definition) -> MutationResult:
 	return _register_named_definition(_dynamic_process_definitions, definition, &"dynamic_process_definition_registered", &"duplicate_dynamic_process_definition")
+
+
+func register_quantity_replenishment_definition(definition) -> MutationResult:
+	return _register_named_definition(_quantity_replenishment_definitions, definition, &"quantity_replenishment_definition_registered", &"duplicate_quantity_replenishment_definition")
 
 
 func register_weather_definition(definition) -> MutationResult:
@@ -260,6 +265,10 @@ func get_action_resolution_definition(definition_id: StringName):
 
 func dynamic_process_definitions() -> Array:
 	return _sorted_named_definitions(_dynamic_process_definitions)
+
+
+func quantity_replenishment_definitions() -> Array:
+	return _sorted_named_definitions(_quantity_replenishment_definitions)
 
 
 func weather_definitions() -> Array:
