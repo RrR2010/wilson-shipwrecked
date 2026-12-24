@@ -108,7 +108,7 @@ class World:
 			StaticWorldAdvance.new(), runtime.action_execution, runtime.world_commands, runtime.derived_invalidator,
 			runtime.activity_query, runtime.perception_access, runtime.perception, runtime.learning,
 			PerceivedOpportunityService.new(), beliefs, [], DecisionRouter.new(),
-			DecisionCommitCoordinator.new(intentions), trace_sink,
+			DecisionCommitCoordinator.new(intentions, random), trace_sink,
 			null, null, null, null, [source], null, null, null, null, null, executor
 		)
 

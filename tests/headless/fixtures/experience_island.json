@@ -1,0 +1,119 @@
+{
+	"schema_version": 1,
+	"properties": [
+		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "hydration_relief", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "satiety", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "opened", "family": "boolean"}
+	],
+	"events": [
+		{"id": "item_taken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "drank", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "ate", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "split_open", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "attempt_missed", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
+	],
+	"entities": [
+		{
+			"id": "spring",
+			"capabilities": ["drinkable"],
+			"base_properties": {"hydration_relief": 0.5},
+			"perceivable": [{"capability": "drinkable", "how": "look"}]
+		},
+		{
+			"id": "berry_bush",
+			"capabilities": ["edible"],
+			"base_properties": {"satiety": 0.3},
+			"perceivable": [{"capability": "edible", "how": "look"}]
+		},
+		{
+			"id": "coconut",
+			"capabilities": ["container", "receives_impact"],
+			"base_properties": {"opened": false},
+			"perceivable": [
+				{"capability": "receives_impact", "how": "look"},
+				{"property": "opened", "how": "look"}
+			]
+		},
+		{
+			"id": "stone",
+			"capabilities": ["graspable", "impact_surface"],
+			"base_properties": {"hardness": 0.9},
+			"perceivable": [
+				{"capability": "graspable", "how": "look"},
+				{"capability": "impact_surface", "how": "look"}
+			]
+		}
+	],
+	"actions": [
+		{
+			"id": "drink",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "drinkable"}
+		},
+		{
+			"id": "eat",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "edible"}
+		},
+		{
+			"id": "take",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}
+		},
+		{
+			"id": "tap",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}
+		},
+		{
+			"id": "strike",
+			"roles": ["actor", "target", "tool"],
+			"requirements": {"kind": "all_of", "children": [
+				{"kind": "has_capability", "role": "tool", "capability": "impact_surface"},
+				{"kind": "has_capability", "role": "target", "capability": "receives_impact"},
+				{"kind": "has_relation", "subject_role": "tool", "relation": "held_by", "object_role": "actor"}
+			]}
+		}
+	],
+	"resolutions": [
+		{
+			"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken",
+			"effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]
+		},
+		{"id": "drink_default", "action": "drink", "duration": 2.0, "commit_fraction": 0.5, "event": "drank", "effects": []},
+		{"id": "eat_default", "action": "eat", "duration": 2.0, "commit_fraction": 0.5, "event": "ate", "effects": []},
+		{"id": "tap_default", "action": "tap", "duration": 1.0, "commit_fraction": 0.5, "event": "tapped", "effects": []},
+		{
+			"id": "strike_default", "action": "strike", "duration": 2.0, "commit_fraction": 0.5,
+			"outcomes": [
+				{
+					"id": "opened",
+					"when": {"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5},
+					"odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]},
+					"effects": [{"kind": "set_property", "subject_role": "target", "property": "opened", "value": true}],
+					"event": "split_open"
+				},
+				{"id": "nothing", "effects": [], "event": "attempt_missed"}
+			]
+		}
+	],
+	"need_reliefs": [
+		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"},
+		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
+		{"need": "stimulation", "action": "tap", "event": "tapped", "amount": 0.15},
+		{"need": "stimulation", "action": "strike", "event": "split_open", "amount": 0.5}
+	],
+	"scenario": {
+		"name": "experience_island",
+		"gameplay_seed": 145,
+		"wilson_place": "beach",
+		"placements": [
+			{"id": "spring_1", "type": "spring", "place": "beach"},
+			{"id": "bush_1", "type": "berry_bush", "place": "beach"},
+			{"id": "coconut_1", "type": "coconut", "place": "beach"},
+			{"id": "stone_1", "type": "stone", "place": "beach"}
+		]
+	}
+}

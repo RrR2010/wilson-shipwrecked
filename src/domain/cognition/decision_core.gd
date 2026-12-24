@@ -197,6 +197,10 @@ func _merge(candidates: Array) -> Array:
 		goals.sort_custom(func(a, b): return String(a) < String(b))
 		var result = WorthCandidate.new(first.intention_id, first.bindings, rung, reasons)
 		result.goals = goals
+		for candidate in groups[key]:
+			# Sources of one act derive the same steps; the first offered wins.
+			if result.steps.is_empty():
+				result.steps = candidate.steps.duplicate()
 		merged.append(result)
 	return merged
 

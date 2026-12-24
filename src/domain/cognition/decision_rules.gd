@@ -38,6 +38,9 @@ const MAX_CONTINUATIONS := 3
 const DESPERATION_REACH_CAP := 0.5
 const JOY_SHIFT_CAP := 0.15
 const COMPARISON_EPSILON := 0.000001
+## Effort of one fetch, and of acting while exhausted.
+const EFFORT_PER_FETCH := 0.05
+const EFFORT_TIRED := 0.10
 
 
 static func pressure(urgency: float) -> float:

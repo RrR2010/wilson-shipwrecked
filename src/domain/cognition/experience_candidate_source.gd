@@ -1,0 +1,277 @@
+class_name ExperienceCandidateSource
+extends RefCounted
+
+## The one generic source for the ledger and attempt rows of
+## DOMAIN_OPERATIONS.md §13. It reads Wilson's beliefs, his own needs and hands,
+## his ledger and the authored actions; it never reads World truth about other
+## things and names no object. The only chaining is gathering: when the only
+## thing missing is that he holds a participant, up to three fetches precede the act.
+
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
+const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
+const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
+const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
+
+## GUARDS_AND_CALIBRATION.md §11.1
+const MAX_SUBJECTS := 12
+const MAX_FILLERS_PER_ROLE := 4
+const MAX_BINDINGS_PER_ACTION := 6
+const MAX_FETCHES := 3
+## Weight of same-tag experience while own evidence is thin.
+const BORROWED_WEIGHT := 1.0
+
+var _beliefs
+var _ledger
+var _drives
+var _content
+var _self_state
+var _random
+var _curiosity: float
+var _risk_tolerance: float
+var _actor_role: StringName
+
+
+## `self_state` answers `holds(subject, relation_name)`; `random` is the run's
+## persisted decision counter, used only to rotate which subjects the caps skip.
+func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor") -> void:
+	assert(beliefs != null and ledger != null and drives != null, "ExperienceCandidateSource requires Wilson's own state")
+	assert(content != null and self_state != null and random != null, "ExperienceCandidateSource requires content, self state and run random")
+	_beliefs = beliefs
+	_ledger = ledger
+	_drives = drives
+	_content = content
+	_self_state = self_state
+	_random = random
+	_curiosity = clampf(curiosity, 0.0, 1.0)
+	_risk_tolerance = clampf(risk_tolerance, 0.0, 1.0)
+	_actor_role = actor_role
+
+
+func generate() -> Array:
+	var believed = BelievedWorld.new(_beliefs)
+	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
+	var subjects: Array = _rotate(believed.known_subjects(), MAX_SUBJECTS)
+	var result: Array = []
+	for action in _content.action_definitions():
+		var resolution = _resolution_of(action.id)
+		if resolution == null:
+			continue
+		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+		var plans: Array = []
+		for bindings in _bindings(action, roles, subjects, evaluator):
+			var plan = _plan(action, resolution, bindings, evaluator)
+			if plan != null:
+				plans.append([bindings, plan])
+		for planned in _rotate(plans, MAX_BINDINGS_PER_ACTION):
+			result.append(_candidate(action, planned[0], planned[1], believed))
+	return result
+
+
+## At most `count` items, starting further along with every decision so that a
+## subject skipped by the cap is considered later.
+func _rotate(items: Array, count: int) -> Array:
+	if items.size() <= count:
+		return items
+	var start: int = (maxi(0, _random.decision_number) * count) % items.size()
+	var result: Array = []
+	for index in range(count):
+		result.append(items[(start + index) % items.size()])
+	return result
+
+
+func _resolution_of(action_id):
+	for resolution in _content.action_resolution_definitions():
+		if resolution.action_id.equals(action_id):
+			return resolution
+	return null
+
+
+## Distinct subjects per role; a subject already known not to fit a role alone
+## is not tried in it.
+func _bindings(action, roles: Array, subjects: Array, evaluator) -> Array:
+	var result: Array = [RoleBinding.new()]
+	for role in roles:
+		var fillers: Array = []
+		for subject in subjects:
+			var probe = RoleBinding.new()
+			probe.bind(role, subject)
+			if not _refutes(action.requirements, probe, evaluator):
+				fillers.append(subject)
+		fillers = _rotate(fillers, MAX_FILLERS_PER_ROLE)
+		var next: Array = []
+		for partial in result:
+			for subject in fillers:
+				if partial.role_names().any(func(bound): return partial.get_subject(bound).equals(subject)):
+					continue
+				var binding = partial.duplicate_binding()
+				binding.bind(role, subject)
+				next.append(binding)
+		result = next
+	return result
+
+
+## True when the bound roles already make the requirement false, whatever fills
+## the others. Holding is left out: fetching can change it.
+func _refutes(predicate, bindings, evaluator) -> bool:
+	var assumed := {}
+	for held in evaluator.actor_relations(predicate):
+		assumed["%s|%s" % held] = true
+	return evaluator.evaluate(predicate, bindings, assumed) == Evaluator.Truth.FALSE
+
+
+## Steps of the activity, or null when the act is not attemptable as he believes.
+func _plan(action, resolution, bindings, evaluator):
+	if _already_done(resolution, bindings):
+		return null
+	var fetched: Array = []
+	var steps: Array = []
+	if evaluator.evaluate(action.requirements, bindings) != Evaluator.Truth.TRUE:
+		var assumed := {}
+		for held in evaluator.actor_relations(action.requirements):
+			var role: StringName = held[0]
+			var relation: StringName = held[1]
+			if fetched.has(role) or not bindings.has(role) or _self_state.holds(bindings.get_subject(role), relation):
+				continue
+			var fetch = _fetch_for(relation, bindings.get_subject(role), evaluator)
+			if fetch == null:
+				continue
+			assumed["%s|%s" % [role, relation]] = true
+			fetched.append(role)
+			steps.append(ActivityStep.fetch(role, fetch.definition_id))
+		if steps.size() > MAX_FETCHES or evaluator.evaluate(action.requirements, bindings, assumed) != Evaluator.Truth.TRUE:
+			return null
+	var destination: StringName = &""
+	for role in bindings.role_names():
+		if not fetched.has(role) and (destination == &"" or role == &"target"):
+			destination = role
+	steps.append(ActivityStep.act(resolution.definition_id, destination))
+	return steps
+
+
+## An authored resolution whose effect makes him hold its single participant.
+func _fetch_for(relation: StringName, subject, evaluator):
+	for resolution in _content.action_resolution_definitions():
+		var action = _content.get_action_definition(resolution.action_id)
+		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+		if roles.size() != 1:
+			continue
+		var creates: bool = resolution.effects.any(func(effect):
+			return effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.subject_role == roles[0] \
+				and effect.object_role == _actor_role and effect.semantic_id.value == relation
+		)
+		if not creates:
+			continue
+		var bindings = RoleBinding.new()
+		bindings.bind(roles[0], subject)
+		if evaluator.evaluate(action.requirements, bindings) == Evaluator.Truth.TRUE:
+			return resolution
+	return null
+
+
+## He holds already what the act would make him hold.
+func _already_done(resolution, bindings) -> bool:
+	for effect in resolution.effects:
+		if effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.object_role == _actor_role \
+				and bindings.has(effect.subject_role) \
+				and _self_state.holds(bindings.get_subject(effect.subject_role), effect.semantic_id.value):
+			return true
+	return false
+
+
+func _candidate(action, bindings, steps: Array, believed):
+	var kinds := {}
+	for role in bindings.role_names():
+		kinds[role] = believed.kind_of(bindings.get_subject(role))
+	var own = _ledger.entry(action.id.value, kinds)
+	var similar: Array = _similar_entries(action.id.value, kinds, believed)
+	var rung: int = Rules.Rung.NEW
+	if own != null:
+		rung = Rules.Rung.FAMILIAR
+	elif not similar.is_empty():
+		rung = Rules.Rung.SIMILAR
+
+	var reasons: Array = []
+	_add_need_reasons(reasons, own, similar)
+	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(own.outcomes.size()))
+	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
+	var fetches := steps.size() - 1
+	var tiredness := Rules.pressure(_drives.urgency(DriveState.ENERGY)) if _drives.has_need(DriveState.ENERGY) else 0.0
+	var effort := minf(Rules.TERM_MAX[Rules.Term.EFFORT], Rules.EFFORT_PER_FETCH * fetches + Rules.EFFORT_TIRED * tiredness)
+	_add(reasons, Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": fetches, "tiredness": tiredness})
+	if own != null and own.harm_count > 0:
+		var harm: float = own.harm_total / float(own.total())
+		_add(reasons, Rules.Term.DANGER, Rules.danger_value(harm, _risk_tolerance, 0.0), &"ledger", &"harm", {"believed_harm": harm})
+
+	var candidate = WorthCandidate.new(
+		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
+	)
+	candidate.steps = steps
+	return candidate
+
+
+func _add(reasons: Array, term: int, value: float, source: StringName, key: StringName, detail: Dictionary) -> void:
+	if value > 0.0:
+		reasons.append(WorthReason.new(term, value, source, key, detail))
+
+
+## Pressure x share of the deficit removed x believed chance it works. Only felt
+## relief creates a belief that an act helps.
+func _add_need_reasons(reasons: Array, own, similar: Array) -> void:
+	var boredom: Array = _content.need_set().boredom_ids()
+	for need_id in _drives.need_ids():
+		var need_pressure := Rules.pressure(_drives.urgency(need_id))
+		if need_pressure <= 0.0:
+			continue
+		var own_count: int = 0 if own == null else own.total()
+		var own_felt: Array = [0, 0.0] if own == null else own.relief.get(need_id, [0, 0.0])
+		var felt: int = own_felt[0]
+		var total_drop: float = own_felt[1]
+		var borrowed_count := 0
+		var borrowed_felt := 0
+		for entry in similar:
+			var held: Array = entry.relief.get(need_id, [0, 0.0])
+			borrowed_count += entry.total()
+			borrowed_felt += held[0]
+			if own_felt[0] == 0:
+				felt += held[0]
+				total_drop += held[1]
+		var borrowed_weight := BORROWED_WEIGHT if borrowed_count > 0 else 0.0
+		var borrowed_rate := 0.0 if borrowed_count == 0 else float(borrowed_felt) / borrowed_count
+		if own_count + borrowed_weight <= 0.0 or felt == 0:
+			continue
+		var chance: float = (float(own_felt[0]) + borrowed_weight * borrowed_rate) / (own_count + borrowed_weight)
+		var share := Rules.deficit_share(_drives.value(need_id), total_drop / felt)
+		var value := Rules.need_relief(need_pressure, share, chance)
+		var term: int = Rules.Term.BODILY_NEED
+		if boredom.has(need_id):
+			term = Rules.Term.BOREDOM_RELIEF
+			value *= 1.0 if own == null else own.freshness()
+		_add(reasons, term, value, &"ledger", need_id, {"chance": chance, "share": share})
+
+
+## Experience of the same act with other kinds that share a believed tag with
+## these ones, role by role.
+func _similar_entries(action: StringName, kinds: Dictionary, believed) -> Array:
+	if kinds.is_empty():
+		return []
+	var tags: Array = CapabilityCatalog.ADMITTED
+	var result: Array = []
+	for entry in _ledger.entries():
+		if entry.action != action or entry.kinds == kinds or entry.kinds.size() != kinds.size():
+			continue
+		var alike: bool = kinds.keys().all(func(role):
+			if not entry.kinds.has(role):
+				return false
+			var theirs: Array = believed.kind_capabilities(entry.kinds[role], tags)
+			return believed.kind_capabilities(kinds[role], tags).any(func(tag): return theirs.has(tag))
+		)
+		if alike:
+			result.append(entry)
+	return result

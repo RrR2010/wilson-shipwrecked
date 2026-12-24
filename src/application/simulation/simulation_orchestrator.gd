@@ -49,6 +49,7 @@ var _grounded_drive_consequence
 var _perceived_habit_candidate_source
 var _grounded_intention_completion
 var _container_inspection_evidence
+var _experience_recorder
 var _malformed_candidate_reported := false
 
 
@@ -82,7 +83,8 @@ func _init(
 	grounded_drive_consequence = null,
 	perceived_habit_candidate_source = null,
 	grounded_intention_completion = null,
-	container_inspection_evidence = null
+	container_inspection_evidence = null,
+	experience_recorder = null
 ) -> void:
 	assert(world_advance != null, "SimulationOrchestrator requires world advance service")
 	assert(action_execution != null, "SimulationOrchestrator requires action execution")
@@ -150,6 +152,7 @@ func _init(
 	_perceived_habit_candidate_source = perceived_habit_candidate_source
 	_grounded_intention_completion = grounded_intention_completion
 	_container_inspection_evidence = container_inspection_evidence
+	_experience_recorder = experience_recorder
 
 
 func advance(step):
@@ -208,9 +211,13 @@ func advance(step):
 		var lifecycle_event_result = _lifecycle_event_coordinator.process(committed_events)
 		trace.record_result(&"lifecycle_events", lifecycle_event_result)
 
-	var access_by_execution: Dictionary = _perception_access.resolve(committed_events, step)
+	# Refused acts changed nothing, so only perception hears of them.
+	var perceptible_events: Array = committed_events.duplicate()
+	if intention_execution_progress != null:
+		perceptible_events.append_array(intention_execution_progress.get("events", []))
+	var access_by_execution: Dictionary = _perception_access.resolve(perceptible_events, step)
 	trace.record_result(&"perception_access", access_by_execution)
-	var event_perception = _perception.perceive(committed_events, access_by_execution)
+	var event_perception = _perception.perceive(perceptible_events, access_by_execution)
 	var passive_perception = PerceptionResult.new()
 	if _passive_perception_source != null:
 		passive_perception = _passive_perception_source.collect(step)
@@ -229,6 +236,11 @@ func advance(step):
 	if _learning.has_method("advance"):
 		expectation_stale = bool(_learning.advance(step.elapsed))
 	trace.record_result(&"belief_expectation_stale", expectation_stale)
+	if _experience_recorder != null:
+		var outcome_id: StringName = &""
+		if action_progress != null and action_progress.new_outcome != null:
+			outcome_id = action_progress.new_outcome.execution_id
+		trace.record_result(&"experience", _experience_recorder.record(perception_result, outcome_id, drive_consequence_result, step.elapsed))
 
 	var drive_progress = null
 	if _drive_progression != null:
