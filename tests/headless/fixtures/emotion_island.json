@@ -1,0 +1,102 @@
+{
+	"schema_version": 1,
+	"properties": [
+		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "hydration_relief", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "satiety", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "toxicity", "family": "number", "min": 0.0, "max": 1.0}
+	],
+	"events": [
+		{"id": "item_taken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "drank", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "ate", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "split_open", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "attempt_missed", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "licked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "balanced", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "rested", "perceptible_roles": ["actor"], "modalities": ["vision"]},
+		{"id": "felt_sick", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "kicked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "cheered", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "backed_away", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "snatched", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
+	],
+	"entities": [
+		{"id": "spring", "capabilities": ["drinkable"], "base_properties": {"hydration_relief": 0.5}, "perceivable": [{"capability": "drinkable", "how": "look"}]},
+		{"id": "berry_bush", "capabilities": ["edible"], "base_properties": {"satiety": 0.3, "toxicity": 0.0}, "perceivable": [{"capability": "edible", "how": "look"}]},
+		{"id": "coconut", "capabilities": ["container", "receives_impact"], "perceivable": [{"capability": "receives_impact", "how": "look"}]},
+		{"id": "coconut_half", "capabilities": ["container", "drinkable", "edible"], "base_properties": {"satiety": 0.3, "hydration_relief": 0.3, "toxicity": 0.0}, "perceivable": [{"capability": "container", "how": "look"}, {"capability": "drinkable", "how": "look"}, {"capability": "edible", "how": "look"}]},
+		{"id": "stone", "capabilities": ["graspable", "impact_surface"], "base_properties": {"hardness": 0.9}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "impact_surface", "how": "look"}]},
+		{"id": "red_mushroom", "capabilities": ["edible"], "base_properties": {"satiety": 0.2, "toxicity": 0.8}, "perceivable": [{"capability": "edible", "how": "look"}]},
+		{"id": "gull", "capabilities": [], "perceivable": []}
+	],
+	"actions": [
+		{"id": "rest", "roles": ["actor"], "requirements": {"kind": "all_of"}},
+		{"id": "drink", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "drinkable"}},
+		{"id": "eat", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "edible"}},
+		{"id": "take", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}},
+		{"id": "tap", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}},
+		{"id": "talk_to", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "expressive": true, "pose": "lean_in"},
+		{"id": "lick", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}, "expressive": true, "pose": "bring_to_mouth"},
+		{"id": "balance_on_head", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "target", "capability": "graspable"}, {"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]}, "expressive": true, "pose": "arms_out"},
+		{"id": "strike", "roles": ["actor", "target", "tool"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "tool", "capability": "impact_surface"}, {"kind": "has_capability", "role": "target", "capability": "receives_impact"}, {"kind": "has_relation", "subject_role": "tool", "relation": "held_by", "object_role": "actor"}]}},
+		{"id": "kick", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "expressive": true, "pose": "swing_leg"},
+		{"id": "back_away", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["avoid"], "expressive": true, "pose": "step_back"},
+		{"id": "jig", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["celebrate"], "expressive": true, "pose": "hop"}
+	],
+	"resolutions": [
+		{"id": "rest_default", "action": "rest", "duration": 4.8, "commit_fraction": 0.64, "event": "rested", "effects": []},
+		{"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken", "effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]},
+		{"id": "drink_default", "action": "drink", "duration": 2.0, "commit_fraction": 0.5, "event": "drank", "effects": []},
+		{"id": "eat_default", "action": "eat", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [{"id": "sick", "when": {"kind": "property_compare", "role": "target", "property": "toxicity", "op": ">=", "value": 0.5}, "effects": [], "event": "felt_sick"}, {"id": "fed", "effects": [], "event": "ate"}]},
+		{"id": "tap_default", "action": "tap", "duration": 1.0, "commit_fraction": 0.5, "event": "tapped", "effects": []},
+		{"id": "talk_to_default", "action": "talk_to", "duration": 2.0, "commit_fraction": 0.5, "event": "talked", "effects": []},
+		{"id": "lick_default", "action": "lick", "duration": 1.0, "commit_fraction": 0.5, "event": "licked", "effects": []},
+		{"id": "balance_on_head_default", "action": "balance_on_head", "duration": 2.0, "commit_fraction": 0.5, "event": "balanced", "effects": []},
+		{"id": "strike_default", "action": "strike", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [{"id": "opened", "when": {"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5}, "odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]}, "effects": [{"kind": "transform", "subject_role": "target", "trigger": "split"}], "event": "split_open"}, {"id": "nothing", "effects": [], "event": "attempt_missed"}]},
+		{"id": "kick_default", "action": "kick", "duration": 1.0, "commit_fraction": 0.5, "event": "kicked", "effects": []},
+		{"id": "back_away_default", "action": "back_away", "duration": 1.0, "commit_fraction": 0.5, "event": "backed_away", "effects": []},
+		{"id": "jig_default", "action": "jig", "duration": 1.0, "commit_fraction": 0.5, "event": "cheered", "effects": []}
+	],
+	"transformations": [
+		{"id": "split_coconut", "source": "coconut", "trigger": "split", "result": "coconut_half", "quantity": "copy"}
+	],
+	"need_reliefs": [
+		{"need": "energy", "action": "rest", "event": "rested", "amount": 0.62},
+		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"},
+		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
+		{"need": "stimulation", "action": "tap", "event": "tapped", "amount": 0.15},
+		{"need": "stimulation", "action": "strike", "event": "split_open", "amount": 0.5},
+		{"need": "stimulation", "action": "talk_to", "event": "talked", "amount": 0.15},
+		{"need": "stimulation", "action": "lick", "event": "licked", "amount": 0.15},
+		{"need": "stimulation", "action": "balance_on_head", "event": "balanced", "amount": 0.15}
+	],
+	"scenario": {
+		"name": "emotion_island",
+		"gameplay_seed": 148,
+		"wilson_place": "beach",
+		"knowledge": [
+			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3}
+		],
+		"placements": [
+			{"id": "spring_1", "type": "spring", "place": "beach"},
+			{"id": "bush_1", "type": "berry_bush", "place": "beach"},
+			{"id": "coconut_1", "type": "coconut", "place": "beach"},
+			{"id": "stone_1", "type": "stone", "place": "beach"},
+			{"id": "mushroom_1", "type": "red_mushroom", "place": "beach"}
+		]
+	},
+	"weakenings": [
+		{"action": "eat", "event": "felt_sick", "amount": 0.35},
+		{"need": "hunger", "at": 0.999, "per_second": 0.00084}
+	],
+	"emotions": [
+		{"id": "fear", "fade_seconds": 180, "appraisals": [{"appraisal": "harm_expected", "intensity": 0.8}], "responses": [{"response": "avoid", "from": 0.4}]},
+		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["attempt_missed", "attempt_rejected", "snatched"], "after": 2}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}], "responses": [{"response": "confront", "from": 0.35}]},
+		{"id": "joy", "fade_seconds": 120, "reach_shift": 0.15, "appraisals": [{"appraisal": "better_than_expected", "intensity": 0.7}, {"appraisal": "goal_reached_after_effort", "intensity": 0.7}], "responses": [{"response": "repeat", "from": 0.3}, {"response": "celebrate", "from": 0.4}]}
+	]
+}

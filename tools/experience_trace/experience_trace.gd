@@ -1,6 +1,7 @@
 extends SceneTree
 
-# Readable trace of Wilson choosing and trying things, from the real services (#145).
+# Readable trace of Wilson choosing and trying things, from the real services (#145),
+# with what he felt, about what, what it changed and when it faded (#148).
 #
 #   godot --headless --path . --script tools/experience_trace/experience_trace.gd -- --pack=res://path/pack.json [--seed=1] [--profile=explorer] [--seconds=300]
 #
@@ -55,6 +56,8 @@ func _init() -> void:
 
 	print("seed=%d profile=%s needs=%s" % [int(options.seed), options.profile, _needs(rig)])
 	var last_choice := ""
+	var vitality: float = rig.owners.wilson_body_state.vitality
+	var reported := vitality
 	for index in range(int(float(options.seconds) / ExperienceRig.STEP_SECONDS)):
 		var trace = rig.step()
 		var at := "%6.1fs" % (rig.clock * ExperienceRig.STEP_SECONDS)
@@ -64,17 +67,23 @@ func _init() -> void:
 				at, learned.action, _kinds(learned.kinds), learned.outcome,
 				" (new to him)" if learned.new else "", _relief(learned.relief, learned.cut),
 			])
+		_print_emotions(rig, at)
+		vitality = rig.owners.wilson_body_state.vitality
+		if absf(vitality - reported) >= 0.1 or (vitality == 1.0 and reported < 1.0):
+			print("%s   body %s to %.2f" % [at, "weakens" if vitality < reported else "recovers", vitality])
+			reported = vitality
 		var commit = trace.stage_results.get(&"intention_commit")
 		if commit != null and commit.ok and commit.code != &"current_intention_continued":
 			var record = rig.router.last_record
 			var key: String = record.winner.stable_key()
 			var entry = record.entry(key)
 			var choice := "%s %s" % [record.winner.intention_id.value, _targets(rig, record.winner.bindings)]
-			print("%s %s %s [%s] worth %.2f: %s%s" % [
+			print("%s %s %s [%s] worth %.2f: %s%s%s" % [
 				at, "switches to" if record.question == &"worth_stopping" else "chooses", choice,
 				Rules.RUNG_NAMES[entry.rung], entry.worth, _why(record, key),
-				_fetches(record.winner.steps),
+				_fetches(record.winner.steps), _acting_on(record.winner),
 			])
+			_print_wary(rig, record, at)
 			last_choice = choice
 		var progress = trace.stage_results.get(&"intention_execution_progression")
 		if progress != null and progress.trigger >= 0 and progress.reason != &"activity_completed":
@@ -105,6 +114,51 @@ func _print_agenda(rig, at: String) -> void:
 			_:
 				continue
 		print("%s   %s %s %s (%s)" % [at, verb, event.intention, _targets(rig, event.bindings), event.reason])
+
+
+## What he began to feel and about what, what he acted out, and what faded.
+func _print_emotions(rig, at: String) -> void:
+	for event in rig.emotions.drain_events():
+		var subject: String = String(event.kind) if event.subject == null else String(event.subject.id.value)
+		match event.change:
+			&"raised":
+				print("%s   feels %s %.2f about %s (%s)" % [at, event.emotion, event.intensity, subject, event.appraisal])
+			&"answered":
+				print("%s   acted out the %s about %s" % [at, event.emotion, subject])
+			&"faded":
+				print("%s   the %s about %s fades" % [at, event.emotion, subject])
+				if event.emotion == &"fear":
+					_wary.clear()
+			_:
+				print("%s   the %s about %s gives way to stronger ones" % [at, event.emotion, subject])
+
+
+func _acting_on(winner) -> String:
+	var parts: Array = []
+	for reason in winner.reasons:
+		if reason.term == Rules.Term.EMOTION:
+			parts.append("%s %.2f: %s" % [reason.detail.emotion, reason.detail.intensity, reason.detail.response])
+	return "" if parts.is_empty() else " {%s}" % ", ".join(parts)
+
+
+## Acts already reported as made more dangerous by a fear still held.
+var _wary := {}
+
+
+## Acts that fear newly made look more dangerous at this choice.
+func _print_wary(rig, record, at: String) -> void:
+	var parts: Array = []
+	for entry in record.entries:
+		for reason in entry.reasons:
+			if reason.term != Rules.Term.DANGER or not reason.detail.has("fear"):
+				continue
+			var act := "%s %s" % [entry.candidate.intention_id.value, _targets(rig, entry.candidate.bindings)]
+			if not _wary.has(act):
+				_wary[act] = true
+				parts.append(act)
+	parts.sort()
+	if not parts.is_empty():
+		print("%s     now wary of %s" % [at, ", ".join(parts)])
 
 
 func _why(record, key: String) -> String:

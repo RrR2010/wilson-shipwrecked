@@ -601,6 +601,8 @@ ApplyEmotion / ExpireEmotions
 
 Appraisals are a closed list: `harm_expected`, `goal_blocked_by_actor`, `lost_something_valued`, `better_than_expected`, `goal_reached_after_effort`. Responses are candidates from a closed list: `avoid`, `confront`, `repeat`, `celebrate`. Each is scoped to the emotion's subject.
 
+Content declares each emotion (`emotions`: fade, appraisals with base intensity and, where perceived events raise them, event ids and repetitions, responses with the intensity each needs, joy's reach shift), the responses an action can answer (`responses`) and how his body weakens (`weakenings`). A response is offered through the act: a called-for act gets the M term and needs no reach; acting it out spends it. While Wilson is afraid of a subject, acts involving it (except avoiding it) get the danger term with his fear. A strong emotion (>= 0.85) clears wants that answer no emotion. Weakening lowers vitality to a floor and never kills.
+
 ## Content by data
 
 A new object, need, trait, emotion or action is content using a closed vocabulary; code changes only when the vocabulary needs a new word (worth terms, reach shifts, appraisals, responses, rungs, predicate grammar, World effects). Load validation rejects unknown tags, a need nothing can relieve, an action without a fallback outcome, an emotion without a fade and an `expressive` action without a pose.

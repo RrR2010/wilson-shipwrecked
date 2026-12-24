@@ -19,6 +19,8 @@ var interruption_class: int
 var expressive: bool
 ## Readable pose presentation shows; required when expressive.
 var pose: StringName
+## Emotion responses this act can answer.
+var responses: Array[StringName] = []
 
 
 func _init(
@@ -27,7 +29,8 @@ func _init(
 	p_requirements,
 	p_interruption_class: int = InterruptionClass.PRE_COMMIT_ONLY,
 	p_expressive: bool = false,
-	p_pose: StringName = &""
+	p_pose: StringName = &"",
+	p_responses: Array[StringName] = []
 ) -> void:
 	assert(p_id != null, "ActionDefinition requires ActionId")
 	p_id.assert_kind(DomainId.Kind.ACTION)
@@ -46,3 +49,4 @@ func _init(
 	interruption_class = p_interruption_class
 	expressive = p_expressive
 	pose = p_pose
+	responses = p_responses.duplicate()

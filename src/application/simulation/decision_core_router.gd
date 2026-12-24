@@ -11,6 +11,7 @@ const DecisionSelectionResult = preload("res://src/domain/cognition/decision_sel
 const AgendaChange = preload("res://src/domain/cognition/agenda_change.gd")
 const AgendaPolicy = preload("res://src/domain/cognition/agenda_policy.gd")
 const AgendaWant = preload("res://src/domain/cognition/agenda_want.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 
 var _core = Core.new()
 var _drives
@@ -21,11 +22,14 @@ var _curiosity: float
 var _need_set
 ## CurrentIntentionStore, read only; null runs without wants.
 var _agenda
+## EmotionStore, read only; null runs without emotions.
+var _emotions
+var _content
 ## Trace of the last decision.
 var last_record = null
 
 
-func _init(drives, ledger, run_random, action_execution, curiosity: float, need_set, agenda = null) -> void:
+func _init(drives, ledger, run_random, action_execution, curiosity: float, need_set, agenda = null, emotions = null, content = null) -> void:
 	assert(drives != null and ledger != null and run_random != null, "DecisionCoreRouter requires drives, ledger and run random")
 	assert(action_execution != null and need_set != null, "DecisionCoreRouter requires action execution and needs")
 	_drives = drives
@@ -35,6 +39,9 @@ func _init(drives, ledger, run_random, action_execution, curiosity: float, need_
 	_curiosity = curiosity
 	_need_set = need_set
 	_agenda = agenda
+	assert((emotions == null) == (content == null), "Emotions need their content")
+	_emotions = emotions
+	_content = content
 
 
 func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
@@ -43,13 +50,18 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 	var wants: Array = [] if _agenda == null else _agenda.wants()
 	var overwhelming := AgendaPolicy.overwhelming_needs(mind.inputs["need_urgencies"], _need_set.boredom_ids())
 	var kept: Array = []
+	var overcome: bool = _emotions != null and _emotions.strongest() >= Rules.OVERWHELMING - Rules.COMPARISON_EPSILON
 	for want in wants:
-		if AgendaPolicy.serves(AgendaPolicy.offers_of(candidates, want.key()), overwhelming):
-			kept.append(want)
-		else:
+		var offers := AgendaPolicy.offers_of(candidates, want.key())
+		if not AgendaPolicy.serves(offers, overwhelming):
 			change.drops.append([want.key(), &"overwhelming_need"])
+		elif overcome and not AgendaPolicy.answers_emotion(offers):
+			change.drops.append([want.key(), &"overwhelming_emotion"])
+		else:
+			kept.append(want)
 	for candidate in candidates:
-		if not AgendaPolicy.serves(AgendaPolicy.offers_of(candidates, candidate.stable_key()), overwhelming):
+		var offers := AgendaPolicy.offers_of(candidates, candidate.stable_key())
+		if not AgendaPolicy.serves(offers, overwhelming) or (overcome and not AgendaPolicy.answers_emotion(offers)):
 			change.refused[candidate.stable_key()] = true
 	var offers: Array = candidates + AgendaPolicy.reminders(kept, candidates)
 	var left_recently := AgendaPolicy.just_left(kept, candidates)
@@ -99,4 +111,5 @@ func _mind():
 		urgencies[need_id] = _drives.urgency(need_id)
 		if urgencies[need_id] > 0.0 and not _ledger.entries().any(func(entry): return entry.relief.has(need_id)):
 			unsolved.append(need_id)
-	return DecisionMind.derive(urgencies, _curiosity, _ledger.monotony(), unsolved, 0.0, _need_set.boredom_ids())
+	var joy: float = 0.0 if _emotions == null else _emotions.reach_shift(_content)
+	return DecisionMind.derive(urgencies, _curiosity, _ledger.monotony(), unsolved, joy, _need_set.boredom_ids())

@@ -618,7 +618,7 @@ Authoritative `ActionAttemptability` is separate from Wilson-relative `Perceived
 WilsonCognitionState
   traits
   drives
-  emotions          (not implemented)
+  emotions
   beliefs
   experience        (not implemented)
   associations
@@ -651,16 +651,19 @@ stimulation need
 
 Higher values mean stronger motivational pressure. The set of drives and each one's relievers are content.
 
-## Emotions (not implemented)
+## Emotions
 
 ```text
-EmotionState
-  kind: fear | anger | joy
-  intensity: UnitInterval
-  subject
-  cause
-  expiry
+EmotionState   (owned by EmotionStore, key: emotion + subject + act)
+  emotion      content id (fear, anger, joy)
+  appraisal    the cause, from the closed list
+  subject      one individual, or every thing of a kind
+  intensity    peak, fading linearly to nothing over the authored fade
+  harm         felt harm behind it, if any
+  answered     a response was already acted out
 ```
+
+At most four; a repeat refreshes and never accumulates. Persisted.
 
 ## Experience ledger (not implemented)
 

@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **195 PASS / 195 TOTAL** on branch `runtime/151-create-destroy` from main 8ff2327 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 195 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v18.
+Latest recorded strict local validation: **201 PASS / 201 TOTAL** on branch `runtime/151-create-destroy` synced with main f469e38 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 201 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v19.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -311,7 +311,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v18
+SimulationSnapshotService schema:      v19
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -476,11 +476,30 @@ A relief cut short because the need ran out now counts as felt but stays out of 
 
 ## Agenda wants (#147; headless only)
 
-`CurrentIntentionStore` owns up to three wants beside the current and suspended intentions; `AgendaPolicy` holds the pure rules and `DecisionCoreRouter` proposes changes that `DecisionCommitCoordinator` applies. Contract: `DOMAIN_OPERATIONS.md` §13. Losing runners-up of a draw and jumped-from activities are kept, compete with a bonus, fade after 300 s, are cleared by an overwhelming bodily need and return only by winning. Exits of the current, suspended and wanted entries carry a reason (diagnostics, not saved). Wants are persisted (`SimulationSnapshotService` v18, key `wants`; older development snapshots are refused). The trace prints them and its rig now interrupts the running act on a jump. No running scene uses the router, so the living scene is unchanged. Emotion clearing waits for step 9. Proven by `agenda_wants_test.gd` and `agenda_persistence_test.gd`.
+`CurrentIntentionStore` owns up to three wants beside the current and suspended intentions; `AgendaPolicy` holds the pure rules and `DecisionCoreRouter` proposes changes that `DecisionCommitCoordinator` applies. Contract: `DOMAIN_OPERATIONS.md` §13. Losing runners-up of a draw and jumped-from activities are kept, compete with a bonus, fade after 300 s, are cleared by an overwhelming bodily need and return only by winning. Exits of the current, suspended and wanted entries carry a reason (diagnostics, not saved). Wants are persisted (`SimulationSnapshotService` v18, key `wants`; older development snapshots are refused). The trace prints them and its rig now interrupts the running act on a jump. No running scene uses the router, so the living scene is unchanged. Emotion clearing is step 9 (below). Proven by `agenda_wants_test.gd` and `agenda_persistence_test.gd`.
+
+## Emotions, outbursts and bounded weakening (#148, part of #83; headless only)
+
+`EmotionStore` (Wilson cognition) holds at most four emotions about an individual or a kind, each fading linearly; `EmotionAppraisalService` raises them from his own perceived acts and from other actors' perceived events. Fear, anger and joy, their appraisals and responses, and weakenings are content (contract: `DOMAIN_OPERATIONS.md`, experience and emotion operations). No scene declares or wires them, so the living scene is unchanged. Snapshot v19 adds `emotions`; older development snapshots are refused.
+
+Calibration starts and interpretations, not operator decisions:
+
+- `goal_blocked_by_actor` also covers the thing that keeps refusing him (his own repeated miss), with the thing as culprit; the stake is bodily need pressure or the repetition count. This is how needs lead to outbursts.
+- `harm_expected` is raised from felt harm only; perceiving a threat or a feared thing again does not re-raise it.
+- Weakness also adds to the effort term (`tiredness = max(tiredness, 1 - vitality)`). A bad outcome takes its authored amount; hunger at its maximum takes half the body in one game day and stops at vitality 0.2; it returns at the same rate while the need is not pressing.
+- Not implemented from #83: death from neglect, the death panel, resurrection (moderate hunger, food valued more, clearing emotions). No emotion or weakness is presented.
+
+`goal_blocked_by_actor` against another actor and `lost_something_valued` are tested with hand-built observed events: no actor produces them yet (step 10). Trace (fixture `emotion_island.json`):
+
+```text
+godot --headless --path . --script tools/experience_trace/experience_trace.gd -- --pack=res://tests/headless/fixtures/emotion_island.json --seed=2 --profile=explorer
+```
+
+Proven by `emotion_content_test.gd`, `emotion_store_test.gd`, `emotion_scope_test.gd`, `emotion_appraisal_test.gd`, `bounded_weakening_test.gd` and `emotion_activity_test.gd`.
 
 ## Runtime create, destroy, by-products and growth (#151; headless only)
 
-Transformations declare `by_products` (the changed thing keeps its identity; `remainder` splits a stock), outcomes spend finite stock with `change_quantity` or `change_property`, end things with `destroy` and pick them with `detach`, and `growth` rules create entities with derived ids under required per-host and per-place caps. Contract: `DOMAIN_MODEL.md` §12, `DOMAIN_OPERATIONS.md` (seeded growth). Destroyed entities keep their record; sight withdraws what Wilson believed about them when he looks where they were. Actions with a destroyed participant are refused. The snapshot schema stays v18: entities, lifecycle, relations and property overrides were already stored. Proven by `runtime_creation_test.gd`. The living scene declares none of this and is unchanged.
+Transformations declare `by_products` (the changed thing keeps its identity; `remainder` splits a stock), outcomes spend finite stock with `change_quantity` or `change_property`, end things with `destroy` and pick them with `detach`, and `growth` rules create entities with derived ids under required per-host and per-place caps. Contract: `DOMAIN_MODEL.md` §12, `DOMAIN_OPERATIONS.md` (seeded growth). Destroyed entities keep their record; sight withdraws what Wilson believed about them when he looks where they were. Actions with a destroyed participant are refused. #151 itself adds no snapshot change: entities, lifecycle, relations and property overrides were already stored. Proven by `runtime_creation_test.gd`. The living scene declares none of this and is unchanged.
 
 ---
 
