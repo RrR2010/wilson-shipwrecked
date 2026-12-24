@@ -370,7 +370,7 @@ Parts keep their identity, material, behaviour and wear.
 - Losing an optional part keeps the assembly whole and removes that part's effect (its derived properties recompute without it).
 - **Break-apart:** remove every binding of the host and retire the host identity. Surviving parts are the same entities, so wear is kept by construction; the destroyed part does not return.
 - **Assembling** is the reverse direction: validate the slots, then bind the parts to a host.
-- A binding that only **detaches** (the part still exists) is not destruction: the current `INCOMPLETE` + repair behaviour stays (see §15 question 7).
+- A binding that only **detaches** (the part still exists) is not destruction: the assembly stays `INCOMPLETE`, awaiting repair (operator decision, 2026-12-24).
 - What the host is when it is created and retired (a new entity, or one of the parts) is an open engineering choice; it needs runtime entity creation in the first case.
 
 ## Presentation sockets
@@ -578,8 +578,8 @@ Objects: a rock pool (`container`, `drinkable`, unsealed), a fallen log (`absorb
 | 1. Rain starts | weather progression | — | condition `rain = 1` | exists |
 | 2. Pool fills | WORLD, GRADUAL | `container`, `drinkable`, not sealed, exposed | stock rises up to `liquid_capacity` | missing: renewal is time-only |
 | 3. Log gets wet | WORLD, GRADUAL | `absorbent`, exposed | `moisture` rises | exists (environmental response) |
-| 4. Fungus appears | WORLD, INSTANT + seeded chance | `growth_substrate`, moisture high for a while | create fungus attached to the log | missing: creation, chance, duration |
-| 5. Coconut struck | ACTOR (`strike`) | tool `impact_surface`, hard enough; target `receives_impact` | commit requests a transformation | action part exists |
+| 4. Fungus appears | WORLD, INSTANT + seeded chance | `growth_substrate`, moisture high for a while | create fungus, its own entity, attached to the log (bridge until creation exists: a flag on the log) | missing: creation, chance, duration |
+| 5. Coconut struck | ACTOR (`strike`) | tool `impact_surface`, hard enough; target `receives_impact` | commit requests a transformation; may fail or go wrong once seeded (first version always succeeds) | action part exists |
 | 6. Coconut opens | transformation | closed coconut definition | same id → opened coconut: `container`, `drinkable`, unsealed; stock COPY | missing |
 | 7. Rain again | rule of step 2 | unchanged | the opened coconut fills too | follows from 2 and 6 |
 
@@ -604,6 +604,8 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Runtime create / destroy | missing | entities are added only at bootstrap; no lifecycle command |
 | Materials | missing | — |
 | Assembly slots, validity, bindings | exists | `domain/physical/assembly_slot_definition.gd`, `assembly_validity_service.gd`, `assembly_binding_projection.gd:19` |
+| Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:19`, `need_driven_investigation_candidate_source.gd:41` (property-based). Object-specific: `authored_chest_opportunity_source.gd:6`, `authored_tool_opportunity_source.gd:7`, which also read World relations and properties |
+| Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions and no perceivable-tag declaration in `src/` |
 | Assembly break-apart and crafting | missing | optional flag exists (`assembly_slot_definition.gd:11`) |
 | Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only; no quantity effect or predicate, no renewal, no materials, no transformations |
 | Run seed for World chance | missing | `domain/world/weather_progression_service.gd:7-9` |
@@ -612,28 +614,35 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 
 ## 14.3 Implementation sequence, smallest first (NOT IMPLEMENTED)
 
-Each step ships with focused tests; steps 1-3 follow the EPIC #131 order.
+The operator wants the test scene rebuilt around these systems with all requirements implemented together (2026-12-24). The list is therefore a build order with focused headless tests per step, not a series of changes to the current scene. The new scene is assembled once the pieces it needs exist.
 
-1. Living scene registers entity definitions and capabilities; no behaviour change.
+1. Entity definitions and capabilities as the only way the new scene declares objects, including perceivable tags.
 2. Generalise renewal (#128): several definitions and groups, a weather condition. Proof: rain fills the pool.
-3. Derived graph report over loaded content.
+3. Generic interaction candidate source and learned interactions (`DOMAIN_OPERATIONS.md` §13); it replaces the authored chest and tool sources.
 4. Transformation: definition, transfer policies, one World command, restore test. Proof: coconut opens and the step-2 rule fills it.
 5. Runtime create and destroy with deterministic ids; by-products.
-6. Persisted run seed and seeded chance. Proof: fungus.
-7. Materials layer, when two objects need to share one (pull earlier if content repeats values).
+6. Persisted run seed: seeded growth (fungus as its own object) and action failure or mishap.
+7. Materials layer.
 8. Assembly break-apart, then assembling.
+9. Derived graph report over loaded content.
+10. New test scene composed from content only; the architecture guard baseline shrinks as authored code is removed.
 
 Wilson's memory of where things are (#133) reads perception only and is a separate contract; destruction and by-products will give it "not there any more" cases.
 
-# 15. Open product questions (#131; operator decides)
+# 15. Product questions (#131)
+
+Decided by the operator (2026-12-24):
+
+- actions may fail or go wrong, with odds derived from properties; the first version may always succeed until a persisted seed exists;
+- what grows, such as fungus, is its own object; a state flag on the host is only a bridge until runtime creation exists;
+- an essential part that comes loose but survives leaves the assembly incomplete, awaiting repair; destruction of an essential part breaks it apart.
+
+Open:
 
 1. **Opening by force: is anything lost?** (a) nothing: the opened coconut keeps all its water; (b) some spills: Wilson smashes it and gets half; (c) depends on the tool: a sharp shell opens it cleanly, a big rock wastes water.
-2. **Can the attempt fail?** (a) a hard enough tool always works; (b) seeded chance or several blows: Wilson hits it three times, and Gerald has time to interfere.
-3. **By-products of the first coconut:** (a) none; (b) husk or shell pieces appear, later usable as fibre or a cup.
-4. **Food and water in one object** (one entity tracks one stock today): (a) the coconut is only water; (b) after the water, a further transformation into halves with pulp; (c) two stocks on one object (needs a new mechanism).
-5. **Who else can trigger it?** (a) only Wilson; (b) also the World: a coconut falling on rock splits, and Wilson finds it open.
-6. **Fungus:** (a) a new object growing on the log, which he can pick or Gerald can eat; (b) the log itself changes into a mouldy log.
-7. **Essential part that comes loose but survives** (binding slips off the hammer): (a) the hammer stays, incomplete, and is repaired; (b) it falls into its parts, as with destruction.
-8. **Attachment after a change:** Wilson is fond of a coconut and it is opened: (a) the fondness carries over (same entity); (b) it fades, or turns into upset if someone else opened it.
-9. **Does water get a need now?** (a) add thirst with this slice so Wilson drinks from the pool; (b) water stays unused and `drinkable` reserved until later.
-10. **Empty source in dry weather:** (a) the pool only fills with rain and can stay dry for long; (b) it also seeps slowly, and rain speeds it up.
+2. **By-products of the first coconut:** (a) none; (b) husk or shell pieces appear, later usable as fibre or a cup.
+3. **Food and water in one object** (one entity tracks one stock today): (a) the coconut is only water; (b) after the water, a further transformation into halves with pulp; (c) two stocks on one object (needs a new mechanism).
+4. **Who else can trigger it?** (a) only Wilson; (b) also the World: a coconut falling on rock splits, and Wilson finds it open.
+5. **Attachment after a change:** Wilson is fond of a coconut and it is opened: (a) the fondness carries over (same entity); (b) it fades, or turns into upset if someone else opened it.
+6. **Does water get a need now?** (a) add thirst with this slice so Wilson drinks from the pool; (b) water stays unused and `drinkable` reserved until later.
+7. **Empty source in dry weather:** (a) the pool only fills with rain and can stay dry for long; (b) it also seeps slowly, and rain speeds it up.
