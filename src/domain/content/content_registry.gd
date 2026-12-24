@@ -4,6 +4,7 @@ extends RefCounted
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const PropertyInputSelector = preload("res://src/domain/physical/property_input_selector.gd")
 const EntityDefinition = preload("res://src/domain/content/entity_definition.gd")
+const MaterialDefinition = preload("res://src/domain/content/material_definition.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 
 ## Validated authored-definition registry.
@@ -11,6 +12,7 @@ const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 ## runtime authoring mutation fail fast. Runtime stores never live here.
 
 var _entity_definitions: Dictionary = {}
+var _material_definitions: Dictionary = {}
 var _property_definitions: Dictionary = {}
 var _event_definitions: Dictionary = {}
 var _assembly_definitions: Dictionary = {}
@@ -60,6 +62,17 @@ func register_entity_definition(definition: EntityDefinition) -> MutationResult:
 		return MutationResult.failure(&"duplicate_entity_definition", ["Duplicate entity definition: %s" % definition.id.sort_key()])
 	_entity_definitions[definition_key] = definition
 	return MutationResult.success(&"entity_definition_registered", definition)
+
+
+func register_material_definition(definition: MaterialDefinition) -> MutationResult:
+	if _sealed:
+		return _sealed_failure()
+	assert(definition != null, "register_material_definition requires MaterialDefinition")
+	var definition_key = definition.id.key()
+	if _material_definitions.has(definition_key):
+		return MutationResult.failure(&"duplicate_material_definition", ["Duplicate material definition: %s" % definition.id.sort_key()])
+	_material_definitions[definition_key] = definition
+	return MutationResult.success(&"material_definition_registered", definition)
 
 
 func register_assembly_definition(definition) -> MutationResult:
@@ -155,6 +168,9 @@ func seal() -> MutationResult:
 	var perceivable_validation = _validate_perceivable_tags()
 	if not perceivable_validation.ok:
 		return perceivable_validation
+	var material_validation = _validate_material_definitions()
+	if not material_validation.ok:
+		return material_validation
 	for resolution in _action_resolution_definitions.values():
 		if not _action_definitions.has(resolution.action_id.key()):
 			return MutationResult.failure(&"missing_action_definition", ["Missing action definition for %s" % resolution.action_id.sort_key()])
@@ -180,6 +196,23 @@ func _validate_property_references() -> MutationResult:
 			if not _property_definitions.has(selector.property_id.key()):
 				return MutationResult.failure(&"missing_property_definition", ["Missing input property definition for derivation %s" % String(derivation.id)])
 	return MutationResult.success(&"property_references_valid")
+
+
+func _validate_material_definitions() -> MutationResult:
+	for material in _material_definitions.values():
+		for property_key in material.base_property_keys():
+			if not _property_definitions.has(property_key):
+				return MutationResult.failure(&"missing_property_definition", ["Missing property definition for %s on %s" % [String(property_key), material.id.sort_key()]])
+			var property_definition = _property_definitions[property_key]
+			if not property_definition.validate_value(material.get_base_property(property_definition.id)):
+				return MutationResult.failure(&"invalid_authored_property_value", ["Invalid value for %s on %s" % [property_definition.id.sort_key(), material.id.sort_key()]])
+		for tag in material.perceivable_tags():
+			if tag.is_capability():
+				if not material.has_capability(tag.target):
+					return MutationResult.failure(&"invalid_perceivable_tag", ["Perceivable capability %s is not held by %s" % [tag.target.sort_key(), material.id.sort_key()]])
+			elif not _property_definitions.has(tag.target.key()):
+				return MutationResult.failure(&"missing_property_definition", ["Missing perceivable property definition %s on %s" % [tag.target.sort_key(), material.id.sort_key()]])
+	return MutationResult.success(&"material_definitions_valid")
 
 
 func _validate_perceivable_tags() -> MutationResult:
@@ -244,6 +277,20 @@ func get_event_definition(event_id):
 func get_entity_definition(type_id: DomainId) -> EntityDefinition:
 	type_id.assert_kind(DomainId.Kind.ENTITY_TYPE)
 	return _entity_definitions.get(type_id.key())
+
+
+func get_material_definition(material_id: DomainId) -> MaterialDefinition:
+	material_id.assert_kind(DomainId.Kind.MATERIAL)
+	return _material_definitions.get(material_id.key())
+
+
+func has_material_definition(material_id: DomainId) -> bool:
+	material_id.assert_kind(DomainId.Kind.MATERIAL)
+	return _material_definitions.has(material_id.key())
+
+
+func material_definition_ids() -> Array[String]:
+	return _nominal_definition_ids(_material_definitions)
 
 
 func has_entity_definition(type_id: DomainId) -> bool:

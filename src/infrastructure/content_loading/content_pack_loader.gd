@@ -7,6 +7,9 @@ const SemanticValueKey = preload("res://src/domain/core/semantic_value_key.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 const PropertyDefinition = preload("res://src/domain/content/property_definition.gd")
 const EntityDefinition = preload("res://src/domain/content/entity_definition.gd")
+const MaterialDefinition = preload("res://src/domain/content/material_definition.gd")
+const MaterialAdjustment = preload("res://src/domain/content/material_adjustment.gd")
+const MaterialComposition = preload("res://src/domain/content/material_composition.gd")
 const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
 const EventDefinition = preload("res://src/domain/content/event_definition.gd")
@@ -43,6 +46,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	var result = _load_properties(pack.get("properties", []), registry)
 	if not result.ok: return result
 	result = _load_events(pack.get("events", []), registry)
+	if not result.ok: return result
+	result = _load_materials(pack.get("materials", []), registry)
 	if not result.ok: return result
 	result = _load_entities(pack.get("entities", []), registry)
 	if not result.ok: return result
@@ -111,30 +116,131 @@ func _load_events(records, registry) -> MutationResult:
 	return MutationResult.success(&"content_events_loaded")
 
 
+func _load_materials(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("materials must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has("id"):
+			return _shape_failure("material record requires id")
+		var adjustment_result = _parse_adjustment(record)
+		if not adjustment_result.ok: return adjustment_result
+		var adjustment: MaterialAdjustment = adjustment_result.value
+		if adjustment.has_inheritance_modifiers():
+			return _shape_failure("material %s cannot inherit from another material" % String(record["id"]))
+		var result = registry.register_material_definition(MaterialDefinition.new(
+			DomainId.material(StringName(record["id"])),
+			adjustment.categories,
+			_property_keyed(adjustment.base_properties),
+			adjustment.capabilities,
+			adjustment.perceivable
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_materials_loaded")
+
+
 func _load_entities(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("entities must be an Array")
 	for record in records:
 		if not (record is Dictionary) or not record.has("id"):
 			return _shape_failure("entity record requires id")
-		var categories: Array = []
-		for value in record.get("categories", []): categories.append(DomainId.category(StringName(value)))
-		var capabilities: Array = []
-		for value in record.get("capabilities", []):
-			if not CapabilityCatalog.is_known(StringName(value)):
-				return MutationResult.failure(&"unknown_capability", [String(value)])
-			capabilities.append(DomainId.capability(StringName(value)))
-		var base_properties: Dictionary = {}
-		var authored_properties = record.get("base_properties", {})
-		if not (authored_properties is Dictionary): return _shape_failure("entity base_properties must be a Dictionary")
-		for property_name in authored_properties.keys():
-			base_properties[DomainId.property(StringName(property_name)).key()] = authored_properties[property_name]
-		var perceivable_result = _load_perceivable_tags(record.get("perceivable", []))
-		if not perceivable_result.ok: return perceivable_result
-		var result = registry.register_entity_definition(EntityDefinition.new(
-			DomainId.entity_type(StringName(record["id"])), categories, base_properties, capabilities, perceivable_result.value
-		))
+		var adjustment_result = _parse_adjustment(record)
+		if not adjustment_result.ok: return adjustment_result
+		var adjustment: MaterialAdjustment = adjustment_result.value
+		var entity_id = DomainId.entity_type(StringName(record["id"]))
+		var definition_result: MutationResult
+		if record.has("material"):
+			var material = registry.get_material_definition(DomainId.material(StringName(record["material"])))
+			if material == null:
+				return MutationResult.failure(&"missing_material_definition", ["Missing material %s for %s" % [String(record["material"]), String(record["id"])]])
+			definition_result = MaterialComposition.compose(entity_id, material, adjustment, registry)
+		else:
+			if adjustment.has_inheritance_modifiers():
+				return _shape_failure("entity %s declares material adjustments without a material" % String(record["id"]))
+			definition_result = MutationResult.success(&"entity_loaded", EntityDefinition.new(
+				entity_id, adjustment.categories, _property_keyed(adjustment.base_properties), adjustment.capabilities, adjustment.perceivable
+			))
+		if not definition_result.ok: return definition_result
+		var result = registry.register_entity_definition(definition_result.value)
 		if not result.ok: return result
 	return MutationResult.success(&"content_entities_loaded")
+
+
+## Parses the own declaration shared by materials and entities. Tag lists are validated
+## here; inheritance is applied later (materials at load, entities via MaterialComposition).
+func _parse_adjustment(record: Dictionary) -> MutationResult:
+	var adjustment := MaterialAdjustment.new()
+	var categories = _category_ids(record.get("categories", []))
+	if not categories.ok: return categories
+	adjustment.categories = categories.value
+	categories = _category_ids(record.get("remove_categories", []))
+	if not categories.ok: return categories
+	adjustment.remove_categories = categories.value
+	var replace_categories_result = _flag(record, "replace_categories")
+	if not replace_categories_result.ok: return replace_categories_result
+	adjustment.replace_categories = replace_categories_result.value
+	var capabilities = _capability_ids(record.get("capabilities", []))
+	if not capabilities.ok: return capabilities
+	adjustment.capabilities = capabilities.value
+	capabilities = _capability_ids(record.get("remove_capabilities", []))
+	if not capabilities.ok: return capabilities
+	adjustment.remove_capabilities = capabilities.value
+	var replace_capabilities_result = _flag(record, "replace_capabilities")
+	if not replace_capabilities_result.ok: return replace_capabilities_result
+	adjustment.replace_capabilities = replace_capabilities_result.value
+	var perceivable = _load_perceivable_tags(record.get("perceivable", []))
+	if not perceivable.ok: return perceivable
+	adjustment.perceivable = perceivable.value
+	perceivable = _load_perceivable_tags(record.get("remove_perceivable", []))
+	if not perceivable.ok: return perceivable
+	adjustment.remove_perceivable = perceivable.value
+	var replace_perceivable_result = _flag(record, "replace_perceivable")
+	if not replace_perceivable_result.ok: return replace_perceivable_result
+	adjustment.replace_perceivable = replace_perceivable_result.value
+	var numbers = _named_values(record, "base_properties")
+	if not numbers.ok: return numbers
+	adjustment.base_properties = numbers.value
+	numbers = _named_values(record, "add_properties")
+	if not numbers.ok: return numbers
+	adjustment.add_properties = numbers.value
+	numbers = _named_values(record, "subtract_properties")
+	if not numbers.ok: return numbers
+	adjustment.subtract_properties = numbers.value
+	return MutationResult.success(&"adjustment_parsed", adjustment)
+
+
+func _category_ids(values) -> MutationResult:
+	if not (values is Array): return _shape_failure("category list must be an Array")
+	var result: Array = []
+	for value in values: result.append(DomainId.category(StringName(value)))
+	return MutationResult.success(&"categories_parsed", result)
+
+
+func _capability_ids(values) -> MutationResult:
+	if not (values is Array): return _shape_failure("capability list must be an Array")
+	var result: Array = []
+	for value in values:
+		if not CapabilityCatalog.is_known(StringName(value)):
+			return MutationResult.failure(&"unknown_capability", [String(value)])
+		result.append(DomainId.capability(StringName(value)))
+	return MutationResult.success(&"capabilities_parsed", result)
+
+
+func _named_values(record: Dictionary, key: String) -> MutationResult:
+	var values = record.get(key, {})
+	if not (values is Dictionary): return _shape_failure("%s must be a Dictionary" % key)
+	return MutationResult.success(&"named_values_parsed", values.duplicate())
+
+
+func _flag(record: Dictionary, key: String) -> MutationResult:
+	var value = record.get(key, false)
+	if not (value is bool): return _shape_failure("%s must be a boolean" % key)
+	return MutationResult.success(&"flag_parsed", value)
+
+
+func _property_keyed(named: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for property_name in named.keys():
+		result[DomainId.property(StringName(property_name)).key()] = named[property_name]
+	return result
 
 
 func _load_perceivable_tags(records) -> MutationResult:
