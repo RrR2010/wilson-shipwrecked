@@ -811,3 +811,38 @@ focused domain/application regression where relevant
 The exact number of layers depends on the change. Do not create a representative 3D scenario for a pure value-object change with no engine relevance.
 
 The goal is not maximum test volume. The goal is to make engine behavior **deterministic, observable, reproducible and debuggable through an asynchronous agent/operator loop**.
+
+---
+
+# Living-simulation probe (read-only diagnostics)
+
+`tools/living_simulation/simulation_probe.gd` runs the living scene headless for a simulated duration and records **every** semantic step trace through the scene's optional trace observer. It never samples rendered frames and never changes simulation behaviour. Its stdout is bounded (about 25 to 40 lines); the full change-only event stream goes to a JSON Lines log outside the repository.
+
+```powershell
+godot --headless --path . --script tools/living_simulation/simulation_probe.gd -- --seconds=600
+```
+
+Options (after `--`, each `--name=value`):
+
+```text
+--seconds=N            simulated duration (default 600)
+--speed=1|4|16         wall-clock calibration speed only (default 16)
+--categories=a,b       decision,action,food,weather,chest,drive (default all)
+--from=T --to=T        simulated-time window for printed and logged events
+--max-lines=N          printed event lines, 0..30 (default 12)
+--step=semantic_step_N print candidates and scores for one step seen in this run
+--out=PATH             JSON Lines log (default user://living_simulation_probe.jsonl)
+```
+
+Notes:
+
+- Summary counts, bursts and hunger time always cover every step, regardless of `--categories` or the window; the filters affect only printed and logged events.
+- `intention_selected` / `intention_cleared` are derived from the post-step intention state, so transitions inside one rendered frame are captured.
+- The default log path is printed in the summary (`user://` resolves under Godot's app user-data folder).
+- The same trace stream always gives the same events. Two separate runs of the scene are **not** guaranteed to match step-for-step: motion arrival depends on physics-tick timing, which is outside the probe.
+
+Runner filter for one area of the suite (empty filter = full suite, unchanged):
+
+```powershell
+.\tests\run_headless_tests.ps1 -Filter simulation_probe
+```

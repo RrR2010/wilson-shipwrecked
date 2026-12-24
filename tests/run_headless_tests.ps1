@@ -1,5 +1,8 @@
 param(
-    [string]$Godot = "godot"
+    [string]$Godot = "godot",
+    # Optional: run only tests whose file name contains this text (e.g. "simulation_probe").
+    # Empty (default) runs the full suite.
+    [string]$Filter = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -8,8 +11,12 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $headlessDir = Join-Path $PSScriptRoot "headless"
 $tests = Get-ChildItem -Path $headlessDir -Filter "*_test.gd" -File | Sort-Object Name
 
+if ($Filter -ne "") {
+    $tests = @($tests | Where-Object { $_.Name -like "*$Filter*" })
+}
+
 if ($tests.Count -eq 0) {
-    Write-Error "No headless tests found in $headlessDir"
+    Write-Error "No headless tests found in $headlessDir$(if ($Filter -ne '') { " matching '$Filter'" } else { '' })"
     exit 1
 }
 
