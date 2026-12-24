@@ -242,6 +242,9 @@ func advance(step):
 			outcome_id = action_progress.new_outcome.execution_id
 		trace.record_result(&"experience", _experience_recorder.record(perception_result, outcome_id, drive_consequence_result, step.elapsed))
 
+	if _decision_commit.has_method("advance_agenda"):
+		_decision_commit.advance_agenda(step.elapsed)
+
 	var drive_progress = null
 	if _drive_progression != null:
 		var drive_elapsed: float = step.elapsed

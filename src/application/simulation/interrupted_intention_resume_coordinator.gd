@@ -29,7 +29,7 @@ func complete_and_resume() -> Dictionary:
 	if not _intention_store.has_suspended():
 		return _result(true, false, &"no_suspended_intention", null)
 
-	_intention_store.clear()
+	_intention_store.clear(&"completed")
 	var resume_result = _intention_store.resume_suspended()
 	if not resume_result.ok:
 		return _result(true, false, resume_result.code, null)

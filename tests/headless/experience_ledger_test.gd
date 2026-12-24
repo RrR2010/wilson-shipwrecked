@@ -36,7 +36,7 @@ func _records_outcomes_per_act_and_kind() -> void:
 	var entry = ledger.entry(&"hit", {&"target": &"a"})
 	_expect_equal(entry.outcomes, {&"nothing": 2, &"broke": 1}, "counts per outcome, not a failure count")
 	_expect_equal(entry.total(), 3, "total")
-	_expect_equal(entry.relief, {&"hunger": [1, 0.4]}, "relief felt once")
+	_expect_equal(entry.relief, {&"hunger": [1, 0.4, 1, 0.0]}, "relief felt once")
 	_expect(ledger.entry(&"hit", {&"target": &"b"}) == null, "another kind is another entry")
 
 

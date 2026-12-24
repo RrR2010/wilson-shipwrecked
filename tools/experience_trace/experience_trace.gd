@@ -58,10 +58,11 @@ func _init() -> void:
 	for index in range(int(float(options.seconds) / ExperienceRig.STEP_SECONDS)):
 		var trace = rig.step()
 		var at := "%6.1fs" % (rig.clock * ExperienceRig.STEP_SECONDS)
+		_print_agenda(rig, at)
 		for learned in rig.recorder.last_recorded:
 			print("%s   %s %s -> %s%s%s" % [
 				at, learned.action, _kinds(learned.kinds), learned.outcome,
-				" (new to him)" if learned.new else "", _relief(learned.relief),
+				" (new to him)" if learned.new else "", _relief(learned.relief, learned.cut),
 			])
 		var commit = trace.stage_results.get(&"intention_commit")
 		if commit != null and commit.ok and commit.code != &"current_intention_continued":
@@ -86,6 +87,24 @@ func _init() -> void:
 			outcomes.append("%s x%d" % [outcome, entry.outcomes[outcome]])
 		print("  %s %s: %s%s" % [entry.action, _kinds(entry.kinds), ", ".join(outcomes), _felt(entry.relief)])
 	quit(0)
+
+
+## Wants added, promoted, cleared or expired, and activities jumped from.
+func _print_agenda(rig, at: String) -> void:
+	for event in rig.owners.current_intention.drain_events():
+		var verb := ""
+		match event.change:
+			&"want_added":
+				verb = "wants"
+			&"want_dropped":
+				verb = "returns to" if event.reason == &"chosen" else "drops"
+			&"current_left":
+				if event.reason != &"jumped":
+					continue
+				verb = "leaves"
+			_:
+				continue
+		print("%s   %s %s %s (%s)" % [at, verb, event.intention, _targets(rig, event.bindings), event.reason])
 
 
 func _why(record, key: String) -> String:
@@ -113,17 +132,19 @@ func _kinds(kinds: Dictionary) -> String:
 	return "[%s]" % ", ".join(roles.map(func(role): return "%s=%s" % [role, kinds[role]]))
 
 
-func _relief(relief: Dictionary) -> String:
+func _relief(relief: Dictionary, cut: Array) -> String:
 	var parts: Array = []
 	for need_id in relief:
-		parts.append("%s -%.2f" % [need_id, relief[need_id]])
+		parts.append("%s -%.2f%s" % [need_id, relief[need_id], " (ran out)" if cut.has(need_id) else ""])
 	return "" if parts.is_empty() else "; felt %s" % ", ".join(parts)
 
 
 func _felt(relief: Dictionary) -> String:
 	var parts: Array = []
 	for need_id in relief:
-		parts.append("%s -%.2f" % [need_id, relief[need_id][1] / relief[need_id][0]])
+		# Whole drops; a need that only ever ran out shows the most he felt.
+		var held: Array = relief[need_id]
+		parts.append("%s -%.2f" % [need_id, maxf(held[1] / held[2] if held[2] > 0 else 0.0, held[3])])
 	return "" if parts.is_empty() else " | helps %s" % ", ".join(parts)
 
 

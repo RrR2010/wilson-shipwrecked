@@ -42,12 +42,14 @@ func apply(decision_result, step_id: StringName):
 	if not decision_result.has_selection():
 		var current = _activity_query.current_intention()
 		if _invalidate_unselected_intention_id == null or current == null or not current.intention_id.equals(_invalidate_unselected_intention_id):
+			_apply_agenda(decision_result)
 			return null
 		var execution_id: StringName = _activity_query.active_execution_id()
 		if execution_id != &"":
 			if not _action_execution.can_interrupt(execution_id) or not _action_execution.interrupt(execution_id):
 				return MutationResult.failure(&"active_execution_not_interruptible", ["Cannot cancel a non-interruptible food execution"])
-		return _decision_commit.clear_current()
+		_apply_agenda(decision_result)
+		return _decision_commit.clear_current(&"invalidated")
 
 	var current = _activity_query.current_intention()
 	var selected = decision_result.selected_candidate
@@ -55,6 +57,7 @@ func apply(decision_result, step_id: StringName):
 
 	if current != null and _same_intention_state(current, selected):
 		if execution_id != &"":
+			_apply_agenda(decision_result)
 			return MutationResult.success(&"current_intention_continued", current)
 		return _decision_commit.apply(decision_result, step_id)
 
@@ -75,6 +78,16 @@ func apply(decision_result, step_id: StringName):
 			)
 
 	return _decision_commit.apply(decision_result, step_id)
+
+
+func advance_agenda(elapsed: float) -> void:
+	if _decision_commit.has_method("advance_agenda"):
+		_decision_commit.advance_agenda(elapsed)
+
+
+func _apply_agenda(decision_result) -> void:
+	if _decision_commit.has_method("apply_agenda"):
+		_decision_commit.apply_agenda(decision_result)
 
 
 func _same_intention_state(current, selected) -> bool:

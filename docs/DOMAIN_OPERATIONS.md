@@ -525,7 +525,18 @@ What Wilson believes when a run begins is data: a list of "this action relieves 
 - It applies by what he perceives: a thing added later only as content that shows the capability is covered; one that does not show it is not. It never reads World truth.
 - It counts as evidence he has not lived: the act sits on the `similar` rung until his ledger holds it, and the need still has no *familiar* solution for reach.
 - Believed chance: the claim counts as one observation of weight 1 and value `confidence`, beside his own and same-tag experience. `expected_relief` gives the size until he has felt it; then felt amounts replace it.
+- A relief cut short because the need ran out shows that the act helps but not how much: it counts as felt, stays out of the average size and only sets its lower bound.
 - A try of his own made while the need pressed (above 0.45) revises it: felt relief supports, nothing felt contradicts more sharply (`GUARDS_AND_CALIBRATION.md` §11.7). A refused start teaches nothing about it.
+
+## Agenda wants (implemented headless)
+
+A want is an act (intention and bindings), why it is kept, its worth then and its age. It holds no steps.
+
+- **Enters:** each option that took part in a draw, lost and is worth at least the want floor (`runner_up`), and the activity left by a jump, whatever it was worth (`jumped_from`). Idling and whims never do.
+- **Competes:** it proposes nothing by itself. Where a source offers the same act, it adds the want bonus under `liking` and makes it routine.
+- **Returns:** only as the winner of a decision, never by a restore or because the current activity ended.
+- **Just left:** an option left by a jump loses the penalty of `GUARDS_AND_CALIBRATION.md` §11.3, unless a reason for it has since appeared or gone (values drifting is not a change).
+- **Leaves**, always with a reason: `chosen`, `expired`, `overwhelming_need` (the current offer of the act does not relieve that bodily need; boredom is never overwhelming) or `displaced` (a full agenda drops the weakest).
 
 ## Mental state (derived per decision)
 

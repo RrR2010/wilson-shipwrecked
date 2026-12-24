@@ -12,6 +12,7 @@ const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_boot
 const RelationBootstrapSeed = preload("res://src/application/bootstrap/relation_bootstrap_seed.gd")
 const BeliefBootstrapSeed = preload("res://src/application/bootstrap/belief_bootstrap_seed.gd")
 const IntentionBootstrapSeed = preload("res://src/application/bootstrap/intention_bootstrap_seed.gd")
+const AgendaWant = preload("res://src/domain/cognition/agenda_want.gd")
 const ProjectBootstrapSeed = preload("res://src/application/bootstrap/project_bootstrap_seed.gd")
 const AssociationBootstrapSeed = preload("res://src/application/bootstrap/association_bootstrap_seed.gd")
 const HabitBootstrapSeed = preload("res://src/application/bootstrap/habit_bootstrap_seed.gd")
@@ -113,7 +114,9 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 
 	assert(snapshot.get("experience") is Dictionary, "Snapshot missing experience ledger")
 
-	return SimulationBootstrapDefinition.new(
+	assert(snapshot.get("wants") is Array, "Snapshot missing agenda wants")
+
+	var definition = SimulationBootstrapDefinition.new(
 		_codec.decode(wilson_record["place_id"]), entity_seeds, relation_seeds, belief_seeds, intention_seed,
 		float(body_record["vitality"]), _decode_drives(drive_record, need_set if need_set != null else NeedSet.core()), project_seeds, association_seeds,
 		habit_seeds, episode_seeds, presence_seed, StringName(environment_record["weather"]),
@@ -125,6 +128,12 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		traits,
 		snapshot["experience"]
 	)
+	for record in snapshot["wants"]:
+		definition.want_seeds.append(AgendaWant.new(
+			_codec.decode(record["intention_id"]), _decode_binding(record["bindings"]), StringName(record["reason"]),
+			float(record["strength"]), record["facts"], float(record["age"])
+		))
+	return definition
 
 func _decode_drives(record: Dictionary, needs) -> Dictionary:
 	assert(record.size() == needs.ids().size(), "Drive snapshot does not match the content's needs")

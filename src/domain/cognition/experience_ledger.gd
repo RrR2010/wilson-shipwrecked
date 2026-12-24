@@ -27,7 +27,9 @@ class Entry:
 	var kinds: Dictionary = {}
 	## outcome id -> times perceived
 	var outcomes: Dictionary = {}
-	## need id -> [times felt, total drop]
+	## need id -> [times felt, total whole drop, whole drops, largest cut drop].
+	## A drop is cut when the need ran out under it: it shows that the act helps,
+	## but only the least it could have helped.
 	var relief: Dictionary = {}
 	var harm_count: int = 0
 	var harm_total: float = 0.0
@@ -40,6 +42,12 @@ class Entry:
 		for outcome in outcomes:
 			sum += int(outcomes[outcome])
 		return sum
+
+	## The size he expects: the mean of whole drops; before any, what he knew
+	## (`known`), never less than he has felt.
+	func expected_drop(need_id: StringName, known: float) -> float:
+		var held: Array = relief.get(need_id, [0, 0.0, 0, 0.0])
+		return maxf(held[1] / held[2] if held[2] > 0 else known, held[3])
 
 	func freshness() -> float:
 		return 1.0 / (1.0 + repetition)
@@ -59,9 +67,10 @@ static func key_of(action: StringName, kinds: Dictionary) -> String:
 	return "%s|%s" % [action, ",".join(parts)]
 
 
-## `relief` maps need id to the drop felt; `harm` is the harm felt.
+## `relief` maps need id to the drop felt; `harm` is the harm felt; `cut` names
+## the needs that ran out under the act.
 ## Returns true when this outcome was new to him for this act.
-func record(action: StringName, kinds: Dictionary, outcome: StringName, relief: Dictionary = {}, harm: float = 0.0) -> bool:
+func record(action: StringName, kinds: Dictionary, outcome: StringName, relief: Dictionary = {}, harm: float = 0.0, cut: Array = []) -> bool:
 	assert(action != &"" and outcome != &"", "Experience requires action and outcome")
 	assert(is_finite(harm) and harm >= 0.0, "Harm must be finite and non-negative")
 	var key := key_of(action, kinds)
@@ -81,8 +90,14 @@ func record(action: StringName, kinds: Dictionary, outcome: StringName, relief: 
 		assert(is_finite(drop) and drop >= 0.0, "Relief must be finite and non-negative")
 		if drop <= 0.0:
 			continue
-		var held: Array = entry.relief.get(need_id, [0, 0.0])
-		entry.relief[need_id] = [held[0] + 1, held[1] + minf(drop, 1.0)]
+		var held: Array = entry.relief.get(need_id, [0, 0.0, 0, 0.0]).duplicate()
+		held[0] += 1
+		if cut.has(need_id):
+			held[3] = maxf(held[3], minf(drop, 1.0))
+		else:
+			held[1] += minf(drop, 1.0)
+			held[2] += 1
+		entry.relief[need_id] = held
 	if harm > 0.0:
 		entry.harm_count += 1
 		entry.harm_total += minf(harm, 1.0)
@@ -158,7 +173,8 @@ func restore(record: Dictionary) -> MutationResult:
 		for outcome in saved["outcomes"]:
 			entry.outcomes[StringName(outcome)] = int(saved["outcomes"][outcome])
 		for need_id in saved["relief"]:
-			entry.relief[StringName(need_id)] = [int(saved["relief"][need_id][0]), float(saved["relief"][need_id][1])]
+			var held: Array = saved["relief"][need_id]
+			entry.relief[StringName(need_id)] = [int(held[0]), float(held[1]), int(held[2]), float(held[3])]
 		entry.harm_count = int(saved["harm_count"])
 		entry.harm_total = float(saved["harm_total"])
 		entry.first_age = float(saved["first_age"])

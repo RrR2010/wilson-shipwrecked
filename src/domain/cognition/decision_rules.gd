@@ -34,6 +34,13 @@ const SWITCH_PROGRESS_COST := 0.15
 const JUST_LEFT_PENALTY := 0.15
 const JUST_LEFT_SECONDS := 30.0
 const MAX_CANDIDATES := 64
+## Agenda wants (GUARDS_AND_CALIBRATION.md §11.1-§11.3).
+const MAX_WANTS := 3
+const WANT_FLOOR := 0.30
+const WANT_BONUS := 0.05
+const WANT_LIFETIME := 300.0
+## Need pressure that clears unrelated wants.
+const OVERWHELMING := 0.85
 const MAX_CONTINUATIONS := 3
 const DESPERATION_REACH_CAP := 0.5
 const JOY_SHIFT_CAP := 0.15

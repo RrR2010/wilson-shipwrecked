@@ -37,7 +37,7 @@ func apply_grounded(outcome, world_commit_result):
 	for definition in _definitions:
 		if not definition.matches(current, outcome):
 			continue
-		var clear_result = _intention_store.clear()
+		var clear_result = _intention_store.clear(&"completed")
 		_applied_execution_ids[outcome.execution_id] = true
 		return MutationResult.success(&"intention_completion_applied", clear_result.value)
 	return MutationResult.success(&"intention_completion_no_match", null)

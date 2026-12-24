@@ -1,0 +1,14 @@
+class_name AgendaChange
+extends RefCounted
+
+## What one decision asks of the agenda, besides committing its winner. Proposed
+## by the router; applied by the commit coordinator.
+
+## Wants to drop, as [key, reason].
+var drops: Array = []
+## AgendaWant for the activity left by a jump, or null.
+var left = null
+## AgendaWant per losing runner-up, strongest first.
+var runners_up: Array = []
+## Want keys that do not serve an overwhelming need: nothing may keep them.
+var refused: Dictionary = {}

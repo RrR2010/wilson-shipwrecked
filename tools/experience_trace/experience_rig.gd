@@ -20,6 +20,7 @@ const CoarseSightPerceptionSource = preload("res://src/application/simulation/co
 const ExperienceRecorder = preload("res://src/application/simulation/experience_recorder.gd")
 const DecisionCoreRouter = preload("res://src/application/simulation/decision_core_router.gd")
 const DecisionCommitCoordinator = preload("res://src/application/simulation/decision_commit_coordinator.gd")
+const InterruptingDecisionCommitCoordinator = preload("res://src/application/simulation/interrupting_decision_commit_coordinator.gd")
 const ActivityStepExecutor = preload("res://src/application/simulation/activity_step_executor.gd")
 const GroundedDriveConsequenceService = preload("res://src/application/simulation/grounded_drive_consequence_service.gd")
 const SimulationOrchestrator = preload("res://src/application/simulation/simulation_orchestrator.gd")
@@ -149,11 +150,14 @@ func _wire() -> void:
 	)
 	router = DecisionCoreRouter.new(
 		owners.drives, owners.experience, owners.run_random, runtime.action_execution,
-		owners.traits.curiosity, content.need_set()
+		owners.traits.curiosity, content.need_set(), owners.current_intention
 	)
 	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
 	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson())
-	commit = DecisionCommitCoordinator.new(owners.current_intention, owners.run_random)
+	commit = InterruptingDecisionCommitCoordinator.new(
+		runtime.activity_query, runtime.action_execution,
+		DecisionCommitCoordinator.new(owners.current_intention, owners.run_random)
+	)
 	var learner = BeliefLearningService.new()
 	var learning = BeliefLearningCoordinator.new(learner, owners.beliefs, BeliefReconciliationService.new(learner))
 	var sight = CoarseSightPerceptionSource.new(

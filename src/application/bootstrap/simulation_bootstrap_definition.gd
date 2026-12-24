@@ -6,6 +6,8 @@ var entity_seeds: Array
 var relation_seeds: Array
 var belief_seeds: Array
 var intention_seed
+## AgendaWant list, oldest first; only a restored run has any.
+var want_seeds: Array = []
 var wilson_body_vitality: float
 var drive_values: Dictionary
 var project_seeds: Array

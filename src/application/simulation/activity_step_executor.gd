@@ -138,7 +138,7 @@ func _finish_step() -> Dictionary:
 		var next := _result(true, &"step_completed")
 		next["continuing"] = true
 		return next
-	_intention_store.clear()
+	_intention_store.clear(&"completed")
 	var result := _result(true, &"activity_completed")
 	result["trigger"] = ReconsiderationGate.Trigger.ACTION_OR_INTENTION_COMPLETION
 	return result
@@ -146,7 +146,7 @@ func _finish_step() -> Dictionary:
 
 func _fail(reason: StringName) -> Dictionary:
 	_motion.cancel_move(_actor_ref)
-	_intention_store.clear()
+	_intention_store.clear(reason)
 	var result := _result(true, reason)
 	result["trigger"] = ReconsiderationGate.Trigger.ACTION_INVALIDATION
 	return result

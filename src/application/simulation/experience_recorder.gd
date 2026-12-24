@@ -59,10 +59,13 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 			continue
 		var relief := {}
 		var harm := 0.0
+		var cut: Array = []
 		if drive_result != null and drive_result.ok and observed.execution_id == outcome_execution_id:
 			for applied in drive_result.value:
 				if applied["delta"] < 0.0:
 					relief[applied["drive_id"]] = -applied["delta"]
+					if applied["cut"]:
+						cut.append(applied["drive_id"])
 				else:
 					harm += applied["delta"]
 		var outcome: StringName = observed.event_type.value
@@ -71,6 +74,6 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 				and outcome != ContentRegistry.ATTEMPT_REJECTED_EVENT:
 			for evidence in _revision.derive(_beliefs, believed, action.id.value, observed, relief, _drives):
 				_beliefs.apply_evidence(evidence)
-		var is_new: bool = _ledger.record(action.id.value, kinds, outcome, relief, minf(1.0, harm))
-		last_recorded.append({"action": action.id.value, "kinds": kinds, "outcome": outcome, "relief": relief, "new": is_new})
+		var is_new: bool = _ledger.record(action.id.value, kinds, outcome, relief, minf(1.0, harm), cut)
+		last_recorded.append({"action": action.id.value, "kinds": kinds, "outcome": outcome, "relief": relief, "cut": cut, "new": is_new})
 	return last_recorded
