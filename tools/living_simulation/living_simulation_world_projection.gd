@@ -129,7 +129,7 @@ func _process(delta: float) -> void:
 		_build_art.project(mallet, working, int(snapshot.get("project_contributions", 0)),
 			_simulation.SHELTER_REQUIRED_CONTRIBUTIONS, delta)
 	_project_exposed_food("FoodPatch", int(snapshot.get("near_food_quantity", 0)), float(snapshot.get("near_food_regrowth_progress", 0.0)))
-	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)), float(snapshot.get("far_food_regrowth_progress", 0.0)))
+	_project_exposed_food("FoodPatchFar", int(snapshot.get("far_food_quantity", 0)), float(snapshot.get("far_food_regrowth_progress", 0.0)), StringName(snapshot.get("far_food_visual_variant", &"")))
 	_project_wilson(snapshot)
 	_project_chest_parcel(snapshot)
 	_project_spyglass(bool(snapshot.get("spyglass_held", false)), bool(snapshot.get("chest_item_held", false)))
@@ -290,9 +290,10 @@ func _project_chest_parcel(snapshot: Dictionary) -> void:
 
 ## Visual only: the fruit props reflect World quantity but never grant perception.
 ## Wilson learns through passive spatial evidence, not this mesh projection.
-func _project_exposed_food(patch_name: String, quantity: int, progress: float) -> void:
+func _project_exposed_food(patch_name: String, quantity: int, progress: float, variant: StringName = &"") -> void:
 	var patch = _simulation.get_node_or_null(patch_name)
 	if patch != null:
+		patch.project_variant(variant)
 		patch.project_quantity(quantity, clampf(progress, 0.0, 0.999999) if progress >= 0.0 else 0.0)
 
 

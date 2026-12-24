@@ -702,28 +702,41 @@ committed process != committed future collision victim/result
 
 Wilson emergency decisions consume perceived threat only.
 
-## Quantity replenishment (World)
+## Quantity replenishment / renewal (World)
 
 ```text
-AdvanceQuantityReplenishment(elapsed)   -> whole-unit quantity changes + progress overrides
+AdvanceQuantityReplenishment(elapsed, conditions) -> whole-unit quantity changes + progress/counter overrides
 ```
+
+One rule family serves every renewable (#128). Each `QuantityReplenishmentDefinition` authors:
+
+| Field | Meaning |
+|---|---|
+| capacity, progress properties | members are the ACTIVE entities that have the capacity property (instance or definition value) |
+| `required_capability` | optional selector that narrows the members |
+| `seconds_empty_to_full` | base rate |
+| `scarcity_threshold`, `max_multiplier` | bounded boost from this definition's own total stock / total capacity |
+| `conditions` | `RenewalCondition(condition_id, factor_without, factor_with)` over environment magnitudes: `(0, 1)` requires, `(1, 2)` speeds up, `(1, 0)` harms |
+| `requirement` | predicate on the member (role `subject`); unmet means no progress |
+| partner relation type + requirement | some live object of an outgoing relation must meet the predicate (role `partner`) |
+| `chance`, counter property | each completed unit of progress is one keyed attempt `(run seed, attempt number, rule id, entity id)` |
+
+Content packs declare rules under `renewals` (field names as above; `conditions` entries are `condition`, `without`, `with`; `partner` is `relation` and `requirement`). The loader rejects unknown fields and out-of-range values; sealing rejects non-numeric state properties, unprovided conditions, and requirements about any role other than the rule's single subject.
 
 Contract:
 
-- Stock stays in `EntityInstance.quantity`; per-entity capacity (`regrowth_capacity`) and partial progress in `[0, 1)` (`regrowth_progress`) are World property overrides and persist through the snapshot path.
-- Scarcity multiplier is a bounded function of total stock / total capacity of the regrowing patches, capped at the authored maximum. It never reads Wilson state, perception or beliefs.
-- Advance is partition-invariant: one long step equals the same time split into many steps.
-- A quantity change is emitted only when a whole unit is gained; stock never exceeds capacity.
-- Runs after dynamic processes in `EnvironmentWorldAdvanceService`. Hidden regrowth changes World truth only; Wilson's beliefs change solely through perceptual evidence on re-access.
+- Stock stays in `EntityInstance.quantity`; capacity, partial progress in `[0, 1)` and the attempt counter are World properties and persist through the snapshot path.
+- Each definition is its own scarcity pool. An entity has one stock, so the first definition by id that selects it owns it; later ones are reported as diagnostics.
+- A condition or gate can stop renewal, never remove stock. Progress is kept while stopped and reset when the stock is full.
+- Renewal never reads Wilson state, perception or beliefs. A quantity change is emitted only when a whole unit is gained; stock never exceeds capacity.
+- Runs once per weather segment with that segment's conditions, after that segment's environmental responses; for the last segment, after dynamic processes. Sealing content rejects a condition that no weather regime provides.
+- Advance is partition-invariant for elapsed time, weather and chance. Hidden renewal changes World truth only; Wilson's beliefs change solely through perceptual evidence on re-access.
 
-Current limits (tracked in #128; not yet generalised):
+Current limits:
 
-- one replenishment definition per run (`multiple_quantity_replenishment_definitions` rejects a second);
-- the scarcity multiplier pools every entity that uses the capacity property, so unrelated resources influence each other;
-- renewal depends on elapsed time only: no conditions such as rain filling a spring, fungus after wet weather, or a trap set in water;
-- the fruit visual picks its variant from `capacity > 3`, not from a content tag.
-
-Decided, not implemented (#128, #131): several definitions, each with its own scarcity group; conditions and rate modifiers from environment and entity properties, only as far as a second real case requires; visuals chosen from content tags; whether a renewable is a quantity in place or new physical objects is decided per object.
+- a `requirement` on a property that another gradual rule changes is read once per segment; the segment is not split where the property crosses the threshold;
+- conditions ignore shelter/exposure;
+- renewal adds quantity to an existing entity; new physical objects need runtime creation (#131 step 14).
 
 ---
 

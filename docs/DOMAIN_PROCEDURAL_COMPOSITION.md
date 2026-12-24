@@ -576,7 +576,7 @@ Objects: a rock pool (`container`, `drinkable`, unsealed), a fallen log (`absorb
 | Step | Interaction | Requirements | Effect | Today |
 |---|---|---|---|---|
 | 1. Rain starts | weather progression | — | condition `rain = 1` | exists |
-| 2. Pool fills | WORLD, GRADUAL | `container`, `drinkable`, not sealed, exposed | stock rises up to `liquid_capacity` | missing: renewal is time-only |
+| 2. Pool fills | WORLD, GRADUAL | `container`, `drinkable`, not sealed, exposed | stock rises up to `liquid_capacity` | renewal with a weather condition exists (#128); `sealed` and exposure conditions are not used by it |
 | 3. Log gets wet | WORLD, GRADUAL | `absorbent`, exposed | `moisture` rises | exists (environmental response) |
 | 4. Fungus appears | WORLD, INSTANT + seeded chance | `growth_substrate`, moisture high for a while | create fungus, its own entity, attached to the log (bridge until creation exists: a flag on the log) | missing: creation, chance, duration |
 | 5. Coconut struck | ACTOR (`strike`) | attempt: tool `impact_surface`; target `receives_impact` | outcomes: hard enough tool requests a transformation, else nothing; odds from tool, force and target; any sufficient impact counts | action part exists; outcome lists do not |
@@ -597,7 +597,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Effects | partial | `domain/actions/action_effect.gd:10`: set property, relations, quantity, receipt; no create, destroy, transform |
 | Validated ordered effect batch | exists | `domain/world/default_world_command_port.gd:29` |
 | Gradual weather response | exists | `domain/world/environmental_response_advance_service.gd:59`; properties only, not quantity |
-| Renewal of quantity | partial | `domain/world/quantity_replenishment_advance_service.gd:30`; one definition, time only (#128) |
+| Renewal of quantity | exists (headless) | `domain/world/quantity_replenishment_advance_service.gd`; many definitions with own scarcity pools, weather/subject/partner conditions, keyed chance (#128) |
 | Threshold consequence | partial | `domain/world/relation_failure_advance_service.gd:33` (detach); `gradual_semantic_boundary_rule.gd` (event only) |
 | World advance order | partial | `application/simulation/environment_world_advance_service.gd:60` |
 | Transformation | missing | `entity_instance.gd:11` has an unused `TRANSFORMED` lifecycle; no command |

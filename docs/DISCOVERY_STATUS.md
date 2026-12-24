@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **186 PASS / 186 TOTAL** on branch `runtime/133-last-seen-search` synced with main e7b6625 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 186 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
+Latest recorded strict local validation: **189 PASS / 189 TOTAL** on branch `runtime/128-renewal-weather` synced with main f11d4da (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 189 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -387,6 +387,10 @@ Location claims (`at_place`, `inside`, `on_top_of`, `held_by`, `carried_by`, `at
 The living scene wires neither `LocationPerceptionSource` nor the peek, so it behaves as before. Nothing executes a search candidate yet, and nothing chooses suspects. Snapshot schema stays v16: belief records gained optional `missing` and `searched`.
 
 ---
+
+## Renewal generalised with weather (#128)
+
+`QuantityReplenishmentDefinition` is now the one content-driven renewal rule (contract: `DOMAIN_OPERATIONS.md`, renewal): several definitions, each its own scarcity pool; capability selector; weather conditions (required, speeds up, harms); subject and partner requirements; keyed chance per completed unit. `tests/headless/renewal_rules_test.gd` covers a rain-refilled source beside bushes that its scarcity does not affect. The living scene keeps one bush rule with the same numbers; its far bush's look now comes from a `visual_variant` property instead of its capacity. Content packs declare rules under `renewals`, with load-time rejection (`tests/headless/renewal_content_pack_test.gd`, fixture `renewal_island.json`). No living-scene object uses weather, partner or chance rules yet. Snapshot schema unchanged (the attempt counter is an ordinary property override).
 
 ## Decision core (#142; headless only)
 

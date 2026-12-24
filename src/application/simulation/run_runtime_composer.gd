@@ -98,13 +98,8 @@ func compose(
 		var relation_failure_advance = null
 		var quantity_replenishment_advance = null
 		var replenishment_definitions: Array = content.quantity_replenishment_definitions()
-		if replenishment_definitions.size() > 1:
-			return RunRuntimeCompositionResult.failure(
-				&"multiple_quantity_replenishment_definitions",
-				["Only one quantity replenishment definition is supported per run"] as Array[String]
-			)
 		if not replenishment_definitions.is_empty():
-			quantity_replenishment_advance = QuantityReplenishmentAdvanceService.new(entities, query, replenishment_definitions[0])
+			quantity_replenishment_advance = QuantityReplenishmentAdvanceService.new(entities, query, replenishment_definitions, evaluator, run_random)
 		var weather_definitions: Array = content.weather_definitions()
 		var weather_transitions: Array = content.weather_transition_definitions()
 		var environmental_responses: Array = content.environmental_response_definitions()
