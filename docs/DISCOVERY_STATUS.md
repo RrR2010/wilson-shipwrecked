@@ -28,7 +28,7 @@ Latest recorded strict local validation, reported in PR #108's final comment on 
 RESULT: 162 PASS / 162 TOTAL (Godot 4.7.2)
 ```
 
-No strict run on the squash merge commit `b0554126` is recorded in the sources reviewed. Operator visual smoke (V4) and player-visible acceptance (V5) for PR #108 were NOT RUN; the operator authorized the merge without them. An agent-run screenshot/log smoke is recorded only as non-substitute evidence.
+`git diff 7b3aed2 b0554126` is empty, so the tested tree is identical to the squash commit `b0554126`. The same 162/162 result is also recorded in #106 comments (operator, Godot 4.7.2, 2026-12-04, commit `7b3aed2`). A second 162/162 run on `7b3aed2` was reported as executed locally by an agent in the orchestration session on 2026-12-24 (reported, not re-checked here). Final-head operator visual smoke (V4) and player-visible acceptance (V5) for PR #108 were NOT RUN at merge time; the operator authorized the merge without them. An earlier operator V4 smoke on the post-#109 integration is recorded in #106 comments (2026-12-04); final visual smoke on the current HEAD is still pending. An agent-run screenshot/log smoke is recorded only as non-substitute evidence.
 
 Earlier: PR #109 reported 160 PASS on its head `1d62854`, and PR #108's operator run on `40d25ab` reported 159 PASS / 162 TOTAL (2 FAIL, 1 ERROR) before the remediation that the 162-test run above reflects.
 
@@ -209,7 +209,7 @@ Resource-authored hunger relief (#89)                       PASS
 Shelter material receipts / recoverable Projects (#91)      PASS
 Opaque chest inspection and World transfer (#101)           PASS (core of #95; #95 still open)
 Epistemically gated targeted resource selection (#104)      PASS
-Critical-hunger investigation / rain-cover continuity (#108) PASS (headless; operator V4/V5 NOT RUN)
+Critical-hunger investigation / rain-cover continuity (#108) PASS (headless; final-head V4/V5 not granted)
 Strict integrated feature suite                             PASS — 162 tests (PR #108 head 7b3aed2)
 ```
 

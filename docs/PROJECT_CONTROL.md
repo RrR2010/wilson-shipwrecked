@@ -28,7 +28,7 @@ Can a short autonomous run yield legible, memorable causal situations, including
 | Work | State at 2026-12-24 | Next action |
 | --- | --- | --- |
 | [PR #79](https://github.com/RrR2010/wilson-shipwrecked/pull/79) camp props | Open, not draft; 4 commits ahead and 12 behind `main`; six additions deferred from Godot import | Accept as art-library scope after visual confirmation; Godot integration is intentionally deferred until runtime demand |
-| PR #108 and PR #109 (merged) | Operator V4/V5 acceptance NOT RUN; see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md) | Operator smoke of the living scene; record the result on the Issues |
+| PR #108 and PR #109 (merged) | Final-head operator V4/V5 not run or granted for #108; an earlier operator V4 smoke of the post-#109 integration is recorded in #106 comments (2026-12-04). Neither has final acceptance. See [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md) | Final visual smoke on current HEAD, then V5 review; record the result on the Issues |
 | Follow-ups #110, #111, #112, #113 | Open GitHub Issues, named as follow-ups from PR #108 (not part of it) | Plan as separate tasks; order decided with the operator |
 | `runtime/88-opaque-chest-transfers` | Remote branch: 9 ahead and 5 behind `main`; PR #96 closed unmerged; chest work re-entered `main` through PR #101 | Compare unique commits with `main` before any deletion |
 | `runtime/representative-gameplay-semantics` | Remote branch: 0 ahead, 39 behind `main`; no open PR | Likely obsolete; check any local work before deletion |
@@ -53,8 +53,8 @@ These observations are snapshots. Refresh against GitHub before any operation; a
 
 1. Local audit: the 2026-10-11 observation (camp-props worktree clean; two `.blend` sources under `assets/generated/props/camp/` still to be added in a separate asset PR) is not re-verified; refresh it with the commands below.
 2. Triage PR #79 and the remaining remote branches against current `main`.
-3. Operator V4/V5 smoke for PR #108 and #109 (see the queue above).
-4. Select the next Stage-3 vertical task from open Issues. #95, #99 and #106 are partly delivered (see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md)); do not assume they are complete.
+3. Final operator visual smoke on current HEAD for PR #108 and #109, then V5 review (earlier V4 smoke is recorded in #106 comments; no final acceptance yet).
+4. Select the next Stage-3 vertical task from open Issues. #95 and #99 are partly delivered and #106 is implemented with final operator smoke pending (see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md)); do not assume any of them is complete.
 5. Resume runtime and art work in small isolated PRs following [WORKFLOW.md](WORKFLOW.md).
 
 ## Local operator audit
