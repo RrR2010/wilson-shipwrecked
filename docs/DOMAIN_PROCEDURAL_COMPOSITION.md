@@ -85,7 +85,11 @@ Useful defaults may include hardness, rigidity, flexibility, flammability, absor
 
 A material profile is not a realism simulator. Entity form may override material defaults when representative gameplay needs it.
 
-Decided, not implemented (#131, 2026-12-24): materials are a **behaviour layer**. A material defines tags and numeric characteristics. An object defines its own and may add to/subtract from the material's values or replace them. An object supports at least 2–3 materials (composite objects).
+Decided, not implemented (#131, 2026-12-24): materials are a **behaviour layer**. A material defines tags and numeric characteristics. An object defines its own and may add to/subtract from the material's values or replace them.
+
+- Each object or part has exactly one material.
+- An inseparable mixture is its own new material (fibre woven with clay is not fibre).
+- An object made of different materials is an **assembly**: its parts keep their identity, material, condition and behaviour. If a part is destroyed, the assembly falls back into its surviving source objects, so crafting works in both directions (see §5).
 
 ---
 
