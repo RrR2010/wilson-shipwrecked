@@ -13,6 +13,7 @@ enum Kind {
 	REMOVE_RELATION,
 	CHANGE_QUANTITY,
 	RECORD_EXECUTION_RECEIPT,
+	TRANSFORM,
 }
 
 var kind: int
@@ -55,6 +56,14 @@ func _init(
 			assert(object_role == &"", "CHANGE_QUANTITY does not use object role")
 			assert(value is int or value is float, "CHANGE_QUANTITY requires numeric delta")
 			assert(is_finite(float(value)), "CHANGE_QUANTITY requires finite delta")
+		Kind.TRANSFORM:
+			assert(semantic_id == null and object_role == &"", "TRANSFORM names only its subject and trigger")
+			assert(value is StringName and value != &"", "TRANSFORM requires a trigger")
+
+
+## Asks the World to turn the subject into whatever content declares for `trigger`.
+static func transform(p_subject_role: StringName, trigger: StringName):
+	return new(Kind.TRANSFORM, p_subject_role, null, trigger)
 
 
 static func change_quantity(p_subject_role: StringName, delta: Variant):

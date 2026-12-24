@@ -580,7 +580,7 @@ Objects: a rock pool (`container`, `drinkable`, unsealed), a fallen log (`absorb
 | 3. Log gets wet | WORLD, GRADUAL | `absorbent`, exposed | `moisture` rises | exists (environmental response) |
 | 4. Fungus appears | WORLD, INSTANT + seeded chance | `growth_substrate`, moisture high for a while | create fungus, its own entity, attached to the log (bridge until creation exists: a flag on the log) | missing: creation, chance, duration |
 | 5. Coconut struck | ACTOR (`strike`) | attempt: tool `impact_surface`; target `receives_impact` | outcomes: hard enough tool requests a transformation, else nothing; odds from tool, force and target; any sufficient impact counts | action part exists; outcome lists do not |
-| 6. Coconut opens | transformation | closed coconut definition | same id → opened coconut: `container`, `drinkable`, unsealed; stock COPY | missing |
+| 6. Coconut opens | transformation | closed coconut definition | same id → coconut half: `container`, `drinkable`, `edible`, unsealed; stock COPY | exists (headless, #150); `sealed` is not used by renewal |
 | 7. Rain again | rule of step 2 | unchanged | the opened coconut fills too | follows from 2 and 6 |
 
 Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviour code. Wilson does not know any of this until he perceives it.
@@ -594,13 +594,13 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Property and quantity predicates | exists | `domain/actions/requirement_predicate_evaluator.gd:77`, `:121`; no environment-condition predicate |
 | Instance override over definition value | exists | `domain/world/default_world_query.gd:29` |
 | Actor interaction (roles, requirements, duration, commit, effects, event) | exists | `domain/actions/action_definition.gd:18`, `action_resolution_definition.gd:11` |
-| Effects | partial | `domain/actions/action_effect.gd:10`: set property, relations, quantity, receipt; no create, destroy, transform |
+| Effects | partial | `domain/actions/action_effect.gd:10`: set property, relations, quantity, receipt, transform; no create or destroy |
 | Validated ordered effect batch | exists | `domain/world/default_world_command_port.gd:29` |
 | Gradual weather response | exists | `domain/world/environmental_response_advance_service.gd:59`; properties only, not quantity |
 | Renewal of quantity | exists (headless) | `domain/world/quantity_replenishment_advance_service.gd`; many definitions with own scarcity pools, weather/subject/partner conditions, keyed chance (#128) |
 | Threshold consequence | partial | `domain/world/relation_failure_advance_service.gd:33` (detach); `gradual_semantic_boundary_rule.gd` (event only) |
 | World advance order | partial | `application/simulation/environment_world_advance_service.gd:60` |
-| Transformation | missing | `entity_instance.gd:11` has an unused `TRANSFORMED` lifecycle; no command |
+| Transformation | exists (headless, #150) | `domain/content/transformation_definition.gd`, `domain/world/transformation_service.gd`; asked for by action outcomes only (no WORLD threshold rule yet); no by-products |
 | Runtime create / destroy | missing | entities are added only at bootstrap; no lifecycle command |
 | Materials | partial (headless, #152) | `domain/content/material_definition.gd`, `material_composition.gd`, `material_adjustment.gd`; no living-scene object uses one |
 | Assembly slots, validity, bindings | exists | `domain/physical/assembly_slot_definition.gd`, `assembly_validity_service.gd`, `assembly_binding_projection.gd:19` |
@@ -608,10 +608,10 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:25`, `need_driven_investigation_candidate_source.gd:33` (property-based). Object-specific: `authored_chest_opportunity_source.gd:41`, `authored_tool_opportunity_source.gd:39`, which also read World relations and properties |
 | Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions; perceivable-tag declarations and their read-only claim source exist (`domain/content/perceivable_tag.gd`, `application/simulation/perceivable_tag_claim_source.gd`, #141) but no candidate source consumes them yet |
 | Assembly break-apart and crafting | missing | optional flag exists (`assembly_slot_definition.gd:11`) |
-| Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only; no quantity effect or predicate, no renewal, no materials, no transformations |
+| Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only; no quantity effect or predicate |
 | Run seed for World chance | missing | `domain/world/weather_progression_service.gd:7-9` |
 | Content id migration | missing | — |
-| Derived capability/interaction graph | partial (headless report, #155) | `domain/content/capability_interaction_report.gd`; unused tags, unsatisfiable requirements, unprovided terms, isolated entities; gaining cycles not evaluated (no transformations yet) |
+| Derived capability/interaction graph | partial (headless report, #155) | `domain/content/capability_interaction_report.gd`; unused tags, unsatisfiable requirements, unprovided terms, isolated entities; transformations counted; gaining cycles not evaluated (content cannot yet say what nutrition, mass or a better value is) |
 
 ## 14.3 Implementation sequence
 
@@ -637,4 +637,4 @@ Outcomes come from systems and data, not from per-scene defaults:
 
 Open:
 
-1. **Food and water in one object** (one entity tracks one stock today): a further transformation into halves with pulp needs no new mechanism; two stocks on one object would.
+1. **Food and water in one object**: decided (2026-12-24) as halves, each holding water and pulp (`DOMAIN_MODEL.md` §12). One entity still tracks one stock: the water. Eating the pulp consumes nothing yet.

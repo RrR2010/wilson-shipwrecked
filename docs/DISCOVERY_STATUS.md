@@ -421,9 +421,17 @@ Not implemented: material-driven transformation or quantity, assembly parts that
 
 Flags: `unused_tag` (an admitted capability declared but read by no site; reserved capabilities are exempt and counted as awaiting a consumer), `unsatisfiable_requirement` (no combination of entities can meet a predicate, including self-contradictory ones; a non-optional or optional slot may be named), `unprovided_term` (a capability or category term no entity provides, even inside a satisfiable branch), `isolated_entity` (no capability, category or property is read or written by any site). A predicate with more than 16 free terms is counted as unanalysed, not passed.
 
-Not evaluated: `gaining_cycle`. The anti-cycle rules in `DOMAIN_OPERATIONS.md` concern transformations, which content cannot express yet (`transformation` is missing). Nothing is inferred for it; it is named in every report.
+Transformations are counted and link their source and result. Not evaluated: `gaining_cycle`. No transfer policy can raise a value (`scale` above 1 is rejected at load), but the other rules in `DOMAIN_OPERATIONS.md` §15 need content to declare which properties are nutrition, mass, freshness, wear or progress, which way is better and what a change consumes. Nothing is inferred for it; it is named in every report.
 
 Not modelled: role distinctness (two roles requiring the same capability may bind one entity), relation and quantity requirements (not provable from content alone, since placements and effects can satisfy them), and property requirements (treated as satisfiable). Proven by `tests/headless/capability_interaction_report_test.gd`, which triggers each flag once with inline fixtures, includes a clean pack, and reports the island fixture: all ten admitted tags are unused and all seven entities are isolated because the island declares no actions yet.
+
+## Transformation with transfer policies (#150; headless only)
+
+A `transformations` content array declares source, trigger, result and the transfer of quantity, state and relations (`DOMAIN_MODEL.md` §12). An outcome effect `transform` asks for a trigger; `TransformationService` changes the entity's definition in place through the World command port, and `ActionOutcomeSelector` skips an outcome whose subject has no form. A missing policy for anything content writes is rejected at load. The snapshot already stores each entity's `type_id`, so the schema is unchanged.
+
+`CoarseSightPerceptionSource` contradicts capabilities a thing no longer shows once it looks like another kind. The orchestrator now records experience before the step's learning, so an act is filed under the kind Wilson acted on. In `experience_island` the coconut turns into one half (drinkable, edible) and can no longer be split twice. The living scene is unchanged.
+
+Not implemented: by-products (#151), WORLD threshold transformations (burning from heat rather than from an action), pulp consumption.
 
 ## Experience ledger and generic candidate source (#145; headless only)
 

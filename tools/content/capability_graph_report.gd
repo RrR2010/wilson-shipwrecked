@@ -40,8 +40,8 @@ func _init() -> void:
 	for flag in report.flags:
 		print("FLAG %s %s: %s" % [flag.kind, flag.subject, flag.detail])
 	var counts: Dictionary = report.counts
-	print("SUMMARY flags=%d entities=%d sites=%d nodes=%d edges=%d isolated=%d reserved_awaiting_consumer=%d unanalysed_sites=%d" % [
-		report.flags.size(), counts.entities, counts.sites, counts.nodes, counts.edges,
+	print("SUMMARY flags=%d entities=%d transformations=%d sites=%d nodes=%d edges=%d isolated=%d reserved_awaiting_consumer=%d unanalysed_sites=%d" % [
+		report.flags.size(), counts.entities, counts.transformations, counts.sites, counts.nodes, counts.edges,
 		counts.isolated_entities, counts.reserved_awaiting_consumer, counts.unanalysed_sites,
 	])
 	print("NOT_EVALUATED %s" % ", ".join(report.not_evaluated))

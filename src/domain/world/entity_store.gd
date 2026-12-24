@@ -68,6 +68,19 @@ func set_place(entity_id: DomainId, place_id: DomainId) -> MutationResult:
 	return MutationResult.success(&"entity_place_set", entity)
 
 
+## Turns an entity into another definition in place: id and place stay.
+## `overrides` (property key -> value) replaces the instance state.
+func transform(entity_id: DomainId, type_id: DomainId, overrides: Dictionary, quantity: Variant) -> MutationResult:
+	type_id.assert_kind(DomainId.Kind.ENTITY_TYPE)
+	var entity := get_entity(entity_id)
+	if entity == null:
+		return MutationResult.failure(&"entity_not_found", [entity_id.sort_key()])
+	entity.type_id = type_id
+	entity.quantity = quantity
+	entity.replace_state_overrides(overrides)
+	return MutationResult.success(&"entity_transformed", entity)
+
+
 func set_property_override(entity_id: DomainId, property_id: DomainId, value: Variant) -> MutationResult:
 	var entity := get_entity(entity_id)
 	if entity == null:

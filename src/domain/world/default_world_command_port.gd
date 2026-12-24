@@ -16,14 +16,16 @@ const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd
 var _entities
 var _relations
 var _property_schema_query
+var _transformations
 
 
-func _init(entities, relations, property_schema_query = null) -> void:
+func _init(entities, relations, property_schema_query = null, transformations = null) -> void:
 	assert(entities != null, "DefaultWorldCommandPort requires EntityStore")
 	assert(relations != null, "DefaultWorldCommandPort requires WorldRelationStore")
 	_entities = entities
 	_relations = relations
 	_property_schema_query = property_schema_query
+	_transformations = transformations
 
 
 func apply_outcome(outcome):
@@ -32,7 +34,15 @@ func apply_outcome(outcome):
 	var relation_shadow: Dictionary = {}
 	var relation_pending: Dictionary = {}
 	var quantity_shadow: Dictionary = {}
+	## subject key -> the transformation found for it before the batch mutates anything.
+	var forms: Dictionary = {}
 	for effect in outcome.effects:
+		if _touches_any(effect, outcome.bindings, forms):
+			validation_errors.append("No effect may follow a transformation of its subject")
+			continue
+		if effect.kind == ActionEffect.Kind.TRANSFORM:
+			_validate_transformation(effect, outcome.bindings, validation_errors, forms)
+			continue
 		_validate_effect(effect, outcome, validation_errors, relation_shadow, relation_pending, quantity_shadow)
 	if not validation_errors.is_empty():
 		return WorldCommitResult.new(false, [], [], validation_errors)
@@ -40,7 +50,12 @@ func apply_outcome(outcome):
 	var mutation_results: Array = []
 	var change_set = SemanticChangeSet.new()
 	for effect in outcome.effects:
-		var result = _apply_effect(effect, outcome)
+		var result = null
+		if effect.kind == ActionEffect.Kind.TRANSFORM:
+			var subject = outcome.bindings.get_subject(effect.subject_role)
+			result = _transformations.apply(subject, forms[subject.key()], change_set)
+		else:
+			result = _apply_effect(effect, outcome)
 		mutation_results.append(result)
 		if result.ok:
 			_record_change(effect, outcome, change_set)
@@ -150,6 +165,25 @@ func _validate_effect(
 				errors.append("Insufficient quantity for sequential batch state: %s" % subject.sort_key())
 				return
 			quantity_shadow[quantity_key] = next_quantity
+
+
+func _validate_transformation(effect, bindings, errors: Array[String], forms: Dictionary) -> void:
+	if not bindings.has(effect.subject_role):
+		errors.append("Missing effect subject role: %s" % String(effect.subject_role))
+		return
+	var subject = bindings.get_subject(effect.subject_role)
+	var definition = null if _transformations == null else _transformations.find(subject, effect.value)
+	if definition == null:
+		errors.append("No transformation for %s on %s" % [String(effect.value), subject.sort_key()])
+		return
+	forms[subject.key()] = definition
+
+
+func _touches_any(effect, bindings, subjects: Dictionary) -> bool:
+	for role in [effect.subject_role, effect.object_role]:
+		if bindings.has(role) and subjects.has(bindings.get_subject(role).key()):
+			return true
+	return false
 
 
 func _apply_effect(effect, outcome):
