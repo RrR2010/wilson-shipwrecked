@@ -151,7 +151,7 @@ func _wire() -> void:
 		owners.drives, owners.experience, owners.run_random, runtime.action_execution,
 		owners.traits.curiosity, content.need_set()
 	)
-	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content)
+	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
 	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson())
 	commit = DecisionCommitCoordinator.new(owners.current_intention, owners.run_random)
 	var learner = BeliefLearningService.new()

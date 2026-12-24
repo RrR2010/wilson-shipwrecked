@@ -670,7 +670,10 @@ PROPERTY(subject, PropertyId, PropertyValue)
 RELATION(subject, RelationTypeId, object)
 EVENT(subject, EventDefinitionId, perceived_role)
 QUANTITY(subject, NonNegativeFiniteNumber)
+RELIEF(ActionId, need, expected relief, optional role + CapabilityId)
 ```
+
+`RELIEF` is general knowledge about an act rather than about a thing; identity is action, need, role and capability (the expected amount is not part of it). See `DOMAIN_OPERATIONS.md` §13, starting knowledge.
 
 Durable identity must be deterministic/persistence-stable and cannot fall back to arbitrary `predicate + Variant arguments` serialization.
 

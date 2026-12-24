@@ -13,6 +13,9 @@ enum Kind {
 	RELATION,
 	EVENT,
 	QUANTITY,
+	## General knowledge: this action relieves this need. About the action, not
+	## about any thing; it applies to whatever shows the named capability.
+	RELIEF,
 }
 
 ## Relation types that say where a subject is. Each subject has at most one current
@@ -68,6 +71,14 @@ func _init(
 			assert(not (value is float) or is_finite(value), "Quantity claim requires finite value")
 			assert(float(value) >= 0.0, "Quantity claim cannot be negative")
 			assert(object == null and role_name == &"", "Quantity claim carries only subject/value")
+		Kind.RELIEF:
+			subject.assert_kind(DomainId.Kind.ACTION)
+			assert(semantic_id != null, "Relief claim requires a need")
+			semantic_id.assert_kind(DomainId.Kind.SEMANTIC_CONCEPT)
+			assert((value is int or value is float) and float(value) > 0.0 and float(value) <= 1.0, "Expected relief must be within (0,1]")
+			assert((object == null) == (role_name == &""), "Relief claim names a role and its capability together")
+			if object != null:
+				object.assert_kind(DomainId.Kind.CAPABILITY)
 
 
 static func property_claim(p_subject, property_id, p_value: Variant):
@@ -86,12 +97,20 @@ static func quantity_claim(p_subject, p_quantity: Variant):
 	return new(Kind.QUANTITY, p_subject, null, p_quantity)
 
 
+## `p_expected_relief` is how much he expects it to help before having felt it; it
+## is not part of the claim's identity. Without a capability the knowledge is about
+## the action itself.
+static func relief_claim(p_action_id, p_need_id, p_expected_relief: Variant, p_role_name: StringName = &"", p_capability_id = null):
+	return new(Kind.RELIEF, p_action_id, p_need_id, p_expected_relief, p_capability_id, p_role_name)
+
+
 func tag() -> StringName:
 	match kind:
 		Kind.PROPERTY: return &"property_claim"
 		Kind.RELATION: return &"relation_claim"
 		Kind.EVENT: return &"event_claim"
 		Kind.QUANTITY: return &"quantity_claim"
+		Kind.RELIEF: return &"relief_claim"
 	return &"unknown_claim"
 
 
@@ -116,6 +135,9 @@ func key() -> StringName:
 			return StringName("event|%s|%s|role:%s" % [subject.sort_key(), semantic_id.sort_key(), String(role_name)])
 		Kind.QUANTITY:
 			return StringName("quantity|%s|%s" % [subject.sort_key(), SemanticValueKey.canonical(value)])
+		Kind.RELIEF:
+			var capability: String = "" if object == null else object.sort_key()
+			return StringName("relief|%s|%s|role:%s|%s" % [subject.sort_key(), semantic_id.sort_key(), String(role_name), capability])
 	assert(false, "Unsupported EpistemicClaim kind")
 	return &""
 

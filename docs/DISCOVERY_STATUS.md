@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **189 PASS / 189 TOTAL** on branch `runtime/128-renewal-weather` synced with main f11d4da (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 189 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
+Latest recorded strict local validation: **190 PASS / 190 TOTAL** on branch `runtime/starting-knowledge` from main 2b7cd79 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 190 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -360,7 +360,6 @@ the choice of profile in a running scene, and any consumer of traits outside hea
 thirst in a running scene (no candidate source, drink action content or consequence of extreme thirst)
 wants, emotions
 look as an action for requirements that are unknown rather than believed
-believed chance or relief before anything was felt (starting knowledge)
 last-seen locations, searching and the remembered-source peek in a running scene (built headless, below)
 suspecting a taker of a missing thing (the search accepts suspects; nothing chooses them)
 interaction contract: transformation, runtime create/destroy, assembly break-apart, weather renewal
@@ -430,7 +429,7 @@ Not modelled: role distinctness (two roles requiring the same capability may bin
 
 `ExperienceLedger` is Wilson's record per action and perceived kind of each participant: counts per perceived outcome, felt relief or harm, ages and freshness; monotony derives from it. At most 256 entries. It is persisted (`SimulationSnapshotService` v17, key `experience`; older development snapshots are refused).
 
-`ExperienceCandidateSource` is one generic source over authored actions, Wilson's beliefs, hands, needs and ledger. `BelievedRequirementEvaluator` applies the requirement grammar to beliefs with unknown distinct from false; only believed-true acts are offered. The only chaining is gathering (at most three fetches and one act). Relief is believed only after it was felt, on the same or a same-tag kind. No source names an object.
+`ExperienceCandidateSource` is one generic source over authored actions, Wilson's beliefs, hands, needs and ledger. `BelievedRequirementEvaluator` applies the requirement grammar to beliefs with unknown distinct from false; only believed-true acts are offered. The only chaining is gathering (at most three fetches and one act). Relief is believed after it was felt, on the same or a same-tag kind, or from starting knowledge (below). No source names an object.
 
 Around it: `CoarseSightPerceptionSource` (kind and look tags of co-located things not inside something; handle tags of held things), `ExperienceRecorder` (writes only acts whose participants he all perceived), `DecisionCoreRouter`, and execution ids taken from the persisted decision counter so they stay unique after a load.
 
@@ -452,7 +451,17 @@ Actions may declare `"expressive": true` with a `"pose"` (load rejects a missing
 
 Effort has one formula, `DecisionRules.effort_value(distance, fetches, tiredness)`: walk plus 0.05 per fetch plus 0.10 x tiredness, at most 0.25. The canon names these inputs but not how they combine; the sum is a calibration start. The experience source passes distance 0 (it only sees what is around him).
 
-Observed in `experience_island.json` (seed 1, explorer): no whim occurs in the default trace. Energy has nothing to relieve it, so from about 165 s tiredness holds focus at 1, which leaves a whim worth less than idling just as stimulation opens the rung. Before that, stimulation is too low for reach 0.60. A test island needs a way to rest that Wilson believes in (starting knowledge) before whims can be calibrated. Proven by `tests/headless/reach_whims_test.gd`.
+Observed in `experience_island.json` (seed 1, explorer): no whim occurs in the default trace. Energy has nothing to relieve it, so from about 165 s tiredness holds focus at 1, which leaves a whim worth less than idling just as stimulation opens the rung. Before that, stimulation is too low for reach 0.60. This predates starting knowledge and the rest action (below). Proven by `tests/headless/reach_whims_test.gd`.
+
+---
+
+## Starting knowledge (#131; headless only)
+
+A scenario's optional `knowledge` list seeds `RELIEF` beliefs through `ScenarioLayoutLoader` and the deterministic bootstrap (unknown action, role or need is refused). Contract: `DOMAIN_OPERATIONS.md` §13. `experience_island.json` gives rest → energy, drink + `drinkable` → thirst, eat + `edible` → hunger (confidence 0.8, expected relief 0.3) and now has a `rest` action (relief 0.62, 4.8 s). No scene declares any, so the living scene is unchanged. Proven by `tests/headless/starting_knowledge_test.gd`.
+
+Seed 1, one simulated hour, all three profiles: he rests 36 times and ends between 0.04 and 0.54 energy (before: stuck at 1.0); about 255 choices instead of 120; 6 whims each (the canon expects 2-4). Not tuned.
+
+Open calibration point, older than this: the ledger averages felt relief after clamping, so trying something while the need is low (resting barely tired) lowers what he expects of it until better experiences outweigh it.
 
 ---
 

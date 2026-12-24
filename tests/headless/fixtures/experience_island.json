@@ -15,7 +15,8 @@
 		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "licked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
-		{"id": "balanced", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
+		{"id": "balanced", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "rested", "perceptible_roles": ["actor"], "modalities": ["vision"]}
 	],
 	"entities": [
 		{
@@ -50,6 +51,11 @@
 		}
 	],
 	"actions": [
+		{
+			"id": "rest",
+			"roles": ["actor"],
+			"requirements": {"kind": "all_of"}
+		},
 		{
 			"id": "drink",
 			"roles": ["actor", "target"],
@@ -105,6 +111,7 @@
 		}
 	],
 	"resolutions": [
+		{"id": "rest_default", "action": "rest", "duration": 4.8, "commit_fraction": 0.64, "event": "rested", "effects": []},
 		{
 			"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken",
 			"effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]
@@ -130,6 +137,7 @@
 		}
 	],
 	"need_reliefs": [
+		{"need": "energy", "action": "rest", "event": "rested", "amount": 0.62},
 		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"},
 		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
 		{"need": "stimulation", "action": "tap", "event": "tapped", "amount": 0.15},
@@ -142,6 +150,11 @@
 		"name": "experience_island",
 		"gameplay_seed": 145,
 		"wilson_place": "beach",
+		"knowledge": [
+			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3}
+		],
 		"placements": [
 			{"id": "spring_1", "type": "spring", "place": "beach"},
 			{"id": "bush_1", "type": "berry_bush", "place": "beach"},

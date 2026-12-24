@@ -518,6 +518,15 @@ One generic source covers the ledger and attempt rows; it replaces `AuthoredChes
 
 Physical legality is still decided by attemptability when the action starts: a wrong belief produces a failed attempt and new evidence, not a silently missing candidate.
 
+## Starting knowledge (implemented headless)
+
+What Wilson believes when a run begins is data: a list of "this action relieves this need", either by itself or with whatever shows a named capability in one role (`action`, `need`, `confidence`, `expected_relief`, optionally `role` + `capability`). It is a `RELIEF` claim in `BeliefStore`, seeded through the common bootstrap and persisted like any belief. He discovers everything else.
+
+- It applies by what he perceives: a thing added later only as content that shows the capability is covered; one that does not show it is not. It never reads World truth.
+- It counts as evidence he has not lived: the act sits on the `similar` rung until his ledger holds it, and the need still has no *familiar* solution for reach.
+- Believed chance: the claim counts as one observation of weight 1 and value `confidence`, beside his own and same-tag experience. `expected_relief` gives the size until he has felt it; then felt amounts replace it.
+- A try of his own made while the need pressed (above 0.45) revises it: felt relief supports, nothing felt contradicts more sharply (`GUARDS_AND_CALIBRATION.md` §11.7). A refused start teaches nothing about it.
+
 ## Mental state (derived per decision)
 
 ```text

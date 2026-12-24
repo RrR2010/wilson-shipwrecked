@@ -7,20 +7,25 @@ extends RefCounted
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const KnowledgeRevision = preload("res://src/domain/cognition/relief_knowledge_revision.gd")
+const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 
 var _ledger
 var _beliefs
 var _content
+var _drives
+var _revision = KnowledgeRevision.new()
 var _actor_role: StringName
 ## What the last step recorded, for traces.
 var last_recorded: Array = []
 
 
-func _init(ledger, beliefs, content, actor_role: StringName = &"actor") -> void:
-	assert(ledger != null and beliefs != null and content != null, "ExperienceRecorder requires ledger, beliefs and content")
+func _init(ledger, beliefs, content, drives, actor_role: StringName = &"actor") -> void:
+	assert(ledger != null and beliefs != null and content != null and drives != null, "ExperienceRecorder requires ledger, beliefs, content and needs")
 	_ledger = ledger
 	_beliefs = beliefs
 	_content = content
+	_drives = drives
 	_actor_role = actor_role
 
 
@@ -61,6 +66,11 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 				else:
 					harm += applied["delta"]
 		var outcome: StringName = observed.event_type.value
+		# Only a try that happened, with its felt result at hand, tests what he knew.
+		if drive_result != null and drive_result.ok and observed.execution_id == outcome_execution_id \
+				and outcome != ContentRegistry.ATTEMPT_REJECTED_EVENT:
+			for evidence in _revision.derive(_beliefs, believed, action.id.value, observed, relief, _drives):
+				_beliefs.apply_evidence(evidence)
 		var is_new: bool = _ledger.record(action.id.value, kinds, outcome, relief, minf(1.0, harm))
 		last_recorded.append({"action": action.id.value, "kinds": kinds, "outcome": outcome, "relief": relief, "new": is_new})
 	return last_recorded
