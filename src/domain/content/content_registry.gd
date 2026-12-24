@@ -10,6 +10,9 @@ const MaterialDefinition = preload("res://src/domain/content/material_definition
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const NeedSet = preload("res://src/domain/content/need_set.gd")
 const EventDefinition = preload("res://src/domain/content/event_definition.gd")
+const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
+const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
+const TransformationCoverage = preload("res://src/domain/content/transformation_coverage.gd")
 
 ## Built-in event of an act that could not start or did nothing: Wilson sees that
 ## his try came to nothing, and no reason why.
@@ -37,6 +40,7 @@ var _relation_failure_definitions: Dictionary = {}
 var _need_definitions: Dictionary = {}
 var _need_relief_definitions: Dictionary = {}
 var _wilson_profile_definitions: Dictionary = {}
+var _transformation_definitions: Dictionary = {}
 var _attempt_rejected_definition = null
 var _sealed := false
 
@@ -169,6 +173,20 @@ func register_relation_failure_definition(definition) -> MutationResult:
 	return _register_named_definition(_relation_failure_definitions, definition, &"relation_failure_definition_registered", &"duplicate_relation_failure_definition")
 
 
+func register_transformation_definition(definition) -> MutationResult:
+	return _register_named_definition(_transformation_definitions, definition, &"transformation_definition_registered", &"duplicate_transformation_definition")
+
+
+func transformation_definitions() -> Array:
+	return _sorted_named_definitions(_transformation_definitions)
+
+
+## Candidates in stable id order; the first whose requirement holds applies.
+func transformations_for(source_type: DomainId, trigger: StringName) -> Array:
+	return transformation_definitions().filter(func(definition):
+		return definition.trigger == trigger and definition.source_type.equals(source_type))
+
+
 ## A need added on top of the core needs.
 func register_need_definition(definition) -> MutationResult:
 	if not _sealed and NeedSet.core().has(definition.id):
@@ -243,6 +261,9 @@ func seal() -> MutationResult:
 	var need_validation = _validate_needs()
 	if not need_validation.ok:
 		return need_validation
+	var transformation_validation = _validate_transformations()
+	if not transformation_validation.ok:
+		return transformation_validation
 	_attempt_rejected_definition = _build_attempt_rejected_definition()
 	_sealed = true
 	return MutationResult.success(&"content_registry_sealed")
@@ -364,6 +385,51 @@ func _is_valid_renewal_predicate(predicate, role: StringName) -> bool:
 	return predicate.role_name == role
 
 
+## Every transfer must be declared, and every transform effect must ask for a trigger
+## that exists, last among the effects on its subject.
+func _validate_transformations() -> MutationResult:
+	var triggers: Dictionary = {}
+	for definition in transformation_definitions():
+		var label := String(definition.id)
+		var source = _entity_definitions.get(definition.source_type.key())
+		if source == null or not _entity_definitions.has(definition.result_type.key()):
+			return MutationResult.failure(&"missing_entity_definition", ["Transformation %s names an unknown source or result" % label])
+		if definition.source_type.equals(definition.result_type):
+			return MutationResult.failure(&"invalid_transformation", ["Transformation %s results in its own source" % label])
+		if definition.requirement != null and not _is_valid_renewal_predicate(definition.requirement, &"subject"):
+			return MutationResult.failure(&"invalid_transformation_requirement", ["Transformation %s has an invalid requirement about role subject" % label])
+		for key in definition.property_policies:
+			var property_definition = _property_definitions.get(key)
+			if property_definition == null:
+				return MutationResult.failure(&"missing_property_definition", ["Transformation %s has a policy for unknown property %s" % [label, String(key)]])
+			if definition.property_policies[key]["policy"] == TransformationDefinition.Policy.SCALE \
+					and property_definition.value_family != PropertyDefinition.ValueFamily.NUMBER:
+				return MutationResult.failure(&"invalid_transformation", ["Transformation %s scales the non-numeric %s" % [label, String(key)]])
+		var written: Dictionary = TransformationCoverage.written_on(source, self)
+		for family in [["property", written["properties"], definition.property_policies], ["relation", written["relations"], definition.relation_policies]]:
+			for key in family[1]:
+				if not family[2].has(key):
+					return MutationResult.failure(&"missing_transfer_policy", [
+						"Transformation %s has no %s policy for %s, written by %s" % [label, family[0], String(key), family[1][key]]
+					])
+		triggers[definition.trigger] = true
+	for resolution in action_resolution_definitions():
+		var roles: Array[StringName] = _action_definitions[resolution.action_id.key()].roles
+		for outcome in resolution.outcomes:
+			var transformed: Dictionary = {}
+			for effect in outcome.effects:
+				if transformed.has(effect.subject_role) or transformed.has(effect.object_role):
+					return MutationResult.failure(&"effect_after_transformation", ["%s changes a thing after transforming it" % String(resolution.definition_id)])
+				if effect.kind != ActionEffect.Kind.TRANSFORM:
+					continue
+				if not roles.has(effect.subject_role):
+					return MutationResult.failure(&"unknown_effect_role", ["%s transforms a role the action lacks: %s" % [String(resolution.definition_id), String(effect.subject_role)]])
+				if not triggers.has(effect.value):
+					return MutationResult.failure(&"unknown_transformation_trigger", ["No transformation declares the trigger %s" % String(effect.value)])
+				transformed[effect.subject_role] = true
+	return MutationResult.success(&"transformations_valid")
+
+
 func _build_attempt_rejected_definition():
 	var seen: Dictionary = {}
 	for action in _action_definitions.values():
@@ -402,6 +468,11 @@ func get_property_definition(property_id):
 	assert(property_id != null, "get_property_definition requires PropertyId")
 	property_id.assert_kind(DomainId.Kind.PROPERTY)
 	return _property_definitions.get(property_id.key())
+
+
+## By DomainId.key(), as entity state overrides are stored.
+func property_definition_by_key(key: StringName):
+	return _property_definitions.get(key)
 
 
 func validate_property_value(property_id, value: Variant) -> bool:

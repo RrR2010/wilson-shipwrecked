@@ -480,45 +480,50 @@ Supported effect batches must be validated as a prospective ordered batch before
 
 # 12. Transformations
 
-```text
-TransformationDefinition
-  id
-  source_requirements
-  trigger outcome semantics
-  result EntityTypeId
-  transfer policy
-```
+The generic interaction decides what happened physically; the transformation describes how a particular content form changes. Implemented (#150, headless; `tests/headless/transformation_test.gd`).
 
-The generic interaction decides what happened physically; the transformation describes how a particular content form changes.
+- a state change that changes capabilities is a transformation into another definition. The transformed object **stays the same entity** (same entity id; its definition changes). By-products are new entities;
+- each stateful property has an explicit transfer policy, validated at load;
+- a transformation may yield a primary result plus by-products (e.g. burning → burnt form + ash). By-products need runtime entity creation, which does not exist yet (#151); content that declares them is rejected.
 
-Transfer policy explicitly controls location, quantity, selected relations/history continuity and whitelisted state. Do not copy arbitrary state wholesale.
+Operator decisions (2026-12-24): opening a coconut leads to two halves; each holds water, has pulp to eat and can later serve as a container. Until by-products exist, the coconut turns into **one** half, keeping its identity and what Wilson remembers of it; the second half is born as a by-product in build step 14.
 
-Decided, not implemented (#131, 2026-12-24):
+## Declaration
 
-- a state change that changes capabilities is a transformation into another definition. The transformed object **stays the same entity** (same entity id; its definition changes), e.g. closed coconut → opened coconut. By-products are new entities;
-- each stateful property has an explicit transfer policy: copy, scale, reset or drop; validated at load;
-- a transformation may yield a primary result plus by-products (e.g. burning → burnt form + ash). By-products need runtime entity creation, which does not exist yet;
-- where a transformation is declared is open.
-
-Contract (#131, NOT IMPLEMENTED). `source_requirements` selects by source definition and predicate; "trigger outcome semantics" is the interaction outcome that asks for it.
+A transformation is its own content record. An interaction outcome asks for a **trigger** and names neither source nor result:
 
 ```text
-TransformationDefinition
+outcome effect:  {"kind": "transform", "subject_role": "target", "trigger": "split"}
+
+transformations:
   id
-  source definition + requirements
-  trigger            interaction outcome, from any cause (no actor list)
-  result definition
-  property transfer  per stateful property: COPY | SCALE(factor) | RESET | DROP
-  quantity transfer  COPY | SCALE(factor) | RESET | DROP
-  relation transfer  per relation type: KEEP | REMOVE
-  by-products        bounded list: definition, count, initial state, placement
+  source        definition
+  trigger       name an outcome effect asks for, from any cause (no actor list)
+  result        definition
+  requirement?  predicate about the role "subject"
+  quantity      "copy" | {"scale": f} | "reset" | "drop"
+  properties    {property: "copy" | {"scale": f} | "reset" | "drop"}
+  relations     {relation type: "keep" | "remove"}
 ```
 
-- Entity id and place are unchanged. Only `type_id` and the transferred state change, in one validated World command. `Lifecycle.TRANSFORMED` is not used for this in-place change.
-- **Stateful property:** any property some rule, effect, process or assembly derivation can write on an instance of the source. Content load rejects a transformation that leaves one without a policy.
-- `RESET` removes the instance override, so the result definition (and its material) supplies the value. `COPY` and `SCALE` are clamped to the property's bounds; `SCALE` is numeric only and its factor is within `[0, 1]`.
-- A kept relation must still be admissible for the result definition; otherwise it is removed by the same command (for example an assembly slot that no longer accepts the component).
-- Beliefs are not rewritten: Wilson learns the new properties only through perception. Associations and history keyed by entity id stay with the entity.
+Declaring it on the outcome would make one action name its result, so a second breakable thing would need a second action. Declaring it on the child cannot say what happens to the parent's state. With triggers, one strike serves every object that declares a `split` form, and a `burn` form is content only.
+
+- Among definitions with the same source and trigger, the first by id whose requirement holds applies.
+- An outcome asking for a transformation its subject has no form for is not selectable; the ordered list falls through.
+- Entity id and place are unchanged. Only `type_id`, quantity, property overrides and relations change, in one validated World command. `Lifecycle.TRANSFORMED` is not used for this in-place change.
+- No effect of the same outcome may touch the subject after its transformation.
+
+## Transfer policy
+
+- Policies act on instance state (property overrides). `reset` and `drop` both remove a property override, so the result definition (and its material) supplies the value. State with no declared policy is not carried over.
+- `copy` and `scale` keep the override; `scale` is numeric only, its factor is within `[0, 1]`, and the value is clamped to the property's bounds.
+- Quantity: `copy` keeps it, `scale` multiplies (whole stocks round down), `reset` leaves a tracked stock empty, `drop` stops tracking it. The policy is always required.
+- **Stateful property:** any property an action effect, renewal, environmental response, dynamic process or derivation can write on an instance of the source. A writer is excluded only when it requires a capability or category the source lacks. Content load rejects a transformation that leaves one without a policy. The same holds for relation types an action effect can create with the source (other than as actor).
+- Relations with no declared policy stay. A kept relation that fills an assembly slot is removed when the result fits no slot of that id.
+
+## Perception
+
+Beliefs are not rewritten by the World: Wilson learns the new form only through perception. Associations and history keyed by entity id stay with the entity. When a look shows another kind than he believed, the capabilities he believed the thing had and the look does not show are contradicted by that look; property beliefs without a perceived replacement are left as they are. What he did is recorded against the kind he believed when he did it.
 
 ---
 

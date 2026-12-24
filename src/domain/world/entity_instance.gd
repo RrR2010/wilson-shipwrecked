@@ -57,6 +57,10 @@ func clear_property_override(property_id: DomainId) -> void:
 	_state_overrides.erase(property_id.key())
 
 
+func replace_state_overrides(overrides: Dictionary) -> void:
+	_state_overrides = overrides.duplicate(true)
+
+
 func state_overrides() -> Dictionary:
 	return _state_overrides.duplicate(true)
 

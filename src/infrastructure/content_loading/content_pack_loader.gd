@@ -35,6 +35,9 @@ const WilsonProfileDefinition = preload("res://src/domain/content/wilson_profile
 const DriveConsequenceDefinition = preload("res://src/domain/cognition/drive_consequence_definition.gd")
 const QuantityReplenishmentDefinition = preload("res://src/domain/world/quantity_replenishment_definition.gd")
 const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
+const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
+
+const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement"]
 
 const RENEWAL_KEYS: Array[String] = [
 	"id", "capacity_property", "progress_property", "seconds_empty_to_full", "scarcity_threshold",
@@ -87,6 +90,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_actions(pack.get("actions", []), registry)
 	if not result.ok: return result
 	result = _load_resolutions(pack.get("resolutions", []), registry)
+	if not result.ok: return result
+	result = _load_transformations(pack.get("transformations", []), registry)
 	if not result.ok: return result
 	result = _load_needs(pack.get("needs", []), registry)
 	if not result.ok: return result
@@ -512,6 +517,66 @@ func _load_renewals(records, registry) -> MutationResult:
 	return MutationResult.success(&"content_renewals_loaded")
 
 
+## Transfer policies (DOMAIN_MODEL.md §12). Unknown fields are rejected; missing
+## policies for what content writes are found when the registry is sealed.
+func _load_transformations(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("transformations must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has_all(["id", "source", "trigger", "result", "quantity"]):
+			return _shape_failure("transformation requires id, source, trigger, result and quantity")
+		for key in record:
+			if not TRANSFORMATION_KEYS.has(String(key)):
+				return _shape_failure("transformation has unknown field %s" % String(key))
+		for key in ["id", "source", "trigger", "result"]:
+			if not _is_name(record[key]):
+				return _shape_failure("transformation %s must be a non-empty string" % key)
+		var quantity = _parse_transfer_policy(record["quantity"])
+		if not quantity.ok: return quantity
+		var properties = record.get("properties", {})
+		var relations = record.get("relations", {})
+		if not (properties is Dictionary) or not (relations is Dictionary):
+			return _shape_failure("transformation properties and relations must be Dictionaries")
+		var property_policies: Dictionary = {}
+		for property_name in properties:
+			var policy = _parse_transfer_policy(properties[property_name])
+			if not policy.ok: return policy
+			property_policies[DomainId.property(StringName(property_name)).key()] = policy.value
+		var relation_policies: Dictionary = {}
+		for relation_name in relations:
+			var index: int = ["keep", "remove"].find(str(relations[relation_name]))
+			if index < 0:
+				return MutationResult.failure(&"unknown_relation_policy", [str(relations[relation_name])])
+			relation_policies[DomainId.relation_type(StringName(relation_name)).key()] = index
+		var requirement = null
+		if record.has("requirement"):
+			var predicate_result = _parse_renewal_predicate(record["requirement"])
+			if not predicate_result.ok: return predicate_result
+			requirement = predicate_result.value
+		var result = registry.register_transformation_definition(TransformationDefinition.new(
+			StringName(record["id"]), DomainId.entity_type(StringName(record["source"])), StringName(record["trigger"]),
+			DomainId.entity_type(StringName(record["result"])), property_policies, quantity.value, relation_policies, requirement
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_transformations_loaded")
+
+
+## "copy", "reset", "drop" or {"scale": factor within [0,1]}.
+func _parse_transfer_policy(record) -> MutationResult:
+	if record is Dictionary:
+		var factor = record.get("scale")
+		if record.size() != 1 or not _is_number(factor) or float(factor) < 0.0 or float(factor) > 1.0:
+			return _shape_failure("scale policy requires a factor within [0,1]")
+		return MutationResult.success(&"policy_parsed", {"policy": TransformationDefinition.Policy.SCALE, "factor": float(factor)})
+	var policies := {
+		"copy": TransformationDefinition.Policy.COPY,
+		"reset": TransformationDefinition.Policy.RESET,
+		"drop": TransformationDefinition.Policy.DROP,
+	}
+	if not policies.has(str(record)):
+		return MutationResult.failure(&"unknown_transfer_policy", [str(record)])
+	return MutationResult.success(&"policy_parsed", {"policy": policies[str(record)], "factor": 1.0})
+
+
 func _parse_renewal_conditions(records) -> MutationResult:
 	if not (records is Array): return _shape_failure("renewal conditions must be an Array")
 	var conditions: Array = []
@@ -827,6 +892,10 @@ func _parse_effect(record) -> MutationResult:
 				qualifier_result.value,
 				StringName(record["object_role"])
 			))
+		"transform":
+			if record.size() != 3 or not _is_name(record.get("trigger")):
+				return _shape_failure("transform requires exactly subject_role and trigger")
+			return MutationResult.success(&"effect_parsed", ActionEffect.transform(StringName(record["subject_role"]), StringName(record["trigger"])))
 	return MutationResult.failure(&"unknown_effect_kind", [kind])
 
 

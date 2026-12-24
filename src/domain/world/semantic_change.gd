@@ -3,7 +3,7 @@ extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
-enum Kind { PROPERTY, RELATION, QUANTITY }
+enum Kind { PROPERTY, RELATION, QUANTITY, TYPE }
 
 var kind: int
 var subject
@@ -28,12 +28,18 @@ func _init(p_kind: int, p_subject, p_semantic_id = null, p_object = null) -> voi
 			assert(object != null, "Relation change requires object")
 		Kind.QUANTITY:
 			assert(semantic_id == null and object == null, "Quantity change carries only subject")
+		Kind.TYPE:
+			assert(semantic_id == null and object == null, "Type change carries only subject")
 
 static func property_change(p_subject, property_id):
 	return new(Kind.PROPERTY, p_subject, property_id)
 
 static func relation_change(p_subject, relation_type, p_object):
 	return new(Kind.RELATION, p_subject, relation_type, p_object)
+
+## The subject now has another definition: everything derived from it is stale.
+static func type_change(p_subject):
+	return new(Kind.TYPE, p_subject)
 
 static func quantity_change(p_subject):
 	return new(Kind.QUANTITY, p_subject)
