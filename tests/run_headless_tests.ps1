@@ -72,6 +72,9 @@ function Start-TestProcess($test) {
     $arguments = "--headless --path `"$repoRoot`" $fixedFpsArgs--script $relativeScript"
     $process = Start-Process -FilePath $Godot -ArgumentList $arguments -WorkingDirectory $repoRoot `
         -RedirectStandardOutput $stdout -RedirectStandardError $stderr -NoNewWindow -PassThru
+    # Windows PowerShell 5.1: ExitCode is only retained if the process handle was
+    # read once while the process is alive. Without this, ExitCode is empty later.
+    $null = $process.Handle
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
     return [PSCustomObject]@{
         Name = $testName
@@ -134,7 +137,12 @@ foreach ($test in $tests) {
     $passCount = ([regex]::Matches($output, "(?m)^$([regex]::Escape($expectedPass))$")).Count
 
     $reasons = @()
-    if ($exitCode -ne 0) { $reasons += "exit=$exitCode" }
+    if ($null -eq $exitCode) {
+        # Never treat an unknown exit code as success or as a numeric failure.
+        $reasons += "exit code unavailable"
+    } elseif ($exitCode -ne 0) {
+        $reasons += "exit=$exitCode"
+    }
     if ($hasScriptError) { $reasons += "SCRIPT ERROR" }
     if ($hasParseCompileError) { $reasons += "parse/compile error" }
     if ($hasGodotError) { $reasons += "Godot ERROR" }
