@@ -239,18 +239,22 @@ func _add_need_reasons(reasons: Array, own, similar: Array, known: Dictionary) -
 		if need_pressure <= 0.0:
 			continue
 		var own_count: int = 0 if own == null else own.total()
-		var own_felt: Array = [0, 0.0] if own == null else own.relief.get(need_id, [0, 0.0])
+		var own_felt: Array = [0, 0.0, 0, 0.0] if own == null else own.relief.get(need_id, [0, 0.0, 0, 0.0])
 		var felt: int = own_felt[0]
 		var total_drop: float = own_felt[1]
+		var whole: int = own_felt[2]
+		var cut_drop: float = own_felt[3]
 		var borrowed_count := 0
 		var borrowed_felt := 0
 		for entry in similar:
-			var held: Array = entry.relief.get(need_id, [0, 0.0])
+			var held: Array = entry.relief.get(need_id, [0, 0.0, 0, 0.0])
 			borrowed_count += entry.total()
 			borrowed_felt += held[0]
 			if own_felt[0] == 0:
 				felt += held[0]
 				total_drop += held[1]
+				whole += held[2]
+				cut_drop = maxf(cut_drop, held[3])
 		var borrowed_weight := BORROWED_WEIGHT if borrowed_count > 0 else 0.0
 		var borrowed_rate := 0.0 if borrowed_count == 0 else float(borrowed_felt) / borrowed_count
 		var knowledge = known.get(need_id)
@@ -261,7 +265,9 @@ func _add_need_reasons(reasons: Array, own, similar: Array, known: Dictionary) -
 		if support <= 0.0 or (felt == 0 and knowledge == null):
 			continue
 		var chance: float = support / (own_count + borrowed_weight + knowledge_weight)
-		var drop: float = knowledge["expected"] if felt == 0 else total_drop / felt
+		# As ExperienceLedger.Entry.expected_drop, over the pooled experience.
+		var drop: float = total_drop / whole if whole > 0 else (0.0 if knowledge == null else knowledge["expected"])
+		drop = maxf(drop, cut_drop)
 		var share := Rules.deficit_share(_drives.value(need_id), drop)
 		var value := Rules.need_relief(need_pressure, share, chance)
 		var term: int = Rules.Term.BODILY_NEED

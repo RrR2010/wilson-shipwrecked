@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **190 PASS / 190 TOTAL** on branch `runtime/starting-knowledge` from main 2b7cd79 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 190 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v17.
+Latest recorded strict local validation: **194 PASS / 194 TOTAL** on branch `runtime/147-agenda-wants` synced with main 32ae6fe (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 194 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v18.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -311,7 +311,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v17
+SimulationSnapshotService schema:      v18
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -352,13 +352,14 @@ Do not implement these merely to clear a backlog.
 
 ## Accepted and not implemented (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 7 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags; and the headless decision core, step executor, experience ledger, rungs, expressive actions and suggestion rung described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 8 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags; and the headless decision core, step executor, experience ledger, rungs, expressive actions and suggestion rung described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
 
 ```text
 decision core wired into a running scene (the router still takes the maximum by fixed scope precedence)
 the choice of profile in a running scene, and any consumer of traits outside headless tests
 thirst in a running scene (no candidate source, drink action content or consequence of extreme thirst)
-wants, emotions
+emotions
+agenda wants in a running scene (built headless, below)
 look as an action for requirements that are unknown rather than believed
 last-seen locations, searching and the remembered-source peek in a running scene (built headless, below)
 suspecting a taker of a missing thing (the search accepts suspects; nothing chooses them)
@@ -395,7 +396,7 @@ The living scene wires neither `LocationPerceptionSource` nor the peek, so it be
 
 `src/domain/cognition/decision_core.gd` implements `DOMAIN_OPERATIONS.md` §13 worth terms, mental state (focus, reach), merging, routing, "what now?" (keyed draw over `RunRandomState`) and "is this worth stopping for?", with a replayable trace (`DecisionRecord`). The §2.13 worked cases of the consumed proposal are regression tests.
 
-The ledger slice below feeds it headless; `DecisionRouter`, `DecisionCandidate` and the current scene are unchanged. Believed chance, unknown, monotony, emotion, suggestion trust and rung are plain inputs. Rung and the suggestion rung shift are supplied since step 7 (below). Wants, the want bonus and agenda clearing are not implemented.
+The ledger slice below feeds it headless; `DecisionRouter`, `DecisionCandidate` and the current scene are unchanged. Believed chance, unknown, monotony, emotion, suggestion trust and rung are plain inputs. Rung and the suggestion rung shift are supplied since step 7 (below). Wants, the want bonus and agenda clearing are step 8 (below).
 
 ---
 
@@ -435,7 +436,7 @@ Not implemented: by-products (#151), WORLD threshold transformations (burning fr
 
 ## Experience ledger and generic candidate source (#145; headless only)
 
-`ExperienceLedger` is Wilson's record per action and perceived kind of each participant: counts per perceived outcome, felt relief or harm, ages and freshness; monotony derives from it. At most 256 entries. It is persisted (`SimulationSnapshotService` v17, key `experience`; older development snapshots are refused).
+`ExperienceLedger` is Wilson's record per action and perceived kind of each participant: counts per perceived outcome, felt relief or harm, ages and freshness; monotony derives from it. At most 256 entries. It is persisted (key `experience`, added in `SimulationSnapshotService` v17; older development snapshots are refused).
 
 `ExperienceCandidateSource` is one generic source over authored actions, Wilson's beliefs, hands, needs and ledger. `BelievedRequirementEvaluator` applies the requirement grammar to beliefs with unknown distinct from false; only believed-true acts are offered. The only chaining is gathering (at most three fetches and one act). Relief is believed after it was felt, on the same or a same-tag kind, or from starting knowledge (below). No source names an object.
 
@@ -469,7 +470,13 @@ A scenario's optional `knowledge` list seeds `RELIEF` beliefs through `ScenarioL
 
 Seed 1, one simulated hour, all three profiles: he rests 36 times and ends between 0.04 and 0.54 energy (before: stuck at 1.0); about 255 choices instead of 120; 6 whims each (the canon expects 2-4). Not tuned.
 
-Open calibration point, older than this: the ledger averages felt relief after clamping, so trying something while the need is low (resting barely tired) lowers what he expects of it until better experiences outweigh it.
+A relief cut short because the need ran out now counts as felt but stays out of the average size, setting only its lower bound (#147; `tests/headless/clamped_relief_test.gd`). The figures above predate that.
+
+---
+
+## Agenda wants (#147; headless only)
+
+`CurrentIntentionStore` owns up to three wants beside the current and suspended intentions; `AgendaPolicy` holds the pure rules and `DecisionCoreRouter` proposes changes that `DecisionCommitCoordinator` applies. Contract: `DOMAIN_OPERATIONS.md` §13. Losing runners-up of a draw and jumped-from activities are kept, compete with a bonus, fade after 300 s, are cleared by an overwhelming bodily need and return only by winning. Exits of the current, suspended and wanted entries carry a reason (diagnostics, not saved). Wants are persisted (`SimulationSnapshotService` v18, key `wants`; older development snapshots are refused). The trace prints them and its rig now interrupts the running act on a jump. No running scene uses the router, so the living scene is unchanged. Emotion clearing waits for step 9. Proven by `agenda_wants_test.gd` and `agenda_persistence_test.gd`.
 
 ---
 

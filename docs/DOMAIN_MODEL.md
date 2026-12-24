@@ -758,7 +758,7 @@ Agenda (IntentionalState)
   wants[<= 3]  goal, bindings, reason, strength, expiry
 ```
 
-Implemented today: `current` and the one suspended slot. Steps and wants are not.
+Implemented today: `current`, the one suspended slot, activity steps and wants (headless decision core only; `DOMAIN_OPERATIONS.md` §13).
 
 An intention is a purposeful semantic objective; an action is concrete execution toward it. Wants are bounded interests, not a stack or an execution queue: they never restore themselves.
 

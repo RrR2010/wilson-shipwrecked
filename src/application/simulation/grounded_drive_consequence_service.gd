@@ -73,6 +73,8 @@ func apply_grounded(outcome, world_commit_result):
 			"previous": previous,
 			"current": next_value,
 			"delta": next_value - previous,
+			# The need ran out before the whole benefit was taken.
+			"cut": previous + delta < 0.0,
 		})
 	_applied_execution_ids[outcome.execution_id] = true
 	return MutationResult.success(&"drive_consequence_applied", applied)

@@ -70,6 +70,12 @@ func bootstrap(definition, run_random = null, need_set = null):
 			return SimulationBootstrapResult.failure(belief_result.code, belief_result.diagnostics)
 
 	var intentions = CurrentIntentionStore.new()
+	for want in definition.want_seeds:
+		var want_result = intentions.add_want(want.intention_id, want.bindings, want.reason, want.strength, want.facts, want.age)
+		if not want_result.ok:
+			return SimulationBootstrapResult.failure(want_result.code, want_result.diagnostics)
+	# Restoring is not a change to the agenda.
+	intentions.drain_events()
 	if definition.intention_seed != null:
 		var seed = definition.intention_seed
 		var intention_result = intentions.select(seed.intention_id, seed.bindings, seed.selected_step_id, seed.steps)

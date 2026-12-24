@@ -28,7 +28,7 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 17
+const SCHEMA_VERSION := 18
 
 var _codec
 
@@ -83,6 +83,7 @@ func capture(
 		"wilson_body": {"vitality": body_vitality},
 		"beliefs": _capture_beliefs(belief_store),
 		"current_intention": _capture_intention(intention_store),
+		"wants": _capture_wants(intention_store),
 		"drives": _capture_drives(drives),
 		"projects": _capture_projects(projects),
 		"associations": _capture_associations(associations),
@@ -206,6 +207,17 @@ func _capture_beliefs(belief_store) -> Array:
 			"searched": entry.searched.duplicate(),
 		})
 	return result
+
+
+func _capture_wants(intention_store) -> Array:
+	return intention_store.wants().map(func(want): return {
+		"intention_id": _codec.encode(want.intention_id),
+		"bindings": _encode_binding(want.bindings),
+		"reason": String(want.reason),
+		"strength": want.strength,
+		"age": want.age,
+		"facts": want.facts.duplicate(),
+	})
 
 
 func _capture_intention(intention_store):

@@ -245,6 +245,9 @@ func advance(step):
 		expectation_stale = bool(_learning.advance(step.elapsed))
 	trace.record_result(&"belief_expectation_stale", expectation_stale)
 
+	if _decision_commit.has_method("advance_agenda"):
+		_decision_commit.advance_agenda(step.elapsed)
+
 	var drive_progress = null
 	if _drive_progression != null:
 		var drive_elapsed: float = step.elapsed
