@@ -8,6 +8,8 @@ const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
 ## Runtime mutable state belongs to EntityInstance/World, never here.
 
 var id: DomainId
+## The one material this definition inherits from, or null for a standalone object (#152).
+var material_id: DomainId = null
 var _categories: Dictionary = {}
 var _base_properties: Dictionary = {}
 var _capabilities: Dictionary = {}
@@ -19,11 +21,15 @@ func _init(
 	p_categories: Array = [],
 	p_base_properties: Dictionary = {},
 	p_capabilities: Array = [],
-	p_perceivable_tags: Array = []
+	p_perceivable_tags: Array = [],
+	p_material_id: DomainId = null
 ) -> void:
 	assert(p_id != null, "EntityDefinition requires EntityTypeId")
 	p_id.assert_kind(DomainId.Kind.ENTITY_TYPE)
 	id = p_id
+	if p_material_id != null:
+		p_material_id.assert_kind(DomainId.Kind.MATERIAL)
+	material_id = p_material_id
 
 	for category_id in p_categories:
 		assert(category_id is DomainId, "categories must contain DomainId")
@@ -75,13 +81,16 @@ func base_property_keys() -> Array:
 
 
 func describe() -> Dictionary:
-	return {
+	var result := {
 		"id": id.sort_key(),
 		"categories": _sorted_string_keys(_categories),
 		"properties": _sorted_string_keys(_base_properties),
 		"capabilities": _sorted_string_keys(_capabilities),
 		"perceivable": _perceivable_descriptions(),
 	}
+	if material_id != null:
+		result["material"] = material_id.sort_key()
+	return result
 
 
 func _perceivable_descriptions() -> Array[String]:
