@@ -87,13 +87,13 @@ Useful defaults may include hardness, rigidity, flexibility, flammability, absor
 
 A material profile is not a realism simulator. Entity form may override material defaults when representative gameplay needs it.
 
-Decided, not implemented (#131, 2026-12-24): materials are a **behaviour layer**. A material defines tags and numeric characteristics. An object defines its own and may add to/subtract from the material's values or replace them.
+Decided (#131, 2026-12-24); implemented headless (#152): materials are a **behaviour layer**. A material defines tags and numeric characteristics. An object defines its own and may add to/subtract from the material's values or replace them.
 
 - Each object or part has exactly one material.
 - An inseparable mixture is its own new material (fibre woven with clay is not fibre).
 - An object made of different materials is an **assembly**: its parts keep their identity, material, condition and behaviour. If a part is destroyed, the assembly falls back into its surviving source objects, so crafting works in both directions (see §5).
 
-Contract (#131, NOT IMPLEMENTED):
+Contract (#131; implemented headless in #152):
 
 ```text
 MaterialDefinition      id, capabilities, categories, numeric properties
@@ -589,7 +589,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 
 | Piece | State | Where / what is missing |
 |---|---|---|
-| Entity definition: categories, base properties, capabilities | partial | `domain/content/entity_definition.gd:11`; no material; living scene registers none |
+| Entity definition: categories, base properties, capabilities | partial | `domain/content/entity_definition.gd:11`; one material id (`material_id`, #152); living scene registers none |
 | Capability predicate and query | exists | `domain/actions/requirement_predicate.gd:59`; `domain/world/default_world_query.gd:77` (authored only) |
 | Property and quantity predicates | exists | `domain/actions/requirement_predicate_evaluator.gd:77`, `:121`; no environment-condition predicate |
 | Instance override over definition value | exists | `domain/world/default_world_query.gd:29` |
@@ -602,7 +602,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | World advance order | partial | `application/simulation/environment_world_advance_service.gd:60` |
 | Transformation | missing | `entity_instance.gd:11` has an unused `TRANSFORMED` lifecycle; no command |
 | Runtime create / destroy | missing | entities are added only at bootstrap; no lifecycle command |
-| Materials | missing | — |
+| Materials | partial (headless, #152) | `domain/content/material_definition.gd`, `material_composition.gd`, `material_adjustment.gd`; no living-scene object uses one |
 | Assembly slots, validity, bindings | exists | `domain/physical/assembly_slot_definition.gd`, `assembly_validity_service.gd`, `assembly_binding_projection.gd:19` |
 | Decision routing and intention state | partial | `domain/cognition/decision_router.gd` takes the highest score by fixed scope precedence; `current_intention_store.gd` has current and one suspended slot; `drive_state.gd` has a fixed drive list |
 | Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:25`, `need_driven_investigation_candidate_source.gd:33` (property-based). Object-specific: `authored_chest_opportunity_source.gd:41`, `authored_tool_opportunity_source.gd:39`, which also read World relations and properties |

@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **174 PASS / 174 TOTAL** on branch `runtime/142-decision-core` from main eff1b98 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 174 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v14.
+Latest recorded strict local validation: **175 PASS / 175 TOTAL** on branch `runtime/152-materials` from main 695ad9f (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 175 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v14.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -360,7 +360,7 @@ generic candidate source (it must also derive the fetch chain)
 thirst, data-defined needs, traits and player-chosen profiles
 experience ledger, reach/rungs, wants, emotions
 last-seen locations and searching (pulls forward negative/absence evidence)
-interaction contract: transformation, runtime create/destroy, materials, assembly break-apart, weather renewal
+interaction contract: transformation, runtime create/destroy, assembly break-apart, weather renewal
 project unlock by need and inspired project ideas
 derived capability/interaction graph
 systemic test island and its success criteria
@@ -383,6 +383,22 @@ Nothing in the current scene uses either: its per-intention executors are unchan
 `src/domain/cognition/decision_core.gd` implements `DOMAIN_OPERATIONS.md` §13 worth terms, mental state (focus, reach), merging, routing, "what now?" (keyed draw over `RunRandomState`) and "is this worth stopping for?", with a replayable trace (`DecisionRecord`). The §2.13 worked cases of the consumed proposal are regression tests.
 
 Nothing feeds or consumes it yet: no candidate source emits worth terms, and `DecisionRouter`, `DecisionCandidate` and the current scene are unchanged. Believed chance, unknown, monotony, emotion, suggestion trust and rung are plain inputs that later steps must supply. Wants, the want bonus, agenda clearing and the suggestion rung shift are not implemented.
+
+---
+
+## Materials layer (#152; headless only)
+
+`MaterialDefinition` (`src/domain/content/material_definition.gd`) holds shared capabilities, categories, perceivable tags and numeric properties, loaded from a content pack's `materials` array. An entity names at most one material (`"material"`). `MaterialComposition` (`src/domain/content/material_composition.gd`) resolves the object's own declaration against it once at content load, so the result is an ordinary `EntityDefinition` (which now records `material_id`) and no runtime read path changes.
+
+Object declarations compose with the material as follows:
+
+- tags (categories, capabilities, perceivable tags): `capabilities` adds, `remove_capabilities` removes inherited tags, and `replace_capabilities: true` makes `capabilities` the whole set (likewise `*_categories`, `*_perceivable`). Removing a tag the material does not hold, adding and removing the same tag, or removing from a replaced set is rejected;
+- numbers: `base_properties` replaces the value, `add_properties` / `subtract_properties` adjust the inherited numeric value and clamp to the property bounds. Adjusting a non-numeric property, a property the material does not give, an undefined property, a negative amount, or a property both set and adjusted is rejected;
+- an object without `material` is unchanged, and inheritance keys without a material are rejected.
+
+Materials cannot themselves inherit. Proven by `tests/headless/material_composition_test.gd`: two material-only objects inherit the same behaviour, reach perception through the common bootstrap, and leave the material and each other unchanged.
+
+Not implemented: material-driven transformation or quantity, assembly parts that keep their own material (assembly is a later step), and any scene object that uses a material (the living scene still registers none).
 
 ---
 

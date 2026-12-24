@@ -30,6 +30,7 @@ enum Kind {
 	ASSEMBLY_DEFINITION,
 	ASSEMBLY_SLOT,
 	ASSEMBLY_ROLE,
+	MATERIAL,
 }
 
 var kind: int
@@ -91,6 +92,7 @@ static func _kind_name(p_kind: int) -> String:
 		Kind.ASSEMBLY_DEFINITION: return "AssemblyDefinitionId"
 		Kind.ASSEMBLY_SLOT: return "AssemblySlotId"
 		Kind.ASSEMBLY_ROLE: return "AssemblyRoleId"
+		Kind.MATERIAL: return "MaterialId"
 		_: return "UnknownDomainId"
 
 
@@ -148,3 +150,7 @@ static func assembly_slot(p_value: StringName):
 
 static func assembly_role(p_value: StringName):
 	return new(Kind.ASSEMBLY_ROLE, p_value)
+
+
+static func material(p_value: StringName):
+	return new(Kind.MATERIAL, p_value)
