@@ -721,20 +721,21 @@ One rule family serves every renewable (#128). Each `QuantityReplenishmentDefini
 | partner relation type + requirement | some live object of an outgoing relation must meet the predicate (role `partner`) |
 | `chance`, counter property | each completed unit of progress is one keyed attempt `(run seed, attempt number, rule id, entity id)` |
 
+Content packs declare rules under `renewals` (field names as above; `conditions` entries are `condition`, `without`, `with`; `partner` is `relation` and `requirement`). The loader rejects unknown fields and out-of-range values; sealing rejects non-numeric state properties, unprovided conditions, and requirements about any role other than the rule's single subject.
+
 Contract:
 
 - Stock stays in `EntityInstance.quantity`; capacity, partial progress in `[0, 1)` and the attempt counter are World properties and persist through the snapshot path.
 - Each definition is its own scarcity pool. An entity has one stock, so the first definition by id that selects it owns it; later ones are reported as diagnostics.
 - A condition or gate can stop renewal, never remove stock. Progress is kept while stopped and reset when the stock is full.
 - Renewal never reads Wilson state, perception or beliefs. A quantity change is emitted only when a whole unit is gained; stock never exceeds capacity.
-- Runs once per weather segment with that segment's conditions, after that segment's environmental responses; for the last segment, after dynamic processes. Definitions with conditions require weather content.
+- Runs once per weather segment with that segment's conditions, after that segment's environmental responses; for the last segment, after dynamic processes. Sealing content rejects a condition that no weather regime provides.
 - Advance is partition-invariant for elapsed time, weather and chance. Hidden renewal changes World truth only; Wilson's beliefs change solely through perceptual evidence on re-access.
 
 Current limits:
 
 - a `requirement` on a property that another gradual rule changes is read once per segment; the segment is not split where the property crosses the threshold;
 - conditions ignore shelter/exposure;
-- the content pack loader does not load renewal definitions;
 - renewal adds quantity to an existing entity; new physical objects need runtime creation (#131 step 14).
 
 ---

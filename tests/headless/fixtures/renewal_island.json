@@ -1,0 +1,45 @@
+{
+	"schema_version": 1,
+	"properties": [
+		{"id": "renewal_capacity", "family": "number", "min": 0.0},
+		{"id": "renewal_progress", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "renewal_cycle", "family": "number", "min": 0.0},
+		{"id": "submerged", "family": "boolean"}
+	],
+	"entities": [
+		{"id": "spring", "capabilities": ["container", "drinkable"], "base_properties": {"renewal_capacity": 4}},
+		{"id": "berry_bush", "capabilities": ["edible"], "base_properties": {"renewal_capacity": 100}},
+		{"id": "fungus", "capabilities": ["fuel"], "base_properties": {"renewal_capacity": 20}},
+		{"id": "fallen_log", "capabilities": ["absorbent"]},
+		{"id": "fish_trap", "capabilities": ["work_surface"], "base_properties": {"renewal_capacity": 1, "submerged": false}}
+	],
+	"weather": [
+		{"id": "clear", "min_duration": 100, "max_duration": 100, "conditions": {"rain": 0.0}},
+		{"id": "rain", "min_duration": 100, "max_duration": 100, "conditions": {"rain": 1.0}}
+	],
+	"weather_transitions": [
+		{"from": "clear", "to": "rain"},
+		{"from": "rain", "to": "clear"}
+	],
+	"renewals": [
+		{
+			"id": "rain_refill", "capacity_property": "renewal_capacity", "progress_property": "renewal_progress",
+			"required_capability": "drinkable", "seconds_empty_to_full": 50,
+			"conditions": [{"condition": "rain", "without": 0.0, "with": 1.0}]
+		},
+		{
+			"id": "plant_regrowth", "capacity_property": "renewal_capacity", "progress_property": "renewal_progress",
+			"required_capability": "edible", "seconds_empty_to_full": 600, "scarcity_threshold": 0.25, "max_multiplier": 1.5
+		},
+		{
+			"id": "log_fruiting", "capacity_property": "renewal_capacity", "progress_property": "renewal_progress",
+			"required_capability": "fuel", "seconds_empty_to_full": 200, "chance": 0.5, "cycle_property": "renewal_cycle",
+			"partner": {"relation": "attached_to", "requirement": {"kind": "has_capability", "role": "partner", "capability": "absorbent"}}
+		},
+		{
+			"id": "trap_catch", "capacity_property": "renewal_capacity", "progress_property": "renewal_progress",
+			"required_capability": "work_surface", "seconds_empty_to_full": 100,
+			"requirement": {"kind": "property_compare", "role": "subject", "property": "submerged", "op": "==", "value": true}
+		}
+	]
+}

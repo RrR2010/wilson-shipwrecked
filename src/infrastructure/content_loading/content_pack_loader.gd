@@ -33,6 +33,13 @@ const RelationFailureDefinition = preload("res://src/domain/world/relation_failu
 const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 const WilsonProfileDefinition = preload("res://src/domain/content/wilson_profile_definition.gd")
 const DriveConsequenceDefinition = preload("res://src/domain/cognition/drive_consequence_definition.gd")
+const QuantityReplenishmentDefinition = preload("res://src/domain/world/quantity_replenishment_definition.gd")
+const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
+
+const RENEWAL_KEYS: Array[String] = [
+	"id", "capacity_property", "progress_property", "seconds_empty_to_full", "scarcity_threshold",
+	"max_multiplier", "required_capability", "conditions", "requirement", "partner", "chance", "cycle_property",
+]
 
 const PROFILE_KEYS: Array[String] = ["id", "curiosity", "risk_tolerance", "independence", "pros", "cons"]
 const TRAIT_KEYS: Array[String] = ["curiosity", "risk_tolerance", "independence"]
@@ -74,6 +81,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_environmental_responses(pack.get("environmental_responses", []), registry)
 	if not result.ok: return result
 	result = _load_relation_failures(pack.get("relation_failures", []), registry)
+	if not result.ok: return result
+	result = _load_renewals(pack.get("renewals", []), registry)
 	if not result.ok: return result
 	result = _load_actions(pack.get("actions", []), registry)
 	if not result.ok: return result
@@ -437,6 +446,112 @@ func _load_relation_failures(records, registry) -> MutationResult:
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_relation_failures_loaded")
+
+
+## Renewal rules. Unknown fields are rejected so a misspelt trigger cannot silently
+## leave a rule unconditional. References are checked when the registry is sealed.
+func _load_renewals(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("renewals must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has_all(["id", "capacity_property", "progress_property", "seconds_empty_to_full"]):
+			return _shape_failure("renewal requires id, capacity_property, progress_property and seconds_empty_to_full")
+		for key in record:
+			if not RENEWAL_KEYS.has(String(key)):
+				return _shape_failure("renewal has unknown field %s" % String(key))
+		for key in ["id", "capacity_property", "progress_property", "required_capability", "cycle_property"]:
+			if record.has(key) and not _is_name(record[key]):
+				return _shape_failure("renewal %s must be a non-empty string" % key)
+		var seconds = record["seconds_empty_to_full"]
+		var threshold = record.get("scarcity_threshold", 0.25)
+		var boost = record.get("max_multiplier", 1.0)
+		var chance = record.get("chance", 1.0)
+		if not _is_number(seconds) or float(seconds) <= 0.0:
+			return _shape_failure("renewal seconds_empty_to_full must be positive")
+		if not _is_number(threshold) or float(threshold) <= 0.0 or float(threshold) > 1.0:
+			return _shape_failure("renewal scarcity_threshold must be within (0,1]")
+		if not _is_number(boost) or float(boost) < 1.0:
+			return _shape_failure("renewal max_multiplier must be at least 1")
+		if not _is_number(chance) or float(chance) <= 0.0 or float(chance) > 1.0:
+			return _shape_failure("renewal chance must be within (0,1]")
+		if float(chance) < 1.0 and not record.has("cycle_property"):
+			return _shape_failure("renewal with chance requires cycle_property")
+		var required_capability = null
+		if record.has("required_capability"):
+			if not CapabilityCatalog.is_known(StringName(record["required_capability"])):
+				return MutationResult.failure(&"unknown_capability", [String(record["required_capability"])])
+			required_capability = DomainId.capability(StringName(record["required_capability"]))
+		var conditions_result = _parse_renewal_conditions(record.get("conditions", []))
+		if not conditions_result.ok: return conditions_result
+		var requirement = null
+		if record.has("requirement"):
+			var predicate_result = _parse_renewal_predicate(record["requirement"])
+			if not predicate_result.ok: return predicate_result
+			requirement = predicate_result.value
+		var partner_relation = null
+		var partner_requirement = null
+		if record.has("partner"):
+			var partner = record["partner"]
+			if not (partner is Dictionary) or partner.size() != 2 or not _is_name(partner.get("relation")) or not partner.has("requirement"):
+				return _shape_failure("renewal partner requires exactly relation and requirement")
+			var predicate_result = _parse_renewal_predicate(partner["requirement"])
+			if not predicate_result.ok: return predicate_result
+			partner_relation = DomainId.relation_type(StringName(partner["relation"]))
+			partner_requirement = predicate_result.value
+		var cycle_property = null
+		if record.has("cycle_property"):
+			cycle_property = DomainId.property(StringName(record["cycle_property"]))
+		var result = registry.register_quantity_replenishment_definition(QuantityReplenishmentDefinition.new(
+			StringName(record["id"]),
+			DomainId.property(StringName(record["capacity_property"])),
+			DomainId.property(StringName(record["progress_property"])),
+			float(seconds), float(threshold), float(boost),
+			required_capability, conditions_result.value, requirement,
+			partner_relation, partner_requirement, float(chance), cycle_property
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_renewals_loaded")
+
+
+func _parse_renewal_conditions(records) -> MutationResult:
+	if not (records is Array): return _shape_failure("renewal conditions must be an Array")
+	var conditions: Array = []
+	for record in records:
+		if not (record is Dictionary) or record.size() != 3 or not _is_name(record.get("condition")):
+			return _shape_failure("renewal condition requires exactly condition, without and with")
+		for key in ["without", "with"]:
+			if not _is_number(record.get(key)) or float(record[key]) < 0.0:
+				return _shape_failure("renewal condition %s must be a non-negative number" % key)
+		conditions.append(RenewalCondition.new(StringName(record["condition"]), float(record["without"]), float(record["with"])))
+	return MutationResult.success(&"renewal_conditions_parsed", conditions)
+
+
+func _parse_renewal_predicate(record) -> MutationResult:
+	var unknown := _unknown_capability_in(record)
+	if unknown != "":
+		return MutationResult.failure(&"unknown_capability", [unknown])
+	return _parse_predicate(record)
+
+
+func _unknown_capability_in(record) -> String:
+	if not (record is Dictionary):
+		return ""
+	if record.has("capability") and not CapabilityCatalog.is_known(StringName(str(record["capability"]))):
+		return str(record["capability"])
+	var children = record.get("children", [])
+	var nested: Array = (children if children is Array else []) + [record.get("child")]
+	for child in nested:
+		var unknown := _unknown_capability_in(child)
+		if unknown != "":
+			return unknown
+	return ""
+
+
+func _is_number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value))
+
+
+func _is_name(value: Variant) -> bool:
+	return (value is String or value is StringName) and not String(value).is_empty()
 
 
 func _load_needs(records, registry) -> MutationResult:

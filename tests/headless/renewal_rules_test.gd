@@ -180,9 +180,7 @@ func _test_overlapping_definitions_and_inactive_subjects() -> void:
 
 
 func _test_weather_condition_needs_weather_content() -> void:
-	var content = _content([_source_rule()], false)
-	var result = RunRuntimeComposer.new().compose(EntityStore.new(), WorldRelationStore.new(), WilsonWorldState.new(DomainId.place(&"island")), BeliefStore.new(), CurrentIntentionStore.new(), content, EnvironmentState.new(), DynamicProcessStore.new())
-	_expect_true(not result.ok, "a weather condition without weather content is rejected")
+	_content([_source_rule()], false, [], false)
 
 
 func _test_report_reads_renewal_terms() -> void:
@@ -208,7 +206,7 @@ func _rule(id: StringName, selector, seconds: float, conditions: Array = [], req
 	return QuantityReplenishmentDefinition.new(id, _capacity, _progress, seconds, 0.25, max_multiplier, selector, conditions, requirement, partner_relation, partner_requirement, chance, cycle)
 
 
-func _content(rules: Array, with_weather: bool = true, capabilities: Array = []):
+func _content(rules: Array, with_weather: bool = true, capabilities: Array = [], seals: bool = true):
 	var content = ContentRegistry.new()
 	for property_id in [_capacity, _cycle]:
 		_expect_true(content.register_property_definition(PropertyDefinition.new(property_id, PropertyDefinition.ValueFamily.NUMBER, 0.0)).ok, "number property registers")
@@ -224,7 +222,7 @@ func _content(rules: Array, with_weather: bool = true, capabilities: Array = [])
 			_expect_true(content.register_weather_definition(WeatherDefinition.new(entry[0], entry[1], entry[1], {&"rain": entry[2]})).ok, "weather registers")
 		_expect_true(content.register_weather_transition_definition(WeatherTransitionDefinition.new(&"clear", &"rain")).ok, "transition registers")
 		_expect_true(content.register_weather_transition_definition(WeatherTransitionDefinition.new(&"rain", &"clear")).ok, "transition registers")
-	_expect_true(content.seal().ok, "content seals")
+	_expect_true(content.seal().ok == seals, "content seals only when its renewal conditions exist")
 	return content
 
 

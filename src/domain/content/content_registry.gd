@@ -1,6 +1,8 @@
 class_name ContentRegistry
 extends RefCounted
 
+const PropertyDefinition = preload("res://src/domain/content/property_definition.gd")
+const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const PropertyInputSelector = preload("res://src/domain/physical/property_input_selector.gd")
 const EntityDefinition = preload("res://src/domain/content/entity_definition.gd")
@@ -215,6 +217,9 @@ func seal() -> MutationResult:
 	var environment_validation = _validate_environment_references()
 	if not environment_validation.ok:
 		return environment_validation
+	var renewal_validation = _validate_renewals()
+	if not renewal_validation.ok:
+		return renewal_validation
 	var perceivable_validation = _validate_perceivable_tags()
 	if not perceivable_validation.ok:
 		return perceivable_validation
@@ -314,6 +319,49 @@ func _validate_environment_references() -> MutationResult:
 		if not _property_definitions.has(definition.monitored_property.key()):
 			return MutationResult.failure(&"missing_property_definition", ["Missing relation-failure monitored property for %s" % String(definition.id)])
 	return MutationResult.success(&"environment_references_valid")
+
+
+## Renewal rules may only name numeric state properties, conditions some weather
+## regime provides, and requirements that can be decided about their single subject.
+func _validate_renewals() -> MutationResult:
+	var provided: Dictionary = {}
+	for weather in _weather_definitions.values():
+		for condition_id in weather.conditions:
+			provided[condition_id] = true
+	for definition in _quantity_replenishment_definitions.values():
+		var label := String(definition.id)
+		for property_id in [definition.capacity_property, definition.progress_property, definition.cycle_property]:
+			if property_id == null:
+				continue
+			var property_definition = _property_definitions.get(property_id.key())
+			if property_definition == null or property_definition.value_family != PropertyDefinition.ValueFamily.NUMBER:
+				return MutationResult.failure(&"invalid_renewal_property", ["Renewal %s needs a numeric property: %s" % [label, property_id.sort_key()]])
+		for condition in definition.conditions:
+			if not provided.has(condition.condition_id):
+				return MutationResult.failure(&"unknown_renewal_condition", ["Renewal %s reads a condition no weather provides: %s" % [label, String(condition.condition_id)]])
+		for pair in [[definition.requirement, &"subject"], [definition.partner_requirement, &"partner"]]:
+			if pair[0] != null and not _is_valid_renewal_predicate(pair[0], pair[1]):
+				return MutationResult.failure(&"invalid_renewal_requirement", ["Renewal %s has an invalid requirement about role %s" % [label, String(pair[1])]])
+	return MutationResult.success(&"renewals_valid")
+
+
+func _is_valid_renewal_predicate(predicate, role: StringName) -> bool:
+	match predicate.kind:
+		RequirementPredicate.Kind.ALL_OF, RequirementPredicate.Kind.ANY_OF, RequirementPredicate.Kind.NOT:
+			for child in predicate.children:
+				if not _is_valid_renewal_predicate(child, role):
+					return false
+			return true
+		RequirementPredicate.Kind.HAS_RELATION:
+			return false
+		RequirementPredicate.Kind.PROPERTY_COMPARE:
+			var property_definition = _property_definitions.get(predicate.semantic_id.key())
+			if property_definition == null or not property_definition.validate_value(predicate.expected_value):
+				return false
+			var ordered: bool = predicate.compare_op != RequirementPredicate.CompareOp.EQ and predicate.compare_op != RequirementPredicate.CompareOp.NE
+			if ordered and not property_definition.supports_ordering():
+				return false
+	return predicate.role_name == role
 
 
 func _build_attempt_rejected_definition():

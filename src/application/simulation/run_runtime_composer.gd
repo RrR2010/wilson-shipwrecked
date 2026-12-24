@@ -99,13 +99,6 @@ func compose(
 		var quantity_replenishment_advance = null
 		var replenishment_definitions: Array = content.quantity_replenishment_definitions()
 		if not replenishment_definitions.is_empty():
-			if content.weather_definitions().is_empty():
-				for renewal_definition in replenishment_definitions:
-					if not renewal_definition.conditions.is_empty():
-						return RunRuntimeCompositionResult.failure(
-							&"renewal_condition_requires_weather_content",
-							["Renewal conditions require authored weather conditions: %s" % String(renewal_definition.id)] as Array[String]
-						)
 			quantity_replenishment_advance = QuantityReplenishmentAdvanceService.new(entities, query, replenishment_definitions, evaluator, run_random)
 		var weather_definitions: Array = content.weather_definitions()
 		var weather_transitions: Array = content.weather_transition_definitions()
