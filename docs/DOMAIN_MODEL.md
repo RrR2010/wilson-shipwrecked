@@ -455,7 +455,7 @@ Transfer policy explicitly controls location, quantity, selected relations/histo
 
 Decided, not implemented (#131, 2026-12-24):
 
-- a state change that changes capabilities is a transformation into another definition that **keeps the object's identity** (e.g. closed coconut → opened coconut);
+- a state change that changes capabilities is a transformation into another definition. The transformed object **stays the same entity** (same entity id; its definition changes), e.g. closed coconut → opened coconut. By-products are new entities;
 - each stateful property has an explicit transfer policy: copy, scale, reset or drop; validated at load;
 - a transformation may yield a primary result plus by-products (e.g. burning → burnt form + ash). By-products need runtime entity creation, which does not exist yet;
 - where a transformation is declared is open.

@@ -241,7 +241,7 @@ An affordance/attemptability result does not guarantee goal success.
 
 Decided, not implemented (#131, 2026-12-24):
 
-- few broad capabilities, refined by properties (for example a liquid container is a container whose capacity is a property), rather than one capability per object kind;
+- few broad capabilities, refined by properties (for example a liquid container is a container whose capacity is a property), rather than one capability per object kind. The capability list above is illustrative and will be reviewed in the #131 catalogue;
 - a tag with no consumer yet is marked **reserved**;
 - interactions declare requirements and bounded effects (see `DOMAIN_MODEL.md` §10); the capability/interaction graph is **derived** from content, never authored. It should report unused tags, unsatisfiable requirements and isolated objects.
 
