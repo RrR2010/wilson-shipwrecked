@@ -152,6 +152,9 @@ func seal() -> MutationResult:
 	var environment_validation = _validate_environment_references()
 	if not environment_validation.ok:
 		return environment_validation
+	var perceivable_validation = _validate_perceivable_tags()
+	if not perceivable_validation.ok:
+		return perceivable_validation
 	for resolution in _action_resolution_definitions.values():
 		if not _action_definitions.has(resolution.action_id.key()):
 			return MutationResult.failure(&"missing_action_definition", ["Missing action definition for %s" % resolution.action_id.sort_key()])
@@ -177,6 +180,17 @@ func _validate_property_references() -> MutationResult:
 			if not _property_definitions.has(selector.property_id.key()):
 				return MutationResult.failure(&"missing_property_definition", ["Missing input property definition for derivation %s" % String(derivation.id)])
 	return MutationResult.success(&"property_references_valid")
+
+
+func _validate_perceivable_tags() -> MutationResult:
+	for entity_definition in _entity_definitions.values():
+		for tag in entity_definition.perceivable_tags():
+			if tag.is_capability():
+				if not entity_definition.has_capability(tag.target):
+					return MutationResult.failure(&"invalid_perceivable_tag", ["Perceivable capability %s is not held by %s" % [tag.target.sort_key(), entity_definition.id.sort_key()]])
+			elif not _property_definitions.has(tag.target.key()):
+				return MutationResult.failure(&"missing_property_definition", ["Missing perceivable property definition %s on %s" % [tag.target.sort_key(), entity_definition.id.sort_key()]])
+	return MutationResult.success(&"perceivable_tags_valid")
 
 
 func _validate_environment_references() -> MutationResult:

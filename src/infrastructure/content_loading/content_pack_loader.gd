@@ -7,6 +7,8 @@ const SemanticValueKey = preload("res://src/domain/core/semantic_value_key.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 const PropertyDefinition = preload("res://src/domain/content/property_definition.gd")
 const EntityDefinition = preload("res://src/domain/content/entity_definition.gd")
+const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
+const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
 const EventDefinition = preload("res://src/domain/content/event_definition.gd")
 const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
 const ActionDefinition = preload("res://src/domain/actions/action_definition.gd")
@@ -117,17 +119,42 @@ func _load_entities(records, registry) -> MutationResult:
 		var categories: Array = []
 		for value in record.get("categories", []): categories.append(DomainId.category(StringName(value)))
 		var capabilities: Array = []
-		for value in record.get("capabilities", []): capabilities.append(DomainId.capability(StringName(value)))
+		for value in record.get("capabilities", []):
+			if not CapabilityCatalog.is_known(StringName(value)):
+				return MutationResult.failure(&"unknown_capability", [String(value)])
+			capabilities.append(DomainId.capability(StringName(value)))
 		var base_properties: Dictionary = {}
 		var authored_properties = record.get("base_properties", {})
 		if not (authored_properties is Dictionary): return _shape_failure("entity base_properties must be a Dictionary")
 		for property_name in authored_properties.keys():
 			base_properties[DomainId.property(StringName(property_name)).key()] = authored_properties[property_name]
+		var perceivable_result = _load_perceivable_tags(record.get("perceivable", []))
+		if not perceivable_result.ok: return perceivable_result
 		var result = registry.register_entity_definition(EntityDefinition.new(
-			DomainId.entity_type(StringName(record["id"])), categories, base_properties, capabilities
+			DomainId.entity_type(StringName(record["id"])), categories, base_properties, capabilities, perceivable_result.value
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_entities_loaded")
+
+
+func _load_perceivable_tags(records) -> MutationResult:
+	if not (records is Array): return _shape_failure("perceivable must be an Array")
+	var tags: Array = []
+	for record in records:
+		if not (record is Dictionary) or not record.has("how"):
+			return _shape_failure("perceivable tag requires how")
+		if record.has("capability") == record.has("property"):
+			return _shape_failure("perceivable tag requires exactly one of capability or property")
+		var route := StringName(record["how"])
+		if not PerceivableTag.ROUTES.has(route):
+			return MutationResult.failure(&"unknown_perception_route", [String(record["how"])])
+		if record.has("capability"):
+			if not CapabilityCatalog.is_known(StringName(record["capability"])):
+				return MutationResult.failure(&"unknown_capability", [String(record["capability"])])
+			tags.append(PerceivableTag.new(DomainId.capability(StringName(record["capability"])), route))
+		else:
+			tags.append(PerceivableTag.new(DomainId.property(StringName(record["property"])), route))
+	return MutationResult.success(&"perceivable_tags_loaded", tags)
 
 
 func _load_assemblies(records, registry) -> MutationResult:

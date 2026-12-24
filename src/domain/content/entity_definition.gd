@@ -2,6 +2,7 @@ class_name EntityDefinition
 extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
 
 ## Immutable-after-construction authored semantics for an entity family.
 ## Runtime mutable state belongs to EntityInstance/World, never here.
@@ -10,13 +11,15 @@ var id: DomainId
 var _categories: Dictionary = {}
 var _base_properties: Dictionary = {}
 var _capabilities: Dictionary = {}
+var _perceivable_tags: Array = []
 
 
 func _init(
 	p_id: DomainId,
 	p_categories: Array = [],
 	p_base_properties: Dictionary = {},
-	p_capabilities: Array = []
+	p_capabilities: Array = [],
+	p_perceivable_tags: Array = []
 ) -> void:
 	assert(p_id != null, "EntityDefinition requires EntityTypeId")
 	p_id.assert_kind(DomainId.Kind.ENTITY_TYPE)
@@ -34,6 +37,11 @@ func _init(
 		assert(capability_id is DomainId, "capabilities must contain DomainId")
 		capability_id.assert_kind(DomainId.Kind.CAPABILITY)
 		_capabilities[capability_id.key()] = true
+
+	for tag in p_perceivable_tags:
+		assert(tag is PerceivableTag, "perceivable tags must contain PerceivableTag")
+		_perceivable_tags.append(tag)
+	_perceivable_tags.sort_custom(func(a, b): return a.sort_key() < b.sort_key())
 
 
 func has_category(category_id: DomainId) -> bool:
@@ -56,6 +64,10 @@ func has_base_property(property_id: DomainId) -> bool:
 	return _base_properties.has(property_id.key())
 
 
+func perceivable_tags() -> Array:
+	return _perceivable_tags.duplicate()
+
+
 func base_property_keys() -> Array:
 	var result: Array = _base_properties.keys()
 	result.sort_custom(func(a, b): return String(a) < String(b))
@@ -68,7 +80,15 @@ func describe() -> Dictionary:
 		"categories": _sorted_string_keys(_categories),
 		"properties": _sorted_string_keys(_base_properties),
 		"capabilities": _sorted_string_keys(_capabilities),
+		"perceivable": _perceivable_descriptions(),
 	}
+
+
+func _perceivable_descriptions() -> Array[String]:
+	var result: Array[String] = []
+	for tag in _perceivable_tags:
+		result.append(tag.sort_key())
+	return result
 
 
 func _sorted_string_keys(source: Dictionary) -> Array[String]:

@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **171 PASS / 171 TOTAL** on branch `runtime/140-seeded-determinism` (run locally for #140 on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 171 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v14.
+Latest recorded strict local validation: **172 PASS / 172 TOTAL** on branch `runtime/141-content-island` synced with main ff17b26 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 172 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v14.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -352,7 +352,7 @@ Do not implement these merely to clear a backlog.
 
 ## Accepted and not implemented (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/`; build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. None of the following is in `src/` (build steps 1 and 2 landed separately: keyed draws, and content-declared entities with perceivable tags loaded as a headless test island that nothing consumes yet); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
 
 ```text
 two-question decision core (router still takes the maximum by fixed scope precedence)
