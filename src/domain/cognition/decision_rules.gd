@@ -38,6 +38,8 @@ const MAX_CONTINUATIONS := 3
 const DESPERATION_REACH_CAP := 0.5
 const JOY_SHIFT_CAP := 0.15
 const COMPARISON_EPSILON := 0.000001
+## Believed distance at which effort reaches its maximum.
+const EFFORT_FULL_DISTANCE := 30.0
 
 
 static func pressure(urgency: float) -> float:
@@ -72,6 +74,13 @@ static func emotion_value(intensity: float, fit: float) -> float:
 
 static func suggestion_value(independence: float, trust_factor: float) -> float:
 	return TERM_MAX[Term.SUGGESTION] * (1.0 - 0.6 * _unit(independence)) * clampf(trust_factor, 0.5, 1.0)
+
+
+## Believed distance, made heavier by tiredness. An unknown distance (INF) is the maximum.
+static func effort_value(distance: float, tiredness: float) -> float:
+	assert(not is_nan(distance) and distance >= 0.0, "Distance must be non-negative")
+	var share := minf(1.0, distance / EFFORT_FULL_DISTANCE)
+	return TERM_MAX[Term.EFFORT] * minf(1.0, share * (1.0 + _unit(tiredness)))
 
 
 static func danger_value(believed_harm: float, risk_tolerance: float, fear: float) -> float:

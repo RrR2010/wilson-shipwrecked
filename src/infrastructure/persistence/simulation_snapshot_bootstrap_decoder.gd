@@ -55,7 +55,7 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 
 	var belief_seeds: Array = []
 	for record in snapshot.get("beliefs", []):
-		belief_seeds.append(BeliefBootstrapSeed.new(BeliefProposition.new(_codec.decode(record["claim"])), float(record["confidence"]), int(record["evidence_count"]), StringName(record.get("last_source_execution_id", "")), StringName(record.get("last_modality", "")), float(record.get("observed_age", 0.0))))
+		belief_seeds.append(BeliefBootstrapSeed.new(BeliefProposition.new(_codec.decode(record["claim"])), float(record["confidence"]), int(record["evidence_count"]), StringName(record.get("last_source_execution_id", "")), StringName(record.get("last_modality", "")), float(record.get("observed_age", 0.0)), bool(record.get("missing", false)), record.get("searched", [])))
 
 	var intention_seed = null
 	var intention_record = snapshot.get("current_intention")

@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **180 PASS / 180 TOTAL** on branch `runtime/144-needs-profiles` synced with main 9ee7c8f (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 180 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v16.
+Latest recorded strict local validation: **184 PASS / 184 TOTAL** on branch `runtime/133-last-seen-search` from main b2e7865 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 184 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v16.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -334,18 +334,18 @@ drive hysteresis-band memory persistence
 Legacy-to-new-Wilson seeding policy
 generalized production scene-binding/host composition
 orientation/view-cone passive refresh
-negative/absence perceptual evidence
+negative/absence evidence beyond remembered locations
 habit disuse/decay/context-generalization producers
 route-memory acquisition/decay/generalization
 broader collision/grounding/fall consequence policies
 relationship decay/generalization/social-graph breadth
 broader production interaction producers for actor relationships
 snapshot guarantees for mid-interruption suspended intention
-remembered last-observed location for moving unseen targets (#99 remainder; not in PR #104)
+last-seen location in a running scene, and remembered motion of unseen targets (#99 remainder)
 derived component properties feeding assembly-slot derivations
 explicit mid-step invalidation for rules consuming freshly mutated derived state
 automatic detached-component dynamic-process creation
-lazy peek at a nearer remembered-empty source and repeated wreck inspection (#111 remainder; decided, not implemented; the peek needs #133 for a legitimate distance)
+lazy peek in a running scene (built headless, not enabled) and repeated wreck inspection (#111 remainder)
 ```
 
 Do not implement these merely to clear a backlog.
@@ -360,7 +360,8 @@ generic candidate source (it must also derive the fetch chain)
 the choice of profile in a running scene, and any consumer of traits outside headless tests
 thirst in a running scene (no candidate source, drink action content or consequence of extreme thirst)
 experience ledger, reach/rungs, wants, emotions
-last-seen locations and searching (pulls forward negative/absence evidence)
+last-seen locations, searching and the remembered-source peek in a running scene (built headless, below)
+suspecting a taker of a missing thing (the search accepts suspects; nothing chooses them)
 interaction contract: transformation, runtime create/destroy, assembly break-apart, weather renewal
 project unlock by need and inspired project ideas
 systemic test island and its success criteria
@@ -375,6 +376,14 @@ systemic test island and its success criteria
 `ActionResolutionDefinition` holds an ordered outcome list chosen at commit: first entry whose World-truth condition holds and whose keyed draw falls inside `clamp(bias + Σ weight × participant property, 0, 1)`; the last entry always applies. Proof: `tests/headless/fixtures/step_executor_island.json`.
 
 Nothing in the current scene uses either: its per-intention executors are unchanged and no candidate source emits steps. A rejected start yields the trigger and reason but no perceptual evidence; only committed outcomes are perceived. A suspended intention is still not persisted.
+
+---
+
+## Last-seen location and search (#133; headless only)
+
+Location claims (`at_place`, `inside`, `on_top_of`, `held_by`, `carried_by`, `attached_to`) are one per subject, age while out of view, are bounded to 64 and persist with `BeliefStore`. `ObservationCoverage` turns them `MISSING`, which raises `ACTION_INVALIDATION`. `LocationMemory` derives search places from memory only; `SearchCandidateSource` offers one place per step (at most four) as a `WorthCandidate`; `RememberedSourcePeek` is an optional input of the drive-backed source. Believed distance feeds `DecisionRules.effort_value` (maximum at 30 units, a calibration start).
+
+The living scene wires neither `LocationPerceptionSource` nor the peek, so it behaves as before. Nothing executes a search candidate yet, and nothing chooses suspects. Snapshot schema stays v16: belief records gained optional `missing` and `searched`.
 
 ---
 

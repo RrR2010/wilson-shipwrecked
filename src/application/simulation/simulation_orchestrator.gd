@@ -255,6 +255,9 @@ func advance(step):
 		raw_triggers.append(ReconsiderationGate.Trigger.DRIVE_URGENCY_CHANGE)
 	if expectation_stale:
 		raw_triggers.append(ReconsiderationGate.Trigger.PERIODIC_REVIEW)
+	# Something was not where Wilson remembered it.
+	if learning_result is Dictionary and not learning_result.get("expectation_mismatches", []).is_empty():
+		raw_triggers.append(ReconsiderationGate.Trigger.ACTION_INVALIDATION)
 	var admitted_triggers: Array[int] = _reconsideration_gate.coalesce(raw_triggers)
 	trace.record_result(&"reconsideration_triggers", admitted_triggers)
 	var candidates: Array = []
@@ -349,4 +352,6 @@ func _merge_perception(first, second):
 	evidence.append_array(second.evidence)
 	var diagnostics: Array[String] = first.diagnostics.duplicate()
 	diagnostics.append_array(second.diagnostics)
-	return PerceptionResult.new(observed_events, evidence, diagnostics)
+	var coverage: Array = first.coverage.duplicate()
+	coverage.append_array(second.coverage)
+	return PerceptionResult.new(observed_events, evidence, diagnostics, coverage)

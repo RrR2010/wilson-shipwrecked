@@ -15,6 +15,10 @@ enum Kind {
 	QUANTITY,
 }
 
+## Relation types that say where a subject is. Each subject has at most one current
+## belief among them (DOMAIN_EPISTEMIC_INVESTIGATION.md, last-seen location).
+const LOCATION_RELATIONS: Array[StringName] = [&"at_place", &"inside", &"on_top_of", &"held_by", &"carried_by", &"attached_to"]
+
 var kind: int
 var subject
 var semantic_id
@@ -89,6 +93,10 @@ func tag() -> StringName:
 		Kind.EVENT: return &"event_claim"
 		Kind.QUANTITY: return &"quantity_claim"
 	return &"unknown_claim"
+
+
+func is_location() -> bool:
+	return kind == Kind.RELATION and LOCATION_RELATIONS.has(semantic_id.value)
 
 
 func referenced_subjects() -> Array:
