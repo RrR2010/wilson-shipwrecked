@@ -570,6 +570,10 @@ missing expected PASS marker
 
 Do not claim a runtime slice green until the strict suite passes locally. `DISCOVERY_STATUS.md` records the current validated count.
 
+## Content-specific code guard
+
+`tests/headless/architecture_guard_test.gd` scans `src/` and `tools/` for content-specific names (terms in `tests/architecture/content_terms.txt`: concrete objects, places and actors such as spyglass, chest, shelter, gerald). Code words in comments are ignored. Each file's count in `tests/architecture/content_baseline.txt` may only shrink; a new violation fails, and a count below the baseline also fails until the baseline is tightened (`-- --tighten-architecture-baseline`, which never raises a count). A deliberate temporary shortcut needs `# PROTOTYPE(#<issue>): <reason>` on its line; the guard counts and prints these. Do not add content names to generic domain code: express behaviour through tags, properties and the systems that read them (see `docs/DOMAIN_PROCEDURAL_COMPOSITION.md`).
+
 ## Robustness beyond happy paths
 
 New scenario/scale work should use relevant combinations of:
