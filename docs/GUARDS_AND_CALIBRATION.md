@@ -606,7 +606,7 @@ Saturating by construction: the step is proportional to the surprise. When a lin
 |---|---|
 | don't know | 1.0, always |
 | self | 0.1; 0.6 when last seen in his hands, or for a windfall of his own act |
-| nature | 0.3 (missing), 0.5 (windfall) |
+| nature | 0.3 (missing), 0.5 (windfall, loss) |
 | actor seen taking before / only seen acting | 0.8 / 0.2, plus 0.4 when last seen where the thing was |
 | unseen presence | 1.5 x `presence_belief`, only from 0.25 |
 
@@ -615,6 +615,8 @@ Presence credit: 0.1 x profile growth per blame, saturating; trust +-0.05; an un
 `suspected_of_taking` applies only from hunch confidence 0.3, and only for a thing he is attached to or pursuing (stake as for a seen loss). Content must give it a lower intensity than the same emotion's event appraisals (load refuses otherwise); the fixture uses 0.55 against 0.7 and 0.8. With these weights a remembered taker usually keeps the presence below 0.3.
 
 A confront act that means walking to someone adds 0.20 x tiredness of effort over one done from afar, so a tired Wilson shouts where a fresh one chases.
+
+A `loss` hunch (a site short of a part, §11.12) has no confidence floor, because the loss itself is certain and only its cause is guessed: a known actor, the presence or nature raises `suspected_of_taking`; "don't know" and self raise nothing.
 
 ## 11.9 What a lesson changes (implemented headless; calibration starts)
 
@@ -660,6 +662,17 @@ The reason is optional, so focus shrinks it: a known urgent thirst stays above s
 | active / shelved site projects | at most 1 / 2 |
 
 A long step ends like many short ones: the fade is cut where the active project is shelved.
+
+## 11.12 Project disturbance (implemented headless; calibration starts)
+
+| Quantity | Value |
+|---|---|
+| installed parts another actor may take | one per actor per 600 s; loose things first |
+| setbacks counted per project | up to 3, cleared when it is whole again |
+| stake of the joy at finishing | setbacks / 3 |
+| stake of a loss from a project site | pursued (0.5) |
+
+The wait bounds the steal-and-restore cycle even when he puts every part back at once. Interest (§11.11) bounds his side of it.
 
 ---
 

@@ -425,6 +425,21 @@ func _load_slot_install(record: Dictionary, slot, assembly) -> MutationResult:
 	return MutationResult.success(&"slot_install_loaded")
 
 
+## What a part must be to stay up: what its slot accepts, and not already worn past
+## the point where its binding gives way. So a worn part is a visible failure.
+func _stays(registry, slot):
+	var all: Array = [slot.accepted_component_predicate]
+	for failure in registry.relation_failure_definitions():
+		if failure.relation_type.value != AssemblyDefinition.BINDING_RELATION \
+				or (failure.qualifier != null and not (failure.qualifier is DomainId and slot.id.equals(failure.qualifier))):
+			continue
+		var compare: int = RequirementPredicate.CompareOp.LTE if failure.compare == RelationFailureDefinition.Compare.LTE \
+				else RequirementPredicate.CompareOp.GTE
+		all.append(RequirementPredicate.negate(RequirementPredicate.property_compare(
+			&"component", failure.monitored_property, compare, failure.threshold)))
+	return all[0] if all.size() == 1 else RequirementPredicate.all_of(all)
+
+
 ## Per slot of a site: one resolution that founds it with its first part and one that
 ## adds to it. Each has two ordered outcomes, it fits and attaches or it visibly does
 ## not stay up, so a wrong part is a perceived failure and never a silent refusal.
@@ -454,7 +469,7 @@ func _generate_install_resolutions(registry) -> MutationResult:
 				var definition = ActionResolutionDefinition.with_outcomes(
 					action_id, install["duration"], install["commit_fraction"], [
 						ActionOutcomeDefinition.new(&"fitted", [effect],
-							DomainId.event_definition(install["fitted"]), slot.accepted_component_predicate),
+							DomainId.event_definition(install["fitted"]), _stays(registry, slot)),
 						ActionOutcomeDefinition.new(&"failed", [], DomainId.event_definition(install["failed"])),
 					], StringName("install/%s/%s/%s" % [assembly.id.value, slot.id.value, form])
 				)
@@ -1045,8 +1060,8 @@ func _load_actors(records, registry) -> MutationResult:
 		var acts: Array = []
 		for act in record["acts"]:
 			if not (act is Dictionary) or not act.has_all(["id", "resolution", "wants", "every"]) \
-					or act.keys().any(func(key): return not ["id", "resolution", "wants", "every", "carry_to"].has(String(key))):
-				return _shape_failure("actor act requires id, resolution, wants, every and optionally carry_to")
+					or act.keys().any(func(key): return not ["id", "resolution", "wants", "every", "carry_to", "takes_attached"].has(String(key))):
+				return _shape_failure("actor act requires id, resolution, wants, every and optionally carry_to, takes_attached")
 			var wants = _string_name_array(act["wants"], "actor act wants")
 			if not wants.ok: return wants
 			if wants.value.is_empty() or wants.value.any(func(tag): return not CapabilityCatalog.is_known(tag)):
@@ -1060,7 +1075,9 @@ func _load_actors(records, registry) -> MutationResult:
 				return MutationResult.failure(&"actor_act_resolution", ["An act needs a resolution with actor and target: %s" % resolution_id])
 			var typed: Array[StringName] = []
 			typed.assign(wants.value)
-			acts.append(ActorActDefinition.new(StringName(act["id"]), resolution_id, typed, float(act["every"]), StringName(act.get("carry_to", ""))))
+			var attached = _flag(act, "takes_attached")
+			if not attached.ok: return attached
+			acts.append(ActorActDefinition.new(StringName(act["id"]), resolution_id, typed, float(act["every"]), StringName(act.get("carry_to", "")), attached.value))
 		var result = registry.register_actor_profile_definition(ActorProfileDefinition.new(
 			StringName(record["id"]), StringName(record["default_mode"]), float(record.get("decision_interval", 1.0)), acts
 		))

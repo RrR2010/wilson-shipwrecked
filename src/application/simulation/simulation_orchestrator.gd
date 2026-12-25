@@ -270,6 +270,8 @@ func advance(step):
 	var raised_emotions: Array = []
 	if _emotion_appraisal != null:
 		raised_emotions = _emotion_appraisal.appraise(perception_result, recorded, step.elapsed)
+		if _project_contribution != null and _project_contribution.has_method("take_completions"):
+			raised_emotions.append_array(_emotion_appraisal.appraise_completions(_project_contribution.take_completions()))
 		trace.record_result(&"emotions_raised", raised_emotions)
 
 	var learning_result = _learning.process(perception_result)
@@ -282,7 +284,10 @@ func advance(step):
 	if _project_contribution != null and _project_contribution.has_method("advance_interest"):
 		_project_contribution.advance_interest(step.elapsed)
 	if _suspicion != null:
-		var blamed: Array = _suspicion.process(perception_result, learning_result, recorded)
+		var losses: Array = []
+		if _project_contribution != null and _project_contribution.has_method("take_losses"):
+			losses = _project_contribution.take_losses()
+		var blamed: Array = _suspicion.process(perception_result, learning_result, recorded, losses)
 		if _emotion_appraisal != null:
 			raised_emotions.append_array(_emotion_appraisal.appraise_suspicions(blamed))
 	var expectation_stale := false

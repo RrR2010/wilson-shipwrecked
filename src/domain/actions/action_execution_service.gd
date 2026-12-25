@@ -19,7 +19,8 @@ func _init(attemptability_service, outcome_selector = null) -> void:
 	_outcome_selector = outcome_selector
 
 
-func start(execution_id: StringName, action_definition, resolution_definition, bindings):
+## `detached` holds the keys of parts the caller takes off in the same commit.
+func start(execution_id: StringName, action_definition, resolution_definition, bindings, detached: Dictionary = {}):
 	assert(execution_id != &"", "start requires execution id")
 	if _states.has(execution_id):
 		return null
@@ -27,7 +28,7 @@ func start(execution_id: StringName, action_definition, resolution_definition, b
 	if not attemptability.attemptable:
 		return null
 	if _outcome_selector != null and resolution_definition.outcomes.size() == 1 \
-			and not _outcome_selector.allowed_by_assembly(resolution_definition.outcomes[0], bindings):
+			and not _outcome_selector.allowed_by_assembly(resolution_definition.outcomes[0], bindings, detached):
 		return null
 	var state = ActionExecutionState.new(execution_id, action_definition, resolution_definition, bindings)
 	_states[execution_id] = state

@@ -76,6 +76,7 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		project_seed.revive_wait = float(record["revive_wait"])
 		project_seed.slots_held = record["slots_held"].map(func(name): return StringName(name))
 		project_seed.away_from_site = bool(record["away_from_site"])
+		project_seed.setbacks = int(record["setbacks"])
 		project_seeds.append(project_seed)
 
 	var association_seeds: Array = []
@@ -107,6 +108,7 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		))
 		actor_state_seeds.back().act_cooldown = float(record["act_cooldown"])
 		actor_state_seeds.back().act_count = int(record["act_count"])
+		actor_state_seeds.back().attached_wait = float(record["attached_wait"])
 
 	var actor_relationship_seeds: Array = []
 	for record in snapshot.get("actor_relationships", []):

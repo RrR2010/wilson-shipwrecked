@@ -36,6 +36,8 @@ const SHELVE_BELOW := 0.25
 const REVIVED_INTEREST := 0.5
 const REVIVE_WAIT_SECONDS := 600.0
 const MAX_SHELVED := 2
+## Setbacks past this make the finished work no sweeter.
+const MAX_SETBACKS := 3
 const EPSILON := 0.000001
 
 var _projects
@@ -46,6 +48,10 @@ var _entities
 var _content
 var _beliefs
 var _self_state
+## Transient, drained within the step: what he finished after setbacks and the sites
+## he saw lose a part.
+var _completions: Array = []
+var _losses: Array = []
 
 
 func _init(projects, ledger, drives, world_query, entities, content, beliefs, self_state) -> void:
@@ -77,14 +83,33 @@ func apply_grounded(outcome, commit_result) -> Array:
 		instance.idle_seconds = 0.0
 		if not instance.slots_held.has(install.slot_id):
 			instance.slots_held.append(install.slot_id)
-		if instance.is_active() and _is_whole(install):
+		if (instance.is_active() or instance.lifecycle == ProjectInstance.Lifecycle.COMPLETED) and _is_whole(install):
 			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.COMPLETED)
+			if instance.setbacks > 0:
+				_completions.append({"site": install.host, "kind": install.kind,
+					"action": outcome.action_id.value, "setbacks": instance.setbacks})
+				instance.setbacks = 0
 		changed.append(instance)
 	var set_back = _failed_at(outcome, commit_result)
 	if set_back != null:
+		set_back.setbacks = mini(MAX_SETBACKS, set_back.setbacks + 1)
 		_lower(set_back, set_back.interest - BLOW_LOSS)
 		changed.append(set_back)
 	return changed
+
+
+## [{site, kind, action, setbacks}] of work finished after setbacks since last asked.
+func take_completions() -> Array:
+	var result := _completions
+	_completions = []
+	return result
+
+
+## Sites of live projects he has seen lose a part since last asked.
+func take_losses() -> Array:
+	var result := _losses
+	_losses = []
+	return result
 
 
 ## Once per step, after he has learned from what he saw: time fades interest, a part he
@@ -247,6 +272,9 @@ func _notice_losses(instance, believed) -> void:
 			lost += 1
 	instance.slots_held = held
 	if lost > 0:
+		if instance.lifecycle != ProjectInstance.Lifecycle.ABANDONED:
+			_losses.append(site)
+		instance.setbacks = mini(MAX_SETBACKS, instance.setbacks + lost)
 		_lower(instance, instance.interest - BLOW_LOSS * lost)
 
 

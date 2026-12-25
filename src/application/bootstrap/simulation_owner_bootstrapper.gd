@@ -98,13 +98,14 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		var project = ProjectInstance.new(seed.id, seed.definition_id, seed.subject_bindings, seed.lifecycle, seed.contribution_count)
 		if not is_finite(seed.interest) or seed.interest < 0.0 or seed.interest > 1.0 \
 				or not is_finite(seed.idle_seconds) or seed.idle_seconds < 0.0 \
-				or not is_finite(seed.revive_wait) or seed.revive_wait < 0.0 \
+				or not is_finite(seed.revive_wait) or seed.revive_wait < 0.0 or seed.setbacks < 0 \
 				or not seed.slots_held.all(func(slot_id): return slot_id is StringName and slot_id != &""):
 			return SimulationBootstrapResult.failure(&"invalid_project_state", ["Invalid project state: %s" % seed.id.sort_key()])
 		project.interest = seed.interest
 		project.idle_seconds = seed.idle_seconds
 		project.revive_wait = seed.revive_wait
 		project.slots_held.assign(seed.slots_held)
+		project.setbacks = seed.setbacks
 		project.away_from_site = seed.away_from_site
 		if not projects.add(project):
 			return SimulationBootstrapResult.failure(&"duplicate_project_instance", ["Duplicate project instance: %s" % seed.id.sort_key()])
@@ -146,6 +147,7 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		var actor_state = ActorRuntimeState.new(seed.actor, seed.profile_id, seed.mode, seed.decision_cooldown, seed.last_rule_id)
 		actor_state.act_cooldown = seed.act_cooldown
 		actor_state.act_count = seed.act_count
+		actor_state.attached_wait = seed.attached_wait
 		if not actors.add(actor_state):
 			return SimulationBootstrapResult.failure(&"duplicate_actor_state", ["Duplicate actor state: %s" % seed.actor.sort_key()])
 

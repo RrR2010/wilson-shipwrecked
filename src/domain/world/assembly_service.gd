@@ -77,7 +77,8 @@ func subject_of(effect, bindings):
 
 
 ## Why the World would refuse this effect now for reasons of assembly, or "".
-func refusal(effect, bindings) -> String:
+## `detached` holds the keys of parts the same batch has already taken off.
+func refusal(effect, bindings, detached: Dictionary = {}) -> String:
 	if effect.part_slot != null and subject_of(effect, bindings) == null:
 		return "No part in slot %s" % String(effect.part_slot.value)
 	if effect.kind == ActionEffect.Kind.ASSEMBLE:
@@ -86,7 +87,7 @@ func refusal(effect, bindings) -> String:
 		return ""
 	var subject = bindings.get_subject(effect.subject_role)
 	if RelationTypes.has_trait(effect.semantic_id.value, RelationType.EXCLUSIVE_INVENTORY):
-		return "%s is part of something" % subject.sort_key() if is_bound(subject) else ""
+		return "%s is part of something" % subject.sort_key() if is_bound(subject) and not detached.has(subject.key()) else ""
 	if effect.semantic_id.value != AssemblyDefinition.BINDING_RELATION or not _is_slot(effect.value):
 		return ""
 	return _attach_refusal(subject, bindings.get_subject(effect.object_role), effect.value)

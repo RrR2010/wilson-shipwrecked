@@ -214,7 +214,7 @@ func _wire() -> void:
 	)
 	emotions = owners.emotions
 	appraisal = EmotionAppraisalService.new(
-		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention
+		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects
 	)
 	weakening = BodyWeakeningService.new(_body(), owners.drives, content.weakening_definitions())
 	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)

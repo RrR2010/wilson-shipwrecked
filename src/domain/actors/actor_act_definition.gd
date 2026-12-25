@@ -11,9 +11,11 @@ var wants: Array[StringName]
 var every: float
 ## Place the actor takes what it holds to; empty keeps it where it is.
 var carry_to: StringName
+## Whether it also takes parts installed at a site, loose things first.
+var takes_attached: bool
 
 
-func _init(p_id: StringName, p_resolution_id: StringName, p_wants: Array[StringName], p_every: float, p_carry_to: StringName = &"") -> void:
+func _init(p_id: StringName, p_resolution_id: StringName, p_wants: Array[StringName], p_every: float, p_carry_to: StringName = &"", p_takes_attached: bool = false) -> void:
 	assert(p_id != &"" and p_resolution_id != &"", "ActorActDefinition requires id and resolution")
 	assert(not p_wants.is_empty(), "ActorActDefinition requires wanted capabilities")
 	assert(is_finite(p_every) and p_every > 0.0, "Actor act interval must be finite and positive")
@@ -22,6 +24,7 @@ func _init(p_id: StringName, p_resolution_id: StringName, p_wants: Array[StringN
 	wants = p_wants.duplicate()
 	every = p_every
 	carry_to = p_carry_to
+	takes_attached = p_takes_attached
 
 
 func stable_key() -> String:
