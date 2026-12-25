@@ -4,7 +4,8 @@ extends RefCounted
 ## Application boundary writing Wilson's ledger from what he perceived of his own
 ## acts, plus the relief or harm he felt from them, and returning the lesson of
 ## each try. An act whose participants he did not all perceive, or whose kinds he
-## does not know, teaches the ledger nothing.
+## does not know, teaches the ledger nothing. Harm he perceives that no act of his
+## brought is a lesson too, about whatever else he perceived in that event.
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
@@ -16,6 +17,13 @@ const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
+
+## A ledger "act" for what happens to him, one per perceived event kind.
+const SUFFERED := "suffered:"
+## What fear is about when he perceived no cause.
+const UNKNOWN_CAUSE := &"unknown_cause"
+## Blows of one step beyond these, the weakest first, teach nothing.
+const MAX_SUFFERED_PER_STEP := 4
 
 var _ledger
 var _beliefs
@@ -36,7 +44,8 @@ func _init(ledger, beliefs, content, drives, actor_role: StringName = &"actor") 
 
 
 ## `drive_result` is the grounded drive consequence of this step's outcome, if any.
-func record(perception_result, outcome_execution_id: StringName, drive_result, elapsed: float, body_harm: float = 0.0) -> Array:
+## `felt_harm` maps an occurrence id to what that event did to his body.
+func record(perception_result, outcome_execution_id: StringName, drive_result, elapsed: float, body_harm: float = 0.0, felt_harm: Dictionary = {}) -> Array:
 	_ledger.advance(elapsed)
 	last_recorded = []
 	var believed = null
@@ -113,7 +122,68 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 			"cut": cut, "new": is_new, "harm": lesson.harm, "times": times, "failures": failures,
 			"lesson": lesson,
 		})
+	_record_suffered(perception_result, felt_harm)
 	return last_recorded
+
+
+## Only events he perceived as happening to him, and of them only what he
+## perceived: the cause is whatever else took part, told apart by its features.
+func _record_suffered(perception_result, felt_harm: Dictionary) -> void:
+	if felt_harm.is_empty():
+		return
+	var suffered: Array = perception_result.observed_events.filter(func(observed):
+		var actor = observed.perceived_bindings.get(_actor_role)
+		return float(felt_harm.get(observed.execution_id, 0.0)) > 0.0 \
+			and (actor == null or not actor.equals(RuntimeWorldRef.wilson())) \
+			and observed.perceived_bindings.values().any(func(subject): return subject.equals(RuntimeWorldRef.wilson())))
+	suffered.sort_custom(func(a, b):
+		if felt_harm[a.execution_id] == felt_harm[b.execution_id]:
+			return String(a.execution_id) < String(b.execution_id)
+		return felt_harm[a.execution_id] > felt_harm[b.execution_id])
+	var believed = BelievedWorld.new(_beliefs)
+	for observed in suffered.slice(0, MAX_SUFFERED_PER_STEP):
+		var lesson := Lesson.new()
+		lesson.origin = Lesson.SUFFERED
+		lesson.action = StringName(SUFFERED + String(observed.event_type.value))
+		lesson.execution_id = observed.execution_id
+		lesson.event_type = observed.event_type
+		lesson.outcome = observed.event_type.value
+		if not observed.modalities.is_empty():
+			lesson.modality = observed.modalities[0]
+		lesson.credibility = _credibility(perception_result, observed.execution_id)
+		lesson.tried = true
+		lesson.harm = minf(1.0, float(felt_harm[observed.execution_id]))
+		lesson.bindings = RoleBinding.new()
+		var roles: Array = observed.perceived_bindings.keys()
+		roles.sort_custom(func(a, b): return String(a) < String(b))
+		for role in roles:
+			var subject = observed.perceived_bindings[role]
+			if subject.equals(RuntimeWorldRef.wilson()):
+				lesson.self_role = role
+				continue
+			lesson.bindings.bind(role, subject)
+			if believed.kind_of(subject) != &"":
+				lesson.kinds[role] = believed.kind_of(subject)
+		if lesson.bindings.role_names().is_empty():
+			# No cause to learn about: it simply came out of nowhere.
+			lesson.effects = [{"effect": ExperienceLedger.HURTS, "expected": 0.0, "occurred": true, "surprise": 1.0}]
+		else:
+			lesson.cues = FeatureCues.derive(null, lesson.bindings, believed, _content, &"")
+			lesson.new_outcome = _ledger.record(lesson.action, lesson.kinds, lesson.outcome, {}, lesson.harm)
+			lesson.effects = _ledger.teach(lesson.action, lesson.kinds, lesson.cues, {"harm": lesson.harm})
+		last_recorded.append({
+			"action": lesson.action, "kinds": lesson.kinds, "bindings": lesson.bindings, "outcome": lesson.outcome,
+			"relief": {}, "cut": [], "new": lesson.new_outcome, "harm": lesson.harm, "times": 1, "failures": 0,
+			"lesson": lesson,
+		})
+
+
+## How sure the senses were of it.
+func _credibility(perception_result, execution_id: StringName) -> float:
+	for item in perception_result.evidence:
+		if item.source_execution_id == execution_id:
+			return item.confidence
+	return 1.0
 
 
 ## The features a try with these participants would be judged by, as he sees them now.

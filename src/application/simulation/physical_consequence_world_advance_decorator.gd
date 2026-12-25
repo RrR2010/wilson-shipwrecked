@@ -53,4 +53,6 @@ func advance(elapsed: float, step):
 			physical_resolution.events.size(),
 			physical_resolution.change_set.changes.size(),
 		])
-	return WorldAdvanceResult.new(events, diagnostics, combined_changes)
+	var combined = WorldAdvanceResult.new(events, diagnostics, combined_changes)
+	combined.felt_harm = inner_result.felt_harm.merged(physical_resolution.felt_harm)
+	return combined

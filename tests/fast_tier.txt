@@ -89,6 +89,7 @@ living_simulation_spyglass_visual_test
 living_simulation_wilson_rig_test
 living_simulation_work_rest_visual_test
 new_run_bootstrap_test
+new_run_knowledge_test
 opaque_chest_inspection_test
 opaque_chest_transfer_test
 passive_spatial_perception_test
@@ -162,5 +163,6 @@ world_truth_belief_reconciliation_test
 quantity_replenishment_test
 living_simulation_regrowth_visual_test
 regrowth_persistence_test
+harm_lesson_test
 hunch_table_test
 hunch_activity_test

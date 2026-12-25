@@ -6,10 +6,14 @@ extends RefCounted
 
 ## Relief less surprising than this is what he counted on.
 const COUNTED_ON := 0.5
+## Origin of a lesson about something that happened to him, not an act of his.
+const SUFFERED: StringName = &"suffered"
 
 var origin: StringName = &"own"
 var credibility: float = 1.0
 var action: StringName
+## The role he had in the perceived occurrence.
+var self_role: StringName = &"actor"
 ## The perceived occurrence: its id, event kind and the sense that caught it.
 var execution_id: StringName
 var event_type

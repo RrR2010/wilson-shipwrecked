@@ -78,7 +78,7 @@ class RecorderStub:
 	var records: Array
 	func _init(p_records: Array) -> void:
 		records = p_records
-	func record(_perception, _execution_id, _drive_result, _elapsed, _harm) -> Array:
+	func record(_perception, _execution_id, _drive_result, _elapsed, _harm, _felt_harm) -> Array:
 		return records
 
 class TraceSinkStub:

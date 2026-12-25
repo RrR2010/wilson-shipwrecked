@@ -137,6 +137,7 @@ func generate(parameters, profile, content):
 	)
 	if wilson_profile != null:
 		simulation.traits = wilson_profile.create_traits()
+		simulation.profile_knowledge = wilson_profile.knowledge
 	return ProductNewRunGenerationResult.success(NewRunDefinition.new(
 		parameters.run_id,
 		parameters.gameplay_seed,

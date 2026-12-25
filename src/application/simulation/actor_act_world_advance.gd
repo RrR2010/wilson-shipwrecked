@@ -29,5 +29,6 @@ func advance(elapsed: float, step):
 	for change in acted["change_set"].changes:
 		changes.add(change)
 	var combined = WorldAdvanceResult.new(result.events + acted["events"], result.diagnostics, changes)
+	combined.felt_harm = result.felt_harm
 	combined.regrown_units = result.regrown_units
 	return combined
