@@ -54,6 +54,7 @@ var _body_weakening
 var _emotion_appraisal
 var _lesson_consequences
 var _suspicion
+var _own_act_evidence
 var _malformed_candidate_reported := false
 
 
@@ -92,7 +93,8 @@ func _init(
 	body_weakening = null,
 	emotion_appraisal = null,
 	suspicion = null,
-	lesson_consequences = null
+	lesson_consequences = null,
+	own_act_evidence = null
 ) -> void:
 	assert(world_advance != null, "SimulationOrchestrator requires world advance service")
 	assert(action_execution != null, "SimulationOrchestrator requires action execution")
@@ -165,6 +167,7 @@ func _init(
 	_emotion_appraisal = emotion_appraisal
 	_suspicion = suspicion
 	_lesson_consequences = lesson_consequences
+	_own_act_evidence = own_act_evidence
 
 
 func advance(step):
@@ -246,6 +249,10 @@ func advance(step):
 		var inspection = _container_inspection_evidence.collect(null if action_progress == null else action_progress.new_outcome, commit_result)
 		trace.record_result(&"container_inspection_perception", inspection)
 		perception_result = _merge_perception(perception_result, inspection)
+	if _own_act_evidence != null:
+		var own = _own_act_evidence.collect(null if action_progress == null else action_progress.new_outcome, commit_result)
+		trace.record_result(&"own_act_perception", own)
+		perception_result = _merge_perception(perception_result, own)
 	trace.record_result(&"perception", perception_result)
 
 	# What he did is filed under what he believed he did it to, before this step's

@@ -17,6 +17,9 @@ var commit_fraction: float
 var effects: Array
 var event_type
 var outcomes: Array
+## AssemblySlotId when the loader generated this from an assembly's install act, else
+## null. A generated act is offered for its site, never as a free experiment.
+var installs_slot = null
 
 
 func _init(

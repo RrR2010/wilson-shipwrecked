@@ -10,6 +10,9 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 
 ## The property under which perception records what kind of thing a subject is.
 const KIND_PROPERTY: StringName = &"perceived_kind"
+## Prefix of the property under which he holds whether a slot of a site is filled.
+## It says how a structure stands, not what the thing is like.
+const SLOT_PREFIX := "slot:"
 
 ## subject key -> subject ref
 var _subjects: Dictionary = {}
@@ -55,6 +58,15 @@ func property_value(subject, property_name: StringName):
 	return null if held == null or _is_gone(held["value"]) else held["value"]
 
 
+static func slot_property(slot_id: StringName):
+	return DomainId.property(StringName(SLOT_PREFIX + String(slot_id)))
+
+
+## Null when he has no belief about that slot.
+func slot_filled(subject, slot_id: StringName):
+	return property_value(subject, StringName(SLOT_PREFIX + String(slot_id)))
+
+
 func quantity(subject):
 	var held = _quantities.get(subject.key(), {}).get(&"quantity")
 	return null if held == null else held["value"]
@@ -64,12 +76,12 @@ func has_relation(subject, relation_name: StringName, object) -> bool:
 	return _relations.has("%s|%s|%s" % [subject.key(), relation_name, object.key()])
 
 
-## name -> value of each feature he perceives of the subject, its kind left out.
+## name -> value of each feature he perceives of the subject, its kind and slots left out.
 func features_of(subject) -> Dictionary:
 	var result := {}
 	var held: Dictionary = _properties.get(subject.key(), {})
 	for name in held:
-		if name != KIND_PROPERTY and not _is_gone(held[name]["value"]):
+		if name != KIND_PROPERTY and not String(name).begins_with(SLOT_PREFIX) and not _is_gone(held[name]["value"]):
 			result[name] = held[name]["value"]
 	return result
 

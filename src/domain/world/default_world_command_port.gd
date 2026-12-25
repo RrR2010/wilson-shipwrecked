@@ -203,7 +203,8 @@ func _attaches(effect) -> bool:
 func _end_wholes(effect, bindings, ended: Dictionary) -> void:
 	if bindings.has(effect.subject_role):
 		for held in _slots_held(bindings.get_subject(effect.subject_role)):
-			if _assemblies.assembly_of(held.host).get_slot(held.slot_id).min_count > 0:
+			var assembly = _assemblies.assembly_of(held.host)
+			if not assembly.keeps_host and assembly.get_slot(held.slot_id).min_count > 0:
 				ended[held.host.key()] = true
 
 
@@ -445,6 +446,9 @@ func _apply_effect(effect, outcome, change_set):
 			var made = _relation_for_effect(effect, bindings)
 			if _attaches(effect) and _assemblies != null and _assemblies.assembly_of(made.object) != null:
 				_assemblies.release(subject, change_set)
+				# A part installed in a site lies there, whatever carried it in.
+				if _assemblies.keeps_host(made.object):
+					_assemblies.put_at(subject, _assemblies.whereabouts(made.object))
 			return _relations.add_relation(made)
 		ActionEffect.Kind.REMOVE_RELATION:
 			_leave_whole(subject, effect.semantic_id)

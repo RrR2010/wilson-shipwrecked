@@ -34,6 +34,7 @@ const ActorActService = preload("res://src/application/simulation/actor_act_serv
 const ActorActWorldAdvance = preload("res://src/application/simulation/actor_act_world_advance.gd")
 const SuspicionService = preload("res://src/application/simulation/suspicion_service.gd")
 const LessonConsequenceCoordinator = preload("res://src/application/simulation/lesson_consequence_coordinator.gd")
+const OwnInstallEvidenceSource = preload("res://src/application/simulation/own_install_evidence_source.gd")
 const LocationPerceptionSource = preload("res://src/application/simulation/location_perception_source.gd")
 const CoarseLocation = preload("res://tools/experience_trace/coarse_location.gd")
 const MotionPort = preload("res://src/application/simulation/motion_port.gd")
@@ -221,5 +222,6 @@ func _wire() -> void:
 		PerceivedOpportunityService.new(), owners.beliefs, [], router, commit, _sink,
 		null, null, null, null, [source], null, null, passive, null, null, executor,
 		null, consequences, null, null, null, recorder, weakening, appraisal, suspicion,
-		LessonConsequenceCoordinator.new(owners.associations, owners.habits, owners.episodes, owners.beliefs)
+		LessonConsequenceCoordinator.new(owners.associations, owners.habits, owners.episodes, owners.beliefs),
+		OwnInstallEvidenceSource.new(runtime.world_query, owners.entities, content)
 	)

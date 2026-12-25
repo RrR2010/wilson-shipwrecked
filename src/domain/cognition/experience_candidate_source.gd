@@ -152,7 +152,7 @@ func _rotate(items: Array, count: int) -> Array:
 
 func _resolution_of(action_id):
 	for resolution in _content.action_resolution_definitions():
-		if resolution.action_id.equals(action_id):
+		if resolution.action_id.equals(action_id) and resolution.installs_slot == null:
 			return resolution
 	return null
 
