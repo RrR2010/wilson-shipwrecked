@@ -39,6 +39,21 @@ func _init(codec = null) -> void:
 	_codec = codec if codec != null else DomainValueCodec.new()
 
 
+## The same capture, naming every store by the owner set that holds it: a fresh
+## SimulationOwnerSet or a RestoredSimulationState.
+func capture_owners(owners) -> Dictionary:
+	assert(owners != null, "capture_owners requires an owner set")
+	# They name the body differently.
+	var body = owners.wilson_body_state if "wilson_body_state" in owners else owners.wilson_body
+	return capture(
+		owners.entities, owners.relations, owners.wilson_world_state, owners.beliefs, owners.current_intention,
+		owners.drives, owners.projects, owners.associations, owners.habits, owners.episodes, owners.presence,
+		owners.environment, owners.dynamic_processes, owners.actors, body,
+		owners.actor_relationships, owners.run_random, owners.traits, owners.experience, owners.emotions,
+		owners.suspicions, owners.project_ideas
+	)
+
+
 func capture(
 	entity_store,
 	relation_store,

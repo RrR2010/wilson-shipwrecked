@@ -13,10 +13,7 @@ extends RefCounted
 
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const Core = preload("res://src/domain/cognition/decision_core.gd")
-const DecisionCoreRouter = preload("res://src/application/simulation/decision_core_router.gd")
-const ExperienceCandidateSource = preload("res://src/domain/cognition/experience_candidate_source.gd")
-const SiteProjectCandidateSource = preload("res://src/domain/projects/site_project_candidate_source.gd")
-const ProjectIdeaService = preload("res://src/domain/projects/project_idea_service.gd")
+const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const SuggestedWorthSource = preload("res://src/domain/player/suggested_worth_source.gd")
@@ -310,7 +307,6 @@ func _evaluate(point: Point) -> String:
 	var experience = built.experience
 	var emotions = built.emotions
 	var content = states.content
-	var hands = MapState.Hands.new(runtime.world_query)
 	var shared: Dictionary = built.get("shared", {})
 	var labels: Dictionary = shared.get("labels", {})
 	var believed = shared.get("memo", {}).get("believed")
@@ -318,17 +314,16 @@ func _evaluate(point: Point) -> String:
 		believed = BelievedWorld.new(owners.beliefs)
 	# The map's own counter: the run's is left alone.
 	var random = RunRandomState.new(int(config["seed"]))
-	var source = ExperienceCandidateSource.new(
-		owners.beliefs, experience, drives, content, hands, random, traits.curiosity,
-		traits.risk_tolerance, &"actor", emotions, built.body, owners.associations, owners.habits
-	)
-	var ideas = ProjectIdeaService.new(
-		owners.project_ideas, owners.projects, owners.beliefs, experience, drives, content, hands,
-		random, traits.curiosity
-	)
-	var projects = SiteProjectCandidateSource.new(
-		owners.projects, owners.beliefs, experience, drives, content, hands, random, ideas, built.body
-	)
+	var mind = DecisionParts.Mind.of(owners)
+	mind.experience = experience
+	mind.drives = drives
+	mind.emotions = emotions
+	mind.body = built.body
+	mind.traits = traits
+	mind.run_random = random
+	var decisions = DecisionParts.new(content, mind, runtime.world_query)
+	var source = decisions.source
+	var projects = decisions.project_source
 	if reuse:
 		source.memo = shared.memo
 		projects.memo = shared.memo
@@ -346,9 +341,8 @@ func _evaluate(point: Point) -> String:
 		if state.suggestion != "":
 			candidates = _suggested(candidates, state.suggestion, believed, traits, labels)
 		# No wants are seeded, so the router needs no agenda.
-		var router = DecisionCoreRouter.new(
-			drives, experience, Undrawn.new(int(config["seed"]), turn), runtime.action_execution,
-			traits.curiosity, content.need_set(), null, emotions, content
+		var router = DecisionParts.router(
+			content, mind, runtime.action_execution, null, Undrawn.new(int(config["seed"]), turn)
 		)
 		var repeated := reuse and record != null and candidates == asked
 		if not repeated:

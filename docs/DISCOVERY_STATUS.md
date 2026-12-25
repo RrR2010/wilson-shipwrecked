@@ -489,7 +489,7 @@ Not implemented: WORLD threshold transformations (burning from heat rather than 
 
 Around it: `CoarseSightPerceptionSource` (kind and look tags of co-located things not inside something; handle tags of held things), `ExperienceRecorder` (writes only acts whose participants he all perceived), `DecisionCoreRouter`, and execution ids taken from the persisted decision counter so they stay unique after a load.
 
-`tools/experience_trace/experience_rig.gd` composes the real services; no scene uses them. Trace:
+`src/application/simulation/autonomy_composition.gd` composes the real services (`decision_parts.gd` for the deciding side, `orchestrator_parts.gd` for the named orchestrator dependencies). Its hosts are `tools/experience_trace/experience_rig.gd` and, for the deciding side, the decision map; no scene uses it. Trace:
 
 ```text
 godot --headless --path . --script tools/experience_trace/experience_trace.gd -- --pack=res://tests/headless/fixtures/experience_island.json --seed=1 --profile=explorer
