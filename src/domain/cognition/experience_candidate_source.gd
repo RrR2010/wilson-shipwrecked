@@ -268,6 +268,9 @@ func _candidate(action, bindings, steps: Array, believed):
 		tiredness = maxf(tiredness, 1.0 - _body.vitality)
 	# Sight reaches only what is around him, so no walking distance is believed here.
 	var effort := Rules.effort_value(0.0, fetches, tiredness)
+	# Going after someone costs a tired body more than shouting from where he is.
+	if not action.at_range and action.responses.has(EmotionDefinition.CONFRONT):
+		effort = minf(Rules.TERM_MAX[Rules.Term.EFFORT], effort + Rules.EFFORT_TIRED * tiredness)
 	_add(reasons, Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": fetches, "tiredness": tiredness})
 	var harm := _believed_harm(action.id.value, kinds, own, cues)
 	var dread = null if _emotions == null else Responses.threatening(_emotions, action, bindings, kinds)

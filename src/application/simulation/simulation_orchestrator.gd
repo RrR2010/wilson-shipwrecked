@@ -52,6 +52,7 @@ var _container_inspection_evidence
 var _experience_recorder
 var _body_weakening
 var _emotion_appraisal
+var _suspicion
 var _malformed_candidate_reported := false
 
 
@@ -88,7 +89,8 @@ func _init(
 	container_inspection_evidence = null,
 	experience_recorder = null,
 	body_weakening = null,
-	emotion_appraisal = null
+	emotion_appraisal = null,
+	suspicion = null
 ) -> void:
 	assert(world_advance != null, "SimulationOrchestrator requires world advance service")
 	assert(action_execution != null, "SimulationOrchestrator requires action execution")
@@ -159,6 +161,7 @@ func _init(
 	_experience_recorder = experience_recorder
 	_body_weakening = body_weakening
 	_emotion_appraisal = emotion_appraisal
+	_suspicion = suspicion
 
 
 func advance(step):
@@ -257,6 +260,8 @@ func advance(step):
 
 	var learning_result = _learning.process(perception_result)
 	trace.record_result(&"immediate_learning", learning_result)
+	if _suspicion != null:
+		_suspicion.process(perception_result, learning_result, recorded)
 	var expectation_stale := false
 	if _learning.has_method("advance"):
 		expectation_stale = bool(_learning.advance(step.elapsed))

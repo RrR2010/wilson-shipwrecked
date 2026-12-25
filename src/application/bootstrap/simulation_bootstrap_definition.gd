@@ -32,6 +32,8 @@ var experience: Dictionary
 ## What Wilson believes a new run begins with: {action, need, confidence,
 ## expected_relief, role, capability}. A restored run has it in `experience`.
 var knowledge: Array = []
+## Restored hunches: {formed, entries: SuspicionStore.Entry, actors: {actor, takes}}.
+var suspicions: Dictionary = {}
 
 func _init(
 	p_wilson_place_id,

@@ -9,6 +9,7 @@ const WorldRelation = preload("res://src/domain/world/world_relation.gd")
 const WorldRelationStore = preload("res://src/domain/world/world_relation_store.gd")
 const EnvironmentState = preload("res://src/domain/world/environment_state.gd")
 const DynamicProcessStore = preload("res://src/domain/world/dynamic_process_store.gd")
+const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const ActorStateStore = preload("res://src/domain/actors/actor_state_store.gd")
 const ActorRelationshipStore = preload("res://src/domain/actors/actor_relationship_store.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
@@ -28,7 +29,7 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 20
+const SCHEMA_VERSION := 21
 
 var _codec
 
@@ -57,7 +58,8 @@ func capture(
 	run_random = null,
 	trait_profile = null,
 	experience_ledger = null,
-	emotion_store = null
+	emotion_store = null,
+	suspicion_store = null
 ) -> Dictionary:
 	assert(entity_store != null, "capture requires EntityStore")
 	assert(relation_store != null, "capture requires WorldRelationStore")
@@ -99,6 +101,7 @@ func capture(
 		"traits": null if trait_profile == null else trait_profile.to_record(),
 		"experience": (experience_ledger if experience_ledger != null else ExperienceLedger.new()).to_record(),
 		"emotions": [] if emotion_store == null else _capture_emotions(emotion_store),
+		"suspicions": _capture_suspicions(suspicion_store if suspicion_store != null else SuspicionStore.new()),
 	}
 
 
@@ -130,7 +133,7 @@ func restore(snapshot: Dictionary, need_set = null):
 
 	var epistemic_projection = EpistemicGraphProjection.new()
 	epistemic_projection.rebuild(beliefs)
-	return RestoredSimulationState.new(
+	var restored = RestoredSimulationState.new(
 		entities,
 		relations,
 		wilson_world_state,
@@ -153,6 +156,8 @@ func restore(snapshot: Dictionary, need_set = null):
 		owners.experience,
 		owners.emotions
 	)
+	restored.suspicions = owners.suspicions
+	return restored
 
 
 ## The run seed is a 64-bit integer that JSON numbers cannot always carry exactly,
@@ -362,8 +367,27 @@ func _capture_actors(actor_state_store) -> Array:
 			"mode": String(state.mode),
 			"decision_cooldown": state.decision_cooldown,
 			"last_rule_id": String(state.last_rule_id),
+			"act_cooldown": state.act_cooldown,
+			"act_count": state.act_count,
 		})
 	return result
+
+
+func _capture_suspicions(store) -> Dictionary:
+	var entries: Array = []
+	for entry in store.entries():
+		entries.append({
+			"subject": _codec.encode(entry.subject),
+			"anomaly": String(entry.anomaly),
+			"cause": String(entry.cause),
+			"actor": null if entry.actor == null else _codec.encode(entry.actor),
+			"confidence": entry.confidence,
+			"confirmed": entry.confirmed,
+		})
+	var actors: Array = []
+	for record in store.actors():
+		actors.append({"actor": _codec.encode(record["actor"]), "takes": record["takes"]})
+	return {"formed": store.formed, "entries": entries, "actors": actors}
 
 
 func _capture_actor_relationships(actor_relationship_store) -> Array:

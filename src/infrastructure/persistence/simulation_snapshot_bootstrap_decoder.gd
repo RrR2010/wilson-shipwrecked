@@ -4,6 +4,7 @@ extends RefCounted
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
 const NeedSet = preload("res://src/domain/content/need_set.gd")
+const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const DomainValueCodec = preload("res://src/infrastructure/persistence/domain_value_codec.gd")
@@ -98,6 +99,8 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 			float(record["decision_cooldown"]),
 			StringName(record.get("last_rule_id", ""))
 		))
+		actor_state_seeds.back().act_cooldown = float(record["act_cooldown"])
+		actor_state_seeds.back().act_count = int(record["act_count"])
 
 	var actor_relationship_seeds: Array = []
 	for record in snapshot.get("actor_relationships", []):
@@ -129,6 +132,19 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		traits,
 		snapshot["experience"]
 	)
+	assert(snapshot.get("suspicions") is Dictionary, "Snapshot missing suspicions")
+	var suspicion_record: Dictionary = snapshot["suspicions"]
+	var hunches: Array = []
+	for record in suspicion_record["entries"]:
+		hunches.append(SuspicionStore.Entry.new(
+			_codec.decode(record["subject"]), StringName(record["anomaly"]), StringName(record["cause"]),
+			null if record["actor"] == null else _codec.decode(record["actor"]),
+			float(record["confidence"]), bool(record["confirmed"])
+		))
+	var actors_seen: Array = []
+	for record in suspicion_record["actors"]:
+		actors_seen.append({"actor": _codec.decode(record["actor"]), "takes": int(record["takes"])})
+	definition.suspicions = {"formed": int(suspicion_record["formed"]), "entries": hunches, "actors": actors_seen}
 	for record in snapshot["wants"]:
 		definition.want_seeds.append(AgendaWant.new(
 			_codec.decode(record["intention_id"]), _decode_binding(record["bindings"]), StringName(record["reason"]),

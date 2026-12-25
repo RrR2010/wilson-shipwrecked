@@ -26,6 +26,7 @@ var run_random
 var traits
 var experience
 var emotions
+var suspicions
 
 
 func _init(

@@ -19,6 +19,7 @@ const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const AssociationStore = preload("res://src/domain/cognition/association_store.gd")
 const HabitStore = preload("res://src/domain/cognition/habit_store.gd")
 const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
+const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const PresenceRelationship = preload("res://src/domain/cognition/presence_relationship.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const ProjectStore = preload("res://src/domain/projects/project_store.gd")
@@ -107,6 +108,8 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	var presence = PresenceRelationship.new()
 	if definition.presence_seed != null:
 		presence.restore(definition.presence_seed.presence_belief, definition.presence_seed.trust, definition.presence_seed.dependency, definition.presence_seed.evidence_count, definition.presence_seed.last_source_execution_id)
+	elif definition.traits != null:
+		presence.presence_belief = definition.traits.presence_belief
 
 	var environment = EnvironmentState.new(
 		definition.environment_weather,
@@ -125,6 +128,8 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	var actors = ActorStateStore.new()
 	for seed in definition.actor_state_seeds:
 		var actor_state = ActorRuntimeState.new(seed.actor, seed.profile_id, seed.mode, seed.decision_cooldown, seed.last_rule_id)
+		actor_state.act_cooldown = seed.act_cooldown
+		actor_state.act_count = seed.act_count
 		if not actors.add(actor_state):
 			return SimulationBootstrapResult.failure(&"duplicate_actor_state", ["Duplicate actor state: %s" % seed.actor.sort_key()])
 
@@ -143,7 +148,14 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	for state in definition.emotion_seeds:
 		emotions.restore_entry(state)
 
-	return SimulationBootstrapResult.success(SimulationOwnerSet.new(
+	var suspicions = SuspicionStore.new()
+	suspicions.formed = int(definition.suspicions.get("formed", 0))
+	for entry in definition.suspicions.get("entries", []):
+		suspicions.put(entry)
+	for record in definition.suspicions.get("actors", []):
+		suspicions.remember_actor(record["actor"], int(record["takes"]))
+
+	var owner_set = SimulationOwnerSet.new(
 		entities,
 		relations,
 		WilsonWorldState.new(definition.wilson_place_id),
@@ -164,4 +176,6 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		definition.traits,
 		experience,
 		emotions
-	))
+	)
+	owner_set.suspicions = suspicions
+	return SimulationBootstrapResult.success(owner_set)

@@ -21,6 +21,8 @@ var expressive: bool
 var pose: StringName
 ## Emotion responses this act can answer.
 var responses: Array[StringName] = []
+## Done from where he is: no walking to the participants first.
+var at_range: bool
 
 
 func _init(
@@ -30,7 +32,8 @@ func _init(
 	p_interruption_class: int = InterruptionClass.PRE_COMMIT_ONLY,
 	p_expressive: bool = false,
 	p_pose: StringName = &"",
-	p_responses: Array[StringName] = []
+	p_responses: Array[StringName] = [],
+	p_at_range: bool = false
 ) -> void:
 	assert(p_id != null, "ActionDefinition requires ActionId")
 	p_id.assert_kind(DomainId.Kind.ACTION)
@@ -50,3 +53,4 @@ func _init(
 	expressive = p_expressive
 	pose = p_pose
 	responses = p_responses.duplicate()
+	at_range = p_at_range
