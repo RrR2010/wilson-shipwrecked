@@ -49,10 +49,10 @@ func kind_of(subject) -> StringName:
 	return &"" if value == null else StringName(value)
 
 
-## Null when he has no belief.
+## Null when he has no belief, or believes the thing shows it no more.
 func property_value(subject, property_name: StringName):
 	var held = _properties.get(subject.key(), {}).get(property_name)
-	return null if held == null else held["value"]
+	return null if held == null or _is_gone(held["value"]) else held["value"]
 
 
 func quantity(subject):
@@ -69,9 +69,14 @@ func features_of(subject) -> Dictionary:
 	var result := {}
 	var held: Dictionary = _properties.get(subject.key(), {})
 	for name in held:
-		if name != KIND_PROPERTY:
+		if name != KIND_PROPERTY and not _is_gone(held[name]["value"]):
 			result[name] = held[name]["value"]
 	return result
+
+
+## The empty symbol withdraws a feature: it replaces the old value and says nothing.
+func _is_gone(value: Variant) -> bool:
+	return value is String and value == ""
 
 
 func _keep_strongest(target: Dictionary, key: StringName, name: StringName, value: Variant, confidence: float) -> void:

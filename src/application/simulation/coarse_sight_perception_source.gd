@@ -5,7 +5,8 @@ extends RefCounted
 ## and what he handles. It yields the kind of each thing and its declared
 ## perceivable tags, only when he does not already hold that belief. Things inside
 ## something are not in view, so closed contents stay unknown. When a thing now looks
-## like another kind, what he believed it could do and no longer sees is withdrawn.
+## like another kind, what he believed it could do or was like and no longer sees
+## is withdrawn.
 ## A thing that was destroyed is seen to be gone, by the same withdrawal.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
@@ -68,7 +69,7 @@ func collect(step) -> PerceptionResult:
 		elif _claims.is_whole(subject):
 			# A whole that lost a part no longer does what that part gave it.
 			claims.append_array(_withdrawn(believed, subject, claims).filter(func(claim):
-				return not _world.has_authored_capability(subject, DomainId.capability(claim.semantic_id.value))))
+				return not _still_has(subject, claim.semantic_id.value)))
 		evidence.append_array(_unsettled(claims, step))
 	return PerceptionResult.new([], evidence, [])
 
@@ -82,7 +83,16 @@ func _unsettled(claims: Array, step) -> Array:
 	return evidence
 
 
-## Reads only his beliefs and what this look shows.
+## Out of view is not lost: a part's gift that another part still gives stays.
+func _still_has(subject, name: StringName) -> bool:
+	if CapabilityCatalog.is_known(name):
+		return _world.has_authored_capability(subject, DomainId.capability(name))
+	return _world.get_instance_property(subject, DomainId.property(name)) != null
+
+
+## Reads only his beliefs and what this look shows. A capability is withdrawn as
+## false; any other feature as the empty symbol, which BelievedWorld reads as
+## unknown.
 func _withdrawn(believed, subject, seen: Array) -> Array:
 	var shown: Dictionary = {}
 	for claim in seen:
@@ -91,4 +101,9 @@ func _withdrawn(believed, subject, seen: Array) -> Array:
 	for capability_name in CapabilityCatalog.ADMITTED + CapabilityCatalog.RESERVED:
 		if not shown.has(capability_name) and believed.property_value(subject, capability_name) == true:
 			result.append(EpistemicClaim.property_claim(subject, DomainId.property(capability_name), false))
+	var features: Array = believed.features_of(subject).keys()
+	features.sort_custom(func(a, b): return String(a) < String(b))
+	for name in features:
+		if not shown.has(name) and not CapabilityCatalog.is_known(name):
+			result.append(EpistemicClaim.property_claim(subject, DomainId.property(name), ""))
 	return result

@@ -22,6 +22,7 @@ const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
+const OneStepConsequence = preload("res://src/domain/cognition/one_step_consequence.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_SUBJECTS := 12
@@ -43,6 +44,7 @@ var _actor_role: StringName
 ## EmotionStore and Wilson's body, read only; null runs without them.
 var _emotions
 var _body
+var _consequence
 
 
 ## `self_state` answers `holds(subject, relation_name)`; `random` is the run's
@@ -61,6 +63,7 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 	_actor_role = actor_role
 	_emotions = emotions
 	_body = body
+	_consequence = OneStepConsequence.new(ledger, drives, content, actor_role)
 
 
 func generate() -> Array:
@@ -253,6 +256,9 @@ func _candidate(action, bindings, steps: Array, believed):
 
 	var reasons: Array = []
 	_add_need_reasons(reasons, action.id.value, kinds, own, cues)
+	# Beside a direct relief of the same need only the stronger counts.
+	for motive in _consequence.motives(action.id.value, kinds, cues, bindings, believed):
+		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"consequence", motive.need, motive.detail)
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1

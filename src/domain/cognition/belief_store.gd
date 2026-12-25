@@ -123,9 +123,10 @@ func get_entry(proposition):
 	return _entries.get(proposition.key())
 
 func entries() -> Array:
-	var result: Array = _entries.values()
-	result.sort_custom(func(a, b): return a.proposition.sort_key() < b.proposition.sort_key())
-	return result
+	# The dictionary keys are the sort keys; deriving them again per comparison is slow.
+	var keys: Array = _entries.keys()
+	keys.sort_custom(func(a, b): return String(a) < String(b))
+	return keys.map(func(key): return _entries[key])
 
 func entry_count() -> int:
 	return _entries.size()
