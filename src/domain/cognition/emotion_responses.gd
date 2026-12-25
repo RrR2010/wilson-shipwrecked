@@ -3,7 +3,8 @@ extends RefCounted
 
 ## Which emotions call for which act. A response is scoped to its emotion's
 ## subject: confronting and celebrating take that individual, avoiding any thing
-## it is about, repeating the same act with the same kind. Pure reads.
+## it is about, repeating the same act with the same kind. When the subject has no
+## body, an act declared for that cause answers instead. Pure reads.
 
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 
@@ -13,6 +14,8 @@ const TARGET: StringName = &"target"
 static func concerns(state, response: StringName, action, bindings, kinds: Dictionary) -> bool:
 	if response == EmotionDefinition.REPEAT:
 		return action.id.value == state.action and kinds.get(TARGET, &"") == state.kind
+	if not action.bodiless_causes.is_empty():
+		return action.responses.has(response) and state.subject == null and action.bodiless_causes.has(state.kind)
 	if not action.responses.has(response) or not bindings.has(TARGET):
 		return false
 	var same_individual: bool = state.subject != null and bindings.get_subject(TARGET).equals(state.subject)

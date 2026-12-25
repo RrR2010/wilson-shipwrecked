@@ -23,6 +23,9 @@ var pose: StringName
 var responses: Array[StringName] = []
 ## Done from where he is: no walking to the participants first.
 var at_range: bool
+## Causes with no body this act is aimed at. It takes no target and exists only
+## while an emotion about one of them calls for it.
+var bodiless_causes: Array[StringName] = []
 
 
 func _init(
@@ -33,7 +36,8 @@ func _init(
 	p_expressive: bool = false,
 	p_pose: StringName = &"",
 	p_responses: Array[StringName] = [],
-	p_at_range: bool = false
+	p_at_range: bool = false,
+	p_bodiless_causes: Array[StringName] = []
 ) -> void:
 	assert(p_id != null, "ActionDefinition requires ActionId")
 	p_id.assert_kind(DomainId.Kind.ACTION)
@@ -54,3 +58,4 @@ func _init(
 	pose = p_pose
 	responses = p_responses.duplicate()
 	at_range = p_at_range
+	bodiless_causes = p_bodiless_causes.duplicate()
