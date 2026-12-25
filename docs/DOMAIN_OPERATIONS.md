@@ -704,7 +704,14 @@ Unlock and idea rules are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson
 
 **Work offer (implemented headless, `SiteProjectCandidateSource`, #154).** For each project in the store that is not abandoned, take the first stage with a slot Wilson believes empty. For each such slot and each thing he knows of that seems to satisfy it (not a site, not a part he believes is in place), offer the install act as an ordinary routine candidate with the shared gathering (`ActivityPlanner`: at most three fetches and one act), one part per act, at most four parts per slot and one offer per act and part. A shelved project is offered at half value; a completed one is offered again for any slot he sees empty, without taking the active post. While no project is active, each unlocked project without an instance offers its founding act (first stage), one definition per site assembly. No plan is stored: the next act is offered again at the next decision, so hunger, thirst or a threat interrupt it by ordinary rules. Value is in `GUARDS_AND_CALIBRATION.md` §11.10.
 
-**Progress (implemented headless, `SiteProjectProgressService`).** Wilson's own committed install at a site with no instance starts the first unlocked project of that assembly as active (never a second active one). An active project whose essential slots are all filled is completed. Another actor's act does neither.
+**Progress (implemented headless, `SiteProjectProgressService`).** Wilson's own committed install at a site with no instance starts the first unlocked project of that assembly; this also adopts a site whose first parts he set before the project unlocked. An active project whose essential slots are all filled is completed. Another actor's act does neither.
+
+**Interest and lifecycle (implemented headless, #154).** Site projects only; numbers in `GUARDS_AND_CALIBRATION.md` §11.11.
+
+- The project he works on is the active one: founding or adopting it, choosing its offer while shelved (at selection), or his own install at its site. Whatever was active is shelved.
+- Each part he sets adds interest and restarts the grace; a completed project takes the gain but stays completed. His install that visibly does not stay, and each part he now believes gone from a slot, take some away. A loss he has not seen changes nothing.
+- Without a part, interest fades after a grace, active and shelved alike. An active project that falls below the shelving line is shelved; any project at zero, completed included, is abandoned. More than two shelved abandons the least interesting.
+- Coming back revives: he has been away from the site, and now has it and a thing that serves an empty slot of the current stage in view. Interest rises to the revival value, at most once per wait. With no active project it becomes the active one, otherwise an abandoned one becomes shelved; a completed one stays completed. Staying beside the site never revives.
 
 Project metadata/lifecycle is owner state; physical structure truth remains World-owned.
 

@@ -473,6 +473,8 @@ Instead it may:
 - remain paused;
 - eventually be reconsidered/abandoned if conditions meaningfully change.
 
+A site project does the second and fourth: its interest only falls while stalled (§11.11), so time never adds pressure.
+
 ---
 
 # 10. Presence relationship guards
@@ -642,6 +644,22 @@ All updates saturate in their owners; a lesson touches each owner once. Liking a
 | parts offered per slot / fetches per plan | 4 / 3 |
 
 The reason is optional, so focus shrinks it: a known urgent thirst stays above site work. The last-part reason is need relief (§11.6): when the served need presses about as hard as thirst, finishing can tie or outrank drinking.
+
+## 11.11 Project interest (implemented headless; calibration starts)
+
+| Quantity | Value |
+|---|---|
+| interest at start / range | 1.0 / 0..1 |
+| a part set | +0.35 |
+| an install that does not stay, or a part seen gone | -0.10 each |
+| grace without a part | 300 s |
+| fade after the grace | linear, 1.0 in 1200 s |
+| active shelved at | 0.25 |
+| abandoned at | 0 |
+| coming back to the site with a part that serves | raised to 0.5, at most once per 600 s |
+| active / shelved site projects | at most 1 / 2 |
+
+A long step ends like many short ones: the fade is cut where the active project is shelved.
 
 ---
 
