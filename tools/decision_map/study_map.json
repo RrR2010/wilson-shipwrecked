@@ -1,0 +1,81 @@
+{
+	"pack": "res://tools/decision_study/content/study_island.json",
+	"profiles_path": "res://content/wilson_profiles.json",
+	"profiles": ["explorer", "cautious", "stubborn"],
+	"seed": 1,
+	"rotations": 4,
+	"busy_rotations": 1,
+	"enumeration": 24,
+	"tries": 3,
+	"rested_seconds": 900,
+	"busy_act": "rest",
+	"trust_factor": 1.0,
+	"harmful": [{"action": "eat", "property": "toxicity", "at": 0.5, "event": "felt_sick", "harm": 0.2}],
+	"baseline": {
+		"needs": {"hunger": 0.6, "thirst": 0.6, "energy": 0.3, "comfort": 0.2, "stimulation": 0.6},
+		"vitality": 1.0,
+		"monotony": 0.0,
+		"weather": "clear",
+		"daylight": "day"
+	},
+	"histories": [
+		{"id": "arrived"},
+		{"id": "experienced", "experienced": true, "felt_needs": true, "routes": ["look", "handle"]},
+		{
+			"id": "after_setback", "experienced": true, "felt_needs": true, "routes": ["look", "handle"],
+			"emotions": [
+				{"emotion": "fear", "appraisal": "harm_expected", "kind": "red_mushroom", "action": "eat", "harm": 0.2, "intensity": 0.8},
+				{"emotion": "anger", "appraisal": "lost_something_valued", "subject": "gerald_1", "intensity": 0.8}
+			],
+			"associations": [
+				{"subject": "gerald_1", "valence": -0.4, "attachment": 0.1},
+				{"subject": "coin_1", "valence": 0.4, "attachment": 0.4}
+			]
+		}
+	],
+	"axes": [
+		{"id": "hunger", "kind": "need", "values": [0.0, 0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "coarse": [0.2, 0.55, 0.7, 0.85, 1.0], "random": true, "continuous": true},
+		{"id": "thirst", "kind": "need", "values": [0.0, 0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "coarse": [0.2, 0.55, 0.7, 0.85, 1.0], "random": true, "continuous": true},
+		{"id": "energy", "kind": "need", "values": [0.0, 0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "coarse": [0.2, 0.55, 0.7, 0.85, 1.0], "random": true, "continuous": true},
+		{"id": "comfort", "kind": "need", "values": [0.0, 0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "coarse": [0.2, 0.55, 0.7, 0.85, 1.0], "random": true, "continuous": true},
+		{"id": "stimulation", "kind": "need", "values": [0.0, 0.1, 0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "coarse": [0.2, 0.55, 0.7, 0.85, 1.0], "random": true, "continuous": true},
+		{"id": "fear", "kind": "emotion", "emotion": "fear", "appraisal": "harm_expected", "kind_about": "red_mushroom", "action": "eat", "harm": 0.2, "values": [0.0, 0.2, 0.39, 0.4, 0.6, 0.8, 1.0], "coarse": [0.0, 0.5, 1.0], "random": true, "continuous": true},
+		{"id": "anger", "kind": "emotion", "emotion": "anger", "appraisal": "lost_something_valued", "subject": "gerald_1", "values": [0.0, 0.2, 0.34, 0.35, 0.6, 0.85, 1.0], "coarse": [0.0, 0.5, 1.0], "random": true, "continuous": true},
+		{"id": "anger_unseen", "kind": "emotion", "emotion": "anger", "appraisal": "suspected_of_taking", "kind_about": "unseen_presence", "values": [0.0, 0.2, 0.35, 0.6, 0.85, 1.0]},
+		{"id": "joy", "kind": "emotion", "emotion": "joy", "appraisal": "better_than_expected", "subject": "spring_1", "action": "drink", "values": [0.0, 0.2, 0.39, 0.4, 0.5, 0.8, 1.0], "coarse": [0.0, 0.5, 1.0], "random": true, "continuous": true},
+		{"id": "curiosity", "kind": "trait", "name": "curiosity", "values": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "coarse": [0.0, 0.3, 0.6, 0.85, 1.0]},
+		{"id": "risk_tolerance", "kind": "trait", "name": "risk_tolerance", "values": [0.0, 0.25, 0.5, 0.75, 1.0]},
+		{"id": "independence", "kind": "trait", "name": "independence", "values": [0.0, 0.25, 0.5, 0.75, 1.0]},
+		{"id": "presence_belief", "kind": "trait", "name": "presence_belief", "values": [0.0, 0.5, 1.0]},
+		{"id": "presence_growth", "kind": "trait", "name": "presence_growth", "values": [0.0, 1.0, 2.0]},
+		{"id": "vitality", "kind": "body", "values": [0.2, 0.4, 0.6, 0.8, 1.0], "coarse": [0.2, 0.6, 1.0], "random": true, "continuous": true},
+		{"id": "monotony", "kind": "mind", "values": [0.0, 0.25, 0.5, 0.75, 1.0], "coarse": [0.0, 0.5, 1.0], "random": true, "continuous": true},
+		{"id": "weather", "kind": "world", "values": ["clear", "rain", "storm", "drought"]},
+		{"id": "daylight", "kind": "world", "values": ["day", "night"]},
+		{"id": "suggestion", "kind": "suggestion", "values": ["", "drink target=spring", "shake target=conch", "talk_to target=gerald", "eat target=red_mushroom"]}
+	],
+	"pairs": [
+		["hunger", "thirst"], ["hunger", "energy"], ["thirst", "stimulation"], ["hunger", "stimulation"],
+		["comfort", "stimulation"], ["stimulation", "curiosity"], ["hunger", "curiosity"],
+		["fear", "hunger"], ["anger", "thirst"], ["joy", "stimulation"]
+	],
+	"layers": ["sweep", "pair", "random"],
+	"random": {"samples": 300, "seed": 7},
+	"tiny": {
+		"only_placements": ["spring_1", "red_mushroom_1", "gerald_1"],
+		"profiles": ["explorer", "cautious"],
+		"rotations": 1,
+		"enumeration": 1,
+		"tries": 1,
+		"layers": ["sweep", "pair", "random"],
+		"histories": [
+			{"id": "experienced", "experienced": true, "felt_needs": true, "routes": ["look", "handle"]}
+		],
+		"axes": [
+			{"id": "hunger", "kind": "need", "values": [0.3, 0.9], "random": true, "continuous": true},
+			{"id": "fear", "kind": "emotion", "emotion": "fear", "appraisal": "harm_expected", "kind_about": "red_mushroom", "action": "eat", "harm": 0.2, "values": [0.8], "random": true}
+		],
+		"pairs": [["hunger", "fear"]],
+		"random": {"samples": 1, "seed": 7}
+	}
+}

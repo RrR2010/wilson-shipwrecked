@@ -80,7 +80,7 @@ func what_now(
 	for rung in range(Rules.Rung.size()):
 		if not best_by_rung.has(rung):
 			continue
-		var weight: float = Rules.RUNG_WEIGHT[rung] * pow(best_by_rung[rung], Rules.WEIGHT_EXPONENT)
+		var weight: float = Rules.RUNG_WEIGHT[rung] * _rate(best_by_rung[rung])
 		var draw: float = run_random.unit("rung:" + Rules.RUNG_NAMES[rung])
 		record.rung_draws[rung] = {"weight": weight, "draw": draw}
 		var time := _clock(draw, weight)
@@ -91,12 +91,37 @@ func what_now(
 	for entry in entries:
 		if entry.exclusion != &"" or entry.rung != chosen_rung:
 			continue
-		var time := _clock(entry.draw, pow(entry.worth, Rules.WEIGHT_EXPONENT))
+		var time := _clock(entry.draw, _rate(entry.worth))
 		if time < chosen_time:
 			chosen_time = time
 			record.winner = entry.candidate
 	record.verdict = VERDICT_CHOSEN
 	return record
+
+
+## The exact chance each entry of a decision record had, by candidate key; a pure
+## read. "What now?" is its rung's share of the rung weights times its share
+## inside the rung; "worth stopping?" is certain.
+static func probabilities(record) -> Dictionary:
+	assert(record != null, "probabilities requires a DecisionRecord")
+	var result := {}
+	for entry in record.entries:
+		result[entry.key] = 0.0
+	if record.question != &"what_now":
+		result[record.winner.stable_key()] = 1.0
+		return result
+	var rung_total := 0.0
+	for rung in record.rung_draws:
+		rung_total += record.rung_draws[rung]["weight"]
+	var rate_by_rung := {}
+	for entry in record.entries:
+		if entry.exclusion == &"":
+			rate_by_rung[entry.rung] = rate_by_rung.get(entry.rung, 0.0) + _rate(entry.worth)
+	for entry in record.entries:
+		if entry.exclusion == &"":
+			result[entry.key] = record.rung_draws[entry.rung]["weight"] / rung_total \
+					* _rate(entry.worth) / rate_by_rung[entry.rung]
+	return result
 
 
 ## `current` is the running activity with its worth terms recomputed now;
@@ -334,6 +359,11 @@ func _apply_floors(entries: Array) -> void:
 	for entry in entries:
 		if entry.exclusion == &"" and entry.worth < Rules.RELATIVE_FLOOR * best - Rules.COMPARISON_EPSILON:
 			entry.exclusion = &"below_relative_floor"
+
+
+## Weight of a worth in the draw.
+static func _rate(worth: float) -> float:
+	return pow(worth, Rules.WEIGHT_EXPONENT)
 
 
 ## Time of an exponential clock with the given rate; the earliest wins, with
