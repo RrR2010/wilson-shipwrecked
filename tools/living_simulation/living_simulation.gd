@@ -1,3 +1,4 @@
+# FROZEN (#156): this is the old living scene. No new features; delete right after build step 19 (see docs/PROJECT_CONTROL.md).
 extends Node3D
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")

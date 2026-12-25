@@ -12,6 +12,8 @@ The **structural runtime foundation and first observable living-simulation phase
 
 Current strict baseline is recorded only in `docs/DISCOVERY_STATUS.md`; do not duplicate test counts or schema versions here.
 
+**Frozen old path (2026-12-25):** `DecisionRouter`, the `PROTOTYPE(#156)` sources and the old living scene (`tools/living_simulation/`) take no new features. They are deleted right after build step 19. The audit and freeze decisions are in `docs/PROJECT_CONTROL.md`; the new decision core and the navigable island are the target.
+
 The leading product/runtime phase is now **Stage 3 — Entertaining autonomous diorama** from `docs/DEVELOPMENT_STAGES.md`:
 
 ```text
