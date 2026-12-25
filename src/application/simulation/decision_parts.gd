@@ -11,6 +11,7 @@ const ExperienceCandidateSource = preload("res://src/domain/cognition/experience
 const ProjectIdeaService = preload("res://src/domain/projects/project_idea_service.gd")
 const SiteProjectCandidateSource = preload("res://src/domain/projects/site_project_candidate_source.gd")
 const DecisionCoreRouter = preload("res://src/application/simulation/decision_core_router.gd")
+const ExploreCandidateSource = preload("res://src/domain/cognition/explore_candidate_source.gd")
 
 
 ## What Wilson holds is his own state, not a remembered fact.
@@ -46,6 +47,8 @@ class Mind:
 	var body
 	var traits
 	var run_random
+	## EnvironmentState, read only: whether it is bad to be out.
+	var environment
 
 	## `owners` is a fresh or a restored owner set; they name the body differently.
 	static func of(owners) -> Mind:
@@ -62,6 +65,7 @@ class Mind:
 		mind.body = owners.wilson_body_state if "wilson_body_state" in owners else owners.wilson_body
 		mind.traits = owners.traits
 		mind.run_random = owners.run_random
+		mind.environment = owners.environment
 		return mind
 
 
@@ -69,6 +73,7 @@ var hands: Hands
 var source
 var ideas
 var project_source
+var explore
 
 
 func _init(content, mind: Mind, world_query) -> void:
@@ -85,6 +90,10 @@ func _init(content, mind: Mind, world_query) -> void:
 	project_source = SiteProjectCandidateSource.new(
 		mind.projects, mind.beliefs, mind.experience, mind.drives, content, hands,
 		mind.run_random, ideas, mind.body
+	)
+	explore = ExploreCandidateSource.new(
+		mind.beliefs, mind.experience, mind.drives, content, hands, mind.environment, source,
+		mind.traits.curiosity, mind.traits.risk_tolerance, mind.body, mind.agenda, mind.associations, mind.projects
 	)
 
 

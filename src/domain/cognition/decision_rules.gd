@@ -51,7 +51,8 @@ const JOY_SHIFT_CAP := 0.15
 const COMPARISON_EPSILON := 0.000001
 ## Reason source that may open one rung; other suggesters (Director) do not.
 const PLAYER_SUGGESTION_SOURCE: StringName = &"player_suggestion"
-## Believed distance at which effort reaches its maximum.
+## Believed distance at which effort reaches its maximum, on a small island; a
+## larger one is its own span (ActivityPlanner.full_distance).
 const EFFORT_FULL_DISTANCE := 30.0
 ## A project's offer: its interest plus how much of the stage stands
 ## (GUARDS_AND_CALIBRATION.md §11.10); a shelved one is offered at this share.
@@ -108,10 +109,10 @@ static func suggestion_value(independence: float, trust_factor: float) -> float:
 
 ## The one effort formula: the walk over the believed distance, plus each fetch,
 ## plus acting while tired. An unknown distance (INF) is a full walk.
-static func effort_value(distance: float, fetches: int, tiredness: float) -> float:
+static func effort_value(distance: float, fetches: int, tiredness: float, full_distance: float = EFFORT_FULL_DISTANCE) -> float:
 	assert(not is_nan(distance) and distance >= 0.0, "Distance must be non-negative")
 	assert(fetches >= 0, "Fetches cannot be negative")
-	var walk := TERM_MAX[Term.EFFORT] * minf(1.0, distance / EFFORT_FULL_DISTANCE)
+	var walk := TERM_MAX[Term.EFFORT] * minf(1.0, distance / full_distance)
 	return minf(TERM_MAX[Term.EFFORT], walk + EFFORT_PER_FETCH * fetches + EFFORT_TIRED * _unit(tiredness))
 
 

@@ -511,6 +511,7 @@ All sources produce the same candidate kind and read **only** beliefs, perceptio
 | Source | Rung |
 |---|---|
 | projects (unlocked), habits, wants | routine |
+| go look, search (below) | routine |
 | ledger case: this action on this kind of thing had this result | familiar |
 | ledger hunch that predicts an effect well: at least 0.50 (harm does not count; never for an `expressive` action) | familiar |
 | ledger hunch: a perceived feature (or the act itself) suggests an effect, at least 0.10 | similar |
@@ -519,6 +520,8 @@ All sources produce the same candidate kind and read **only** beliefs, perceptio
 | player suggestion, Director | adds its reason to a matching candidate, or proposes one |
 
 A thing he saw was not where he remembered it (`MISSING`) takes part in no act until he sees it again; looking for it is a search candidate, not an act on it.
+
+**Go look** (headless) is a walk to a place, for one of four motives: a pressing need that an act on something answers and nothing at hand does; something seen from afar in a place he has not been to; a way never followed, while bored; a wanted thing that is missing (a search). Places are only those he has been to, their neighbours and where he remembers something. It costs the walk over the island, tiredness, and, in rain or night far from a shelter he knows, the ordinary danger term. It stays on offer while he walks, so "is this worth stopping for?" can pull him off it; what he left becomes a want that fades like any other, which is how he forgets where he was going.
 
 The project source (§14, headless) offers site work; wants as project offers are not implemented.
 

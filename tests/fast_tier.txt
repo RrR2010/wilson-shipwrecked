@@ -136,6 +136,7 @@ simulation_micro_loop_test
 simulation_timing_runtime_test
 snapshot_bootstrap_equivalence_test
 space_test
+exploration_test
 step_cost_budget_test
 actor_walk_test
 motion_adapter_point_test

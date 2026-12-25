@@ -45,6 +45,7 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const DriveProgressionService = preload("res://src/domain/cognition/drive_progression_service.gd")
 const NeedExposureService = preload("res://src/application/simulation/need_exposure_service.gd")
 const SiteProjectProgressService = preload("res://src/domain/projects/site_project_progress_service.gd")
+const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 
 const STEP_SECONDS := 0.5
 ## Steps between periodic reviews.
@@ -76,6 +77,8 @@ var runtime
 var motion
 var source
 var project_source
+## "Go look" and search.
+var explore
 var progress
 var ideas
 var router
@@ -136,6 +139,8 @@ func _follow() -> void:
 	var wilson = RuntimeWorldRef.wilson()
 	var target = motion.get_target(wilson)
 	var arrived: bool = target != null and motion.get_status(wilson) == MotionPort.MotionStatus.ARRIVED
+	if arrived:
+		_end_search(target)
 	var here = owners.wilson_world_state.point
 	if here == null:
 		if arrived and target.kind == RuntimeWorldRef.Kind.ENTITY:
@@ -156,6 +161,13 @@ func _follow() -> void:
 		_carry(wilson, place, at, {})
 
 
+## Having walked to where he was searching, that place is searched.
+func _end_search(target) -> void:
+	var current = owners.current_intention.current()
+	if current != null and current.bindings.has(&"place") and current.bindings.get_subject(&"place").equals(target):
+		explore.record_outcome(current.intention_id, current.bindings)
+
+
 ## What is held by, in or on the mover is where the mover is.
 func _carry(mover, place, point, seen: Dictionary) -> void:
 	for name in RelationTypes.with_trait(RelationType.STORED):
@@ -174,6 +186,7 @@ func _wire(view, impact_rules: Array) -> void:
 	source = decisions.source
 	ideas = decisions.ideas
 	project_source = decisions.project_source
+	explore = decisions.explore
 	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(), NeedExposureService.new(
 		owners.environment, owners.wilson_world_state, runtime.world_query, owners.entities, content
 	))
@@ -210,9 +223,10 @@ func _wire(view, impact_rules: Array) -> void:
 			runtime.world_commands, owners.run_random.run_seed
 		))
 	if _remembers_locations(content, owners):
-		passive = CompositePassivePerceptionSource.new(
-			[sight, LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), VIEW_DISTANCE)]
-		)
+		var sources: Array = [sight, LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), VIEW_DISTANCE)]
+		if owners.wilson_world_state.point != null:
+			sources.append(PlaceVisitPerceptionSource.new(runtime.world_query, owners.beliefs))
+		passive = CompositePassivePerceptionSource.new(sources)
 	if not impact_rules.is_empty():
 		world = PhysicalConsequenceWorldAdvanceDecorator.new(world, WilsonBodyImpactConsequenceResolver.new(
 			RuntimeWorldRef.wilson(), mind.body, DomainId.property(&"wilson_vitality"), impact_rules
@@ -237,7 +251,7 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.trace_sink = _sink
 	parts.project_contribution = progress
 	parts.project_candidate_source = project_source
-	parts.additional_candidate_sources = [source]
+	parts.additional_candidate_sources = [source, explore]
 	parts.passive_perception_source = passive
 	parts.selected_intention_executor = executor
 	parts.grounded_drive_consequence = GroundedDriveConsequenceService.new(

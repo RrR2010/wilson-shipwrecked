@@ -337,7 +337,7 @@ func _evaluate(point: Point) -> String:
 		# Which subjects the source's caps keep depends on the decision number, so
 		# the map averages over several.
 		random.decision_number = turn
-		var candidates: Array = projects.generate() + source.generate()
+		var candidates: Array = projects.generate() + source.generate() + decisions.explore.generate()
 		if state.suggestion != "":
 			candidates = _suggested(candidates, state.suggestion, believed, traits, labels)
 		# No wants are seeded, so the router needs no agenda.

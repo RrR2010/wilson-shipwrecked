@@ -377,6 +377,48 @@ func _all_in(bindings, kept: Dictionary) -> bool:
 	return bindings.role_names().all(func(role): return kept.has(bindings.get_subject(role).key()))
 
 
+## need id -> how sure he is of where to answer it: 1 with a thing at hand that
+## relieves it, at once or one step later.
+func known_answers() -> Dictionary:
+	var believed = _believed()
+	var result := {}
+	for found in _relievers(_planner.at_hand(believed), believed, Evaluator.new(believed, _self_state, _actor_role)):
+		result[found[0]] = 1.0
+	return result
+
+
+## True when an act on something is one he believes relieves this need, and no act
+## that needs nothing does: what there is to go and look for.
+func answered_by_an_act_on_something(need_id: StringName) -> bool:
+	var effect := ExperienceLedger.FEELS + String(need_id)
+	var on_things := false
+	for action in _content.action_definitions():
+		if _ledger.hunches_of(action.id.value).any(func(line): return line.effect == effect):
+			if action.roles.size() == 1:
+				return false
+			on_things = true
+	return on_things
+
+
+## [need id, worth] of what a thing he cannot see would do for his needs.
+func wanted_for(subject) -> Array:
+	var believed = _believed()
+	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
+	var best := {}
+	for action in _content.action_definitions():
+		if not action.roles.has(Responses.TARGET) or _resolution_of(action.id) == null or not action.bodiless_causes.is_empty():
+			continue
+		var bindings = RoleBinding.new()
+		bindings.bind(Responses.TARGET, subject)
+		if _rules_out(action.requirements, bindings, evaluator):
+			continue
+		for found in _need_worth(action, bindings, believed, action.roles.size() == 2):
+			best[found[0]] = maxf(found[1], best.get(found[0], 0.0))
+	var needs: Array = best.keys()
+	needs.sort_custom(func(a, b): return String(a) < String(b))
+	return needs.map(func(need_id): return [need_id, best[need_id]])
+
+
 ## [need id, worth, turn, subject, action id] per bodily need that presses, for
 ## each thing he believes relieves it, at once or one step later.
 func _relievers(present: Array, believed, evaluator) -> Array:
@@ -606,7 +648,7 @@ func _candidate(action, bindings, steps: Array, believed):
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
 	var tiredness := Planner.tiredness(_drives, _body)
-	var effort := Rules.effort_value(_planner.walk_distance(bindings, steps), fetches, tiredness)
+	var effort := Rules.effort_value(_planner.walk_distance(bindings, steps), fetches, tiredness, _planner.full_distance())
 	# Going after someone costs a tired body more than shouting from where he is.
 	if not action.at_range and action.responses.has(EmotionDefinition.CONFRONT):
 		effort = minf(Rules.TERM_MAX[Rules.Term.EFFORT], effort + Rules.EFFORT_TIRED * tiredness)

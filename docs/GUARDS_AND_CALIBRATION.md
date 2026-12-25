@@ -703,6 +703,22 @@ The rate is calibrated in the decision study before step 19 (target: about one i
 
 ---
 
+## 11.14 Exploring (implemented headless; calibration starts)
+
+"Go look" (`ExploreCandidateSource`) is one more option in the same draw; at most one destination per motive is offered. No existing weight changed.
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `HOPE` | 0.5 | chance an unlooked place holds what a need asks for: need motive = pressure × `HOPE` × doubt × unknown |
+| `NOVELTY` | 0.35 | boredom relief of a way never followed, at full boredom pressure |
+| `REVISIT_SECONDS` | 600 | a place left this long is half unknown again: unknown = age / (age + 600) |
+| `EXPOSED_HARM` | 0.5 | believed harm of an outing in rain or night with no known shelter near; scaled by distance from shelter / full walk, then by the ordinary danger term (so risk tolerance decides how much it weighs) |
+| `VISIT_RADIUS` | 8 m | this close to a place's point he has been there |
+| `REFRESH_SECONDS` | 20 | how often a visit is perceived again while he stays |
+| `WANTED_LIKING` | 0.15 | liking reason to search for a missing thing that is only on his mind or liked |
+
+**The full walk** (the distance at which the effort term saturates) is now the island's span: the largest distance between two place points, never under the former 30 m.
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.
