@@ -31,9 +31,11 @@
 				{"id": "post_b", "role": "support", "socket": "SOCKET_SUPPORT_02",
 					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
 				{"id": "cover", "role": "covering", "socket": "SOCKET_COVER_01",
+					"install": {"found": "lay_first", "add": "lay_over"},
 					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"},
 					"provides": {"capabilities": ["covering"]}},
 				{"id": "tie", "role": "binding", "socket": "SOCKET_BINDING", "optional": true,
+					"install": {"found": "knot_first", "add": "knot_on"},
 					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "binding_component"}}
 			]
 		}
@@ -41,7 +43,11 @@
 	"actions": [
 		{"id": "take", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}},
 		{"id": "raise", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
-		{"id": "fix", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}}
+		{"id": "fix", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "lay_first", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "lay_over", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "knot_first", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "knot_on", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}}
 	],
 	"resolutions": [
 		{"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken",

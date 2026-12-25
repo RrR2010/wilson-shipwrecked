@@ -7,6 +7,7 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const PropertyInputSelector = preload("res://src/domain/physical/property_input_selector.gd")
 const EntityDefinition = preload("res://src/domain/content/entity_definition.gd")
 const MaterialDefinition = preload("res://src/domain/content/material_definition.gd")
+const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const NeedSet = preload("res://src/domain/content/need_set.gd")
 const EventDefinition = preload("res://src/domain/content/event_definition.gd")
@@ -48,6 +49,8 @@ var _growth_definitions: Dictionary = {}
 var _attempt_rejected_definition = null
 var _emotion_definitions: Dictionary = {}
 var _weakening_definitions: Array = []
+var _need_exposure_definitions: Array = []
+var _site_project_definitions: Dictionary = {}
 var _sealed := false
 
 
@@ -275,6 +278,33 @@ func register_weakening_definition(definition) -> MutationResult:
 	return MutationResult.success(&"weakening_definition_registered", definition)
 
 
+func register_need_exposure_definition(definition) -> MutationResult:
+	if _sealed:
+		return _sealed_failure()
+	if _need_exposure_definitions.any(func(held): return held.stable_key() == definition.stable_key()):
+		return MutationResult.failure(&"duplicate_need_exposure_definition", ["Duplicate exposure: %s" % definition.stable_key()])
+	_need_exposure_definitions.append(definition)
+	return MutationResult.success(&"need_exposure_definition_registered", definition)
+
+
+func register_site_project_definition(definition) -> MutationResult:
+	if _sealed:
+		return _sealed_failure()
+	if _site_project_definitions.has(definition.id.key()):
+		return MutationResult.failure(&"duplicate_project_definition", ["Duplicate project: %s" % definition.id.sort_key()])
+	_site_project_definitions[definition.id.key()] = definition
+	return MutationResult.success(&"project_definition_registered", definition)
+
+
+func need_exposure_definitions() -> Array:
+	return _need_exposure_definitions.duplicate()
+
+
+## Stable id order.
+func site_project_definitions() -> Array:
+	return _sorted_nominal_definitions(_site_project_definitions)
+
+
 func get_emotion_definition(emotion_id: StringName):
 	return _emotion_definitions.get(emotion_id)
 
@@ -323,6 +353,12 @@ func seal() -> MutationResult:
 	var renewal_validation = _validate_renewals()
 	if not renewal_validation.ok:
 		return renewal_validation
+	var exposure_validation = _validate_need_exposures()
+	if not exposure_validation.ok:
+		return exposure_validation
+	var project_validation = _validate_site_projects()
+	if not project_validation.ok:
+		return project_validation
 	var perceivable_validation = _validate_perceivable_tags()
 	if not perceivable_validation.ok:
 		return perceivable_validation
@@ -439,6 +475,47 @@ func _validate_environment_references() -> MutationResult:
 		if not _property_definitions.has(definition.monitored_property.key()):
 			return MutationResult.failure(&"missing_property_definition", ["Missing relation-failure monitored property for %s" % String(definition.id)])
 	return MutationResult.success(&"environment_references_valid")
+
+
+func _validate_need_exposures() -> MutationResult:
+	var needs = need_set()
+	for definition in _need_exposure_definitions:
+		if not needs.has(definition.need_id):
+			return MutationResult.failure(&"unknown_need", ["Exposure of unknown need %s" % definition.need_id])
+		if not _weather_definitions.values().any(func(weather): return weather.conditions.has(definition.condition_id)):
+			return MutationResult.failure(&"unknown_exposure_condition", ["Exposure to a condition no weather provides: %s" % definition.condition_id])
+		if not CapabilityCatalog.is_known(definition.unless_capability):
+			return MutationResult.failure(&"unknown_capability", ["Exposure avoided by unknown capability %s" % definition.unless_capability])
+	return MutationResult.success(&"exposures_valid")
+
+
+## A project builds a site, one stage per slot group, and requires interactions that
+## exist apart from it.
+func _validate_site_projects() -> MutationResult:
+	for definition in _site_project_definitions.values():
+		var label: String = definition.id.sort_key()
+		var assembly = get_assembly_definition(definition.assembly_id)
+		if assembly == null or not assembly.keeps_host or assembly.install.is_empty():
+			return MutationResult.failure(&"invalid_project_site", ["Project %s needs an assembly that keeps its host and has an install act" % label])
+		var staged: Array = []
+		for stage in definition.stages:
+			staged.append_array(stage.map(func(slot_id): return slot_id.value))
+		var slots: Array = assembly.slots.map(func(slot): return slot.id.value)
+		staged.sort_custom(func(a, b): return String(a) < String(b))
+		slots.sort_custom(func(a, b): return String(a) < String(b))
+		if staged != slots:
+			return MutationResult.failure(&"invalid_project_stages", ["Project %s must stage every slot of its site once" % label])
+		if definition.serves != &"" and not need_set().has(definition.serves):
+			return MutationResult.failure(&"unknown_need", ["Project %s serves unknown need %s" % [label, definition.serves]])
+		var installs: Array = [assembly.install["found"], assembly.install["add"]]
+		for slot in assembly.slots:
+			installs.append_array(slot.install_actions.values())
+		for required in definition.requires_known:
+			if get_action_definition_by_name(required["action"]) == null or installs.has(required["action"]):
+				return MutationResult.failure(&"invalid_project_interaction", ["Project %s requires no authored act of its own: %s" % [label, required["action"]]])
+			if get_event_definition(DomainId.event_definition(required["event"])) == null:
+				return MutationResult.failure(&"missing_event_definition", ["Project %s requires unknown event %s" % [label, required["event"]]])
+	return MutationResult.success(&"projects_valid")
 
 
 ## Renewal rules may only name numeric state properties, conditions some weather
@@ -735,6 +812,10 @@ func dynamic_process_definitions() -> Array:
 
 func quantity_replenishment_definitions() -> Array:
 	return _sorted_named_definitions(_quantity_replenishment_definitions)
+
+
+func get_weather_definition(weather_id: StringName):
+	return _weather_definitions.get(weather_id)
 
 
 func weather_definitions() -> Array:

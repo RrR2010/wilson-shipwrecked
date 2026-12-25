@@ -87,9 +87,22 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		if not seed.steps.is_empty():
 			intentions.add_step_time(seed.step_elapsed)
 
+	var drives = DriveState.new(definition.drive_values, needs)
+	for drive_id in definition.felt_needs:
+		if not drives.has_need(drive_id):
+			return SimulationBootstrapResult.failure(&"unknown_need", ["Felt need the content does not have: %s" % drive_id])
+	drives.restore_felt(definition.felt_needs)
+
 	var projects = ProjectStore.new()
 	for seed in definition.project_seeds:
 		var project = ProjectInstance.new(seed.id, seed.definition_id, seed.subject_bindings, seed.lifecycle, seed.contribution_count)
+		if not is_finite(seed.interest) or seed.interest < 0.0 or seed.interest > 1.0 \
+				or not is_finite(seed.idle_seconds) or seed.idle_seconds < 0.0 \
+				or not is_finite(seed.revive_wait) or seed.revive_wait < 0.0:
+			return SimulationBootstrapResult.failure(&"invalid_project_state", ["Invalid project state: %s" % seed.id.sort_key()])
+		project.interest = seed.interest
+		project.idle_seconds = seed.idle_seconds
+		project.revive_wait = seed.revive_wait
 		if not projects.add(project):
 			return SimulationBootstrapResult.failure(&"duplicate_project_instance", ["Duplicate project instance: %s" % seed.id.sort_key()])
 
@@ -162,7 +175,7 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		beliefs,
 		intentions,
 		WilsonBodyState.new(definition.wilson_body_vitality),
-		DriveState.new(definition.drive_values, needs),
+		drives,
 		projects,
 		associations,
 		habits,

@@ -70,7 +70,11 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 
 	var project_seeds: Array = []
 	for record in snapshot.get("projects", []):
-		project_seeds.append(ProjectBootstrapSeed.new(_codec.decode(record["id"]), _codec.decode(record["definition_id"]), _decode_binding(record["subject_bindings"]), int(record["lifecycle"]), int(record["contribution_count"])))
+		var project_seed = ProjectBootstrapSeed.new(_codec.decode(record["id"]), _codec.decode(record["definition_id"]), _decode_binding(record["subject_bindings"]), int(record["lifecycle"]), int(record["contribution_count"]))
+		project_seed.interest = float(record["interest"])
+		project_seed.idle_seconds = float(record["idle_seconds"])
+		project_seed.revive_wait = float(record["revive_wait"])
+		project_seeds.append(project_seed)
 
 	var association_seeds: Array = []
 	for record in snapshot.get("associations", []):
@@ -132,6 +136,8 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		traits,
 		snapshot["experience"]
 	)
+	assert(snapshot.get("felt_needs") is Array, "Snapshot missing felt needs")
+	definition.felt_needs = snapshot["felt_needs"].map(func(name): return StringName(name))
 	assert(snapshot.get("suspicions") is Dictionary, "Snapshot missing suspicions")
 	var suspicion_record: Dictionary = snapshot["suspicions"]
 	var hunches: Array = []

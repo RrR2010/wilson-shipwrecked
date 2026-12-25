@@ -446,9 +446,8 @@ func _apply_effect(effect, outcome, change_set):
 			var made = _relation_for_effect(effect, bindings)
 			if _attaches(effect) and _assemblies != null and _assemblies.assembly_of(made.object) != null:
 				_assemblies.release(subject, change_set)
-				# A part installed in a site lies there, whatever carried it in.
-				if _assemblies.keeps_host(made.object):
-					_assemblies.put_at(subject, _assemblies.whereabouts(made.object))
+				# A part lies where its whole is, whatever carried it in.
+				_assemblies.put_at(subject, _assemblies.whereabouts(made.object))
 			return _relations.add_relation(made)
 		ActionEffect.Kind.REMOVE_RELATION:
 			_leave_whole(subject, effect.semantic_id)

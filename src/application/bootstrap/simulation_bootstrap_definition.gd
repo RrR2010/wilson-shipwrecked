@@ -12,6 +12,8 @@ var want_seeds: Array = []
 var emotion_seeds: Array = []
 var wilson_body_vitality: float
 var drive_values: Dictionary
+## Needs that have pressed Wilson before; current values above the threshold add to them.
+var felt_needs: Array = []
 var project_seeds: Array
 var association_seeds: Array
 var habit_seeds: Array

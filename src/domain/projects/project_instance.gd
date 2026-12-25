@@ -10,6 +10,12 @@ var definition_id
 var lifecycle: int
 var subject_bindings
 var contribution_count: int
+## Site projects only (the project system proposal §6); nothing changes them yet.
+var interest := 1.0
+## Seconds since it last moved forward.
+var idle_seconds := 0.0
+## Seconds before seeing it again may revive interest.
+var revive_wait := 0.0
 
 
 func _init(p_id, p_definition_id, p_subject_bindings, p_lifecycle: int = Lifecycle.ACTIVE, p_contribution_count: int = 0) -> void:

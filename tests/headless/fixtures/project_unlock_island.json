@@ -1,0 +1,95 @@
+{
+	"schema_version": 1,
+	"properties": [],
+	"materials": [
+		{"id": "wood", "capabilities": ["graspable", "structural_member"]},
+		{"id": "fiber", "capabilities": ["graspable", "binding_component"]},
+		{"id": "plant_matter", "capabilities": ["graspable"]}
+	],
+	"events": [
+		{"id": "item_taken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "part_set", "perceptible_roles": ["actor", "component", "target"], "modalities": ["vision"]},
+		{"id": "did_not_stay", "perceptible_roles": ["actor", "component", "target"], "modalities": ["vision"]},
+		{"id": "driven_in", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "spread_out", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "lashed_on", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "slipped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
+	],
+	"entities": [
+		{"id": "pole_wood", "material": "wood", "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "structural_member", "how": "look"}]},
+		{"id": "broad_leaf", "material": "plant_matter", "capabilities": ["covering"], "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "covering", "how": "look"}]},
+		{"id": "fiber_vine", "material": "fiber", "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "binding_component", "how": "look"}]},
+		{"id": "frame_site"}
+	],
+	"assemblies": [
+		{
+			"id": "frame_assembly", "host": "frame_site", "keeps_host": true,
+			"install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"},
+			"slots": [
+				{"id": "post_a", "role": "support", "socket": "SOCKET_SUPPORT_01",
+					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+				{"id": "cover", "role": "covering", "socket": "SOCKET_COVER_01",
+					"install": {"found": "lay_first", "add": "lay_over"},
+					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"},
+					"provides": {"capabilities": ["covering"]}},
+				{"id": "tie", "role": "binding", "socket": "SOCKET_BINDING", "optional": true,
+					"install": {"found": "knot_first", "add": "knot_on"},
+					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "binding_component"}}
+			]
+		}
+	],
+	"actions": [
+		{"id": "take", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}},
+		{"id": "raise", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "fix", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "lay_first", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "lay_over", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "knot_first", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "knot_on", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "drive_in", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "structural_member"}},
+		{"id": "spread", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "covering"}},
+		{"id": "lash", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "binding_component"}}
+	],
+	"resolutions": [
+		{"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken",
+			"effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]},
+		{"id": "drive_in_default", "action": "drive_in", "duration": 1.0, "commit_fraction": 0.5, "event": "driven_in", "effects": []},
+		{"id": "spread_default", "action": "spread", "duration": 1.0, "commit_fraction": 0.5, "event": "spread_out", "effects": []},
+		{"id": "lash_default", "action": "lash", "duration": 1.0, "commit_fraction": 0.5, "event": "lashed_on", "effects": []}
+	],
+	"weather": [
+		{"id": "clear", "min_duration": 100, "max_duration": 100, "conditions": {"rain": 0.0}},
+		{"id": "rain", "min_duration": 100, "max_duration": 100, "conditions": {"rain": 1.0}}
+	],
+	"weather_transitions": [{"from": "clear", "to": "rain"}, {"from": "rain", "to": "clear"}],
+	"exposures": [
+		{"need": "comfort", "condition": "rain", "per_second": 0.02, "unless_capability": "covering"}
+	],
+	"projects": [
+		{
+			"id": "rain_frame", "outcome": "utility", "serves": "comfort", "assembly": "frame_assembly",
+			"requires_known": [
+				{"action": "drive_in", "event": "driven_in"},
+				{"action": "spread", "event": "spread_out"},
+				{"action": "lash", "event": "lashed_on"}
+			],
+			"stages": [["post_a"], ["cover"], ["tie"]]
+		},
+		{
+			"id": "odd_marker", "outcome": "belief", "assembly": "frame_assembly",
+			"requires_known": [{"action": "drive_in", "event": "driven_in"}],
+			"stages": [["post_a", "cover", "tie"]]
+		}
+	],
+	"scenario": {
+		"name": "project_unlock_island",
+		"gameplay_seed": 154,
+		"wilson_place": "beach",
+		"placements": [
+			{"id": "pole_1", "type": "pole_wood", "place": "beach"},
+			{"id": "leaf_1", "type": "broad_leaf", "place": "beach"},
+			{"id": "leaf_2", "type": "broad_leaf", "place": "beach"},
+			{"id": "vine_1", "type": "fiber_vine", "place": "beach"}
+		]
+	}
+}
