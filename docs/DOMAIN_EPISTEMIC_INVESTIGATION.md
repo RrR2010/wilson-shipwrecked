@@ -376,17 +376,17 @@ Wilson may hold a weak causal hypothesis about who did something. `SuspicionStor
 | Anomaly | Opens when | Candidates |
 |---|---|---|
 | `missing` | a thing he believes has a use is not where he remembers it | self, each actor he has seen act, nature, the unseen presence, "don't know" |
-| `windfall` | an event meaning `windfall` with no perceived actor, or an act of his own pays off unexpectedly | self (own act only), nature, the unseen presence, "don't know" |
+| `windfall` | an event with `unexplained_gain` and no perceived actor, or an act of his own pays off unexpectedly | self (own act only), nature, the unseen presence, "don't know" |
 
 - One candidate is drawn once, weighted, keyed by run seed, thing and hunch number. Its confidence is its share of the total weight. "Don't know" is always a candidate.
 - The unseen presence is a candidate only from `presence_belief` 0.25.
-- Seeing another actor do an act whose event means `taken` settles it (confidence 1). Seeing the thing held by someone else settles it on that holder; seeing it anywhere else removes the hunch.
+- Seeing another actor do an act whose event has `takes_target` settles it (confidence 1). Seeing the thing held by someone else settles it on that holder; seeing it anywhere else removes the hunch.
 - Blaming the presence raises `presence_belief` at the chosen profile's rate; trust moves up for a windfall and down for a loss. An undone hunch takes back half the belief step.
 - A known-actor hunch is a suspect for the search for that thing.
 - A `missing` hunch that newly blames a known actor or the unseen presence, without his having seen the act (drawn, or the thing found in someone's hands), is appraised once as `suspected_of_taking`. Undoing the hunch raises and refreshes nothing; it leaves no association with the suspect. Anger at the presence has no individual, so no act with a target takes it; an act content declares for that bodiless cause does (`DOMAIN_OPERATIONS.md` §13), such as shouting at the sky. It reveals no player and teaches nothing about the presence.
 - There is no candidate for the player. Fervour is the profile's starting `presence_belief` and growth rate, not a trait.
 
-Event meanings (`means`: `taken`, `windfall`) are authored content. Owner of the behaviour: `BEHAVIORAL_MODEL.md` §16–17; numbers: `GUARDS_AND_CALIBRATION.md` §11.8.
+The event traits `takes_target` and `unexplained_gain` are authored content. Owner of the behaviour: `BEHAVIORAL_MODEL.md` §16–17; numbers: `GUARDS_AND_CALIBRATION.md` §11.8.
 
 ---
 

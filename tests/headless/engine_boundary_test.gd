@@ -34,6 +34,7 @@ func _run_slice() -> void:
 	_test_motion_reports_semantic_progress_without_engine_frames()
 	_test_physical_observation_is_typed_non_authoritative_input()
 	_test_physical_observations_drain_in_engine_order()
+	_test_domain_uses_no_node_or_scene_api()
 	_completed = true
 
 func _test_fixed_simulation_cadence_is_frame_partition_independent() -> void:
@@ -130,6 +131,32 @@ func _test_physical_observations_drain_in_engine_order() -> void:
 	_expect_equal(drained.size(), 2, "semantic step drains complete pending batch")
 	_expect_true(drained[0] == first and drained[1] == second, "physical observation order is preserved")
 	_expect_equal(buffer.pending_count(), 0, "drain consumes observations exactly once")
+
+## The domain must survive a change of engine: no nodes, scenes or engine singletons.
+## Comment lines and trailing comments are ignored.
+func _test_domain_uses_no_node_or_scene_api() -> void:
+	var forbidden := RegEx.create_from_string("\\b(Node|Node2D|Node3D|SceneTree|PackedScene|Viewport|Control|CanvasItem|AnimationPlayer|Camera3D|NavigationServer3D|PhysicsServer3D|RenderingServer|DisplayServer|Engine|Input)\\b|\\b(get_tree|get_node|add_child|queue_free|instantiate)\\(|\\.tscn\\b")
+	_expect_true(forbidden.search("extends Node3D") != null and forbidden.search("var x := entity_node") == null, "the pattern matches engine names only")
+	var scanned := 0
+	var pending: Array[String] = ["res://src/domain"]
+	while not pending.is_empty():
+		var directory: String = pending.pop_back()
+		for child in DirAccess.get_directories_at(directory):
+			pending.append(directory + "/" + child)
+		for file_name in DirAccess.get_files_at(directory):
+			if file_name.get_extension() != "gd":
+				continue
+			scanned += 1
+			var path := directory + "/" + file_name
+			var lines := FileAccess.get_file_as_string(path).split("\n")
+			for index in range(lines.size()):
+				var code: String = lines[index].strip_edges()
+				if code.begins_with("#"):
+					continue
+				var found := forbidden.search(code.split(" # ")[0])
+				if found != null:
+					_failures.append("%s:%d uses an engine node or scene API: %s" % [path, index + 1, found.get_string()])
+	_expect_true(scanned > 0, "the domain scan found files")
 
 func _expect_true(condition: bool, message: String) -> void:
 	if not condition:

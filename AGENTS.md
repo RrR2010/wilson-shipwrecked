@@ -579,9 +579,18 @@ missing expected PASS marker
 
 Do not claim a runtime slice green until the strict suite passes locally. `DISCOVERY_STATUS.md` records the current validated count.
 
+## Abstract roots, composition and engine independence
+
+Decided by the operator (2026-12-25):
+
+- Few, shallow abstract roots, one level deep: `ContentDefinition` (authored definitions), `StateOwner` (stores) and `DecisionCandidateSource` (decision candidates). Inherit only where mandatory fields differ; do not add a root that adds nothing, and never subclass game objects.
+- All behaviour comes from composition: tags, properties, capabilities, materials, parts and declared traits (relation traits in `content/core_relations.json`, event suspicion traits). Systems read traits, not ids.
+- The domain is engine-independent: no nodes or scene APIs in `src/domain/`, content in data files. Changing engine should be a translation, not a redesign.
+- `architecture_guard_test.gd` checks the roots and counts relation, weather and need id literals in `src/`; `engine_boundary_test.gd` checks the engine boundary.
+
 ## Content-specific code guard
 
-`tests/headless/architecture_guard_test.gd` scans `src/` and `tools/` for content-specific names (terms in `tests/architecture/content_terms.txt`: concrete objects, places and actors such as spyglass, chest, shelter, gerald). Code words in comments are ignored. Each file's count in `tests/architecture/content_baseline.txt` may only shrink; a new violation fails, and a count below the baseline also fails until the baseline is tightened (`-- --tighten-architecture-baseline`, which never raises a count). A deliberate temporary shortcut needs `# PROTOTYPE(#<issue>): <reason>` on its line; the guard counts and prints these. Do not add content names to generic domain code: express behaviour through tags, properties and the systems that read them (see `docs/DOMAIN_PROCEDURAL_COMPOSITION.md`).
+`tests/headless/architecture_guard_test.gd` scans `src/` and `tools/` for content-specific names (terms in `tests/architecture/content_terms.txt`: concrete objects, places and actors such as spyglass, chest, shelter, gerald). Code words in comments are ignored. Each file's count in `tests/architecture/content_baseline.txt` may only shrink; a new violation fails, and a count below the baseline also fails until the baseline is tightened (`-- --tighten-architecture-baseline`, which never raises a count). A deliberate temporary shortcut needs `# PROTOTYPE(#<issue>): <reason>` on its line; the guard counts and prints these. On a `class_name` line without a term the marker records that the whole file is to be removed. Do not add content names to generic domain code: express behaviour through tags, properties and the systems that read them (see `docs/DOMAIN_PROCEDURAL_COMPOSITION.md`).
 
 ## Robustness beyond happy paths
 

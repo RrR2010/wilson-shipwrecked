@@ -619,6 +619,16 @@ Do not record inferred test counts, unexecuted smoke results or architectural in
 
 ---
 
+## Architecture cleanup: roots and data traits (operator decision 2026-12-25)
+
+No intended behaviour change; snapshot schema unchanged.
+
+- Abstract roots `ContentDefinition`, `StateOwner`, `DecisionCandidateSource` (`DOMAIN_MODEL.md` §26).
+- Relation traits in `content/core_relations.json` replace the literal relation lists. Events declare `takes_target` / `unexplained_gain` (replacing `means`). The ambient rain cue reads the wetting condition of the current weather, not the weather id. Body recovery rate is declared per weakening, same default.
+- Old-scene-only shortcuts are marked `PROTOTYPE(#156)` for removal at step 19: the chest and tool opportunity sources, the need-driven investigation source and the already-protected filter.
+- Guards: roots, engine-API boundary in `src/domain/`, and relation/weather/need id literals in `src/` under the content ratchet. Remaining literals are in the baseline (default weather in bootstrap, `DriveState` core need constants, a project outcome kind).
+- Not done: content packs cannot add relation types; assembly install still names its relation through the `binds_part` trait, one type only.
+
 ## Needs and traits as data (#144; headless only)
 
 Needs are content. The core five (hunger, thirst, energy, comfort, stimulation) are in `content/core_needs.json`; a pack's `needs` add to them and `need_reliefs` declare which action outcome relieves one (an amount, or a property of a participant). A pack need that nothing relieves is rejected at load. `DriveState`, bootstrap, snapshots and `DecisionMind` read the run's `NeedSet`; a sixth need is proved by data alone (`tests/headless/fixtures/need_island.json`). Core needs are not held to the reliever rule: comfort has no reliever yet.

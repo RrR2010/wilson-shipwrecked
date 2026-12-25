@@ -248,6 +248,23 @@ held_by(item, Wilson, hand_slot)
 
 Relations are World truth. Wilson may believe differently.
 
+### Relation types
+
+`content/core_relations.json` declares each core relation type with a `priority` and traits. Systems read the trait, never the id; a relation type that is not declared has no traits. Content packs cannot yet add relation types with traits.
+
+| Trait | Meaning | Core types |
+|---|---|---|
+| `location` | says where its subject is; one current belief among them | all six below |
+| `stored` | kept as a World relation; a thing's location is read through these, first by priority | `held_by`, `carried_by`, `attached_to`, `inside`, `on_top_of` |
+| `place` | the thing's own place, read from the entity | `at_place` |
+| `possession` | the object has the subject | `held_by`, `carried_by` |
+| `in_hand` | can be handled and goes with the hand | `held_by` |
+| `exclusive_inventory` | at most one such parent | `held_by`, `carried_by`, `inside` |
+| `bound` | not loose to be taken | `held_by`, `carried_by`, `attached_to`, `inside` |
+| `seen_with_other_end` | the subject is seen whenever the object is | `held_by`, `carried_by`, `attached_to`, `on_top_of` |
+| `conceals` | the subject is out of view | `inside` |
+| `binds_part` | fills an assembly slot | `attached_to` |
+
 ## Containers / carried state
 
 Use capabilities/properties + relations rather than a universal inventory owner.
@@ -987,6 +1004,18 @@ Bootstrap rejects duplicate/missing references, property type/bound violations, 
 The current content-loading implementation proves properties, entities, ordinary event definitions, actions/resolutions, assemblies and property derivations can load from a bounded versioned authored pack before registry sealing.
 
 Serialization syntax is infrastructure and does not define domain meaning.
+
+## Abstract roots
+
+One level of inheritance, only for what every member must provide; behaviour is composition.
+
+| Root | Members | Required |
+|---|---|---|
+| `ContentDefinition` | authored definitions (`src/domain/**/*_definition.gd`) | a stable identity, `stable_key()` |
+| `StateOwner` | stores (`*_store.gd`) | `snapshot_entries()`, what a snapshot writes; restore stays typed per owner through `SimulationOwnerBootstrapper` |
+| `DecisionCandidateSource` | decision candidate sources and `SuggestedWorthSource` | `generate(perception_result = null)`; reads Wilson-relative state only |
+
+`SearchCandidateSource` works from wants and has no root. The domain uses no engine node or scene API.
 
 ---
 
