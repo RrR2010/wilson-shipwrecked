@@ -26,17 +26,26 @@ func _init(environment, wilson_world_state, world_query, entities, content) -> v
 	_content = content
 
 
-## `base` with what he is exposed to now added.
+## `base` with what he is exposed to now added. A need nothing exposes him to falls
+## at the fastest recovery its exposures declare.
 func rates(base: Dictionary) -> Dictionary:
 	var result := base.duplicate()
 	var definitions: Array = _content.need_exposure_definitions()
 	var weather = null if definitions.is_empty() else _content.get_weather_definition(_environment.weather)
 	if weather == null:
 		return result
+	var exposed := {}
+	var recovery := {}
 	for definition in definitions:
 		var strength := clampf(float(weather.conditions.get(definition.condition_id, 0.0)), 0.0, 1.0)
 		if strength > 0.0 and not _shielded(definition.unless_capability):
+			exposed[definition.need_id] = true
 			result[definition.need_id] = float(result.get(definition.need_id, 0.0)) + definition.per_second * strength
+		elif definition.recover_per_second > 0.0:
+			recovery[definition.need_id] = maxf(definition.recover_per_second, recovery.get(definition.need_id, 0.0))
+	for need_id in recovery:
+		if not exposed.has(need_id):
+			result[need_id] = float(result.get(need_id, 0.0)) - recovery[need_id]
 	return result
 
 

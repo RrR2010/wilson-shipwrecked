@@ -512,6 +512,8 @@ All sources produce the same candidate kind and read **only** beliefs, perceptio
 
 A thing he saw was not where he remembered it (`MISSING`) takes part in no act until he sees it again; looking for it is a search candidate, not an act on it.
 
+The project source (§14, headless) offers site work; wants as project offers are not implemented.
+
 One generic source covers the ledger and attempt rows; it replaces `AuthoredChestOpportunitySource` and `AuthoredToolOpportunitySource`, and no source names an object.
 
 1. **Perceivable tags.** Content declares which capabilities and properties perception can reveal, and how (look, handle, open). Only those become typed claims; a capability is carried as a boolean property claim unless a claim kind is justified. A closed container's contents stay unknown.
@@ -698,7 +700,11 @@ Unlock and idea rules are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson
 
 **Unlock by need (implemented headless, `ProjectUnlock`, #154).** A project is unlocked when it `serves` a need, that need has been above 0.45 at least once (kept with his needs and saved), and every `requires_known` item `{action, event}` is known: the ledger holds that action raising that event, or a hunch of that action (not harm) weighs 0.50 or more, which is what strong starting knowledge is. A project that serves no need never unlocks this way. Nothing about the unlock is stored.
 
-**Exposure (content, implemented headless).** `exposures: {need, condition, per_second, unless_capability}` makes a need rise at `per_second` times the current weather's condition value (0..1) unless a thing at his place has the capability and cannot be picked up, so a loose leaf does not shield him and a finished site does. It is World truth about his body, not belief. It only raises; lowering the need is left to need reliefs.
+**Exposure (content, implemented headless).** `exposures: {need, condition, per_second, unless_capability}` makes a need rise at `per_second` times the current weather's condition value (0..1) unless a thing at his place has the capability and cannot be picked up, so a loose leaf does not shield him and a finished site does. It is World truth about his body, not belief. An optional positive `recover_per_second` makes the need fall while nothing exposes him to it (dry, or covered); it never falls while any exposure of that need is active, and the fastest declared recovery applies. Without it the need only falls through need reliefs.
+
+**Work offer (implemented headless, `SiteProjectCandidateSource`, #154).** For each project in the store that is not abandoned, take the first stage with a slot Wilson believes empty. For each such slot and each thing he knows of that seems to satisfy it (not a site, not a part he believes is in place), offer the install act as an ordinary routine candidate with the shared gathering (`ActivityPlanner`: at most three fetches and one act), one part per act, at most four parts per slot and one offer per act and part. A shelved project is offered at half value; a completed one is offered again for any slot he sees empty, without taking the active post. While no project is active, each unlocked project without an instance offers its founding act (first stage), one definition per site assembly. No plan is stored: the next act is offered again at the next decision, so hunger, thirst or a threat interrupt it by ordinary rules. Value is in `GUARDS_AND_CALIBRATION.md` §11.10.
+
+**Progress (implemented headless, `SiteProjectProgressService`).** Wilson's own committed install at a site with no instance starts the first unlocked project of that assembly as active (never a second active one). An active project whose essential slots are all filled is completed. Another actor's act does neither.
 
 Project metadata/lifecycle is owner state; physical structure truth remains World-owned.
 

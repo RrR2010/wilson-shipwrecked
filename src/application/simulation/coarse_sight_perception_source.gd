@@ -57,6 +57,9 @@ func collect(step) -> PerceptionResult:
 			continue
 		# A part is seen as the thing it belongs to.
 		if _claims.is_part(subject):
+			# Of a site's part it still shows that it is in place, to one who knew it.
+			if believed.kind_of(subject) != &"" and _claims.is_site_part(subject):
+				evidence.append_array(_unsettled([EpistemicClaim.property_claim(subject, BelievedWorld.bound_property(), true)], step))
 			continue
 		var routes: Array = [&"look"]
 		if _related(RelationType.IN_HAND, subject, wilson):
@@ -70,6 +73,8 @@ func collect(step) -> PerceptionResult:
 			# A whole that lost a part no longer does what that part gave it.
 			claims.append_array(_withdrawn(believed, subject, claims).filter(func(claim):
 				return not _still_has(subject, claim.semantic_id.value)))
+		if believed.is_bound(subject):
+			claims.append(EpistemicClaim.property_claim(subject, BelievedWorld.bound_property(), false))
 		evidence.append_array(_unsettled(claims, step))
 	return PerceptionResult.new([], evidence, [])
 

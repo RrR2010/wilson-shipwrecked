@@ -1,10 +1,8 @@
 class_name OwnInstallEvidenceSource
 extends RefCounted
 
-const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
-const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
-const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
+const SiteInstalls = preload("res://src/domain/projects/site_installs.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
@@ -29,25 +27,12 @@ func _init(world_query, entities, content, actor_role: StringName = &"actor") ->
 
 
 func collect(outcome, commit_result):
-	if outcome == null or commit_result == null or not commit_result.ok \
-			or not outcome.bindings.has(_actor_role) \
-			or not outcome.bindings.get_subject(_actor_role).equals(RuntimeWorldRef.wilson()):
-		return PerceptionResult.new()
 	var evidence: Array = []
-	for effect in outcome.effects:
-		var installs: bool = effect.kind == ActionEffect.Kind.ASSEMBLE \
-				or (effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.semantic_id.value == AssemblyDefinition.BINDING_RELATION)
-		if not installs:
-			continue
-		var part = outcome.bindings.get_subject(effect.subject_role)
-		for relation in _world.find_relations(DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), part):
-			var host = _entities.get_entity(relation.object.id)
-			var assembly = null if host == null else _content.hosted_assembly(host.type_id)
-			if assembly == null or not assembly.keeps_host:
-				continue
-			for claim in [
-				EpistemicClaim.property_claim(relation.object, DomainId.property(BelievedWorld.KIND_PROPERTY), String(host.type_id.value)),
-				EpistemicClaim.property_claim(relation.object, BelievedWorld.slot_property(relation.qualifier.value), true),
-			]:
-				evidence.append(PerceptualEvidence.new(claim, 1.0, outcome.execution_id, &"own_act"))
+	for install in SiteInstalls.of(outcome, commit_result, _world, _entities, _content, _actor_role):
+		for claim in [
+			EpistemicClaim.property_claim(install.host, DomainId.property(BelievedWorld.KIND_PROPERTY), String(install.kind)),
+			EpistemicClaim.property_claim(install.host, BelievedWorld.slot_property(install.slot_id), true),
+			EpistemicClaim.property_claim(install.part, BelievedWorld.bound_property(), true),
+		]:
+			evidence.append(PerceptualEvidence.new(claim, 1.0, outcome.execution_id, &"own_act"))
 	return PerceptionResult.new([], evidence)
