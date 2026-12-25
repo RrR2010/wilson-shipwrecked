@@ -2,6 +2,8 @@ class_name AssemblyService
 extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
@@ -14,8 +16,6 @@ const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 ## Putting hosted assemblies together and taking them apart. Parts stay the same
 ## entities throughout, so their material and state are never copied. The host is an
 ## ordinary entity and the bindings are ordinary relations: there is no assembly store.
-
-const INVENTORY_RELATIONS: Array[StringName] = [&"inside", &"held_by", &"carried_by"]
 
 var _entities
 var _relations
@@ -85,7 +85,7 @@ func refusal(effect, bindings) -> String:
 	if effect.kind != ActionEffect.Kind.CREATE_RELATION or not bindings.has(effect.subject_role) or not bindings.has(effect.object_role):
 		return ""
 	var subject = bindings.get_subject(effect.subject_role)
-	if INVENTORY_RELATIONS.has(effect.semantic_id.value):
+	if RelationTypes.has_trait(effect.semantic_id.value, RelationType.EXCLUSIVE_INVENTORY):
 		return "%s is part of something" % subject.sort_key() if is_bound(subject) else ""
 	if effect.semantic_id.value != AssemblyDefinition.BINDING_RELATION or not _is_slot(effect.value):
 		return ""
@@ -214,16 +214,17 @@ func assemble(effect, bindings, change_set) -> MutationResult:
 ## A thing that becomes a part stops being held or stored on its own.
 func release(part, change_set) -> void:
 	for relation in _relations.get_outgoing(part):
-		if INVENTORY_RELATIONS.has(relation.relation_type.value) and _relations.remove_relation(relation).ok:
+		if RelationTypes.has_trait(relation.relation_type.value, RelationType.EXCLUSIVE_INVENTORY) and _relations.remove_relation(relation).ok:
 			change_set.add(SemanticChange.relation_change(part, relation.relation_type, relation.object))
 
 
 ## Where a thing is in fact: with whoever holds it, else in its own place.
 func whereabouts(subject):
-	for relation in _relations.get_outgoing(subject, DomainId.relation_type(&"held_by")):
-		var place = _world.get_runtime_place(relation.object)
-		if place != null:
-			return place
+	for relation_name in RelationTypes.with_trait(RelationType.IN_HAND):
+		for relation in _relations.get_outgoing(subject, DomainId.relation_type(relation_name)):
+			var place = _world.get_runtime_place(relation.object)
+			if place != null:
+				return place
 	return _world.get_runtime_place(subject)
 
 

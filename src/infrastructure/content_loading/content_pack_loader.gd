@@ -172,9 +172,11 @@ func _load_events(records, registry) -> MutationResult:
 		var access_scope = _event_access_scope(String(record.get("access_scope", "spatial_roles")))
 		if access_scope < 0:
 			return MutationResult.failure(&"unknown_event_access_scope", [String(record.get("access_scope"))])
-		var means := StringName(record.get("means", ""))
-		if means != &"" and not EventDefinition.MEANINGS.has(means):
-			return MutationResult.failure(&"unknown_event_meaning", [String(means)])
+		if record.has("means"):
+			return _shape_failure("event 'means' was replaced by takes_target and unexplained_gain")
+		for trait_key in ["takes_target", "unexplained_gain"]:
+			if record.has(trait_key) and not (record[trait_key] is bool):
+				return _shape_failure("event %s must be a boolean" % trait_key)
 		var definition = EventDefinition.new(
 			DomainId.event_definition(StringName(record["id"])),
 			roles_result.value,
@@ -182,7 +184,8 @@ func _load_events(records, registry) -> MutationResult:
 			float(record.get("base_confidence", 1.0)),
 			access_scope,
 			bool(record.get("context_transition", false)),
-			means
+			record.get("takes_target", false),
+			record.get("unexplained_gain", false)
 		)
 		var result = registry.register_event_definition(definition)
 		if not result.ok: return result
@@ -1004,6 +1007,13 @@ func _load_weakenings(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("weakenings must be an Array")
 	for record in records:
 		var definition = null
+		var recovery = null
+		if record is Dictionary and record.has("recovery_per_second"):
+			recovery = record["recovery_per_second"]
+			if not _positive(recovery):
+				return _shape_failure("weakening recovery_per_second must be positive")
+			record = record.duplicate()
+			record.erase("recovery_per_second")
 		if record is Dictionary and record.size() == 3 and record.has_all(["action", "event", "amount"]):
 			if not _positive(record["amount"]) or float(record["amount"]) >= 1.0:
 				return _shape_failure("weakening amount must be within (0,1)")
@@ -1014,6 +1024,8 @@ func _load_weakenings(records, registry) -> MutationResult:
 			definition = WeakeningDefinition.from_need(StringName(record["need"]), float(record["at"]), float(record["per_second"]))
 		else:
 			return _shape_failure("weakening requires action, event and amount, or need, at and per_second")
+		if recovery != null:
+			definition.recovery_per_second = float(recovery)
 		var result = registry.register_weakening_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_weakenings_loaded")

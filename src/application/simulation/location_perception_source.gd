@@ -9,15 +9,12 @@ extends RefCounted
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const ObservationCoverage = preload("res://src/domain/cognition/observation_coverage.gd")
-
-## A thing with several such relations is remembered by the first of these.
-const RELATION_PRIORITY: Array[StringName] = [&"held_by", &"carried_by", &"attached_to", &"inside", &"on_top_of"]
-## Relations whose subjects are seen whenever the other end is seen.
-const OUTSIDE_RELATIONS: Array[StringName] = [&"held_by", &"carried_by", &"attached_to", &"on_top_of"]
 
 var _accessible_source
 var _world
@@ -78,19 +75,20 @@ func collect(_step_context = null):
 	if here != null:
 		var place = RuntimeWorldRef.place(here)
 		if _spatial.metric_distance(_observer, place) <= _max_distance and _spatial.has_line_of_sight(_observer, place):
-			coverage.append(_coverage(place, [&"at_place"], ObservationCoverage.CoverageClass.HIGH, perceived))
+			coverage.append(_coverage(place, RelationTypes.with_trait(RelationType.PLACE), ObservationCoverage.CoverageClass.HIGH, perceived))
 	for subject in subjects:
-		coverage.append(_coverage(subject, OUTSIDE_RELATIONS, ObservationCoverage.CoverageClass.HIGH, perceived))
+		coverage.append(_coverage(subject, RelationTypes.with_trait(RelationType.SEEN_WITH_OTHER_END), ObservationCoverage.CoverageClass.HIGH, perceived))
 		if _exposure != null:
 			# A closed container was looked at, but says nothing about its inside.
 			var inside_class: int = (ObservationCoverage.CoverageClass.EXHAUSTIVE_FOR_QUERY
 				if _exposure.shows_contents(subject) else ObservationCoverage.CoverageClass.LOW)
-			coverage.append(_coverage(subject, [&"inside"], inside_class, perceived))
+			coverage.append(_coverage(subject, RelationTypes.with_trait(RelationType.CONCEALS), inside_class, perceived))
 	return PerceptionResult.new([], evidence, [] as Array[String], coverage)
 
 
 func _location_claim(subject):
-	for relation_name in RELATION_PRIORITY:
+	# A thing with several such relations is remembered by the first by priority.
+	for relation_name in RelationTypes.with_trait(RelationType.STORED):
 		var relation_type = DomainId.relation_type(relation_name)
 		var relations: Array = _world.get_outgoing_relations(subject, relation_type)
 		if relations.is_empty():
@@ -98,7 +96,7 @@ func _location_claim(subject):
 		relations.sort_custom(func(a, b): return a.object.sort_key() < b.object.sort_key())
 		return EpistemicClaim.relation_claim(subject, relation_type, relations[0].object)
 	var place = _world.get_runtime_place(subject)
-	return null if place == null else EpistemicClaim.relation_claim(subject, DomainId.relation_type(&"at_place"), RuntimeWorldRef.place(place))
+	return null if place == null else EpistemicClaim.relation_claim(subject, DomainId.relation_type(RelationTypes.with_trait(RelationType.PLACE)[0]), RuntimeWorldRef.place(place))
 
 
 func _coverage(scope, relation_types: Array, coverage_class: int, perceived: Dictionary):

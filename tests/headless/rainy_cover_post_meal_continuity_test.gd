@@ -10,6 +10,8 @@ const ObservableAmbientWeatherSource = preload("res://src/application/simulation
 const AlreadyProtectedCandidateFilter = preload("res://src/application/simulation/already_protected_candidate_filter.gd")
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
+const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
+const WeatherDefinition = preload("res://src/domain/world/weather_definition.gd")
 
 var _failures: Array[String] = []
 
@@ -63,7 +65,10 @@ func _run() -> void:
 	var shelter = RuntimeWorldRef.entity(DomainId.entity(&"shelter_001"))
 	var weather = WeatherStub.new()
 	var distance = DistanceStub.new()
-	var observer_source = ObservableAmbientWeatherSource.new(weather, observer, rainy)
+	var content = ContentRegistry.new()
+	for regime in [[&"clear", 0.0], [&"rain", 1.0], [&"storm", 0.6]]:
+		content.register_weather_definition(WeatherDefinition.new(regime[0], 10.0, 10.0, {&"rain": regime[1]}))
+	var observer_source = ObservableAmbientWeatherSource.new(weather, observer, rainy, content, &"rain")
 	var cues = PerceivedCueService.new([ObservablePropertyCueRule.new(rainy, true, &"dangerous_weather")])
 	var habit = HabitStoreStub.new(cover)
 	var projects = ProjectStoreStub.new()
@@ -85,8 +90,11 @@ func _run() -> void:
 	# Restore re-composes the observer and habit source from durable weather.
 	for _interrupt in range(3):
 		_expect(_contains(source.generate(observer_source.collect()), cover), "Repeated unrelated completions must preserve ongoing shelter need")
-	var restored_source = ObservableAmbientWeatherSource.new(weather, observer, rainy)
+	var restored_source = ObservableAmbientWeatherSource.new(weather, observer, rainy, content, &"rain")
 	_expect(_contains(source.generate(restored_source.collect()), cover), "Restore recovers rain cue through legitimate observation")
+	# Any weather that wets raises the cue, whatever it is called.
+	weather.weather = &"storm"
+	_expect(_contains(source.generate(observer_source.collect()), cover), "A wetting weather with another name activates cover")
 	_finish()
 
 

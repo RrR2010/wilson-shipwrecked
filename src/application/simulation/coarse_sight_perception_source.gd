@@ -10,6 +10,8 @@ extends RefCounted
 ## A thing that was destroyed is seen to be gone, by the same withdrawal.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
@@ -19,8 +21,6 @@ const PerceptionResult = preload("res://src/domain/cognition/perception_result.g
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 
-const INSIDE_RELATION: StringName = &"inside"
-const HELD_BY_RELATION: StringName = &"held_by"
 ## A belief this strong needs no new look.
 const SETTLED_CONFIDENCE := 0.9
 
@@ -53,13 +53,13 @@ func collect(step) -> PerceptionResult:
 				absent.append_array(_withdrawn(believed, subject, absent))
 				evidence.append_array(_unsettled(absent, step))
 			continue
-		if not _world.find_relations(DomainId.relation_type(INSIDE_RELATION), subject).is_empty():
+		if _related(RelationType.CONCEALS, subject):
 			continue
 		# A part is seen as the thing it belongs to.
 		if _claims.is_part(subject):
 			continue
 		var routes: Array = [&"look"]
-		if not _world.find_relations(DomainId.relation_type(HELD_BY_RELATION), subject, wilson).is_empty():
+		if _related(RelationType.IN_HAND, subject, wilson):
 			routes.append(&"handle")
 		var claims: Array = [EpistemicClaim.property_claim(subject, DomainId.property(BelievedWorld.KIND_PROPERTY), String(entity.type_id.value))]
 		claims.append_array(_claims.collect([subject], routes))
@@ -72,6 +72,12 @@ func collect(step) -> PerceptionResult:
 				return not _still_has(subject, claim.semantic_id.value)))
 		evidence.append_array(_unsettled(claims, step))
 	return PerceptionResult.new([], evidence, [])
+
+
+## Whether the subject holds a relation with this trait, to `object` when given.
+func _related(trait_name: StringName, subject, object = null) -> bool:
+	return RelationTypes.with_trait(trait_name).any(func(name):
+		return not _world.find_relations(DomainId.relation_type(name), subject, object).is_empty())
 
 
 func _unsettled(claims: Array, step) -> Array:

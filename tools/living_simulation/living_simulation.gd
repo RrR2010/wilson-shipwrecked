@@ -694,7 +694,7 @@ func _bootstrap_and_start() -> void:
 		[grounded_opportunities, need_investigation, spyglass_opportunities, chest_opportunities],
 		null,
 		null,
-		CompositePassivePerceptionSource.new([exposed_food, ObservableAmbientWeatherSource.new(_owners.environment, _wilson_ref, ambient_rain_property)]),
+		CompositePassivePerceptionSource.new([exposed_food, ObservableAmbientWeatherSource.new(_owners.environment, _wilson_ref, ambient_rain_property, content, &"rain")]),
 		context_trigger_source,
 		null,
 		executor,

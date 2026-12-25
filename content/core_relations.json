@@ -1,0 +1,10 @@
+{
+	"relations": [
+		{"id": "held_by", "priority": 10, "traits": ["location", "stored", "possession", "in_hand", "exclusive_inventory", "bound", "seen_with_other_end"]},
+		{"id": "carried_by", "priority": 20, "traits": ["location", "stored", "possession", "exclusive_inventory", "bound", "seen_with_other_end"]},
+		{"id": "attached_to", "priority": 30, "traits": ["location", "stored", "bound", "seen_with_other_end", "binds_part"]},
+		{"id": "inside", "priority": 40, "traits": ["location", "stored", "exclusive_inventory", "bound", "conceals"]},
+		{"id": "on_top_of", "priority": 50, "traits": ["location", "stored", "seen_with_other_end"]},
+		{"id": "at_place", "priority": 60, "traits": ["location", "place"]}
+	]
+}

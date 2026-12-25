@@ -5,11 +5,13 @@ extends "res://tests/headless/support/emotion_case.gd"
 
 const WilsonBodyState = preload("res://src/domain/world/wilson_body_state.gd")
 const BodyWeakeningService = preload("res://src/application/simulation/body_weakening_service.gd")
+const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 
 
 func _run() -> void:
 	_one_experiment_never_kills()
 	_long_hunger_weakens_and_passes()
+	_recovery_follows_the_declared_rate()
 	_completed = true
 
 
@@ -50,3 +52,18 @@ func _long_hunger_weakens_and_passes() -> void:
 	for index in range(240):
 		service.advance(5.0)
 	_expect(not service.is_weak(), "fed, he recovers: %s" % body.vitality)
+
+
+func _recovery_follows_the_declared_rate() -> void:
+	var rig = _rig(5, {&"hunger": 0.1})
+	if rig == null:
+		return
+	var slow = WeakeningDefinition.from_need(&"hunger", 1.0, 0.001)
+	slow.recovery_per_second = 0.0001
+	var quick = WeakeningDefinition.from_need(&"thirst", 1.0, 0.001)
+	_expect_equal(quick.recovery_per_second, 0.5 / 600.0, "the default rate")
+	var body = WilsonBodyState.new(0.5)
+	BodyWeakeningService.new(body, rig.owners.drives, [quick]).advance(60.0)
+	_expect(absf(body.vitality - 0.55) < 0.0001, "default recovery: %s" % body.vitality)
+	BodyWeakeningService.new(body, rig.owners.drives, [quick, slow]).advance(60.0)
+	_expect(absf(body.vitality - 0.556) < 0.0001, "the slowest declared recovery applies: %s" % body.vitality)
