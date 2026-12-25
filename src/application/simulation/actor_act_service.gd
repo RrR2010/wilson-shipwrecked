@@ -60,6 +60,7 @@ func apply_grounded(commit_result) -> void:
 		for state in _actors.states():
 			if not state.actor.equals(applied.value["holder"]):
 				continue
+			state.stop_walking()
 			var profile = _content.get_actor_profile_definition(state.profile_id)
 			for act in [] if profile == null else profile.acts:
 				state.act_cooldown = maxf(state.act_cooldown, act.every)
@@ -79,6 +80,9 @@ func advance(elapsed: float) -> Dictionary:
 		var running = _executions.get_state(execution_id)
 		if running != null:
 			_progress(state, running, elapsed, events, changes)
+			continue
+		if state.walk_to != null:
+			_walk(state, profile, elapsed)
 			continue
 		state.act_cooldown = maxf(0.0, state.act_cooldown - elapsed)
 		# It lingers with what it took until its next turn, then makes off with it.
@@ -108,7 +112,6 @@ func _progress(state, running, elapsed: float, events: Array, changes) -> void:
 
 func _start(state, profile) -> void:
 	for act in profile.acts:
-		var resolution = _content.get_action_resolution_definition(act.resolution_id)
 		var found: Array = []
 		var installed: Array = []
 		for entity in _entities.entities():
@@ -124,17 +127,62 @@ func _start(state, profile) -> void:
 			continue
 		found.sort_custom(func(a, b): return a.sort_key() < b.sort_key())
 		var draw := RunRandomState.keyed_unit(_run_seed, state.act_count + 1, "actor_act|%s" % state.actor.sort_key())
-		var bindings = RoleBinding.new()
-		bindings.bind(ACTOR_ROLE, state.actor)
-		bindings.bind(TARGET_ROLE, found[mini(int(draw * found.size()), found.size() - 1)])
-		var execution_id := StringName("actor_%s_%d" % [String(state.actor.id.value), state.act_count + 1])
-		var target = bindings.get_subject(TARGET_ROLE)
-		var detached := {target.key(): true} if _reach(state.actor, target) == Reach.INSTALLED else {}
-		if _executions.start(execution_id, _content.get_action_definition(resolution.action_id), resolution, bindings, detached) == null:
-			continue
-		state.act_count += 1
-		state.act_cooldown = act.every
+		var target = found[mini(int(draw * found.size()), found.size() - 1)]
+		if _is_away(state.actor, target, act.resolution_id):
+			state.walk_to = _world.get_runtime_point(target)
+			state.walk_target = target
+			state.walk_act = act.id
+			return
+		if _begin(state, act, target):
+			return
+
+
+## Whether it must walk to the thing before acting on it: only where both have a
+## point, and not for an act done at range.
+func _is_away(actor, target, resolution_id: StringName) -> bool:
+	var from = _world.get_runtime_point(actor)
+	var to = _world.get_runtime_point(target)
+	var resolution = _content.get_action_resolution_definition(resolution_id)
+	return from != null and to != null and from != to and not _content.get_action_definition(resolution.action_id).at_range
+
+
+## Starts the act on a thing within reach; false when it cannot start.
+func _begin(state, act, target) -> bool:
+	var resolution = _content.get_action_resolution_definition(act.resolution_id)
+	var bindings = RoleBinding.new()
+	bindings.bind(ACTOR_ROLE, state.actor)
+	bindings.bind(TARGET_ROLE, target)
+	var execution_id := StringName("actor_%s_%d" % [String(state.actor.id.value), state.act_count + 1])
+	var detached := {target.key(): true} if _reach(state.actor, target) == Reach.INSTALLED else {}
+	if _executions.start(execution_id, _content.get_action_definition(resolution.action_id), resolution, bindings, detached) == null:
+		return false
+	state.act_count += 1
+	state.act_cooldown = act.every
+	return true
+
+
+## One step of a walk, and what it does on arrival.
+func _walk(state, profile, elapsed: float) -> void:
+	var found: Array = profile.acts.filter(func(act): return act.id == state.walk_act)
+	var target = state.walk_target
+	if found.is_empty() or target != null and not _may_take(state, found[0].takes_attached, target):
+		state.stop_walking()
 		return
+	if target != null:
+		state.walk_to = _world.get_runtime_point(target)
+	var point: Vector2 = _world.get_runtime_point(state.actor).move_toward(state.walk_to, profile.walk_speed * elapsed)
+	var arrived: bool = point == state.walk_to
+	# A walk to a thing stays in the region they share, even where the straight line
+	# passes nearer another place; a walk that carries off changes region on the way.
+	var region = _world.get_runtime_place(state.actor)
+	if target == null:
+		region = DomainId.place(found[0].carry_to) if arrived else _world.place_nearest(point)
+	_entities.set_place(state.actor.id, region, point)
+	_bring_held(state.actor)
+	if arrived:
+		state.stop_walking()
+		if target != null:
+			_begin(state, found[0], target)
 
 
 func _may_take(state, takes_attached: bool, subject) -> bool:
@@ -194,7 +242,8 @@ func _loosened(outcome):
 	return outcome
 
 
-## Takes what it holds to the act's place. True while it was away from there.
+## Takes what it holds to the act's place, walking where there are points. True
+## while it was away from there.
 func _carry_off(state, profile) -> bool:
 	if _held(state.actor).is_empty():
 		return false
@@ -202,7 +251,12 @@ func _carry_off(state, profile) -> bool:
 		if act.carry_to == &"" or _world.get_runtime_place(state.actor).value == act.carry_to:
 			continue
 		var there = DomainId.place(act.carry_to)
-		_entities.set_place(state.actor.id, there, _world.get_runtime_point(RuntimeWorldRef.place(there)))
+		var den = _world.get_runtime_point(RuntimeWorldRef.place(there))
+		if den != null and _world.get_runtime_point(state.actor) != null:
+			state.walk_to = den
+			state.walk_act = act.id
+			return true
+		_entities.set_place(state.actor.id, there, den)
 		_bring_held(state.actor)
 		return true
 	return false

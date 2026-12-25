@@ -8,6 +8,10 @@ var decision_cooldown: float
 var last_rule_id: StringName
 var act_cooldown: float = 0.0
 var act_count: int = 0
+## A walk under way, as ActorRuntimeState holds it.
+var walk_to = null
+var walk_target = null
+var walk_act: StringName = &""
 
 func _init(
 	p_actor,

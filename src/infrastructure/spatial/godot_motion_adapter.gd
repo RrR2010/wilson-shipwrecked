@@ -99,6 +99,24 @@ func get_target(actor_ref):
 	return _target_by_key.get(String(actor_ref.key()))
 
 
+## Ground point of the walker: scene x and z are the World point. Once arrived it
+## is the target node's, where the scene places the thing's point, since a body
+## stops short of it. Null for an actor that is not bound.
+func get_point(actor_ref):
+	if actor_ref == null:
+		return null
+	var key: String = String(actor_ref.key())
+	var body: CharacterBody3D = _resolve_body(key)
+	if body == null or not body.is_inside_tree():
+		return null
+	var node: Node3D = body
+	if get_status(actor_ref) == MotionStatus.ARRIVED and _target_by_key.has(key):
+		var target_node: Node3D = _registry.resolve(_target_by_key[key])
+		if target_node != null:
+			node = target_node
+	return Vector2(node.global_position.x, node.global_position.z)
+
+
 func physics_tick(_delta_seconds: float) -> void:
 	var keys: Array = _status_by_key.keys()
 	keys.sort_custom(func(a, b): return String(a) < String(b))

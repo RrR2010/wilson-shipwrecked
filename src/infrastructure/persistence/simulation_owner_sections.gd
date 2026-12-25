@@ -424,6 +424,12 @@ static func _capture_actors(actor_state_store, codec) -> Dictionary:
 			"act_cooldown": state.act_cooldown,
 			"act_count": state.act_count,
 		})
+		# Written only during a walk: content without points never has one.
+		if state.walk_to != null:
+			result.back()["walk"] = {
+				"to": _point(state.walk_to), "act": String(state.walk_act),
+				"target": null if state.walk_target == null else codec.encode(state.walk_target),
+			}
 	return {"actors": result, "site_waits": actor_state_store.site_waits().map(func(record): return {
 		"site": codec.encode(record["site"]), "wait": record["wait"],
 	})}
@@ -440,6 +446,11 @@ static func _decode_actors(snapshot: Dictionary, definition, codec, context: Dic
 		)
 		actor_seed.act_cooldown = float(record["act_cooldown"])
 		actor_seed.act_count = int(record["act_count"])
+		var walk = record.get("walk")
+		if walk != null:
+			actor_seed.walk_to = _read_point(walk["to"])
+			actor_seed.walk_target = null if walk["target"] == null else codec.decode(walk["target"])
+			actor_seed.walk_act = StringName(walk["act"])
 		definition.actor_state_seeds.append(actor_seed)
 	assert(snapshot.get("site_waits") is Array, "Snapshot missing site waits")
 	definition.site_waits = snapshot["site_waits"].map(func(record): return {

@@ -148,6 +148,9 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		var actor_state = ActorRuntimeState.new(seed.actor, seed.profile_id, seed.mode, seed.decision_cooldown, seed.last_rule_id)
 		actor_state.act_cooldown = seed.act_cooldown
 		actor_state.act_count = seed.act_count
+		actor_state.walk_to = seed.walk_to
+		actor_state.walk_target = seed.walk_target
+		actor_state.walk_act = seed.walk_act
 		if not actors.add(actor_state):
 			return SimulationBootstrapResult.failure(&"duplicate_actor_state", ["Duplicate actor state: %s" % seed.actor.sort_key()])
 
