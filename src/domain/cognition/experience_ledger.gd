@@ -1,13 +1,16 @@
 class_name ExperienceLedger
 extends RefCounted
 
-## Wilson's record of his own attempts (DOMAIN_MODEL.md §15): per action and
-## perceived kind of each participant, how often each outcome was perceived, the
-## relief or harm he felt, and ages since the first and last time. It counts
-## outcomes, not failures, and reads nothing but what it is told. Ages are elapsed
-## seconds rather than clock times, so a restored run ages them the same way.
+## Wilson's record of his own attempts (DOMAIN_MODEL.md §15), on two levels. A
+## case: per action and perceived kind of each participant, how often each outcome
+## was perceived, the relief or harm he felt, how often each effect was tried and
+## came, and ages since the first and last time. A hunch: per action and effect,
+## what each perceived feature has been worth (HunchTable). It counts outcomes,
+## not failures, and reads nothing but what it is told. Ages are elapsed seconds
+## rather than clock times, so a restored run ages them the same way.
 
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
+const HunchTable = preload("res://src/domain/cognition/hunch_table.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_ENTRIES := 256
@@ -18,6 +21,18 @@ const FRESHNESS_RECOVERY_SECONDS := 900.0
 const REPETITION_CAP := 4.0
 ## Ages stop growing here; anything older behaves the same.
 const AGE_CAP := 36000.0
+const MAX_HUNCHES := HunchTable.MAX_LINES
+const MAX_CUES_PER_HUNCH := HunchTable.MAX_CUES_PER_LINE
+## Share of the surprise one try teaches (GUARDS_AND_CALIBRATION.md §11.7).
+const LEARNING_RATE := 0.30
+## Added for the harm itself, per unit of harm felt.
+const HARM_RATE := 0.40
+
+## Effects are a closed list: relief of a need, harm, and a feature the thing
+## came to show.
+const FEELS := "feels:"
+const HURTS := "hurts"
+const GIVES := "gives:"
 
 
 class Entry:
@@ -36,6 +51,18 @@ class Entry:
 	var first_age: float = 0.0
 	var last_age: float = 0.0
 	var repetition: float = 0.0
+	## Tries that happened.
+	var tries: int = 0
+	## need id -> tries made while the need pressed (or that relieved it)
+	var pressed: Dictionary = {}
+	## effect -> times it came
+	var occurred: Dictionary = {}
+
+	## Fair tests of this effect: a need that did not press says nothing.
+	func tests_of(effect: String) -> int:
+		if effect.begins_with(FEELS):
+			return int(pressed.get(StringName(effect.trim_prefix(FEELS)), 0))
+		return tries
 
 	func total() -> int:
 		var sum := 0
@@ -56,6 +83,9 @@ class Entry:
 var _entries: Dictionary = {}
 ## Seconds since something was new to him.
 var _since_new: float = 0.0
+var _hunches := HunchTable.new()
+## Open to whoever owns the ledger; a trait may one day set it.
+var learning_rate: float = LEARNING_RATE
 
 
 static func key_of(action: StringName, kinds: Dictionary) -> String:
@@ -73,14 +103,8 @@ static func key_of(action: StringName, kinds: Dictionary) -> String:
 func record(action: StringName, kinds: Dictionary, outcome: StringName, relief: Dictionary = {}, harm: float = 0.0, cut: Array = []) -> bool:
 	assert(action != &"" and outcome != &"", "Experience requires action and outcome")
 	assert(is_finite(harm) and harm >= 0.0, "Harm must be finite and non-negative")
-	var key := key_of(action, kinds)
-	var entry: Entry = _entries.get(key)
+	var entry := _entry_for(action, kinds)
 	var is_new := false
-	if entry == null:
-		entry = Entry.new()
-		entry.action = action
-		entry.kinds = kinds.duplicate()
-		_entries[key] = entry
 	if not entry.outcomes.has(outcome):
 		is_new = true
 		_since_new = 0.0
@@ -107,9 +131,114 @@ func record(action: StringName, kinds: Dictionary, outcome: StringName, relief: 
 	return is_new
 
 
+## What one try that happened says about the act's effects, moving the cases'
+## counts and the hunches behind `cues`. `felt` holds what he perceived and felt:
+## `relief` (need -> drop), `cut` (needs that ran out), `pressed` (needs pressing
+## as he tried), `harm`, `gives` (features a thing came to show) and `shown`
+## (features it showed already, so their absence tests nothing). A hunch line is
+## born the first time its effect comes; from then on its absence teaches too.
+## Returns {effect, expected, occurred, surprise} per effect at stake.
+func teach(action: StringName, kinds: Dictionary, cues: Array, felt: Dictionary) -> Array:
+	assert(cues.has(HunchTable.BASE), "Cues always include the base act")
+	var relief: Dictionary = felt.get("relief", {})
+	var harm := clampf(float(felt.get("harm", 0.0)), 0.0, 1.0)
+	var cut: Array = felt.get("cut", [])
+	var pressed: Array = felt.get("pressed", []).duplicate()
+	for need_id in relief:
+		# A drop cut short at a calm need says how little was left, not what the act
+		# does: it may start a hunch, never confirm or weaken one.
+		if not pressed.has(need_id) and (not cut.has(need_id) or _hunches.line(action, FEELS + String(need_id)) == null):
+			pressed.append(need_id)
+	# effect -> [occurred, size, cut]
+	var trials := {}
+	for need_id in pressed:
+		var drop := float(relief.get(need_id, 0.0))
+		trials[FEELS + String(need_id)] = [drop > 0.0, minf(drop, 1.0), cut.has(need_id)]
+	if harm > 0.0 or _hunches.line(action, HURTS) != null:
+		trials[HURTS] = [harm > 0.0, harm, false]
+	var gives: Array = felt.get("gives", [])
+	var shown: Array = felt.get("shown", [])
+	for name in gives:
+		trials[GIVES + String(name)] = [true, 0.0, false]
+	for line in _hunches.lines_of(action):
+		if line.effect.begins_with(GIVES) and not trials.has(line.effect) \
+				and not shown.has(StringName(line.effect.trim_prefix(GIVES))):
+			trials[line.effect] = [false, 0.0, false]
+	var effects: Array = trials.keys()
+	effects.sort()
+	var result: Array = []
+	for effect in effects:
+		var came: bool = trials[effect][0]
+		if not came and _hunches.line(action, effect) == null:
+			continue
+		var expected := chance(action, kinds, effect, cues)
+		result.append({"effect": effect, "expected": expected, "occurred": came, "surprise": (1.0 if came else 0.0) - expected})
+	var entry := _entry_for(action, kinds)
+	entry.tries += 1
+	for need_id in pressed:
+		entry.pressed[need_id] = int(entry.pressed.get(need_id, 0)) + 1
+	for effect in effects:
+		var came: bool = trials[effect][0]
+		if came:
+			entry.occurred[effect] = int(entry.occurred.get(effect, 0)) + 1
+		var line = _hunches.open(action, effect) if came else _hunches.line(action, effect)
+		if line == null:
+			continue
+		var rate := learning_rate + (HARM_RATE * harm if effect == HURTS else 0.0)
+		_hunches.update(line, cues, came, minf(1.0, rate))
+		if came and trials[effect][1] > 0.0:
+			_hunches.size_up(line, trials[effect][1], trials[effect][2])
+	_hunches.trim()
+	_evict()
+	return result
+
+
+## Believed before any try of his own: it weighs as a hunch like any other.
+## `size` is how much he expects it to help until he has felt it.
+func seed_hunch(action: StringName, effect: String, cue: String, weight: float, size: float) -> void:
+	assert(action != &"" and effect != "" and cue != "", "A hunch requires action, effect and cue")
+	assert(weight > 0.0 and weight <= 1.0 and size >= 0.0 and size <= 1.0, "Hunch weight and size must be within (0,1]")
+	var line = _hunches.open(action, effect)
+	line.weights[cue] = maxf(float(line.weights.get(cue, 0.0)), weight)
+	line.size = maxf(line.size, size)
+	_hunches.trim()
+
+
+## What the features present suggest, within [0,1]; 0 with no hunch.
+func predict(action: StringName, effect: String, cues: Array) -> float:
+	var line = _hunches.line(action, effect)
+	return 0.0 if line == null else line.predict(cues)
+
+
+## The hunch counts as one try beside his own with these kinds.
+func chance(action: StringName, kinds: Dictionary, effect: String, cues: Array) -> float:
+	var held := entry(action, kinds)
+	var came: int = 0 if held == null else int(held.occurred.get(effect, 0))
+	var tests: int = 0 if held == null else held.tests_of(effect)
+	return clampf((predict(action, effect, cues) + came) / (1.0 + tests), 0.0, 1.0)
+
+
+## How big he expects the effect to be; 0 with no hunch.
+func hunch_size(action: StringName, effect: String) -> float:
+	var line = _hunches.line(action, effect)
+	return 0.0 if line == null else line.expected_size()
+
+
+## True when something good or new is suggested by at least `threshold`. A
+## suspected harm makes nothing seem more familiar.
+func has_hunch(action: StringName, cues: Array, threshold: float) -> bool:
+	return _hunches.lines_of(action).any(func(line): return line.effect != HURTS and line.predict(cues) >= threshold)
+
+
+## Lines in stable order. Read-only use.
+func hunches() -> Array:
+	return _hunches.lines()
+
+
 func advance(elapsed: float) -> void:
 	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
 	_since_new = minf(AGE_CAP, _since_new + elapsed)
+	_hunches.advance(elapsed)
 	for entry in _entries.values():
 		entry.first_age = minf(AGE_CAP, entry.first_age + elapsed)
 		entry.last_age = minf(AGE_CAP, entry.last_age + elapsed)
@@ -158,8 +287,11 @@ func to_record() -> Dictionary:
 			"first_age": entry.first_age,
 			"last_age": entry.last_age,
 			"repetition": entry.repetition,
+			"tries": entry.tries,
+			"pressed": _named(entry.pressed),
+			"occurred": entry.occurred.duplicate(),
 		})
-	return {"since_new": _since_new, "entries": records}
+	return {"since_new": _since_new, "entries": records, "hunches": _hunches.to_record()}
 
 
 func restore(record: Dictionary) -> MutationResult:
@@ -180,12 +312,38 @@ func restore(record: Dictionary) -> MutationResult:
 		entry.first_age = float(saved["first_age"])
 		entry.last_age = float(saved["last_age"])
 		entry.repetition = clampf(float(saved["repetition"]), 0.0, REPETITION_CAP)
+		entry.tries = int(saved.get("tries", 0))
+		for need_id in saved.get("pressed", {}):
+			entry.pressed[StringName(need_id)] = int(saved["pressed"][need_id])
+		for effect in saved.get("occurred", {}):
+			entry.occurred[String(effect)] = int(saved["occurred"][effect])
 		var key := key_of(entry.action, entry.kinds)
 		if _entries.has(key):
 			return MutationResult.failure(&"duplicate_experience_entry", [key])
 		_entries[key] = entry
 	_evict()
+	var hunches := _hunches.restore(record.get("hunches", []))
+	if not hunches.ok:
+		return hunches
 	return MutationResult.success(&"experience_restored")
+
+
+func _entry_for(action: StringName, kinds: Dictionary) -> Entry:
+	var key := key_of(action, kinds)
+	var entry: Entry = _entries.get(key)
+	if entry == null:
+		entry = Entry.new()
+		entry.action = action
+		entry.kinds = kinds.duplicate()
+		_entries[key] = entry
+	return entry
+
+
+static func _named(counts: Dictionary) -> Dictionary:
+	var result := {}
+	for name in counts:
+		result[String(name)] = counts[name]
+	return result
 
 
 ## Least informative (fewest outcomes), then longest unused, goes first.

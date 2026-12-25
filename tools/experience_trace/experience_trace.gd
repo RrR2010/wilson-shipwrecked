@@ -67,6 +67,7 @@ func _init() -> void:
 				at, learned.action, _kinds(learned.kinds), learned.outcome,
 				" (new to him)" if learned.new else "", _relief(learned.relief, learned.cut),
 			])
+			_print_lesson(at, learned.lesson)
 		_print_emotions(rig, at)
 		vitality = rig.owners.wilson_body_state.vitality
 		if absf(vitality - reported) >= 0.1 or (vitality == 1.0 and reported < 1.0):
@@ -95,7 +96,18 @@ func _init() -> void:
 		for outcome in entry.outcomes:
 			outcomes.append("%s x%d" % [outcome, entry.outcomes[outcome]])
 		print("  %s %s: %s%s" % [entry.action, _kinds(entry.kinds), ", ".join(outcomes), _felt(entry.relief)])
+	print("HUNCHES (effect: weight of each perceived feature)")
+	for line in rig.owners.experience.hunches():
+		var cues: Array = line.weights.keys()
+		cues.sort()
+		print("  %s %s: %s" % [line.action, line.effect, ", ".join(cues.map(func(cue): return "%s %+.3f" % [cue, line.weights[cue]]))])
 	quit(0)
+
+
+## Expected against perceived, per effect at stake.
+func _print_lesson(at: String, lesson) -> void:
+	for effect in lesson.effects:
+		print("%s     %s: expected %.2f, %s (surprise %+.2f)" % [at, effect.effect, effect.expected, "it came" if effect.occurred else "it did not", effect.surprise])
 
 
 ## Wants added, promoted, cleared or expired, and activities jumped from.
