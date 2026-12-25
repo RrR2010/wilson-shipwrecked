@@ -531,9 +531,26 @@ Chance(action, kinds, effect, cues)= (prediction x 1 + own successes) / (1 + own
 - One try moves every present cue by an equal share of `rate x (what happened - prediction)` (`GUARDS_AND_CALIBRATION.md` §11.7). What goes with an effect gains; what also goes without it loses.
 - A hunch line is born the first time its effect happens. From then on its absence teaches too.
 - A **fair try** happened (a refused start teaches nothing) and, per effect: `feels:<need>` when the need pressed (above 0.45) or the drop was felt whole; `hurts` and `gives:` on every try that happened. A drop cut short at a calm need may start a hunch but neither confirms nor weakens one. A participant that already shows a capability does not test whether the act gives it.
-- `gives:<capability>` happens when a participant is seen to become something else and then shows a capability it did not show. It is recorded and predicted; nothing yet turns it into worth (the one-step consequence is a later phase).
+- `gives:<capability>` happens when a participant is seen to become something else and then shows a capability it did not show.
+- A thing seen to become something else loses, in his beliefs, every capability and every other perceived feature that this look does not show. A lost feature is unknown to him, not false.
 - Believed worth: chance as above per need; size is the mean whole drop felt with these kinds, else the hunch's, never below the largest cut drop. Believed harm: chance of `hurts` x how much it hurt.
 - `unknown` (curiosity) comes only from cases.
+
+## One step of consequence (implemented headless)
+
+What an act may make a thing show is a motive for the act:
+
+```text
+value(capability, need) = pressure x share of the deficit removed x believed chance the use works
+motive                  = chance of gives:capability x value(capability, need) x 0.8
+```
+
+- The **use** is an authored act on one thing whose only required capability is that one (drinking needs `drinkable`); for a need, the most valuable one counts. A thing not yet there has no kind, so chance and size come from hunches on the base `act` cue.
+- **One step only.** No plan, no recipe and no chain: a capability that is only useful together with a second thing is worth nothing here.
+- **Bodily needs only.** Boredom gets no indirect motive.
+- No motive while a participant of the act already shows the capability.
+- It is a bodily-need reason of the act (source `consequence`, key the need), so a direct relief of the same need by the same act counts once, at the stronger value, and different needs add.
+- It does not weigh harm the later use may do.
 
 ## Starting knowledge (implemented headless)
 

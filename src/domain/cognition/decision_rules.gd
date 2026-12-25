@@ -27,6 +27,8 @@ const RUNG_REACH: Array[float] = [0.0, 0.0, 0.20, 0.40, 0.60]
 const RUNG_WEIGHT: Array[float] = [1.0, 1.0, 0.8, 0.6, 0.05]
 
 const IDLE_FLOOR := 0.12
+## What one step of consequence is worth beside a direct solution.
+const INDIRECT_DISCOUNT := 0.8
 const RELATIVE_FLOOR := 0.5
 const WEIGHT_EXPONENT := 3.0
 const SWITCH_MARGIN := 0.10
@@ -69,6 +71,11 @@ static func deficit_share(need_value: float, expected_drop: float) -> float:
 ## Bodily need and boredom relief share one formula; the drive decides the term.
 static func need_relief(need_pressure: float, share: float, believed_chance: float) -> float:
 	return _unit(need_pressure) * _unit(share) * _unit(believed_chance)
+
+
+## An act that may give what would be worth `value` if he had it.
+static func consequence_value(gives_chance: float, value: float) -> float:
+	return _unit(gives_chance) * _unit(value) * INDIRECT_DISCOUNT
 
 
 static func curiosity_value(curiosity: float, unknown: float) -> float:

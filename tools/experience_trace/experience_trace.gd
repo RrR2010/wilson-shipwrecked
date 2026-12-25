@@ -84,6 +84,7 @@ func _init() -> void:
 				Rules.RUNG_NAMES[entry.rung], entry.worth, _why(record, key),
 				_fetches(record.winner.steps), _acting_on(record.winner),
 			])
+			_print_consequence(at, record, key)
 			_print_wary(rig, record, at)
 			last_choice = choice
 		var progress = trace.stage_results.get(&"intention_execution_progression")
@@ -143,6 +144,19 @@ func _print_emotions(rig, at: String) -> void:
 					_wary.clear()
 			_:
 				print("%s   the %s about %s gives way to stronger ones" % [at, event.emotion, subject])
+
+
+## The terms behind a motive one step ahead: chance the act gives it x what
+## having it would be worth now x the discount.
+func _print_consequence(at: String, record, key: String) -> void:
+	var entry = record.entry(key)
+	for reason in entry.reasons:
+		if reason.source != &"consequence":
+			continue
+		var d: Dictionary = reason.detail
+		print("%s     %s %.3f = gives %s %.2f x %s by %s %.3f (chance %.2f, share %.2f) x %.1f" % [
+			at, reason.key, reason.value, d.gives, d.gives_chance, reason.key, d.via, d.value, d.chance, d.share, Rules.INDIRECT_DISCOUNT,
+		])
 
 
 func _acting_on(winner) -> String:

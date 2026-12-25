@@ -315,6 +315,11 @@ class Turn:
 	var decision_number := 0
 
 
+## Turns that cover every rotation of the caps: no list here is longer than
+## TURNS x MAX_BINDINGS_PER_ACTION.
+const TURNS := 2
+
+
 ## Offered acts by "action target tool", over every turn of the caps, so which
 ## things they skip this time does not matter here.
 func _acts(rig) -> Dictionary:
@@ -325,7 +330,7 @@ func _acts(rig) -> Dictionary:
 		rig.source._self_state, turn, rig.owners.traits.curiosity, rig.owners.traits.risk_tolerance
 	)
 	var candidates: Array = []
-	for number in range(16):
+	for number in range(TURNS):
 		turn.decision_number = number
 		candidates.append_array(source.generate())
 	for candidate in candidates:
