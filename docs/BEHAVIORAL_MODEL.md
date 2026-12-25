@@ -934,6 +934,8 @@ A superstition can be a low/medium-confidence causal belief formed from weak/coi
 - The presence may be credited for good events as well as bad ones (luck, food appearing), by the same rule as for bad ones.
 - Fervour is not a new trait. It comes from the chosen profile (its starting `presence_belief` and how fast it grows); experience still changes it (§17).
 - When a thing he has a use for is gone, he forms one hunch and keeps it until what he sees confirms or undoes it. A tired Wilson may only shout at a thief where a fresher one goes after it.
+- (Decided 2026-12-24; implemented headless) A strong suspicion of a known actor or of the unseen presence, over a thing he cares about or is after, raises a weak anger, weaker than for a theft he saw. So he may blame the wrong creature. Himself, nature and "don't know" raise none. The anger fades as any other and never grows from the hunch being undone.
+- (Decided 2026-12-24; implemented headless) Going after a thief can make it drop what it holds, so Wilson can get it back. He cannot use what another actor holds.
 - Owner for the epistemic mechanics: `DOMAIN_EPISTEMIC_INVESTIGATION.md` §12.
 
 ---

@@ -615,7 +615,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Property and quantity predicates | exists | `domain/actions/requirement_predicate_evaluator.gd:77`, `:121`; no environment-condition predicate |
 | Instance override over definition value | exists | `domain/world/default_world_query.gd:29` |
 | Actor interaction (roles, requirements, duration, commit, effects, event) | exists | `domain/actions/action_definition.gd:18`, `action_resolution_definition.gd:11` |
-| Effects | partial | `domain/actions/action_effect.gd:10`: set property, change property, relations, detach, quantity, receipt, transform, destroy; creation only through by-products and growth |
+| Effects | partial | `domain/actions/action_effect.gd:10`: set property, change property, relations, detach, quantity, receipt, transform, destroy, release what is held; creation only through by-products and growth |
 | Validated ordered effect batch | exists | `domain/world/default_world_command_port.gd:29` |
 | Gradual weather response | exists | `domain/world/environmental_response_advance_service.gd:59`; properties only, not quantity |
 | Renewal of quantity | exists (headless) | `domain/world/quantity_replenishment_advance_service.gd`; many definitions with own scarcity pools, weather/subject/partner conditions, keyed chance (#128) |

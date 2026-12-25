@@ -199,6 +199,8 @@ func advance(step):
 				var invalidation_result = _derived_invalidator.apply(commit_result.change_set)
 				trace.record_result(&"derived_invalidation", invalidation_result)
 				_notify_passive_semantic_changes(commit_result.change_set)
+			if _world_advance.has_method("apply_grounded"):
+				_world_advance.apply_grounded(commit_result)
 			if _grounded_drive_consequence != null:
 				drive_consequence_result = _grounded_drive_consequence.apply_grounded(action_progress.new_outcome, commit_result)
 				trace.record_result(&"drive_consequence", drive_consequence_result)
@@ -261,7 +263,9 @@ func advance(step):
 	var learning_result = _learning.process(perception_result)
 	trace.record_result(&"immediate_learning", learning_result)
 	if _suspicion != null:
-		_suspicion.process(perception_result, learning_result, recorded)
+		var blamed: Array = _suspicion.process(perception_result, learning_result, recorded)
+		if _emotion_appraisal != null:
+			raised_emotions.append_array(_emotion_appraisal.appraise_suspicions(blamed))
 	var expectation_stale := false
 	if _learning.has_method("advance"):
 		expectation_stale = bool(_learning.advance(step.elapsed))

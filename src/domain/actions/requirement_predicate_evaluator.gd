@@ -2,6 +2,7 @@ class_name RequirementPredicateEvaluator
 extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const Possession = preload("res://src/domain/world/possession.gd")
 const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
 const PredicateEvaluationResult = preload("res://src/domain/actions/predicate_evaluation_result.gd")
 const EffectivePropertyValueResolver = preload("res://src/domain/physical/effective_property_value_resolver.gd")
@@ -27,6 +28,10 @@ func evaluate(predicate, bindings):
 ## True for a participant that was destroyed.
 func has_ended(subject) -> bool:
 	return _world_query.has_method("has_ended") and _world_query.has_ended(subject)
+
+
+func held_by_other(subject, actor) -> bool:
+	return Possession.held_by_other(_world_query, subject, actor)
 
 
 func _evaluate_node(predicate, bindings):

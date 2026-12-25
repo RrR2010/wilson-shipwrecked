@@ -17,6 +17,11 @@ func _init(inner, actor_acts) -> void:
 	_acts = actor_acts
 
 
+## A commit by someone else, as far as it touches the actors.
+func apply_grounded(commit_result) -> void:
+	_acts.apply_grounded(commit_result)
+
+
 func advance(elapsed: float, step):
 	var result = _inner.advance(elapsed, step)
 	var acted: Dictionary = _acts.advance(elapsed)

@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **208 PASS / 208 TOTAL** on branch `runtime/149-actor-suspicion` with main 40cdfbd merged in (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 208 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v21.
+Latest recorded strict local validation: **210 PASS / 210 TOTAL** on branch `runtime/149-chase-recover` from main a46c1b1 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 210 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v21.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -530,7 +530,9 @@ Actor profiles are now also content (`actors`: acts with a resolution, wanted ca
 
 No scene declares content actors or wires these services, so the living scene and its code-built actor rules are unchanged. Snapshot v21 adds `suspicions`, the actors' `act_cooldown` and `act_count`, and the profile's `presence_belief` and `presence_growth`; older development snapshots are refused.
 
-Limits: the headless rig moves Wilson's semantic place only when he walks to a thing elsewhere; chasing does not get the thing back (no act takes from a holder); nothing executes a search. Proven by `actor_theft_test.gd`, `theft_reaction_test.gd` and `suspicion_test.gd` (fixture `theft_island.json`).
+Limits: the headless rig moves Wilson's semantic place only when he walks to a thing elsewhere; nothing executes a search. Proven by `actor_theft_test.gd`, `theft_reaction_test.gd` and `suspicion_test.gd` (fixture `theft_island.json`).
+
+Follow-up (decided 2026-12-24): nothing another actor holds can be used; an act with the content effect `release_held` (chase, in the fixture; not shouting) makes the thief drop it where it is and puts the thief off for one interval; a strong hunch against a known actor or the presence raises the weak `suspected_of_taking` anger. Proven by `chase_recover_test.gd` and `suspicion_anger_test.gd`. No snapshot change.
 
 ## Runtime create, destroy, by-products and growth (#151; headless only)
 

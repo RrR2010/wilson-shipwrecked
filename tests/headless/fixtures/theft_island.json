@@ -30,7 +30,7 @@
 		{"id": "rest_default", "action": "rest", "duration": 6.0, "commit_fraction": 0.9, "event": "rested", "effects": []},
 		{"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken", "effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]},
 		{"id": "eat_default", "action": "eat", "duration": 2.0, "commit_fraction": 0.5, "event": "ate", "effects": []},
-		{"id": "chase_default", "action": "chase", "duration": 2.0, "commit_fraction": 0.5, "event": "chased", "effects": []},
+		{"id": "chase_default", "action": "chase", "duration": 2.0, "commit_fraction": 0.5, "event": "chased", "effects": [{"kind": "release_held", "subject_role": "target"}]},
 		{"id": "shout_default", "action": "shout_at", "duration": 1.0, "commit_fraction": 0.5, "event": "shouted", "effects": []},
 		{"id": "snatch_default", "action": "snatch", "duration": 1.0, "commit_fraction": 0.5, "event": "snatched", "effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]}
 	],
@@ -57,6 +57,6 @@
 		]
 	},
 	"emotions": [
-		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched"]}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}], "responses": [{"response": "confront", "from": 0.35}]}
+		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched"]}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}, {"appraisal": "suspected_of_taking", "intensity": 0.55}], "responses": [{"response": "confront", "from": 0.35}]}
 	]
 }

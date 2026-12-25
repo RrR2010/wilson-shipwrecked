@@ -18,6 +18,7 @@ enum Kind {
 	DETACH,
 	DESTROY,
 	ASSEMBLE,
+	RELEASE_HELD,
 }
 
 var kind: int
@@ -76,6 +77,8 @@ func _init(
 			assert(object_role == &"" and value == null, "DETACH names only its subject and relation type")
 		Kind.DESTROY:
 			assert(semantic_id == null and object_role == &"" and value == null, "DESTROY names only its subject")
+		Kind.RELEASE_HELD:
+			assert(semantic_id == null and object_role == &"" and value == null, "RELEASE_HELD names only the holder")
 		Kind.ASSEMBLE:
 			assert(semantic_id != null, "ASSEMBLE requires an assembly")
 			semantic_id.assert_kind(DomainId.Kind.ASSEMBLY_DEFINITION)

@@ -11,6 +11,7 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
+const WorldCommands = preload("res://src/domain/world/default_world_command_port.gd")
 
 const ACTOR_ROLE: StringName = &"actor"
 const TARGET_ROLE: StringName = &"target"
@@ -37,6 +38,22 @@ func _init(actor_states, entities, world_query, content, action_execution, world
 	_executions = action_execution
 	_commands = world_commands
 	_run_seed = run_seed
+
+
+## An actor made to drop what it held is put off for its longest interval, so what
+## it dropped can be picked up.
+func apply_grounded(commit_result) -> void:
+	if commit_result == null or not commit_result.ok:
+		return
+	for applied in commit_result.mutation_results:
+		if applied.code != WorldCommands.RELEASED_CODE or applied.value["released"].is_empty():
+			continue
+		for state in _actors.states():
+			if not state.actor.equals(applied.value["holder"]):
+				continue
+			var profile = _content.get_actor_profile_definition(state.profile_id)
+			for act in [] if profile == null else profile.acts:
+				state.act_cooldown = maxf(state.act_cooldown, act.every)
 
 
 ## Returns {"events": Array[WorldEvent], "change_set": SemanticChangeSet}.
