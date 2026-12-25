@@ -75,7 +75,7 @@ func generate() -> Array:
 	var result: Array = []
 	for action in _content.action_definitions():
 		var resolution = _resolution_of(action.id)
-		if resolution == null:
+		if resolution == null or _uncalled(action):
 			continue
 		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
 		var plans: Array = []
@@ -88,6 +88,12 @@ func generate() -> Array:
 		for planned in offered:
 			result.append(_candidate(action, planned[0], planned[1], believed))
 	return result
+
+
+## An act aimed at a bodiless cause is no option until an emotion calls for it.
+func _uncalled(action) -> bool:
+	return not action.bodiless_causes.is_empty() \
+			and (_emotions == null or Responses.called_for(_emotions, _content, action, RoleBinding.new(), {}).is_empty())
 
 
 ## What an emotion calls for is never lost to the caps: the act on its subject.

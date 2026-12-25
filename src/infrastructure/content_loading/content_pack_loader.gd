@@ -40,8 +40,11 @@ const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
 const GrowthDefinition = preload("res://src/domain/world/growth_definition.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
+const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 
+## Suspects nothing can be aimed at.
+const BODILESS_CAUSES: Array[StringName] = [SuspicionStore.UNSEEN_PRESENCE, SuspicionStore.NATURE]
 const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift"]
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
@@ -1008,12 +1011,30 @@ func _load_actions(records, registry) -> MutationResult:
 			responses.append(response)
 		var at_range_result = _flag(record, "at_range")
 		if not at_range_result.ok: return at_range_result
+		var causes_result = _bodiless_causes(record, roles_result.value, expressive_result.value, responses, at_range_result.value)
+		if not causes_result.ok: return causes_result
+		var causes: Array[StringName] = causes_result.value
 		var result = registry.register_action_definition(ActionDefinition.new(
 			DomainId.action(StringName(record["id"])), roles_result.value, predicate_result.value, interruption_class,
-			expressive_result.value, StringName(pose), responses, at_range_result.value
+			expressive_result.value, StringName(pose), responses, at_range_result.value, causes
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_actions_loaded")
+
+
+## An act aimed at something with no body is an expression done on the spot: the
+## actor alone, in answer to an emotion.
+func _bodiless_causes(record: Dictionary, roles: Array, expressive: bool, responses: Array, at_range: bool) -> MutationResult:
+	var names = _string_name_array(record.get("bodiless_causes", []), "action bodiless_causes")
+	if not names.ok: return names
+	var causes: Array[StringName] = []
+	for cause in names.value:
+		if not BODILESS_CAUSES.has(cause):
+			return MutationResult.failure(&"unknown_bodiless_cause", [String(cause)])
+		causes.append(cause)
+	if not causes.is_empty() and (roles != [&"actor"] or not expressive or responses.is_empty() or not at_range):
+		return MutationResult.failure(&"bodiless_act_shape", [String(record["id"])])
+	return MutationResult.success(&"bodiless_causes_parsed", causes)
 
 
 func _load_resolutions(records, registry) -> MutationResult:
@@ -1042,6 +1063,9 @@ func _load_resolutions(records, registry) -> MutationResult:
 				action_id, duration, commit_fraction, effects_result.value,
 				DomainId.event_definition(StringName(record["event"])), StringName(record["id"])
 			)
+		if not registry.get_action_definition(action_id).bodiless_causes.is_empty() \
+				and (record.has("outcomes") or not definition.effects.is_empty()):
+			return MutationResult.failure(&"bodiless_act_changes_world", [String(record["id"])])
 		var result = registry.register_action_resolution_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_resolutions_loaded")

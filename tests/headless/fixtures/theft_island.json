@@ -24,6 +24,7 @@
 		{"id": "take", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}},
 		{"id": "chase", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "expressive": true, "pose": "run"},
 		{"id": "shout_at", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "expressive": true, "pose": "arms_out", "at_range": true},
+		{"id": "shout_at_sky", "roles": ["actor"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "bodiless_causes": ["unseen_presence"], "expressive": true, "pose": "arms_out", "at_range": true},
 		{"id": "snatch", "roles": ["actor", "target"], "requirements": {"kind": "has_category", "role": "actor", "category": "animal"}}
 	],
 	"resolutions": [
@@ -32,6 +33,7 @@
 		{"id": "eat_default", "action": "eat", "duration": 2.0, "commit_fraction": 0.5, "event": "ate", "effects": []},
 		{"id": "chase_default", "action": "chase", "duration": 2.0, "commit_fraction": 0.5, "event": "chased", "effects": [{"kind": "release_held", "subject_role": "target"}]},
 		{"id": "shout_default", "action": "shout_at", "duration": 1.0, "commit_fraction": 0.5, "event": "shouted", "effects": []},
+		{"id": "shout_at_sky_default", "action": "shout_at_sky", "duration": 1.0, "commit_fraction": 0.5, "event": "shouted", "effects": []},
 		{"id": "snatch_default", "action": "snatch", "duration": 1.0, "commit_fraction": 0.5, "event": "snatched", "effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]}
 	],
 	"need_reliefs": [
