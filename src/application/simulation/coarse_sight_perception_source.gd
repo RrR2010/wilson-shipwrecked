@@ -21,6 +21,7 @@ const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_eviden
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
+const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 
 ## A belief this strong needs no new look.
 const SETTLED_CONFIDENCE := 0.9
@@ -49,6 +50,7 @@ func collect(step) -> PerceptionResult:
 		var sight: int = _world.sight(wilson, subject)
 		if sight == WorldQueryImpl.Sight.NONE or (sight == WorldQueryImpl.Sight.AFAR and entity.lifecycle != EntityInstance.Lifecycle.ACTIVE):
 			continue
+		WorkMeter.add(&"sight_things")
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			if believed.kind_of(subject) != &"":
 				var absent: Array = [EpistemicClaim.property_claim(subject, DomainId.property(BelievedWorld.KIND_PROPERTY), "")]

@@ -7,6 +7,7 @@ extends RefCounted
 
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 
 ## The property under which perception records what kind of thing a subject is.
 const KIND_PROPERTY: StringName = &"perceived_kind"
@@ -31,6 +32,7 @@ func _init(belief_store) -> void:
 	for entry in belief_store.entries():
 		if entry.confidence <= 0.0:
 			continue
+		WorkMeter.add(&"believed_entries")
 		var claim = entry.proposition.claim
 		var key: StringName = claim.subject.key()
 		match claim.kind:

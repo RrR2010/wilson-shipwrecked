@@ -16,6 +16,7 @@ const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const ObservationCoverage = preload("res://src/domain/cognition/observation_coverage.gd")
+const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 
 var _accessible_source
 var _world
@@ -102,6 +103,7 @@ func collect(_step_context = null):
 
 
 func _location_claim(subject):
+	WorkMeter.add(&"location_claims")
 	# A thing with several such relations is remembered by the first by priority.
 	for relation_name in RelationTypes.with_trait(RelationType.STORED):
 		var relation_type = DomainId.relation_type(relation_name)

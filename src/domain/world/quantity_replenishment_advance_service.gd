@@ -7,6 +7,7 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
+const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 
 ## Advances every authored renewal rule over one segment of constant environment
 ## conditions. Progress is linear inside each stretch of constant rate; a stretch ends
@@ -96,6 +97,7 @@ func _patches(definition, claimed: Dictionary, diagnostics: Array[String]) -> Ar
 	for entity in _entities.entities():
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			continue
+		WorkMeter.add(&"renewal_checks")
 		var subject = RuntimeWorldRef.entity(entity.id)
 		# A capacity a whole only shows belongs to its part.
 		if _query.has_method("lending_part") and _query.lending_part(subject, definition.capacity_property) != null:

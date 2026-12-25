@@ -8,6 +8,7 @@ const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const WorldRelation = preload("res://src/domain/world/world_relation.gd")
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
+const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 
 ## Advances every growth rule over one segment of constant environment conditions,
 ## stretch by stretch, so one long advance equals many short ones. A host at its own
@@ -90,6 +91,7 @@ func _hosts(definition, diagnostics: Array[String]) -> Array:
 	for entity in _entities.entities():
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			continue
+		WorkMeter.add(&"growth_checks")
 		var subject = RuntimeWorldRef.entity(entity.id)
 		if not _query.has_authored_capability(subject, definition.required_capability):
 			continue

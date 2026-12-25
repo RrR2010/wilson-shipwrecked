@@ -17,6 +17,7 @@ const Evaluator = preload("res://src/domain/cognition/believed_requirement_evalu
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
+const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_FETCHES := 3
@@ -42,6 +43,7 @@ func _init(content, beliefs, self_state, actor_role: StringName = &"actor") -> v
 
 ## Steps of the activity, or null when the act is not attemptable as he believes.
 func steps_for(action, resolution, bindings, evaluator):
+	WorkMeter.add(&"plans")
 	if _already_done(resolution, bindings) or _believed_taken(bindings) \
 			or _believed_in_place(resolution, bindings, evaluator.believed()):
 		return null
