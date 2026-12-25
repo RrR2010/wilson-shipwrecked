@@ -10,20 +10,23 @@ start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation
 24 did drink target=spring -> drank
 26 [action_or_intention_completion] idle -
 31 [periodic_review] idle -
-41 [periodic_review] what_now SemanticIntentionId:rest| => current_intention_selected
-48 did rest  -> rested
-51 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:take|target=Entity:stone_crowd_17 => current_intention_selected
-53 did take target=stone -> item_taken
-54 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
+41 [periodic_review] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+44 did eat target=berry_bush -> ate
+46 [action_or_intention_completion] what_now SemanticIntentionId:strike|target=Entity:coconut_1|tool=Entity:stone_crowd_7 => current_intention_selected
+48 did take target=stone -> item_taken
+51 [periodic_review] keep -
+53 did strike target=coconut tool=stone -> attempt_missed
+55 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
 56 did tap target=coconut -> tapped
 57 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
 60 did eat target=berry_bush -> ate
-end needs hunger=0.1000 thirst=0.1110 energy=0.0390 comfort=0.0000 stimulation=0.5000
+end needs hunger=0.0030 thirst=0.1110 energy=0.1290 comfort=0.0000 stimulation=0.5000
 end vitality 1.0000
 end intention SemanticIntentionId:eat|target=Entity:bush_1
 end learned drink target=spring: drank x2
-end learned eat target=berry_bush: ate x2
-end learned rest : rested x2
+end learned eat target=berry_bush: ate x3
+end learned rest : rested x1
+end learned strike target=coconut tool=stone: attempt_missed x1
 end learned take target=stone: item_taken x1
 end learned tap target=coconut: tapped x1
-end saved sha256 5fdbfa5348dab78cb84a705494902eda641ee6a8c63b6f91fa410a1289c54bbd
+end saved sha256 6e6ee98b6d16d49bb4b777eae45a90254eecb12e2eebf4f848bfa9939e9869f9
