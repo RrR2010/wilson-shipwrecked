@@ -54,6 +54,8 @@ var _site_project_definitions: Dictionary = {}
 var _sealed := false
 ## Sorted views of the sealed definitions, derived on first read.
 var _sorted_views: Dictionary = {}
+## The needs of the sealed content; a NeedSet never changes.
+var _need_set = null
 
 
 func register_property_definition(definition) -> MutationResult:
@@ -245,7 +247,12 @@ func register_wilson_profile_definition(definition) -> MutationResult:
 
 
 func need_set():
-	return NeedSet.core().extended(_need_definitions.values())
+	if _need_set != null:
+		return _need_set
+	var result = NeedSet.core().extended(_need_definitions.values())
+	if _sealed:
+		_need_set = result
+	return result
 
 
 func need_relief_definitions() -> Array:

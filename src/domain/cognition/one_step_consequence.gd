@@ -21,6 +21,8 @@ var _actor_role: StringName
 ## capability -> the acts that need it and nothing else of one thing, from the
 ## sealed content, derived on first use.
 var _uses: Dictionary = {}
+## Null unless kept: capability|need -> the best use, while needs do not change.
+var _best = null
 
 
 func _init(ledger, drives, content, actor_role: StringName = &"actor") -> void:
@@ -31,9 +33,16 @@ func _init(ledger, drives, content, actor_role: StringName = &"actor") -> void:
 	_actor_role = actor_role
 
 
+## For an asker whose needs and ledger stay as they are from now on.
+func keep_uses() -> void:
+	if _best == null:
+		_best = {}
+
+
 ## Per bodily need, the best indirect worth of this act with these participants:
-## [{need, value, detail}], in need order. Boredom takes none.
-func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, believed) -> Array:
+## [{need, value, detail}], in need order. Boredom takes none. `chances`, when
+## given, keeps for this act and these participants the chance of each thing shown.
+func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, believed, chances = null) -> Array:
 	var pressing: Array = []
 	var boredom: Array = _content.need_set().boredom_ids()
 	for need_id in _drives.need_ids():
@@ -46,14 +55,26 @@ func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, belie
 		if not line.effect.begins_with(ExperienceLedger.GIVES):
 			continue
 		var given := StringName(line.effect.trim_prefix(ExperienceLedger.GIVES))
-		# With one in front of him that shows it already, there is nothing to gain.
-		if bindings.role_names().any(func(role): return believed.property_value(bindings.get_subject(role), given) == true):
-			continue
-		var gives_chance: float = _ledger.chance(action, kinds, line.effect, cues)
+		var gives_chance: float = -1.0 if chances == null else chances.get(given, -1.0)
+		if gives_chance < 0.0:
+			# With one in front of him that shows it already, there is nothing to gain.
+			if bindings.role_names().any(func(role): return believed.property_value(bindings.get_subject(role), given) == true):
+				gives_chance = 0.0
+			else:
+				gives_chance = _ledger.chance(action, kinds, line.effect, cues)
+			if chances != null:
+				chances[given] = gives_chance
 		if gives_chance <= 0.0:
 			continue
 		for need_id in pressing:
-			var use := _best_use(given, need_id)
+			var use: Dictionary
+			if _best == null:
+				use = _best_use(given, need_id)
+			else:
+				var key := "%s|%s" % [given, need_id]
+				if not _best.has(key):
+					_best[key] = _best_use(given, need_id)
+				use = _best[key]
 			if use.is_empty():
 				continue
 			var value := Rules.consequence_value(gives_chance, use.value)

@@ -88,11 +88,10 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		if not seed.steps.is_empty():
 			intentions.add_step_time(seed.step_elapsed)
 
-	var drives = DriveState.new(definition.drive_values, needs)
 	for drive_id in definition.felt_needs:
-		if not drives.has_need(drive_id):
+		if not needs.has(drive_id):
 			return SimulationBootstrapResult.failure(&"unknown_need", ["Felt need the content does not have: %s" % drive_id])
-	drives.restore_felt(definition.felt_needs)
+	var drives = drives_from(definition, needs)
 
 	var projects = ProjectStore.new()
 	for seed in definition.project_seeds:
@@ -161,15 +160,11 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		actor_relationships.restore_entry(seed.actor, seed.subject, seed.affinity, seed.evidence_count, seed.last_source_execution_id)
 
 	var experience = ExperienceLedger.new()
-	var experience_result = experience.restore(definition.experience)
+	var experience_result = restore_experience(experience, definition, starting_hunches)
 	if not experience_result.ok:
 		return SimulationBootstrapResult.failure(experience_result.code, experience_result.diagnostics)
-	for hunch in starting_hunches:
-		experience.seed_hunch(hunch["action"], hunch["effect"], hunch["cue"], hunch["weight"], hunch["size"])
 
-	var emotions = EmotionStore.new()
-	for state in definition.emotion_seeds:
-		emotions.restore_entry(state)
+	var emotions = emotions_from(definition)
 
 	var suspicions = SuspicionStore.new()
 	suspicions.formed = int(definition.suspicions.get("formed", 0))
@@ -212,3 +207,27 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	owner_set.suspicions = suspicions
 	owner_set.project_ideas = project_ideas
 	return SimulationBootstrapResult.success(owner_set)
+
+
+## The rules of single owners, also for a tool that varies one of them over an
+## already bootstrapped run. Needs must be known to `needs`.
+static func drives_from(definition, needs):
+	var drives = DriveState.new(definition.drive_values, needs)
+	drives.restore_felt(definition.felt_needs)
+	return drives
+
+
+static func emotions_from(definition):
+	var emotions = EmotionStore.new()
+	for state in definition.emotion_seeds:
+		emotions.restore_entry(state)
+	return emotions
+
+
+## Fills a new ledger; returns the MutationResult of its restore.
+static func restore_experience(experience, definition, starting_hunches: Array):
+	var result = experience.restore(definition.experience)
+	if result.ok:
+		for hunch in starting_hunches:
+			experience.seed_hunch(hunch["action"], hunch["effect"], hunch["cue"], hunch["weight"], hunch["size"])
+	return result

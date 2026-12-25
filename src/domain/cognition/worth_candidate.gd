@@ -21,6 +21,9 @@ var goals: Array[StringName] = []
 var steps: Array = []
 ## Ordinary intention for the commit coordinator; threats never reach worth.
 var scope: int = DecisionCandidate.Scope.INTENTIONAL
+## The last composed key and the bindings key it was made from.
+var _key := ""
+var _key_from := ""
 
 
 func _init(p_intention_id, p_bindings, p_rung: int, p_reasons: Array = [], p_continues_goal: StringName = &"") -> void:
@@ -37,7 +40,11 @@ func _init(p_intention_id, p_bindings, p_rung: int, p_reasons: Array = [], p_con
 
 
 func stable_key() -> String:
-	return "%s|%s" % [intention_id.sort_key(), bindings.stable_key()]
+	var bound: String = bindings.stable_key()
+	if _key == "" or bound != _key_from:
+		_key_from = bound
+		_key = "%s|%s" % [intention_id.sort_key(), bound]
+	return _key
 
 
 func is_idle() -> bool:
