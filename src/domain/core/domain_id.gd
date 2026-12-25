@@ -35,6 +35,8 @@ enum Kind {
 
 var kind: int
 var value: StringName
+## Kind and value never change after construction.
+var _key: StringName = &""
 
 
 func _init(p_kind: int, p_value: StringName) -> void:
@@ -45,7 +47,9 @@ func _init(p_kind: int, p_value: StringName) -> void:
 
 
 func key() -> StringName:
-	return StringName("%s:%s" % [kind_name(), String(value)])
+	if _key == &"":
+		_key = StringName("%s:%s" % [kind_name(), String(value)])
+	return _key
 
 
 func sort_key() -> String:
@@ -57,7 +61,9 @@ func equals(other) -> bool:
 
 
 func assert_kind(expected_kind: int) -> void:
-	assert(kind == expected_kind, "Expected %s, got %s" % [_kind_name(expected_kind), kind_name()])
+	# An assert builds its message even when it holds, and this runs on every read.
+	if kind != expected_kind:
+		assert(false, "Expected %s, got %s" % [_kind_name(expected_kind), kind_name()])
 
 
 func kind_name() -> String:

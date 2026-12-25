@@ -39,17 +39,25 @@ static func answers_emotion(offers: Array) -> bool:
 	return offers.any(func(offer): return offer.reasons.any(func(reason): return reason.term == Rules.Term.EMOTION))
 
 
+## key -> the offers under it, in candidate order. One pass for a whole decision.
+static func by_key(candidates: Array) -> Dictionary:
+	var result := {}
+	for candidate in candidates:
+		result.get_or_add(candidate.stable_key(), []).append(candidate)
+	return result
+
+
 ## The offers under `key`.
-static func offers_of(candidates: Array, key: String) -> Array:
-	return candidates.filter(func(candidate): return candidate.stable_key() == key)
+static func offers_of(offers_by_key: Dictionary, key: String) -> Array:
+	return offers_by_key.get(key, [])
 
 
 ## A want proposes nothing by itself: where a source offers the same act, it adds
 ## its small bonus and makes it routine.
-static func reminders(wants: Array, candidates: Array) -> Array:
+static func reminders(wants: Array, offers_by_key: Dictionary) -> Array:
 	var result: Array = []
 	for want in wants:
-		if offers_of(candidates, want.key()).is_empty():
+		if offers_of(offers_by_key, want.key()).is_empty():
 			continue
 		result.append(WorthCandidate.new(
 			want.intention_id, want.bindings, Rules.Rung.ROUTINE,
@@ -60,11 +68,11 @@ static func reminders(wants: Array, candidates: Array) -> Array:
 
 ## Want key -> seconds since he left it, for those whose situation is unchanged:
 ## no reason for them appeared or went away.
-static func just_left(wants: Array, candidates: Array) -> Dictionary:
+static func just_left(wants: Array, offers_by_key: Dictionary) -> Dictionary:
 	var result := {}
 	for want in wants:
 		if want.reason == AgendaWant.JUMPED_FROM and want.age < Rules.JUST_LEFT_SECONDS \
-				and facts_of(offers_of(candidates, want.key())) == want.facts:
+				and facts_of(offers_of(offers_by_key, want.key())) == want.facts:
 			result[want.key()] = want.age
 	return result
 
@@ -94,6 +102,7 @@ static func runners_up(record, candidates: Array) -> Array:
 		return entry.exclusion == &"" and entry.key != winner_key \
 			and entry.worth >= Rules.WANT_FLOOR - Rules.COMPARISON_EPSILON
 	)
+	var offers_by_key := by_key(candidates)
 	losers.sort_custom(func(a, b):
 		if a.worth != b.worth:
 			return a.worth > b.worth
@@ -101,7 +110,7 @@ static func runners_up(record, candidates: Array) -> Array:
 	)
 	var result: Array = []
 	for entry in losers:
-		var offers := offers_of(candidates, entry.key)
+		var offers := offers_of(offers_by_key, entry.key)
 		# Its own rung, not the routine one a want gives it.
 		var own: Array = offers.filter(func(offer): return offer.reasons.all(func(reason): return reason.source != WANT_SOURCE))
 		var source = entry.candidate if own.is_empty() else own[0]

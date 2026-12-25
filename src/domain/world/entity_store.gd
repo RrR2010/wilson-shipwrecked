@@ -9,6 +9,9 @@ const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 ## WorldQuery rather than receiving this store directly.
 
 var _entities: Dictionary = {}
+## entities() order, derived from _entities. Records are never removed, so it is
+## stale exactly when the sizes differ.
+var _ordered: Array = []
 
 
 func add_entity(entity: EntityInstance) -> MutationResult:
@@ -119,9 +122,10 @@ func clear_property_override(entity_id: DomainId, property_id: DomainId) -> Muta
 
 
 func entities() -> Array:
-	var result: Array = _entities.values()
-	result.sort_custom(func(a, b): return a.id.sort_key() < b.id.sort_key())
-	return result
+	if _ordered.size() != _entities.size():
+		_ordered = _entities.values()
+		_ordered.sort_custom(func(a, b): return a.id.sort_key() < b.id.sort_key())
+	return _ordered.duplicate()
 
 
 func entity_ids() -> Array[String]:

@@ -52,6 +52,8 @@ var _weakening_definitions: Array = []
 var _need_exposure_definitions: Array = []
 var _site_project_definitions: Dictionary = {}
 var _sealed := false
+## Sorted views of the sealed definitions, derived on first read.
+var _sorted_views: Dictionary = {}
 
 
 func register_property_definition(definition) -> MutationResult:
@@ -874,13 +876,23 @@ func entity_definitions() -> Array:
 
 
 func action_definitions() -> Array:
-	return _sorted_nominal_definitions(_action_definitions)
+	return _sealed_view(&"actions", func(): return _sorted_nominal_definitions(_action_definitions))
 
 
 func action_resolution_definitions() -> Array:
-	var result: Array = _action_resolution_definitions.values()
-	result.sort_custom(func(a, b): return String(a.definition_id) < String(b.definition_id))
-	return result
+	return _sealed_view(&"resolutions", func():
+		var result: Array = _action_resolution_definitions.values()
+		result.sort_custom(func(a, b): return String(a.definition_id) < String(b.definition_id))
+		return result)
+
+
+## Once sealed nothing is registered, so the order is derived once. Callers get a copy.
+func _sealed_view(name: StringName, derive: Callable) -> Array:
+	if not _sealed:
+		return derive.call()
+	if not _sorted_views.has(name):
+		_sorted_views[name] = derive.call()
+	return _sorted_views[name].duplicate()
 
 
 func assembly_definitions() -> Array:

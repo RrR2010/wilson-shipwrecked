@@ -20,6 +20,30 @@ const MAX_REMEMBERED_LOCATIONS := 64
 enum Expectation { STOCKED_OR_UNKNOWN, EMPTY, STALE_EMPTY }
 
 var _entries: Dictionary = {}
+## Reconstructible from _entries, never authority. Only _admit() and _forget()
+## change the set of propositions, and they keep these in step.
+## Every entry in key order.
+var _ordered := Ordered.new()
+## subject key -> Ordered, of the entries whose claim has that subject
+var _by_subject: Dictionary = {}
+## subject key -> its location entries in the order they were admitted
+var _locations: Dictionary = {}
+
+
+class Ordered:
+	extends RefCounted
+	var keys: Array[String] = []
+	var entries: Array = []
+
+	func add(key: String, entry) -> void:
+		var index := keys.bsearch(key)
+		keys.insert(index, key)
+		entries.insert(index, entry)
+
+	func remove(key: String) -> void:
+		var index := keys.bsearch(key)
+		keys.remove_at(index)
+		entries.remove_at(index)
 
 ## A location claim replaces the subject's previous one. `protected_keys` (subject
 ## keys he is attached to) are the last to be forgotten when locations are full.
@@ -31,10 +55,10 @@ func apply_evidence(evidence, protected_keys: Dictionary = {}):
 	if new_location:
 		var previous = location_entry(evidence.proposition.claim.subject)
 		if previous != null and previous != entry:
-			_entries.erase(previous.proposition.key())
+			_forget(previous.proposition.key())
 	if entry == null:
 		entry = BeliefEntry.new(evidence.proposition)
-		_entries[key] = entry
+		_admit(key, entry)
 	entry.apply_evidence(evidence)
 	if new_location:
 		_trim_locations(protected_keys)
@@ -71,7 +95,7 @@ func restore_entry(
 	entry.observed_age = observed_age if is_location else minf(observed_age, EMPTY_STALE_SECONDS)
 	entry.missing = missing
 	entry.searched.assign(searched)
-	_entries[key] = entry
+	_admit(key, entry)
 	return MutationResult.success(&"belief_entry_restored", entry)
 
 ## Ages remembered quantities and locations by elapsed time. Subjects in view (keys of the
@@ -108,11 +132,8 @@ func quantity_expectation(subject) -> int:
 ## The subject's current location claim entry, or null.
 func location_entry(subject):
 	assert(subject != null, "location_entry requires subject")
-	for entry in _entries.values():
-		var claim = entry.proposition.claim
-		if claim.is_location() and claim.subject.equals(subject):
-			return entry
-	return null
+	var held: Array = _locations.get(subject.key(), [])
+	return null if held.is_empty() else held[0]
 
 ## Every current location claim entry, unordered.
 func location_entries() -> Array:
@@ -123,10 +144,13 @@ func get_entry(proposition):
 	return _entries.get(proposition.key())
 
 func entries() -> Array:
-	# The dictionary keys are the sort keys; deriving them again per comparison is slow.
-	var keys: Array = _entries.keys()
-	keys.sort_custom(func(a, b): return String(a) < String(b))
-	return keys.map(func(key): return _entries[key])
+	return _ordered.entries.duplicate()
+
+## The entries whose claim has this subject, in the order of entries().
+func entries_about(subject) -> Array:
+	assert(subject != null, "entries_about requires subject")
+	var held: Ordered = _by_subject.get(subject.key())
+	return [] if held == null else held.entries.duplicate()
 
 func entry_count() -> int:
 	return _entries.size()
@@ -147,7 +171,28 @@ func _trim_locations(protected_keys: Dictionary) -> void:
 		return a.proposition.sort_key() < b.proposition.sort_key()
 	)
 	for entry in locations.slice(0, locations.size() - MAX_REMEMBERED_LOCATIONS):
-		_entries.erase(entry.proposition.key())
+		_forget(entry.proposition.key())
+
+
+func _admit(key: StringName, entry) -> void:
+	_entries[key] = entry
+	var subject_key: StringName = entry.proposition.claim.subject.key()
+	_ordered.add(String(key), entry)
+	if not _by_subject.has(subject_key):
+		_by_subject[subject_key] = Ordered.new()
+	_by_subject[subject_key].add(String(key), entry)
+	if entry.proposition.claim.is_location():
+		_locations.get_or_add(subject_key, []).append(entry)
+
+
+func _forget(key: StringName) -> void:
+	var entry = _entries[key]
+	var subject_key: StringName = entry.proposition.claim.subject.key()
+	_entries.erase(key)
+	_ordered.remove(String(key))
+	_by_subject[subject_key].remove(String(key))
+	if entry.proposition.claim.is_location():
+		_locations[subject_key].erase(entry)
 
 
 func _expectation_of(entry) -> int:

@@ -8,7 +8,6 @@ extends SceneTree
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
 const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
 const ExperienceRig = preload("res://tools/experience_trace/experience_rig.gd")
-const SimulationStepContext = preload("res://src/application/simulation/simulation_step_context.gd")
 
 const PACK := "res://tools/decision_study/content/study_island.json"
 const PROFILES := "res://content/wilson_profiles.json"
@@ -16,9 +15,6 @@ const START_NEEDS := {&"hunger": 0.6, &"thirst": 0.7, &"stimulation": 0.6}
 ## Long enough to use several sources; a step on this pack costs about 0.1 s.
 const STEPS := 24
 const PLAYED := &"explorer"
-## The rig's own world never advances, so the test advances it: weather, renewal
-## and growth, this many steps at a time.
-const WORLD_EVERY := 10
 
 var _failures: Array[String] = []
 var _completed := false
@@ -61,16 +57,16 @@ func _run() -> void:
 		return
 	var used := {}
 	var acts := {}
-	for index in range(STEPS):
-		rig.step()
+	for _index in range(STEPS):
+		var trace = rig.step()
+		for diagnostic in trace.stage_results[&"world_advance"].diagnostics:
+			_failures.append("world advance: %s" % diagnostic)
 		for learned in rig.recorder.last_recorded:
 			var thing: StringName = learned.kinds.get(&"target", learned.kinds.get(&"component", &""))
 			var line := "%s %s -> %s" % [learned.action, thing, learned.outcome]
 			acts[line] = acts.get(line, 0) + 1
 			if learned.outcome == &"ate" or learned.outcome == &"drank":
 				used[thing] = true
-		if index % WORLD_EVERY == WORLD_EVERY - 1:
-			_advance_world(rig, WORLD_EVERY * ExperienceRig.STEP_SECONDS)
 	_expect(used.size() >= 2, "more than one source fed or watered him: %s" % [used.keys()])
 	if report:
 		var lines: Array = acts.keys()
@@ -90,14 +86,6 @@ func _start(content, text: String, profile: StringName):
 	var failure: String = rig.start(content, layout.value, 5, content.get_wilson_profile_definition(profile), START_NEEDS)
 	_expect(failure.is_empty(), "%s starts: %s" % [profile, failure])
 	return rig if failure.is_empty() else null
-
-
-func _advance_world(rig, seconds: float) -> void:
-	var step := SimulationStepContext.new(&"study_world", seconds, seconds, null, [], [])
-	var result = rig.runtime.world_advance.advance(seconds, step)
-	rig.runtime.derived_invalidator.apply(result.change_set)
-	for diagnostic in result.diagnostics:
-		_failures.append("world advance: %s" % diagnostic)
 
 
 func _expect(condition: bool, label: String) -> void:

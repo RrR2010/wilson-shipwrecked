@@ -108,8 +108,8 @@ Siglas: SM = `structural_member`, BC = `binding_component`, COV = `covering`, AB
 
 ## Lacunas do sistema, por impacto no estudo
 
-1. **O rig não avança o mundo.** `experience_rig.gd` usa `StillWorld`: sem clima, renovação, crescimento nem desgaste. `runtime.world_advance` é composto mas não usado. O teste avança à mão a cada 10 passos; o simulador precisa de um host que componha isso com os atos dos atores.
-2. **Custo por passo.** Com esta ilha, um passo (0,5 s de jogo) custa cerca de 0,17 s de CPU com um processo (mais com três em paralelo): só de 1 a 3 vezes mais rápido que o tempo real nesta máquina. Inviável para centenas de corridas sem medir e otimizar a geração de candidatos, ou sem variantes menores da ilha.
+1. **O rig não avança o mundo.** *Resolvida:* `experience_rig.gd` usa o `runtime.world_advance` composto sempre que o pacote declara ambiente, então clima, renovação, crescimento e desgaste correm junto com os atos dos atores (sem ambiente, o mundo continua parado).
+2. **Custo por passo.** *Reduzida, não resolvida:* a medida real antes era de cerca de 0,5 s de CPU por passo (média de 300 passos, um processo), não 0,17 s. Depois de índices e memos sem mudança de comportamento (mesmas decisões nas corridas comparadas), caiu para cerca de 0,11 s com o mundo parado e 0,17 s com o mundo andando (contra 0,87 s antes com o mundo andando). Ainda é pouco para centenas de corridas longas; o que sobra cresce com o número de coisas e crenças (percepção e candidatos refeitos a cada passo).
 3. **Só um de seis projetos tem retorno** (tabela acima). O perfil não tem como "aprender que valeu a pena", e a análise veria os projetos como equivalentes.
 4. **Um lugar só.** Tudo está em `beach`: pela leitura do código, ele só percebe o que está onde ele está e nada no rig o leva a explorar um lugar desconhecido (não verificado em execução). Sem lugares não há distância, trajeto nem descoberta, e os limites de candidatos (12 sujeitos, 4 por vaga) passam a decidir o que ele considera.
 5. **Quantidade não é percebida** pelo `CoarseSightPerceptionSource`: ele tenta beber de vasilha vazia e só aprende pelo resultado. Não dá para exigir `quantity_at_least` numa ação sem que ela deixe de ser oferecida.
@@ -126,7 +126,7 @@ Siglas: SM = `structural_member`, BC = `binding_component`, COV = `covering`, AB
 
 ## O que o passo 2 precisa e ainda não existe
 
-- Host headless que avance mundo, atores e Wilson juntos (lacuna 1).
+- Host headless que avance mundo, atores e Wilson juntos: o rig já faz isso (lacuna 1); falta o host do estudo (parâmetros e registro).
 - Desempenho suficiente para populações de corridas (lacuna 2).
 - Variação de necessidades e emoções iniciais por parâmetro: o rig aceita necessidades; emoções iniciais não.
 - Registro estruturado por corrida (escolhas, resultados, projetos, emoções, vitalidade) em vez de texto, e agregação por perfil e semente.

@@ -53,7 +53,7 @@ const STEP_SECONDS := 0.5
 const REVIEW_STEPS := 10
 
 
-## The orchestrator's world clock: nothing in the world moves on its own here.
+## The world clock of content that composes no environment: nothing moves on its own.
 class StillWorld:
 	extends RefCounted
 	const WorldAdvanceResult = preload("res://src/application/simulation/world_advance_result.gd")
@@ -239,8 +239,9 @@ func _wire() -> void:
 	suspicion = SuspicionService.new(
 		owners.suspicions, owners.beliefs, owners.presence, content, owners.run_random, owners.traits.presence_growth
 	)
-	# With other actors in the content, they act and he remembers where things are.
-	var world = StillWorld.new()
+	# Weather, renewal, growth and wear, in the orchestrator's contracted order; with
+	# other actors in the content, they act after it and he remembers where things are.
+	var world = runtime.world_advance if runtime.world_advance != null else StillWorld.new()
 	var passive = sight
 	if content.has_actor_profiles():
 		world = ActorActWorldAdvance.new(world, ActorActService.new(

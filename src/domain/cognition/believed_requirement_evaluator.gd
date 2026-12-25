@@ -23,6 +23,11 @@ func _init(believed_world, self_state, actor_role: StringName = &"actor") -> voi
 	_actor_role = actor_role
 
 
+## The beliefs this evaluator reads.
+func believed():
+	return _believed
+
+
 ## `assumed` holds "role|relation" keys of actor relations to treat as true.
 func evaluate(predicate, bindings, assumed: Dictionary = {}) -> int:
 	match predicate.kind:
