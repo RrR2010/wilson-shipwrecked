@@ -723,6 +723,10 @@ The rate is calibrated in the decision study before step 19 (target: about one i
 
 Only where content gives places points. `firmness = 0.4 + 0.6 × 600 / (600 + age)`, age = seconds since the thing was last in view (`LocationMemory.FIRMNESS_FLOOR`, `HALF_AGE_SECONDS`). The bodily-need, boredom and curiosity reasons of an act are multiplied by the least firm participant; landmarks (content flag) and things in view stay at 1. It never forgets by time and nothing expires. A need whose known answers are not firm leaves doubt, which is what makes "go look" worth something again. Things in view no longer age: location perception now tells learning what is in view (this also keeps remembered quantities of things in view current).
 
+## 11.16 Wanting a tool (implemented headless; calibration starts)
+
+A making act whose product is not at hand takes a bodily-need reason (source `tool`) from his own tries with such a thing: the chance it came in those tries × the worth of what it gave or relieved, × `INDIRECT_DISCOUNT` once more for the making. It needs a try of his own (a seeded hunch is not enough) and, when that try had a target, a thing of the target's kind at hand. No new constant.
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.

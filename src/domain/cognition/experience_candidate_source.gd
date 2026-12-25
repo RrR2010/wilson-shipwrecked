@@ -67,6 +67,8 @@ var _projects
 ## [resolution, action, assembly, slot name -> action roles] of the authored acts
 ## that put a thing together, from the sealed content, derived on first use.
 var _makings = null
+## kind -> true of the things at hand at the decision under way
+var _present_kinds: Dictionary = {}
 ## subject key -> why the last decision considered it (SubjectRelevance).
 var last_selection: Dictionary = {}
 ## Null in the game. An offline evaluator that asks about many states may set a
@@ -119,6 +121,9 @@ func generate(_perception_result = null) -> Array:
 		present = _planner.at_hand(believed)
 		if memo != null:
 			memo["present"] = present
+	_present_kinds = {}
+	for subject in present:
+		_present_kinds[believed.kind_of(subject)] = true
 	# action id -> {subject key -> true}: what relieves a pressing need by that act
 	var serving := {}
 	var subjects: Array = _considered(present, believed, evaluator, serving)
@@ -374,6 +379,16 @@ func _making_acts() -> Array:
 					if not assembly.keeps_host:
 						_makings.append([resolution, _content.get_action_definition(resolution.action_id), assembly, effect.value])
 	return _makings
+
+
+## What makes him want to put this thing together: it is not at hand, and using
+## one did something for a need that presses.
+func _tool_motives(action) -> Array:
+	for making in _making_acts():
+		var made: StringName = making[2].host.value
+		if making[1].id.equals(action.id) and not _present_kinds.has(made):
+			return _consequence.tool_motives(made, _present_kinds)
+	return []
 
 
 func _all_in(bindings, kept: Dictionary) -> bool:
@@ -657,6 +672,8 @@ func _candidate(action, bindings, steps: Array, believed):
 	# Beside a direct relief of the same need only the stronger counts.
 	for motive in _consequence.motives(action.id.value, kinds, cues, bindings, believed, known.gives):
 		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"consequence", motive.need, motive.detail)
+	for motive in _tool_motives(action):
+		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"tool", motive.need, motive.detail)
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
