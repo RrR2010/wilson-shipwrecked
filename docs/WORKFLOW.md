@@ -75,6 +75,16 @@ Report each level as **PASS / FAIL / NOT RUN / NOT APPLICABLE**, with actual com
 
 Operator handoff must be short: exact ref/SHA, command/scene to open, 2–5 observable expectations, screenshots/log excerpt requested on failure, and what result unblocks merge.
 
+## Headless test tiers
+
+Run from the repository root with `.\tests\run_headless_tests.ps1 -Tier <tier>`:
+
+- `fast` (`tests/fast_tier.txt`): iteration while developing. Agents use it for every change.
+- `full` (default): the normal suite and integration gate. Run it once at the end of a task, and at integration checkpoints. It excludes the frozen old-path tests.
+- `frozen` (`tests/frozen_path_tests.txt`): opt-in tests for the frozen old living scene and `DecisionRouter`. Run them when a change touches `tools/living_simulation/`, `DecisionRouter` or the `PROTOTYPE(#156)` sources. Remove them with that path after build step 19.
+
+Before/after behaviour comparisons are needed only when a build step changes behaviour. Pure refactors and tooling changes need the normal gate, not a comparison.
+
 ## Branches and PRs
 
 - `main` is the sole integrated truth. Branch from current `origin/main`; PR targets `main`.
