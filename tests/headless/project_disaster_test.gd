@@ -28,6 +28,7 @@ func _fixture() -> String:
 func _run() -> void:
 	_takes_loose_first_and_an_installed_part_once_in_ten_minutes()
 	_a_thief_without_the_flag_never_takes_an_installed_part()
+	_two_thieves_share_one_work_wait()
 	_an_unseen_theft_is_known_only_when_he_looks()
 	_a_seen_theft_angers_him_at_the_taker()
 	_a_storm_loosens_a_part_and_he_may_shout_at_the_sky()
@@ -50,13 +51,14 @@ func _takes_loose_first_and_an_installed_part_once_in_ten_minutes() -> void:
 	_expect(loose.has("leaf_1") and loose.has("vine_1"), "it takes the loose things: %s" % [takes])
 	_expect_equal(installed.size(), 1, "one installed part in forty seconds, not both: %s" % [takes])
 	_expect(takes.size() == 3 and takes[2].installed, "loose first: %s" % [takes])
-	_expect(thief.attached_wait > 500.0 and thief.attached_wait <= 600.0, "then it waits: %s" % thief.attached_wait)
+	var wait: float = rig.owners.actors.site_wait(_entity(SITE))
+	_expect(wait > 500.0 and wait <= 600.0, "then the work waits: %s" % wait)
 	_expect_equal(_holder(rig, "haft_part"), "", "a tool keeps its part")
 	_expect_equal(_holder(rig, SITE), "", "the work itself is never carried off")
-	var before: float = thief.attached_wait
+	var before: float = rig.owners.actors.site_wait(_entity(SITE))
 	_watch(rig, 40)
-	_expect(is_equal_approx(thief.attached_wait, before - 20.0), "the wait runs with time: %s" % thief.attached_wait)
-	thief.attached_wait = 0.0
+	_expect(is_equal_approx(rig.owners.actors.site_wait(_entity(SITE)), before - 20.0), "the wait runs with time: %s" % rig.owners.actors.site_wait(_entity(SITE)))
+	rig.owners.actors.set_site_wait(_entity(SITE), 0.0)
 	_expect_equal(_watch(rig, 40).size(), 1, "after it, the other part goes")
 
 
@@ -68,6 +70,22 @@ func _a_thief_without_the_flag_never_takes_an_installed_part() -> void:
 	var takes := _watch(rig, 80)
 	_expect(takes.size() == 2 and takes.all(func(take): return not take.installed), "only loose things: %s" % [takes])
 	_expect_equal(rig.runtime.world_query.assembly_parts(_entity(SITE)).size(), 2, "the work keeps its parts")
+
+
+## The wait belongs to the work, so a second taker does not get its own.
+func _two_thieves_share_one_work_wait() -> void:
+	var rig = _island("part_thief", ["leaf_1", "vine_1"], 5, 2)
+	if rig == null:
+		return
+	for thief in rig.owners.actors.states():
+		thief.act_cooldown = 0.0
+	var takes := _watch(rig, 80)
+	_expect_equal(takes.size(), 1, "one installed part between the two: %s" % [takes])
+	var copy = rig.restored_copy()
+	if copy == null:
+		_failures.append("restore failed")
+		return
+	_expect_equal(_watch(copy, 40).size(), 0, "nor after a load")
 
 
 func _an_unseen_theft_is_known_only_when_he_looks() -> void:
@@ -179,8 +197,8 @@ func _it_is_the_same_after_a_load() -> void:
 	if copy == null:
 		_failures.append("restore failed")
 		return
-	_expect_equal([copy.owners.actors.states()[0].attached_wait, copy.owners.projects.instances()[0].setbacks],
-		[_thief(rig).attached_wait, 1], "the wait and the setbacks are saved")
+	_expect_equal([copy.owners.actors.site_wait(_entity(SITE)), copy.owners.projects.instances()[0].setbacks],
+		[rig.owners.actors.site_wait(_entity(SITE)), 1], "the wait and the setbacks are saved")
 	var hunch = copy.owners.suspicions.get_entry(_entity(SITE))
 	_expect(hunch != null and hunch.anomaly == SuspicionStore.LOSS, "and the guess")
 
@@ -224,15 +242,17 @@ func _a_long_run_stays_bounded() -> void:
 
 ## A founded work with both posts, the other actor resting until woken. `gone` are
 ## things removed beforehand.
-func _island(profile: String, gone: Array = [], seed: int = 5):
+func _island(profile: String, gone: Array = [], seed: int = 5, thieves: int = 1):
 	var pack := _pack()
 	if profile != "":
-		pack.scenario.placements.append({"id": "gull_1", "type": "gull", "place": "beach", "actor": profile})
+		for index in range(thieves):
+			pack.scenario.placements.append({"id": "gull_%d" % (index + 1), "type": "gull", "place": "beach", "actor": profile})
 	var rig = _rig_from(pack, seed)
 	if rig == null:
 		return null
 	if profile != "":
-		_thief(rig).act_cooldown = 1.0e6
+		for thief in rig.owners.actors.states():
+			thief.act_cooldown = 1.0e6
 	rig.owners.drives.set_value(&"comfort", 0.5)
 	rig.owners.drives.set_value(&"comfort", 0.0)
 	_look(rig)

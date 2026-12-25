@@ -27,6 +27,8 @@ var experience
 var emotions
 ## SuspicionStore.
 var suspicions
+## ProjectIdeaStore.
+var project_ideas
 
 func _init(
 	p_entities,

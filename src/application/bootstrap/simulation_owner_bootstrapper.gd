@@ -20,6 +20,7 @@ const AssociationStore = preload("res://src/domain/cognition/association_store.g
 const HabitStore = preload("res://src/domain/cognition/habit_store.gd")
 const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
+const ProjectIdeaStore = preload("res://src/domain/cognition/project_idea_store.gd")
 const PresenceRelationship = preload("res://src/domain/cognition/presence_relationship.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const ProjectStore = preload("res://src/domain/projects/project_store.gd")
@@ -147,9 +148,13 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		var actor_state = ActorRuntimeState.new(seed.actor, seed.profile_id, seed.mode, seed.decision_cooldown, seed.last_rule_id)
 		actor_state.act_cooldown = seed.act_cooldown
 		actor_state.act_count = seed.act_count
-		actor_state.attached_wait = seed.attached_wait
 		if not actors.add(actor_state):
 			return SimulationBootstrapResult.failure(&"duplicate_actor_state", ["Duplicate actor state: %s" % seed.actor.sort_key()])
+
+	for record in definition.site_waits:
+		if record["site"] == null or not is_finite(record["wait"]) or record["wait"] < 0.0:
+			return SimulationBootstrapResult.failure(&"invalid_site_wait", ["Invalid wait of a work"])
+		actors.set_site_wait(record["site"], record["wait"])
 
 	var actor_relationships = ActorRelationshipStore.new()
 	for seed in definition.actor_relationship_seeds:
@@ -172,6 +177,15 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		suspicions.put(entry)
 	for record in definition.suspicions.get("actors", []):
 		suspicions.remember_actor(record["actor"], int(record["takes"]))
+
+	var project_ideas = ProjectIdeaStore.new()
+	var idea_wait: float = definition.project_ideas.get("wait", 0.0)
+	if not is_finite(idea_wait) or idea_wait < 0.0:
+		return SimulationBootstrapResult.failure(&"invalid_project_idea", ["Invalid wait between ideas"])
+	project_ideas.wait = idea_wait
+	for idea in definition.project_ideas.get("ideas", []):
+		if idea.failures < 0 or not project_ideas.add(idea):
+			return SimulationBootstrapResult.failure(&"invalid_project_idea", ["Invalid idea: %s" % idea.definition_id.sort_key()])
 
 	var owner_set = SimulationOwnerSet.new(
 		entities,
@@ -196,4 +210,5 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		emotions
 	)
 	owner_set.suspicions = suspicions
+	owner_set.project_ideas = project_ideas
 	return SimulationBootstrapResult.success(owner_set)

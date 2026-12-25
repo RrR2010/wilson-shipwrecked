@@ -27,6 +27,7 @@ var traits
 var experience
 var emotions
 var suspicions
+var project_ideas
 
 
 func _init(

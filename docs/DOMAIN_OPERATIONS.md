@@ -692,13 +692,22 @@ Complete/Pause/AbandonProject(...)
 
 ```text
 QueryUnlockedProjects(Wilson knowledge, project definitions)        derived
-ProposeProjectIdea(explored subject, keyed draw) -> ProjectIdea?    rare
-ApplyProjectIdeaEvidence(idea, perceived outcome)                   PROVEN | UNWORKABLE | adjusted
+NoticeExploration(perception, recorded lessons), then Consider()      -> ProjectIdea?  rare
+ApplyProjectIdeaEvidence(own install, perceived outcome)            PROVEN | UNWORKABLE | new guess
 ```
 
-Unlock and idea rules are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson cognition state (ideas not implemented).
+Unlock and idea rules are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson cognition state.
 
-**Unlock by need (implemented headless, `ProjectUnlock`, #154).** A project is unlocked when it `serves` a need, that need has been above 0.45 at least once (kept with his needs and saved), and every `requires_known` item `{action, event}` is known: the ledger holds that action raising that event, or a hunch of that action (not harm) weighs 0.50 or more, which is what strong starting knowledge is. A project that serves no need never unlocks this way. Nothing about the unlock is stored.
+**The idea (implemented headless, `ProjectIdeaService`, #154; numbers in `GUARDS_AND_CALIBRATION.md` §11.13).**
+
+- *Moments.* A thing he perceives for the first time, or a participant of a lesson with a new outcome. It is collected before he learns from the step and drawn after.
+- *Draw.* Keyed by seed, decision, definition and thing. The thing must serve one of the definition's slots. No idea while one is in `HYPOTHESIS`, during the wait, about a definition already thought of or instanced, or about a site assembly another definition already speaks for (instance or unlocked by need).
+- *Guess.* For each slot, one feature drawn from those he perceives in the loose things he knows of and could take, leaving out what taking them requires. Slots installed by the same act share the guess, because what stays up is learned per act. With no such feature there is no idea.
+- *Use.* The idea opens the project without `requires_known`. The work offer and the revival by a seen part take the guess in place of the slot's requirement. Whether the part stays up is still decided by the real requirement.
+- *Evidence.* His install that visibly did not stay up changes that act's guess to one not tried, preferring what the part did not show, and counts. A part that stays up resets the count. Three in a row in `HYPOTHESIS` make it `UNWORKABLE`: the project is `ABANDONED`, is not revived, and the parts stay in the world. A whole stage standing makes it `PROVEN`, which is not given up.
+- *Return.* An unworkable idea whose `requires_known` he later knows (and, with `serves`, whose need he has felt) becomes `LEARNED`: the project is offered by the real requirements and an abandoned work is taken up again.
+
+**Unlock by need (implemented headless, `ProjectUnlock`, #154).** A project is unlocked when it `serves` a need, that need has been above 0.45 at least once (kept with his needs and saved), and every `requires_known` item `{action, event}` is known: the ledger holds that action raising that event, or a hunch of that action (not harm) weighs 0.50 or more, which is what strong starting knowledge is. A project that serves no need never unlocks this way; only an idea opens it. Nothing about the unlock is stored.
 
 **Exposure (content, implemented headless).** `exposures: {need, condition, per_second, unless_capability}` makes a need rise at `per_second` times the current weather's condition value (0..1) unless a thing at his place has the capability and cannot be picked up, so a loose leaf does not shield him and a finished site does. It is World truth about his body, not belief. An optional positive `recover_per_second` makes the need fall while nothing exposes him to it (dry, or covered); it never falls while any exposure of that need is active, and the fastest declared recovery applies. Without it the need only falls through need reliefs.
 

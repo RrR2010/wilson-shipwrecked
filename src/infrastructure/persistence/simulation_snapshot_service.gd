@@ -10,6 +10,7 @@ const WorldRelationStore = preload("res://src/domain/world/world_relation_store.
 const EnvironmentState = preload("res://src/domain/world/environment_state.gd")
 const DynamicProcessStore = preload("res://src/domain/world/dynamic_process_store.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
+const ProjectIdeaStore = preload("res://src/domain/cognition/project_idea_store.gd")
 const ActorStateStore = preload("res://src/domain/actors/actor_state_store.gd")
 const ActorRelationshipStore = preload("res://src/domain/actors/actor_relationship_store.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
@@ -29,7 +30,7 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 24
+const SCHEMA_VERSION := 25
 
 var _codec
 
@@ -59,7 +60,8 @@ func capture(
 	trait_profile = null,
 	experience_ledger = null,
 	emotion_store = null,
-	suspicion_store = null
+	suspicion_store = null,
+	project_idea_store = null
 ) -> Dictionary:
 	assert(entity_store != null, "capture requires EntityStore")
 	assert(relation_store != null, "capture requires WorldRelationStore")
@@ -90,6 +92,7 @@ func capture(
 		"drives": _capture_drives(drives),
 		"felt_needs": drives.felt_needs().map(func(need_id): return String(need_id)),
 		"projects": _capture_projects(projects),
+		"project_ideas": _capture_project_ideas(project_idea_store if project_idea_store != null else ProjectIdeaStore.new()),
 		"associations": _capture_associations(associations),
 		"habits": _capture_habits(habits),
 		"episodes": _capture_episodes(episodes),
@@ -97,6 +100,9 @@ func capture(
 		"environment": _capture_environment(environment),
 		"dynamic_processes": _capture_dynamic_processes(dynamic_processes),
 		"actors": _capture_actors(actors),
+		"site_waits": actors.site_waits().map(func(record): return {
+			"site": _codec.encode(record["site"]), "wait": record["wait"],
+		}),
 		"actor_relationships": _capture_actor_relationships(actor_relationships),
 		"run_random": _capture_run_random(randomness),
 		"traits": null if trait_profile == null else trait_profile.to_record(),
@@ -158,6 +164,7 @@ func restore(snapshot: Dictionary, need_set = null):
 		owners.emotions
 	)
 	restored.suspicions = owners.suspicions
+	restored.project_ideas = owners.project_ideas
 	return restored
 
 
@@ -292,6 +299,24 @@ func _capture_projects(project_store) -> Array:
 	return result
 
 
+func _capture_project_ideas(store) -> Dictionary:
+	return {"wait": store.wait, "ideas": store.snapshot_entries().map(func(idea): return {
+		"definition_id": _codec.encode(idea.definition_id),
+		"inspiration": _codec.encode(idea.inspiration),
+		"status": idea.status,
+		"failures": idea.failures,
+		"guesses": _named(idea.guesses),
+		"tried": _named(idea.tried),
+	})}
+
+
+func _named(by_slot: Dictionary) -> Dictionary:
+	var result := {}
+	for slot_id in by_slot:
+		result[String(slot_id)] = by_slot[slot_id]
+	return result
+
+
 func _capture_associations(association_store) -> Array:
 	var result: Array = []
 	for entry in association_store.snapshot_entries():
@@ -376,7 +401,6 @@ func _capture_actors(actor_state_store) -> Array:
 			"last_rule_id": String(state.last_rule_id),
 			"act_cooldown": state.act_cooldown,
 			"act_count": state.act_count,
-			"attached_wait": state.attached_wait,
 		})
 	return result
 

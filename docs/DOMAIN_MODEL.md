@@ -650,7 +650,7 @@ WilsonCognitionState
   habits
   episodes
   agenda
-  project ideas     (not implemented)
+  project ideas
   presence
 ```
 
@@ -847,19 +847,22 @@ ProjectInstance
   bounded metadata
 ```
 
-A project definition lists the interactions it requires. It is available to Wilson when all of them are known to him (derived), or when he holds a `ProjectIdea` for it (cognition state, not project state; not implemented):
+A project definition lists the interactions it requires. It is available to Wilson when all of them are known to him (derived), or when he holds a `ProjectIdea` for it (cognition state in `ProjectIdeaStore`, not project state; implemented headless, #154):
 
 ```text
 ProjectIdea
   project definition id
   inspiring subject
-  per required interaction: hypothesised participant pattern (perceivable tags)
-  status: HYPOTHESIS | PROVEN | UNWORKABLE
+  per slot: the perceivable feature he guesses a part must show, and those tried
+  failures since a part last stayed up
+  status: HYPOTHESIS | PROVEN | UNWORKABLE | LEARNED
 ```
+
+There is at most one idea per definition, ever, and at most one in `HYPOTHESIS`. `LEARNED` is an unworkable idea whose required interactions he later came to know.
 
 Physical structure truth remains World-owned. Projects update only from grounded outcomes/contributions.
 
-A project's place is a hosted assembly that keeps its host (`DOMAIN_PROCEDURAL_COMPOSITION.md` §5, implemented headless, #154). What Wilson holds about each of its slots is an ordinary property belief, `slot:<slot id>`, not project state. The project definition is authored content (`SiteProjectDefinition`: outcome `utility | comfort | belief`, optional `serves`, `requires_known` of `{action, event}`, a site assembly, and `stages` that name each of its slots once). A `ProjectInstance` also holds `interest` (0..1), seconds since a part (counted to the grace), a revival wait, the slots he last knew filled and whether he has been away from the site; there is at most one instance per definition, at most one active site project and at most two shelved. The offer and the start and completion of an instance are implemented headless (`DOMAIN_OPERATIONS.md` §14); an instance binds its site under the role `site`. Wilson also believes whether a thing is a part of a site (from his own install or from seeing it there), so he does not offer or tug at what is in place. An instance also counts setbacks (failed installs and seen losses, up to 3) since it was last whole. Interest, shelving, abandonment, revival and what a loss or a finish makes him feel are implemented headless (`DOMAIN_OPERATIONS.md` §14); ideas are not implemented.
+A project's place is a hosted assembly that keeps its host (`DOMAIN_PROCEDURAL_COMPOSITION.md` §5, implemented headless, #154). What Wilson holds about each of its slots is an ordinary property belief, `slot:<slot id>`, not project state. The project definition is authored content (`SiteProjectDefinition`: outcome `utility | comfort | belief`, optional `serves`, `requires_known` of `{action, event}`, a site assembly, and `stages` that name each of its slots once). A `ProjectInstance` also holds `interest` (0..1), seconds since a part (counted to the grace), a revival wait, the slots he last knew filled and whether he has been away from the site; there is at most one instance per definition, at most one active site project and at most two shelved. The offer and the start and completion of an instance are implemented headless (`DOMAIN_OPERATIONS.md` §14); an instance binds its site under the role `site`. Wilson also believes whether a thing is a part of a site (from his own install or from seeing it there), so he does not offer or tug at what is in place. An instance also counts setbacks (failed installs and seen losses, up to 3) since it was last whole. Interest, shelving, abandonment, revival and what a loss or a finish makes him feel are implemented headless (`DOMAIN_OPERATIONS.md` §14); project ideas follow `DOMAIN_OPERATIONS.md` §14.
 
 ---
 

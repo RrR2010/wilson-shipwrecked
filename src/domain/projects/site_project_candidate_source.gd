@@ -4,7 +4,8 @@ extends "res://src/domain/cognition/decision_candidate_source.gd"
 ## The work offer of the project system (DOMAIN_OPERATIONS.md §14): for the first
 ## stage with a slot he believes empty, "fetch a part that seems to serve, then install
 ## it at the site", one part per act. Without a site yet, an unlocked project offers the
-## founding act. It reads Wilson's beliefs, hands, needs and ledger and the project
+## founding act. Where he only has an idea of a project, the parts offered are those
+## showing what he guesses the slot needs. It reads Wilson's beliefs, hands, needs and ledger and the project
 ## records; it never reads World truth about other things and stores nothing.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
@@ -16,7 +17,6 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
-const ProjectUnlock = preload("res://src/domain/projects/project_unlock.gd")
 const Progress = preload("res://src/domain/projects/site_project_progress_service.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
@@ -34,9 +34,10 @@ var _planner
 var _beliefs
 var _self_state
 var _actor_role: StringName
+var _ideas
 
 
-func _init(projects, beliefs, ledger, drives, content, self_state, random, body = null, actor_role: StringName = &"actor") -> void:
+func _init(projects, beliefs, ledger, drives, content, self_state, random, ideas, body = null, actor_role: StringName = &"actor") -> void:
 	assert(projects != null and beliefs != null and ledger != null and drives != null, "SiteProjectCandidateSource requires Wilson's own state")
 	assert(content != null and self_state != null and random != null, "SiteProjectCandidateSource requires content, self state and run random")
 	_projects = projects
@@ -46,6 +47,8 @@ func _init(projects, beliefs, ledger, drives, content, self_state, random, body 
 	_content = content
 	_self_state = self_state
 	_random = random
+	assert(ideas != null, "SiteProjectCandidateSource requires the idea service")
+	_ideas = ideas
 	_body = body
 	_actor_role = actor_role
 	_planner = Planner.new(content, beliefs, self_state, actor_role)
@@ -65,7 +68,7 @@ func generate(_perception_result = null) -> Array:
 	if Progress.active_instance(_projects, _content) != null:
 		return result
 	var founded := {}  # assembly key -> true: one definition speaks for a kind of site
-	for definition in ProjectUnlock.unlocked(_content.site_project_definitions(), _ledger, _drives):
+	for definition in _ideas.available():
 		var assembly_key = definition.assembly_id.key()
 		if founded.has(assembly_key) or Progress.instance_of(_projects, definition.id) != null:
 			continue
@@ -98,7 +101,8 @@ func _work(definition, site, interest: float, share: float, believed) -> Array:
 		offered[resolution.action_id.value] = true
 		var action = _content.get_action_definition(resolution.action_id)
 		var last: bool = missing.size() == 1 and missing[0] == slot
-		for part in Planner.rotate(_parts_for(slot, site, evaluator, believed), MAX_FILLERS_PER_SLOT, _random.decision_number):
+		var parts := _parts_for(slot, site, evaluator, believed, _ideas.guess_for(definition, slot_id))
+		for part in Planner.rotate(parts, MAX_FILLERS_PER_SLOT, _random.decision_number):
 			var bindings = RoleBinding.new()
 			bindings.bind(PART_ROLE, part)
 			if site != null:
@@ -114,9 +118,9 @@ func _filled(site, slot_id, believed) -> bool:
 
 
 ## Things he knows of that seem to serve the slot: not a site and not a part of one.
-func _parts_for(slot, site, evaluator, believed) -> Array:
+func _parts_for(slot, site, evaluator, believed, guess: String) -> Array:
 	return _planner.at_hand(believed).filter(func(subject):
-		return Progress.serves_slot(slot, subject, site, believed, evaluator, _content))
+		return Progress.serves_slot(slot, subject, site, believed, evaluator, _content, guess))
 
 
 func _candidate(definition, resolution, bindings, steps: Array, liking: float, last: bool):

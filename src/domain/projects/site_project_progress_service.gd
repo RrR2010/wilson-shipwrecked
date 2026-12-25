@@ -5,8 +5,9 @@ extends RefCounted
 ## install at a site of an unlocked project starts it, and filling every essential slot
 ## completes it. Interest grows with each part and falls with a failed install, a loss
 ## he sees and time without a part; low interest shelves, none abandons, and coming
-## back to the site beside a part that serves revives. It mutates only the
-## ProjectStore and reads Wilson's beliefs, plus where he is for what he has in view.
+## back to the site beside a part that serves revives. It tells the idea service what
+## stayed up and what did not. It mutates the ProjectStore, and reads Wilson's beliefs, plus
+## where he is for what he has in view.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
@@ -15,6 +16,7 @@ const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
+const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const ProjectUnlock = preload("res://src/domain/projects/project_unlock.gd")
@@ -48,15 +50,18 @@ var _entities
 var _content
 var _beliefs
 var _self_state
+var _ideas
 ## Transient, drained within the step: what he finished after setbacks and the sites
 ## he saw lose a part.
 var _completions: Array = []
 var _losses: Array = []
 
 
-func _init(projects, ledger, drives, world_query, entities, content, beliefs, self_state) -> void:
+func _init(projects, ledger, drives, world_query, entities, content, beliefs, self_state, ideas) -> void:
 	assert(projects != null and ledger != null and drives != null and beliefs != null, "SiteProjectProgressService requires owners")
 	assert(world_query != null and entities != null and content != null and self_state != null, "SiteProjectProgressService requires World reads")
+	assert(ideas != null, "SiteProjectProgressService requires the idea service")
+	_ideas = ideas
 	_beliefs = beliefs
 	_self_state = self_state
 	_projects = projects
@@ -71,6 +76,7 @@ func _init(projects, ledger, drives, world_query, entities, content, beliefs, se
 func apply_grounded(outcome, commit_result) -> Array:
 	var changed: Array = []
 	for install in SiteInstalls.of(outcome, commit_result, _world, _entities, _content):
+		_ideas.succeeded(install.assembly_id)
 		var instance = _instance_at(install.host)
 		# A part set before he thought of the project is adopted by the next one.
 		if instance == null:
@@ -83,6 +89,8 @@ func apply_grounded(outcome, commit_result) -> Array:
 		instance.idle_seconds = 0.0
 		if not instance.slots_held.has(install.slot_id):
 			instance.slots_held.append(install.slot_id)
+		if _a_stage_stands(_definition(instance), install.host):
+			_ideas.prove(instance.definition_id)
 		if (instance.is_active() or instance.lifecycle == ProjectInstance.Lifecycle.COMPLETED) and _is_whole(install):
 			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.COMPLETED)
 			if instance.setbacks > 0:
@@ -95,7 +103,13 @@ func apply_grounded(outcome, commit_result) -> Array:
 		set_back.setbacks = mini(MAX_SETBACKS, set_back.setbacks + 1)
 		_lower(set_back, set_back.interest - BLOW_LOSS)
 		changed.append(set_back)
+	_note_failure(outcome, commit_result)
 	return changed
+
+
+## Before he learns from the step: what he explored, for the idea he may get.
+func notice(perception_result, recorded: Array) -> void:
+	_ideas.notice(perception_result, recorded)
 
 
 ## [{site, kind, action, setbacks}] of work finished after setbacks since last asked.
@@ -112,10 +126,14 @@ func take_losses() -> Array:
 	return result
 
 
-## Once per step, after he has learned from what he saw: time fades interest, a part he
-## now knows is gone sets it back, and coming back to a site can revive it.
+## Once per step, after he has learned from what he saw: he may get an idea, time
+## fades interest, a part he now knows is gone sets it back, and coming back to a site
+## can revive it.
 func advance_interest(elapsed: float) -> void:
 	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
+	for definition in _ideas.advance(elapsed):
+		_return_to(definition)
+	_ideas.consider()
 	var instances: Array = _site_instances()
 	if instances.is_empty():
 		return
@@ -124,7 +142,8 @@ func advance_interest(elapsed: float) -> void:
 	for instance in instances:
 		if instance.subject_bindings.has(SITE_ROLE):
 			_notice_losses(instance, believed)
-			_notice_site(instance, believed)
+			if not _ideas.is_unworkable(instance.definition_id):
+				_notice_site(instance, believed)
 	_keep_limits()
 
 
@@ -151,13 +170,16 @@ static func open_stage(definition, site, believed) -> Array:
 	return []
 
 
-## Whether a thing he knows of seems to serve the slot: not a site and not a part of one.
-static func serves_slot(slot, subject, site, believed, evaluator, content) -> bool:
+## Whether a thing he knows of seems to serve the slot: not a site and not a part of
+## one, and it shows the guessed feature, or without a guess it meets the requirement.
+static func serves_slot(slot, subject, site, believed, evaluator, content, guess: String = "") -> bool:
 	if believed.is_bound(subject) or (site != null and subject.equals(site)):
 		return false
 	var assembly = content.hosted_assembly(DomainId.entity_type(believed.kind_of(subject)))
 	if assembly != null and assembly.keeps_host:
 		return false
+	if guess != "":
+		return FeatureCues.labels(PART_ROLE, believed.features_of(subject), content).has(guess)
 	var bindings = RoleBinding.new()
 	bindings.bind(PART_ROLE, subject)
 	return evaluator.evaluate(slot.accepted_component_predicate, bindings) == Evaluator.Truth.TRUE
@@ -181,7 +203,7 @@ static func instance_of(projects, definition_id):
 
 ## A new project for that site, shelved until it is taken up.
 func _start(install: Dictionary):
-	for definition in ProjectUnlock.unlocked(_content.site_project_definitions(), _ledger, _drives):
+	for definition in _ideas.available():
 		if not definition.assembly_id.equals(install.assembly_id) or instance_of(_projects, definition.id) != null:
 			continue
 		var bindings = RoleBinding.new()
@@ -313,12 +335,41 @@ func _part_in_view(instance, believed) -> bool:
 	var evaluator = Evaluator.new(believed, _self_state)
 	return believed.known_subjects().any(func(subject):
 		return _world.are_co_located(wilson, subject) and not _concealed(subject) \
-			and empty.any(func(slot): return serves_slot(slot, subject, site, believed, evaluator, _content)))
+			and empty.any(func(slot): return serves_slot(
+				slot, subject, site, believed, evaluator, _content, _ideas.guess_for(definition, slot.id))))
 
 
 func _concealed(subject) -> bool:
 	return RelationTypes.with_trait(RelationType.CONCEALS).any(func(name):
 		return not _world.find_relations(DomainId.relation_type(name), subject).is_empty())
+
+
+func _a_stage_stands(definition, site) -> bool:
+	var filled: Array = _world.assembly_parts(site).map(func(part): return part.slot_id.value)
+	return definition.stages.any(func(stage): return stage.all(func(slot_id): return filled.has(slot_id.value)))
+
+
+## His own install, with or without a site yet, that visibly did not stay up.
+func _note_failure(outcome, commit_result) -> void:
+	if outcome == null or commit_result == null or not commit_result.ok \
+			or not outcome.bindings.has(&"actor") or not outcome.bindings.has(PART_ROLE) \
+			or not outcome.bindings.get_subject(&"actor").equals(RuntimeWorldRef.wilson()):
+		return
+	for definition in _ideas.failed(outcome.action_id.value, outcome.event_type.value, outcome.bindings.get_subject(PART_ROLE)):
+		var instance = instance_of(_projects, definition.id)
+		if instance != null:
+			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
+
+
+## A work he had given up, now that he knows how: it stands there to be taken up again.
+func _return_to(definition) -> void:
+	var instance = instance_of(_projects, definition.id)
+	if instance == null or instance.lifecycle != ProjectInstance.Lifecycle.ABANDONED:
+		return
+	instance.interest = 1.0
+	instance.idle_seconds = 0.0
+	_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ACTIVE \
+		if active_instance(_projects, _content) == null else ProjectInstance.Lifecycle.PAUSED)
 
 
 ## The project whose site his own install act visibly did not stay at, or null.

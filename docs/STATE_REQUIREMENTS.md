@@ -588,7 +588,7 @@ This supports "next: swim" and returning to unfinished thoughts.
 | Persist? | Yes |
 | Lifetime | Medium to run-long |
 | Scope | Project instance / target world outcome |
-| Creation | Contextually appropriate authored/systemic project becomes desired/started, once unlocked by known interactions or an idea (`BEHAVIORAL_MODEL.md` §13; not implemented) |
+| Creation | Contextually appropriate authored/systemic project becomes desired/started, once unlocked by known interactions or an idea (`BEHAVIORAL_MODEL.md` §13; headless only, #154) |
 | Progress | Visible contributions/stages modify authoritative world state |
 | Pause | Required; project remains desirable but currently not pursued |
 | Resume | Required |

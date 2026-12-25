@@ -23,7 +23,7 @@ const ACTOR_ROLE: StringName = &"actor"
 const TARGET_ROLE: StringName = &"target"
 ## The site an installed part was taken off, for whoever perceives it.
 const SOURCE_ROLE: StringName = &"source"
-## GUARDS_AND_CALIBRATION.md §11.12: an installed part at most this often.
+## GUARDS_AND_CALIBRATION.md §11.12: an installed part of one work at most this often.
 const ATTACHED_EVERY := 600.0
 
 enum Reach { NONE, LOOSE, INSTALLED }
@@ -69,12 +69,12 @@ func apply_grounded(commit_result) -> void:
 func advance(elapsed: float) -> Dictionary:
 	var events: Array = []
 	var changes = SemanticChangeSet.new()
+	_actors.pass_time(elapsed)
 	for state in _actors.states():
 		var profile = _content.get_actor_profile_definition(state.profile_id)
 		if profile == null or profile.acts.is_empty():
 			continue
 		_bring_held(state.actor)
-		state.attached_wait = maxf(0.0, state.attached_wait - elapsed)
 		var execution_id := StringName("actor_%s_%d" % [String(state.actor.id.value), state.act_count])
 		var running = _executions.get_state(execution_id)
 		if running != null:
@@ -99,7 +99,7 @@ func _progress(state, running, elapsed: float, events: Array, changes) -> void:
 			var committed = _commands.apply_outcome(outcome)
 			if committed.ok:
 				if outcome != progress.new_outcome:
-					state.attached_wait = ATTACHED_EVERY
+					_actors.set_site_wait(outcome.bindings.get_subject(SOURCE_ROLE), ATTACHED_EVERY)
 				events.append_array(committed.events)
 				for change in committed.change_set.changes:
 					changes.add(change)
@@ -139,7 +139,7 @@ func _start(state, profile) -> void:
 
 func _may_take(state, takes_attached: bool, subject) -> bool:
 	var reach := _reach(state.actor, subject)
-	return reach == Reach.LOOSE or (reach == Reach.INSTALLED and takes_attached and state.attached_wait <= 0.0)
+	return reach == Reach.LOOSE or (reach == Reach.INSTALLED and takes_attached and _actors.site_wait(_site_of(subject)) <= 0.0)
 
 
 ## A thing where the actor is: loose, installed at a site, or out of reach (held,
@@ -157,6 +157,14 @@ func _reach(actor, subject) -> Reach:
 				return Reach.NONE
 			result = Reach.INSTALLED
 	return result
+
+
+## The work the thing is installed at, or null.
+func _site_of(subject):
+	for relation in _world.find_relations(DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), subject):
+		if _is_site(relation.object):
+			return relation.object
+	return null
 
 
 func _is_site(subject) -> bool:
