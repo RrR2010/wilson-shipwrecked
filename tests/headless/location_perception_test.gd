@@ -16,7 +16,7 @@ const BeliefLearningService = preload("res://src/domain/cognition/belief_learnin
 const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
 const CurrentIntentionStore = preload("res://src/domain/cognition/current_intention_store.gd")
 const PerceivedOpportunityService = preload("res://src/domain/cognition/perceived_opportunity_service.gd")
-const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const CoreRouter = preload("res://tests/support/core_router.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
 const PassiveSpatialPerceptionSource = preload("res://src/application/simulation/passive_spatial_perception_source.gd")
 const LocationPerceptionSource = preload("res://src/application/simulation/location_perception_source.gd")
@@ -191,7 +191,7 @@ func _island() -> Island:
 	island.orchestrator = SimulationOrchestrator.new(
 		StaticWorldAdvance.new(), runtime.action_execution, runtime.world_commands, runtime.derived_invalidator,
 		runtime.activity_query, runtime.perception_access, runtime.perception, island.coordinator,
-		PerceivedOpportunityService.new(), island.beliefs, [], DecisionRouter.new(),
+		PerceivedOpportunityService.new(), island.beliefs, [], CoreRouter.make(runtime.action_execution),
 		DecisionCommitCoordinator.new(intentions), island.trace_sink,
 		null, null, null, null, [], null, null,
 		CompositePassivePerceptionSource.new([passive, locations])

@@ -138,7 +138,7 @@ func advance_interest(elapsed: float) -> void:
 	if instances.is_empty():
 		return
 	_pass_time(instances, elapsed)
-	var believed = BelievedWorld.new(_beliefs)
+	var believed = BelievedWorld.of(_beliefs)
 	for instance in instances:
 		if instance.subject_bindings.has(SITE_ROLE):
 			_notice_losses(instance, believed)

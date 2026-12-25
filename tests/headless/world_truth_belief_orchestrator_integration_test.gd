@@ -16,7 +16,7 @@ const BeliefLearningService = preload("res://src/domain/cognition/belief_learnin
 const BeliefReconciliationService = preload("res://src/domain/cognition/belief_reconciliation_service.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
 const CurrentIntentionStore = preload("res://src/domain/cognition/current_intention_store.gd")
-const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const CoreRouter = preload("res://tests/support/core_router.gd")
 const DecisionCommitCoordinator = preload("res://src/application/simulation/decision_commit_coordinator.gd")
 
 var _failures: Array[String] = []
@@ -158,7 +158,7 @@ func _run_slice() -> void:
 		OpportunityStub.new(),
 		beliefs,
 		[],
-		DecisionRouter.new(),
+		CoreRouter.make(ActionExecutionStub.new()),
 		DecisionCommitCoordinator.new(intentions),
 		traces,
 		null, null, null, null, [],

@@ -12,6 +12,11 @@ var _entities: Dictionary = {}
 ## entities() order, derived from _entities. Records are never removed, so it is
 ## stale exactly when the sizes differ.
 var _ordered: Array = []
+## Counts of the changes made through this store, per entity key and of which
+## things exist as what. Not saved: they only tell a cache of this run that it is
+## stale, so every change to a stored entity must go through this store.
+var _revisions: Dictionary = {}
+var _kind_revision := 0
 
 
 func add_entity(entity: EntityInstance) -> MutationResult:
@@ -23,6 +28,8 @@ func add_entity(entity: EntityInstance) -> MutationResult:
 			["Entity already exists: %s" % entity.id.sort_key()]
 		)
 	_entities[entity_key] = entity
+	_kind_revision += 1
+	_changed(entity)
 	return MutationResult.success(&"entity_added", entity)
 
 
@@ -54,6 +61,8 @@ func destroy(entity_id: DomainId) -> MutationResult:
 	if entity == null or entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 		return MutationResult.failure(&"entity_not_active", [entity_id.sort_key()])
 	entity.lifecycle = EntityInstance.Lifecycle.DESTROYED
+	_kind_revision += 1
+	_changed(entity)
 	return MutationResult.success(&"entity_destroyed", entity)
 
 
@@ -80,6 +89,7 @@ func change_quantity(entity_id: DomainId, delta: Variant) -> MutationResult:
 			["Quantity cannot become negative for %s" % entity_id.sort_key()]
 		)
 	entity.quantity = next_quantity
+	_changed(entity)
 	return MutationResult.success(&"entity_quantity_changed", entity)
 
 
@@ -91,6 +101,7 @@ func set_place(entity_id: DomainId, place_id: DomainId, point = null) -> Mutatio
 	entity.place_id = place_id
 	if point != null:
 		entity.point = point
+	_changed(entity)
 	return MutationResult.success(&"entity_place_set", entity)
 
 
@@ -104,6 +115,8 @@ func transform(entity_id: DomainId, type_id: DomainId, overrides: Dictionary, qu
 	entity.type_id = type_id
 	entity.quantity = quantity
 	entity.replace_state_overrides(overrides)
+	_kind_revision += 1
+	_changed(entity)
 	return MutationResult.success(&"entity_transformed", entity)
 
 
@@ -112,6 +125,7 @@ func set_property_override(entity_id: DomainId, property_id: DomainId, value: Va
 	if entity == null:
 		return MutationResult.failure(&"entity_not_found", [entity_id.sort_key()])
 	entity.set_property_override(property_id, value)
+	_changed(entity)
 	return MutationResult.success(&"entity_property_override_set", entity)
 
 
@@ -120,7 +134,22 @@ func clear_property_override(entity_id: DomainId, property_id: DomainId) -> Muta
 	if entity == null:
 		return MutationResult.failure(&"entity_not_found", [entity_id.sort_key()])
 	entity.clear_property_override(property_id)
+	_changed(entity)
 	return MutationResult.success(&"entity_property_override_cleared", entity)
+
+
+## Changes made to this entity since the store was built; 0 for none or unknown.
+func revision_of(entity_id: DomainId) -> int:
+	return _revisions.get(entity_id.key(), 0)
+
+
+## Changes to which things exist and what kind each is.
+func kind_revision() -> int:
+	return _kind_revision
+
+
+func _changed(entity: EntityInstance) -> void:
+	_revisions[entity.id.key()] = int(_revisions.get(entity.id.key(), 0)) + 1
 
 
 func entities() -> Array:

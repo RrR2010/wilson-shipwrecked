@@ -128,7 +128,7 @@ func _located(claim) -> void:
 func _wonder(subject, anomaly: StringName, own_act: bool) -> void:
 	if subject.kind != RuntimeWorldRef.Kind.ENTITY or _store.get_entry(subject) != null or _store.knows_actor(subject):
 		return
-	var believed = BelievedWorld.new(_beliefs)
+	var believed = BelievedWorld.of(_beliefs)
 	var useful: bool = (CapabilityCatalog.ADMITTED + CapabilityCatalog.RESERVED).any(
 		func(tag): return believed.property_value(subject, tag) == true)
 	if not useful:

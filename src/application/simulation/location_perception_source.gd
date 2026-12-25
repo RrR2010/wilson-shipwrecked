@@ -16,6 +16,8 @@ const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const ObservationCoverage = preload("res://src/domain/cognition/observation_coverage.gd")
+const WorkMeter = preload("res://src/domain/core/work_meter.gd")
+const RecomputeShortcuts = preload("res://src/domain/core/recompute_shortcuts.gd")
 
 var _accessible_source
 var _world
@@ -27,6 +29,9 @@ var _modality: StringName
 var _confidence: float
 var _claim_by_key: Dictionary = {}
 var _sequence := 0
+## subject key -> [state, claim]: the location claim of a thing while the thing
+## and the relations stand. Never saved.
+var _claims_of: Dictionary = {}
 
 
 func _init(
@@ -102,6 +107,27 @@ func collect(_step_context = null):
 
 
 func _location_claim(subject):
+	var state = _state_of(subject)
+	if state == null:
+		return _built_claim(subject)
+	var held = _claims_of.get(subject.key())
+	if held == null or held[0] != state:
+		held = [state, _built_claim(subject)]
+		_claims_of[subject.key()] = held
+	return held[1]
+
+
+## A claim reads only the thing's own place and its relations. Null for a subject
+## this cannot be said of.
+func _state_of(subject):
+	if not RecomputeShortcuts.enabled or subject.kind != RuntimeWorldRef.Kind.ENTITY \
+			or not _world.has_method("entity_revision"):
+		return null
+	return [_world.entity_revision(subject.id), _world.relations_revision()]
+
+
+func _built_claim(subject):
+	WorkMeter.add(&"location_claims")
 	# A thing with several such relations is remembered by the first by priority.
 	for relation_name in RelationTypes.with_trait(RelationType.STORED):
 		var relation_type = DomainId.relation_type(relation_name)

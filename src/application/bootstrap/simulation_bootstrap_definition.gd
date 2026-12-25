@@ -69,14 +69,6 @@ func _init(
 	p_traits = null,
 	p_experience: Dictionary = {}
 ) -> void:
-	assert(p_wilson_place_id != null, "SimulationBootstrapDefinition requires Wilson place id")
-	assert(is_finite(p_wilson_body_vitality) and p_wilson_body_vitality >= 0.0 and p_wilson_body_vitality <= 1.0, "Wilson body vitality must be within [0,1]")
-	assert(p_environment_weather != &"", "SimulationBootstrapDefinition requires environment weather")
-	assert(p_environment_daylight_phase != &"", "SimulationBootstrapDefinition requires daylight phase")
-	assert(is_finite(p_environment_weather_elapsed) and p_environment_weather_elapsed >= 0.0, "Environment weather elapsed must be finite and non-negative")
-	assert(is_finite(p_environment_weather_planned_duration) and p_environment_weather_planned_duration >= 0.0, "Environment weather planned duration must be finite and non-negative")
-	assert(p_environment_weather_planned_duration <= 0.0 or p_environment_weather_elapsed <= p_environment_weather_planned_duration, "Environment weather elapsed cannot exceed planned duration")
-	assert(p_environment_weather_transition_index >= 0, "Environment weather transition index must be non-negative")
 	wilson_place_id = p_wilson_place_id
 	entity_seeds = p_entity_seeds.duplicate()
 	relation_seeds = p_relation_seeds.duplicate()
@@ -99,3 +91,16 @@ func _init(
 	environment_weather_transition_index = p_environment_weather_transition_index
 	traits = p_traits
 	experience = p_experience.duplicate(true)
+	validate()
+
+
+## The bounds a definition filled field by field must still meet.
+func validate() -> void:
+	assert(wilson_place_id != null, "SimulationBootstrapDefinition requires Wilson place id")
+	assert(is_finite(wilson_body_vitality) and wilson_body_vitality >= 0.0 and wilson_body_vitality <= 1.0, "Wilson body vitality must be within [0,1]")
+	assert(environment_weather != &"", "SimulationBootstrapDefinition requires environment weather")
+	assert(environment_daylight_phase != &"", "SimulationBootstrapDefinition requires daylight phase")
+	assert(is_finite(environment_weather_elapsed) and environment_weather_elapsed >= 0.0, "Environment weather elapsed must be finite and non-negative")
+	assert(is_finite(environment_weather_planned_duration) and environment_weather_planned_duration >= 0.0, "Environment weather planned duration must be finite and non-negative")
+	assert(environment_weather_planned_duration <= 0.0 or environment_weather_elapsed <= environment_weather_planned_duration, "Environment weather elapsed cannot exceed planned duration")
+	assert(environment_weather_transition_index >= 0, "Environment weather transition index must be non-negative")

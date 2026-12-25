@@ -6,7 +6,7 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ActionOutcome = preload("res://src/domain/actions/action_outcome.gd")
 const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 const CurrentIntentionStore = preload("res://src/domain/cognition/current_intention_store.gd")
-const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const CoreRouter = preload("res://tests/support/core_router.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const DriveConsequenceDefinition = preload("res://src/domain/cognition/drive_consequence_definition.gd")
@@ -181,7 +181,7 @@ func _make_orchestrator(outcome, world_accepts: bool, consequence, trace_sink):
 		OpportunityStub.new(),
 		BeliefStore.new(),
 		[],
-		DecisionRouter.new(),
+		CoreRouter.make(ActionExecutionStub.new(outcome)),
 		DecisionCommitCoordinator.new(intentions),
 		trace_sink,
 		null,

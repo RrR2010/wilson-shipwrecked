@@ -53,6 +53,22 @@ func get_instance_property(subject, property_id) -> Variant:
 	return null if lender == null else get_instance_property(lender, property_id)
 
 
+## Changes to the relations so far, for a cache of what was read through them.
+func relations_revision() -> int:
+	return _relations.revision()
+
+
+## Changes to one entity so far, for a cache of what was read from it.
+func entity_revision(entity_id) -> int:
+	return _entities.revision_of(entity_id)
+
+
+## Whether the subject may show what its parts give it, so that what it shows
+## changes with them and not only with itself.
+func shows_through_parts(subject) -> bool:
+	return _hosted_assembly(subject) != null
+
+
 func get_quantity(subject) -> Variant:
 	assert(subject != null, "get_quantity requires RuntimeWorldRef")
 	if subject.kind != RuntimeWorldRef.Kind.ENTITY:

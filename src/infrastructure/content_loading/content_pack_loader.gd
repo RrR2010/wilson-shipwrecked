@@ -1099,8 +1099,12 @@ func _load_actors(records, registry) -> MutationResult:
 			var attached = _flag(act, "takes_attached")
 			if not attached.ok: return attached
 			acts.append(ActorActDefinition.new(StringName(act["id"]), resolution_id, typed, float(act["every"]), StringName(act.get("carry_to", "")), attached.value))
+		var walk_speed = record.get("walk_speed", 3.0)
+		if not _positive(walk_speed):
+			return _shape_failure("actor walk_speed must be a positive number")
 		var result = registry.register_actor_profile_definition(ActorProfileDefinition.new(
-			StringName(record["id"]), StringName(record["default_mode"]), float(record.get("decision_interval", 1.0)), acts
+			StringName(record["id"]), StringName(record["default_mode"]), float(record.get("decision_interval", 1.0)), acts,
+			float(walk_speed)
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_actors_loaded")

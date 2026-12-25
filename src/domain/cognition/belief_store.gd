@@ -28,6 +28,12 @@ var _ordered := Ordered.new()
 var _by_subject: Dictionary = {}
 ## subject key -> its location entries in the order they were admitted
 var _locations: Dictionary = {}
+## subject key -> changes to the propositions and confidence held about it. Not
+## saved: it only tells a cache of this run that it is stale.
+var _revisions: Dictionary = {}
+var _revision := 0
+## [revision, value] of the last projection() built; reconstructible.
+var _projected: Array = []
 
 
 class Ordered:
@@ -60,6 +66,7 @@ func apply_evidence(evidence, protected_keys: Dictionary = {}):
 		entry = BeliefEntry.new(evidence.proposition)
 		_admit(key, entry)
 	entry.apply_evidence(evidence)
+	_changed(evidence.proposition.claim.subject.key())
 	if new_location:
 		_trim_locations(protected_keys)
 	return MutationResult.success(&"belief_evidence_applied", entry)
@@ -158,6 +165,25 @@ func entry_count() -> int:
 	return _entries.size()
 
 
+## What `build` (given this store) makes of the propositions and their confidence,
+## built again only after one of them changes. It must read nothing else that can
+## change, and the result must not be modified.
+func projection(build: Callable):
+	if _projected.is_empty() or _projected[0] != _revision:
+		_projected = [_revision, build.call(self)]
+	return _projected[1]
+
+
+## Changes to what is held about this subject; 0 for none.
+func revision_of(subject_key: StringName) -> int:
+	return _revisions.get(subject_key, 0)
+
+
+func _changed(subject_key: StringName) -> void:
+	_revision += 1
+	_revisions[subject_key] = int(_revisions.get(subject_key, 0)) + 1
+
+
 ## Oldest unprotected first; protected ones only when nothing else is left.
 func _trim_locations(protected_keys: Dictionary) -> void:
 	var locations: Array = _entries.values().filter(func(entry): return entry.proposition.claim.is_location())
@@ -179,6 +205,7 @@ func _trim_locations(protected_keys: Dictionary) -> void:
 func _admit(key: StringName, entry) -> void:
 	_entries[key] = entry
 	var subject_key: StringName = entry.proposition.claim.subject.key()
+	_changed(subject_key)
 	_ordered.add(String(key), entry)
 	if not _by_subject.has(subject_key):
 		_by_subject[subject_key] = Ordered.new()
@@ -191,6 +218,7 @@ func _forget(key: StringName) -> void:
 	var entry = _entries[key]
 	var subject_key: StringName = entry.proposition.claim.subject.key()
 	_entries.erase(key)
+	_changed(subject_key)
 	_ordered.remove(String(key))
 	_by_subject[subject_key].remove(String(key))
 	if entry.proposition.claim.is_location():

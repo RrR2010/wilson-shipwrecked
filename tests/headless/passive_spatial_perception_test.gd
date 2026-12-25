@@ -4,7 +4,7 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 const CurrentIntentionStore = preload("res://src/domain/cognition/current_intention_store.gd")
-const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const CoreRouter = preload("res://tests/support/core_router.gd")
 const DecisionCommitCoordinator = preload("res://src/application/simulation/decision_commit_coordinator.gd")
 const SimulationOrchestrator = preload("res://src/application/simulation/simulation_orchestrator.gd")
 const SimulationStepContext = preload("res://src/application/simulation/simulation_step_context.gd")
@@ -131,7 +131,7 @@ func _run_slice() -> void:
 		OpportunityStub.new(),
 		BeliefStore.new(),
 		[],
-		DecisionRouter.new(),
+		CoreRouter.make(ActionExecutionStub.new()),
 		DecisionCommitCoordinator.new(intentions),
 		TraceSinkStub.new(),
 		null, null, null, null, [], null, null,

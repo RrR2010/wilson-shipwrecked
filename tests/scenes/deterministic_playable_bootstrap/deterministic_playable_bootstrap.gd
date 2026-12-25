@@ -17,7 +17,7 @@ const DirectTargetMotionExecutionCoordinator = preload("res://src/application/si
 const CurrentIntentionExecutionCoordinator = preload("res://src/application/simulation/current_intention_execution_coordinator.gd")
 const SimulationOrchestrator = preload("res://src/application/simulation/simulation_orchestrator.gd")
 const PerceivedOpportunityService = preload("res://src/domain/cognition/perceived_opportunity_service.gd")
-const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const CoreRouter = preload("res://tests/support/core_router.gd")
 const DecisionCommitCoordinator = preload("res://src/application/simulation/decision_commit_coordinator.gd")
 const GodotSceneSpatialRegistry = preload("res://src/infrastructure/spatial/godot_scene_spatial_registry.gd")
 const GodotMotionAdapter = preload("res://src/infrastructure/spatial/godot_motion_adapter.gd")
@@ -141,7 +141,7 @@ func _bootstrap_and_start() -> void:
 		PerceivedOpportunityService.new(),
 		boot.owners.beliefs,
 		[],
-		DecisionRouter.new(),
+		CoreRouter.make(runtime.action_execution),
 		DecisionCommitCoordinator.new(boot.owners.current_intention),
 		_trace_sink
 	)

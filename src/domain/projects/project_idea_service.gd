@@ -64,7 +64,7 @@ func _init(ideas, projects, beliefs, ledger, drives, content, self_state, random
 ## participants of a lesson that was new to him. Call before he learns from the step,
 ## while what he has not seen is still unknown.
 func notice(perception_result, recorded: Array) -> void:
-	var believed = BelievedWorld.new(_beliefs)
+	var believed = BelievedWorld.of(_beliefs)
 	for item in perception_result.evidence:
 		var claim = item.claim
 		if claim.kind == EpistemicClaim.Kind.PROPERTY and claim.semantic_id.value == BelievedWorld.KIND_PROPERTY \
@@ -85,7 +85,7 @@ func consider():
 	_moments = {}
 	if _ideas.wait > 0.0 or _ideas.open_idea() != null or moments.is_empty():
 		return null
-	var believed = BelievedWorld.new(_beliefs)
+	var believed = BelievedWorld.of(_beliefs)
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
 	for subject in moments:
 		if believed.kind_of(subject) == &"":
@@ -262,7 +262,7 @@ func _slots_of_act(assembly, action_id: StringName) -> Array:
 ## Something he has not tried, and if possible nothing the failed part showed. With
 ## all tried he starts over.
 func _guess_again(idea, definition, slots: Array, part) -> void:
-	var believed = BelievedWorld.new(_beliefs)
+	var believed = BelievedWorld.of(_beliefs)
 	var pool := _pool(definition, believed, Evaluator.new(believed, _self_state, _actor_role))
 	var first: StringName = slots[0].id.value
 	var current: String = idea.guesses.get(first, "")

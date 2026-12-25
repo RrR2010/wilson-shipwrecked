@@ -5,7 +5,7 @@ const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 const CurrentIntentionStore = preload("res://src/domain/cognition/current_intention_store.gd")
-const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const CoreRouter = preload("res://tests/support/core_router.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
 const WorldCommitResult = preload("res://src/domain/world/world_commit_result.gd")
@@ -136,7 +136,7 @@ func _run_slice() -> void:
 		OpportunityStub.new(),
 		BeliefStore.new(),
 		[],
-		DecisionRouter.new(),
+		CoreRouter.make(ActionExecutionStub.new()),
 		DecisionCommitCoordinator.new(intentions),
 		trace_sink,
 		null,

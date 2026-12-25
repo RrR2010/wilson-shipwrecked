@@ -1,0 +1,609 @@
+class_name SimulationOwnerSections
+extends RefCounted
+
+## The registry of the state owners a simulation snapshot holds. Each owner is
+## registered here once, with how it is written and how it is read back, and is
+## then captured and restored. A test fails for an owner that is not registered.
+##
+## The list order is the order of capture and of decoding. Owners are built by
+## SimulationOwnerBootstrapper, which every run, load and fixture goes through: a
+## section decodes into a SimulationBootstrapDefinition and never builds a store.
+
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
+const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
+const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
+const AgendaWant = preload("res://src/domain/cognition/agenda_want.gd")
+const EmotionState = preload("res://src/domain/cognition/emotion_state.gd")
+const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
+const ProjectIdeaStore = preload("res://src/domain/cognition/project_idea_store.gd")
+const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const AssociationStore = preload("res://src/domain/cognition/association_store.gd")
+const HabitStore = preload("res://src/domain/cognition/habit_store.gd")
+const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
+const PresenceRelationship = preload("res://src/domain/cognition/presence_relationship.gd")
+const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
+const ProjectStore = preload("res://src/domain/projects/project_store.gd")
+const EnvironmentState = preload("res://src/domain/world/environment_state.gd")
+const DynamicProcessStore = preload("res://src/domain/world/dynamic_process_store.gd")
+const ActorStateStore = preload("res://src/domain/actors/actor_state_store.gd")
+const ActorRelationshipStore = preload("res://src/domain/actors/actor_relationship_store.gd")
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
+const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
+const RelationBootstrapSeed = preload("res://src/application/bootstrap/relation_bootstrap_seed.gd")
+const BeliefBootstrapSeed = preload("res://src/application/bootstrap/belief_bootstrap_seed.gd")
+const IntentionBootstrapSeed = preload("res://src/application/bootstrap/intention_bootstrap_seed.gd")
+const ProjectBootstrapSeed = preload("res://src/application/bootstrap/project_bootstrap_seed.gd")
+const AssociationBootstrapSeed = preload("res://src/application/bootstrap/association_bootstrap_seed.gd")
+const HabitBootstrapSeed = preload("res://src/application/bootstrap/habit_bootstrap_seed.gd")
+const EpisodeBootstrapSeed = preload("res://src/application/bootstrap/episode_bootstrap_seed.gd")
+const PresenceBootstrapSeed = preload("res://src/application/bootstrap/presence_bootstrap_seed.gd")
+const DynamicProcessBootstrapSeed = preload("res://src/application/bootstrap/dynamic_process_bootstrap_seed.gd")
+const ActorStateBootstrapSeed = preload("res://src/application/bootstrap/actor_state_bootstrap_seed.gd")
+const ActorRelationshipBootstrapSeed = preload("res://src/application/bootstrap/actor_relationship_bootstrap_seed.gd")
+
+## Owner stores persisted by another snapshot service.
+const PERSISTED_ELSEWHERE := {
+	"res://src/domain/director/director_state_store.gd": "DirectorPlayerSnapshotService",
+}
+
+
+class Section:
+	extends RefCounted
+	## Property name in SimulationOwnerSet, and in RestoredSimulationState.
+	var owner: StringName
+	var restored_as: StringName
+	## The snapshot keys this owner writes.
+	var keys: Array[String]
+	## (owner, codec) -> {key: value}
+	var capture: Callable
+	## (snapshot, definition, codec, context) -> void
+	var decode: Callable
+	## () -> the empty owner captured when a caller has none; may give null.
+	var empty: Callable
+
+	func _init(p_owner: StringName, p_keys: Array[String], p_capture: Callable, p_decode: Callable, p_empty: Callable, p_restored_as: StringName = &"") -> void:
+		owner = p_owner
+		restored_as = p_owner if p_restored_as == &"" else p_restored_as
+		keys = p_keys
+		capture = p_capture
+		decode = p_decode
+		empty = p_empty
+
+
+static func all() -> Array:
+	var none := func(): return null
+	return [
+		Section.new(&"entities", ["entities"], _capture_entities, _decode_entities, none),
+		Section.new(&"relations", ["relations"], _capture_relations, _decode_relations, none),
+		Section.new(&"wilson_world_state", ["wilson_world"], _capture_wilson_world, _decode_wilson_world, none),
+		Section.new(&"wilson_body_state", ["wilson_body"], _capture_wilson_body, _decode_wilson_body, none, &"wilson_body"),
+		Section.new(&"beliefs", ["beliefs"], _capture_beliefs, _decode_beliefs, none),
+		Section.new(&"current_intention", ["current_intention", "wants"], _capture_intentions, _decode_intentions, none),
+		Section.new(&"drives", ["drives", "felt_needs"], _capture_drives, _decode_drives, DriveState.new),
+		Section.new(&"projects", ["projects"], _capture_projects, _decode_projects, ProjectStore.new),
+		Section.new(&"project_ideas", ["project_ideas"], _capture_project_ideas, _decode_project_ideas, ProjectIdeaStore.new),
+		Section.new(&"associations", ["associations"], _capture_associations, _decode_associations, AssociationStore.new),
+		Section.new(&"habits", ["habits"], _capture_habits, _decode_habits, HabitStore.new),
+		Section.new(&"episodes", ["episodes"], _capture_episodes, _decode_episodes, EpisodeStore.new),
+		Section.new(&"presence", ["presence"], _capture_presence, _decode_presence, PresenceRelationship.new),
+		Section.new(&"environment", ["environment"], _capture_environment, _decode_environment, EnvironmentState.new),
+		Section.new(&"dynamic_processes", ["dynamic_processes"], _capture_dynamic_processes, _decode_dynamic_processes, DynamicProcessStore.new),
+		Section.new(&"actors", ["actors", "site_waits"], _capture_actors, _decode_actors, ActorStateStore.new),
+		Section.new(&"actor_relationships", ["actor_relationships"], _capture_actor_relationships, _decode_actor_relationships, ActorRelationshipStore.new),
+		Section.new(&"run_random", ["run_random"], _capture_run_random, _decode_run_random, RunRandomState.new),
+		Section.new(&"traits", ["traits"], _capture_traits, _decode_traits, none),
+		Section.new(&"experience", ["experience"], _capture_experience, _decode_experience, ExperienceLedger.new),
+		Section.new(&"emotions", ["emotions"], _capture_emotions, _decode_emotions, none),
+		Section.new(&"suspicions", ["suspicions"], _capture_suspicions, _decode_suspicions, SuspicionStore.new),
+	]
+
+
+static func _capture_entities(store, codec) -> Dictionary:
+	var result: Array = []
+	for entity in store.snapshot_entries():
+		result.append({
+			"id": codec.encode(entity.id),
+			"type_id": codec.encode(entity.type_id),
+			"place_id": codec.encode(entity.place_id),
+			"point": _point(entity.point),
+			"lifecycle": entity.lifecycle,
+			"quantity": codec.encode(entity.quantity),
+			"state_overrides": codec.encode(entity.state_overrides()),
+		})
+	return {"entities": result}
+
+
+static func _decode_entities(snapshot: Dictionary, definition, codec, _context: Dictionary) -> void:
+	for record in snapshot.get("entities", []):
+		definition.entity_seeds.append(EntityBootstrapSeed.new(codec.decode(record["id"]), codec.decode(record["type_id"]), codec.decode(record["place_id"]), int(record["lifecycle"]), codec.decode(record["state_overrides"]), codec.decode(record["quantity"])))
+		definition.entity_seeds.back().point = _read_point(record["point"])
+
+
+static func _capture_relations(relation_store, codec) -> Dictionary:
+	var result: Array = []
+	for relation in relation_store.snapshot_entries():
+		result.append({
+			"relation_type": codec.encode(relation.relation_type),
+			"subject": codec.encode(relation.subject),
+			"object": codec.encode(relation.object),
+			"qualifier": codec.encode(relation.qualifier),
+		})
+	return {"relations": result}
+
+
+static func _decode_relations(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("relations", []):
+		definition.relation_seeds.append(RelationBootstrapSeed.new(codec.decode(record["relation_type"]), codec.decode(record["subject"]), codec.decode(record["object"]), codec.decode(record["qualifier"])))
+
+
+static func _capture_wilson_world(state, codec) -> Dictionary:
+	return {"wilson_world": {"place_id": codec.encode(state.place_id), "point": _point(state.point)}}
+
+
+static func _decode_wilson_world(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	definition.wilson_point = _read_point(snapshot["wilson_world"]["point"])
+
+
+static func _capture_wilson_body(body, _codec) -> Dictionary:
+	return {"wilson_body": {"vitality": 1.0 if body == null else float(body.vitality)}}
+
+
+static func _decode_wilson_body(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	var record = snapshot.get("wilson_body")
+	assert(record is Dictionary and record.has("vitality"), "Snapshot missing Wilson body state")
+	definition.wilson_body_vitality = float(record["vitality"])
+
+
+static func _capture_beliefs(belief_store, codec) -> Dictionary:
+	var result: Array = []
+	for entry in belief_store.snapshot_entries():
+		result.append({
+			"claim": codec.encode(entry.proposition.claim),
+			"confidence": entry.confidence,
+			"evidence_count": entry.evidence_count,
+			"last_source_execution_id": String(entry.last_source_execution_id),
+			"last_modality": String(entry.last_modality),
+			"observed_age": entry.observed_age,
+			"missing": entry.missing,
+			"searched": entry.searched.duplicate(),
+			"point": _point(entry.point),
+		})
+	return {"beliefs": result}
+
+
+static func _decode_beliefs(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("beliefs", []):
+		definition.belief_seeds.append(BeliefBootstrapSeed.new(BeliefProposition.new(codec.decode(record["claim"])), float(record["confidence"]), int(record["evidence_count"]), StringName(record.get("last_source_execution_id", "")), StringName(record.get("last_modality", "")), float(record.get("observed_age", 0.0)), bool(record.get("missing", false)), record.get("searched", [])))
+		definition.belief_seeds.back().point = _read_point(record["point"])
+
+
+static func _capture_intentions(store, codec) -> Dictionary:
+	var current = null
+	if store.has_current():
+		var held = store.current()
+		current = {
+			"intention_id": codec.encode(held.intention_id),
+			"bindings": _encode_binding(held.bindings, codec),
+			"selected_step_id": String(held.selected_step_id),
+			"steps": held.steps.map(func(step): return {
+				"kind": step.kind,
+				"role": String(step.role_name),
+				"resolution_id": String(step.resolution_id),
+				"time_limit": step.time_limit,
+			}),
+			"step_elapsed": held.step_elapsed,
+		}
+	return {
+		"current_intention": current,
+		"wants": store.snapshot_entries()["wants"].map(func(want): return {
+			"intention_id": codec.encode(want.intention_id),
+			"bindings": _encode_binding(want.bindings, codec),
+			"reason": String(want.reason),
+			"strength": want.strength,
+			"age": want.age,
+			"facts": want.facts.duplicate(),
+		}),
+	}
+
+
+static func _decode_intentions(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	var intention_record = snapshot.get("current_intention")
+	if intention_record != null:
+		var steps: Array = []
+		for record in intention_record["steps"]:
+			steps.append(ActivityStep.new(int(record["kind"]), StringName(record["role"]), StringName(record["resolution_id"]), float(record["time_limit"])))
+		definition.intention_seed = IntentionBootstrapSeed.new(codec.decode(intention_record["intention_id"]), _decode_binding(intention_record["bindings"], codec), StringName(intention_record["selected_step_id"]), steps, float(intention_record["step_elapsed"]))
+	assert(snapshot.get("wants") is Array, "Snapshot missing agenda wants")
+	for record in snapshot["wants"]:
+		definition.want_seeds.append(AgendaWant.new(
+			codec.decode(record["intention_id"]), _decode_binding(record["bindings"], codec), StringName(record["reason"]),
+			float(record["strength"]), record["facts"], float(record["age"])
+		))
+
+
+static func _capture_drives(drives, _codec) -> Dictionary:
+	var values: Dictionary = {}
+	for drive_id in drives.need_ids():
+		values[String(drive_id)] = drives.value(drive_id)
+	return {"drives": values, "felt_needs": drives.felt_needs().map(func(need_id): return String(need_id))}
+
+
+static func _decode_drives(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	var record = snapshot.get("drives")
+	assert(record is Dictionary, "Snapshot missing Wilson drive state")
+	var needs = context["needs"]
+	assert(record.size() == needs.ids().size(), "Drive snapshot does not match the content's needs")
+	for drive_id in needs.ids():
+		var key: String = String(drive_id)
+		assert(record.has(key), "Drive snapshot missing %s" % key)
+		definition.drive_values[drive_id] = float(record[key])
+	assert(snapshot.get("felt_needs") is Array, "Snapshot missing felt needs")
+	definition.felt_needs = snapshot["felt_needs"].map(func(name): return StringName(name))
+
+
+static func _capture_projects(project_store, codec) -> Dictionary:
+	var result: Array = []
+	for project in project_store.snapshot_entries():
+		result.append({
+			"id": codec.encode(project.id),
+			"definition_id": codec.encode(project.definition_id),
+			"lifecycle": project.lifecycle,
+			"subject_bindings": _encode_binding(project.subject_bindings, codec),
+			"contribution_count": project.contribution_count,
+			"interest": project.interest,
+			"idle_seconds": project.idle_seconds,
+			"revive_wait": project.revive_wait,
+			"slots_held": project.slots_held.map(func(slot_id): return String(slot_id)),
+			"away_from_site": project.away_from_site,
+			"setbacks": project.setbacks,
+		})
+	return {"projects": result}
+
+
+static func _decode_projects(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("projects", []):
+		var seed_record = ProjectBootstrapSeed.new(codec.decode(record["id"]), codec.decode(record["definition_id"]), _decode_binding(record["subject_bindings"], codec), int(record["lifecycle"]), int(record["contribution_count"]))
+		seed_record.interest = float(record["interest"])
+		seed_record.idle_seconds = float(record["idle_seconds"])
+		seed_record.revive_wait = float(record["revive_wait"])
+		seed_record.slots_held = record["slots_held"].map(func(name): return StringName(name))
+		seed_record.away_from_site = bool(record["away_from_site"])
+		seed_record.setbacks = int(record["setbacks"])
+		definition.project_seeds.append(seed_record)
+
+
+static func _capture_project_ideas(store, codec) -> Dictionary:
+	return {"project_ideas": {"wait": store.wait, "ideas": store.snapshot_entries().map(func(idea): return {
+		"definition_id": codec.encode(idea.definition_id),
+		"inspiration": codec.encode(idea.inspiration),
+		"status": idea.status,
+		"failures": idea.failures,
+		"guesses": _named(idea.guesses),
+		"tried": _named(idea.tried),
+	})}}
+
+
+static func _decode_project_ideas(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	assert(snapshot.get("project_ideas") is Dictionary, "Snapshot missing project ideas")
+	var idea_record: Dictionary = snapshot["project_ideas"]
+	var ideas: Array = []
+	for record in idea_record["ideas"]:
+		var idea = ProjectIdeaStore.Idea.new(
+			codec.decode(record["definition_id"]), codec.decode(record["inspiration"]), int(record["status"]))
+		idea.failures = int(record["failures"])
+		for slot_id in record["guesses"]:
+			idea.guesses[StringName(slot_id)] = String(record["guesses"][slot_id])
+		for slot_id in record["tried"]:
+			idea.tried[StringName(slot_id)] = Array(record["tried"][slot_id]).duplicate()
+		ideas.append(idea)
+	definition.project_ideas = {"wait": float(idea_record["wait"]), "ideas": ideas}
+
+
+static func _capture_associations(association_store, codec) -> Dictionary:
+	var result: Array = []
+	for entry in association_store.snapshot_entries():
+		result.append({
+			"subject": codec.encode(entry["subject"]),
+			"valence": entry["valence"],
+			"attachment": entry["attachment"],
+			"evidence_count": entry["evidence_count"],
+			"last_source_execution_id": String(entry["last_source_execution_id"]),
+		})
+	return {"associations": result}
+
+
+static func _decode_associations(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("associations", []):
+		definition.association_seeds.append(AssociationBootstrapSeed.new(codec.decode(record["subject"]), float(record["valence"]), float(record["attachment"]), int(record["evidence_count"]), StringName(record.get("last_source_execution_id", ""))))
+
+
+static func _capture_habits(habit_store, codec) -> Dictionary:
+	var result: Array = []
+	for entry in habit_store.snapshot_entries():
+		result.append({
+			"cue_id": String(entry["cue_id"]),
+			"intention_id": codec.encode(entry["intention_id"]),
+			"bindings": _encode_binding(entry["bindings"], codec),
+			"strength": entry["strength"],
+			"evidence_count": entry["evidence_count"],
+			"last_source_execution_id": String(entry["last_source_execution_id"]),
+		})
+	return {"habits": result}
+
+
+static func _decode_habits(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("habits", []):
+		definition.habit_seeds.append(HabitBootstrapSeed.new(StringName(record["cue_id"]), codec.decode(record["intention_id"]), _decode_binding(record["bindings"], codec), float(record["strength"]), int(record["evidence_count"]), StringName(record.get("last_source_execution_id", ""))))
+
+
+static func _capture_episodes(episode_store, codec) -> Dictionary:
+	var result: Array = []
+	for entry in episode_store.snapshot_entries():
+		result.append({
+			"claim": codec.encode(entry["claim"]),
+			"importance": entry["importance"],
+			"source_execution_id": String(entry["source_execution_id"]),
+			"modality": String(entry["modality"]),
+			"sequence": entry["sequence"],
+		})
+	return {"episodes": result}
+
+
+static func _decode_episodes(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("episodes", []):
+		definition.episode_seeds.append(EpisodeBootstrapSeed.new(codec.decode(record["claim"]), float(record["importance"]), StringName(record["source_execution_id"]), StringName(record["modality"]), int(record["sequence"])))
+
+
+static func _capture_presence(presence, codec) -> Dictionary:
+	return {"presence": {
+		"presence_belief": presence.presence_belief,
+		"trust": presence.trust,
+		"dependency": presence.dependency,
+		"evidence_count": presence.evidence_count,
+		"last_source_execution_id": String(presence.last_source_execution_id),
+	}}
+
+
+static func _decode_presence(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	var record = snapshot.get("presence")
+	assert(record is Dictionary, "Snapshot missing Presence relationship")
+	definition.presence_seed = PresenceBootstrapSeed.new(float(record["presence_belief"]), float(record["trust"]), float(record["dependency"]), int(record["evidence_count"]), StringName(record.get("last_source_execution_id", "")))
+
+
+static func _capture_environment(environment, codec) -> Dictionary:
+	return {"environment": {
+		"weather": String(environment.weather),
+		"daylight_phase": String(environment.daylight_phase),
+		"weather_elapsed": environment.weather_elapsed,
+		"weather_planned_duration": environment.weather_planned_duration,
+		"weather_transition_index": environment.weather_transition_index,
+	}}
+
+
+static func _decode_environment(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	var record = snapshot.get("environment")
+	assert(record is Dictionary, "Snapshot missing environment state")
+	assert(record.has("weather_elapsed"), "Snapshot missing procedural weather elapsed")
+	assert(record.has("weather_planned_duration"), "Snapshot missing procedural weather planned duration")
+	assert(record.has("weather_transition_index"), "Snapshot missing procedural weather transition index")
+	definition.environment_weather = StringName(record["weather"])
+	definition.environment_daylight_phase = StringName(record["daylight_phase"])
+	definition.environment_weather_elapsed = float(record["weather_elapsed"])
+	definition.environment_weather_planned_duration = float(record["weather_planned_duration"])
+	definition.environment_weather_transition_index = int(record["weather_transition_index"])
+
+
+static func _capture_dynamic_processes(dynamic_process_store, codec) -> Dictionary:
+	var result: Array = []
+	for process in dynamic_process_store.snapshot_entries():
+		result.append({
+			"id": String(process.id),
+			"definition_id": String(process.definition_id),
+			"subject": codec.encode(process.subject),
+			"lifecycle": process.lifecycle,
+			"elapsed": process.elapsed,
+		})
+	return {"dynamic_processes": result}
+
+
+static func _decode_dynamic_processes(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("dynamic_processes", []):
+		definition.dynamic_process_seeds.append(DynamicProcessBootstrapSeed.new(StringName(record["id"]), StringName(record["definition_id"]), codec.decode(record["subject"]), int(record["lifecycle"]), float(record["elapsed"])))
+
+
+static func _capture_actors(actor_state_store, codec) -> Dictionary:
+	var result: Array = []
+	for state in actor_state_store.snapshot_entries():
+		result.append({
+			"actor": codec.encode(state.actor),
+			"profile_id": String(state.profile_id),
+			"mode": String(state.mode),
+			"decision_cooldown": state.decision_cooldown,
+			"last_rule_id": String(state.last_rule_id),
+			"act_cooldown": state.act_cooldown,
+			"act_count": state.act_count,
+		})
+		# Written only during a walk: content without points never has one.
+		if state.walk_to != null:
+			result.back()["walk"] = {
+				"to": _point(state.walk_to), "act": String(state.walk_act),
+				"target": null if state.walk_target == null else codec.encode(state.walk_target),
+			}
+	return {"actors": result, "site_waits": actor_state_store.site_waits().map(func(record): return {
+		"site": codec.encode(record["site"]), "wait": record["wait"],
+	})}
+
+
+static func _decode_actors(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("actors", []):
+		var actor_seed = ActorStateBootstrapSeed.new(
+			codec.decode(record["actor"]),
+			StringName(record["profile_id"]),
+			StringName(record["mode"]),
+			float(record["decision_cooldown"]),
+			StringName(record.get("last_rule_id", ""))
+		)
+		actor_seed.act_cooldown = float(record["act_cooldown"])
+		actor_seed.act_count = int(record["act_count"])
+		var walk = record.get("walk")
+		if walk != null:
+			actor_seed.walk_to = _read_point(walk["to"])
+			actor_seed.walk_target = null if walk["target"] == null else codec.decode(walk["target"])
+			actor_seed.walk_act = StringName(walk["act"])
+		definition.actor_state_seeds.append(actor_seed)
+	assert(snapshot.get("site_waits") is Array, "Snapshot missing site waits")
+	definition.site_waits = snapshot["site_waits"].map(func(record): return {
+		"site": codec.decode(record["site"]), "wait": float(record["wait"]),
+	})
+
+
+static func _capture_actor_relationships(actor_relationship_store, codec) -> Dictionary:
+	var result: Array = []
+	for entry in actor_relationship_store.snapshot_entries():
+		result.append({
+			"actor": codec.encode(entry["actor"]),
+			"subject": codec.encode(entry["subject"]),
+			"affinity": entry["affinity"],
+			"evidence_count": entry["evidence_count"],
+			"last_source_execution_id": String(entry["last_source_execution_id"]),
+		})
+	return {"actor_relationships": result}
+
+
+static func _decode_actor_relationships(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	for record in snapshot.get("actor_relationships", []):
+		definition.actor_relationship_seeds.append(ActorRelationshipBootstrapSeed.new(
+			codec.decode(record["actor"]),
+			codec.decode(record["subject"]),
+			float(record["affinity"]),
+			int(record["evidence_count"]),
+			StringName(record.get("last_source_execution_id", ""))
+		))
+
+
+## The run seed is a 64-bit integer that JSON numbers cannot always carry exactly,
+## so it is persisted as a decimal string.
+static func _capture_run_random(run_random, _codec) -> Dictionary:
+	return {"run_random": {"run_seed": str(run_random.run_seed), "decision_number": run_random.decision_number}}
+
+
+## The decision counter is not part of the definition: the bootstrapper takes it
+## beside it, from context["run_random"].
+static func _decode_run_random(snapshot: Dictionary, _definition, _codec, context: Dictionary) -> void:
+	var record = snapshot.get("run_random")
+	assert(record is Dictionary and record.has("run_seed") and record.has("decision_number"), "Snapshot missing run random state")
+	context["run_random"] = RunRandomState.new(String(record["run_seed"]).to_int(), int(record["decision_number"]))
+
+
+static func _capture_traits(traits, _codec) -> Dictionary:
+	return {"traits": null if traits == null else traits.to_record()}
+
+
+static func _decode_traits(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	assert(snapshot.has("traits"), "Snapshot missing Wilson traits")
+	if snapshot["traits"] != null:
+		definition.traits = TraitProfile.from_record(snapshot["traits"])
+
+
+static func _capture_experience(experience, _codec) -> Dictionary:
+	return {"experience": experience.to_record()}
+
+
+static func _decode_experience(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	assert(snapshot.get("experience") is Dictionary, "Snapshot missing experience ledger")
+	definition.experience = snapshot["experience"].duplicate(true)
+
+
+static func _capture_emotions(emotion_store, codec) -> Dictionary:
+	return {"emotions": [] if emotion_store == null else emotion_store.snapshot_entries().map(func(state): return {
+		"emotion": String(state.emotion),
+		"appraisal": String(state.appraisal),
+		"peak": state.peak,
+		"age": state.age,
+		"fade": state.fade,
+		"subject": null if state.subject == null else codec.encode(state.subject),
+		"kind": String(state.kind),
+		"action": String(state.action),
+		"harm": state.harm,
+		"answered": state.answered,
+	})}
+
+
+static func _decode_emotions(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	assert(snapshot.get("emotions") is Array, "Snapshot missing emotions")
+	for record in snapshot["emotions"]:
+		var state = EmotionState.new()
+		state.emotion = StringName(record["emotion"])
+		state.appraisal = StringName(record["appraisal"])
+		state.peak = float(record["peak"])
+		state.age = float(record["age"])
+		state.fade = float(record["fade"])
+		state.subject = null if record["subject"] == null else codec.decode(record["subject"])
+		state.kind = StringName(record["kind"])
+		state.action = StringName(record["action"])
+		state.harm = float(record["harm"])
+		state.answered = bool(record["answered"])
+		definition.emotion_seeds.append(state)
+
+
+static func _capture_suspicions(store, codec) -> Dictionary:
+	var entries: Array = []
+	for entry in store.snapshot_entries()["entries"]:
+		entries.append({
+			"subject": codec.encode(entry.subject),
+			"anomaly": String(entry.anomaly),
+			"cause": String(entry.cause),
+			"actor": null if entry.actor == null else codec.encode(entry.actor),
+			"confidence": entry.confidence,
+			"confirmed": entry.confirmed,
+		})
+	var actors: Array = []
+	for record in store.snapshot_entries()["actors"]:
+		actors.append({"actor": codec.encode(record["actor"]), "takes": record["takes"]})
+	return {"suspicions": {"formed": store.formed, "entries": entries, "actors": actors}}
+
+
+static func _decode_suspicions(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
+	assert(snapshot.get("suspicions") is Dictionary, "Snapshot missing suspicions")
+	var suspicion_record: Dictionary = snapshot["suspicions"]
+	var hunches: Array = []
+	for record in suspicion_record["entries"]:
+		hunches.append(SuspicionStore.Entry.new(
+			codec.decode(record["subject"]), StringName(record["anomaly"]), StringName(record["cause"]),
+			null if record["actor"] == null else codec.decode(record["actor"]),
+			float(record["confidence"]), bool(record["confirmed"])
+		))
+	var actors_seen: Array = []
+	for record in suspicion_record["actors"]:
+		actors_seen.append({"actor": codec.decode(record["actor"]), "takes": int(record["takes"])})
+	definition.suspicions = {"formed": int(suspicion_record["formed"]), "entries": hunches, "actors": actors_seen}
+
+
+static func _point(point):
+	return null if point == null else [point.x, point.y]
+
+
+static func _read_point(record):
+	return null if record == null else Vector2(float(record[0]), float(record[1]))
+
+
+static func _named(by_slot: Dictionary) -> Dictionary:
+	var result := {}
+	for slot_id in by_slot:
+		result[String(slot_id)] = by_slot[slot_id]
+	return result
+
+
+static func _encode_binding(binding, codec) -> Array:
+	var result: Array = []
+	for role_name in binding.role_names():
+		result.append({"role": String(role_name), "subject": codec.encode(binding.get_subject(role_name))})
+	return result
+
+
+static func _decode_binding(records: Array, codec):
+	var binding = RoleBinding.new()
+	for record in records:
+		binding.bind(StringName(record["role"]), codec.decode(record["subject"]))
+	return binding
