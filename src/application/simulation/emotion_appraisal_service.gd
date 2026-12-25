@@ -21,6 +21,9 @@ const FULL_EFFORT_TRIES := 3.0
 const PURSUED_STAKE := 0.5
 const ASSOCIATION_SCALE := 0.5
 const BLAME := -0.2
+## A hunch weaker than this angers nobody.
+const SUSPICION_FROM := 0.3
+const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 
 var _emotions
 var _content
@@ -60,6 +63,28 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 		if believed == null:
 			believed = BelievedWorld.new(_beliefs)
 		_appraise_other(observed, actor, believed, raised)
+	return raised
+
+
+## `hunches` newly blame someone for a missing thing. A strong one about a known
+## actor or the unseen presence, over a thing he cares about or pursues, raises a
+## weaker emotion than seeing it would, and leaves no lasting association.
+func appraise_suspicions(hunches: Array) -> Array:
+	var raised: Array = []
+	for hunch in hunches:
+		if hunch.confidence < SUSPICION_FROM \
+				or (hunch.cause != SuspicionStore.KNOWN_ACTOR and hunch.cause != SuspicionStore.UNSEEN_PRESENCE):
+			continue
+		var association = _associations.get_association(hunch.subject)
+		var stake: float = 0.0 if association == null else float(association["attachment"])
+		if _pursues(hunch.subject):
+			stake = maxf(stake, PURSUED_STAKE)
+		if stake <= 0.0:
+			continue
+		# The presence is no thing in the world, so the emotion is about it by name.
+		var about: Array = [null, SuspicionStore.UNSEEN_PRESENCE, &"", 0.0] if hunch.actor == null \
+				else [hunch.actor, BelievedWorld.new(_beliefs).kind_of(hunch.actor), &"", 0.0]
+		_raise(Emotion.SUSPECTED, stake, hunch.actor, raised, about)
 	return raised
 
 
@@ -138,7 +163,7 @@ func _raise_on_event(appraisal: StringName, event: StringName, times: int, stake
 
 
 func _apply(definition, appraisal: StringName, stake: float, felt_about, raised: Array, about: Array) -> void:
-	var association = _associations.get_association(felt_about)
+	var association = null if felt_about == null else _associations.get_association(felt_about)
 	var valence: float = 0.0 if association == null else float(association["valence"])
 	var pleasant: bool = appraisal == Emotion.BETTER_THAN_EXPECTED or appraisal == Emotion.REACHED_AFTER_EFFORT
 	var scale := 1.0 + ASSOCIATION_SCALE * maxf(0.0, valence if pleasant else -valence)

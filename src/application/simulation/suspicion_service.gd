@@ -39,6 +39,8 @@ var _content
 var _random
 var _growth: float
 var _actor_role: StringName
+## Hunches that came to blame someone he did not see do it, in this step.
+var _blamed: Array = []
 
 
 func _init(store, beliefs, presence, content, run_random, presence_growth: float, actor_role: StringName = &"actor") -> void:
@@ -54,8 +56,10 @@ func _init(store, beliefs, presence, content, run_random, presence_growth: float
 
 
 ## `learning_result` is this step's BeliefLearningCoordinator result and `records`
-## the ExperienceRecorder entries of his own acts.
-func process(perception_result, learning_result: Dictionary, records: Array) -> void:
+## the ExperienceRecorder entries of his own acts. Returns the hunches that newly
+## blame someone without his having seen the act.
+func process(perception_result, learning_result: Dictionary, records: Array) -> Array:
+	_blamed = []
 	for observed in perception_result.observed_events:
 		_witness(observed)
 	for evidence in perception_result.evidence:
@@ -67,6 +71,7 @@ func process(perception_result, learning_result: Dictionary, records: Array) -> 
 			_wonder(record["bindings"].get_subject(&"target"), Store.WINDFALL, true)
 	for subject in learning_result.get("expectation_mismatches", []):
 		_wonder(subject, Store.MISSING, false)
+	return _blamed
 
 
 ## Seeing the act settles who.
@@ -95,7 +100,10 @@ func _located(claim) -> void:
 	# Whoever holds it, other than him, is an actor.
 	if LOCATION_HOLDERS.has(claim.semantic_id.value) and claim.object.kind == RuntimeWorldRef.Kind.ENTITY:
 		_store.remember_actor(claim.object)
-		_store.put(Store.Entry.new(claim.subject, Store.MISSING, Store.KNOWN_ACTOR, claim.object, 1.0, true))
+		var found = Store.Entry.new(claim.subject, Store.MISSING, Store.KNOWN_ACTOR, claim.object, 1.0, true)
+		_store.put(found)
+		if entry.actor == null or not entry.actor.equals(claim.object):
+			_blamed.append(found)
 		return
 	_store.remove(claim.subject)
 	if entry.cause == Store.UNSEEN_PRESENCE:
@@ -123,7 +131,10 @@ func _wonder(subject, anomaly: StringName, own_act: bool) -> void:
 		if remaining < 0.0:
 			drawn = candidate
 			break
-	_store.put(Store.Entry.new(subject, anomaly, drawn[0], drawn[1], drawn[2] / total))
+	var entry = Store.Entry.new(subject, anomaly, drawn[0], drawn[1], drawn[2] / total)
+	_store.put(entry)
+	if anomaly == Store.MISSING and (entry.cause == Store.KNOWN_ACTOR or entry.cause == Store.UNSEEN_PRESENCE):
+		_blamed.append(entry)
 	if drawn[0] == Store.UNSEEN_PRESENCE:
 		_credit(PRESENCE_CREDIT, PRESENCE_TRUST if anomaly == Store.WINDFALL else -PRESENCE_TRUST)
 

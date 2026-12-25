@@ -507,7 +507,7 @@ A consumable stock is either the entity quantity or a number property with a min
 
 ## Destruction
 
-The `destroy` outcome effect ends an entity: its lifecycle becomes destroyed and its relations are removed. The record stays, because beliefs, history and derived ids refer to it. No action can then be attempted with it and no effect may touch it. Wilson learns it is gone only by looking where it was (the place recorded on the entity); until then he believes what he last saw. The `detach` effect removes a thing's outgoing relations of one type, for example when a grown thing is picked.
+The `destroy` outcome effect ends an entity: its lifecycle becomes destroyed and its relations are removed. The record stays, because beliefs, history and derived ids refer to it. No action can then be attempted with it and no effect may touch it. Wilson learns it is gone only by looking where it was (the place recorded on the entity); until then he believes what he last saw. The `detach` effect removes a thing's outgoing relations of one type, for example when a grown thing is picked. The `release_held` effect removes what its subject holds or carries and leaves it where the holder is.
 
 ## Declaration
 

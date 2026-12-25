@@ -27,6 +27,12 @@ func query(action_definition, bindings):
 			if _predicate_evaluator.has_ended(bindings.get_subject(role_name)):
 				return ActionAttemptabilityResult.rejected(&"participant_gone", ["Participant no longer exists: %s" % String(role_name)])
 
+	# Nothing another actor holds can be used.
+	if bindings.has(&"actor") and _predicate_evaluator.has_method("held_by_other"):
+		for role_name in bindings.role_names():
+			if role_name != &"actor" and _predicate_evaluator.held_by_other(bindings.get_subject(role_name), bindings.get_subject(&"actor")):
+				return ActionAttemptabilityResult.rejected(&"held_by_another", ["Another actor holds: %s" % String(role_name)])
+
 	var evaluation = _predicate_evaluator.evaluate(action_definition.requirements, bindings)
 	if not evaluation.passed:
 		return ActionAttemptabilityResult.rejected(&"requirements_failed", evaluation.diagnostics)
