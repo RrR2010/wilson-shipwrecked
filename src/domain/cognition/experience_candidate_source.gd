@@ -15,6 +15,7 @@ const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
+const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
@@ -124,8 +125,8 @@ func _resolution_of(action_id):
 	return null
 
 
-## Distinct subjects per role; a subject already known not to fit a role alone
-## is not tried in it.
+## Distinct subjects per role; a subject that could not complete a plan in a role,
+## whatever fills the others, takes none of that role's places.
 func _bindings(action, roles: Array, subjects: Array, evaluator) -> Array:
 	var result: Array = [RoleBinding.new()]
 	for role in roles:
@@ -133,7 +134,7 @@ func _bindings(action, roles: Array, subjects: Array, evaluator) -> Array:
 		for subject in subjects:
 			var probe = RoleBinding.new()
 			probe.bind(role, subject)
-			if not _refutes(action.requirements, probe, evaluator):
+			if not _rules_out(action.requirements, probe, evaluator):
 				fillers.append(subject)
 		fillers = _rotate(fillers, MAX_FILLERS_PER_ROLE)
 		var next: Array = []
@@ -148,13 +149,32 @@ func _bindings(action, roles: Array, subjects: Array, evaluator) -> Array:
 	return result
 
 
-## True when the bound roles already make the requirement false, whatever fills
-## the others. Holding is left out: fetching can change it.
-func _refutes(predicate, bindings, evaluator) -> bool:
+## True when the bound roles already keep the requirement from being TRUE, which a
+## plan needs: a condition about them alone that is false or unknown stays so
+## whatever fills the others. Holding is left out: fetching can change it.
+func _rules_out(predicate, bindings, evaluator) -> bool:
 	var assumed := {}
 	for held in evaluator.actor_relations(predicate):
 		assumed["%s|%s" % held] = true
-	return evaluator.evaluate(predicate, bindings, assumed) == Evaluator.Truth.FALSE
+	return _never_true(predicate, bindings, evaluator, assumed)
+
+
+func _never_true(predicate, bindings, evaluator, assumed: Dictionary) -> bool:
+	var fails := func(child): return _never_true(child, bindings, evaluator, assumed)
+	match predicate.kind:
+		RequirementPredicate.Kind.ALL_OF:
+			return predicate.children.any(fails)
+		RequirementPredicate.Kind.ANY_OF:
+			return predicate.children.all(fails)
+	return _is_settled(predicate, bindings) and evaluator.evaluate(predicate, bindings, assumed) != Evaluator.Truth.TRUE
+
+
+## Every role the condition speaks of is bound, the actor's aside.
+func _is_settled(predicate, bindings) -> bool:
+	for role in [predicate.role_name, predicate.other_role_name]:
+		if role != &"" and role != _actor_role and not bindings.has(role):
+			return false
+	return predicate.children.all(func(child): return _is_settled(child, bindings))
 
 
 ## Steps of the activity, or null when the act is not attemptable as he believes.

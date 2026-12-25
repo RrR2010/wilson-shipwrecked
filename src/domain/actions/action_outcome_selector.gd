@@ -14,9 +14,10 @@ var _predicate_evaluator
 var _property_values
 var _run_random
 var _transformations
+var _assemblies
 
 
-func _init(predicate_evaluator, property_values, run_random, transformations = null) -> void:
+func _init(predicate_evaluator, property_values, run_random, transformations = null, assemblies = null) -> void:
 	assert(predicate_evaluator != null, "ActionOutcomeSelector requires predicate evaluator")
 	assert(property_values != null, "ActionOutcomeSelector requires property values")
 	assert(run_random != null, "ActionOutcomeSelector requires RunRandomState")
@@ -24,6 +25,12 @@ func _init(predicate_evaluator, property_values, run_random, transformations = n
 	_property_values = property_values
 	_run_random = run_random
 	_transformations = transformations
+	_assemblies = assemblies
+
+
+## Whether assembly lets this outcome happen: parts fit, and no part is taken on its own.
+func allowed_by_assembly(outcome, bindings) -> bool:
+	return _assemblies == null or outcome.effects.all(func(effect): return _assemblies.refusal(effect, bindings) == "")
 
 
 func select(outcomes: Array, bindings, execution_id: StringName):
@@ -31,7 +38,7 @@ func select(outcomes: Array, bindings, execution_id: StringName):
 		var outcome = outcomes[index]
 		if outcome.condition != null and not _predicate_evaluator.evaluate(outcome.condition, bindings).passed:
 			continue
-		if not _has_forms(outcome, bindings):
+		if not allowed_by_assembly(outcome, bindings) or not _has_forms(outcome, bindings):
 			continue
 		if outcome.odds != null:
 			# Decision number 0 precedes the first decision, so these keys are the run's own.
@@ -47,7 +54,7 @@ func _has_forms(outcome, bindings) -> bool:
 	for effect in outcome.effects:
 		if effect.kind != ActionEffect.Kind.TRANSFORM:
 			continue
-		if _transformations == null or not bindings.has(effect.subject_role) \
-				or _transformations.find(bindings.get_subject(effect.subject_role), effect.value) == null:
+		var subject = bindings.get_subject(effect.subject_role) if _assemblies == null else _assemblies.subject_of(effect, bindings)
+		if _transformations == null or subject == null or _transformations.find(subject, effect.value) == null:
 			return false
 	return true

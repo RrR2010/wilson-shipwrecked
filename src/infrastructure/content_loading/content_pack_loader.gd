@@ -43,6 +43,10 @@ const WeakeningDefinition = preload("res://src/domain/content/weakening_definiti
 const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift"]
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
+const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots"]
+const SLOT_KEYS: Array[String] = ["id", "role", "accepted_component", "optional", "min_count", "max_count", "provides", "socket"]
+## Effects that may aim at a part of their subject with "part": slot id.
+const PART_EFFECTS: Array[String] = ["set_property", "change_property", "transform", "destroy"]
 const BY_PRODUCT_KEYS: Array[String] = ["result", "quantity", "properties"]
 const GROWTH_KEYS: Array[String] = [
 	"id", "product", "required_capability", "progress_property", "seconds_per_attempt", "relation",
@@ -311,28 +315,60 @@ func _load_assemblies(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("assemblies must be an Array")
 	for record in records:
 		if not (record is Dictionary) or not record.has("id"): return _shape_failure("assembly record requires id")
+		for key in record:
+			if not ASSEMBLY_KEYS.has(String(key)):
+				return _shape_failure("assembly has unknown field %s" % String(key))
+		if record.has("host") and not _is_name(record["host"]):
+			return _shape_failure("assembly host must be a non-empty string")
 		var raw_slots = record.get("slots", [])
 		if not (raw_slots is Array): return _shape_failure("assembly slots must be an Array")
 		var slots: Array = []
 		for slot_record in raw_slots:
 			if not (slot_record is Dictionary) or not slot_record.has("id") or not slot_record.has("role") or not slot_record.has("accepted_component"):
 				return _shape_failure("assembly slot requires id, role and accepted_component")
+			for key in slot_record:
+				if not SLOT_KEYS.has(String(key)):
+					return _shape_failure("assembly slot has unknown field %s" % String(key))
 			var predicate_result = _parse_predicate(slot_record["accepted_component"])
 			if not predicate_result.ok: return predicate_result
 			var optional := bool(slot_record.get("optional", false))
-			slots.append(AssemblySlotDefinition.new(
+			var slot = AssemblySlotDefinition.new(
 				DomainId.assembly_slot(StringName(slot_record["id"])),
 				DomainId.assembly_role(StringName(slot_record["role"])),
 				predicate_result.value,
 				int(slot_record.get("min_count", 0 if optional else 1)),
 				int(slot_record.get("max_count", 1)),
 				optional
-			))
+			)
+			var provides_result = _load_provides(slot_record, slot, record.has("host"))
+			if not provides_result.ok: return provides_result
+			slots.append(slot)
 		var result = registry.register_assembly_definition(AssemblyDefinition.new(
-			DomainId.assembly_definition(StringName(record["id"])), slots
+			DomainId.assembly_definition(StringName(record["id"])), slots,
+			DomainId.entity_type(StringName(record["host"])) if record.has("host") else null
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_assemblies_loaded")
+
+
+## What a slot lends the whole, and where presentation attaches the part.
+func _load_provides(record: Dictionary, slot, hosted: bool) -> MutationResult:
+	if record.has("socket"):
+		if not _is_name(record["socket"]) or not String(record["socket"]).begins_with("SOCKET_") or slot.max_count != 1:
+			return _shape_failure("socket must be a SOCKET_ name on a single-part slot")
+		slot.socket = StringName(record["socket"])
+	if not record.has("provides"):
+		return MutationResult.success(&"slot_provides_loaded")
+	var provides = record["provides"]
+	if not hosted or not (provides is Dictionary) or provides.keys().any(func(key): return not ["capabilities", "properties"].has(String(key))):
+		return _shape_failure("provides requires a hosted assembly and only capabilities and properties")
+	var capabilities = _capability_ids(provides.get("capabilities", []))
+	if not capabilities.ok: return capabilities
+	slot.provided_capabilities = capabilities.value
+	var properties = _string_name_array(provides.get("properties", []), "provided properties")
+	if not properties.ok: return properties
+	slot.provided_properties = properties.value.map(func(name): return DomainId.property(name))
+	return MutationResult.success(&"slot_provides_loaded")
 
 
 func _load_property_derivations(records, registry) -> MutationResult:
@@ -345,7 +381,9 @@ func _load_property_derivations(records, registry) -> MutationResult:
 		for input_record in record["inputs"]:
 			var input_result = _parse_property_input(input_record)
 			if not input_result.ok: return input_result
-			inputs.append(input_result.value)
+			var optional_result = _flag(input_record, "optional")
+			if not optional_result.ok: return optional_result
+			inputs.append(input_result.value.as_optional() if optional_result.value else input_result.value)
 		var result = registry.register_property_derivation_definition(PropertyDerivationDefinition.new(
 			StringName(record["id"]), inputs, DomainId.property(StringName(record["output"])), StringName(record["policy"])
 		))
@@ -1056,9 +1094,20 @@ func _parse_predicate(record) -> MutationResult:
 
 
 func _parse_effect(record) -> MutationResult:
+	if record is Dictionary and String(record.get("kind", "")) == "assemble":
+		return _parse_assemble(record)
 	if not (record is Dictionary) or not record.has("kind") or not record.has("subject_role"):
 		return _shape_failure("effect requires kind and subject_role")
 	var kind = String(record["kind"])
+	if record.has("part"):
+		if not PART_EFFECTS.has(kind) or not _is_name(record["part"]):
+			return _shape_failure("part names a slot, and only on %s" % ", ".join(PART_EFFECTS))
+		var whole: Dictionary = record.duplicate()
+		whole.erase("part")
+		var aimed = _parse_effect(whole)
+		if not aimed.ok: return aimed
+		aimed.value.on_part(DomainId.assembly_slot(StringName(record["part"])))
+		return aimed
 	match kind:
 		"set_property":
 			if not record.has("property") or not record.has("value"): return _shape_failure("set_property requires property/value")
@@ -1098,6 +1147,24 @@ func _parse_effect(record) -> MutationResult:
 				return _shape_failure("destroy requires exactly subject_role")
 			return MutationResult.success(&"effect_parsed", ActionEffect.new(ActionEffect.Kind.DESTROY, StringName(record["subject_role"])))
 	return MutationResult.failure(&"unknown_effect_kind", [kind])
+
+
+## {"kind": "assemble", "assembly": id, "parts": {slot id: role or [roles]}}
+func _parse_assemble(record: Dictionary) -> MutationResult:
+	var parts = record.get("parts")
+	if record.size() != 3 or not _is_name(record.get("assembly")) or not (parts is Dictionary) or parts.is_empty():
+		return _shape_failure("assemble requires exactly assembly and parts")
+	var roles_by_slot: Dictionary = {}
+	var first: StringName = &""
+	for slot_name in parts:
+		var roles = _string_name_array(parts[slot_name] if parts[slot_name] is Array else [parts[slot_name]], "assemble parts")
+		if not roles.ok: return roles
+		if roles.value.is_empty(): return _shape_failure("assemble slot needs a role")
+		roles_by_slot[StringName(slot_name)] = roles.value
+		if first == &"": first = roles.value[0]
+	return MutationResult.success(&"effect_parsed", ActionEffect.assemble(
+		DomainId.assembly_definition(StringName(record["assembly"])), first, roles_by_slot
+	))
 
 
 func _parse_relation_qualifier(value: Variant) -> MutationResult:

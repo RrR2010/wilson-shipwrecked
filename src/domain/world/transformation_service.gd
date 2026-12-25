@@ -121,15 +121,19 @@ func _transfer_relations(subject, definition, change_set) -> void:
 	for relation in touching:
 		var removed: bool = definition.relation_policies.get(relation.relation_type.key(), TransformationDefinition.RelationPolicy.KEEP) == TransformationDefinition.RelationPolicy.REMOVE
 		if not removed and relation.subject.equals(subject):
-			removed = not _slot_still_accepts(subject, relation.qualifier)
+			removed = not _slot_still_accepts(subject, relation.object, relation.qualifier)
 		if removed and _relations.remove_relation(relation).ok:
 			change_set.add(SemanticChange.relation_change(relation.subject, relation.relation_type, relation.object))
 
 
 ## A relation that fills an assembly slot needs the new form to fit some slot of that id.
-func _slot_still_accepts(component, qualifier: Variant) -> bool:
+func _slot_still_accepts(component, host, qualifier: Variant) -> bool:
 	if not (qualifier is DomainId) or qualifier.kind != DomainId.Kind.ASSEMBLY_SLOT:
 		return true
+	var holder = _entities.get_entity(host.id) if host.kind == RuntimeWorldRef.Kind.ENTITY else null
+	var own = null if holder == null else _content.hosted_assembly(holder.type_id)
+	if own != null and own.get_slot(qualifier) != null:
+		return _passes(own.get_slot(qualifier).accepted_component_predicate, &"component", component)
 	var found := false
 	for assembly in _content.assembly_definitions():
 		var slot = assembly.get_slot(qualifier)

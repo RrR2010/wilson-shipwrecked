@@ -10,6 +10,7 @@ const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
+const ActionOutcome = preload("res://src/domain/actions/action_outcome.gd")
 
 ## Owner-local mutation boundary for committed ActionOutcome effects.
 ## Prevalidation simulates relation presence and quantity values in effect order so
@@ -19,20 +20,25 @@ var _entities
 var _relations
 var _property_schema_query
 var _transformations
+var _assemblies
 
 
-func _init(entities, relations, property_schema_query = null, transformations = null) -> void:
+func _init(entities, relations, property_schema_query = null, transformations = null, assemblies = null) -> void:
 	assert(entities != null, "DefaultWorldCommandPort requires EntityStore")
 	assert(relations != null, "DefaultWorldCommandPort requires WorldRelationStore")
 	_entities = entities
 	_relations = relations
 	_property_schema_query = property_schema_query
 	_transformations = transformations
+	_assemblies = assemblies
 
 
-func apply_outcome(outcome):
-	assert(outcome != null, "apply_outcome requires ActionOutcome")
+func apply_outcome(committed):
+	assert(committed != null, "apply_outcome requires ActionOutcome")
 	var validation_errors: Array[String] = []
+	var outcome = _aimed_at_parts(committed, validation_errors)
+	## part key -> true once the batch attaches it somewhere.
+	var attaching: Dictionary = {}
 	var relation_shadow: Dictionary = {}
 	var relation_pending: Dictionary = {}
 	var quantity_shadow: Dictionary = {}
@@ -49,10 +55,31 @@ func apply_outcome(outcome):
 		if gone != "":
 			validation_errors.append("Effect on a destroyed thing: %s" % gone)
 			continue
+		if _assemblies != null:
+			var refused: String = _assemblies.refusal(effect, outcome.bindings)
+			if refused != "":
+				validation_errors.append(refused)
+				continue
+		if _attaches(effect) and outcome.bindings.has(effect.subject_role):
+			var part_key = outcome.bindings.get_subject(effect.subject_role).key()
+			if attaching.has(part_key):
+				validation_errors.append("One thing attached twice in a batch")
+				continue
+			attaching[part_key] = true
 		match effect.kind:
+			ActionEffect.Kind.ASSEMBLE:
+				if _assemblies == null:
+					validation_errors.append("ASSEMBLE needs the assembly service")
+				for slot_name in effect.value:
+					for role in effect.value[slot_name]:
+						if outcome.bindings.has(role) and ended.has(outcome.bindings.get_subject(role).key()):
+							validation_errors.append("A part was already used in this batch: %s" % String(role))
+						elif outcome.bindings.has(role):
+							ended[outcome.bindings.get_subject(role).key()] = true
 			ActionEffect.Kind.TRANSFORM:
 				_validate_transformation(effect, outcome.bindings, validation_errors, forms)
 				_end(effect, outcome.bindings, ended)
+				_end_wholes(effect, outcome.bindings, ended)
 			ActionEffect.Kind.DESTROY, ActionEffect.Kind.DETACH:
 				if not outcome.bindings.has(effect.subject_role) \
 						or outcome.bindings.get_subject(effect.subject_role).kind != RuntimeWorldRef.Kind.ENTITY \
@@ -60,6 +87,7 @@ func apply_outcome(outcome):
 					validation_errors.append("Effect subject must be an existing entity: %s" % String(effect.subject_role))
 				elif effect.kind == ActionEffect.Kind.DESTROY:
 					_end(effect, outcome.bindings, ended)
+					_end_wholes(effect, outcome.bindings, ended)
 			ActionEffect.Kind.CHANGE_PROPERTY:
 				_validate_property_change(effect, outcome.bindings, validation_errors, property_shadow)
 			_:
@@ -74,17 +102,31 @@ func apply_outcome(outcome):
 	for effect in outcome.effects:
 		var result = null
 		match effect.kind:
+			ActionEffect.Kind.ASSEMBLE:
+				result = _assemblies.assemble(effect, outcome.bindings, change_set)
 			ActionEffect.Kind.TRANSFORM:
 				var subject = outcome.bindings.get_subject(effect.subject_role)
+				var held: Array = _slots_held(subject)
 				result = _transformations.apply(subject, forms[subject.key()], change_set)
+				result = _settled(result, subject, held, change_set)
 			ActionEffect.Kind.DESTROY:
-				result = _destroy(outcome.bindings.get_subject(effect.subject_role), change_set)
+				var subject = outcome.bindings.get_subject(effect.subject_role)
+				var held: Array = _slots_held(subject)
+				var parts: Array = [] if _assemblies == null else _property_schema_query.assembly_parts(subject)
+				var place = null if parts.is_empty() else _assemblies.whereabouts(subject)
+				result = _destroy(subject, change_set)
+				# Destroying a whole takes it apart; its parts survive.
+				if result.ok and not parts.is_empty():
+					for part in parts:
+						_assemblies.put_at(part.part, place)
+					result = MutationResult.success(&"entity_destroyed_apart", parts)
+				result = _settled(result, subject, held, change_set)
 			ActionEffect.Kind.DETACH:
 				result = _detach(outcome.bindings.get_subject(effect.subject_role), effect.semantic_id, change_set)
 			_:
-				result = _apply_effect(effect, outcome)
+				result = _apply_effect(effect, outcome, change_set)
 		mutation_results.append(result)
-		if result.ok:
+		if result.ok and effect.kind != ActionEffect.Kind.ASSEMBLE:
 			_record_change(effect, outcome, change_set)
 		if not result.ok:
 			return WorldCommitResult.new(
@@ -96,12 +138,76 @@ func apply_outcome(outcome):
 			)
 
 	var event = WorldEvent.new(
-		outcome.event_type,
-		outcome.action_id,
-		outcome.bindings,
-		outcome.execution_id
+		committed.event_type,
+		committed.action_id,
+		committed.bindings,
+		committed.execution_id
 	)
 	return WorldCommitResult.new(true, mutation_results, [event], [], change_set)
+
+
+## Effects that land on a part are rewritten to name it, under a role of their own.
+## The event keeps the roles the action had.
+func _aimed_at_parts(committed, errors: Array[String]):
+	if _assemblies == null:
+		return committed
+	var bindings = committed.bindings.duplicate_binding()
+	var effects: Array = []
+	var aimed := false
+	for effect in committed.effects:
+		var subject = _assemblies.subject_of(effect, committed.bindings)
+		if subject == null:
+			if effect.part_slot != null:
+				errors.append("No part in slot %s" % String(effect.part_slot.value))
+			effects.append(effect)
+			continue
+		if subject.equals(committed.bindings.get_subject(effect.subject_role)):
+			effects.append(effect)
+			continue
+		var role := StringName("%s/%s" % [effect.subject_role, subject.sort_key()])
+		bindings.bind(role, subject)
+		var moved = ActionEffect.new(effect.kind, role, effect.semantic_id, effect.value, effect.object_role)
+		effects.append(moved)
+		aimed = true
+	if not aimed:
+		return committed
+	return ActionOutcome.new(
+		committed.execution_id, committed.action_id, bindings, effects, committed.event_type, committed.outcome_id
+	)
+
+
+func _attaches(effect) -> bool:
+	return effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.semantic_id.value == &"attached_to"
+
+
+## A whole that may come apart takes no further effects in this batch.
+func _end_wholes(effect, bindings, ended: Dictionary) -> void:
+	if bindings.has(effect.subject_role):
+		for held in _slots_held(bindings.get_subject(effect.subject_role)):
+			if _assemblies.assembly_of(held.host).get_slot(held.slot_id).min_count > 0:
+				ended[held.host.key()] = true
+
+
+## Each slot the subject fills, with the parts of that whole as they are now.
+func _slots_held(subject) -> Array:
+	var held: Array = [] if _assemblies == null else _assemblies.slots_held(subject)
+	for slot in held:
+		slot["parts"] = _property_schema_query.assembly_parts(slot.host)
+	return held
+
+
+## Settles every slot the subject no longer fills.
+func _settled(result, subject, held: Array, change_set):
+	if not result.ok or held.is_empty():
+		return result
+	var still: Array = _slots_held(subject)
+	for lost in held:
+		if still.any(func(kept): return kept.host.equals(lost.host) and kept.slot_id.equals(lost.slot_id)):
+			continue
+		# The lost part is reported with the others, so presentation can drop it too.
+		if _assemblies.settle(lost, change_set) != null:
+			result = MutationResult.success(&"entity_destroyed_apart", lost.parts)
+	return result
 
 
 func _validate_effect(
@@ -261,12 +367,21 @@ func _destroy(subject, change_set):
 
 ## Removes every outgoing relation of one type; having none is not an error.
 func _detach(subject, relation_type, change_set):
+	_leave_whole(subject, relation_type)
 	for relation in _relations.get_outgoing(subject, relation_type):
 		var removed = _relations.remove_relation(relation)
 		if not removed.ok:
 			return removed
 		change_set.add(SemanticChange.relation_change(subject, relation_type, relation.object))
 	return MutationResult.success(&"relations_detached")
+
+
+## A part that comes loose lies where the whole is.
+func _leave_whole(part, relation_type) -> void:
+	if relation_type.value != &"attached_to":
+		return
+	for held in _slots_held(part):
+		_assemblies.put_at(part, _assemblies.whereabouts(held.host))
 
 
 func _touches_any(effect, bindings, subjects: Dictionary) -> bool:
@@ -276,7 +391,7 @@ func _touches_any(effect, bindings, subjects: Dictionary) -> bool:
 	return false
 
 
-func _apply_effect(effect, outcome):
+func _apply_effect(effect, outcome, change_set):
 	var bindings = outcome.bindings
 	var subject = bindings.get_subject(effect.subject_role)
 	match effect.kind:
@@ -285,8 +400,12 @@ func _apply_effect(effect, outcome):
 		ActionEffect.Kind.RECORD_EXECUTION_RECEIPT:
 			return _relations.add_relation(_receipt_for_effect(effect, outcome))
 		ActionEffect.Kind.CREATE_RELATION:
-			return _relations.add_relation(_relation_for_effect(effect, bindings))
+			var made = _relation_for_effect(effect, bindings)
+			if _attaches(effect) and _assemblies != null and _assemblies.assembly_of(made.object) != null:
+				_assemblies.release(subject, change_set)
+			return _relations.add_relation(made)
 		ActionEffect.Kind.REMOVE_RELATION:
+			_leave_whole(subject, effect.semantic_id)
 			var relation = _relation_for_effect(effect, bindings)
 			var stored = _relations.get_relation(relation.key())
 			return _relations.remove_relation(stored)

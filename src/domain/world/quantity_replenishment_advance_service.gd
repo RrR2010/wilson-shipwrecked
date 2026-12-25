@@ -97,6 +97,9 @@ func _patches(definition, claimed: Dictionary, diagnostics: Array[String]) -> Ar
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			continue
 		var subject = RuntimeWorldRef.entity(entity.id)
+		# A capacity a whole only shows belongs to its part.
+		if _query.has_method("lending_part") and _query.lending_part(subject, definition.capacity_property) != null:
+			continue
 		var raw_capacity: Variant = _query.get_instance_property(subject, definition.capacity_property)
 		if raw_capacity == null:
 			continue

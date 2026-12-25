@@ -38,11 +38,13 @@ func resolve(subject):
 		for selector in rule.input_selectors:
 			var resolved = _resolve_input(subject, profile, selector)
 			if not resolved.get("present", false):
+				if selector.optional:
+					continue
 				missing_input = true
 				break
 			input_values.append(resolved["value"])
 			input_explanations.append(resolved["explanation"])
-		if missing_input:
+		if missing_input or input_values.is_empty():
 			continue
 		var output_value = _policies.evaluate(rule.policy_id, input_values)
 		profile.set_property(output_property, output_value, {

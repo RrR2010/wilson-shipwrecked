@@ -54,6 +54,9 @@ func collect(step) -> PerceptionResult:
 			continue
 		if not _world.find_relations(DomainId.relation_type(INSIDE_RELATION), subject).is_empty():
 			continue
+		# A part is seen as the thing it belongs to.
+		if _claims.is_part(subject):
+			continue
 		var routes: Array = [&"look"]
 		if not _world.find_relations(DomainId.relation_type(HELD_BY_RELATION), subject, wilson).is_empty():
 			routes.append(&"handle")
@@ -62,6 +65,10 @@ func collect(step) -> PerceptionResult:
 		var held_kind: StringName = believed.kind_of(subject)
 		if held_kind != &"" and held_kind != entity.type_id.value:
 			claims.append_array(_withdrawn(believed, subject, claims))
+		elif _claims.is_whole(subject):
+			# A whole that lost a part no longer does what that part gave it.
+			claims.append_array(_withdrawn(believed, subject, claims).filter(func(claim):
+				return not _world.has_authored_capability(subject, DomainId.capability(claim.semantic_id.value))))
 		evidence.append_array(_unsettled(claims, step))
 	return PerceptionResult.new([], evidence, [])
 

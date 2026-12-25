@@ -22,6 +22,7 @@ const ActionExecutionService = preload("res://src/domain/actions/action_executio
 const ActionOutcomeSelector = preload("res://src/domain/actions/action_outcome_selector.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const TransformationService = preload("res://src/domain/world/transformation_service.gd")
+const AssemblyService = preload("res://src/domain/world/assembly_service.gd")
 const PerceptionService = preload("res://src/domain/cognition/perception_service.gd")
 const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
@@ -35,7 +36,7 @@ const WeatherTransitionEventProjector = preload("res://src/application/simulatio
 const RunRuntimeComposition = preload("res://src/application/simulation/run_runtime_composition.gd")
 const RunRuntimeCompositionResult = preload("res://src/application/simulation/run_runtime_composition_result.gd")
 
-const ASSEMBLY_BINDING_RELATION := &"attached_to"
+const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 
 ## Application composition root for the reconstructible core runtime.
 ##
@@ -70,7 +71,7 @@ func compose(
 		return RunRuntimeCompositionResult.failure(graph_result.code, graph_result.diagnostics)
 
 	var query = DefaultWorldQuery.new(entities, relations, content, wilson_world_state)
-	var attached_to = DomainId.relation_type(ASSEMBLY_BINDING_RELATION)
+	var attached_to = DomainId.relation_type(AssemblyDefinition.BINDING_RELATION)
 	var assembly_bindings = AssemblyBindingProjection.new(query, attached_to)
 	var composition_dependencies = CompositionDependencyProjection.new(query, [attached_to])
 	var profiles = EffectivePhysicalProfileResolver.new(query, graph, policies, assembly_bindings)
@@ -78,9 +79,10 @@ func compose(
 	var evaluator = RequirementPredicateEvaluator.new(query, profiles, property_values)
 	var attemptability = ActionAttemptabilityService.new(evaluator)
 	var transformations = TransformationService.new(entities, relations, content, evaluator, profiles)
-	var outcome_selector = ActionOutcomeSelector.new(evaluator, property_values, run_random if run_random != null else RunRandomState.new(), transformations)
+	var assemblies = AssemblyService.new(entities, relations, content, query, evaluator)
+	var outcome_selector = ActionOutcomeSelector.new(evaluator, property_values, run_random if run_random != null else RunRandomState.new(), transformations, assemblies)
 	var execution = ActionExecutionService.new(attemptability, outcome_selector)
-	var commands = DefaultWorldCommandPort.new(entities, relations, query, transformations)
+	var commands = DefaultWorldCommandPort.new(entities, relations, query, transformations, assemblies)
 	var invalidator = DerivedStateInvalidator.new(profiles, composition_dependencies)
 	var perception_access = CoarsePerceptionAccessResolver.new(query)
 	var perception = PerceptionService.new()

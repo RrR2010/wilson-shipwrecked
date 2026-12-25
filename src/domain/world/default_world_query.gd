@@ -5,6 +5,7 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const WorldRelationStore = preload("res://src/domain/world/world_relation_store.gd")
+const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 
 ## Default read-only composition over authoritative World stores + sealed content.
 ## Spatial reads are deliberately coarse and engine-agnostic: PlaceId is the
@@ -14,6 +15,8 @@ var _entities
 var _relations
 var _content
 var _wilson_world_state
+## Hosts being read through their parts, so a cycle of bindings cannot recurse.
+var _reading: Dictionary = {}
 
 
 func _init(entities, relations, content, wilson_world_state = null) -> void:
@@ -38,7 +41,11 @@ func get_instance_property(subject, property_id) -> Variant:
 	if entity.has_property_override(property_id):
 		return entity.get_property_override(property_id)
 	var definition = _content.get_entity_definition(entity.type_id)
-	return null if definition == null else definition.get_base_property(property_id)
+	var own: Variant = null if definition == null else definition.get_base_property(property_id)
+	if own != null:
+		return own
+	var lender = lending_part(subject, property_id)
+	return null if lender == null else get_instance_property(lender, property_id)
 
 
 func get_quantity(subject) -> Variant:
@@ -84,7 +91,75 @@ func has_authored_capability(subject, capability_id) -> bool:
 	if entity == null:
 		return false
 	var definition = _content.get_entity_definition(entity.type_id)
-	return definition != null and definition.has_capability(capability_id)
+	if definition != null and definition.has_capability(capability_id):
+		return true
+	return _lender(subject, func(slot): return slot.provided_capabilities.any(func(id): return id.equals(capability_id)),
+		func(part): return has_authored_capability(part, capability_id)) != null
+
+
+## The parts of an assembled whole in stable order, each with the slot and socket it
+## attaches at: [{slot_id, role, socket, part, type_id, material_id}]. Empty otherwise.
+func assembly_parts(host) -> Array:
+	var parts: Array = []
+	var assembly = _hosted_assembly(host)
+	if assembly == null:
+		return parts
+	for relation in _relations.get_incoming(host, DomainId.relation_type(AssemblyDefinition.BINDING_RELATION)):
+		if not (relation.qualifier is DomainId) or relation.qualifier.kind != DomainId.Kind.ASSEMBLY_SLOT:
+			continue
+		var slot = assembly.get_slot(relation.qualifier)
+		if slot == null or not is_live_subject(relation.subject):
+			continue
+		var entity = _entities.get_entity(relation.subject.id)
+		parts.append({
+			"slot_id": slot.id, "role": slot.semantic_role, "socket": slot.socket, "part": relation.subject,
+			"type_id": entity.type_id, "material_id": _content.get_entity_definition(entity.type_id).material_id,
+		})
+	parts.sort_custom(func(a, b): return [a.slot_id.sort_key(), a.part.sort_key()] < [b.slot_id.sort_key(), b.part.sort_key()])
+	return parts
+
+
+## The part whose value an assembled whole shows for this property, or null when the
+## whole has its own value or is not one.
+func lending_part(host, property_id):
+	var assembly = _hosted_assembly(host)
+	if assembly == null:
+		return null
+	var entity = _entities.get_entity(host.id)
+	var definition = _content.get_entity_definition(entity.type_id)
+	if entity.has_property_override(property_id) or (definition != null and definition.has_base_property(property_id)):
+		return null
+	var found = _lender(host, func(slot): return slot.provided_properties.any(func(id): return id.equals(property_id)),
+		func(part): return get_instance_property(part, property_id) != null)
+	# A part may itself be a whole: the value belongs to the innermost one.
+	var deeper = null if found == null else lending_part(found, property_id)
+	return found if deeper == null else deeper
+
+
+func _hosted_assembly(host):
+	if host.kind != RuntimeWorldRef.Kind.ENTITY:
+		return null
+	var entity = _entities.get_entity(host.id)
+	return null if entity == null else _content.hosted_assembly(entity.type_id)
+
+
+## Only a complete whole borrows from its parts: every essential slot is filled.
+func _lender(host, slot_lends: Callable, part_has: Callable):
+	var assembly = _hosted_assembly(host)
+	if assembly == null or _reading.has(host.key()):
+		return null
+	var parts := assembly_parts(host)
+	for slot in assembly.slots:
+		if parts.filter(func(held): return held.slot_id.equals(slot.id)).size() < slot.min_count:
+			return null
+	_reading[host.key()] = true
+	var found = null
+	for held in parts:
+		if slot_lends.call(assembly.get_slot(held.slot_id)) and part_has.call(held.part):
+			found = held.part
+			break
+	_reading.erase(host.key())
+	return found
 
 
 func has_category(subject, category_id) -> bool:

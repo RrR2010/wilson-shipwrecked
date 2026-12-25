@@ -543,6 +543,8 @@ Candidate generation is bounded before evaluation. Wilson never scores all entit
 | hunch lines / cues per line / cues present in one try | 96 / 16 / 12 |
 | remembered locations (oldest unattached removed first) | 64 |
 
+A subject that could not complete a plan in a role takes no filler place: a condition about the bound roles alone that is false or unknown rules it out before the cap.
+
 A subject skipped by the cap gains priority next time. Work happens on triggers only, never per frame.
 
 ## 11.2 Plausibility floor and draw

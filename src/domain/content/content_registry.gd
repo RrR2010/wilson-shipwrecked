@@ -13,6 +13,7 @@ const EventDefinition = preload("res://src/domain/content/event_definition.gd")
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 const TransformationCoverage = preload("res://src/domain/content/transformation_coverage.gd")
+const AssemblyContentRules = preload("res://src/domain/content/assembly_content_rules.gd")
 
 ## Built-in event of an act that could not start or did nothing: Wilson sees that
 ## his try came to nothing, and no reason why.
@@ -27,6 +28,7 @@ var _material_definitions: Dictionary = {}
 var _property_definitions: Dictionary = {}
 var _event_definitions: Dictionary = {}
 var _assembly_definitions: Dictionary = {}
+var _assemblies_by_host: Dictionary = {}
 var _property_derivation_definitions: Dictionary = {}
 var _action_definitions: Dictionary = {}
 var _action_resolution_definitions: Dictionary = {}
@@ -102,6 +104,10 @@ func register_assembly_definition(definition) -> MutationResult:
 	var definition_key = definition.id.key()
 	if _assembly_definitions.has(definition_key):
 		return MutationResult.failure(&"duplicate_assembly_definition", ["Duplicate assembly definition: %s" % definition.id.sort_key()])
+	if definition.host != null:
+		if _assemblies_by_host.has(definition.host.key()):
+			return MutationResult.failure(&"duplicate_assembly_host", ["Two assemblies on one host: %s" % definition.host.sort_key()])
+		_assemblies_by_host[definition.host.key()] = definition
 	_assembly_definitions[definition_key] = definition
 	return MutationResult.success(&"assembly_definition_registered", definition)
 
@@ -333,6 +339,9 @@ func seal() -> MutationResult:
 	var effect_validation = _validate_effects()
 	if not effect_validation.ok:
 		return effect_validation
+	var assembly_validation = AssemblyContentRules.validate(self)
+	if not assembly_validation.ok:
+		return assembly_validation
 	var growth_validation = _validate_growth()
 	if not growth_validation.ok:
 		return growth_validation
@@ -356,6 +365,8 @@ func _validate_property_references() -> MutationResult:
 	for derivation in _property_derivation_definitions.values():
 		if not _property_definitions.has(derivation.output_property.key()):
 			return MutationResult.failure(&"missing_property_definition", ["Missing output property definition for derivation %s" % String(derivation.id)])
+		if derivation.input_selectors.all(func(selector): return selector.optional):
+			return MutationResult.failure(&"derivation_without_required_input", ["Derivation %s needs one required input" % String(derivation.id)])
 		for selector in derivation.input_selectors:
 			if not _property_definitions.has(selector.property_id.key()):
 				return MutationResult.failure(&"missing_property_definition", ["Missing input property definition for derivation %s" % String(derivation.id)])
@@ -678,6 +689,11 @@ func get_assembly_definition(definition_id):
 	assert(definition_id != null, "get_assembly_definition requires AssemblyDefinitionId")
 	definition_id.assert_kind(DomainId.Kind.ASSEMBLY_DEFINITION)
 	return _assembly_definitions.get(definition_id.key())
+
+
+## The assembly a type of thing is the whole of, or null.
+func hosted_assembly(type_id: DomainId):
+	return _assemblies_by_host.get(type_id.key())
 
 
 func get_property_derivation_definition(definition_id: StringName):
