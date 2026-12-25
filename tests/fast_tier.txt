@@ -111,6 +111,7 @@ presence_causal_attribution_test
 product_new_run_generation_test
 project_bootstrap_test
 project_need_continuity_scenario_test
+project_site_test
 project_runtime_test
 project_simulation_integration_test
 property_runtime_schema_test

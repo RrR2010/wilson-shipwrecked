@@ -842,6 +842,8 @@ ProjectIdea
 
 Physical structure truth remains World-owned. Projects update only from grounded outcomes/contributions.
 
+A project's place is a hosted assembly that keeps its host (`DOMAIN_PROCEDURAL_COMPOSITION.md` §5, implemented headless, #154). What Wilson holds about each of its slots is an ordinary property belief, `slot:<slot id>`, not project state. The project definition, offer, interest and ideas of the approved design are not implemented.
+
 ---
 
 # 19. Event / Director domain

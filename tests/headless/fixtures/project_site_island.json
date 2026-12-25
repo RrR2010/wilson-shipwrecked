@@ -1,0 +1,62 @@
+{
+	"schema_version": 1,
+	"properties": [],
+	"materials": [
+		{"id": "wood", "capabilities": ["graspable", "structural_member"]},
+		{"id": "stone", "capabilities": ["graspable"]},
+		{"id": "fiber", "capabilities": ["graspable", "binding_component"]},
+		{"id": "plant_matter", "capabilities": ["graspable"]}
+	],
+	"events": [
+		{"id": "item_taken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "part_set", "perceptible_roles": ["actor", "component", "target"], "modalities": ["vision"]},
+		{"id": "did_not_stay", "perceptible_roles": ["actor", "component", "target"], "modalities": ["vision"]},
+		{"id": "struck", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
+	],
+	"entities": [
+		{"id": "pole_wood", "material": "wood", "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "structural_member", "how": "look"}]},
+		{"id": "broad_leaf", "material": "plant_matter", "capabilities": ["covering"], "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "covering", "how": "look"}]},
+		{"id": "pebble", "material": "stone", "perceivable": [{"capability": "graspable", "how": "look"}]},
+		{"id": "fiber_vine", "material": "fiber", "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "binding_component", "how": "look"}]},
+		{"id": "frame_site"}
+	],
+	"assemblies": [
+		{
+			"id": "frame_assembly", "host": "frame_site", "keeps_host": true,
+			"install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay", "duration": 1.0, "commit_fraction": 0.5},
+			"slots": [
+				{"id": "post_a", "role": "support", "socket": "SOCKET_SUPPORT_01",
+					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"},
+					"provides": {"capabilities": ["structural_member"]}},
+				{"id": "post_b", "role": "support", "socket": "SOCKET_SUPPORT_02",
+					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+				{"id": "cover", "role": "covering", "socket": "SOCKET_COVER_01",
+					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"},
+					"provides": {"capabilities": ["covering"]}},
+				{"id": "tie", "role": "binding", "socket": "SOCKET_BINDING", "optional": true,
+					"accepted_component": {"kind": "has_capability", "role": "component", "capability": "binding_component"}}
+			]
+		}
+	],
+	"actions": [
+		{"id": "take", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}},
+		{"id": "raise", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "fix", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}}
+	],
+	"resolutions": [
+		{"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken",
+			"effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]}
+	],
+	"scenario": {
+		"name": "project_site_island",
+		"gameplay_seed": 154,
+		"wilson_place": "beach",
+		"placements": [
+			{"id": "pole_1", "type": "pole_wood", "place": "beach"},
+			{"id": "pole_2", "type": "pole_wood", "place": "grove"},
+			{"id": "leaf_1", "type": "broad_leaf", "place": "beach"},
+			{"id": "pebble_1", "type": "pebble", "place": "beach"},
+			{"id": "vine_1", "type": "fiber_vine", "place": "beach"}
+		]
+	}
+}

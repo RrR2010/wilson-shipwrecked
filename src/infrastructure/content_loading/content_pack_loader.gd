@@ -49,7 +49,8 @@ const BODILESS_CAUSES: Array[StringName] = [SuspicionStore.UNSEEN_PRESENCE, Susp
 const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift"]
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
-const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots"]
+const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots", "keeps_host", "install"]
+const INSTALL_KEYS: Array[String] = ["found", "add", "fitted", "failed", "duration", "commit_fraction"]
 const SLOT_KEYS: Array[String] = ["id", "role", "accepted_component", "optional", "min_count", "max_count", "provides", "socket"]
 ## Effects that may aim at a part of their subject with "part": slot id.
 const PART_EFFECTS: Array[String] = ["set_property", "change_property", "transform", "destroy"]
@@ -112,6 +113,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_actions(pack.get("actions", []), registry)
 	if not result.ok: return result
 	result = _load_resolutions(pack.get("resolutions", []), registry)
+	if not result.ok: return result
+	result = _generate_install_resolutions(registry)
 	if not result.ok: return result
 	result = _load_actors(pack.get("actors", []), registry)
 	if not result.ok: return result
@@ -357,12 +360,76 @@ func _load_assemblies(records, registry) -> MutationResult:
 			var provides_result = _load_provides(slot_record, slot, record.has("host"))
 			if not provides_result.ok: return provides_result
 			slots.append(slot)
-		var result = registry.register_assembly_definition(AssemblyDefinition.new(
+		var definition = AssemblyDefinition.new(
 			DomainId.assembly_definition(StringName(record["id"])), slots,
 			DomainId.entity_type(StringName(record["host"])) if record.has("host") else null
-		))
+		)
+		var site_result = _load_site_rules(record, definition)
+		if not site_result.ok: return site_result
+		var result = registry.register_assembly_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_assemblies_loaded")
+
+
+## A site that keeps its host, and the install act the loader generates for it.
+func _load_site_rules(record: Dictionary, assembly) -> MutationResult:
+	var keeps = _flag(record, "keeps_host")
+	if not keeps.ok: return keeps
+	assembly.keeps_host = keeps.value
+	if assembly.keeps_host and (assembly.host == null or assembly.slots.any(func(slot): return slot.max_count != 1)):
+		return _shape_failure("keeps_host requires a host and single-part slots")
+	if not record.has("install"):
+		return MutationResult.success(&"site_rules_loaded")
+	var install = record["install"]
+	if not assembly.keeps_host or not (install is Dictionary) or not install.has_all(["found", "add", "fitted", "failed"]) \
+			or install.keys().any(func(key): return not INSTALL_KEYS.has(String(key))):
+		return _shape_failure("install requires keeps_host and found, add, fitted, failed[, duration, commit_fraction]")
+	var duration = install.get("duration", 1.0)
+	var commit_fraction = install.get("commit_fraction", 0.5)
+	if not ["found", "add", "fitted", "failed"].all(func(key): return _is_name(install[key])) \
+			or not _is_number(duration) or float(duration) <= 0.0 \
+			or not _is_number(commit_fraction) or float(commit_fraction) < 0.0 or float(commit_fraction) > 1.0:
+		return _shape_failure("install names two actions and two events, with a positive duration")
+	assembly.install = {
+		"found": StringName(install["found"]), "add": StringName(install["add"]),
+		"fitted": StringName(install["fitted"]), "failed": StringName(install["failed"]),
+		"duration": float(duration), "commit_fraction": float(commit_fraction),
+	}
+	return MutationResult.success(&"site_rules_loaded")
+
+
+## Per slot of a site: one resolution that founds it with its first part and one that
+## adds to it. Each has two ordered outcomes, it fits and attaches or it visibly does
+## not stay up, so a wrong part is a perceived failure and never a silent refusal.
+func _generate_install_resolutions(registry) -> MutationResult:
+	for assembly in registry.assembly_definitions():
+		if assembly.install.is_empty():
+			continue
+		var install: Dictionary = assembly.install
+		for form in ["found", "add"]:
+			var action_id = DomainId.action(install[form])
+			var action = registry.get_action_definition(action_id)
+			var roles: Array[StringName] = [&"actor", &"component"]
+			if form == "add":
+				roles.append(&"target")
+			if action == null or action.roles.size() != roles.size() or not roles.all(func(role): return action.roles.has(role)):
+				return _shape_failure("install %s needs an action with the roles %s" % [form, ", ".join(roles)])
+			for slot in assembly.slots:
+				var effect = ActionEffect.assemble(assembly.id, &"component", {slot.id.value: [&"component"]}) if form == "found" \
+						else ActionEffect.new(
+							ActionEffect.Kind.CREATE_RELATION, &"component",
+							DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), slot.id, &"target")
+				var definition = ActionResolutionDefinition.with_outcomes(
+					action_id, install["duration"], install["commit_fraction"], [
+						ActionOutcomeDefinition.new(&"fitted", [effect],
+							DomainId.event_definition(install["fitted"]), slot.accepted_component_predicate),
+						ActionOutcomeDefinition.new(&"failed", [], DomainId.event_definition(install["failed"])),
+					], StringName("install/%s/%s/%s" % [assembly.id.value, slot.id.value, form])
+				)
+				definition.installs_slot = slot.id
+				var result = registry.register_action_resolution_definition(definition)
+				if not result.ok: return result
+	return MutationResult.success(&"install_resolutions_generated")
 
 
 ## What a slot lends the whole, and where presentation attaches the part.

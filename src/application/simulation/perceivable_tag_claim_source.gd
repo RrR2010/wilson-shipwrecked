@@ -5,6 +5,7 @@ const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 
 ## Read-only World -> perception boundary for authored perceivable tags.
 ## A declaration yields a claim only when the caller holds its access route.
@@ -58,7 +59,21 @@ func collect(subjects: Array, accessible_routes: Array) -> Array:
 			if value != null:
 				claims.append(EpistemicClaim.property_claim(subject, tag.target, value))
 		claims.append_array(_lent_claims(subject, accessible_routes))
+		if accessible_routes.has(&"look"):
+			claims.append_array(_slot_claims(subject))
 	return claims
+
+
+## A site shows which of its slots are filled; a tool shows none.
+func _slot_claims(subject) -> Array:
+	if not is_whole(subject):
+		return []
+	var assembly = _content.hosted_assembly(_entities.get_entity(subject.id).type_id)
+	if not assembly.keeps_host:
+		return []
+	var parts: Array = _world.assembly_parts(subject)
+	return assembly.slots.map(func(slot): return EpistemicClaim.property_claim(
+		subject, BelievedWorld.slot_property(slot.id.value), parts.any(func(held): return held.slot_id.equals(slot.id))))
 
 
 ## A whole shows what its parts give it, by the route each part shows it.

@@ -11,6 +11,12 @@ var slots: Array
 ## Entity type that stands for the assembled object, or null. Only a hosted assembly is
 ## assembled, comes apart and lends its parts' capabilities to the whole.
 var host
+## A site rather than a tool: it is born with its first single part and stays when it
+## loses essential parts.
+var keeps_host := false
+## Declared install act, or empty: {found, add, fitted, failed, duration,
+## commit_fraction}. The loader turns it into two resolutions per slot.
+var install: Dictionary = {}
 var _slots_by_key: Dictionary = {}
 
 

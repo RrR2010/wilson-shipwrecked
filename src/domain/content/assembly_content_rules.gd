@@ -72,9 +72,11 @@ static func _validate_assemble(registry, effect, roles: Array[StringName], label
 			if not roles.has(role) or used.has(role):
 				return _failure("%s needs one role of the action per part: %s" % [label, String(role)])
 			used[role] = true
+	if assembly.keeps_host and used.size() != 1:
+		return _failure("%s founds a site with exactly one part" % label)
 	for slot in assembly.slots:
 		var filled: int = effect.value.get(slot.id.value, []).size()
-		if filled < slot.min_count or filled > slot.max_count:
+		if (filled < slot.min_count and not assembly.keeps_host) or filled > slot.max_count:
 			return _failure("%s fills slot %s with %d parts" % [label, String(slot.id.value), filled])
 	return MutationResult.success(&"assemble_valid")
 
