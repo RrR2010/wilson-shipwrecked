@@ -25,6 +25,7 @@ const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 const OneStepConsequence = preload("res://src/domain/cognition/one_step_consequence.gd")
+const LessonConsequences = preload("res://src/domain/cognition/lesson_consequences.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_SUBJECTS := 12
@@ -34,7 +35,12 @@ const MAX_FETCHES := 3
 ## A hunch this strong makes an untried act seem alike, and one this strong
 ## predicts its effect well enough to make it familiar.
 const SIMILAR_HUNCH := 0.10
-const FAMILIAR_HUNCH := 0.50
+const FAMILIAR_HUNCH := Rules.FAMILIAR_HUNCH
+## A habit this strong makes its act a routine while its need presses.
+const HABIT_FROM := 0.2
+## Shares of the liking term (GUARDS_AND_CALIBRATION.md §11.9).
+const HABIT_LIKING := 0.20
+const ASSOCIATION_LIKING := 0.15
 
 var _beliefs
 var _ledger
@@ -49,11 +55,14 @@ var _actor_role: StringName
 var _emotions
 var _body
 var _consequence
+## AssociationStore and HabitStore, read only; null runs without liking.
+var _associations
+var _habits
 
 
 ## `self_state` answers `holds(subject, relation_name)`; `random` is the run's
 ## persisted decision counter, used only to rotate which subjects the caps skip.
-func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor", emotions = null, body = null) -> void:
+func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor", emotions = null, body = null, associations = null, habits = null) -> void:
 	assert(beliefs != null and ledger != null and drives != null, "ExperienceCandidateSource requires Wilson's own state")
 	assert(content != null and self_state != null and random != null, "ExperienceCandidateSource requires content, self state and run random")
 	_beliefs = beliefs
@@ -68,6 +77,8 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 	_emotions = emotions
 	_body = body
 	_consequence = OneStepConsequence.new(ledger, drives, content, actor_role)
+	_associations = associations
+	_habits = habits
 
 
 func generate() -> Array:
@@ -311,6 +322,11 @@ func _candidate(action, bindings, steps: Array, believed):
 		if fear > 0.0:
 			detail["fear"] = fear
 		_add(reasons, Rules.Term.DANGER, Rules.danger_value(harm, _risk_tolerance, fear), &"ledger", &"harm", detail)
+	_add_liking(reasons, bindings)
+	var habit := _habit_strength(action.id.value, bindings)
+	if habit > 0.0:
+		_add(reasons, Rules.Term.LIKING, habit * HABIT_LIKING, &"habit", &"habit", {"strength": habit})
+		rung = Rules.Rung.ROUTINE
 	if _emotions != null:
 		for called in Responses.called_for(_emotions, _content, action, bindings, kinds):
 			var state = called[0]
@@ -356,6 +372,38 @@ func _add_need_reasons(reasons: Array, action: StringName, kinds: Dictionary, ow
 			term = Rules.Term.BOREDOM_RELIEF
 			value *= 1.0 if own == null else own.freshness()
 		_add(reasons, term, value, &"knowledge" if felt[0] == 0 else &"ledger", need_id, {"chance": chance, "share": share})
+
+
+## What he likes or dislikes among the participants; the strongest feeling speaks.
+func _add_liking(reasons: Array, bindings) -> void:
+	if _associations == null:
+		return
+	var valence := 0.0
+	var roles: Array = bindings.role_names()
+	roles.sort_custom(func(a, b): return String(a) < String(b))
+	for role in roles:
+		var held = _associations.get_association(bindings.get_subject(role))
+		if held != null and absf(held["valence"]) > absf(valence):
+			valence = held["valence"]
+	if valence != 0.0:
+		reasons.append(WorthReason.new(
+			Rules.Term.LIKING, valence * ASSOCIATION_LIKING, &"association", &"association", {"valence": valence}
+		))
+
+
+## The strongest habit for this act among the needs pressing now; 0 when none.
+func _habit_strength(action: StringName, bindings) -> float:
+	if _habits == null:
+		return 0.0
+	var intention = DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action)
+	var result := 0.0
+	for need_id in _drives.need_ids():
+		if _drives.value(need_id) <= DriveState.PRESSING_EXIT:
+			continue
+		var held = _habits.get_habit(LessonConsequences.need_cue(need_id), intention, bindings)
+		if held != null and held["strength"] >= HABIT_FROM:
+			result = maxf(result, held["strength"])
+	return result
 
 
 ## Chance it does harm x how much it did.

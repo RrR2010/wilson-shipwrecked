@@ -215,7 +215,13 @@ func _desperate(merged: Array, mind) -> bool:
 	return mind.pressing_unsolved.any(func(need_id):
 		return not merged.any(func(candidate):
 			return candidate.rung <= Rules.Rung.FAMILIAR and candidate.reasons.any(func(reason):
-				return reason.term == Rules.Term.BODILY_NEED and reason.key == need_id)))
+				return reason.term == Rules.Term.BODILY_NEED and reason.key == need_id and not _only_faintly_hoped(reason))))
+
+
+## Relief he never felt from an act and no longer counts on: a case of it (a try in
+## vain) does not make it a way to meet the need.
+func _only_faintly_hoped(reason) -> bool:
+	return reason.source == &"knowledge" and reason.detail["chance"] < Rules.FAMILIAR_HUNCH
 
 
 func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool = false) -> Array:

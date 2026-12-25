@@ -21,6 +21,9 @@ const FULL_EFFORT_TRIES := 3.0
 const PURSUED_STAKE := 0.5
 const ASSOCIATION_SCALE := 0.5
 const BLAME := -0.2
+## Attachment from which a thing is something he values: more than one ordinary
+## try leaves behind.
+const VALUED_FROM := 0.2
 ## A hunch weaker than this angers nobody.
 const SUSPICION_FROM := 0.3
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
@@ -76,7 +79,7 @@ func appraise_suspicions(hunches: Array) -> Array:
 				or (hunch.cause != SuspicionStore.KNOWN_ACTOR and hunch.cause != SuspicionStore.UNSEEN_PRESENCE):
 			continue
 		var association = _associations.get_association(hunch.subject)
-		var stake: float = 0.0 if association == null else float(association["attachment"])
+		var stake: float = _valued(association)
 		if _pursues(hunch.subject):
 			stake = maxf(stake, PURSUED_STAKE)
 		if stake <= 0.0:
@@ -115,8 +118,9 @@ func _appraise_own(record: Dictionary, raised: Array) -> void:
 		felt += float(record["relief"][need_id])
 	if felt <= 0.0:
 		return
-	if not record["expected"]:
-		_raise(Emotion.BETTER_THAN_EXPECTED, minf(1.0, felt / FULL_RELIEF), target, raised, [target, kind, action, 0.0])
+	var lesson = record["lesson"]
+	if lesson.unexpected_relief():
+		_raise(Emotion.BETTER_THAN_EXPECTED, minf(1.0, felt / FULL_RELIEF) * lesson.relief_surprise(), target, raised, [target, kind, action, 0.0])
 	if record["failures"] > 0:
 		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, record["failures"] / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0])
 
@@ -131,7 +135,7 @@ func _appraise_other(observed, actor, believed, raised: Array) -> void:
 		if role == _actor_role or thing.equals(RuntimeWorldRef.wilson()):
 			continue
 		var association = _associations.get_association(thing)
-		var attachment: float = 0.0 if association == null else float(association["attachment"])
+		var attachment: float = _valued(association)
 		var pursued := _pursues(thing)
 		var about: Array = [actor, believed.kind_of(actor), &"", 0.0]
 		var before := raised.size()
@@ -171,6 +175,12 @@ func _apply(definition, appraisal: StringName, stake: float, felt_about, raised:
 	var state = _emotions.raise(definition.id, appraisal, intensity, definition.fade_seconds, about[0], about[1], about[2], about[3])
 	if not raised.has(state):
 		raised.append(state)
+
+
+## His attachment to the thing; 0 while it is not yet something he values.
+func _valued(association) -> float:
+	var attachment: float = 0.0 if association == null else float(association["attachment"])
+	return attachment if attachment >= VALUED_FROM - Rules.COMPARISON_EPSILON else 0.0
 
 
 func _pursues(thing) -> bool:

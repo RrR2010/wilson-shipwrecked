@@ -6,8 +6,7 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
-const ExperienceLearningRule = preload("res://src/domain/cognition/experience_learning_rule.gd")
-const ExperienceLearningService = preload("res://src/domain/cognition/experience_learning_service.gd")
+const HabitEvidence = preload("res://src/domain/cognition/habit_evidence.gd")
 const HabitStore = preload("res://src/domain/cognition/habit_store.gd")
 const HabitCandidateSource = preload("res://src/domain/cognition/habit_candidate_source.gd")
 const PerceivedCueRule = preload("res://src/domain/cognition/perceived_cue_rule.gd")
@@ -41,30 +40,10 @@ func _run_slice() -> void:
 	var inspect_beach = DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, &"inspect_beach")
 	var cue_id: StringName = &"gerald_near_food"
 
-	var learning_rule = ExperienceLearningRule.new(
-		interference,
-		&"culprit",
-		0.0,
-		0.0,
-		0.0,
-		cue_id,
-		protect_food,
-		&"culprit",
-		0.8
-	)
-	var learning = ExperienceLearningService.new([learning_rule])
-	var learned_evidence = PerceptualEvidence.new(
-		EpistemicClaim.event_claim(gerald, interference, &"culprit"),
-		1.0,
-		&"exec_learn_protect_food",
-		&"vision"
-	)
-	var proposals: Dictionary = learning.derive(learned_evidence)
-	_expect_equal(proposals["habit_evidence"].size(), 1, "experience proposes one habit reinforcement")
-
+	var protected_from := RoleBinding.new()
+	protected_from.bind(&"culprit", gerald)
 	var habits = HabitStore.new()
-	if proposals["habit_evidence"].size() == 1:
-		habits.apply_evidence(proposals["habit_evidence"][0])
+	habits.apply_evidence(HabitEvidence.new(cue_id, protect_food, protected_from, 0.8, 1.0, &"exec_learn_protect_food"))
 	var learned = habits.entries()
 	_expect_equal(learned.size(), 1, "habit is stored after grounded learning evidence")
 	if learned.size() == 1:

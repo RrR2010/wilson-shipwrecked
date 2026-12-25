@@ -1,6 +1,9 @@
 class_name AssociationStore
 extends RefCounted
 
+## GUARDS_AND_CALIBRATION.md Â§11.1
+const MAX_ENTRIES := 128
+
 var _entries: Dictionary = {}
 
 
@@ -27,6 +30,7 @@ func apply_impact(impact) -> bool:
 	entry["evidence_count"] = int(entry["evidence_count"]) + 1
 	entry["last_source_execution_id"] = impact.source_execution_id
 	_entries[key] = entry
+	_evict()
 	return true
 
 
@@ -57,3 +61,21 @@ func restore_entry(subject, valence: float, attachment: float, evidence_count: i
 		"evidence_count": evidence_count,
 		"last_source_execution_id": last_source_execution_id,
 	}
+	_evict()
+
+
+## The least felt about (valence and attachment together), then least often
+## experienced, then first key, goes first.
+func _evict() -> void:
+	while _entries.size() > MAX_ENTRIES:
+		var keys: Array = _entries.keys()
+		keys.sort()
+		var victim = keys[0]
+		for key in keys:
+			var held: Dictionary = _entries[key]
+			var worst: Dictionary = _entries[victim]
+			var strength: float = absf(held["valence"]) + held["attachment"]
+			var weakest: float = absf(worst["valence"]) + worst["attachment"]
+			if strength < weakest or (strength == weakest and held["evidence_count"] < worst["evidence_count"]):
+				victim = key
+		_entries.erase(victim)

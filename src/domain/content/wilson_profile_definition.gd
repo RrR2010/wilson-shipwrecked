@@ -16,6 +16,9 @@ var cons: Array[String]
 ## that grows.
 var presence_belief: float
 var presence_growth: float
+## Records of what this Wilson is born believing, beside the scenario's
+## (KnowledgeRecordLoader shape).
+var knowledge: Array
 
 
 func _init(
@@ -26,7 +29,8 @@ func _init(
 	p_pros: Array[String],
 	p_cons: Array[String],
 	p_presence_belief: float = 0.0,
-	p_presence_growth: float = 1.0
+	p_presence_growth: float = 1.0,
+	p_knowledge: Array = []
 ) -> void:
 	assert(p_id != &"", "WilsonProfileDefinition requires id")
 	id = p_id
@@ -37,6 +41,7 @@ func _init(
 	cons = p_cons.duplicate()
 	presence_belief = p_presence_belief
 	presence_growth = p_presence_growth
+	knowledge = p_knowledge.duplicate(true)
 
 
 func create_traits():

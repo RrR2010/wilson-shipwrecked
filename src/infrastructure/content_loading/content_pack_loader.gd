@@ -31,6 +31,7 @@ const EnvironmentalResponseDefinition = preload("res://src/domain/world/environm
 const EnvironmentalResponseTargetSelector = preload("res://src/domain/world/environmental_response_target_selector.gd")
 const RelationFailureDefinition = preload("res://src/domain/world/relation_failure_definition.gd")
 const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
+const KnowledgeRecordLoader = preload("res://src/infrastructure/content_loading/knowledge_record_loader.gd")
 const WilsonProfileDefinition = preload("res://src/domain/content/wilson_profile_definition.gd")
 const ActorProfileDefinition = preload("res://src/domain/actors/actor_profile_definition.gd")
 const ActorActDefinition = preload("res://src/domain/actors/actor_act_definition.gd")
@@ -918,7 +919,7 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("profiles must be an Array")
 	for record in records:
 		if not (record is Dictionary) or not record.has_all(PROFILE_KEYS) \
-				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key))):
+				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key)) and String(key) != "knowledge"):
 			return _shape_failure("profile requires exactly: %s" % ", ".join(PROFILE_KEYS))
 		for trait_name in TRAIT_KEYS:
 			var value = record[trait_name]
@@ -936,10 +937,13 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 		if not cons.ok: return cons
 		if pros.value.is_empty() or cons.value.is_empty():
 			return _shape_failure("profile requires pros and cons text")
+		var knowledge = KnowledgeRecordLoader.load_records(record.get("knowledge", []))
+		if not knowledge.ok:
+			return _shape_failure("profile %s" % knowledge.diagnostics[0])
 		var result = registry.register_wilson_profile_definition(WilsonProfileDefinition.new(
 			StringName(record["id"]), float(record["curiosity"]), float(record["risk_tolerance"]),
 			float(record["independence"]), _strings(pros.value), _strings(cons.value),
-			float(start), float(growth)
+			float(start), float(growth), knowledge.value
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_profiles_loaded")

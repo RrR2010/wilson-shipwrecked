@@ -33,6 +33,7 @@ const BodyWeakeningService = preload("res://src/application/simulation/body_weak
 const ActorActService = preload("res://src/application/simulation/actor_act_service.gd")
 const ActorActWorldAdvance = preload("res://src/application/simulation/actor_act_world_advance.gd")
 const SuspicionService = preload("res://src/application/simulation/suspicion_service.gd")
+const LessonConsequenceCoordinator = preload("res://src/application/simulation/lesson_consequence_coordinator.gd")
 const LocationPerceptionSource = preload("res://src/application/simulation/location_perception_source.gd")
 const CoarseLocation = preload("res://tools/experience_trace/coarse_location.gd")
 const MotionPort = preload("res://src/application/simulation/motion_port.gd")
@@ -99,6 +100,7 @@ var _sink := OneTraceSink.new()
 func start(p_content, definition, run_seed: int, profile, drive_values: Dictionary = {}) -> String:
 	content = p_content
 	definition.simulation.traits = profile.create_traits()
+	definition.simulation.profile_knowledge = profile.knowledge
 	definition.simulation.drive_values = drive_values.duplicate()
 	var boot = DeterministicScenarioBootstrapService.new().bootstrap(
 		DeterministicScenarioDefinition.new(definition.scenario_name, run_seed, definition.simulation), content
@@ -176,7 +178,7 @@ func _wire() -> void:
 	source = ExperienceCandidateSource.new(
 		owners.beliefs, owners.experience, owners.drives, content, Hands.new(runtime.world_query),
 		owners.run_random, owners.traits.curiosity, owners.traits.risk_tolerance, &"actor",
-		owners.emotions, _body()
+		owners.emotions, _body(), owners.associations, owners.habits
 	)
 	router = DecisionCoreRouter.new(
 		owners.drives, owners.experience, owners.run_random, runtime.action_execution,
@@ -218,5 +220,6 @@ func _wire() -> void:
 		runtime.activity_query, runtime.perception_access, runtime.perception, learning,
 		PerceivedOpportunityService.new(), owners.beliefs, [], router, commit, _sink,
 		null, null, null, null, [source], null, null, passive, null, null, executor,
-		null, consequences, null, null, null, recorder, weakening, appraisal, suspicion
+		null, consequences, null, null, null, recorder, weakening, appraisal, suspicion,
+		LessonConsequenceCoordinator.new(owners.associations, owners.habits, owners.episodes, owners.beliefs)
 	)

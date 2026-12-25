@@ -67,7 +67,7 @@ func process(perception_result, learning_result: Dictionary, records: Array) -> 
 			_located(evidence.claim)
 	# Luck: something he did paid off when he did not expect it to.
 	for record in records:
-		if not record["expected"] and not record["relief"].is_empty() and record["bindings"].has(&"target"):
+		if record["lesson"].unexpected_relief() and record["bindings"].has(&"target"):
 			_wonder(record["bindings"].get_subject(&"target"), Store.WINDFALL, true)
 	for subject in learning_result.get("expectation_mismatches", []):
 		_wonder(subject, Store.MISSING, false)

@@ -7,6 +7,7 @@ const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ObservedEvent = preload("res://src/domain/cognition/observed_event.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
+const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const AssociationImpact = preload("res://src/domain/cognition/association_impact.gd")
 
 
@@ -69,6 +70,12 @@ func _act(action: StringName, kind: StringName, subject, outcome: StringName, ex
 		"relief": {}, "harm": 0.0, "expected": false, "times": 1, "failures": 0,
 	}
 	record.merge(extra, true)
+	# The lesson of the try: any relief surprised him unless he expected it.
+	var lesson := Lesson.new()
+	for need_id in record["relief"]:
+		var expected := 1.0 if record["expected"] else 0.0
+		lesson.effects.append({"effect": "feels:%s" % need_id, "expected": expected, "occurred": true, "surprise": 1.0 - expected})
+	record["lesson"] = lesson
 	return record
 
 

@@ -32,6 +32,8 @@ var experience: Dictionary
 ## What Wilson believes a new run begins with: {action, need, confidence,
 ## expected_relief, role, capability}. A restored run has it in `experience`.
 var knowledge: Array = []
+## What the chosen profile is born believing, beside the scenario's.
+var profile_knowledge: Array = []
 ## Restored hunches: {formed, entries: SuspicionStore.Entry, actors: {actor, takes}}.
 var suspicions: Dictionary = {}
 
