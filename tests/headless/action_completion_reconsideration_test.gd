@@ -5,8 +5,10 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ActionProgressResult = preload("res://src/domain/actions/action_progress_result.gd")
 const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 const CurrentIntentionStore = preload("res://src/domain/cognition/current_intention_store.gd")
-const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
-const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
+const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
+const DecisionRules = preload("res://src/domain/cognition/decision_rules.gd")
+const CoreRouter = preload("res://tests/support/core_router.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const DecisionCommitCoordinator = preload("res://src/application/simulation/decision_commit_coordinator.gd")
 const ReconsiderationGate = preload("res://src/application/simulation/reconsideration_gate.gd")
@@ -132,16 +134,9 @@ func _init() -> void:
 
 func _run_slice() -> void:
 	var next_intention = DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, &"next_activity")
-	var candidate = DecisionCandidate.new(
-		next_intention,
-		RoleBinding.new(),
-		DecisionCandidate.Scope.INTENTIONAL,
-		0.5,
-		0.0,
-		0.0,
-		0.0,
-		0.0,
-		{"source": "completion_regression"}
+	var candidate = WorthCandidate.new(
+		next_intention, RoleBinding.new(), DecisionRules.Rung.ROUTINE,
+		[WorthReason.new(DecisionRules.Term.BODILY_NEED, 0.8, &"test", &"thirst")]
 	)
 	var intentions = CurrentIntentionStore.new()
 	var trace_sink = TraceSinkStub.new()
@@ -157,7 +152,7 @@ func _run_slice() -> void:
 		OpportunityStub.new(),
 		BeliefStore.new(),
 		[],
-		DecisionRouter.new(),
+		CoreRouter.make(ActionExecutionStub.new()),
 		DecisionCommitCoordinator.new(intentions),
 		trace_sink,
 		null,

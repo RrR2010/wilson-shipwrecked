@@ -13,8 +13,10 @@ const WilsonWorldState = preload("res://src/domain/world/wilson_world_state.gd")
 const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 const CurrentIntentionStore = preload("res://src/domain/cognition/current_intention_store.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
-const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
-const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
+const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
+const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
+const DecisionRules = preload("res://src/domain/cognition/decision_rules.gd")
+const CoreRouter = preload("res://tests/support/core_router.gd")
 const PerceivedOpportunityService = preload("res://src/domain/cognition/perceived_opportunity_service.gd")
 const DecisionCommitCoordinator = preload("res://src/application/simulation/decision_commit_coordinator.gd")
 const ActivityStepExecutor = preload("res://src/application/simulation/activity_step_executor.gd")
@@ -107,7 +109,7 @@ class World:
 		orchestrator = SimulationOrchestrator.new(
 			StaticWorldAdvance.new(), runtime.action_execution, runtime.world_commands, runtime.derived_invalidator,
 			runtime.activity_query, runtime.perception_access, runtime.perception, runtime.learning,
-			PerceivedOpportunityService.new(), beliefs, [], DecisionRouter.new(),
+			PerceivedOpportunityService.new(), beliefs, [], CoreRouter.make(runtime.action_execution),
 			DecisionCommitCoordinator.new(intentions, random), trace_sink,
 			null, null, null, null, [source], null, null, null, null, null, executor
 		)
@@ -181,8 +183,9 @@ func _candidate(steps: Array):
 	var bindings = RoleBinding.new()
 	bindings.bind(&"tool", _ref(&"tool_1"))
 	bindings.bind(&"target", _ref(&"closed_1"))
-	var candidate = DecisionCandidate.new(
-		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, &"try_opening"), bindings, DecisionCandidate.Scope.INTENTIONAL, 0.5
+	var candidate = WorthCandidate.new(
+		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, &"try_opening"), bindings, DecisionRules.Rung.ROUTINE,
+		[WorthReason.new(DecisionRules.Term.BODILY_NEED, 0.8, &"test", &"thirst")]
 	)
 	candidate.steps = steps
 	return candidate
