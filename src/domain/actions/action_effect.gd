@@ -17,6 +17,7 @@ enum Kind {
 	CHANGE_PROPERTY,
 	DETACH,
 	DESTROY,
+	ASSEMBLE,
 }
 
 var kind: int
@@ -24,6 +25,8 @@ var subject_role: StringName
 var object_role: StringName
 var semantic_id
 var value: Variant
+## When set, the effect lands on the part filling this slot of the subject, not on the subject.
+var part_slot = null
 
 
 func _init(
@@ -73,6 +76,24 @@ func _init(
 			assert(object_role == &"" and value == null, "DETACH names only its subject and relation type")
 		Kind.DESTROY:
 			assert(semantic_id == null and object_role == &"" and value == null, "DESTROY names only its subject")
+		Kind.ASSEMBLE:
+			assert(semantic_id != null, "ASSEMBLE requires an assembly")
+			semantic_id.assert_kind(DomainId.Kind.ASSEMBLY_DEFINITION)
+			assert(object_role == &"" and value is Dictionary and not value.is_empty(), "ASSEMBLE requires parts by slot")
+
+
+## Asks the World to make one object of the bound parts. `parts` maps slot id to the
+## roles filling it; the subject is the first of them.
+static func assemble(assembly_id, first_role: StringName, parts: Dictionary):
+	return new(Kind.ASSEMBLE, first_role, assembly_id, parts)
+
+
+## Aims the effect at the part of the subject in `slot_id`.
+func on_part(slot_id):
+	assert(slot_id != null, "on_part requires AssemblySlotId")
+	slot_id.assert_kind(DomainId.Kind.ASSEMBLY_SLOT)
+	part_slot = slot_id
+	return self
 
 
 ## Asks the World to turn the subject into whatever content declares for `trigger`.

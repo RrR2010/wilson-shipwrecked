@@ -9,6 +9,11 @@ var accepted_component_predicate
 var min_count: int
 var max_count: int
 var optional: bool
+## What a part in this slot gives the whole, when the part itself has it.
+var provided_capabilities: Array = []
+var provided_properties: Array = []
+## Semantic node where presentation attaches the part (docs/ASSET_SPEC.md); not identity.
+var socket: StringName = &""
 
 
 func _init(

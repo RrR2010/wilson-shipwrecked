@@ -26,6 +26,9 @@ func start(execution_id: StringName, action_definition, resolution_definition, b
 	var attemptability = _attemptability.query(action_definition, bindings)
 	if not attemptability.attemptable:
 		return null
+	if _outcome_selector != null and resolution_definition.outcomes.size() == 1 \
+			and not _outcome_selector.allowed_by_assembly(resolution_definition.outcomes[0], bindings):
+		return null
 	var state = ActionExecutionState.new(execution_id, action_definition, resolution_definition, bindings)
 	_states[execution_id] = state
 	return state

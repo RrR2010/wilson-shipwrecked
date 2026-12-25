@@ -362,7 +362,7 @@ Structural dependency used for recursive composition/aggregation must be acyclic
 
 Where mutually exclusive role occupancy is required, express it through explicit relation/assembly constraints rather than assuming relation-key uniqueness enforces it.
 
-## Break-apart and recombination (#131; decided, NOT IMPLEMENTED)
+## Break-apart and recombination (#131; implemented headless, #153)
 
 Parts keep their identity, material, behaviour and wear.
 
@@ -371,7 +371,27 @@ Parts keep their identity, material, behaviour and wear.
 - **Break-apart:** remove every binding of the host and retire the host identity. Surviving parts are the same entities, so wear is kept by construction; the destroyed part does not return.
 - **Assembling** is the reverse direction: validate the slots, then bind the parts to a host.
 - A binding that only **detaches** (the part still exists) is not destruction: the assembly stays `INCOMPLETE`, awaiting repair (operator decision, 2026-12-24).
-- What the host is when it is created and retired (a new entity, or one of the parts) is an open engineering choice; it needs runtime entity creation in the first case.
+- A part that transforms into something its slot does not take has **broken**: it loses the binding and counts as lost, like a destroyed one.
+- The host is a **new entity** of an authored type, created on assembling and destroyed on break-apart. Assembling again makes a new identity; history keyed by the old host's id stays with it.
+- Destroying the host takes it apart: its parts survive.
+
+### Hosted assemblies (content)
+
+```text
+assembly: id, host?: entity type, slots[]
+slot:     id, role, accepted_component, optional?, min_count?, max_count?,
+          provides?: {capabilities[], properties[]}, socket?: "SOCKET_*"
+effects:  {kind: assemble, assembly, parts: {slot: action role | [roles]}}
+          set_property | change_property | transform | destroy  with  "part": slot
+derivation input: "optional": true   (left out when its part is absent)
+```
+
+Only an assembly with a `host` has the rules above. A host type declares no material and no capabilities, needs one essential slot, and takes no part in transformations.
+
+- **Lending.** While every essential slot is filled, the host has each capability a slot `provides` and its part has, and shows each provided property it has no value of its own for. These are reads of the part, never copies. Perception follows the same rule with the part's own `perceivable` tags; bound parts are not seen on their own.
+- **Wear.** A write on the host to a lent property lands on the part that lends it. Process, weather response and renewal state is never copied onto the host.
+- **Guards.** A bound part cannot be held, stored or attached twice; parts must be in one place; a slot qualifier that only hosted assemblies declare binds only to such a host. `assemble` cannot be in a fallback outcome.
+- **For presentation.** Assembling, and a commit that takes a whole apart, report `[{slot_id, role, socket, part, type_id, material_id}]`; `WorldQuery.assembly_parts(host)` gives the same while it exists. The socket is an adapter name, not identity.
 
 ## Presentation sockets
 
@@ -607,7 +627,7 @@ Step 7 is the EPIC exit gate: a second object uses the rule with no new behaviou
 | Decision routing and intention state | partial | `domain/cognition/decision_router.gd` takes the highest score by fixed scope precedence; `current_intention_store.gd` has current and one suspended slot; `drive_state.gd` has a fixed drive list |
 | Candidate sources | partial | generic: `domain/cognition/believed_opportunity_candidate_source.gd:25`, `need_driven_investigation_candidate_source.gd:33` (property-based). Object-specific: `authored_chest_opportunity_source.gd:41`, `authored_tool_opportunity_source.gd:39`, which also read World relations and properties |
 | Interaction candidate source (capabilities + beliefs, experimentation) | missing | no learned interactions; perceivable-tag declarations and their read-only claim source exist (`domain/content/perceivable_tag.gd`, `application/simulation/perceivable_tag_claim_source.gd`, #141) but no candidate source consumes them yet |
-| Assembly break-apart and crafting | missing | optional flag exists (`assembly_slot_definition.gd:11`) |
+| Assembly break-apart and crafting | exists (headless, #153) | `domain/world/assembly_service.gd`, `domain/content/assembly_content_rules.gd`; no living-scene content uses it |
 | Content pack loading | partial | `infrastructure/content_loading/content_pack_loader.gd:37`; used by tests only |
 | Run seed for World chance | missing | `domain/world/weather_progression_service.gd:7-9` |
 | Content id migration | missing | — |

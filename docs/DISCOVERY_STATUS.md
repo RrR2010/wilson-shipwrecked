@@ -28,7 +28,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **201 PASS / 201 TOTAL** on branch `runtime/151-create-destroy` synced with main f469e38 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 201 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v19.
+Latest recorded strict local validation: **202 PASS / 202 TOTAL** on branch `runtime/153-assembly` based on main acde5c9 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 202 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v19.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -566,3 +566,10 @@ Needs are content. The core five (hunger, thirst, energy, comfort, stimulation) 
 
 The three profiles are in `content/wilson_profiles.json`. `ProductNewRunParameters.wilson_profile_id` selects one; the run owns an immutable `TraitProfile`, persisted with its values. No profile is chosen by default, and the living scene chooses none. Nothing outside tests reads the traits yet. The living scene keeps its own drive rates, so thirst stays at zero there.
 
+## Assembly: assembling and break-apart (#153; headless only)
+
+An assembly with a `host` type can be put together by an action effect and comes apart when an essential part is destroyed or breaks; parts stay the same entities, so material and wear are kept. The host borrows capabilities and properties from its parts and Wilson learns them by looking. Contract: `DOMAIN_PROCEDURAL_COMPOSITION.md` §5. No `AssemblyStore`; the host is an ordinary entity and bindings are ordinary relations, so the snapshot schema stays v19.
+
+`tests/headless/assembly_test.gd` with `fixtures/assembly_island.json` covers a hatchet (three essential parts, one optional) and, with no further code, a food skewer. No living-scene content declares a hosted assembly, so the scene is unchanged.
+
+Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks a part on its own; Wilson forgetting that a part he once saw loose is now bound (as with things put inside containers, he may still try it and fail).

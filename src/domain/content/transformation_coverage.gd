@@ -3,6 +3,8 @@ extends RefCounted
 
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 const TargetSelector = preload("res://src/domain/world/environmental_response_target_selector.gd")
 
 ## What content can write on an instance of one definition, so that load can demand a
@@ -23,6 +25,18 @@ static func written_on(definition, registry) -> Dictionary:
 		var writer := "resolution %s" % String(resolution.definition_id)
 		for outcome in resolution.outcomes:
 			for effect in outcome.effects:
+				if effect.kind == ActionEffect.Kind.ASSEMBLE:
+					for slot_name in effect.value:
+						for role in effect.value[slot_name]:
+							if _may_fill(action.requirements, role, definition) and _may_fill(outcome.condition, role, definition):
+								relations[DomainId.relation_type(AssemblyDefinition.BINDING_RELATION).key()] = writer
+					continue
+				if effect.kind == ActionEffect.Kind.SET_PROPERTY or effect.kind == ActionEffect.Kind.CHANGE_PROPERTY:
+					# A write on a whole can land on the part that lends the property.
+					if _may_receive(registry, effect, definition):
+						properties[effect.semantic_id.key()] = writer
+					if effect.part_slot != null:
+						continue
 				var roles: Array = []
 				var target: Dictionary = relations
 				match effect.kind:
@@ -67,6 +81,19 @@ static func written_on(definition, registry) -> Dictionary:
 	for derivation in registry.property_derivation_definitions():
 		properties[derivation.output_property.key()] = "derivation %s" % String(derivation.id)
 	return {"properties": properties, "relations": relations}
+
+
+## Whether a write on an assembled whole may reach a part of this definition.
+static func _may_receive(registry, effect, definition) -> bool:
+	for assembly in registry.assembly_definitions():
+		if assembly.host == null:
+			continue
+		for slot in assembly.slots:
+			var aimed: bool = effect.part_slot != null and slot.id.equals(effect.part_slot)
+			var lent: bool = slot.provided_properties.any(func(id): return id.equals(effect.semantic_id))
+			if (aimed or lent) and _may_fill(slot.accepted_component_predicate, &"component", definition):
+				return true
+	return false
 
 
 static func _may_fill(predicate, role: StringName, definition) -> bool:

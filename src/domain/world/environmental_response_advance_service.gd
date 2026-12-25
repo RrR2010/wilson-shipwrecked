@@ -117,6 +117,9 @@ func _apply_response(
 	transitions: Array,
 	diagnostics: Array[String]
 ) -> void:
+	# A part is exposed as itself; the whole that shows its value must not add a second dose.
+	if _world_query.has_method("lending_part") and _world_query.lending_part(target_subject, definition.target_property) != null:
+		return
 	var current_value = _world_query.get_instance_property(target_subject, definition.target_property)
 	if not _finite_numeric(current_value):
 		return

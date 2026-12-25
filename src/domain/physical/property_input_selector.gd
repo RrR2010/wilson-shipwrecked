@@ -8,6 +8,8 @@ enum Kind { SUBJECT_PROPERTY, ASSEMBLY_SLOT_PROPERTY }
 var kind: int
 var property_id
 var slot_id
+## A missing optional input is left out of the policy; a missing required one skips the rule.
+var optional := false
 
 func _init(p_kind: int, p_property_id, p_slot_id = null) -> void:
 	assert(p_kind >= 0 and p_kind < Kind.size(), "Invalid PropertyInputSelector kind")
@@ -27,6 +29,10 @@ static func subject_property(property_id):
 
 static func assembly_slot_property(slot_id, property_id):
 	return new(Kind.ASSEMBLY_SLOT_PROPERTY, property_id, slot_id)
+
+func as_optional():
+	optional = true
+	return self
 
 func stable_key() -> String:
 	if kind == Kind.SUBJECT_PROPERTY:

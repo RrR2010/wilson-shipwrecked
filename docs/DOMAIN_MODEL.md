@@ -576,7 +576,11 @@ AssemblySlotDefinition
   accepted_component_predicate
   cardinality
   optional
+  provides (capabilities and properties lent to the whole)
+  socket (presentation adapter)
 ```
+
+An assembly may name a `host` entity type. Such a hosted assembly is assembled, comes apart and lends its parts' capabilities (`DOMAIN_PROCEDURAL_COMPOSITION.md` §5).
 
 Runtime assembly truth remains ordinary World relations, commonly:
 

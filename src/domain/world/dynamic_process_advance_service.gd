@@ -40,7 +40,12 @@ func advance(elapsed: float) -> Dictionary:
 		if definition == null:
 			diagnostics.append("Missing dynamic process definition: %s" % String(instance.definition_id))
 			continue
-		var current_value = _world_query.get_instance_property(instance.subject, definition.target_property)
+		# A process on a whole wears the part that lends the property.
+		var subject = instance.subject
+		if _world_query.has_method("lending_part"):
+			var lender = _world_query.lending_part(subject, definition.target_property)
+			subject = subject if lender == null else lender
+		var current_value = _world_query.get_instance_property(subject, definition.target_property)
 		if current_value == null or not (current_value is int or current_value is float):
 			diagnostics.append("Dynamic process target property is missing/non-numeric: %s" % definition.target_property.sort_key())
 			continue
@@ -53,14 +58,14 @@ func advance(elapsed: float) -> Dictionary:
 			if _world_query.has_method("validate_property_value") and not _world_query.validate_property_value(definition.target_property, next_value):
 				diagnostics.append("Dynamic process produced invalid property value: %s" % definition.target_property.sort_key())
 				continue
-			var mutation = _entities.set_property_override(instance.subject.id, definition.target_property, next_value)
+			var mutation = _entities.set_property_override(subject.id, definition.target_property, next_value)
 			if not mutation.ok:
 				diagnostics.append("Dynamic process mutation failed: %s" % String(mutation.code))
 				continue
-			change_set.add(SemanticChange.property_change(instance.subject, definition.target_property))
+			change_set.add(SemanticChange.property_change(subject, definition.target_property))
 			progressed.append(instance.id)
 			transitions.append({
-				"subject": instance.subject,
+				"subject": subject,
 				"property": definition.target_property,
 				"previous": current,
 				"current": next_value,

@@ -3,16 +3,25 @@ extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
+## A part fills a slot of its host through this relation, qualified by the slot id.
+const BINDING_RELATION: StringName = &"attached_to"
+
 var id
 var slots: Array
+## Entity type that stands for the assembled object, or null. Only a hosted assembly is
+## assembled, comes apart and lends its parts' capabilities to the whole.
+var host
 var _slots_by_key: Dictionary = {}
 
 
-func _init(p_id, p_slots: Array) -> void:
+func _init(p_id, p_slots: Array, p_host = null) -> void:
 	assert(p_id != null, "AssemblyDefinition requires AssemblyDefinitionId")
 	p_id.assert_kind(DomainId.Kind.ASSEMBLY_DEFINITION)
 	id = p_id
 	slots = p_slots.duplicate()
+	if p_host != null:
+		p_host.assert_kind(DomainId.Kind.ENTITY_TYPE)
+	host = p_host
 	for slot in slots:
 		assert(slot != null, "AssemblyDefinition slots cannot contain null")
 		var slot_key = slot.id.key()

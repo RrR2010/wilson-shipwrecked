@@ -3,6 +3,8 @@ extends RefCounted
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 
 ## Read-only World -> perception boundary for authored perceivable tags.
 ## A declaration yields a claim only when the caller holds its access route.
@@ -21,6 +23,17 @@ func _init(world_query, entities, content) -> void:
 	_world = world_query
 	_entities = entities
 	_content = content
+
+
+## Whether the subject is bound into an assembled whole.
+func is_part(subject) -> bool:
+	return _world.find_relations(DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), subject).any(
+		func(relation): return is_whole(relation.object))
+
+
+func is_whole(subject) -> bool:
+	var entity = _entities.get_entity(subject.id) if subject.kind == RuntimeWorldRef.Kind.ENTITY else null
+	return entity != null and _content.hosted_assembly(entity.type_id) != null
 
 
 func collect(subjects: Array, accessible_routes: Array) -> Array:
@@ -44,4 +57,31 @@ func collect(subjects: Array, accessible_routes: Array) -> Array:
 			var value = _world.get_instance_property(subject, tag.target)
 			if value != null:
 				claims.append(EpistemicClaim.property_claim(subject, tag.target, value))
+		claims.append_array(_lent_claims(subject, accessible_routes))
+	return claims
+
+
+## A whole shows what its parts give it, by the route each part shows it.
+func _lent_claims(subject, accessible_routes: Array) -> Array:
+	var claims: Array = []
+	if not is_whole(subject):
+		return claims
+	var assembly = _content.hosted_assembly(_entities.get_entity(subject.id).type_id)
+	var claimed: Dictionary = {}
+	for held in _world.assembly_parts(subject):
+		var slot = assembly.get_slot(held.slot_id)
+		for tag in _content.get_entity_definition(held.type_id).perceivable_tags():
+			if not accessible_routes.has(tag.route) or claimed.has(tag.claim_property_id().value):
+				continue
+			var lent: Array = slot.provided_capabilities if tag.is_capability() else slot.provided_properties
+			if not lent.any(func(id): return id.equals(tag.target)):
+				continue
+			var value: Variant = null
+			if tag.is_capability():
+				value = true if _world.has_authored_capability(subject, tag.target) else null
+			else:
+				value = _world.get_instance_property(subject, tag.target)
+			if value != null:
+				claimed[tag.claim_property_id().value] = true
+				claims.append(EpistemicClaim.property_claim(subject, tag.claim_property_id(), value))
 	return claims

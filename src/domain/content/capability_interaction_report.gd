@@ -23,7 +23,7 @@ const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 ##   isolated_entity         no tag or base property of the entity is read or written by any site
 ##
 ## Transformations link their source, result and by-products, and growth links its
-## product, so those are not isolated.
+## product, and a hosted assembly links its host, so those are not isolated.
 ##
 ## Not evaluated: gaining_cycle. Load already refuses a SCALE above 1, so no transfer
 ## can raise a quantity or a property. The other rules in DOMAIN_OPERATIONS.md §15 need
@@ -111,6 +111,9 @@ func _collect_sites() -> void:
 		for slot in assembly.slots:
 			var site := "assembly:%s/%s" % [String(assembly.id.value), String(slot.id.value)]
 			_check_predicate(site, slot.accepted_component_predicate, slot.optional)
+		# The whole stands for its parts, so it is connected through its slots.
+		if assembly.host != null:
+			_transformed["entity:%s" % String(assembly.host.value)] = true
 	for response in _registry.environmental_response_definitions():
 		var site := "environmental_response:%s" % String(response.id)
 		if response.required_capability != null:
