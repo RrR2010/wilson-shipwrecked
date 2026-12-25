@@ -57,7 +57,7 @@ As built:
 - "Around" the last-seen location is the place it is believed to be at, then containers and other things remembered there. "That kind" is anything with every tag Wilson believes the subject has.
 - Passive looking never counts as searching. Whoever runs a search step calls `SearchCandidateSource.record_outcome` when it ends, arrived or not.
 
-Open: whether age alone lowers confidence in a location (it does not yet); how suspicion picks a taker (suspects are an input to the search, nothing chooses them yet).
+Open: whether age alone lowers confidence in a location (it does not yet). Suspicion (§12) now supplies the suspects; nothing executes a search yet.
 
 A remembered empty source (above) is sometimes peeked at when it is clearly nearer (at most half the believed distance) than every stocked one, more often when tired (`RememberedSourcePeek`, #111; headless only). One keyed roll per observation of the source.
 
@@ -369,7 +369,23 @@ because Wilson has more evidence an unseen agent exists while perceiving the con
 
 No special sabotage relationship state is required.
 
-Suspicion (decided 2026-12-24 by the operator; not implemented): Wilson may hold a weak causal hypothesis that the unseen presence did something, as one candidate among self, a known actor (Gerald), nature and "don't know". "Don't know" always competes. Evidence strengthens or kills a suspect. The presence may be credited for good events too. Fervour sets the starting `presence_belief` and its growth rate through the chosen profile, not a separate trait. Player identity is never a candidate: Wilson does not discover the player. Owner of the behaviour: `BEHAVIORAL_MODEL.md` §16–17.
+### Suspicion (decided 2026-12-24 by the operator; implemented headless)
+
+Wilson may hold a weak causal hypothesis about who did something. `SuspicionStore` (Wilson cognition) keeps at most eight hunches, one per thing, and at most four actors he has seen act. `SuspicionService` forms and revises them from what he perceives and remembers only.
+
+| Anomaly | Opens when | Candidates |
+|---|---|---|
+| `missing` | a thing he believes has a use is not where he remembers it | self, each actor he has seen act, nature, the unseen presence, "don't know" |
+| `windfall` | an event meaning `windfall` with no perceived actor, or an act of his own pays off unexpectedly | self (own act only), nature, the unseen presence, "don't know" |
+
+- One candidate is drawn once, weighted, keyed by run seed, thing and hunch number. Its confidence is its share of the total weight. "Don't know" is always a candidate.
+- The unseen presence is a candidate only from `presence_belief` 0.25.
+- Seeing another actor do an act whose event means `taken` settles it (confidence 1). Seeing the thing held by someone else settles it on that holder; seeing it anywhere else removes the hunch.
+- Blaming the presence raises `presence_belief` at the chosen profile's rate; trust moves up for a windfall and down for a loss. An undone hunch takes back half the belief step.
+- A known-actor hunch is a suspect for the search for that thing.
+- There is no candidate for the player. Fervour is the profile's starting `presence_belief` and growth rate, not a trait.
+
+Event meanings (`means`: `taken`, `windfall`) are authored content. Owner of the behaviour: `BEHAVIORAL_MODEL.md` §16–17; numbers: `GUARDS_AND_CALIBRATION.md` §11.8.
 
 ---
 

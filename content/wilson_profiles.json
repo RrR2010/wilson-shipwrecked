@@ -6,6 +6,8 @@
 			"curiosity": 0.85,
 			"risk_tolerance": 0.65,
 			"independence": 0.50,
+			"presence_belief": 0.2,
+			"presence_growth": 1.0,
 			"pros": ["tries more", "finds more ideas", "does odd things"],
 			"cons": ["takes more risks", "leaves work to chase novelty"]
 		},
@@ -14,6 +16,8 @@
 			"curiosity": 0.60,
 			"risk_tolerance": 0.30,
 			"independence": 0.40,
+			"presence_belief": 0.45,
+			"presence_growth": 1.5,
 			"pros": ["rarely gets hurt", "open to suggestions"],
 			"cons": ["discovers slowly", "almost never fools around"]
 		},
@@ -22,6 +26,8 @@
 			"curiosity": 0.62,
 			"risk_tolerance": 0.55,
 			"independence": 0.85,
+			"presence_belief": 0.05,
+			"presence_growth": 0.5,
 			"pros": ["decides for himself", "hard to make dependent"],
 			"cons": ["suggestions move him little"]
 		}

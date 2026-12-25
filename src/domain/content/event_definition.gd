@@ -5,6 +5,11 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 
 enum AccessScope { SPATIAL_ROLES, AMBIENT }
 
+## What an event tells whoever wonders how something came about.
+const TAKEN: StringName = &"taken"
+const WINDFALL: StringName = &"windfall"
+const MEANINGS: Array[StringName] = [TAKEN, WINDFALL]
+
 ## Authored semantic/perceptual envelope for one event definition.
 ## Spatial-role events remain subject-access constrained. Ambient events represent
 ## locally pervasive environmental facts and need no synthetic subject binding.
@@ -17,6 +22,8 @@ var modalities: Array[StringName] = []
 var base_confidence: float
 var access_scope: int
 var context_transition: bool
+## One of MEANINGS, or empty.
+var means: StringName
 
 
 func _init(
@@ -25,7 +32,8 @@ func _init(
 	p_modalities: Array[StringName],
 	p_base_confidence: float = 1.0,
 	p_access_scope: int = AccessScope.SPATIAL_ROLES,
-	p_context_transition: bool = false
+	p_context_transition: bool = false,
+	p_means: StringName = &""
 ) -> void:
 	assert(p_id != null, "EventDefinition requires EventDefinitionId")
 	p_id.assert_kind(DomainId.Kind.EVENT_DEFINITION)
@@ -37,6 +45,8 @@ func _init(
 	base_confidence = p_base_confidence
 	access_scope = p_access_scope
 	context_transition = p_context_transition
+	assert(p_means == &"" or MEANINGS.has(p_means), "Unknown event meaning")
+	means = p_means
 	var seen_roles: Dictionary = {}
 	for role_name in p_perceptible_roles:
 		assert(role_name != &"", "EventDefinition role cannot be empty")

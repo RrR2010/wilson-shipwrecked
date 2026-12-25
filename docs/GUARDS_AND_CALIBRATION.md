@@ -591,6 +591,20 @@ Test invariant: once a need reaches about 0.82 and Wilson knows a near, safe sol
 
 Saturating by construction: the step is proportional to the surprise. When a line is full, the weakest cue goes and the base `act` cue stays. When the table is full, the line with least total weight, then least used, then longest unused goes. Past twelve present cues, the roles take turns in name order. No forgetting over time and no extra weight for rare features; his own cases already protect what he knows. Starting knowledge uses the same rule.
 
+## 11.8 Suspicion (implemented headless; calibration starts)
+
+| Candidate | Weight |
+|---|---|
+| don't know | 1.0, always |
+| self | 0.1; 0.6 when last seen in his hands, or for a windfall of his own act |
+| nature | 0.3 (missing), 0.5 (windfall) |
+| actor seen taking before / only seen acting | 0.8 / 0.2, plus 0.4 when last seen where the thing was |
+| unseen presence | 1.5 x `presence_belief`, only from 0.25 |
+
+Presence credit: 0.1 x profile growth per blame, saturating; trust +-0.05; an undone hunch returns half the belief step. Profiles (start belief, growth): explorer 0.20, 1.0; cautious 0.45, 1.5; stubborn 0.05, 0.5. At most 8 hunches and 4 known actors, oldest dropped.
+
+A confront act that means walking to someone adds 0.20 x tiredness of effort over one done from afar, so a tired Wilson shouts where a fresh one chases.
+
 ---
 
 # 12. Memory growth guards

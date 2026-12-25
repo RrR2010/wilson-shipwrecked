@@ -25,6 +25,8 @@ var run_random
 var traits
 var experience
 var emotions
+## SuspicionStore.
+var suspicions
 
 func _init(
 	p_entities,

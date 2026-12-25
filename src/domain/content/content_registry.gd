@@ -42,6 +42,7 @@ var _relation_failure_definitions: Dictionary = {}
 var _need_definitions: Dictionary = {}
 var _need_relief_definitions: Dictionary = {}
 var _wilson_profile_definitions: Dictionary = {}
+var _actor_profile_definitions: Dictionary = {}
 var _transformation_definitions: Dictionary = {}
 var _growth_definitions: Dictionary = {}
 var _attempt_rejected_definition = null
@@ -220,6 +221,18 @@ func register_need_relief_definition(definition) -> MutationResult:
 		return MutationResult.failure(&"duplicate_need_relief_definition", ["Duplicate need relief: %s" % definition.stable_key()])
 	_need_relief_definitions[key] = definition
 	return MutationResult.success(&"need_relief_definition_registered", definition)
+
+
+func register_actor_profile_definition(definition) -> MutationResult:
+	return _register_named_definition(_actor_profile_definitions, definition, &"actor_profile_definition_registered", &"duplicate_actor_profile_definition")
+
+
+func get_actor_profile_definition(profile_id: StringName):
+	return _actor_profile_definitions.get(profile_id)
+
+
+func has_actor_profiles() -> bool:
+	return not _actor_profile_definitions.is_empty()
 
 
 func register_wilson_profile_definition(definition) -> MutationResult:

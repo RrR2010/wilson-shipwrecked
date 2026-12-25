@@ -35,8 +35,12 @@ func _run() -> void:
 	pass
 
 
+func _fixture() -> String:
+	return FIXTURE
+
+
 func _pack() -> Dictionary:
-	var pack = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
+	var pack = JSON.parse_string(FileAccess.get_file_as_string(_fixture()))
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	return pack
 
@@ -45,6 +49,10 @@ func _rig(seed: int = 5, drives: Dictionary = {}, profile: StringName = &"explor
 	var pack := _pack()
 	# Five things exceed the cap of fillers per role, which would hide acts at random.
 	pack.scenario.placements = pack.scenario.placements.filter(func(placed): return placed.id != "bush_1")
+	return _rig_from(pack, seed, drives, profile)
+
+
+func _rig_from(pack: Dictionary, seed: int = 5, drives: Dictionary = {}, profile: StringName = &"explorer"):
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	var layout = ScenarioLayoutLoader.new().load_dictionary(pack)
 	_expect(content.ok and layout.ok, "pack loads: %s %s" % [content.diagnostics, layout.diagnostics])

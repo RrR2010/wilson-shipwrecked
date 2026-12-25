@@ -8,6 +8,9 @@ var profile_id: StringName
 var mode: StringName
 var decision_cooldown: float
 var last_rule_id: StringName
+## Seconds until its next act, and how many it has started.
+var act_cooldown: float = 0.0
+var act_count: int = 0
 
 
 func _init(

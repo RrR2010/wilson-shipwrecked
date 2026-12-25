@@ -74,7 +74,7 @@ One reviewable PR per step (split a step if it grows). Each proves its rules hea
 | 7 | Reach, rungs, expressive actions, suggestion rung — **done** (PR #167, #146) | whims only when curious and restless; suggestion opens one rung only |
 | 8 | Agenda wants: jump, clear, expiry — **done** (PR #170, #147) | every exit has a reason; no restore without winning |
 | 9 | Emotions, appraisal, outbursts; bounded weakening (#83) — **done** (PR #171, #148); #83 still open (death from neglect, death panel and resurrection not implemented) | fear stays on its subject; outbursts compete; one experiment never kills |
-| 10 | Gerald selects by tags; his acts are World events — **pending** (#149 open) | theft, perceived, raises anger; chase, or shout and keep working, both reachable |
+| 10 | Gerald selects by tags; his acts are World events — **done, headless** (#149); the living scene still uses its own Gerald rules | theft, perceived, raises anger; chase, or shout and keep working, both reachable |
 | 11 | Last-seen location and search (#133, #111 peek) — **done** (PR #165, #133); #111 remainder open | checks in `DOMAIN_EPISTEMIC_INVESTIGATION.md` |
 | 12 | Renewal generalised with weather (#128) — **done** (PR #166) | rain refills the spring; bushes unaffected by its scarcity |
 | 13 | Transformation with transfer policies — **done** (PR #169, #150) | coconut opens, keeps id; step-12 rule fills it; missing policy rejected at load |

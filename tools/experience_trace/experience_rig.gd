@@ -6,7 +6,6 @@ extends RefCounted
 ## scene does not use it.
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
-const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
 const DeterministicScenarioDefinition = preload("res://src/application/bootstrap/deterministic_scenario_definition.gd")
 const DeterministicScenarioBootstrapService = preload("res://src/application/bootstrap/deterministic_scenario_bootstrap_service.gd")
 const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
@@ -31,6 +30,12 @@ const ActionExecutionSnapshotService = preload("res://src/infrastructure/persist
 const RunRuntimeRestoreService = preload("res://src/infrastructure/persistence/run_runtime_restore_service.gd")
 const EmotionAppraisalService = preload("res://src/application/simulation/emotion_appraisal_service.gd")
 const BodyWeakeningService = preload("res://src/application/simulation/body_weakening_service.gd")
+const ActorActService = preload("res://src/application/simulation/actor_act_service.gd")
+const ActorActWorldAdvance = preload("res://src/application/simulation/actor_act_world_advance.gd")
+const SuspicionService = preload("res://src/application/simulation/suspicion_service.gd")
+const LocationPerceptionSource = preload("res://src/application/simulation/location_perception_source.gd")
+const CoarseLocation = preload("res://tools/experience_trace/coarse_location.gd")
+const MotionPort = preload("res://src/application/simulation/motion_port.gd")
 const HeadlessMotion = preload("res://tools/experience_trace/headless_motion.gd")
 
 const STEP_SECONDS := 0.5
@@ -80,6 +85,7 @@ var executor
 var commit
 var emotions
 var appraisal
+var suspicion
 var weakening
 var orchestrator
 var clock := 0
@@ -92,7 +98,7 @@ var _sink := OneTraceSink.new()
 ## needs are bootstrap inputs. Returns "" or why it could not start.
 func start(p_content, definition, run_seed: int, profile, drive_values: Dictionary = {}) -> String:
 	content = p_content
-	definition.simulation.traits = TraitProfile.new(profile.id, profile.curiosity, profile.risk_tolerance, profile.independence)
+	definition.simulation.traits = profile.create_traits()
 	definition.simulation.drive_values = drive_values.duplicate()
 	var boot = DeterministicScenarioBootstrapService.new().bootstrap(
 		DeterministicScenarioDefinition.new(definition.scenario_name, run_seed, definition.simulation), content
@@ -113,6 +119,7 @@ func believed():
 func step():
 	clock += 1
 	motion.tick()
+	_follow()
 	var triggers: Array = []
 	if clock % REVIEW_STEPS == 1:
 		triggers.append(ReconsiderationGate.Trigger.PERIODIC_REVIEW)
@@ -124,13 +131,23 @@ func step():
 	return _sink.last
 
 
+## Having walked to a thing elsewhere, he is where it is.
+func _follow() -> void:
+	var wilson = RuntimeWorldRef.wilson()
+	var target = motion.get_target(wilson)
+	if target != null and target.kind == RuntimeWorldRef.Kind.ENTITY and motion.get_status(wilson) == MotionPort.MotionStatus.ARRIVED:
+		var place = runtime.world_query.get_runtime_place(target)
+		if place != null:
+			owners.wilson_world_state.move_to(place)
+
+
 ## A saved and restored copy. Its host step counter starts over, as after a load.
 func restored_copy():
 	var simulation_snapshot = SimulationSnapshotService.new().capture(
 		owners.entities, owners.relations, owners.wilson_world_state, owners.beliefs, owners.current_intention,
 		owners.drives, owners.projects, owners.associations, owners.habits, owners.episodes, owners.presence,
 		owners.environment, owners.dynamic_processes, owners.actors, _body(),
-		owners.actor_relationships, owners.run_random, owners.traits, owners.experience, owners.emotions
+		owners.actor_relationships, owners.run_random, owners.traits, owners.experience, owners.emotions, owners.suspicions
 	)
 	var action_snapshot = ActionExecutionSnapshotService.new().capture(runtime.action_execution)
 	var result = RunRuntimeRestoreService.new().restore(
@@ -183,10 +200,23 @@ func _wire() -> void:
 		PerceivableTagClaimSource.new(runtime.world_query, owners.entities, content), owners.beliefs
 	)
 	var consequences = GroundedDriveConsequenceService.new(owners.drives, content.need_relief_definitions(), runtime.world_query)
+	suspicion = SuspicionService.new(
+		owners.suspicions, owners.beliefs, owners.presence, content, owners.run_random, owners.traits.presence_growth
+	)
+	# With other actors in the content, they act and he remembers where things are.
+	var world = StillWorld.new()
+	var passive = sight
+	if content.has_actor_profiles():
+		world = ActorActWorldAdvance.new(world, ActorActService.new(
+			owners.actors, owners.entities, runtime.world_query, content, runtime.action_execution,
+			runtime.world_commands, owners.run_random.run_seed
+		))
+		var view = CoarseLocation.View.new(runtime.world_query, owners.entities)
+		passive = CoarseLocation.new(sight, LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), 4.0))
 	orchestrator = SimulationOrchestrator.new(
-		StillWorld.new(), runtime.action_execution, runtime.world_commands, runtime.derived_invalidator,
+		world, runtime.action_execution, runtime.world_commands, runtime.derived_invalidator,
 		runtime.activity_query, runtime.perception_access, runtime.perception, learning,
 		PerceivedOpportunityService.new(), owners.beliefs, [], router, commit, _sink,
-		null, null, null, null, [source], null, null, sight, null, null, executor,
-		null, consequences, null, null, null, recorder, weakening, appraisal
+		null, null, null, null, [source], null, null, passive, null, null, executor,
+		null, consequences, null, null, null, recorder, weakening, appraisal, suspicion
 	)
