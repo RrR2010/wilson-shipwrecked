@@ -64,7 +64,7 @@ func _an_exhausted_wilson_rests() -> void:
 	if not offered.has("rest"):
 		return
 	_expect(_term(offered["rest"], DecisionRules.Term.BODILY_NEED) > 0.0, "he expects it to help before ever feeling it")
-	_expect_equal(offered["rest"].rung, DecisionRules.Rung.SIMILAR, "known in general, not yet lived")
+	_expect_equal(offered["rest"].rung, DecisionRules.Rung.FAMILIAR, "expected well enough before living it")
 	_perform(rig, "rest")
 	_expect(rig.owners.drives.value(&"energy") < 0.6, "resting relieved him")
 	var entry = rig.owners.experience.entry(&"rest", {})

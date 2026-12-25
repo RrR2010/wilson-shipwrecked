@@ -22,6 +22,8 @@ class Entry:
 	var exclusion: StringName = &""
 	## Its rung was beyond reach and a player suggestion opened it.
 	var opened_by_suggestion: bool = false
+	## Desperation kept focus from shrinking its curiosity.
+	var curiosity_unshrunk: bool = false
 	## Keyed number in [0,1); -1 when the question draws no dice.
 	var draw: float = -1.0
 
@@ -93,6 +95,7 @@ func to_dictionary() -> Dictionary:
 			"just_left_penalty": candidate_entry.just_left_penalty,
 			"exclusion": String(candidate_entry.exclusion),
 			"opened_by_suggestion": candidate_entry.opened_by_suggestion,
+			"curiosity_unshrunk": candidate_entry.curiosity_unshrunk,
 			"draw": candidate_entry.draw,
 		}
 	var rungs := {}

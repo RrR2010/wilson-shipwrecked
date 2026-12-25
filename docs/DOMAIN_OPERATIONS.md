@@ -504,6 +504,7 @@ All sources produce the same candidate kind and read **only** beliefs, perceptio
 |---|---|
 | projects (unlocked), habits, wants | routine |
 | ledger case: this action on this kind of thing had this result | familiar |
+| ledger hunch that predicts an effect well: at least 0.50 (harm does not count; never for an `expressive` action) | familiar |
 | ledger hunch: a perceived feature (or the act itself) suggests an effect, at least 0.10 | similar |
 | attempt conditions perceived as met, no evidence | new |
 | actions marked `expressive` | whim until tried, then familiar with that subject |
@@ -557,7 +558,7 @@ motive                  = chance of gives:capability x value(capability, need) x
 What Wilson believes when a run begins is data: a list of "this action relieves this need", either by itself or with whatever shows a named capability in one role (`action`, `need`, `confidence`, `expected_relief`, optionally `role` + `capability`). It is a hunch with `confidence` as its weight, on the capability's cue, or on the act itself when the act already requires that capability. It is seeded through the common bootstrap and persisted with the ledger. He discovers everything else.
 
 - It applies by what he perceives: a thing added later only as content that shows the capability is covered; one that does not show it is not offered the relief. It never reads World truth.
-- It counts as evidence he has not lived: the act sits on the `similar` rung until his ledger holds it, and the need still has no *familiar* solution for reach.
+- A confidence of at least 0.50 opens the act as `familiar` (operator decision, 2026-12-24); a weaker one as `similar`. It is still not lived: for reach and desperation the need stays unsolved until he has felt it relieved.
 - `expected_relief` gives the size until he has felt it; then felt amounts replace it.
 - It follows the same rule as what he learns and needs no special case: one miss takes 0.30 of it (0.8 to 0.56), so the general belief bends while the kind that failed him drops at once (0.28 in chance).
 
@@ -602,6 +603,8 @@ reach          = max(curiosity x (0.3 + 0.7 x restlessness),
 worth = N + min(0.75, B + K + L + M + P + W) x (1 - 0.7 x focus) - E - D
 share of the deficit removed = min(1, expected drop / (need - 0.45))
 ```
+
+**Desperation** (operator decision, 2026-12-24): when the need that sets focus has no familiar solution, focus does not shrink K; the other optional reasons still shrink, under the same cap. It has none when he has never felt it relieved **and** no routine or familiar option on offer carries it under N. An option with any D is excepted, so desperation never raises something he thinks dangerous.
 
 Boredom is a need but sits with the optional reasons, so a bored, starving Wilson does not prefer a game to food. Attachment raises how readily he notices a thing, not its worth. Director bias uses P's budget.
 

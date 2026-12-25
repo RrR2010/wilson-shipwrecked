@@ -110,13 +110,20 @@ static func danger_value(believed_harm: float, risk_tolerance: float, fear: floa
 
 
 ## worth = N + min(cap, optional) x (1 - 0.7 x focus) - E - D
-static func worth(terms: Dictionary, focus: float) -> float:
+## With `desperate`, focus leaves the curiosity of an option he sees no danger in
+## whole; the other optional reasons still shrink.
+static func worth(terms: Dictionary, focus: float, desperate: bool = false) -> float:
 	var optional := 0.0
 	for term in OPTIONAL_TERMS:
 		optional += float(terms.get(term, 0.0))
+	var capped := minf(OPTIONAL_CAP, optional)
+	var whole := 0.0
+	if desperate and float(terms.get(Term.DANGER, 0.0)) <= 0.0:
+		whole = minf(capped, float(terms.get(Term.CURIOSITY, 0.0)))
 	return (
 		float(terms.get(Term.BODILY_NEED, 0.0))
-		+ minf(OPTIONAL_CAP, optional) * (1.0 - FOCUS_SHRINK * _unit(focus))
+		+ whole
+		+ (capped - whole) * (1.0 - FOCUS_SHRINK * _unit(focus))
 		- float(terms.get(Term.EFFORT, 0.0))
 		- float(terms.get(Term.DANGER, 0.0))
 	)

@@ -29,8 +29,10 @@ const MAX_SUBJECTS := 12
 const MAX_FILLERS_PER_ROLE := 4
 const MAX_BINDINGS_PER_ACTION := 6
 const MAX_FETCHES := 3
-## A hunch this strong makes an untried act seem alike.
+## A hunch this strong makes an untried act seem alike, and one this strong
+## predicts its effect well enough to make it familiar.
 const SIMILAR_HUNCH := 0.10
+const FAMILIAR_HUNCH := 0.50
 
 var _beliefs
 var _ledger
@@ -251,6 +253,8 @@ func _candidate(action, bindings, steps: Array, believed):
 	elif action.expressive:
 		# Only his own try with this kind makes it less than a whim.
 		rung = Rules.Rung.WHIM
+	elif _ledger.has_hunch(action.id.value, cues, FAMILIAR_HUNCH):
+		rung = Rules.Rung.FAMILIAR
 	elif _ledger.has_hunch(action.id.value, cues, SIMILAR_HUNCH):
 		rung = Rules.Rung.SIMILAR
 

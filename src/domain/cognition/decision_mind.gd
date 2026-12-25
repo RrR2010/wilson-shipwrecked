@@ -11,6 +11,8 @@ const NeedSet = preload("res://src/domain/content/need_set.gd")
 
 var focus: float
 var reach: float
+## The bodily needs that set focus and that he has never felt relieved.
+var pressing_unsolved: Array = []
 var inputs: Dictionary
 
 
@@ -41,6 +43,10 @@ static func derive(
 	)
 	var mind = new()
 	mind.focus = highest
+	for need_id in unsolved_needs:
+		if highest > 0.0 and not boredom.has(need_id) and need_urgencies.has(need_id) \
+				and Rules.pressure(float(need_urgencies[need_id])) >= highest:
+			mind.pressing_unsolved.append(need_id)
 	mind.reach = clampf(
 		maxf(
 			clampf(curiosity, 0.0, 1.0) * (0.3 + 0.7 * restlessness),
