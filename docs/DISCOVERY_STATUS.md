@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **233 PASS / 233 TOTAL** on branch `runtime/space` from main 1758470 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v26.
+Latest recorded strict local validation: **214 PASS / 214 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/living-island` from main 2579fa6 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v26.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -662,3 +662,18 @@ An assembly with a `host` type can be put together by an action effect and comes
 Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks a part on its own; Wilson forgetting that a part he once saw loose is now bound (as with things put inside containers, he may still try it and fail).
 
 **Tools and intermediates in the relevance choice (headless only).** The 12 places now keep 3 for things only of use together (`GUARDS_AND_CALIBRATION.md` §11.1). The study island has a three-part hatchet and young palms, content only. Wilson makes it out of curiosity or boredom: nothing values making a tool for what the tool will then do. Distance, points, proximity sight and landmarks (row 6 of the island proposal) are not built. Proof: `tests/headless/tool_chain_test.gd`.
+
+## Going to look, fading memory, wanting a tool (headless only)
+
+**Go look.** A fourth candidate source offers a walk for an unanswered need, for a landmark seen afar or for a way never followed while bored, and takes over searches for wanted things that are gone (`DOMAIN_OPERATIONS.md` §13, `GUARDS_AND_CALIBRATION.md` §11.14). The full walk of the effort term is now the island's span (never under 30 m). Places visited are kept as beliefs. Proof: `tests/headless/exploration_test.gd`.
+
+**Fading memory.** The reward of acting on a remembered thing weighs by how sure he is it is still there; landmarks and things in view do not fade and nothing expires (`GUARDS_AND_CALIBRATION.md` §11.15). Proof: `tests/headless/memory_fading_test.gd`.
+
+**Wanting a tool.** After a try of his own has shown what a made tool gives, a pressing need makes him want the tool and make it (`GUARDS_AND_CALIBRATION.md` §11.16). Proof: `tests/headless/tool_wanting_test.gd`.
+
+**Not done: the far world at a slower cadence.** Renewal and growth do not give the same result when batched: something eaten half way through a 5 s interval gives 0.0125 of refill progress stepped and 0.025 batched, and even with nothing changing the float sums differ in the last digits. Exact catch-up needs a next-due scheduler invalidated by every input (quantity, pool scarcity, weather, conditions, requirements).
+
+Measured, for calibration: with no known shelter, the exposure danger puts a walk to look for water under the idle floor in rain, storm or night for every profile, even at thirst 0.9.
+
+The living scene declares no place points, so it is unchanged.
+
