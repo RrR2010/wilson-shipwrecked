@@ -5,14 +5,12 @@ extends "res://src/domain/cognition/decision_candidate_source.gd"
 ## DOMAIN_OPERATIONS.md §13. It reads Wilson's beliefs, his own needs and hands,
 ## his ledger and the authored actions; it never reads World truth about other
 ## things and names no object. The only chaining is gathering: when the only
-## thing missing is that he holds a participant, up to three fetches precede the act.
+## thing missing is that he holds a participant, up to three fetches precede the act
+## (ActivityPlanner).
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
-const Possession = preload("res://src/domain/world/possession.gd")
-const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
-const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
-const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
+const Planner = preload("res://src/domain/cognition/activity_planner.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
@@ -31,7 +29,6 @@ const LessonConsequences = preload("res://src/domain/cognition/lesson_consequenc
 const MAX_SUBJECTS := 12
 const MAX_FILLERS_PER_ROLE := 4
 const MAX_BINDINGS_PER_ACTION := 6
-const MAX_FETCHES := 3
 ## A hunch this strong makes an untried act seem alike, and one this strong
 ## predicts its effect well enough to make it familiar.
 const SIMILAR_HUNCH := 0.10
@@ -58,6 +55,7 @@ var _consequence
 ## AssociationStore and HabitStore, read only; null runs without liking.
 var _associations
 var _habits
+var _planner
 
 
 ## `self_state` answers `holds(subject, relation_name)`; `random` is the run's
@@ -79,12 +77,13 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 	_consequence = OneStepConsequence.new(ledger, drives, content, actor_role)
 	_associations = associations
 	_habits = habits
+	_planner = Planner.new(content, beliefs, self_state, actor_role)
 
 
 func generate(_perception_result = null) -> Array:
 	var believed = BelievedWorld.new(_beliefs)
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
-	var subjects: Array = _rotate(_at_hand(believed), MAX_SUBJECTS)
+	var subjects: Array = Planner.rotate(_planner.at_hand(believed), MAX_SUBJECTS, _random.decision_number)
 	var result: Array = []
 	for action in _content.action_definitions():
 		var resolution = _resolution_of(action.id)
@@ -93,10 +92,10 @@ func generate(_perception_result = null) -> Array:
 		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
 		var plans: Array = []
 		for bindings in _bindings(action, roles, subjects, evaluator):
-			var plan = _plan(action, resolution, bindings, evaluator)
+			var plan = _planner.steps_for(action, resolution, bindings, evaluator)
 			if plan != null:
 				plans.append([bindings, plan])
-		var offered: Array = _rotate(plans, MAX_BINDINGS_PER_ACTION)
+		var offered: Array = Planner.rotate(plans, MAX_BINDINGS_PER_ACTION, _random.decision_number)
 		offered.append_array(_answers(action, resolution, roles, believed, evaluator, offered))
 		for planned in offered:
 			result.append(_candidate(action, planned[0], planned[1], believed))
@@ -117,36 +116,16 @@ func _answers(action, resolution, roles: Array, believed, evaluator, offered: Ar
 	var seen := {}
 	for planned in offered:
 		seen[planned[0].stable_key()] = true
-	for subject in _at_hand(believed):
+	for subject in _planner.at_hand(believed):
 		var bindings = RoleBinding.new()
 		bindings.bind(Responses.TARGET, subject)
 		if seen.has(bindings.stable_key()):
 			continue
 		if Responses.called_for(_emotions, _content, action, bindings, {Responses.TARGET: believed.kind_of(subject)}).is_empty():
 			continue
-		var plan = _plan(action, resolution, bindings, evaluator)
+		var plan = _planner.steps_for(action, resolution, bindings, evaluator)
 		if plan != null:
 			result.append([bindings, plan])
-	return result
-
-
-## The things he knows of, without those he saw were not where he remembered them:
-## no act can be done to a thing he has lost until he sees it again.
-func _at_hand(believed) -> Array:
-	return believed.known_subjects().filter(func(subject):
-		var last = _beliefs.location_entry(subject)
-		return last == null or not last.missing)
-
-
-## At most `count` items, starting further along with every decision so that a
-## subject skipped by the cap is considered later.
-func _rotate(items: Array, count: int) -> Array:
-	if items.size() <= count:
-		return items
-	var start: int = (maxi(0, _random.decision_number) * count) % items.size()
-	var result: Array = []
-	for index in range(count):
-		result.append(items[(start + index) % items.size()])
 	return result
 
 
@@ -168,7 +147,7 @@ func _bindings(action, roles: Array, subjects: Array, evaluator) -> Array:
 			probe.bind(role, subject)
 			if not _rules_out(action.requirements, probe, evaluator):
 				fillers.append(subject)
-		fillers = _rotate(fillers, MAX_FILLERS_PER_ROLE)
+		fillers = Planner.rotate(fillers, MAX_FILLERS_PER_ROLE, _random.decision_number)
 		var next: Array = []
 		for partial in result:
 			for subject in fillers:
@@ -209,73 +188,6 @@ func _is_settled(predicate, bindings) -> bool:
 	return predicate.children.all(func(child): return _is_settled(child, bindings))
 
 
-## Steps of the activity, or null when the act is not attemptable as he believes.
-func _plan(action, resolution, bindings, evaluator):
-	if _already_done(resolution, bindings) or _believed_taken(bindings):
-		return null
-	var fetched: Array = []
-	var steps: Array = []
-	if evaluator.evaluate(action.requirements, bindings) != Evaluator.Truth.TRUE:
-		var assumed := {}
-		for held in evaluator.actor_relations(action.requirements):
-			var role: StringName = held[0]
-			var relation: StringName = held[1]
-			if fetched.has(role) or not bindings.has(role) or _self_state.holds(bindings.get_subject(role), relation):
-				continue
-			var fetch = _fetch_for(relation, bindings.get_subject(role), evaluator)
-			if fetch == null:
-				continue
-			assumed["%s|%s" % [role, relation]] = true
-			fetched.append(role)
-			steps.append(ActivityStep.fetch(role, fetch.definition_id))
-		if steps.size() > MAX_FETCHES or evaluator.evaluate(action.requirements, bindings, assumed) != Evaluator.Truth.TRUE:
-			return null
-	var destination: StringName = &""
-	for role in bindings.role_names():
-		if not fetched.has(role) and (destination == &"" or role == &"target"):
-			destination = role
-	steps.append(ActivityStep.act(resolution.definition_id, destination))
-	return steps
-
-
-## An authored resolution whose effect makes him hold its single participant.
-func _fetch_for(relation: StringName, subject, evaluator):
-	for resolution in _content.action_resolution_definitions():
-		var action = _content.get_action_definition(resolution.action_id)
-		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
-		if roles.size() != 1:
-			continue
-		var creates: bool = resolution.effects.any(func(effect):
-			return effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.subject_role == roles[0] \
-				and effect.object_role == _actor_role and effect.semantic_id.value == relation
-		)
-		if not creates:
-			continue
-		var bindings = RoleBinding.new()
-		bindings.bind(roles[0], subject)
-		if evaluator.evaluate(action.requirements, bindings) == Evaluator.Truth.TRUE:
-			return resolution
-	return null
-
-
-## He believes someone else has a participant in hand.
-func _believed_taken(bindings) -> bool:
-	return bindings.role_names().any(func(role):
-		var seen = _beliefs.location_entry(bindings.get_subject(role))
-		return seen != null and Possession.RELATIONS.has(seen.proposition.claim.semantic_id.value) \
-				and not seen.proposition.claim.object.equals(RuntimeWorldRef.wilson()))
-
-
-## He holds already what the act would make him hold.
-func _already_done(resolution, bindings) -> bool:
-	for effect in resolution.effects:
-		if effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.object_role == _actor_role \
-				and bindings.has(effect.subject_role) \
-				and _self_state.holds(bindings.get_subject(effect.subject_role), effect.semantic_id.value):
-			return true
-	return false
-
-
 func _candidate(action, bindings, steps: Array, believed):
 	var kinds := {}
 	for role in bindings.role_names():
@@ -301,10 +213,7 @@ func _candidate(action, bindings, steps: Array, believed):
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
-	var tiredness := Rules.pressure(_drives.urgency(DriveState.ENERGY)) if _drives.has_need(DriveState.ENERGY) else 0.0
-	if _body != null:
-		# A weakened body finds everything more tiring.
-		tiredness = maxf(tiredness, 1.0 - _body.vitality)
+	var tiredness := Planner.tiredness(_drives, _body)
 	# Sight reaches only what is around him, so no walking distance is believed here.
 	var effort := Rules.effort_value(0.0, fetches, tiredness)
 	# Going after someone costs a tired body more than shouting from where he is.

@@ -44,6 +44,8 @@ const PhysicalConsequenceWorldAdvanceDecorator = preload("res://src/application/
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const DriveProgressionService = preload("res://src/domain/cognition/drive_progression_service.gd")
 const NeedExposureService = preload("res://src/application/simulation/need_exposure_service.gd")
+const SiteProjectCandidateSource = preload("res://src/domain/projects/site_project_candidate_source.gd")
+const SiteProjectProgressService = preload("res://src/domain/projects/site_project_progress_service.gd")
 
 const STEP_SECONDS := 0.5
 ## Steps between periodic reviews.
@@ -86,6 +88,7 @@ var owners
 var runtime
 var motion
 var source
+var project_source
 var router
 var recorder
 var executor
@@ -196,6 +199,13 @@ func _wire() -> void:
 		owners.run_random, owners.traits.curiosity, owners.traits.risk_tolerance, &"actor",
 		owners.emotions, _body(), owners.associations, owners.habits
 	)
+	project_source = SiteProjectCandidateSource.new(
+		owners.projects, owners.beliefs, owners.experience, owners.drives, content, Hands.new(runtime.world_query),
+		owners.run_random, _body()
+	)
+	var projects = SiteProjectProgressService.new(
+		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content
+	)
 	router = DecisionCoreRouter.new(
 		owners.drives, owners.experience, owners.run_random, runtime.action_execution,
 		owners.traits.curiosity, content.need_set(), owners.current_intention, owners.emotions, content
@@ -239,7 +249,7 @@ func _wire() -> void:
 		world, runtime.action_execution, runtime.world_commands, runtime.derived_invalidator,
 		runtime.activity_query, runtime.perception_access, runtime.perception, learning,
 		PerceivedOpportunityService.new(), owners.beliefs, [], router, commit, _sink,
-		null, null, null, null, [source], null, null, passive, null, null, executor,
+		null, null, projects, project_source, [source], null, null, passive, null, null, executor,
 		null, consequences, null, null, null, recorder, weakening, appraisal, suspicion,
 		LessonConsequenceCoordinator.new(owners.associations, owners.habits, owners.episodes, owners.beliefs),
 		OwnInstallEvidenceSource.new(runtime.world_query, owners.entities, content)

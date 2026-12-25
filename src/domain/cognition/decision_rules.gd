@@ -53,6 +53,11 @@ const COMPARISON_EPSILON := 0.000001
 const PLAYER_SUGGESTION_SOURCE: StringName = &"player_suggestion"
 ## Believed distance at which effort reaches its maximum.
 const EFFORT_FULL_DISTANCE := 30.0
+## A project's offer: its interest plus how much of the stage stands
+## (GUARDS_AND_CALIBRATION.md §11.10); a shelved one is offered at this share.
+const PROJECT_INTEREST_VALUE := 0.30
+const PROJECT_STAGE_VALUE := 0.05
+const PAUSED_PROJECT_SHARE := 0.5
 ## Effort of one fetch, and of acting while exhausted.
 const EFFORT_PER_FETCH := 0.05
 const EFFORT_TIRED := 0.10
@@ -87,6 +92,10 @@ static func curiosity_value(curiosity: float, unknown: float) -> float:
 static func liking_value(habit: float, association: float, project: float) -> float:
 	var total := clampf(habit, 0.0, 0.20) + clampf(association, -0.15, 0.15) + clampf(project, 0.0, 0.35)
 	return clampf(total, TERM_MIN[Term.LIKING], TERM_MAX[Term.LIKING])
+
+
+static func project_value(interest: float, stage_done: float) -> float:
+	return liking_value(0.0, 0.0, PROJECT_INTEREST_VALUE * _unit(interest) + PROJECT_STAGE_VALUE * _unit(stage_done))
 
 
 static func emotion_value(intensity: float, fit: float) -> float:

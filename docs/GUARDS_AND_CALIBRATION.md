@@ -632,6 +632,17 @@ A confront act that means walking to someone adds 0.20 x tiredness of effort ove
 
 All updates saturate in their owners; a lesson touches each owner once. Liking and habit are optional reasons, so focus shrinks them.
 
+## 11.10 Project work offer (implemented headless; calibration starts)
+
+| Constant | Start value |
+|---|---|
+| liking reason of a project: per unit of interest / per share of the current stage that stands | 0.30 / 0.05, within the 0.35 liking cap |
+| shelved project | half that value |
+| last essential part missing | one step of consequence (§11.7: 0.8) for the need the project serves |
+| parts offered per slot / fetches per plan | 4 / 3 |
+
+The reason is optional, so focus shrinks it: a known urgent thirst stays above site work. The last-part reason is need relief (§11.6): when the served need presses about as hard as thirst, finishing can tie or outrank drinking.
+
 ---
 
 # 12. Memory growth guards

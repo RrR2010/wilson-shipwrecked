@@ -1,0 +1,161 @@
+class_name SiteProjectCandidateSource
+extends "res://src/domain/cognition/decision_candidate_source.gd"
+
+## The work offer of the project system (DOMAIN_OPERATIONS.md §14): for the first
+## stage with a slot he believes empty, "fetch a part that seems to serve, then install
+## it at the site", one part per act. Without a site yet, an unlocked project offers the
+## founding act. It reads Wilson's beliefs, hands, needs and ledger and the project
+## records; it never reads World truth about other things and stores nothing.
+
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
+const Planner = preload("res://src/domain/cognition/activity_planner.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
+const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
+const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
+const ProjectUnlock = preload("res://src/domain/projects/project_unlock.gd")
+const Progress = preload("res://src/domain/projects/site_project_progress_service.gd")
+
+## GUARDS_AND_CALIBRATION.md §11.1
+const MAX_FILLERS_PER_SLOT := 4
+## The role a part takes in an install act and in a slot's requirement.
+const PART_ROLE: StringName = &"component"
+const SITE_TARGET_ROLE: StringName = &"target"
+
+var _projects
+var _ledger
+var _drives
+var _content
+var _random
+var _body
+var _planner
+var _beliefs
+var _self_state
+var _actor_role: StringName
+
+
+func _init(projects, beliefs, ledger, drives, content, self_state, random, body = null, actor_role: StringName = &"actor") -> void:
+	assert(projects != null and beliefs != null and ledger != null and drives != null, "SiteProjectCandidateSource requires Wilson's own state")
+	assert(content != null and self_state != null and random != null, "SiteProjectCandidateSource requires content, self state and run random")
+	_projects = projects
+	_beliefs = beliefs
+	_ledger = ledger
+	_drives = drives
+	_content = content
+	_self_state = self_state
+	_random = random
+	_body = body
+	_actor_role = actor_role
+	_planner = Planner.new(content, beliefs, self_state, actor_role)
+
+
+func generate(_perception_result = null) -> Array:
+	var believed = BelievedWorld.new(_beliefs)
+	var result: Array = []
+	for definition in _content.site_project_definitions():
+		var instance = Progress.instance_of(_projects, definition.id)
+		if instance == null or instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED \
+				or not instance.subject_bindings.has(Progress.SITE_ROLE):
+			continue
+		var share := Rules.PAUSED_PROJECT_SHARE if instance.lifecycle == ProjectInstance.Lifecycle.PAUSED else 1.0
+		result.append_array(_work(definition, instance.subject_bindings.get_subject(Progress.SITE_ROLE), instance.interest, share, believed))
+	# One active project: no second site is founded beside it.
+	if Progress.active_instance(_projects, _content) != null:
+		return result
+	var founded := {}  # assembly key -> true: one definition speaks for a kind of site
+	for definition in ProjectUnlock.unlocked(_content.site_project_definitions(), _ledger, _drives):
+		var assembly_key = definition.assembly_id.key()
+		if founded.has(assembly_key) or Progress.instance_of(_projects, definition.id) != null:
+			continue
+		founded[assembly_key] = true
+		result.append_array(_work(definition, null, 1.0, 1.0, believed))
+	return result
+
+
+## The offers for one project; `site` is null before the first part stands.
+func _work(definition, site, interest: float, share: float, believed) -> Array:
+	var assembly = _content.get_assembly_definition(definition.assembly_id)
+	var stage: Array = _open_stage(definition, site, believed)
+	if stage.is_empty():
+		return []
+	var filled: int = stage.filter(func(slot_id): return _filled(site, slot_id, believed)).size()
+	var liking := Rules.project_value(interest, float(filled) / stage.size()) * share
+	var missing: Array = assembly.slots.filter(func(slot): return not slot.optional and not _filled(site, slot.id, believed))
+	var form := "found" if site == null else "add"
+	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
+	var result: Array = []
+	var offered := {}  # action id -> true: two slots of one act are one offer
+	for slot_id in stage:
+		if site != null and believed.slot_filled(site, slot_id.value) != false:
+			continue
+		var slot = assembly.get_slot(slot_id)
+		var resolution = _content.get_action_resolution_definition(
+			StringName("install/%s/%s/%s" % [assembly.id.value, slot_id.value, form]))
+		if resolution == null or offered.has(resolution.action_id.value):
+			continue
+		offered[resolution.action_id.value] = true
+		var action = _content.get_action_definition(resolution.action_id)
+		var last: bool = missing.size() == 1 and missing[0] == slot
+		for part in Planner.rotate(_parts_for(slot, site, evaluator, believed), MAX_FILLERS_PER_SLOT, _random.decision_number):
+			var bindings = RoleBinding.new()
+			bindings.bind(PART_ROLE, part)
+			if site != null:
+				bindings.bind(SITE_TARGET_ROLE, site)
+			var steps = _planner.steps_for(action, resolution, bindings, evaluator)
+			if steps != null:
+				result.append(_candidate(definition, resolution, bindings, steps, liking, last))
+	return result
+
+
+## Empty slots of the first stage that has one; before the site, the first stage.
+func _open_stage(definition, site, believed) -> Array:
+	if site == null:
+		return definition.stages[0]
+	for stage in definition.stages:
+		if stage.any(func(slot_id): return believed.slot_filled(site, slot_id.value) == false):
+			return stage
+	return []
+
+
+func _filled(site, slot_id, believed) -> bool:
+	return site != null and believed.slot_filled(site, slot_id.value) == true
+
+
+## Things he knows of that seem to serve the slot: not a site and not a part of one.
+func _parts_for(slot, site, evaluator, believed) -> Array:
+	return _planner.at_hand(believed).filter(func(subject):
+		if believed.is_bound(subject) or (site != null and subject.equals(site)) or _is_site(subject, believed):
+			return false
+		var bindings = RoleBinding.new()
+		bindings.bind(PART_ROLE, subject)
+		return evaluator.evaluate(slot.accepted_component_predicate, bindings) == Evaluator.Truth.TRUE)
+
+
+func _is_site(subject, believed) -> bool:
+	var assembly = _content.hosted_assembly(DomainId.entity_type(believed.kind_of(subject)))
+	return assembly != null and assembly.keeps_host
+
+
+func _candidate(definition, resolution, bindings, steps: Array, liking: float, last: bool):
+	var reasons: Array = []
+	if liking > 0.0:
+		reasons.append(WorthReason.new(Rules.Term.LIKING, liking, &"project", definition.id.value))
+	# The last essential part is one step from what the project is for.
+	if last and definition.serves != &"" and _drives.has_need(definition.serves):
+		var value := Rules.consequence_value(1.0, Rules.pressure(_drives.urgency(definition.serves)))
+		if value > 0.0:
+			var term: int = Rules.Term.BOREDOM_RELIEF if _content.need_set().boredom_ids().has(definition.serves) \
+					else Rules.Term.BODILY_NEED
+			reasons.append(WorthReason.new(term, value, &"consequence", definition.serves))
+	var tiredness := Planner.tiredness(_drives, _body)
+	var effort := Rules.effort_value(0.0, steps.size() - 1, tiredness)
+	if effort > 0.0:
+		reasons.append(WorthReason.new(Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": steps.size() - 1}))
+	var candidate = WorthCandidate.new(
+		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, resolution.action_id.value), bindings, Rules.Rung.ROUTINE, reasons
+	)
+	candidate.steps = steps
+	return candidate

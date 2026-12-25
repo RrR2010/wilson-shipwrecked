@@ -13,6 +13,8 @@ const KIND_PROPERTY: StringName = &"perceived_kind"
 ## Prefix of the property under which he holds whether a slot of a site is filled.
 ## It says how a structure stands, not what the thing is like.
 const SLOT_PREFIX := "slot:"
+## Whether he holds a thing is a part of a site. No slot id can spell it.
+const BOUND_PROPERTY: StringName = &"slot:#bound"
 
 ## subject key -> subject ref
 var _subjects: Dictionary = {}
@@ -74,6 +76,15 @@ func quantity(subject):
 
 func has_relation(subject, relation_name: StringName, object) -> bool:
 	return _relations.has("%s|%s|%s" % [subject.key(), relation_name, object.key()])
+
+
+static func bound_property():
+	return DomainId.property(BOUND_PROPERTY)
+
+
+## True when he holds that the thing is a part of a site; loose is the default.
+func is_bound(subject) -> bool:
+	return property_value(subject, BOUND_PROPERTY) == true
 
 
 ## name -> value of each feature he perceives of the subject, its kind and slots left out.

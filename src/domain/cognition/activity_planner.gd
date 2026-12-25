@@ -1,0 +1,141 @@
+class_name ActivityPlanner
+extends RefCounted
+
+## The steps of an act as Wilson believes it (DOMAIN_OPERATIONS.md §13), shared by
+## the candidate sources. The only chaining is gathering: when the only thing missing
+## is that he holds a participant, up to three fetches precede the act. It reads his
+## beliefs, his own hands, his needs and body, and the authored actions.
+
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
+const Possession = preload("res://src/domain/world/possession.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
+const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+
+## GUARDS_AND_CALIBRATION.md §11.1
+const MAX_FETCHES := 3
+
+var _content
+var _beliefs
+var _self_state
+var _actor_role: StringName
+
+
+func _init(content, beliefs, self_state, actor_role: StringName = &"actor") -> void:
+	assert(content != null and beliefs != null and self_state != null, "ActivityPlanner requires content, beliefs and self state")
+	_content = content
+	_beliefs = beliefs
+	_self_state = self_state
+	_actor_role = actor_role
+
+
+## Steps of the activity, or null when the act is not attemptable as he believes.
+func steps_for(action, resolution, bindings, evaluator):
+	if _already_done(resolution, bindings) or _believed_taken(bindings) or _believed_in_place(resolution, bindings):
+		return null
+	var fetched: Array = []
+	var steps: Array = []
+	if evaluator.evaluate(action.requirements, bindings) != Evaluator.Truth.TRUE:
+		var assumed := {}
+		for held in evaluator.actor_relations(action.requirements):
+			var role: StringName = held[0]
+			var relation: StringName = held[1]
+			if fetched.has(role) or not bindings.has(role) or _self_state.holds(bindings.get_subject(role), relation):
+				continue
+			var fetch = _fetch_for(relation, bindings.get_subject(role), evaluator)
+			if fetch == null:
+				continue
+			assumed["%s|%s" % [role, relation]] = true
+			fetched.append(role)
+			steps.append(ActivityStep.fetch(role, fetch.definition_id))
+		if steps.size() > MAX_FETCHES or evaluator.evaluate(action.requirements, bindings, assumed) != Evaluator.Truth.TRUE:
+			return null
+	var destination: StringName = &""
+	for role in bindings.role_names():
+		if not fetched.has(role) and (destination == &"" or role == &"target"):
+			destination = role
+	steps.append(ActivityStep.act(resolution.definition_id, destination))
+	return steps
+
+
+## The things he knows of, without those he saw were not where he remembered them:
+## no act can be done to a thing he has lost until he sees it again.
+func at_hand(believed) -> Array:
+	return believed.known_subjects().filter(func(subject):
+		var last = _beliefs.location_entry(subject)
+		return last == null or not last.missing)
+
+
+## At most `count` items, starting further along with every decision so that a
+## subject skipped by a cap is considered later.
+static func rotate(items: Array, count: int, decision_number: int) -> Array:
+	if items.size() <= count:
+		return items
+	var start: int = (maxi(0, decision_number) * count) % items.size()
+	var result: Array = []
+	for index in range(count):
+		result.append(items[(start + index) % items.size()])
+	return result
+
+
+## How tired acting finds him; a weakened body finds everything more tiring.
+static func tiredness(drives, body) -> float:
+	var result := Rules.pressure(drives.urgency(DriveState.ENERGY)) if drives.has_need(DriveState.ENERGY) else 0.0
+	if body != null:
+		result = maxf(result, 1.0 - body.vitality)
+	return result
+
+
+## An authored resolution whose effect makes him hold its single participant.
+func _fetch_for(relation: StringName, subject, evaluator):
+	for resolution in _content.action_resolution_definitions():
+		var action = _content.get_action_definition(resolution.action_id)
+		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+		if roles.size() != 1:
+			continue
+		var creates: bool = resolution.effects.any(func(effect):
+			return effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.subject_role == roles[0] \
+				and effect.object_role == _actor_role and effect.semantic_id.value == relation
+		)
+		if not creates:
+			continue
+		var bindings = RoleBinding.new()
+		bindings.bind(roles[0], subject)
+		if evaluator.evaluate(action.requirements, bindings) == Evaluator.Truth.TRUE:
+			return resolution
+	return null
+
+
+## He believes someone else has a participant in hand.
+func _believed_taken(bindings) -> bool:
+	return bindings.role_names().any(func(role):
+		var seen = _beliefs.location_entry(bindings.get_subject(role))
+		return seen != null and Possession.RELATIONS.has(seen.proposition.claim.semantic_id.value) \
+				and not seen.proposition.claim.object.equals(RuntimeWorldRef.wilson()))
+
+
+## The act would take up a thing he believes is a part of a site, which the World
+## refuses: he does not tug at what stands.
+func _believed_in_place(resolution, bindings) -> bool:
+	for effect in resolution.effects:
+		if effect.kind == ActionEffect.Kind.CREATE_RELATION and bindings.has(effect.subject_role) \
+				and RelationTypes.has_trait(effect.semantic_id.value, RelationType.EXCLUSIVE_INVENTORY) \
+				and BelievedWorld.new(_beliefs).is_bound(bindings.get_subject(effect.subject_role)):
+			return true
+	return false
+
+
+## He holds already what the act would make him hold.
+func _already_done(resolution, bindings) -> bool:
+	for effect in resolution.effects:
+		if effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.object_role == _actor_role \
+				and bindings.has(effect.subject_role) \
+				and _self_state.holds(bindings.get_subject(effect.subject_role), effect.semantic_id.value):
+			return true
+	return false
