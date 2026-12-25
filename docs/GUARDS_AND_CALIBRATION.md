@@ -719,6 +719,10 @@ The rate is calibrated in the decision study before step 19 (target: about one i
 
 **The full walk** (the distance at which the effort term saturates) is now the island's span: the largest distance between two place points, never under the former 30 m.
 
+## 11.15 Fading memory of places (implemented headless; calibration starts)
+
+Only where content gives places points. `firmness = 0.4 + 0.6 × 600 / (600 + age)`, age = seconds since the thing was last in view (`LocationMemory.FIRMNESS_FLOOR`, `HALF_AGE_SECONDS`). The bodily-need, boredom and curiosity reasons of an act are multiplied by the least firm participant; landmarks (content flag) and things in view stay at 1. It never forgets by time and nothing expires. A need whose known answers are not firm leaves doubt, which is what makes "go look" worth something again. Things in view no longer age: location perception now tells learning what is in view (this also keeps remembered quantities of things in view current).
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.

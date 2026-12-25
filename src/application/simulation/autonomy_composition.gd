@@ -124,9 +124,9 @@ func step(observations: Array = []):
 
 
 ## The one way new evidence revises what he believes.
-static func learning_for(beliefs) -> BeliefLearningCoordinator:
+static func learning_for(beliefs, in_view = null) -> BeliefLearningCoordinator:
 	var learner = BeliefLearningService.new()
-	return BeliefLearningCoordinator.new(learner, beliefs, BeliefReconciliationService.new(learner))
+	return BeliefLearningCoordinator.new(learner, beliefs, BeliefReconciliationService.new(learner), in_view)
 
 
 static func _remembers_locations(p_content, p_owners) -> bool:
@@ -217,13 +217,15 @@ func _wire(view, impact_rules: Array) -> void:
 	# other actors in the content, they act after it and he remembers where things are.
 	var world = runtime.world_advance if runtime.world_advance != null else StillWorld.new()
 	var passive = sight
+	var located = null
 	if content.has_actor_profiles():
 		world = ActorActWorldAdvance.new(world, ActorActService.new(
 			owners.actors, owners.entities, runtime.world_query, content, runtime.action_execution,
 			runtime.world_commands, owners.run_random.run_seed
 		))
 	if _remembers_locations(content, owners):
-		var sources: Array = [sight, LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), VIEW_DISTANCE)]
+		located = LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), VIEW_DISTANCE)
+		var sources: Array = [sight, located]
 		if owners.wilson_world_state.point != null:
 			sources.append(PlaceVisitPerceptionSource.new(runtime.world_query, owners.beliefs))
 		passive = CompositePassivePerceptionSource.new(sources)
@@ -243,7 +245,7 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.activity_query = runtime.activity_query
 	parts.perception_access = runtime.perception_access
 	parts.perception = runtime.perception
-	parts.learning = learning_for(owners.beliefs)
+	parts.learning = learning_for(owners.beliefs, located)
 	parts.opportunity_service = PerceivedOpportunityService.new()
 	parts.belief_store = owners.beliefs
 	parts.decision_router = router

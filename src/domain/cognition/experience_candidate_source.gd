@@ -12,6 +12,7 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const Planner = preload("res://src/domain/cognition/activity_planner.gd")
+const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
 const Relevance = preload("res://src/domain/cognition/subject_relevance.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
@@ -59,6 +60,7 @@ var _consequence
 var _associations
 var _habits
 var _planner
+var _memory
 ## CurrentIntentionStore and ProjectStore, read only; null runs without them.
 var _agenda
 var _projects
@@ -103,6 +105,7 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 	_agenda = agenda
 	_projects = projects
 	_planner = Planner.new(content, beliefs, self_state, actor_role)
+	_memory = LocationMemory.new(beliefs)
 
 
 func generate(_perception_result = null) -> Array:
@@ -383,8 +386,18 @@ func known_answers() -> Dictionary:
 	var believed = _believed()
 	var result := {}
 	for found in _relievers(_planner.at_hand(believed), believed, Evaluator.new(believed, _self_state, _actor_role)):
-		result[found[0]] = 1.0
+		result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]))
 	return result
+
+
+## How firmly he holds where a thing is. A landmark stays where it is; where
+## content has no points he has no walk to misremember.
+func firmness_of(subject) -> float:
+	if _planner.own_point() == null:
+		return 1.0
+	var kind: StringName = _believed().kind_of(subject)
+	var definition = null if kind == &"" else _content.get_entity_definition(DomainId.entity_type(kind))
+	return 1.0 if definition != null and definition.landmark else _memory.firmness(subject)
 
 
 ## True when an act on something is one he believes relieves this need, and no act
@@ -679,6 +692,7 @@ func _candidate(action, bindings, steps: Array, believed):
 			if called[1] != EmotionDefinition.REPEAT:
 				rung = Rules.Rung.ROUTINE
 
+	_weigh_by_memory(reasons, bindings)
 	var candidate = WorthCandidate.new(
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
 	)
@@ -686,6 +700,22 @@ func _candidate(action, bindings, steps: Array, believed):
 	if memo != null:
 		_built[key] = candidate
 	return candidate
+
+
+## What an act would do for him counts for as much as he trusts that the things
+## are still where he saw them.
+func _weigh_by_memory(reasons: Array, bindings) -> void:
+	var firmness := 1.0
+	for role in bindings.role_names():
+		firmness = minf(firmness, firmness_of(bindings.get_subject(role)))
+	if firmness >= 1.0:
+		return
+	for index in range(reasons.size()):
+		var reason = reasons[index]
+		if reason.term in [Rules.Term.BODILY_NEED, Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
+			var detail: Dictionary = reason.detail.duplicate()
+			detail["firmness"] = firmness
+			reasons[index] = WorthReason.new(reason.term, reason.value * firmness, reason.source, reason.key, detail)
 
 
 ## What he holds about one act with these participants; no need, body, trait or
