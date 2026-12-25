@@ -1,0 +1,91 @@
+class_name DecisionParts
+extends RefCounted
+
+## The deciding side of the composition: the candidate sources over what one
+## Wilson holds, and the router that weighs what they offer. The headless hosts
+## and the decision map build them here, so both ask the same sources.
+
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const ExperienceCandidateSource = preload("res://src/domain/cognition/experience_candidate_source.gd")
+const ProjectIdeaService = preload("res://src/domain/projects/project_idea_service.gd")
+const SiteProjectCandidateSource = preload("res://src/domain/projects/site_project_candidate_source.gd")
+const DecisionCoreRouter = preload("res://src/application/simulation/decision_core_router.gd")
+
+
+## What Wilson holds is his own state, not a remembered fact.
+class Hands:
+	extends RefCounted
+	var _query
+
+	func _init(query) -> void:
+		_query = query
+
+	func holds(subject, relation_name: StringName) -> bool:
+		return not _query.find_relations(
+			DomainId.relation_type(relation_name), subject, RuntimeWorldRef.wilson()
+		).is_empty()
+
+
+## The parts of him that a decision reads.
+class Mind:
+	extends RefCounted
+	var beliefs
+	var experience
+	var drives
+	var projects
+	var project_ideas
+	var associations
+	var habits
+	var emotions
+	var body
+	var traits
+	var run_random
+
+	## `owners` is a fresh or a restored owner set; they name the body differently.
+	static func of(owners) -> Mind:
+		var mind := Mind.new()
+		mind.beliefs = owners.beliefs
+		mind.experience = owners.experience
+		mind.drives = owners.drives
+		mind.projects = owners.projects
+		mind.project_ideas = owners.project_ideas
+		mind.associations = owners.associations
+		mind.habits = owners.habits
+		mind.emotions = owners.emotions
+		mind.body = owners.wilson_body_state if "wilson_body_state" in owners else owners.wilson_body
+		mind.traits = owners.traits
+		mind.run_random = owners.run_random
+		return mind
+
+
+var hands: Hands
+var source
+var ideas
+var project_source
+
+
+func _init(content, mind: Mind, world_query) -> void:
+	hands = Hands.new(world_query)
+	source = ExperienceCandidateSource.new(
+		mind.beliefs, mind.experience, mind.drives, content, hands,
+		mind.run_random, mind.traits.curiosity, mind.traits.risk_tolerance, &"actor",
+		mind.emotions, mind.body, mind.associations, mind.habits
+	)
+	ideas = ProjectIdeaService.new(
+		mind.project_ideas, mind.projects, mind.beliefs, mind.experience, mind.drives, content,
+		hands, mind.run_random, mind.traits.curiosity
+	)
+	project_source = SiteProjectCandidateSource.new(
+		mind.projects, mind.beliefs, mind.experience, mind.drives, content, hands,
+		mind.run_random, ideas, mind.body
+	)
+
+
+## `agenda` is the CurrentIntentionStore, or null when no wants are carried.
+## `run_random` is the counter the draws come from.
+static func router(content, mind: Mind, action_execution, agenda, run_random) -> DecisionCoreRouter:
+	return DecisionCoreRouter.new(
+		mind.drives, mind.experience, run_random, action_execution,
+		mind.traits.curiosity, content.need_set(), agenda, mind.emotions, content
+	)

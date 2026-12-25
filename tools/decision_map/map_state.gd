@@ -26,9 +26,8 @@ const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 const StartingKnowledge = preload("res://src/application/bootstrap/starting_knowledge.gd")
-const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
-const BeliefReconciliationService = preload("res://src/domain/cognition/belief_reconciliation_service.gd")
-const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
+const AutonomyComposition = preload("res://src/application/simulation/autonomy_composition.gd")
+const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
 const CoarseSightPerceptionSource = preload("res://src/application/simulation/coarse_sight_perception_source.gd")
 const PerceivableTagClaimSource = preload("res://src/application/simulation/perceivable_tag_claim_source.gd")
 const SimulationStepContext = preload("res://src/application/simulation/simulation_step_context.gd")
@@ -50,18 +49,7 @@ const VARIED: Array[String] = ["needs", "vitality", "monotony", "emotions", "tra
 const MAX_SHARED := 24
 
 
-## What Wilson holds is his own state, not a remembered fact.
-class Hands:
-	extends RefCounted
-	var _query
-
-	func _init(query) -> void:
-		_query = query
-
-	func holds(subject, relation_name: StringName) -> bool:
-		return not _query.find_relations(
-			preload("res://src/domain/core/domain_id.gd").relation_type(relation_name), subject, preload("res://src/domain/core/runtime_world_ref.gd").wilson()
-		).is_empty()
+const Hands = DecisionParts.Hands
 
 
 var content
@@ -266,8 +254,7 @@ func _look(history: Dictionary, world_of: Array) -> Array:
 	var owners = boot.owners
 	var world = boot.runtime.world_query
 	var claims = PerceivableTagClaimSource.new(world, owners.entities, content)
-	var learner = BeliefLearningService.new()
-	var learning = BeliefLearningCoordinator.new(learner, owners.beliefs, BeliefReconciliationService.new(learner))
+	var learning = AutonomyComposition.learning_for(owners.beliefs)
 	learning.process(CoarseSightPerceptionSource.new(world, owners.entities, claims, owners.beliefs).collect(
 		SimulationStepContext.new(&"map_look", 0.5, 0.5, null, [], [])))
 	var routes: Array = history.get("routes", ["look"])

@@ -1,0 +1,215 @@
+class_name AutonomyComposition
+extends RefCounted
+
+## The one composition of Wilson's autonomous loop over a bootstrapped run:
+## perception by sight, the candidate sources, the decision core, the step
+## executor, grounded consequences, emotions, lessons and the ledger. It owns no
+## gameplay truth and decides nothing itself.
+##
+## The host provides the run (owners and runtime) and the ports that depend on
+## presentation: `motion` (a MotionPort it progresses between steps) and, for
+## content with other actors, `view`, which answers `accessible_subjects()`,
+## `metric_distance()` and `has_line_of_sight()`.
+
+const OrchestratorParts = preload("res://src/application/simulation/orchestrator_parts.gd")
+const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
+const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
+const BeliefReconciliationService = preload("res://src/domain/cognition/belief_reconciliation_service.gd")
+const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
+const PerceivedOpportunityService = preload("res://src/domain/cognition/perceived_opportunity_service.gd")
+const PerceivableTagClaimSource = preload("res://src/application/simulation/perceivable_tag_claim_source.gd")
+const CoarseSightPerceptionSource = preload("res://src/application/simulation/coarse_sight_perception_source.gd")
+const LocationPerceptionSource = preload("res://src/application/simulation/location_perception_source.gd")
+const CompositePassivePerceptionSource = preload("res://src/application/simulation/composite_passive_perception_source.gd")
+const ExperienceRecorder = preload("res://src/application/simulation/experience_recorder.gd")
+const DecisionCommitCoordinator = preload("res://src/application/simulation/decision_commit_coordinator.gd")
+const InterruptingDecisionCommitCoordinator = preload("res://src/application/simulation/interrupting_decision_commit_coordinator.gd")
+const ActivityStepExecutor = preload("res://src/application/simulation/activity_step_executor.gd")
+const GroundedDriveConsequenceService = preload("res://src/application/simulation/grounded_drive_consequence_service.gd")
+const SimulationStepContext = preload("res://src/application/simulation/simulation_step_context.gd")
+const ReconsiderationGate = preload("res://src/application/simulation/reconsideration_gate.gd")
+const EmotionAppraisalService = preload("res://src/application/simulation/emotion_appraisal_service.gd")
+const BodyWeakeningService = preload("res://src/application/simulation/body_weakening_service.gd")
+const ActorActService = preload("res://src/application/simulation/actor_act_service.gd")
+const ActorActWorldAdvance = preload("res://src/application/simulation/actor_act_world_advance.gd")
+const SuspicionService = preload("res://src/application/simulation/suspicion_service.gd")
+const LessonConsequenceCoordinator = preload("res://src/application/simulation/lesson_consequence_coordinator.gd")
+const OwnInstallEvidenceSource = preload("res://src/application/simulation/own_install_evidence_source.gd")
+const MotionPort = preload("res://src/application/simulation/motion_port.gd")
+const WilsonBodyImpactConsequenceResolver = preload("res://src/application/simulation/wilson_body_impact_consequence_resolver.gd")
+const PhysicalConsequenceWorldAdvanceDecorator = preload("res://src/application/simulation/physical_consequence_world_advance_decorator.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const DriveProgressionService = preload("res://src/domain/cognition/drive_progression_service.gd")
+const NeedExposureService = preload("res://src/application/simulation/need_exposure_service.gd")
+const SiteProjectProgressService = preload("res://src/domain/projects/site_project_progress_service.gd")
+
+const STEP_SECONDS := 0.5
+## Steps between periodic reviews.
+const REVIEW_STEPS := 10
+## How far a place is still in view, in the coarse spatial model.
+const VIEW_DISTANCE := 4.0
+
+
+## The world clock of content that composes no environment: nothing moves on its own.
+class StillWorld:
+	extends RefCounted
+	const WorldAdvanceResult = preload("res://src/application/simulation/world_advance_result.gd")
+
+	func advance(_elapsed: float, _step):
+		return WorldAdvanceResult.new()
+
+
+class LastTraceSink:
+	extends RefCounted
+	var last = null
+
+	func record(trace) -> void:
+		last = trace
+
+
+var content
+var owners
+var runtime
+var motion
+var source
+var project_source
+var progress
+var ideas
+var router
+var recorder
+var executor
+## His needs over time, weather and shelter included.
+var needs
+var commit
+var emotions
+var appraisal
+var suspicion
+var weakening
+var orchestrator
+var clock := 0
+var _sink := LastTraceSink.new()
+
+
+## `impact_rules` is a WilsonBodyImpactRule list for the host's physical observations.
+func _init(p_content, p_owners, p_runtime, p_motion, view = null, impact_rules: Array = []) -> void:
+	assert(p_content != null and p_owners != null and p_runtime != null, "AutonomyComposition requires content and a bootstrapped run")
+	assert(p_motion != null, "AutonomyComposition requires a motion port")
+	assert(view != null or not p_content.has_actor_profiles(), "Content with other actors requires a view")
+	content = p_content
+	owners = p_owners
+	runtime = p_runtime
+	motion = p_motion
+	_wire(view, impact_rules)
+
+
+## One simulation step, with the host's physical observations since the last one.
+## Returns its SimulationStepTrace.
+func step(observations: Array = []):
+	clock += 1
+	_follow()
+	var triggers: Array = []
+	if clock % REVIEW_STEPS == 1:
+		triggers.append(ReconsiderationGate.Trigger.PERIODIC_REVIEW)
+	router.last_record = null
+	orchestrator.advance(SimulationStepContext.new(
+		StringName("step_%d" % clock), STEP_SECONDS, clock * STEP_SECONDS, null, triggers, observations
+	))
+	needs.advance(STEP_SECONDS)
+	return _sink.last
+
+
+## The one way new evidence revises what he believes.
+static func learning_for(beliefs) -> BeliefLearningCoordinator:
+	var learner = BeliefLearningService.new()
+	return BeliefLearningCoordinator.new(learner, beliefs, BeliefReconciliationService.new(learner))
+
+
+## Having walked to a thing elsewhere, he is where it is.
+func _follow() -> void:
+	var wilson = RuntimeWorldRef.wilson()
+	var target = motion.get_target(wilson)
+	if target != null and target.kind == RuntimeWorldRef.Kind.ENTITY and motion.get_status(wilson) == MotionPort.MotionStatus.ARRIVED:
+		var place = runtime.world_query.get_runtime_place(target)
+		if place != null:
+			owners.wilson_world_state.move_to(place)
+
+
+func _wire(view, impact_rules: Array) -> void:
+	var mind = DecisionParts.Mind.of(owners)
+	var decisions = DecisionParts.new(content, mind, runtime.world_query)
+	source = decisions.source
+	ideas = decisions.ideas
+	project_source = decisions.project_source
+	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(), NeedExposureService.new(
+		owners.environment, owners.wilson_world_state, runtime.world_query, owners.entities, content
+	))
+	progress = SiteProjectProgressService.new(
+		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
+		owners.beliefs, decisions.hands, ideas
+	)
+	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random)
+	emotions = owners.emotions
+	appraisal = EmotionAppraisalService.new(
+		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects
+	)
+	weakening = BodyWeakeningService.new(mind.body, owners.drives, content.weakening_definitions())
+	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
+	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson())
+	commit = InterruptingDecisionCommitCoordinator.new(
+		runtime.activity_query, runtime.action_execution,
+		DecisionCommitCoordinator.new(owners.current_intention, owners.run_random)
+	)
+	var sight = CoarseSightPerceptionSource.new(
+		runtime.world_query, owners.entities,
+		PerceivableTagClaimSource.new(runtime.world_query, owners.entities, content), owners.beliefs
+	)
+	suspicion = SuspicionService.new(
+		owners.suspicions, owners.beliefs, owners.presence, content, owners.run_random, owners.traits.presence_growth
+	)
+	# Weather, renewal, growth and wear, in the orchestrator's contracted order; with
+	# other actors in the content, they act after it and he remembers where things are.
+	var world = runtime.world_advance if runtime.world_advance != null else StillWorld.new()
+	var passive = sight
+	if content.has_actor_profiles():
+		world = ActorActWorldAdvance.new(world, ActorActService.new(
+			owners.actors, owners.entities, runtime.world_query, content, runtime.action_execution,
+			runtime.world_commands, owners.run_random.run_seed
+		))
+		passive = CompositePassivePerceptionSource.new(
+			[sight, LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), VIEW_DISTANCE)]
+		)
+	if not impact_rules.is_empty():
+		world = PhysicalConsequenceWorldAdvanceDecorator.new(world, WilsonBodyImpactConsequenceResolver.new(
+			RuntimeWorldRef.wilson(), mind.body, DomainId.property(&"wilson_vitality"), impact_rules
+		))
+
+	var parts := OrchestratorParts.new()
+	parts.world_advance = world
+	parts.action_execution = runtime.action_execution
+	parts.world_commands = runtime.world_commands
+	parts.derived_invalidator = runtime.derived_invalidator
+	parts.activity_query = runtime.activity_query
+	parts.perception_access = runtime.perception_access
+	parts.perception = runtime.perception
+	parts.learning = learning_for(owners.beliefs)
+	parts.opportunity_service = PerceivedOpportunityService.new()
+	parts.belief_store = owners.beliefs
+	parts.decision_router = router
+	parts.decision_commit = commit
+	parts.trace_sink = _sink
+	parts.project_contribution = progress
+	parts.project_candidate_source = project_source
+	parts.additional_candidate_sources = [source]
+	parts.passive_perception_source = passive
+	parts.selected_intention_executor = executor
+	parts.grounded_drive_consequence = GroundedDriveConsequenceService.new(
+		owners.drives, content.need_relief_definitions(), runtime.world_query
+	)
+	parts.experience_recorder = recorder
+	parts.body_weakening = weakening
+	parts.emotion_appraisal = appraisal
+	parts.suspicion = suspicion
+	parts.lesson_consequences = LessonConsequenceCoordinator.new(owners.associations, owners.habits, owners.episodes, owners.beliefs)
+	parts.own_act_evidence = OwnInstallEvidenceSource.new(runtime.world_query, owners.entities, content)
+	orchestrator = parts.build()
