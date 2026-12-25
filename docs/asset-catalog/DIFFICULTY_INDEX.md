@@ -151,7 +151,7 @@ When a `High` row is especially distinctive or scene-defining, start with `GPT-5
 ### Living world
 
 - `plant.palm_coconut`
-- `animal.crab_recurring`
+- `animal.bird_recurring`
 - `animal.bird_simple`
 - `directed.distant_human_contact`
 - `place.neighbor_islet`

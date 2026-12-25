@@ -171,7 +171,7 @@ Tudo com formas simples: cilindros, cubos, esferas e cores.
 | 6 | seção do naufrágio (`shipwreck_structural_section`) | identidade da chegada |
 | 7 | tufos de vegetação (`plant.ground_cluster`) e arbusto de frutas (`plant.fruit_bush`) | preencher e comer |
 | 8 | paus, tábua, poste e vela (`pole_wood`, `plank_wood`, `post_wood`, `cloth_sheet`) | obras |
-| 9 | Gerald e ave (`animal.crab_recurring`, `animal.bird_simple`) | ver a pergunta 4; envolve animação |
+| 9 | Gerald e ave (`animal.bird_recurring`, `animal.bird_simple`) | Gerald é um pássaro; envolve animação |
 | 10 | boca da gruta e nascente (sem linha no catálogo) | criar a linha primeiro |
 | 11 | curiosidades: boia, garrafa, chapéu, bola, concha, cano | humor e descoberta |
 
@@ -191,9 +191,7 @@ a) Só marcos grandes. b) Tudo da região vizinha. c) Nada.
 a) Só a boca, visível; interior depois. b) Interior já, pequeno. c) Nem a boca.
 **Recomendo a.**
 
-**4. O Gerald é pássaro ou caranguejo?** A cena atual desenha um pássaro, o catálogo diz caranguejo, e a ilha de estudo tem Gerald e gaivota separados.
-a) Gerald pássaro (como hoje). b) Gerald caranguejo, gaivota como o outro ladrão.
-**Recomendo b** se o catálogo reflete sua intenção; senão a, e corrigimos o catálogo. Decidir antes de modelar.
+**4. O Gerald é pássaro ou caranguejo?** Decidido em 2026-12-25: pássaro. O catálogo foi corrigido.
 
 **5. Se o custo não cair o bastante?**
 a) Ilha menor (cerca de 35 coisas). b) Limitar a 1x por um tempo. c) Adiar o passo 19.
