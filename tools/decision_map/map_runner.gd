@@ -390,7 +390,10 @@ static func label_of(candidate, believed) -> String:
 	roles.sort_custom(func(a, b): return String(a) < String(b))
 	var parts: Array = [String(candidate.intention_id.value)]
 	for role in roles:
-		parts.append("%s=%s" % [role, believed.kind_of(candidate.bindings.get_subject(role))])
+		var bound = candidate.bindings.get_subject(role)
+		var kind: StringName = believed.kind_of(bound)
+		# A place has no kind: it is named as it is.
+		parts.append("%s=%s" % [role, bound.sort_key() if kind == &"" else kind])
 	return " ".join(parts)
 
 
