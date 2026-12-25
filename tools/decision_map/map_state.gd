@@ -19,6 +19,12 @@ const DeterministicScenarioBootstrapService = preload("res://src/application/boo
 const DeterministicScenarioDefinition = preload("res://src/application/bootstrap/deterministic_scenario_definition.gd")
 const BeliefBootstrapSeed = preload("res://src/application/bootstrap/belief_bootstrap_seed.gd")
 const AssociationBootstrapSeed = preload("res://src/application/bootstrap/association_bootstrap_seed.gd")
+const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
+const RelationBootstrapSeed = preload("res://src/application/bootstrap/relation_bootstrap_seed.gd")
+const ProjectBootstrapSeed = preload("res://src/application/bootstrap/project_bootstrap_seed.gd")
+const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 const StartingKnowledge = preload("res://src/application/bootstrap/starting_knowledge.gd")
 const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
 const BeliefReconciliationService = preload("res://src/domain/cognition/belief_reconciliation_service.gd")
@@ -108,7 +114,7 @@ func traits_for(profile: StringName, values: Dictionary):
 ## vitality, monotony, weather, daylight, emotions, traits, world}. `world` lists the
 ## placements of the pack that exist; empty means all of them.
 func build(state: Dictionary) -> Dictionary:
-	var layout = _layout(state.world)
+	var layout = _layout(state.world, state.history)
 	var simulation = layout.simulation
 	_declare(simulation, state)
 	var boot = _bootstrap(layout, simulation)
@@ -135,7 +141,7 @@ func view(state: Dictionary) -> Dictionary:
 			return built
 		# The map asks without wants; a history that seeded one would need them.
 		assert(built.owners.current_intention.wants().is_empty(), "The map does not carry wants")
-		var declared = _layout(state.world).simulation
+		var declared = _layout(state.world, state.history).simulation
 		_declare(declared, state)
 		built["definition"] = declared
 		built["hunches"] = StartingKnowledge.hunches(declared.knowledge + declared.profile_knowledge, content)
@@ -184,7 +190,9 @@ func _declare(simulation, state: Dictionary) -> void:
 	).map(func(liked): return AssociationBootstrapSeed.new(_entity(liked["subject"]), liked["valence"], liked["attachment"], 1))
 
 
-func _layout(world: Array):
+## A history may start with a site already begun: {id, type, project, interest,
+## parts: {slot: placement}}. It is at Wilson's place, with those parts bound to it.
+func _layout(world: Array, history: Dictionary = {}):
 	var layout = ScenarioLayoutLoader.new().load_json(_text)
 	assert(layout.ok, "The map scenario does not load: %s" % [layout.diagnostics])
 	if not world.is_empty():
@@ -194,7 +202,28 @@ func _layout(world: Array):
 		simulation.actor_state_seeds = simulation.actor_state_seeds.filter(
 			func(seed): return simulation.entity_seeds.any(
 				func(entity): return seed.actor.equals(RuntimeWorldRef.entity(entity.id))))
+	for site in history.get("sites", []):
+		_begin_site(layout.value.simulation, site)
 	return layout.value
+
+
+func _begin_site(simulation, site: Dictionary) -> void:
+	_kinds[site["id"]] = site["type"]
+	simulation.entity_seeds.append(EntityBootstrapSeed.new(
+		DomainId.entity(StringName(site["id"])), DomainId.entity_type(StringName(site["type"])), simulation.wilson_place_id
+	))
+	for slot in site["parts"]:
+		simulation.relation_seeds.append(RelationBootstrapSeed.new(
+			DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), _entity(site["parts"][slot]), _entity(site["id"]),
+			DomainId.assembly_slot(StringName(slot))
+		))
+	var bindings = RoleBinding.new()
+	bindings.bind(&"site", _entity(site["id"]))
+	simulation.project_seeds.append(ProjectBootstrapSeed.new(
+		DomainId.new(DomainId.Kind.PROJECT_INSTANCE, StringName(site["project"])), DomainId.new(DomainId.Kind.PROJECT_DEFINITION, StringName(site["project"])),
+		bindings, ProjectInstance.Lifecycle.ACTIVE, site["parts"].size()
+	))
+	simulation.project_seeds[-1].interest = site.get("interest", 1.0)
 
 
 func _bootstrap(layout, simulation):
@@ -231,7 +260,7 @@ func _look(history: Dictionary, world_of: Array) -> Array:
 	var key := "%s|%s" % [history["id"], ",".join(world_of)]
 	if _looks.has(key):
 		return _looks[key]
-	var layout = _layout(world_of)
+	var layout = _layout(world_of, history)
 	var boot = _bootstrap(layout, layout.simulation)
 	assert(boot.ok, "The look around does not start: %s" % [boot.diagnostics])
 	var owners = boot.owners
@@ -262,7 +291,7 @@ func _ledger_record(history: Dictionary, world_of: Array) -> Dictionary:
 	if not history.get("experienced", false):
 		_ledgers[key] = {}
 		return {}
-	var layout = _layout(world_of)
+	var layout = _layout(world_of, history)
 	layout.simulation.belief_seeds = _look(history, world_of)
 	var boot = _bootstrap(layout, layout.simulation)
 	assert(boot.ok, "The history does not start: %s" % [boot.diagnostics])
