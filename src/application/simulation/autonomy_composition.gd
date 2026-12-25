@@ -115,7 +115,6 @@ func step(observations: Array = []):
 	orchestrator.advance(SimulationStepContext.new(
 		StringName("step_%d" % clock), STEP_SECONDS, clock * STEP_SECONDS, null, triggers, observations
 	))
-	needs.advance(STEP_SECONDS)
 	return _sink.last
 
 
@@ -186,6 +185,9 @@ func _wire(view, impact_rules: Array) -> void:
 
 	var parts := OrchestratorParts.new()
 	parts.world_advance = world
+	# The decision core's sources already offer what answers a need, so there is
+	# no drive candidate source; crossing an urgency band only asks him to think.
+	parts.drive_progression = needs
 	parts.action_execution = runtime.action_execution
 	parts.world_commands = runtime.world_commands
 	parts.derived_invalidator = runtime.derived_invalidator
