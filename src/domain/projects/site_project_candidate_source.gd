@@ -35,6 +35,9 @@ var _beliefs
 var _self_state
 var _actor_role: StringName
 var _ideas
+## Null in the game; see ExperienceCandidateSource.memo. Here it also depends on
+## the project records, which must not change while it is shared.
+var memo = null
 
 
 func _init(projects, beliefs, ledger, drives, content, self_state, random, ideas, body = null, actor_role: StringName = &"actor") -> void:
@@ -55,7 +58,7 @@ func _init(projects, beliefs, ledger, drives, content, self_state, random, ideas
 
 
 func generate(_perception_result = null) -> Array:
-	var believed = BelievedWorld.new(_beliefs)
+	var believed = _believed()
 	var result: Array = []
 	for definition in _content.site_project_definitions():
 		var instance = Progress.instance_of(_projects, definition.id)
@@ -75,6 +78,14 @@ func generate(_perception_result = null) -> Array:
 		founded[assembly_key] = true
 		result.append_array(_work(definition, null, 1.0, 1.0, believed))
 	return result
+
+
+func _believed():
+	if memo == null:
+		return BelievedWorld.new(_beliefs)
+	if not memo.has("believed"):
+		memo["believed"] = BelievedWorld.new(_beliefs)
+	return memo["believed"]
 
 
 ## The offers for one project; `site` is null before the first part stands.
@@ -101,13 +112,13 @@ func _work(definition, site, interest: float, share: float, believed) -> Array:
 		offered[resolution.action_id.value] = true
 		var action = _content.get_action_definition(resolution.action_id)
 		var last: bool = missing.size() == 1 and missing[0] == slot
-		var parts := _parts_for(slot, site, evaluator, believed, _ideas.guess_for(definition, slot_id))
+		var parts := _parts(definition, slot, site, evaluator, believed, _ideas.guess_for(definition, slot_id))
 		for part in Planner.rotate(parts, MAX_FILLERS_PER_SLOT, _random.decision_number):
 			var bindings = RoleBinding.new()
 			bindings.bind(PART_ROLE, part)
 			if site != null:
 				bindings.bind(SITE_TARGET_ROLE, site)
-			var steps = _planner.steps_for(action, resolution, bindings, evaluator)
+			var steps = _plan(action, resolution, bindings, evaluator)
 			if steps != null:
 				result.append(_candidate(definition, resolution, bindings, steps, liking, last))
 	return result
@@ -115,6 +126,24 @@ func _work(definition, site, interest: float, share: float, believed) -> Array:
 
 func _filled(site, slot_id, believed) -> bool:
 	return site != null and believed.slot_filled(site, slot_id.value) == true
+
+
+func _parts(definition, slot, site, evaluator, believed, guess: String) -> Array:
+	if memo == null:
+		return _parts_for(slot, site, evaluator, believed, guess)
+	var key := "parts|%s|%s|%s|%s" % [definition.id.value, slot.id.value, "" if site == null else site.sort_key(), guess]
+	if not memo.has(key):
+		memo[key] = _parts_for(slot, site, evaluator, believed, guess)
+	return memo[key]
+
+
+func _plan(action, resolution, bindings, evaluator):
+	if memo == null:
+		return _planner.steps_for(action, resolution, bindings, evaluator)
+	var key: String = "site_plan|%s|%s" % [resolution.definition_id, bindings.stable_key()]
+	if not memo.has(key):
+		memo[key] = _planner.steps_for(action, resolution, bindings, evaluator)
+	return memo[key]
 
 
 ## Things he knows of that seem to serve the slot: not a site and not a part of one.

@@ -56,6 +56,17 @@ var _consequence
 var _associations
 var _habits
 var _planner
+## Null in the game. An offline evaluator that asks about many states may set a
+## Dictionary: what depends only on his beliefs, hands, ledger facts, content and
+## the decision number is then kept in it. It is reconstructible, never authority,
+## and may be shared only while those do not change; needs, body, traits, emotions,
+## habits and associations may.
+var memo = null
+## With a memo: candidates already built by this source. One source then answers
+## for one unchanging state.
+var _built: Dictionary = {}
+## With a memo: action id -> present subjects an emotion calls for, by this source.
+var _called: Dictionary = {}
 
 
 ## `self_state` answers `holds(subject, relation_name)`; `random` is the run's
@@ -81,26 +92,60 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 
 
 func generate(_perception_result = null) -> Array:
-	var believed = BelievedWorld.new(_beliefs)
+	if memo != null:
+		_consequence.keep_uses()
+	var believed = _believed()
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
 	var result: Array = []
-	var present: Array = _planner.at_hand(believed)
+	var present = null if memo == null else memo.get("present")
+	if present == null:
+		present = _planner.at_hand(believed)
+		if memo != null:
+			memo["present"] = present
 	var subjects: Array = Planner.rotate(present, MAX_SUBJECTS, _random.decision_number)
 	for action in _content.action_definitions():
 		var resolution = _resolution_of(action.id)
 		if resolution == null or _uncalled(action):
 			continue
 		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
-		var plans: Array = []
-		for bindings in _bindings(action, roles, subjects, evaluator):
-			var plan = _planner.steps_for(action, resolution, bindings, evaluator)
-			if plan != null:
-				plans.append([bindings, plan])
-		var offered: Array = Planner.rotate(plans, MAX_BINDINGS_PER_ACTION, _random.decision_number)
+		var offered: Array = _offered(action, resolution, roles, subjects, evaluator)
 		offered.append_array(_answers(action, resolution, roles, believed, evaluator, offered, present))
 		for planned in offered:
 			result.append(_candidate(action, planned[0], planned[1], believed))
 	return result
+
+
+func _believed():
+	if memo == null:
+		return BelievedWorld.new(_beliefs)
+	if not memo.has("believed"):
+		memo["believed"] = BelievedWorld.new(_beliefs)
+	return memo["believed"]
+
+
+## The bindings of one act with their steps, within the caps of this decision.
+func _offered(action, resolution, roles: Array, subjects: Array, evaluator) -> Array:
+	var key: String = "" if memo == null else "offered|%s|%d" % [action.id.value, _random.decision_number]
+	if memo != null and memo.has(key):
+		return memo[key].duplicate()
+	var plans: Array = []
+	for bindings in _bindings(action, roles, subjects, evaluator):
+		var plan = _plan(action, resolution, bindings, evaluator)
+		if plan != null:
+			plans.append([bindings, plan])
+	var offered: Array = Planner.rotate(plans, MAX_BINDINGS_PER_ACTION, _random.decision_number)
+	if memo != null:
+		memo[key] = offered.duplicate()
+	return offered
+
+
+func _plan(action, resolution, bindings, evaluator):
+	if memo == null:
+		return _planner.steps_for(action, resolution, bindings, evaluator)
+	var key: String = "plan|%s|%s" % [action.id.value, bindings.stable_key()]
+	if not memo.has(key):
+		memo[key] = _planner.steps_for(action, resolution, bindings, evaluator)
+	return memo[key]
 
 
 ## An act aimed at a bodiless cause is no option until an emotion calls for it.
@@ -117,24 +162,55 @@ func _answers(action, resolution, roles: Array, believed, evaluator, offered: Ar
 	var seen := {}
 	for planned in offered:
 		seen[planned[0].stable_key()] = true
+	for planned in _called_for_present(action, resolution, believed, evaluator, present):
+		if not seen.has(planned[0].stable_key()):
+			result.append(planned)
+	return result
+
+
+## [bindings, plan] of the act on each present subject an emotion calls for. It
+## does not depend on the decision number.
+func _called_for_present(action, resolution, believed, evaluator, present: Array) -> Array:
+	if memo != null and _called.has(action.id.value):
+		return _called[action.id.value]
+	var result: Array = []
 	for subject in present:
-		var bindings = RoleBinding.new()
-		bindings.bind(Responses.TARGET, subject)
-		if seen.has(bindings.stable_key()):
+		var target: Array = _target(subject, believed)
+		var bindings = target[0]
+		if Responses.called_for(_emotions, _content, action, bindings, target[1]).is_empty():
 			continue
-		if Responses.called_for(_emotions, _content, action, bindings, {Responses.TARGET: believed.kind_of(subject)}).is_empty():
-			continue
-		var plan = _planner.steps_for(action, resolution, bindings, evaluator)
+		var plan = _plan(action, resolution, bindings, evaluator)
 		if plan != null:
 			result.append([bindings, plan])
+	if memo != null:
+		_called[action.id.value] = result
+	return result
+
+
+## [bindings, kinds] of an act on one subject.
+func _target(subject, believed) -> Array:
+	var key: String = "" if memo == null else "target|" + String(subject.key())
+	if memo != null and memo.has(key):
+		return memo[key]
+	var bindings = RoleBinding.new()
+	bindings.bind(Responses.TARGET, subject)
+	var result := [bindings, {Responses.TARGET: believed.kind_of(subject)}]
+	if memo != null:
+		memo[key] = result
 	return result
 
 
 func _resolution_of(action_id):
+	if memo != null and memo.has(action_id):
+		return memo[action_id]
+	var found = null
 	for resolution in _content.action_resolution_definitions():
 		if resolution.action_id.equals(action_id) and resolution.installs_slot == null:
-			return resolution
-	return null
+			found = resolution
+			break
+	if memo != null:
+		memo[action_id] = found
+	return found
 
 
 ## Distinct subjects per role; a subject that could not complete a plan in a role,
@@ -190,26 +266,21 @@ func _is_settled(predicate, bindings) -> bool:
 
 
 func _candidate(action, bindings, steps: Array, believed):
-	var kinds := {}
-	for role in bindings.role_names():
-		kinds[role] = believed.kind_of(bindings.get_subject(role))
-	var own = _ledger.entry(action.id.value, kinds)
-	var cues: Array = FeatureCues.derive(action, bindings, believed, _content, _actor_role)
-	var rung: int = Rules.Rung.NEW
-	if own != null:
-		rung = Rules.Rung.FAMILIAR
-	elif action.expressive:
-		# Only his own try with this kind makes it less than a whim.
-		rung = Rules.Rung.WHIM
-	elif _ledger.has_hunch(action.id.value, cues, FAMILIAR_HUNCH):
-		rung = Rules.Rung.FAMILIAR
-	elif _ledger.has_hunch(action.id.value, cues, SIMILAR_HUNCH):
-		rung = Rules.Rung.SIMILAR
+	var key := ""
+	if memo != null:
+		key = "%s|%s" % [action.id.value, bindings.stable_key()]
+		if _built.has(key):
+			return _built[key]
+	var known: Dictionary = _known_about(key, action, bindings, believed)
+	var kinds: Dictionary = known.kinds
+	var own = known.own
+	var cues: Array = known.cues
+	var rung: int = known.rung
 
 	var reasons: Array = []
-	_add_need_reasons(reasons, action.id.value, kinds, own, cues)
+	_add_need_reasons(reasons, action.id.value, known)
 	# Beside a direct relief of the same need only the stronger counts.
-	for motive in _consequence.motives(action.id.value, kinds, cues, bindings, believed):
+	for motive in _consequence.motives(action.id.value, kinds, cues, bindings, believed, known.gives):
 		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"consequence", motive.need, motive.detail)
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
@@ -221,7 +292,7 @@ func _candidate(action, bindings, steps: Array, believed):
 	if not action.at_range and action.responses.has(EmotionDefinition.CONFRONT):
 		effort = minf(Rules.TERM_MAX[Rules.Term.EFFORT], effort + Rules.EFFORT_TIRED * tiredness)
 	_add(reasons, Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": fetches, "tiredness": tiredness})
-	var harm := _believed_harm(action.id.value, kinds, own, cues)
+	var harm: float = known.harm
 	var dread = null if _emotions == null else Responses.threatening(_emotions, action, bindings, kinds)
 	var fear: float = 0.0
 	if dread != null:
@@ -251,7 +322,41 @@ func _candidate(action, bindings, steps: Array, believed):
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
 	)
 	candidate.steps = steps
+	if memo != null:
+		_built[key] = candidate
 	return candidate
+
+
+## What he holds about one act with these participants; no need, body, trait or
+## emotion of his enters it.
+func _known_about(key: String, action, bindings, believed) -> Dictionary:
+	var memo_key := "known|%s" % key
+	if memo != null and memo.has(memo_key):
+		return memo[memo_key]
+	var kinds := {}
+	for role in bindings.role_names():
+		kinds[role] = believed.kind_of(bindings.get_subject(role))
+	var own = _ledger.entry(action.id.value, kinds)
+	var cues: Array = FeatureCues.derive(action, bindings, believed, _content, _actor_role)
+	var rung: int = Rules.Rung.NEW
+	if own != null:
+		rung = Rules.Rung.FAMILIAR
+	elif action.expressive:
+		# Only his own try with this kind makes it less than a whim.
+		rung = Rules.Rung.WHIM
+	elif _ledger.has_hunch(action.id.value, cues, FAMILIAR_HUNCH):
+		rung = Rules.Rung.FAMILIAR
+	elif _ledger.has_hunch(action.id.value, cues, SIMILAR_HUNCH):
+		rung = Rules.Rung.SIMILAR
+	var known := {
+		"kinds": kinds, "own": own, "cues": cues, "rung": rung,
+		"harm": _believed_harm(action.id.value, kinds, own, cues),
+		# need id -> chance, filled as needs press; thing shown -> chance likewise
+		"chances": {}, "gives": null if memo == null else {},
+	}
+	if memo != null:
+		memo[memo_key] = known
+	return known
 
 
 func _add(reasons: Array, term: int, value: float, source: StringName, key: StringName, detail: Dictionary) -> void:
@@ -262,14 +367,18 @@ func _add(reasons: Array, term: int, value: float, source: StringName, key: Stri
 ## Pressure x share of the deficit removed x believed chance it works. The chance
 ## is his hunch from what he perceives, weighed as one try beside his own with
 ## these kinds; the size is what he felt with them, else what the hunch expects.
-func _add_need_reasons(reasons: Array, action: StringName, kinds: Dictionary, own, cues: Array) -> void:
+func _add_need_reasons(reasons: Array, action: StringName, known: Dictionary) -> void:
+	var own = known.own
 	var boredom: Array = _content.need_set().boredom_ids()
 	for need_id in _drives.need_ids():
 		var need_pressure := Rules.pressure(_drives.urgency(need_id))
 		if need_pressure <= 0.0:
 			continue
 		var effect := ExperienceLedger.FEELS + String(need_id)
-		var chance: float = _ledger.chance(action, kinds, effect, cues)
+		var chance: float = known.chances.get(need_id, -1.0)
+		if chance < 0.0:
+			chance = _ledger.chance(action, known.kinds, effect, known.cues)
+			known.chances[need_id] = chance
 		if chance <= 0.0:
 			continue
 		var felt: Array = [0, 0.0, 0, 0.0] if own == null else own.relief.get(need_id, [0, 0.0, 0, 0.0])
@@ -289,9 +398,7 @@ func _add_liking(reasons: Array, bindings) -> void:
 	if _associations == null:
 		return
 	var valence := 0.0
-	var roles: Array = bindings.role_names()
-	roles.sort_custom(func(a, b): return String(a) < String(b))
-	for role in roles:
+	for role in bindings.role_names():
 		var held = _associations.get_association(bindings.get_subject(role))
 		if held != null and absf(held["valence"]) > absf(valence):
 			valence = held["valence"]
@@ -303,7 +410,7 @@ func _add_liking(reasons: Array, bindings) -> void:
 
 ## The strongest habit for this act among the needs pressing now; 0 when none.
 func _habit_strength(action: StringName, bindings) -> float:
-	if _habits == null:
+	if _habits == null or _habits.is_empty():
 		return 0.0
 	var intention = DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action)
 	var result := 0.0

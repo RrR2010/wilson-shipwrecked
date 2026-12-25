@@ -4,6 +4,7 @@ extends RefCounted
 ## Everything is in a stable order and carries no timing, so a run repeats exactly.
 
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 
 const DOMINANT := 0.8
 const RARE := 0.01
@@ -11,12 +12,95 @@ const RARE := 0.01
 const SAME := 0.000001
 
 var _map
+var _directory: String
+var _points_file: FileAccess
+var _choices_file: FileAccess
+var _ids := {}  # choice id -> label
+## scenario id -> "act|term" -> points that had it
+var _coverage := {}
 
 
-func write(map, directory: String) -> String:
+## Opens the data tables. Returns "" or why it cannot.
+func begin(map, directory: String) -> String:
 	_map = map
-	for output in [["points.csv", _points()], ["choices.csv", _choices()], ["acts.csv", _acts()], ["summary.md", _summary()]]:
-		var file := FileAccess.open(directory.path_join(output[0]), FileAccess.WRITE)
+	_directory = directory
+	if DirAccess.make_dir_recursive_absolute(directory) != OK:
+		return "cannot create %s" % directory
+	_points_file = FileAccess.open(directory.path_join("points.csv"), FileAccess.WRITE)
+	_choices_file = FileAccess.open(directory.path_join("choices.csv"), FileAccess.WRITE)
+	if _points_file == null or _choices_file == null:
+		return "cannot write the tables"
+	_points_file.store_string(",".join(["point", "scenario", "layer", "varied", "history", "profile", "decision"] + _map.axis_ids() + [
+		"focus", "reach", "top", "top_p", "entropy_bits", "open_choices", "busy_switch_share", "busy_switch_to",
+	]) + "\n")
+	_choices_file.store_string("point,choice_id,p,peak_window_p,worth,rung\n")
+	return ""
+
+
+## The text of some points, ready to append: {points, choices, ids}. A child
+## process makes it; the parent only concatenates.
+func rows(evaluated: Array, axes: Array) -> Dictionary:
+	var ids := {}
+	var by_label := {}
+	var point_lines: PackedStringArray = []
+	var choice_lines: PackedStringArray = []
+	var coverage := {}
+	for point in evaluated:
+		point_lines.append(_point_line(point, axes))
+		var seen: Dictionary = coverage.get_or_add(point.scenario["id"], {})
+		for key in point.terms:
+			seen[key] = seen.get(key, 0) + 1
+		var labels: Array = point.choices.keys()
+		labels.sort()
+		for label in labels:
+			var choice: Dictionary = point.choices[label]
+			if choice.p <= 0.0:
+				continue
+			var id = by_label.get(label)
+			if id == null:
+				id = choice_id(label)
+				by_label[label] = id
+				ids[id] = label
+			choice_lines.append("%d,%d,%.5f,%.5f,%.4f,%d" % [point.id, id, choice.p, choice.peak, choice.worth, choice.rung])
+	point_lines.append("")
+	choice_lines.append("")
+	return {"points": "\n".join(point_lines), "choices": "\n".join(choice_lines), "ids": ids, "coverage": coverage}
+
+
+## Appends rows in point order. Returns "" or why it cannot.
+func add(chunk: Dictionary) -> String:
+	_points_file.store_string(chunk.points)
+	_choices_file.store_string(chunk.choices)
+	for scenario in chunk.coverage:
+		var held: Dictionary = _coverage.get_or_add(scenario, {})
+		for key in chunk.coverage[scenario]:
+			held[key] = held.get(key, 0) + chunk.coverage[scenario][key]
+	for id in chunk.ids:
+		if _ids.get(id, chunk.ids[id]) != chunk.ids[id]:
+			return "two choices share the id %d" % id
+		_ids[id] = chunk.ids[id]
+	return ""
+
+
+## Closes the tables and writes the lookups and, from the map's kept points, the
+## totals and the summary.
+func finish() -> String:
+	_points_file.close()
+	_choices_file.close()
+	var ids: Array = _ids.keys()
+	ids.sort_custom(func(a, b): return _ids[a] < _ids[b])
+	var outputs: Array = [
+		["choice_ids.csv", ["choice_id,choice,act"] + ids.map(
+			func(id): return "%d,%s,%s" % [id, _ids[id], _ids[id].get_slice(" ", 0)])],
+		["rungs.csv", ["rung,name"] + range(Rules.RUNG_NAMES.size()).map(
+			func(rung): return "%d,%s" % [rung, Rules.RUNG_NAMES[rung]])],
+		["scenarios.csv", _scenarios()],
+		["coverage.csv", _covered()],
+	]
+	if _map.keeps_points():
+		outputs.append_array([["acts.csv", _acts()], ["summary.md", _summary()]])
+	for output in outputs:
+		var file := FileAccess.open(_directory.path_join(output[0]), FileAccess.WRITE)
 		if file == null:
 			return "cannot write %s" % output[0]
 		file.store_string("\n".join(output[1]) + "\n")
@@ -24,44 +108,52 @@ func write(map, directory: String) -> String:
 	return ""
 
 
-func _points() -> Array:
-	var axes: Array = _map.axis_ids()
-	var lines: Array = [",".join(["point", "layer", "varied", "history", "profile"] + axes + [
-		"focus", "reach", "top", "top_p", "entropy_bits", "open_choices", "busy_switch_share", "busy_switch_to",
-	])]
-	for point in _map.points:
-		var top := _top(point)
-		var entropy := 0.0
-		var open := 0
-		for label in point.choices:
-			var p: float = point.choices[label].p
-			if p > 0.0:
-				open += 1
-				entropy -= p * log(p) / log(2.0)
-		var row: Array = [point.id, point.layer, point.varied, point.history["id"], point.profile]
-		for axis_id in axes:
-			row.append(_text(point.values[axis_id]))
-		var switches: Array = point.switch_to.keys()
-		switches.sort()
-		row.append_array([
-			"%.3f" % point.focus, "%.3f" % point.reach, top, "%.4f" % point.choices[top].p, "%.3f" % entropy, open,
-			"" if point.switch_share < 0.0 else "%.3f" % point.switch_share,
-			"|".join(switches.map(func(to): return "%s x%d" % [to, point.switch_to[to]])),
-		])
-		lines.append(",".join(row.map(func(cell): return str(cell))))
+func _scenarios() -> Array:
+	var baseline: Dictionary = _map.config["baseline"]
+	return ["scenario,history,profile,weather,daylight,placements"] + _map.scenarios.map(func(scenario): return ",".join([
+		scenario["id"], scenario["history"], scenario["profile"],
+		scenario.get("weather", baseline["weather"]), scenario.get("daylight", baseline["daylight"]),
+		" ".join(scenario.get("placements", _map.config.get("only_placements", []))),
+	]))
+
+
+## What each scenario offered; an empty term counts the act being offered at all.
+func _covered() -> Array:
+	var lines: Array = ["scenario,act,term,points"]
+	for scenario in _map.scenarios:
+		var held: Dictionary = _coverage.get(scenario["id"], {})
+		var keys: Array = held.keys()
+		keys.sort()
+		for key in keys:
+			lines.append("%s,%s,%s,%d" % [scenario["id"], key.get_slice("|", 0), key.get_slice("|", 1), held[key]])
 	return lines
 
 
-func _choices() -> Array:
-	var lines: Array = ["point,choice,p,peak_window_p,worth,rung"]
-	for point in _map.points:
-		var labels: Array = point.choices.keys()
-		labels.sort()
-		for label in labels:
-			var choice: Dictionary = point.choices[label]
-			if choice.p > 0.0:
-				lines.append("%d,%s,%.5f,%.5f,%.4f,%s" % [point.id, label, choice.p, choice.peak, choice.worth, Rules.RUNG_NAMES[choice.rung]])
-	return lines
+## The same label has the same id in every process and every run.
+static func choice_id(label: String) -> int:
+	return RunRandomState.murmur3_32(label.to_utf8_buffer(), 0)
+
+
+func _point_line(point, axes: Array) -> String:
+	var top := _top(point)
+	var entropy := 0.0
+	var open := 0
+	for label in point.choices:
+		var p: float = point.choices[label].p
+		if p > 0.0:
+			open += 1
+			entropy -= p * log(p) / log(2.0)
+	var row: Array = [point.id, point.scenario["id"], point.layer, point.varied, point.history["id"], point.profile, point.decision]
+	for axis_id in axes:
+		row.append(_text(point.values[axis_id]))
+	var switches: Array = point.switch_to.keys()
+	switches.sort()
+	row.append_array([
+		"%.3f" % point.focus, "%.3f" % point.reach, top, "%.4f" % point.choices[top].p, "%.3f" % entropy, open,
+		"" if point.switch_share < 0.0 else "%.3f" % point.switch_share,
+		"|".join(switches.map(func(to): return "%s x%d" % [to, point.switch_to[to]])),
+	])
+	return ",".join(row.map(func(cell): return str(cell)))
 
 
 ## choice -> totals over every point.
@@ -132,7 +224,7 @@ func _sweeps(lines: Array) -> void:
 	for point in _map.points:
 		if point.layer != "sweep":
 			continue
-		var key := "%s\t%s\t%s" % [point.varied, point.history["id"], point.profile]
+		var key := "%s\t%s\t%s\t%s" % [point.varied, point.history["id"], point.profile, point.scenario["id"]]
 		if not series.has(key):
 			series[key] = []
 		series[key].append(point)
@@ -247,7 +339,10 @@ func _profiles(lines: Array) -> void:
 			continue
 		var values: Array = _map.config["axes"].filter(func(axis): return axis["kind"] != "trait").map(
 			func(axis): return _text(point.values[axis["id"]]))
-		var key := "%s|%s|%s|%s" % [point.layer, point.varied, point.history["id"], "|".join(values)]
+		var place: Dictionary = point.scenario.duplicate()
+		place.erase("id")
+		place.erase("profile")
+		var key := "%s|%s|%s|%s" % [point.layer, point.varied, var_to_str(place), "|".join(values)]
 		if not same_state.has(key):
 			same_state[key] = {}
 		same_state[key][String(point.profile)] = point

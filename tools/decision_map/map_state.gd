@@ -1,7 +1,11 @@
 extends RefCounted
 
-## Builds the states of the decision map. Every state is a fresh owner set from the
-## common scenario bootstrap; a history situation only supplies bootstrap seeds.
+## Builds the states of the decision map. A history situation only supplies
+## bootstrap seeds, and every state comes from the common scenario bootstrap: either
+## a fresh owner set of its own (`build`), or (`view`) one bootstrapped run shared by
+## the states that differ only in needs, body, monotony, emotions, traits and
+## suggestion, with those owners made again by the bootstrapper's own rules. The
+## shared owners are read only.
 ## What he knows of comes from one pass of real perception and learning; what he has
 ## lived is a ledger filled through its own record/teach commands. Nothing else is
 ## written to an owner and no time passes in the World.
@@ -30,6 +34,14 @@ const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
 const EmotionState = preload("res://src/domain/cognition/emotion_state.gd")
 const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
+const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
+const WilsonBodyState = preload("res://src/domain/world/wilson_body_state.gd")
+
+## What `view` makes again for each state. Any other field of a state decides which
+## bootstrapped run it shares.
+const VARIED: Array[String] = ["needs", "vitality", "monotony", "emotions", "traits", "suggestion"]
+## Shared runs kept at once; the oldest is dropped first.
+const MAX_SHARED := 24
 
 
 ## What Wilson holds is his own state, not a remembered fact.
@@ -50,8 +62,9 @@ var content
 var config: Dictionary
 var _text: String
 var _kinds := {}  # entity id -> entity type
-var _looks := {}  # history id -> belief seeds
-var _ledgers := {}  # history id -> ledger record
+var _looks := {}  # history and world -> belief seeds
+var _ledgers := {}  # history and world -> ledger record
+var _bases := {}  # fields outside VARIED -> the shared run
 
 
 ## Returns "" or why the pack cannot be loaded.
@@ -90,13 +103,67 @@ func traits_for(profile: StringName, values: Dictionary):
 	return TraitProfile.from_record(record)
 
 
-## A bootstrapped run for one state: {owners, runtime, traits} or {failure}.
-## `state` is {history, profile, needs, vitality, monotony, weather, daylight,
-## emotions, traits}.
+## A bootstrapped run of its own for one state: {owners, runtime, traits, drives,
+## experience, emotions, body} or {failure}. `state` is {history, profile, needs,
+## vitality, monotony, weather, daylight, emotions, traits, world}. `world` lists the
+## placements of the pack that exist; empty means all of them.
 func build(state: Dictionary) -> Dictionary:
-	var history: Dictionary = state.history
-	var layout = _layout()
+	var layout = _layout(state.world)
 	var simulation = layout.simulation
+	_declare(simulation, state)
+	var boot = _bootstrap(layout, simulation)
+	if not boot.ok:
+		return {"failure": "%s %s" % [boot.code, boot.diagnostics]}
+	var owners = boot.owners
+	return {
+		"owners": owners, "runtime": boot.runtime, "traits": simulation.traits, "drives": owners.drives,
+		"experience": owners.experience, "emotions": owners.emotions, "body": owners.wilson_body_state,
+	}
+
+
+## The same shape as `build`, over the run shared by the states that differ from
+## this one only in VARIED, plus `shared`: what the caller may keep with that run.
+func view(state: Dictionary) -> Dictionary:
+	var fixed := state.duplicate()
+	for name in VARIED:
+		fixed.erase(name)
+	fixed["history"] = state.history["id"]
+	var key := var_to_str(fixed)
+	if not _bases.has(key):
+		var built := build(state)
+		if built.has("failure"):
+			return built
+		# The map asks without wants; a history that seeded one would need them.
+		assert(built.owners.current_intention.wants().is_empty(), "The map does not carry wants")
+		var declared = _layout(state.world).simulation
+		_declare(declared, state)
+		built["definition"] = declared
+		built["hunches"] = StartingKnowledge.hunches(declared.knowledge + declared.profile_knowledge, content)
+		built["ledgers"] = {}  # monotony -> ledger
+		built["shared"] = {"memo": {}, "labels": {}}
+		if _bases.size() >= MAX_SHARED:
+			_bases.erase(_bases.keys()[0])
+		_bases[key] = built
+	var base: Dictionary = _bases[key]
+	var definition = base.definition
+	_declare(definition, state)
+	var experience = base.ledgers.get(state.monotony)
+	if experience == null:
+		experience = ExperienceLedger.new()
+		var restored = SimulationOwnerBootstrapper.restore_experience(experience, definition, base.hunches)
+		assert(restored.ok, "The history does not restore")
+		base.ledgers[state.monotony] = experience
+	return {
+		"owners": base.owners, "runtime": base.runtime, "traits": definition.traits,
+		"drives": SimulationOwnerBootstrapper.drives_from(definition, content.need_set()),
+		"experience": experience, "emotions": SimulationOwnerBootstrapper.emotions_from(definition),
+		"body": WilsonBodyState.new(definition.wilson_body_vitality), "shared": base.shared,
+	}
+
+
+## Writes one state into a bootstrap definition.
+func _declare(simulation, state: Dictionary) -> void:
+	var history: Dictionary = state.history
 	simulation.traits = traits_for(state.profile, state.traits)
 	simulation.profile_knowledge = content.get_wilson_profile_definition(state.profile).knowledge
 	simulation.drive_values = {}
@@ -105,25 +172,28 @@ func build(state: Dictionary) -> Dictionary:
 	simulation.wilson_body_vitality = state.vitality
 	simulation.environment_weather = StringName(state.weather)
 	simulation.environment_daylight_phase = StringName(state.daylight)
-	simulation.belief_seeds = _look(history)
+	simulation.belief_seeds = _look(history, state.world)
 	if history.get("felt_needs", false):
 		simulation.felt_needs = need_ids()
-	var record: Dictionary = _ledger_record(history).duplicate(true)
+	var record: Dictionary = _ledger_record(history, state.world).duplicate(true)
 	record["since_new"] = state.monotony * ExperienceLedger.MONOTONY_SECONDS
 	simulation.experience = record
 	simulation.emotion_seeds = state.emotions.map(_emotion)
 	simulation.association_seeds = history.get("associations", []).filter(
 		func(liked): return _kinds.has(liked["subject"])
 	).map(func(liked): return AssociationBootstrapSeed.new(_entity(liked["subject"]), liked["valence"], liked["attachment"], 1))
-	var boot = _bootstrap(layout, simulation)
-	if not boot.ok:
-		return {"failure": "%s %s" % [boot.code, boot.diagnostics]}
-	return {"owners": boot.owners, "runtime": boot.runtime, "traits": simulation.traits}
 
 
-func _layout():
+func _layout(world: Array):
 	var layout = ScenarioLayoutLoader.new().load_json(_text)
 	assert(layout.ok, "The map scenario does not load: %s" % [layout.diagnostics])
+	if not world.is_empty():
+		var simulation = layout.value.simulation
+		var placed := func(seed): return world.has(String(seed.id.value))
+		simulation.entity_seeds = simulation.entity_seeds.filter(placed)
+		simulation.actor_state_seeds = simulation.actor_state_seeds.filter(
+			func(seed): return simulation.entity_seeds.any(
+				func(entity): return seed.actor.equals(RuntimeWorldRef.entity(entity.id))))
 	return layout.value
 
 
@@ -157,11 +227,11 @@ func _emotion(wanted: Dictionary):
 
 ## One look around through real perception and learning. A history with the
 ## "handle" route also knows what things show only in the hand.
-func _look(history: Dictionary) -> Array:
-	var key: String = history["id"]
+func _look(history: Dictionary, world_of: Array) -> Array:
+	var key := "%s|%s" % [history["id"], ",".join(world_of)]
 	if _looks.has(key):
 		return _looks[key]
-	var layout = _layout()
+	var layout = _layout(world_of)
 	var boot = _bootstrap(layout, layout.simulation)
 	assert(boot.ok, "The look around does not start: %s" % [boot.diagnostics])
 	var owners = boot.owners
@@ -185,15 +255,15 @@ func _look(history: Dictionary) -> Array:
 
 ## An experienced history has tried every act on offer, with every kind, `tries`
 ## times, and felt what the content declares.
-func _ledger_record(history: Dictionary) -> Dictionary:
-	var key: String = history["id"]
+func _ledger_record(history: Dictionary, world_of: Array) -> Dictionary:
+	var key := "%s|%s" % [history["id"], ",".join(world_of)]
 	if _ledgers.has(key):
 		return _ledgers[key]
 	if not history.get("experienced", false):
 		_ledgers[key] = {}
 		return {}
-	var layout = _layout()
-	layout.simulation.belief_seeds = _look(history)
+	var layout = _layout(world_of)
+	layout.simulation.belief_seeds = _look(history, world_of)
 	var boot = _bootstrap(layout, layout.simulation)
 	assert(boot.ok, "The history does not start: %s" % [boot.diagnostics])
 	var owners = boot.owners
