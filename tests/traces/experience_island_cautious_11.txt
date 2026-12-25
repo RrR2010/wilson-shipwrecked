@@ -1,0 +1,21 @@
+run experience_island profile=cautious seed=11 steps=60
+start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation=0.5000
+1 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+4 did drink target=spring -> drank
+6 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+9 did eat target=berry_bush -> ate
+11 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:rest| => current_intention_selected
+18 did rest  -> rested
+21 [action_or_intention_completion,periodic_review] idle -
+31 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+34 did drink target=spring -> drank
+36 [action_or_intention_completion] idle -
+41 [periodic_review] idle -
+51 [periodic_review] idle -
+end needs hunger=0.4000 thirst=0.0810 energy=0.1290 comfort=0.0000 stimulation=0.6500
+end vitality 1.0000
+end intention -
+end learned drink target=spring: drank x2
+end learned eat target=berry_bush: ate x1
+end learned rest : rested x1
+end saved sha256 e039a8811e43c7de71913b9476b4162b21a4e6536aa0484124f122590343d3b9

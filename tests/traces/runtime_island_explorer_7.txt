@@ -1,0 +1,27 @@
+run runtime_island profile=explorer seed=7 steps=60
+start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation=0.5000
+1 [periodic_review] what_now SemanticIntentionId:strike|target=Entity:coconut_1|tool=Entity:stone_1 => current_intention_selected
+3 did strike target=coconut tool=stone -> split_open
+4 [action_or_intention_completion] what_now SemanticIntentionId:take|target=Entity:coconut_1~split_coconut~1 => current_intention_selected
+6 did take target=coconut_half -> item_taken
+7 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+9 did eat target=coconut_half -> ate
+10 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+11 did eat target=coconut_half -> ate
+11 [periodic_review] keep -
+12 [action_or_intention_completion] what_now SemanticIntentionId:take|target=Entity:coconut_1 => current_intention_selected
+13 did take target=coconut_half -> item_taken
+14 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+15 did eat target=coconut_half -> ate
+16 [action_or_intention_completion] idle -
+21 [periodic_review] idle -
+31 [periodic_review] idle -
+41 [periodic_review] idle -
+51 [periodic_review] idle -
+end needs hunger=0.1380 thirst=0.9500 energy=0.1800 comfort=0.0000 stimulation=0.6500
+end vitality 1.0000
+end intention -
+end learned eat target=coconut_half: ate x3
+end learned strike target=coconut tool=stone: split_open x1
+end learned take target=coconut_half: item_taken x2
+end saved sha256 cd26984862f0e87704a09d2e7ed011e191dead4615a2b1480c5442e8f986ca96
