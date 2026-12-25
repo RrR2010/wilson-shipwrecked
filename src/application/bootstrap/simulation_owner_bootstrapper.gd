@@ -36,7 +36,8 @@ const SimulationBootstrapResult = preload("res://src/application/bootstrap/simul
 ## run_random is copied so callers cannot keep mutating the run's decision counter
 ## after bootstrap. Null means a fresh run with seed 0 and decision 0.
 ## need_set is the content's needs; null means the core needs.
-func bootstrap(definition, run_random = null, need_set = null):
+## starting_hunches are {action, effect, cue, weight, size}, added to the ledger.
+func bootstrap(definition, run_random = null, need_set = null, starting_hunches: Array = []):
 	assert(definition != null, "bootstrap requires SimulationBootstrapDefinition")
 	var run_random_source = run_random if run_random != null else RunRandomState.new()
 	assert(run_random_source is RunRandomState, "bootstrap requires RunRandomState")
@@ -135,6 +136,8 @@ func bootstrap(definition, run_random = null, need_set = null):
 	var experience_result = experience.restore(definition.experience)
 	if not experience_result.ok:
 		return SimulationBootstrapResult.failure(experience_result.code, experience_result.diagnostics)
+	for hunch in starting_hunches:
+		experience.seed_hunch(hunch["action"], hunch["effect"], hunch["cue"], hunch["weight"], hunch["size"])
 
 	var emotions = EmotionStore.new()
 	for state in definition.emotion_seeds:

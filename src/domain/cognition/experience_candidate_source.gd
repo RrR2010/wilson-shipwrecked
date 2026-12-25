@@ -12,12 +12,13 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
+const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
-const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 
@@ -26,10 +27,8 @@ const MAX_SUBJECTS := 12
 const MAX_FILLERS_PER_ROLE := 4
 const MAX_BINDINGS_PER_ACTION := 6
 const MAX_FETCHES := 3
-## Weight of same-tag experience while own evidence is thin.
-const BORROWED_WEIGHT := 1.0
-## Weight of starting knowledge beside experience.
-const KNOWLEDGE_WEIGHT := 1.0
+## A hunch this strong makes an untried act seem alike.
+const SIMILAR_HUNCH := 0.10
 
 var _beliefs
 var _ledger
@@ -222,20 +221,19 @@ func _candidate(action, bindings, steps: Array, believed):
 	for role in bindings.role_names():
 		kinds[role] = believed.kind_of(bindings.get_subject(role))
 	var own = _ledger.entry(action.id.value, kinds)
-	var similar: Array = _similar_entries(action.id.value, kinds, believed)
-	var known: Dictionary = believed.known_reliefs(action.id.value, bindings)
+	var cues: Array = FeatureCues.derive(action, bindings, believed, _content, _actor_role)
 	var rung: int = Rules.Rung.NEW
 	if own != null:
 		rung = Rules.Rung.FAMILIAR
 	elif action.expressive:
 		# Only his own try with this kind makes it less than a whim.
 		rung = Rules.Rung.WHIM
-	elif not similar.is_empty() or not known.is_empty():
+	elif _ledger.has_hunch(action.id.value, cues, SIMILAR_HUNCH):
 		rung = Rules.Rung.SIMILAR
 
 	var reasons: Array = []
-	_add_need_reasons(reasons, own, similar, known)
-	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(own.outcomes.size()))
+	_add_need_reasons(reasons, action.id.value, kinds, own, cues)
+	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
 	var tiredness := Rules.pressure(_drives.urgency(DriveState.ENERGY)) if _drives.has_need(DriveState.ENERGY) else 0.0
@@ -245,7 +243,7 @@ func _candidate(action, bindings, steps: Array, believed):
 	# Sight reaches only what is around him, so no walking distance is believed here.
 	var effort := Rules.effort_value(0.0, fetches, tiredness)
 	_add(reasons, Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": fetches, "tiredness": tiredness})
-	var harm: float = 0.0 if own == null or own.harm_count == 0 else own.harm_total / float(own.total())
+	var harm := _believed_harm(action.id.value, kinds, own, cues)
 	var dread = null if _emotions == null else Responses.threatening(_emotions, action, bindings, kinds)
 	var fear: float = 0.0
 	if dread != null:
@@ -278,71 +276,36 @@ func _add(reasons: Array, term: int, value: float, source: StringName, key: Stri
 		reasons.append(WorthReason.new(term, value, source, key, detail))
 
 
-## Pressure x share of the deficit removed x believed chance it works. He believes
-## an act helps from relief he felt or from what he already knew; knowledge counts
-## as one more observation as strong as his confidence in it, and felt amounts
-## replace the expected one.
-func _add_need_reasons(reasons: Array, own, similar: Array, known: Dictionary) -> void:
+## Pressure x share of the deficit removed x believed chance it works. The chance
+## is his hunch from what he perceives, weighed as one try beside his own with
+## these kinds; the size is what he felt with them, else what the hunch expects.
+func _add_need_reasons(reasons: Array, action: StringName, kinds: Dictionary, own, cues: Array) -> void:
 	var boredom: Array = _content.need_set().boredom_ids()
 	for need_id in _drives.need_ids():
 		var need_pressure := Rules.pressure(_drives.urgency(need_id))
 		if need_pressure <= 0.0:
 			continue
-		var own_count: int = 0 if own == null else own.total()
-		var own_felt: Array = [0, 0.0, 0, 0.0] if own == null else own.relief.get(need_id, [0, 0.0, 0, 0.0])
-		var felt: int = own_felt[0]
-		var total_drop: float = own_felt[1]
-		var whole: int = own_felt[2]
-		var cut_drop: float = own_felt[3]
-		var borrowed_count := 0
-		var borrowed_felt := 0
-		for entry in similar:
-			var held: Array = entry.relief.get(need_id, [0, 0.0, 0, 0.0])
-			borrowed_count += entry.total()
-			borrowed_felt += held[0]
-			if own_felt[0] == 0:
-				felt += held[0]
-				total_drop += held[1]
-				whole += held[2]
-				cut_drop = maxf(cut_drop, held[3])
-		var borrowed_weight := BORROWED_WEIGHT if borrowed_count > 0 else 0.0
-		var borrowed_rate := 0.0 if borrowed_count == 0 else float(borrowed_felt) / borrowed_count
-		var knowledge = known.get(need_id)
-		var knowledge_weight := 0.0 if knowledge == null else KNOWLEDGE_WEIGHT
-		var support: float = float(own_felt[0]) + borrowed_weight * borrowed_rate
-		if knowledge != null:
-			support += knowledge_weight * float(knowledge["confidence"])
-		if support <= 0.0 or (felt == 0 and knowledge == null):
+		var effect := ExperienceLedger.FEELS + String(need_id)
+		var chance: float = _ledger.chance(action, kinds, effect, cues)
+		if chance <= 0.0:
 			continue
-		var chance: float = support / (own_count + borrowed_weight + knowledge_weight)
-		# As ExperienceLedger.Entry.expected_drop, over the pooled experience.
-		var drop: float = total_drop / whole if whole > 0 else (0.0 if knowledge == null else knowledge["expected"])
-		drop = maxf(drop, cut_drop)
+		var felt: Array = [0, 0.0, 0, 0.0] if own == null else own.relief.get(need_id, [0, 0.0, 0, 0.0])
+		var drop: float = felt[1] / felt[2] if felt[2] > 0 else _ledger.hunch_size(action, effect)
+		drop = maxf(drop, felt[3])
 		var share := Rules.deficit_share(_drives.value(need_id), drop)
 		var value := Rules.need_relief(need_pressure, share, chance)
 		var term: int = Rules.Term.BODILY_NEED
 		if boredom.has(need_id):
 			term = Rules.Term.BOREDOM_RELIEF
 			value *= 1.0 if own == null else own.freshness()
-		_add(reasons, term, value, &"knowledge" if felt == 0 else &"ledger", need_id, {"chance": chance, "share": share})
+		_add(reasons, term, value, &"knowledge" if felt[0] == 0 else &"ledger", need_id, {"chance": chance, "share": share})
 
 
-## Experience of the same act with other kinds that share a believed tag with
-## these ones, role by role.
-func _similar_entries(action: StringName, kinds: Dictionary, believed) -> Array:
-	if kinds.is_empty():
-		return []
-	var tags: Array = CapabilityCatalog.ADMITTED
-	var result: Array = []
-	for entry in _ledger.entries():
-		if entry.action != action or entry.kinds == kinds or entry.kinds.size() != kinds.size():
-			continue
-		var alike: bool = kinds.keys().all(func(role):
-			if not entry.kinds.has(role):
-				return false
-			var theirs: Array = believed.kind_capabilities(entry.kinds[role], tags)
-			return believed.kind_capabilities(kinds[role], tags).any(func(tag): return theirs.has(tag))
-		)
-		if alike:
-			result.append(entry)
-	return result
+## Chance it does harm x how much it did.
+func _believed_harm(action: StringName, kinds: Dictionary, own, cues: Array) -> float:
+	var chance: float = _ledger.chance(action, kinds, ExperienceLedger.HURTS, cues)
+	if chance <= 0.0:
+		return 0.0
+	var size: float = _ledger.hunch_size(action, ExperienceLedger.HURTS) if own == null or own.harm_count == 0 \
+			else own.harm_total / float(own.harm_count)
+	return chance * size

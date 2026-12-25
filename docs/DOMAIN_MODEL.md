@@ -620,7 +620,7 @@ WilsonCognitionState
   drives
   emotions
   beliefs
-  experience        (not implemented)
+  experience        (cases and hunches; headless)
   associations
   habits
   episodes
@@ -665,14 +665,25 @@ EmotionState   (owned by EmotionStore, key: emotion + subject + act)
 
 At most four; a repeat refreshes and never accumulates. Persisted.
 
-## Experience ledger (not implemented)
+## Experience ledger (implemented headless)
+
+One owner, `ExperienceLedger`, on two levels.
 
 ```text
-key    (action, perceived kind of each participant)
-value  counts per perceived outcome, felt relief or harm, first and last time
+Case    key    (action, perceived kind of each participant)
+        value  counts per perceived outcome, felt relief or harm, fair tries and
+               successes per effect, first and last time
+Hunch   key    (action, effect)
+        value  a weight per perceived feature, expected size, uses, age
+effect  feels:<need> | hurts | gives:<capability>          (closed list)
+cue     act | <role>.<capability> | <role>.<property>=<band or symbol>
 ```
 
-One record of Wilson's own attempts. Believed chance it works, how unknown it still is, how stale it is and monotony are derived from it, as are learned semantic interactions (no second store). *Unknown* falls with evidence and does not regrow; *freshness* recovers. It records outcomes, not a failure counter.
+A case is what he lived with those kinds. A hunch is what each perceived feature has suggested; it holds no thing and no kind, so it reaches what he never tried and survives the things it came from. Cues come only from what he believes he perceives, captured at the moment of the try; a capability the act already requires is no cue. A numeric feature is `low`, `mid` or `high` within its declared range.
+
+Believed chance it works, how big it is, how unknown it still is, how stale it is and monotony are derived from them, as are learned semantic interactions (no second store). *Unknown* falls with evidence and does not regrow; *freshness* recovers. It records outcomes, not a failure counter. Nothing is forgotten with time; only the bounds drop entries. Persisted.
+
+A **lesson** is the derived, unsaved result of one try: origin (`own`), credibility, action, participants, cues, outcome, whether new, and per effect what he expected, whether it came and the surprise (their difference), plus relief and harm. Whatever reacts to learning reads the lesson and knows no object.
 
 ## Typed epistemic model
 
@@ -695,10 +706,9 @@ PROPERTY(subject, PropertyId, PropertyValue)
 RELATION(subject, RelationTypeId, object)
 EVENT(subject, EventDefinitionId, perceived_role)
 QUANTITY(subject, NonNegativeFiniteNumber)
-RELIEF(ActionId, need, expected relief, optional role + CapabilityId)
 ```
 
-`RELIEF` is general knowledge about an act rather than about a thing; identity is action, need, role and capability (the expected amount is not part of it). See `DOMAIN_OPERATIONS.md` §13, starting knowledge.
+Beliefs are about things. What Wilson knows about acts in general is a hunch in the experience ledger, not a claim.
 
 Durable identity must be deterministic/persistence-stable and cannot fall back to arbitrary `predicate + Variant arguments` serialization.
 
