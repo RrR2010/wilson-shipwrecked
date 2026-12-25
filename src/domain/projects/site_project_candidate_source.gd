@@ -82,9 +82,9 @@ func generate(_perception_result = null) -> Array:
 
 func _believed():
 	if memo == null:
-		return BelievedWorld.new(_beliefs)
+		return BelievedWorld.of(_beliefs)
 	if not memo.has("believed"):
-		memo["believed"] = BelievedWorld.new(_beliefs)
+		memo["believed"] = BelievedWorld.of(_beliefs)
 	return memo["believed"]
 
 

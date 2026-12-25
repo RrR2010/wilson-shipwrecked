@@ -59,7 +59,7 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 		if action == null:
 			continue
 		if believed == null:
-			believed = BelievedWorld.new(_beliefs)
+			believed = BelievedWorld.of(_beliefs)
 		var kinds := {}
 		var complete := true
 		for role in action.roles:
@@ -140,7 +140,7 @@ func _record_suffered(perception_result, felt_harm: Dictionary) -> void:
 		if felt_harm[a.execution_id] == felt_harm[b.execution_id]:
 			return String(a.execution_id) < String(b.execution_id)
 		return felt_harm[a.execution_id] > felt_harm[b.execution_id])
-	var believed = BelievedWorld.new(_beliefs)
+	var believed = BelievedWorld.of(_beliefs)
 	for observed in suffered.slice(0, MAX_SUFFERED_PER_STEP):
 		var lesson := Lesson.new()
 		lesson.origin = Lesson.SUFFERED
@@ -189,7 +189,7 @@ func _credibility(perception_result, execution_id: StringName) -> float:
 ## The features a try with these participants would be judged by, as he sees them now.
 func cues_for(action_name: StringName, bindings) -> Array:
 	var action = _content.get_action_definition_by_name(action_name)
-	return FeatureCues.derive(action, bindings, BelievedWorld.new(_beliefs), _content, _actor_role)
+	return FeatureCues.derive(action, bindings, BelievedWorld.of(_beliefs), _content, _actor_role)
 
 
 ## Needs that pressed as he tried, before any relief; the strongest first.

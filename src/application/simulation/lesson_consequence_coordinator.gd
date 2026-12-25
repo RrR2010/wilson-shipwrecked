@@ -28,7 +28,7 @@ func apply(records: Array) -> void:
 	if records.is_empty():
 		return
 	var at_hand := {}
-	for subject in BelievedWorld.new(_beliefs).known_subjects():
+	for subject in BelievedWorld.of(_beliefs).known_subjects():
 		var last = _beliefs.location_entry(subject)
 		if last == null or not last.missing:
 			at_hand[subject.sort_key()] = true

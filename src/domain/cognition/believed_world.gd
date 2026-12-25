@@ -8,6 +8,7 @@ extends RefCounted
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const WorkMeter = preload("res://src/domain/core/work_meter.gd")
+const RecomputeShortcuts = preload("res://src/domain/core/recompute_shortcuts.gd")
 
 ## The property under which perception records what kind of thing a subject is.
 const KIND_PROPERTY: StringName = &"perceived_kind"
@@ -44,6 +45,15 @@ func _init(belief_store) -> void:
 				_keep_strongest(_quantities, key, &"quantity", claim.value, entry.confidence)
 			EpistemicClaim.Kind.RELATION:
 				_relations["%s|%s|%s" % [key, claim.semantic_id.value, claim.object.key()]] = true
+
+
+## The projection of what the store holds now, shared by its readers until a
+## belief changes.
+static func of(belief_store):
+	var script: GDScript = load("res://src/domain/cognition/believed_world.gd")
+	if not RecomputeShortcuts.enabled:
+		return script.new(belief_store)
+	return belief_store.projection(script.new)
 
 
 ## Subjects whose kind he has perceived, in stable order.

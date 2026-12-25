@@ -16,6 +16,8 @@ var _relations_by_key: Dictionary = {}
 var _outgoing: Dictionary = {}
 var _incoming: Dictionary = {}
 var _by_type: Dictionary = {}
+## Not saved: tells a cache of this run that relations changed.
+var _revision := 0
 
 
 func add_relation(relation: WorldRelation) -> MutationResult:
@@ -25,6 +27,7 @@ func add_relation(relation: WorldRelation) -> MutationResult:
 		return MutationResult.failure(&"duplicate_relation", ["Relation already exists: %s" % relation.sort_key()])
 	_relations_by_key[relation_key] = relation
 	_index_relation(relation)
+	_revision += 1
 	return MutationResult.success(&"relation_added", relation)
 
 
@@ -36,11 +39,16 @@ func remove_relation(relation: WorldRelation) -> MutationResult:
 	var stored: WorldRelation = _relations_by_key[relation_key]
 	_relations_by_key.erase(relation_key)
 	_unindex_relation(stored)
+	_revision += 1
 	return MutationResult.success(&"relation_removed", stored)
 
 
 func get_relation(relation_key: StringName):
 	return _relations_by_key.get(relation_key)
+
+
+func revision() -> int:
+	return _revision
 
 
 func relation_count() -> int:

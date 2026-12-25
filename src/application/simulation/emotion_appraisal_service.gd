@@ -73,7 +73,7 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 		if actor == null or actor.equals(RuntimeWorldRef.wilson()):
 			continue
 		if believed == null:
-			believed = BelievedWorld.new(_beliefs)
+			believed = BelievedWorld.of(_beliefs)
 		_appraise_other(observed, actor, believed, raised)
 	return raised
 
@@ -107,7 +107,7 @@ func appraise_suspicions(hunches: Array) -> Array:
 			continue
 		# The presence and nature are no things in the world, so the emotion is about them by name.
 		var about: Array = [null, hunch.cause, &"", 0.0] if hunch.actor == null \
-				else [hunch.actor, BelievedWorld.new(_beliefs).kind_of(hunch.actor), &"", 0.0]
+				else [hunch.actor, BelievedWorld.of(_beliefs).kind_of(hunch.actor), &"", 0.0]
 		_raise(Emotion.SUSPECTED, stake, hunch.actor, raised, about)
 	return raised
 

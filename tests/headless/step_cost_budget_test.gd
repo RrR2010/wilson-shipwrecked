@@ -10,12 +10,12 @@ const PACK := "res://tools/decision_study/content/study_island.json"
 const STEPS := 40
 ## Counter -> most units per step, a fifth or so above what was measured.
 const BUDGET := {
-	&"believed_entries": 900,
-	&"growth_checks": 300,
-	&"location_claims": 60,
+	&"believed_entries": 80,
+	&"growth_checks": 65,
+	&"location_claims": 16,
 	&"plans": 30,
-	&"renewal_checks": 470,
-	&"sight_things": 60,
+	&"renewal_checks": 110,
+	&"sight_things": 18,
 }
 ## The pack must stay crowded for the budget to mean anything.
 const MIN_ENTITIES := 40

@@ -8,6 +8,7 @@ const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
 const WorkMeter = preload("res://src/domain/core/work_meter.gd")
+const RecomputeShortcuts = preload("res://src/domain/core/recompute_shortcuts.gd")
 
 ## Advances every authored renewal rule over one segment of constant environment
 ## conditions. Progress is linear inside each stretch of constant rate; a stretch ends
@@ -22,6 +23,9 @@ var _query
 var _definitions: Array
 var _evaluator
 var _random
+## rule id -> {entity key -> the entity's revision when the rule did not select
+## it}. Never saved.
+var _outside: Dictionary = {}
 
 
 ## `definitions` is one QuantityReplenishmentDefinition or an Array of them.
@@ -97,15 +101,16 @@ func _patches(definition, claimed: Dictionary, diagnostics: Array[String]) -> Ar
 	for entity in _entities.entities():
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			continue
+		if _known_outside(definition, entity):
+			continue
 		WorkMeter.add(&"renewal_checks")
 		var subject = RuntimeWorldRef.entity(entity.id)
 		# A capacity a whole only shows belongs to its part.
 		if _query.has_method("lending_part") and _query.lending_part(subject, definition.capacity_property) != null:
 			continue
 		var raw_capacity: Variant = _query.get_instance_property(subject, definition.capacity_property)
-		if raw_capacity == null:
-			continue
-		if definition.required_capability != null and not _query.has_authored_capability(subject, definition.required_capability):
+		if raw_capacity == null or definition.required_capability != null and not _query.has_authored_capability(subject, definition.required_capability):
+			_remember_outside(definition, entity, subject)
 			continue
 		var key: String = entity.id.sort_key()
 		if claimed.has(key):
@@ -144,6 +149,17 @@ func _patches(definition, claimed: Dictionary, diagnostics: Array[String]) -> Ar
 			"rate": 0.0,
 		})
 	return result
+
+
+## Whether this rule did not select the entity and nothing about it changed since.
+func _known_outside(definition, entity) -> bool:
+	return RecomputeShortcuts.enabled and _outside.get(definition.id, {}).get(entity.id.key(), -1) == _entities.revision_of(entity.id)
+
+
+## Only a thing that shows nothing through parts: its selection follows from itself.
+func _remember_outside(definition, entity, subject) -> void:
+	if _query.has_method("shows_through_parts") and not _query.shows_through_parts(subject):
+		_outside.get_or_add(definition.id, {})[entity.id.key()] = _entities.revision_of(entity.id)
 
 
 func _is_satisfied(definition, subject) -> bool:

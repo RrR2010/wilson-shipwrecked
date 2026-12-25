@@ -9,6 +9,7 @@ const WorldRelation = preload("res://src/domain/world/world_relation.gd")
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
 const WorkMeter = preload("res://src/domain/core/work_meter.gd")
+const RecomputeShortcuts = preload("res://src/domain/core/recompute_shortcuts.gd")
 
 ## Advances every growth rule over one segment of constant environment conditions,
 ## stretch by stretch, so one long advance equals many short ones. A host at its own
@@ -23,6 +24,9 @@ var _query
 var _definitions: Array
 var _evaluator
 var _random
+## rule id -> {entity key -> the entity's revision when the rule did not select
+## it}. Never saved.
+var _outside: Dictionary = {}
 
 
 func _init(entity_store, relation_store, world_query, definitions: Array, predicate_evaluator, run_random = null) -> void:
@@ -91,9 +95,12 @@ func _hosts(definition, diagnostics: Array[String]) -> Array:
 	for entity in _entities.entities():
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			continue
+		if _known_outside(definition, entity):
+			continue
 		WorkMeter.add(&"growth_checks")
 		var subject = RuntimeWorldRef.entity(entity.id)
 		if not _query.has_authored_capability(subject, definition.required_capability):
+			_remember_outside(definition, entity, subject)
 			continue
 		var progress: Variant = _query.get_instance_property(subject, definition.progress_property)
 		var cycle: Variant = null if definition.cycle_property == null else _query.get_instance_property(subject, definition.cycle_property)
@@ -112,6 +119,17 @@ func _hosts(definition, diagnostics: Array[String]) -> Array:
 			"rate": 0.0,
 		})
 	return result
+
+
+## Whether this rule did not select the entity and nothing about it changed since.
+func _known_outside(definition, entity) -> bool:
+	return RecomputeShortcuts.enabled and _outside.get(definition.id, {}).get(entity.id.key(), -1) == _entities.revision_of(entity.id)
+
+
+## Only a thing that shows nothing through parts: its selection follows from itself.
+func _remember_outside(definition, entity, subject) -> void:
+	if _query.has_method("shows_through_parts") and not _query.shows_through_parts(subject):
+		_outside.get_or_add(definition.id, {})[entity.id.key()] = _entities.revision_of(entity.id)
 
 
 func _population(definition) -> Dictionary:
