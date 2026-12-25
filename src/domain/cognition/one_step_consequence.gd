@@ -1,0 +1,81 @@
+class_name OneStepConsequence
+extends RefCounted
+
+## What an act may make a thing show is worth what having that would do for a
+## bodily need now, times the chance the act gives it, times a discount for the
+## extra step (DOMAIN_OPERATIONS.md §13). Exactly one step: the value counts
+## only authored acts that need that capability and nothing else of one thing;
+## no plan is made and nothing is chained. Reads his ledger, needs, beliefs and
+## the authored actions; stores nothing.
+
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
+const HunchTable = preload("res://src/domain/cognition/hunch_table.gd")
+const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+
+var _ledger
+var _drives
+var _content
+var _actor_role: StringName
+
+
+func _init(ledger, drives, content, actor_role: StringName = &"actor") -> void:
+	assert(ledger != null and drives != null and content != null, "OneStepConsequence requires ledger, needs and content")
+	_ledger = ledger
+	_drives = drives
+	_content = content
+	_actor_role = actor_role
+
+
+## Per bodily need, the best indirect worth of this act with these participants:
+## [{need, value, detail}], in need order. Boredom takes none.
+func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, believed) -> Array:
+	var pressing: Array = []
+	var boredom: Array = _content.need_set().boredom_ids()
+	for need_id in _drives.need_ids():
+		if not boredom.has(need_id) and Rules.pressure(_drives.urgency(need_id)) > 0.0:
+			pressing.append(need_id)
+	if pressing.is_empty():
+		return []
+	var best := {}
+	for line in _ledger.hunches():
+		if line.action != action or not line.effect.begins_with(ExperienceLedger.GIVES):
+			continue
+		var given := StringName(line.effect.trim_prefix(ExperienceLedger.GIVES))
+		# With one in front of him that shows it already, there is nothing to gain.
+		if bindings.role_names().any(func(role): return believed.property_value(bindings.get_subject(role), given) == true):
+			continue
+		var gives_chance: float = _ledger.chance(action, kinds, line.effect, cues)
+		if gives_chance <= 0.0:
+			continue
+		for need_id in pressing:
+			var use := _best_use(given, need_id)
+			if use.is_empty():
+				continue
+			var value := Rules.consequence_value(gives_chance, use.value)
+			if value > 0.0 and (not best.has(need_id) or value > best[need_id].value):
+				best[need_id] = {"need": need_id, "value": value, "detail": {
+					"gives": String(given), "gives_chance": gives_chance, "via": String(use.via),
+					"value": use.value, "chance": use.chance, "share": use.share,
+				}}
+	return pressing.filter(func(need_id): return best.has(need_id)).map(func(need_id): return best[need_id])
+
+
+## The act he believes in most for this need, among those a thing showing only
+## `capability` allows. It is a thing of no known kind, so only hunches speak.
+func _best_use(capability: StringName, need_id: StringName) -> Dictionary:
+	var effect := ExperienceLedger.FEELS + String(need_id)
+	var result := {}
+	for action in _content.action_definitions():
+		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+		if roles.size() != 1 \
+				or FeatureCues.required_labels(action.requirements).keys() != [FeatureCues.label(roles[0], capability)]:
+			continue
+		var name: StringName = action.id.value
+		var chance: float = _ledger.predict(name, effect, [HunchTable.BASE])
+		var share := Rules.deficit_share(_drives.value(need_id), _ledger.hunch_size(name, effect))
+		var value := Rules.need_relief(Rules.pressure(_drives.urgency(need_id)), share, chance)
+		if value > 0.0 and (result.is_empty() or value > result.value):
+			result = {"via": name, "value": value, "chance": chance, "share": share}
+	return result

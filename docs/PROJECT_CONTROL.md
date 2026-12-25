@@ -88,7 +88,8 @@ One reviewable PR per step (split a step if it grows). Each proves its rules hea
 ### Learning system phases (design accepted 2026-12-24)
 
 - **Phase 1** (lesson and per-feature hunches): done, headless only (#173).
-- **Phases 2** (one-step consequence) **and 3** (emotion, liking and episodes from the lesson): not started.
+- **Phase 2** (one-step consequence): done, headless only (#131).
+- **Phase 3** (emotion, liking and episodes from the lesson): not started.
 - All three phases come **before step 19**.
 - The accepted contract is in `DOMAIN_MODEL.md` §15, `DOMAIN_OPERATIONS.md` §13 and `GUARDS_AND_CALIBRATION.md` §11; the proposal is in `design-reviews/`.
 

@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **204 PASS / 204 TOTAL** on branch `runtime/153-assembly` with main fa03e20 merged in (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 204 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v20.
+Latest recorded strict local validation: **205 PASS / 205 TOTAL** on branch `runtime/131-learning-phase2` (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 205 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v20.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -393,7 +393,17 @@ Nothing in the current scene uses either: its per-intention executors are unchan
 
 The experience ledger now holds cases and per-feature hunches (contracts: `DOMAIN_MODEL.md` §15, `DOMAIN_OPERATIONS.md` §13, `GUARDS_AND_CALIBRATION.md` §11.7). Each try yields a lesson (expected against perceived, per effect). Starting knowledge is seeded as hunches; the `RELIEF` claim and `ReliefKnowledgeRevision` are gone. Hunches replace the same-capability borrowing, which lost a kind's capabilities once its only thing had transformed. Perceivable hardness and colour are content (`experience_island.json`). Snapshot schema v20; older snapshots are not migrated. Proofs: `tests/headless/hunch_table_test.gd`, `hunch_activity_test.gd`, `starting_knowledge_test.gd`.
 
-Not done: `gives:` hunches carry no worth yet (no one-step consequence); nothing reads the lesson for emotion, liking or habits; no observation of others; no presentation. A number or symbol feature that a transformed thing no longer shows stays believed (only capabilities are withdrawn). Numbers are uncalibrated.
+Not done in this phase: the one-step consequence (phase 2, below); nothing reads the lesson for emotion, liking or habits; no observation of others; no presentation. Numbers are uncalibrated.
+
+---
+
+## Learning, phase 2: one step of consequence (#131; headless only)
+
+A `gives:<capability>` hunch is now a motive (`OneStepConsequence`, read by `ExperienceCandidateSource`): chance the act gives the capability x what having it would be worth for a bodily need now x 0.8 (contract: `DOMAIN_OPERATIONS.md` §13). A thirsty Wilson who has seen a coconut open into a drink strikes one for water (worth 0.22 at thirst 0.95 for the explorer, against the idle floor 0.12); with a spring at hand the spring is worth more (0.54 against 0.23 at thirst 0.8) and wins. A transformed thing now also loses, in his beliefs, the perceived features it no longer shows (stored as the empty symbol; unknown to him). Snapshot schema stays v20. Proof: `tests/headless/consequence_activity_test.gd`.
+
+Measured, unchanged: a thirsty Wilson (0.95) who has never seen a coconut open values trying it at 0.07 (explorer) and 0.03 (cautious), under the idle floor, and idles in 40 of 40 seeds. Focus shrinks curiosity exactly when trying something new is all he has.
+
+Not done: no second step (a capability useful only with another thing is worth nothing), no indirect motive for boredom, later harm is not weighed. The living scene is unchanged.
 
 ---
 

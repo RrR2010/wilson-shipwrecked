@@ -576,7 +576,7 @@ Runtime correction, if used, should target repeated opportunity selection throug
 
 ## 11.6 Urgent needs
 
-Test invariant: once a need reaches about 0.82 and Wilson knows a near, safe solution he trusts, no combination of optional reasons is worth more. This holds by construction of the worth formula, without a priority hack. It bounds ranking; a close lower option can still be drawn when he is free.
+Test invariant: once a need reaches about 0.82 and Wilson knows a near, safe solution he trusts, no combination of optional reasons is worth more. This holds by construction of the worth formula, without a priority hack. It bounds ranking; a close lower option can still be drawn when he is free. An indirect motive (§11.7) is need relief, not an optional reason: it stays below the direct solution of the same need by itself, but with optional reasons or a second need it can outrank it.
 
 ## 11.7 Learning from a try (implemented headless)
 
@@ -588,6 +588,7 @@ Test invariant: once a need reaches about 0.82 and Wilson knows a near, safe sol
 | prediction and chance | 0..1 |
 | a hunch counts as | 1 try |
 | hunch strong enough for the `similar` rung | 0.10 |
+| one step of consequence, share of a direct solution | 0.8 |
 
 Saturating by construction: the step is proportional to the surprise. When a line is full, the weakest cue goes and the base `act` cue stays. When the table is full, the line with least total weight, then least used, then longest unused goes. Past twelve present cues, the roles take turns in name order. No forgetting over time and no extra weight for rare features; his own cases already protect what he knows. Starting knowledge uses the same rule.
 
