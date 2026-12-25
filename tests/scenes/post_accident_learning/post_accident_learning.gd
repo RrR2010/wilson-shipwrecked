@@ -12,8 +12,7 @@ const WilsonBodyImpactConsequenceResolver = preload("res://src/application/simul
 const WilsonBodyState = preload("res://src/domain/world/wilson_body_state.gd")
 const PerceptionAccess = preload("res://src/domain/cognition/perception_access.gd")
 const PerceptionService = preload("res://src/domain/cognition/perception_service.gd")
-const ExperienceLearningRule = preload("res://src/domain/cognition/experience_learning_rule.gd")
-const ExperienceLearningService = preload("res://src/domain/cognition/experience_learning_service.gd")
+const AssociationImpact = preload("res://src/domain/cognition/association_impact.gd")
 const AssociationStore = preload("res://src/domain/cognition/association_store.gd")
 const RememberedRouteOption = preload("res://src/application/simulation/remembered_route_option.gd")
 const RememberedRoutePreferenceService = preload("res://src/application/simulation/remembered_route_preference_service.gd")
@@ -158,13 +157,11 @@ func _resolve_contact_and_learn() -> void:
 		[injury_event],
 		{injury_event.execution_id: PerceptionAccess.new(true, [&"pain"], [&"subject", &"other"], 1.0)}
 	)
-	var learning = ExperienceLearningService.new([
-		ExperienceLearningRule.new(injury_event.event_type, &"other", -0.85, 0.0, 0.9)
-	])
 	for evidence in perception.evidence:
-		var proposals: Dictionary = learning.derive(evidence)
-		for impact in proposals["association_impacts"]:
-			_associations.apply_impact(impact)
+		if evidence.claim.role_name == &"other":
+			_associations.apply_impact(AssociationImpact.new(
+				evidence.claim.subject, -0.85, 0.0, evidence.confidence, evidence.source_execution_id
+			))
 	var association = _associations.get_association(_palm_ref)
 	if association == null or float(association.valence) > -0.80:
 		_fail("perceived injury did not create strong remembered palm aversion")

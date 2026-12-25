@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **212 PASS / 212 TOTAL** on branch `runtime/149-shout-at-sky` with main 388517a merged in (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 211 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v21.
+Latest recorded strict local validation: **214 PASS / 214 TOTAL** on branch `runtime/131-learning-phase-3` (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 214 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v21.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -414,6 +414,14 @@ Operator decisions of 2026-12-24 (contract: `DOMAIN_OPERATIONS.md` §13): an act
 The ledger source also offers no act on a thing believed `MISSING` (`suspicion_test.gd`): before, a cautious Wilson could pick eating a thing he had just found gone and walk to where it really was.
 
 Not calibrated (step 19). A need he has felt relieved once counts as solved for good, so with that source out of sight he can still idle beside untried things.
+
+---
+
+## Learning, phase 3 and natural intuition (#131; headless only)
+
+One lesson now drives emotion, liking, habit and episodes (`LessonConsequences`, applied by `LessonConsequenceCoordinator`; contracts: `DOMAIN_OPERATIONS.md` §13, `GUARDS_AND_CALIBRATION.md` §11.9). `ExperienceLearningRule`/`Service` and `WilsonLearningCoordinator` are removed. Associations are capped at 128 and habits at 64; both are now reasons under L, and a habit of a pressing need is `routine`. A thing is valued from attachment 0.2, so one ordinary use does not make its loss an anger. Starting knowledge may name a property value, and a Wilson profile may declare its own; low-confidence records are intuitions (fixture `intuition_island.json`; `content/` declares none). Snapshot schema unchanged (nothing new is durable). Proofs: `tests/headless/lesson_consequence_test.gd`, `intuition_test.gd`.
+
+Not done: harm from something that was not his own act yields no lesson (the post-accident aversion test states its impact itself); `NewRunBootstrapService` seeds no starting knowledge, scenario or profile (as before); calibration is step 19. The living scene is unchanged.
 
 ---
 

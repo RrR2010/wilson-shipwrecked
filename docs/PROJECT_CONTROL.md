@@ -89,7 +89,7 @@ One reviewable PR per step (split a step if it grows). Each proves its rules hea
 
 - **Phase 1** (lesson and per-feature hunches): done, headless only (#173).
 - **Phase 2** (one-step consequence): done, headless only (#131).
-- **Phase 3** (emotion, liking and episodes from the lesson): not started.
+- **Phase 3** (emotion, liking, habit and episodes from the lesson) and natural intuition: done, headless only (#131).
 - All three phases come **before step 19**.
 - The accepted contract is in `DOMAIN_MODEL.md` §15, `DOMAIN_OPERATIONS.md` §13 and `GUARDS_AND_CALIBRATION.md` §11; the proposal is in `design-reviews/`.
 

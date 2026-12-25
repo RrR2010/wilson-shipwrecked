@@ -11,12 +11,11 @@ const AssociationStore = preload("res://src/domain/cognition/association_store.g
 const HabitStore = preload("res://src/domain/cognition/habit_store.gd")
 const HabitCandidateSource = preload("res://src/domain/cognition/habit_candidate_source.gd")
 const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
-const ExperienceLearningRule = preload("res://src/domain/cognition/experience_learning_rule.gd")
-const ExperienceLearningService = preload("res://src/domain/cognition/experience_learning_service.gd")
+const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const CurrentIntentionStore = preload("res://src/domain/cognition/current_intention_store.gd")
 const DecisionRouter = preload("res://src/domain/cognition/decision_router.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
-const WilsonLearningCoordinator = preload("res://src/application/simulation/wilson_learning_coordinator.gd")
+const LessonConsequenceCoordinator = preload("res://src/application/simulation/lesson_consequence_coordinator.gd")
 const DecisionCommitCoordinator = preload("res://src/application/simulation/decision_commit_coordinator.gd")
 const SimulationOrchestrator = preload("res://src/application/simulation/simulation_orchestrator.gd")
 const SimulationStepContext = preload("res://src/application/simulation/simulation_step_context.gd")
@@ -74,6 +73,14 @@ class OpportunityStub:
 	func generate(_perception_result, _belief_store, _definitions: Array) -> Array:
 		return []
 
+class RecorderStub:
+	extends RefCounted
+	var records: Array
+	func _init(p_records: Array) -> void:
+		records = p_records
+	func record(_perception, _execution_id, _drive_result, _elapsed, _harm) -> Array:
+		return records
+
 class TraceSinkStub:
 	extends RefCounted
 	var traces: Array = []
@@ -105,30 +112,23 @@ func _run_slice() -> void:
 		&"exec_learning_1",
 		&"vision"
 	)
-	var rule = ExperienceLearningRule.new(
-		event_type,
-		&"culprit",
-		-0.25,
-		0.2,
-		0.7,
-		&"gerald_near_food",
-		protect_food,
-		&"culprit",
-		0.8
-	)
+	var lesson := Lesson.new()
+	lesson.action = protect_food.value
+	lesson.bindings = RoleBinding.new()
+	lesson.bindings.bind(&"culprit", gerald)
+	lesson.event_type = event_type
+	lesson.execution_id = &"exec_learning_1"
+	lesson.tried = true
+	lesson.need = &"hunger"
+	lesson.relief = {&"hunger": 0.5}
+	lesson.new_outcome = true
 	var beliefs = BeliefStore.new()
 	var associations = AssociationStore.new()
 	var habits = HabitStore.new()
 	var episodes = EpisodeStore.new()
-	var learning = WilsonLearningCoordinator.new(
-		BeliefLearningCoordinator.new(BeliefLearningService.new(), beliefs),
-		ExperienceLearningService.new([rule]),
-		associations,
-		habits,
-		episodes
-	)
+	var learning = BeliefLearningCoordinator.new(BeliefLearningService.new(), beliefs)
 	var intentions = CurrentIntentionStore.new()
-	var habit_source = HabitCandidateSource.new(habits, [&"gerald_near_food"], 0.35, 0.2)
+	var habit_source = HabitCandidateSource.new(habits, [&"need:hunger"], 0.35, 0.1)
 	var trace_sink = TraceSinkStub.new()
 	var orchestrator = SimulationOrchestrator.new(
 		WorldAdvanceStub.new(),
@@ -149,7 +149,10 @@ func _run_slice() -> void:
 		null,
 		null,
 		null,
-		[habit_source]
+		[habit_source],
+		null, null, null, null, null, null, null, null, null, null, null,
+		RecorderStub.new([{"lesson": lesson}]), null, null, null,
+		LessonConsequenceCoordinator.new(associations, habits, episodes, beliefs)
 	)
 
 	var result = orchestrator.advance(SimulationStepContext.new(
@@ -160,9 +163,9 @@ func _run_slice() -> void:
 		[ReconsiderationGate.Trigger.MAJOR_EVENT_OR_OPPORTUNITY]
 	))
 	_expect_equal(beliefs.entries().size(), 1, "perception still updates belief owner")
-	_expect_equal(associations.entries().size(), 1, "same accessible evidence updates association owner")
-	_expect_equal(habits.entries().size(), 1, "same accessible evidence updates habit owner")
-	_expect_equal(episodes.entries().size(), 1, "same accessible evidence may consolidate episode")
+	_expect_equal(associations.entries().size(), 1, "the lesson updates the association owner")
+	_expect_equal(habits.entries().size(), 1, "the lesson updates the habit owner")
+	_expect_equal(episodes.entries().size(), 1, "the lesson may consolidate an episode")
 	_expect_equal(result.candidates.size(), 1, "newly learned active-cue habit joins candidate competition")
 	if result.candidates.size() == 1:
 		_expect_equal(result.candidates[0].intention_id.key(), protect_food.key(), "habit candidate retains semantic intention")

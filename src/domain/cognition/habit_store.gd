@@ -1,6 +1,9 @@
 class_name HabitStore
 extends RefCounted
 
+## GUARDS_AND_CALIBRATION.md §11.1
+const MAX_ENTRIES := 64
+
 var _entries: Dictionary = {}
 
 
@@ -21,6 +24,7 @@ func apply_evidence(evidence) -> bool:
 	entry["evidence_count"] = int(entry["evidence_count"]) + 1
 	entry["last_source_execution_id"] = evidence.source_execution_id
 	_entries[key] = entry
+	_evict()
 	return true
 
 
@@ -59,6 +63,22 @@ func restore_entry(
 		"evidence_count": evidence_count,
 		"last_source_execution_id": last_source_execution_id,
 	}
+	_evict()
+
+
+## The weakest, then least often followed, then first key, goes first.
+func _evict() -> void:
+	while _entries.size() > MAX_ENTRIES:
+		var keys: Array = _entries.keys()
+		keys.sort_custom(func(a, b): return String(a) < String(b))
+		var victim = keys[0]
+		for key in keys:
+			var held: Dictionary = _entries[key]
+			var worst: Dictionary = _entries[victim]
+			if held["strength"] < worst["strength"] \
+					or (held["strength"] == worst["strength"] and held["evidence_count"] < worst["evidence_count"]):
+				victim = key
+		_entries.erase(victim)
 
 
 func _copy_entry(entry: Dictionary) -> Dictionary:

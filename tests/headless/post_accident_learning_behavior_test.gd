@@ -6,8 +6,7 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const WorldEvent = preload("res://src/domain/actions/world_event.gd")
 const PerceptionAccess = preload("res://src/domain/cognition/perception_access.gd")
 const PerceptionService = preload("res://src/domain/cognition/perception_service.gd")
-const ExperienceLearningRule = preload("res://src/domain/cognition/experience_learning_rule.gd")
-const ExperienceLearningService = preload("res://src/domain/cognition/experience_learning_service.gd")
+const AssociationImpact = preload("res://src/domain/cognition/association_impact.gd")
 const AssociationStore = preload("res://src/domain/cognition/association_store.gd")
 const RememberedRouteOption = preload("res://src/application/simulation/remembered_route_option.gd")
 const RememberedRoutePreferenceService = preload("res://src/application/simulation/remembered_route_preference_service.gd")
@@ -84,24 +83,19 @@ func _run() -> void:
 	_expect_equal(perception.observed_events.size(), 1, "accessible injury becomes an observed event")
 	_expect_equal(perception.evidence.size(), 2, "accessible injury roles become perceptual evidence")
 
-	var learning = ExperienceLearningService.new([
-		ExperienceLearningRule.new(
-			injury_event_type,
-			&"other",
-			-0.85,
-			0.0,
-			0.9
-		)
-	])
+	# No lesson covers harm from something that was not his own act, so the test
+	# states the aversion the perceived impact source leaves.
 	var applied_impacts := 0
 	for evidence in perception.evidence:
-		var proposals: Dictionary = learning.derive(evidence)
-		for impact in proposals["association_impacts"]:
-			_expect_true(impact.subject.equals(palm), "accident learning associates aversion with the perceived impact source")
-			associations.apply_impact(impact)
-			applied_impacts += 1
+		if evidence.claim.role_name != &"other":
+			continue
+		_expect_true(evidence.claim.subject.equals(palm), "accident learning associates aversion with the perceived impact source")
+		associations.apply_impact(AssociationImpact.new(
+			evidence.claim.subject, -0.85, 0.0, evidence.confidence, evidence.source_execution_id
+		))
+		applied_impacts += 1
 
-	_expect_equal(applied_impacts, 1, "only the authored impact-source role creates an association")
+	_expect_equal(applied_impacts, 1, "only the impact-source role creates an association")
 	var association = associations.get_association(palm)
 	_expect_true(association != null, "the perceived palm gains a Wilson-relative association")
 	if association != null:

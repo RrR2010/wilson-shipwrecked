@@ -14,10 +14,10 @@ const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
 const PresenceRelationship = preload("res://src/domain/cognition/presence_relationship.gd")
 const PresenceAttributionEvidence = preload("res://src/domain/cognition/presence_attribution_evidence.gd")
 const PresenceLearningService = preload("res://src/domain/cognition/presence_learning_service.gd")
-const ExperienceLearningRule = preload("res://src/domain/cognition/experience_learning_rule.gd")
-const ExperienceLearningService = preload("res://src/domain/cognition/experience_learning_service.gd")
+const AssociationImpact = preload("res://src/domain/cognition/association_impact.gd")
+const EpisodeCandidate = preload("res://src/domain/cognition/episode_candidate.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
-const WilsonLearningCoordinator = preload("res://src/application/simulation/wilson_learning_coordinator.gd")
 const PresenceLearningCoordinator = preload("res://src/application/simulation/presence_learning_coordinator.gd")
 
 var _failures: Array[String] = []
@@ -42,17 +42,6 @@ func _run_slice() -> void:
 	var gerald = RuntimeWorldRef.entity(DomainId.entity(&"gerald"))
 	var interference = DomainId.event_definition(&"gerald_interference")
 	var protect_food = DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, &"protect_food")
-	var rule = ExperienceLearningRule.new(
-		interference,
-		&"culprit",
-		-0.6,
-		0.5,
-		0.9,
-		&"gerald_near_food",
-		protect_food,
-		&"culprit",
-		0.6
-	)
 	var evidence = PerceptualEvidence.new(
 		EpistemicClaim.event_claim(gerald, interference, &"culprit"),
 		0.8,
@@ -64,16 +53,18 @@ func _run_slice() -> void:
 	var habits = HabitStore.new()
 	var episodes = EpisodeStore.new(4, 0.35)
 	var presence = PresenceRelationship.new()
-	var coordinator = WilsonLearningCoordinator.new(
-		BeliefLearningCoordinator.new(BeliefLearningService.new(), beliefs),
-		ExperienceLearningService.new([rule]),
-		associations,
-		habits,
-		episodes
-	)
+	var coordinator = BeliefLearningCoordinator.new(BeliefLearningService.new(), beliefs)
+	var bindings = RoleBinding.new()
+	bindings.bind(&"culprit", gerald)
+	# One experience of Gerald reaching all three owners.
+	var experience := func(confidence: float, source: StringName) -> void:
+		associations.apply_impact(AssociationImpact.new(gerald, -0.6, 0.5, confidence, source))
+		habits.apply_evidence(HabitEvidence.new(&"gerald_near_food", protect_food, bindings, 0.6, confidence, source))
+		episodes.consider(EpisodeCandidate.new(evidence.claim, 0.9 * confidence, source, &"vision"))
 	var presence_coordinator = PresenceLearningCoordinator.new(PresenceLearningService.new(), presence)
 
 	coordinator.process(PerceptionResult.new([], [evidence]))
+	experience.call(0.8, &"exec_gerald_1")
 	_expect_equal(beliefs.entries().size(), 1, "perceived event still enters belief learning")
 	var association = associations.get_association(gerald)
 	_expect_true(association != null, "event produces subject association")
@@ -97,6 +88,7 @@ func _run_slice() -> void:
 			&"vision"
 		)
 		coordinator.process(PerceptionResult.new([], [repeated]))
+		experience.call(1.0, repeated.source_execution_id)
 		presence_coordinator.process(PresenceAttributionEvidence.new(
 			0.5,
 			-0.4,
@@ -125,17 +117,11 @@ func _run_slice() -> void:
 	_expect_true(presence.dependency >= 0.0 and presence.dependency <= 1.0, "Presence dependency remains bounded")
 	_expect_equal(episodes.entries().size(), 4, "episode store remains bounded under many important experiences")
 
-	var insignificant_rule = ExperienceLearningRule.new(DomainId.event_definition(&"ordinary_noise"), &"source", 0.0, 0.0, 0.1)
-	var insignificant_service = ExperienceLearningService.new([insignificant_rule])
-	var noise = PerceptualEvidence.new(
+	var noise = EpisodeCandidate.new(
 		EpistemicClaim.event_claim(gerald, DomainId.event_definition(&"ordinary_noise"), &"source"),
-		1.0,
-		&"exec_noise",
-		&"hearing"
+		0.1, &"exec_noise", &"hearing"
 	)
-	var proposals: Dictionary = insignificant_service.derive(noise)
-	_expect_equal(proposals["episode_candidates"].size(), 1, "low-importance event may propose episode")
-	_expect_false(episodes.consider(proposals["episode_candidates"][0]), "episode owner rejects insignificant candidate")
+	_expect_false(episodes.consider(noise), "episode owner rejects insignificant candidate")
 
 	_completed = true
 

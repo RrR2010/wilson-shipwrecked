@@ -555,10 +555,23 @@ motive                  = chance of gives:capability x value(capability, need) x
 - It is a bodily-need reason of the act (source `consequence`, key the need), so a direct relief of the same need by the same act counts once, at the stronger value, and different needs add.
 - It does not weigh harm the later use may do.
 
+## Lesson impacts (implemented headless)
+
+One try yields one lesson. Each reader takes a few numbers from it, knows no object, proposes a change and leaves the owner to bound and apply it. Only a try that happened proposes anything. Order in the step: expectation, ledger (lesson), emotion, beliefs, then liking, habit and episodes. Constants: `GUARDS_AND_CALIBRATION.md` §11.9.
+
+- **Surprise** is the largest surprise among the effects, signed as news: unexpected harm is bad, expected harm that did not come is good.
+- **Emotion:** `better_than_expected` when relief came with a surprise above 0.5, scaled by the surprise (`windfall` hunches of suspicion use the same test). Fear and blocked goals read harm and repeated outcomes as before. A thing is *valued* (losing it angers) from attachment 0.2.
+- **Liking** (`AssociationStore`), per participant: valence `0.2 x (relief - harm) + 0.1 x surprise`; attachment `0.05 + 0.15 x |surprise|`.
+- **Habit** (`HabitStore`): relief of the need that pressed him most strengthens `need:<need> -> this act with these things`. A try made under that need weakens its other habits whose things he could have used, and this one when it did not help.
+- **Episode** (`EpisodeStore`): importance is the largest of |surprise|, relief, harm and, for a first outcome, 0.5.
+- **As reasons** (term L of the worth): the strongest association valence among the participants x 0.15, and a habit of at least 0.2 for a pressing need x 0.20; such a habit makes the act `routine`.
+- The authored `ExperienceLearningRule` is retired. Harm from something that was not his own act yields no lesson yet.
+
 ## Starting knowledge (implemented headless)
 
-What Wilson believes when a run begins is data: a list of "this action relieves this need", either by itself or with whatever shows a named capability in one role (`action`, `need`, `confidence`, `expected_relief`, optionally `role` + `capability`). It is a hunch with `confidence` as its weight, on the capability's cue, or on the act itself when the act already requires that capability. It is seeded through the common bootstrap and persisted with the ledger. He discovers everything else.
+What Wilson believes when a run begins is data: a list of "this action relieves this need", either by itself or with whatever shows a named capability or property value in one role (`action`, `need`, `confidence`, `expected_relief`, optionally `role` + `capability`, or `role` + `property` + `value`; a number is named by its band `low|mid|high`). The scenario declares what everyone brings; a Wilson profile may declare more (`knowledge` on the profile). It is a hunch with `confidence` as its weight, on the capability's cue, or on the act itself when the act already requires that capability. It is seeded through the common bootstrap and persisted with the ledger. He discovers everything else.
 
+- **Natural intuition** (operator decision, 2026-12-24) is the same record with a low confidence (about 0.25 against 0.8 for knowledge), mostly about bodily needs, keyed by features and possibly wrong ("a red thing is tasty"). Below 0.50 it opens the act only as `similar`: it inclines him to try and does not make him count on it, and desperation is unchanged. Tried in vain, an act he never felt work and predicts below 0.50 is no familiar solution for desperation. Load refuses intuitions of one act and need that add up to 0.50 or more.
 - It applies by what he perceives: a thing added later only as content that shows the capability is covered; one that does not show it is not offered the relief. It never reads World truth.
 - A confidence of at least 0.50 opens the act as `familiar` (operator decision, 2026-12-24); a weaker one as `similar`. It is still not lived: for reach and desperation the need stays unsolved until he has felt it relieved.
 - `expected_relief` gives the size until he has felt it; then felt amounts replace it.

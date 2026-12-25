@@ -542,6 +542,7 @@ Candidate generation is bounded before evaluation. Wilson never scores all entit
 | experience cases (least informative, then oldest, removed first) | 256 |
 | hunch lines / cues per line / cues present in one try | 96 / 16 / 12 |
 | remembered locations (oldest unattached removed first) | 64 |
+| associations (least felt about, then least experienced, removed first) / habits (weakest first) | 128 / 64 |
 
 A subject that could not complete a plan in a role takes no filler place: a condition about the bound roles alone that is false or unknown rules it out before the cap.
 
@@ -610,6 +611,22 @@ Presence credit: 0.1 x profile growth per blame, saturating; trust +-0.05; an un
 `suspected_of_taking` applies only from hunch confidence 0.3, and only for a thing he is attached to or pursuing (stake as for a seen loss). Content must give it a lower intensity than the same emotion's event appraisals (load refuses otherwise); the fixture uses 0.55 against 0.7 and 0.8. With these weights a remembered taker usually keeps the presence below 0.3.
 
 A confront act that means walking to someone adds 0.20 x tiredness of effort over one done from afar, so a tired Wilson shouts where a fresh one chases.
+
+## 11.9 What a lesson changes (implemented headless; calibration starts)
+
+| Constant | Start value |
+|---|---|
+| valence per unit of relief less harm / per unit of signed surprise | 0.2 / 0.1 |
+| attachment per try / per unit of absolute surprise | 0.05 / 0.15 |
+| attachment from which a thing is valued | 0.2 |
+| habit gain / loss per try | 0.15 / 0.10 |
+| habit that acts (routine, liking reason) | 0.2 |
+| liking reason from a habit / an association | strength x 0.20 / valence x 0.15 |
+| episode importance of a first outcome | 0.5 |
+| surprise above which relief was not counted on | 0.5 |
+| intuitions of one act and need, summed | below 0.50 |
+
+All updates saturate in their owners; a lesson touches each owner once. Liking and habit are optional reasons, so focus shrinks them.
 
 ---
 

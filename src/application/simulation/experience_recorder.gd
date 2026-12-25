@@ -25,9 +25,6 @@ var _actor_role: StringName
 ## What the last step recorded, for traces.
 var last_recorded: Array = []
 
-## A feeling hunch this strong means he counted on relief.
-const EXPECTED_HUNCH := 0.5
-
 
 func _init(ledger, beliefs, content, drives, actor_role: StringName = &"actor") -> void:
 	assert(ledger != null and beliefs != null and content != null and drives != null, "ExperienceRecorder requires ledger, beliefs, content and needs")
@@ -84,16 +81,17 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 			harm += body_harm
 		var outcome: StringName = observed.event_type.value
 		var cues: Array = FeatureCues.derive(action, bindings, believed, _content, _actor_role)
-		# What he expected and had been through, before this try changes either.
+		# What he had been through, before this try changes it.
 		var prior = _ledger.entry(action.id.value, kinds)
-		var expected: bool = (prior != null and not prior.relief.is_empty()) \
-				or _drives.need_ids().any(func(need_id):
-					return _ledger.predict(action.id.value, ExperienceLedger.FEELS + String(need_id), cues) >= EXPECTED_HUNCH)
 		var times: int = 1 if prior == null else int(prior.outcomes.get(outcome, 0)) + 1
 		var failures: int = 0 if prior == null else prior.total() - int(prior.outcomes.get(outcome, 0))
 		var is_new: bool = _ledger.record(action.id.value, kinds, outcome, relief, minf(1.0, harm), cut)
 		var lesson := Lesson.new()
 		lesson.action = action.id.value
+		lesson.execution_id = observed.execution_id
+		lesson.event_type = observed.event_type
+		if not observed.modalities.is_empty():
+			lesson.modality = observed.modalities[0]
 		lesson.bindings = bindings
 		lesson.kinds = kinds
 		lesson.cues = cues
@@ -104,6 +102,7 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 		# Only a try that happened, with its felt result at hand, tests anything.
 		if drive_result != null and drive_result.ok and observed.execution_id == outcome_execution_id \
 				and outcome != ContentRegistry.ATTEMPT_REJECTED_EVENT:
+			lesson.tried = true
 			var pressed: Array = _pressed(relief)
 			lesson.need = &"" if pressed.is_empty() else pressed[0]
 			var felt := {"relief": relief, "cut": cut, "pressed": pressed, "harm": lesson.harm}
@@ -111,7 +110,7 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 			lesson.effects = _ledger.teach(action.id.value, kinds, cues, felt)
 		last_recorded.append({
 			"action": action.id.value, "kinds": kinds, "bindings": bindings, "outcome": outcome, "relief": relief,
-			"cut": cut, "new": is_new, "harm": lesson.harm, "expected": expected, "times": times, "failures": failures,
+			"cut": cut, "new": is_new, "harm": lesson.harm, "times": times, "failures": failures,
 			"lesson": lesson,
 		})
 	return last_recorded

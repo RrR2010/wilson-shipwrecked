@@ -52,6 +52,7 @@ var _container_inspection_evidence
 var _experience_recorder
 var _body_weakening
 var _emotion_appraisal
+var _lesson_consequences
 var _suspicion
 var _malformed_candidate_reported := false
 
@@ -90,7 +91,8 @@ func _init(
 	experience_recorder = null,
 	body_weakening = null,
 	emotion_appraisal = null,
-	suspicion = null
+	suspicion = null,
+	lesson_consequences = null
 ) -> void:
 	assert(world_advance != null, "SimulationOrchestrator requires world advance service")
 	assert(action_execution != null, "SimulationOrchestrator requires action execution")
@@ -162,6 +164,7 @@ func _init(
 	_body_weakening = body_weakening
 	_emotion_appraisal = emotion_appraisal
 	_suspicion = suspicion
+	_lesson_consequences = lesson_consequences
 
 
 func advance(step):
@@ -262,6 +265,10 @@ func advance(step):
 
 	var learning_result = _learning.process(perception_result)
 	trace.record_result(&"immediate_learning", learning_result)
+	# Liking, habit and episodes follow the emotion, which felt the lesson with
+	# the liking held before it.
+	if _lesson_consequences != null:
+		_lesson_consequences.apply(recorded)
 	if _suspicion != null:
 		var blamed: Array = _suspicion.process(perception_result, learning_result, recorded)
 		if _emotion_appraisal != null:

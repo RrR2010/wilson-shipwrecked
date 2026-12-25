@@ -8,9 +8,7 @@ const SimulationBootstrapDefinition = preload("res://src/application/bootstrap/s
 const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
 const ActorStateBootstrapSeed = preload("res://src/application/bootstrap/actor_state_bootstrap_seed.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
-const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
-
-const KNOWLEDGE_KEYS: Array[String] = ["action", "need", "confidence", "expected_relief", "role", "capability"]
+const KnowledgeRecordLoader = preload("res://src/infrastructure/content_loading/knowledge_record_loader.gd")
 
 const SCHEMA_VERSION := 1
 
@@ -18,7 +16,7 @@ const SCHEMA_VERSION := 1
 ## "scenario" section of a content file. Definitions come from ContentPackLoader; the result
 ## is a plain bootstrap input that must still enter through DeterministicScenarioBootstrapService.
 ## Its optional "knowledge" list is what Wilson believes when the run begins: that an
-## action relieves a need, in itself or with whatever shows a capability in a role.
+## action relieves a need (KnowledgeRecordLoader).
 
 
 func load_json(json_text: String) -> MutationResult:
@@ -60,9 +58,9 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 				RuntimeWorldRef.entity(DomainId.entity(StringName(record["id"]))), StringName(record["actor"]),
 				StringName(record.get("mode", "idle"))
 			))
-	var knowledge := _load_knowledge(scenario.get("knowledge", []))
+	var knowledge := KnowledgeRecordLoader.load_records(scenario.get("knowledge", []))
 	if not knowledge.ok:
-		return knowledge
+		return _shape_failure(knowledge.diagnostics[0])
 	var simulation = SimulationBootstrapDefinition.new(DomainId.place(StringName(scenario["wilson_place"])), entity_seeds)
 	simulation.knowledge = knowledge.value
 	simulation.actor_state_seeds = actor_seeds
@@ -71,29 +69,6 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 		int(scenario["gameplay_seed"]),
 		simulation
 	))
-
-
-func _load_knowledge(records) -> MutationResult:
-	if not (records is Array):
-		return _shape_failure("scenario knowledge must be an Array")
-	var result: Array = []
-	for record in records:
-		if not (record is Dictionary) or not record.has_all(["action", "need", "confidence", "expected_relief"]) \
-				or record.has("role") != record.has("capability") \
-				or record.keys().any(func(key): return not KNOWLEDGE_KEYS.has(String(key))):
-			return _shape_failure("knowledge requires action, need, confidence, expected_relief and optionally role with capability")
-		for key in ["confidence", "expected_relief"]:
-			var number = record[key]
-			if not (number is int or number is float) or not (float(number) > 0.0 and float(number) <= 1.0):
-				return _shape_failure("knowledge %s must be within (0,1]" % key)
-		if record.has("capability") and not CapabilityCatalog.is_known(StringName(record["capability"])):
-			return _shape_failure("knowledge names an unknown capability: %s" % record["capability"])
-		result.append({
-			"action": StringName(record["action"]), "need": StringName(record["need"]),
-			"confidence": float(record["confidence"]), "expected_relief": float(record["expected_relief"]),
-			"role": StringName(record.get("role", "")), "capability": StringName(record.get("capability", "")),
-		})
-	return MutationResult.success(&"knowledge_loaded", result)
 
 
 func _shape_failure(message: String) -> MutationResult:

@@ -33,6 +33,8 @@ const RELATIVE_FLOOR := 0.5
 const WEIGHT_EXPONENT := 3.0
 const SWITCH_MARGIN := 0.10
 const SWITCH_PROGRESS_COST := 0.15
+## Chance from which he counts on an act he never felt work.
+const FAMILIAR_HUNCH := 0.50
 const JUST_LEFT_PENALTY := 0.15
 const JUST_LEFT_SECONDS := 30.0
 const MAX_CANDIDATES := 64
