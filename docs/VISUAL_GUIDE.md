@@ -181,6 +181,13 @@ Initial vocabulary may include:
 
 Animation may be exaggerated. Props should attach to semantic character anchors rather than being baked into every animation.
 
+### Richer Wilson animation (decided 2026-12-24 by the operator; not implemented)
+
+After step 19 of EPIC #131, Wilson's animation is to be richer: key-framed clips mixed with procedural and IK motion (for example foot placement, reaching and look-at). This is to be brainstormed with the operator before any asset or rig work. Until then the presentation stays primitive.
+
+- Clips and IK are presentation only. Semantic action and reaction timing stays in the simulation (see `AGENTS.md`, presentation timing rules).
+- Asset references and pipeline: `docs/art/README.md`, `docs/ASSET_SPEC.md`.
+
 ## Visual state communication
 
 Prefer visible world changes over labels:

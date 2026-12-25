@@ -962,7 +962,7 @@ Development schema/version details live in `DISCOVERY_STATUS.md`.
 
 # 25. Seeded randomness
 
-Gameplay randomness uses injected deterministic semantic streams, e.g. world generation, Director events, actor behavior, luck-sensitive resolution and Legacy selection. Decision draws and World/action chance (not implemented) instead use keyed hashing of the persisted run seed, so adding an object or reordering sources does not change other draws.
+Gameplay randomness uses injected deterministic semantic streams, e.g. world generation, Director events, actor behavior, luck-sensitive resolution and Legacy selection. Decision draws instead use keyed hashing of the persisted run seed (headless, #140; World/action chance is not implemented yet), so adding an object or reordering sources does not change other draws.
 
 Presentation randomness is separate and must not perturb gameplay RNG order.
 

@@ -369,6 +369,8 @@ because Wilson has more evidence an unseen agent exists while perceiving the con
 
 No special sabotage relationship state is required.
 
+Suspicion (decided 2026-12-24 by the operator; not implemented): Wilson may hold a weak causal hypothesis that the unseen presence did something, as one candidate among self, a known actor (Gerald), nature and "don't know". "Don't know" always competes. Evidence strengthens or kills a suspect. The presence may be credited for good events too. Fervour sets the starting `presence_belief` and its growth rate through the chosen profile, not a separate trait. Player identity is never a candidate: Wilson does not discover the player. Owner of the behaviour: `BEHAVIORAL_MODEL.md` §16–17.
+
 ---
 
 # 13. Persistence

@@ -2106,7 +2106,7 @@ Wilson left his spoon beside the cooking area. Gerald has not been near it and t
 Blaming Gerald, or believing in an unseen presence, changes the attributed actor and later relationship evidence. Finding the spoon later should let Wilson reconsider.
 
 **Why this scene belongs in Wilson Shipwrecked:**  
-One small loss shows how disposition, memory of the last place seen, and presence belief produce different behavior and different stories. No new trait is needed. Status: decided (#133), not implemented.
+One small loss shows how disposition, memory of the last place seen, and presence belief produce different behavior and different stories. No new trait is needed. Status: decided (#133); headless only (PR #165).
 
 ---
 
@@ -2136,7 +2136,7 @@ A patch of fungus appears in the damp shade. Wilson, who has been walking past t
 The spring and fungus become renewable food and drink sources, with water supply such as rain as the trigger rather than a fixed timer.
 
 **Why this scene belongs in Wilson Shipwrecked:**  
-It is the first renewal that depends on weather and on another object. Status: decided as a renewal target (#128), not implemented.
+It is the first renewal that depends on weather and on another object. Status: decided as a renewal target (#128); headless (PR #166).
 
 ---
 
