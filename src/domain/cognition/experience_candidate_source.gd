@@ -31,8 +31,10 @@ const MAX_SUBJECTS := 12
 const MAX_FILLERS_PER_ROLE := 4
 const MAX_BINDINGS_PER_ACTION := 6
 const MAX_FETCHES := 3
-## A hunch this strong makes an untried act seem alike.
+## A hunch this strong makes an untried act seem alike, and one this strong
+## predicts its effect well enough to make it familiar.
 const SIMILAR_HUNCH := 0.10
+const FAMILIAR_HUNCH := 0.50
 
 var _beliefs
 var _ledger
@@ -71,7 +73,7 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 func generate() -> Array:
 	var believed = BelievedWorld.new(_beliefs)
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
-	var subjects: Array = _rotate(believed.known_subjects(), MAX_SUBJECTS)
+	var subjects: Array = _rotate(_at_hand(believed), MAX_SUBJECTS)
 	var result: Array = []
 	for action in _content.action_definitions():
 		var resolution = _resolution_of(action.id)
@@ -98,7 +100,7 @@ func _answers(action, resolution, roles: Array, believed, evaluator, offered: Ar
 	var seen := {}
 	for planned in offered:
 		seen[planned[0].stable_key()] = true
-	for subject in believed.known_subjects():
+	for subject in _at_hand(believed):
 		var bindings = RoleBinding.new()
 		bindings.bind(Responses.TARGET, subject)
 		if seen.has(bindings.stable_key()):
@@ -109,6 +111,14 @@ func _answers(action, resolution, roles: Array, believed, evaluator, offered: Ar
 		if plan != null:
 			result.append([bindings, plan])
 	return result
+
+
+## The things he knows of, without those he saw were not where he remembered them:
+## no act can be done to a thing he has lost until he sees it again.
+func _at_hand(believed) -> Array:
+	return believed.known_subjects().filter(func(subject):
+		var last = _beliefs.location_entry(subject)
+		return last == null or not last.missing)
 
 
 ## At most `count` items, starting further along with every decision so that a
@@ -261,6 +271,8 @@ func _candidate(action, bindings, steps: Array, believed):
 	elif action.expressive:
 		# Only his own try with this kind makes it less than a whim.
 		rung = Rules.Rung.WHIM
+	elif _ledger.has_hunch(action.id.value, cues, FAMILIAR_HUNCH):
+		rung = Rules.Rung.FAMILIAR
 	elif _ledger.has_hunch(action.id.value, cues, SIMILAR_HUNCH):
 		rung = Rules.Rung.SIMILAR
 

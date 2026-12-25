@@ -648,7 +648,7 @@ A need counts only as much as Wilson **believes** the option will help. Belief i
 
 Two values are derived at each decision and never stored:
 
-- **focus** — how much the worst bodily need occupies him; it shrinks everything optional;
+- **focus** — how much the worst bodily need occupies him; it shrinks everything optional, except that when he knows no solution to that need it leaves curiosity about safe things whole, so desperation makes him experiment;
 - **reach** — how far from routine he will look; it rises with curiosity combined with boredom or monotony, and less far when a pressing need has no known solution.
 
 ### 11.3 The ladder
@@ -658,7 +658,7 @@ Reach opens rungs:
 | Rung | Example | Reach needed |
 |---|---|---|
 | Routine | continue the shelter, eat known food | 0 |
-| Familiar | something he has done and remembers | 0 |
+| Familiar | something he has done and remembers, or already expects with good reason | 0 |
 | Similar | a new object like one he knows | 0.20 |
 | New | can be tried, outcome unknown | 0.40 |
 | Whim | lick a stone, talk to a coconut | 0.60 |
