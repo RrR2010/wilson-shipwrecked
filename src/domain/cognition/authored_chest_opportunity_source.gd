@@ -1,4 +1,4 @@
-class_name AuthoredChestOpportunitySource # PROTOTYPE(#156): authored chest opportunities, used only by the old living scene; remove at step 19
+class_name AuthoredChestOpportunitySource # PROTOTYPE(#156): FROZEN, no new features; authored chest opportunities, used only by the old living scene; remove at step 19
 extends RefCounted
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")

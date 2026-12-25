@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **223 PASS / 223 TOTAL** on branch `runtime/154-projects-6-ideas` from main 1212625 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 223 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v25.
+Latest recorded strict local validation: **227 PASS / 227 TOTAL** on branch `chore/phase0-freeze-old-path` from main bf490c7 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`; comment-only changes plus documents). The count equals the 227 headless test files in `tests/headless/` (one test per file). The previous record, 223 on `runtime/154-projects-6-ideas` from main 1212625, is superseded. Snapshot schema: `SimulationSnapshotService` v25.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -68,7 +68,7 @@ Brief summary from merged PR descriptions and titles (implementation claims are 
 - PR #127: regrowing food bushes (#115). Each bush keeps a capacity and partial progress as World properties; stock restores in whole units after dynamic processes, with a bounded scarcity multiplier. Hunger rate halved (0.012 to 0.006).
 - PR #130: remembered empty food is rechecked after `BeliefStore.EMPTY_STALE_SECONDS` (slice of #111; see `DOMAIN_EPISTEMIC_INVESTIGATION.md`). Not implemented: the lazy peek at a nearer remembered-empty source and repeated wreck inspection.
 - PR #134: architecture guard against content-specific names in `src/` and `tools/` (`tests/headless/architecture_guard_test.gd`, baseline in `tests/architecture/`).
-- EPIC #131 build steps, headless (PRs #157–#172; see [PROJECT_CONTROL.md](PROJECT_CONTROL.md) for the step map): content-declared entities and perceivable tags (#157), persisted run seed and keyed draws (#158), decision core (#159), materials layer (#160), generic step executor (#161), derived capability report (#162), needs and profiles (#163), experience ledger (#164), last-seen search (#165), renewal with weather (#166), rungs and suggestion (#167), starting knowledge as data (#168), transformation (#169), agenda wants (#170), emotions (#171), runtime create/destroy (#172). Not yet on main: steps 10, 16, 17, 19.
+- EPIC #131 build steps, headless (PRs #157–#172; see [PROJECT_CONTROL.md](PROJECT_CONTROL.md) for the step map): content-declared entities and perceivable tags (#157), persisted run seed and keyed draws (#158), decision core (#159), materials layer (#160), generic step executor (#161), derived capability report (#162), needs and profiles (#163), experience ledger (#164), last-seen search (#165), renewal with weather (#166), rungs and suggestion (#167), starting knowledge as data (#168), transformation (#169), agenda wants (#170), emotions (#171), runtime create/destroy (#172). Steps 10, 16 and 17 reached main later (PR #175 for step 16, PRs #177–#180 for step 10, PRs #181–#190 for step 17), still headless only. Step 19 is pending.
 
 No GitHub Actions status check currently replaces this runtime gate; the operator-run strict Godot suite remains authoritative.
 
@@ -80,7 +80,7 @@ The leading phase is now **entertaining systemic-diorama calibration**: use the 
 
 # Validated living-island slice
 
-Current playable/calibration scene:
+Current playable/calibration scene (FROZEN old path: no new features; deleted right after build step 19, see [PROJECT_CONTROL.md](PROJECT_CONTROL.md)):
 
 ```text
 tools/living_simulation/living_simulation.tscn
@@ -311,7 +311,7 @@ simulation snapshot ──────┘
                       reconstructible runtime
 ```
 
-The living-island scene uses the same authoritative owners/runtime composition and explicit semantic-to-Godot bindings; it is not a parallel dev-only simulation architecture.
+The living-island scene uses the same authoritative owners/runtime composition and explicit semantic-to-Godot bindings; it is not a parallel dev-only simulation architecture. It does not compose the newer decision core, lesson/experience learning, emotions, agenda wants, step executor, materials or the newer project system (site work, interest, ideas); its decision (`DecisionRouter`) and project sources are the frozen old path. Those systems are exercised by headless tests and `tools/experience_trace/`.
 
 ---
 

@@ -1,4 +1,4 @@
-class_name DecisionRouter
+class_name DecisionRouter # PROTOTYPE(#156): FROZEN old decision path, no new features; replaced by the decision core, remove right after build step 19
 extends RefCounted
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")

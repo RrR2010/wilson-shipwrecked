@@ -1,6 +1,6 @@
 # Project Control
 
-Status: OPERATIONAL INDEX — reviewed 2026-12-24. This is **not** a technical specification, a test-result claim, or an implementation backlog.
+Status: OPERATIONAL INDEX — reviewed 2026-12-25. This is **not** a technical specification, a test-result claim, or an implementation backlog.
 
 ## Current product question
 
@@ -57,6 +57,17 @@ These observations are snapshots. Refresh against GitHub before any operation; a
 4. Current runtime queue: **EPIC #131**, in the build order below. #111 remainder, #124 and #83 attach to steps 11, 2 and 9. Do not assume any of #95, #99 or #106 is complete (see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md)).
 5. Resume runtime and art work in small isolated PRs following [WORKFLOW.md](WORKFLOW.md).
 
+## Operator decisions and frozen path (2026-12-25)
+
+Source: [design-reviews/2026-12-25-architecture-audit.md](design-reviews/2026-12-25-architecture-audit.md) (still OPEN; phase 0 is this change).
+
+- **Refactor, not restart.** The audit's phased plan runs before build step 19: single assembly root, needs inside the cycle, a navigable island, owner registry.
+- **Old path frozen.** `DecisionRouter`, the `PROTOTYPE(#156)` sources and `tools/living_simulation/` take no new features and are deleted right after step 19. Director, player intervention and death are frozen as well.
+- **Island target.** Navigable, larger than one screen, with discoverable places such as a cave; well over 50 objects. Observation speed above 4x is not needed.
+- **Profiles.** Particular abilities per profile (for example faster healing, never catching fire, wider sight) are of interest, as data. Professions are not planned at the start.
+- **Saves.** Saved games need not survive updates.
+- **Island scale.** Change-driven perception, spatial regions and slower updates of distant objects are now required. Their design is pending a brainstorm with the operator; nothing is decided yet.
+
 ## Build order (#131, accepted 2026-12-24)
 
 State column verified on 2026-12-24 against `origin/main` (acde5c9) and merged PRs (`gh pr list --state merged`). This is a status index, not a test-result claim. "Headless" means the rules are covered by tests only; the running scene does not necessarily use them (see `DISCOVERY_STATUS.md`).
@@ -80,7 +91,7 @@ One reviewable PR per step (split a step if it grows). Each proves its rules hea
 | 13 | Transformation with transfer policies — **done** (PR #169, #150) | coconut opens, keeps id; step-12 rule fills it; missing policy rejected at load |
 | 14 | Runtime create/destroy, by-products, seeded growth — **done** (PR #172, #151) | mushrooms on the log with replay-stable ids and population cap |
 | 15 | Materials layer — **done** (PR #160, #152) | second object inherits behaviour from material alone |
-| 16 | Assembly: assembling and break-apart — **pending** (#153 open) | axe from three parts; wear kept; optional loss keeps it whole |
+| 16 | Assembly: assembling and break-apart — **done, headless** (PR #175, #153) | axe from three parts; wear kept; optional loss keeps it whole |
 | 17 | Project unlock by need and by idea — **done, headless** (project system, six PRs; #154) | shelter-like project unlocks when its interactions are known; an idea can end unworkable |
 | 18 | Derived capability/interaction graph report — **partial** (PR #162, #155); gaining-cycle detection missing; #155 stays open | flags unused tags, unsatisfiable requirements, isolated objects, gaining cycles |
 | 19 | Test island scene, poses, reason/wants panel, profile choice, probe options; calibration — **pending** (#156 open) | `SCENE_VALIDATION.md` §13 criteria and operator check; then a follow-up PR removes the old scene and authored sources |

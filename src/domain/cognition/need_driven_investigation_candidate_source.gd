@@ -1,4 +1,4 @@
-class_name NeedDrivenInvestigationCandidateSource # PROTOTYPE(#156): hunger-driven investigation, used only by the old living scene; remove at step 19
+class_name NeedDrivenInvestigationCandidateSource # PROTOTYPE(#156): FROZEN, no new features; hunger-driven investigation, used only by the old living scene; remove at step 19
 extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")

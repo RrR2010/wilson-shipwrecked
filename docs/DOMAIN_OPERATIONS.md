@@ -477,7 +477,7 @@ Investigation working sets are bounded/transient unless a minimal resumable cont
 
 ---
 
-# 13. Decision operations (accepted 2026-12-24; NOT IMPLEMENTED unless said)
+# 13. Decision operations (accepted 2026-12-24; most items are headless only and not in the running scene, see DISCOVERY_STATUS)
 
 The worth terms, mental state, merging, routing, both questions and the trace exist headless (`DecisionCore`), not wired to any scene; see `DISCOVERY_STATUS.md`.
 
