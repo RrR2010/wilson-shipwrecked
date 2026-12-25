@@ -1,5 +1,5 @@
 class_name DynamicProcessStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 const DynamicProcessInstance = preload("res://src/domain/world/dynamic_process_instance.gd")
 
@@ -34,3 +34,7 @@ func set_lifecycle(process_id: StringName, lifecycle: int) -> bool:
 		return false
 	instance.lifecycle = lifecycle
 	return true
+
+
+func snapshot_entries() -> Array:
+	return instances()

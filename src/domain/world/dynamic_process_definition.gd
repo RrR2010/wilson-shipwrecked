@@ -1,5 +1,5 @@
 class_name DynamicProcessDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
@@ -31,3 +31,7 @@ func _init(
 
 func terminal_value() -> float:
 	return upper_bound if rate_per_second > 0.0 else lower_bound
+
+
+func stable_key() -> String:
+	return String(id)

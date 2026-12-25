@@ -1,5 +1,5 @@
 class_name PropertyDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
@@ -58,3 +58,7 @@ func validate_value(value: Variant) -> bool:
 
 func supports_ordering() -> bool:
 	return value_family == ValueFamily.NUMBER
+
+
+func stable_key() -> String:
+	return id.sort_key()

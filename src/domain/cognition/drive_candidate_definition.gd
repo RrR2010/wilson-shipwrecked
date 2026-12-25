@@ -1,5 +1,5 @@
 class_name DriveCandidateDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
@@ -27,3 +27,7 @@ func _init(
 	intention_id = p_intention_id
 	base_score = p_base_score
 	minimum_band = p_minimum_band
+
+
+func stable_key() -> String:
+	return "%s|%s" % [drive_id, intention_id.sort_key()]

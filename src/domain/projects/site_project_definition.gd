@@ -1,5 +1,5 @@
 class_name SiteProjectDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 ## Authored project (docs/design-reviews/2026-12-24-project-system.md §2): a site to
 ## build, stage by stage, and what Wilson must know before he can think of it. The
@@ -36,3 +36,7 @@ func _init(p_id, p_outcome: StringName, p_serves: StringName, p_assembly_id, p_r
 	assembly_id = p_assembly_id
 	requires_known = p_requires_known.duplicate(true)
 	stages = p_stages.duplicate(true)
+
+
+func stable_key() -> String:
+	return id.sort_key()

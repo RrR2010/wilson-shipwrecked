@@ -1,5 +1,5 @@
 class_name ActorActDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 ## Something another actor does of its own accord: an authored resolution run on
 ## any thing whose capabilities cover `wants`. It names no thing and no actor.
@@ -22,3 +22,7 @@ func _init(p_id: StringName, p_resolution_id: StringName, p_wants: Array[StringN
 	wants = p_wants.duplicate()
 	every = p_every
 	carry_to = p_carry_to
+
+
+func stable_key() -> String:
+	return String(id)

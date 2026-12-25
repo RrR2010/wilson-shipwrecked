@@ -1,5 +1,5 @@
 class_name HabitStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_ENTRIES := 64
@@ -85,3 +85,7 @@ func _copy_entry(entry: Dictionary) -> Dictionary:
 	var copy: Dictionary = entry.duplicate(true)
 	copy["bindings"] = entry["bindings"].duplicate_binding()
 	return copy
+
+
+func snapshot_entries() -> Array:
+	return entries()

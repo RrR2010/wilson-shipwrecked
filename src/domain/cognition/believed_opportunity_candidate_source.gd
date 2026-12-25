@@ -1,5 +1,5 @@
 class_name BelievedOpportunityCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
@@ -22,7 +22,7 @@ func _init(belief_store, definitions: Array) -> void:
 	_definitions = definitions.duplicate()
 
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var result: Array = []
 	for entry in _belief_store.entries():
 		if entry == null or entry.proposition == null or entry.proposition.claim == null:

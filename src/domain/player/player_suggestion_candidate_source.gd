@@ -1,5 +1,5 @@
 class_name PlayerSuggestionCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 
@@ -9,7 +9,7 @@ func _init(player_state) -> void:
 	assert(player_state != null, "PlayerSuggestionCandidateSource requires PlayerRunState")
 	_player_state = player_state
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var suggestion = _player_state.active_suggestion
 	if suggestion == null:
 		return []

@@ -1,5 +1,5 @@
 class_name HabitCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 
@@ -31,7 +31,7 @@ func _init(
 	_scope = scope
 
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var result: Array = []
 	for entry in _store.entries():
 		if not _active_cues.has(entry["cue_id"]):

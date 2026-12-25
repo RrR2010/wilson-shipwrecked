@@ -1,5 +1,5 @@
 class_name EmotionDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 ## One authored emotion: which appraisals raise it and how strongly, how long it
 ## takes to fade and which responses it calls for. Appraisals and responses are
@@ -40,3 +40,7 @@ func _init(p_id: StringName, p_fade_seconds: float, p_appraisals: Dictionary, p_
 	appraisals = p_appraisals.duplicate(true)
 	responses = p_responses.duplicate()
 	reach_shift = p_reach_shift
+
+
+func stable_key() -> String:
+	return String(id)

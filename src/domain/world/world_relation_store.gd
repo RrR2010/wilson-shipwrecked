@@ -1,5 +1,5 @@
 class_name WorldRelationStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
@@ -201,3 +201,7 @@ func _normalized_index(index: Dictionary) -> Dictionary:
 
 func _less_string_name(a, b) -> bool:
 	return String(a) < String(b)
+
+
+func snapshot_entries() -> Array:
+	return relations()

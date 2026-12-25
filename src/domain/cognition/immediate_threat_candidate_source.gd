@@ -1,5 +1,5 @@
 class_name ImmediateThreatCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
@@ -17,7 +17,7 @@ func _init(threat_service, defenses: Array, max_candidates: int = 12) -> void:
 	_max_candidates = max_candidates
 
 
-func generate(perception_result) -> Array:
+func generate(perception_result = null) -> Array:
 	var threats: Array = _threat_service.derive(perception_result)
 	var result: Array = []
 	for threat in threats:

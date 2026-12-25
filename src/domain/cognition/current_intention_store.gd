@@ -1,5 +1,5 @@
 class_name CurrentIntentionStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const CurrentIntentionState = preload("res://src/domain/cognition/current_intention_state.gd")
@@ -162,3 +162,7 @@ func _record(change: StringName, reason: StringName, entry) -> void:
 	})
 	if _events.size() > EVENT_LIMIT:
 		_events.pop_front()
+
+
+func snapshot_entries() -> Dictionary:
+	return {"current": _current, "wants": wants()}

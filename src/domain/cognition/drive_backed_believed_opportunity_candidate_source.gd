@@ -1,5 +1,5 @@
 class_name DriveBackedBelievedOpportunityCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
@@ -33,7 +33,7 @@ func _init(
 	_peek = p_peek
 
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var result: Array = []
 	# A remembered-empty source is only re-offered (STALE_EMPTY: not seen for a while)
 	# when no stocked-or-unknown source is available, so Wilson checks it as a fallback.

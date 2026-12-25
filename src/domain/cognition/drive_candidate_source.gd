@@ -1,5 +1,5 @@
 class_name DriveCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
@@ -16,7 +16,7 @@ func _init(drive_state, definitions: Array) -> void:
 		assert(definition == null or drive_state.has_need(definition.drive_id), "DriveCandidateSource definition names an unknown drive")
 
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var result: Array = []
 	for definition in _definitions:
 		if definition == null:

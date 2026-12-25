@@ -1,5 +1,5 @@
 class_name ActorRelationshipStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 var _entries: Dictionary = {}
 
@@ -61,3 +61,7 @@ func restore_entry(actor, subject, p_affinity: float, evidence_count: int, last_
 
 func _key(actor, subject) -> String:
 	return "%s|%s" % [actor.sort_key(), subject.sort_key()]
+
+
+func snapshot_entries() -> Array:
+	return entries()

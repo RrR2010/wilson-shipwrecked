@@ -1,5 +1,5 @@
 class_name ProtectionRuleDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
@@ -31,3 +31,7 @@ func _init(
 	relation_type = p_relation_type
 	coverage_property = p_coverage_property
 	strength_property = p_strength_property
+
+
+func stable_key() -> String:
+	return String(id)

@@ -1,5 +1,5 @@
 class_name RelationFailureDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
@@ -47,3 +47,7 @@ func is_failed(value: float) -> bool:
 		Compare.GTE:
 			return value >= threshold
 	return false
+
+
+func stable_key() -> String:
+	return String(id)

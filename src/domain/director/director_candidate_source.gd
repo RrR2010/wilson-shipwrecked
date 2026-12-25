@@ -1,5 +1,5 @@
 class_name DirectorCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 const DirectorOpportunityState = preload("res://src/domain/director/director_opportunity_state.gd")
@@ -12,7 +12,7 @@ func _init(store, definitions: Array) -> void:
 	for definition in definitions:
 		_definitions[definition.id] = definition
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var result: Array = []
 	for state in _store.states():
 		if state.lifecycle != DirectorOpportunityState.Lifecycle.ACTIVE:

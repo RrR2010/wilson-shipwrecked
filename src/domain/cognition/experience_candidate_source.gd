@@ -1,5 +1,5 @@
 class_name ExperienceCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 ## The one generic source for the ledger and attempt rows of
 ## DOMAIN_OPERATIONS.md §13. It reads Wilson's beliefs, his own needs and hands,
@@ -81,7 +81,7 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 	_habits = habits
 
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var believed = BelievedWorld.new(_beliefs)
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
 	var subjects: Array = _rotate(_at_hand(believed), MAX_SUBJECTS)

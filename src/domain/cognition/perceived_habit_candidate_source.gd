@@ -1,5 +1,5 @@
 class_name PerceivedHabitCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 const HabitCandidateSource = preload("res://src/domain/cognition/habit_candidate_source.gd")
@@ -37,7 +37,7 @@ func _init(
 	_candidate_eligibility = candidate_eligibility
 
 
-func generate(perception_result) -> Array:
+func generate(perception_result = null) -> Array:
 	assert(perception_result != null, "PerceivedHabitCandidateSource requires PerceptionResult")
 	var active_cues: Array[StringName] = _cue_service.derive(perception_result)
 	var candidates: Array = HabitCandidateSource.new(

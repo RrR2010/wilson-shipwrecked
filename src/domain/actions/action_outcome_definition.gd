@@ -1,5 +1,5 @@
 class_name ActionOutcomeDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
@@ -27,3 +27,7 @@ func _init(p_id: StringName, p_effects: Array, p_event_type, p_condition = null,
 
 func is_fallback() -> bool:
 	return condition == null and odds == null
+
+
+func stable_key() -> String:
+	return String(id)

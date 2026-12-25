@@ -178,7 +178,7 @@ func _decode_run_random(snapshot: Dictionary):
 
 func _capture_entities(entity_store) -> Array:
 	var result: Array = []
-	for entity in entity_store.entities():
+	for entity in entity_store.snapshot_entries():
 		result.append({
 			"id": _codec.encode(entity.id),
 			"type_id": _codec.encode(entity.type_id),
@@ -192,7 +192,7 @@ func _capture_entities(entity_store) -> Array:
 
 func _capture_relations(relation_store) -> Array:
 	var result: Array = []
-	for relation in relation_store.relations():
+	for relation in relation_store.snapshot_entries():
 		result.append({
 			"relation_type": _codec.encode(relation.relation_type),
 			"subject": _codec.encode(relation.subject),
@@ -204,7 +204,7 @@ func _capture_relations(relation_store) -> Array:
 
 func _capture_beliefs(belief_store) -> Array:
 	var result: Array = []
-	for entry in belief_store.entries():
+	for entry in belief_store.snapshot_entries():
 		result.append({
 			"claim": _codec.encode(entry.proposition.claim),
 			"confidence": entry.confidence,
@@ -219,7 +219,7 @@ func _capture_beliefs(belief_store) -> Array:
 
 
 func _capture_wants(intention_store) -> Array:
-	return intention_store.wants().map(func(want): return {
+	return intention_store.snapshot_entries()["wants"].map(func(want): return {
 		"intention_id": _codec.encode(want.intention_id),
 		"bindings": _encode_binding(want.bindings),
 		"reason": String(want.reason),
@@ -230,7 +230,7 @@ func _capture_wants(intention_store) -> Array:
 
 
 func _capture_emotions(emotion_store) -> Array:
-	return emotion_store.active().map(func(state): return {
+	return emotion_store.snapshot_entries().map(func(state): return {
 		"emotion": String(state.emotion),
 		"appraisal": String(state.appraisal),
 		"peak": state.peak,
@@ -275,7 +275,7 @@ func _capture_drives(drive_state) -> Dictionary:
 
 func _capture_projects(project_store) -> Array:
 	var result: Array = []
-	for project in project_store.instances():
+	for project in project_store.snapshot_entries():
 		result.append({
 			"id": _codec.encode(project.id),
 			"definition_id": _codec.encode(project.definition_id),
@@ -291,7 +291,7 @@ func _capture_projects(project_store) -> Array:
 
 func _capture_associations(association_store) -> Array:
 	var result: Array = []
-	for entry in association_store.entries():
+	for entry in association_store.snapshot_entries():
 		result.append({
 			"subject": _codec.encode(entry["subject"]),
 			"valence": entry["valence"],
@@ -304,7 +304,7 @@ func _capture_associations(association_store) -> Array:
 
 func _capture_habits(habit_store) -> Array:
 	var result: Array = []
-	for entry in habit_store.entries():
+	for entry in habit_store.snapshot_entries():
 		result.append({
 			"cue_id": String(entry["cue_id"]),
 			"intention_id": _codec.encode(entry["intention_id"]),
@@ -318,7 +318,7 @@ func _capture_habits(habit_store) -> Array:
 
 func _capture_episodes(episode_store) -> Array:
 	var result: Array = []
-	for entry in episode_store.entries():
+	for entry in episode_store.snapshot_entries():
 		result.append({
 			"claim": _codec.encode(entry["claim"]),
 			"importance": entry["importance"],
@@ -351,7 +351,7 @@ func _capture_environment(environment) -> Dictionary:
 
 func _capture_dynamic_processes(dynamic_process_store) -> Array:
 	var result: Array = []
-	for process in dynamic_process_store.instances():
+	for process in dynamic_process_store.snapshot_entries():
 		result.append({
 			"id": String(process.id),
 			"definition_id": String(process.definition_id),
@@ -364,7 +364,7 @@ func _capture_dynamic_processes(dynamic_process_store) -> Array:
 
 func _capture_actors(actor_state_store) -> Array:
 	var result: Array = []
-	for state in actor_state_store.states():
+	for state in actor_state_store.snapshot_entries():
 		result.append({
 			"actor": _codec.encode(state.actor),
 			"profile_id": String(state.profile_id),
@@ -379,7 +379,7 @@ func _capture_actors(actor_state_store) -> Array:
 
 func _capture_suspicions(store) -> Dictionary:
 	var entries: Array = []
-	for entry in store.entries():
+	for entry in store.snapshot_entries()["entries"]:
 		entries.append({
 			"subject": _codec.encode(entry.subject),
 			"anomaly": String(entry.anomaly),
@@ -389,14 +389,14 @@ func _capture_suspicions(store) -> Dictionary:
 			"confirmed": entry.confirmed,
 		})
 	var actors: Array = []
-	for record in store.actors():
+	for record in store.snapshot_entries()["actors"]:
 		actors.append({"actor": _codec.encode(record["actor"]), "takes": record["takes"]})
 	return {"formed": store.formed, "entries": entries, "actors": actors}
 
 
 func _capture_actor_relationships(actor_relationship_store) -> Array:
 	var result: Array = []
-	for entry in actor_relationship_store.entries():
+	for entry in actor_relationship_store.snapshot_entries():
 		result.append({
 			"actor": _codec.encode(entry["actor"]),
 			"subject": _codec.encode(entry["subject"]),

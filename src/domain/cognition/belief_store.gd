@@ -1,5 +1,5 @@
 class_name BeliefStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 const BeliefEntry = preload("res://src/domain/cognition/belief_entry.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
@@ -180,3 +180,7 @@ func _stale_subject_keys() -> Dictionary:
 		if _expectation_of(best[key]) == Expectation.STALE_EMPTY:
 			result[key] = true
 	return result
+
+
+func snapshot_entries() -> Array:
+	return entries()

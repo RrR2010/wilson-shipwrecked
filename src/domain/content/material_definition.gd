@@ -1,5 +1,5 @@
 class_name MaterialDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
@@ -96,3 +96,7 @@ func _sorted_by_key(source: Dictionary) -> Array:
 	for key in keys:
 		result.append(source[key])
 	return result
+
+
+func stable_key() -> String:
+	return id.sort_key()

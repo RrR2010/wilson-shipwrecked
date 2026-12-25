@@ -1,5 +1,5 @@
 class_name QuantityReplenishmentDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
@@ -80,3 +80,7 @@ func _init(
 	partner_requirement = p_partner_requirement
 	chance = p_chance
 	cycle_property = p_cycle_property
+
+
+func stable_key() -> String:
+	return String(id)

@@ -1,5 +1,5 @@
 class_name DirectorStateStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 const DirectorOpportunityState = preload("res://src/domain/director/director_opportunity_state.gd")
 
@@ -18,3 +18,7 @@ func states() -> Array:
 	var result: Array = _states.values()
 	result.sort_custom(func(a, b): return String(a.definition_id) < String(b.definition_id))
 	return result
+
+
+func snapshot_entries() -> Array:
+	return states()
