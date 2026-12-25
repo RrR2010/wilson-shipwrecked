@@ -29,7 +29,7 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 22
+const SCHEMA_VERSION := 23
 
 var _codec
 
@@ -285,6 +285,8 @@ func _capture_projects(project_store) -> Array:
 			"interest": project.interest,
 			"idle_seconds": project.idle_seconds,
 			"revive_wait": project.revive_wait,
+			"slots_held": project.slots_held.map(func(slot_id): return String(slot_id)),
+			"away_from_site": project.away_from_site,
 		})
 	return result
 

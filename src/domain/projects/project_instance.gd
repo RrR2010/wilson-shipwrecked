@@ -10,12 +10,16 @@ var definition_id
 var lifecycle: int
 var subject_bindings
 var contribution_count: int
-## Site projects only (the project system proposal §6); nothing changes them yet.
+## Site projects only (the project system proposal §6).
 var interest := 1.0
-## Seconds since it last moved forward.
+## Seconds since a part was last set, counted up to the grace.
 var idle_seconds := 0.0
 ## Seconds before seeing it again may revive interest.
 var revive_wait := 0.0
+## Slot ids he last knew to be filled, so that a loss counts once.
+var slots_held: Array[StringName] = []
+## Whether he has been away from the site since he last saw it with a part that serves.
+var away_from_site := false
 
 
 func _init(p_id, p_definition_id, p_subject_bindings, p_lifecycle: int = Lifecycle.ACTIVE, p_contribution_count: int = 0) -> void:

@@ -114,6 +114,7 @@ post_accident_learning_behavior_test
 presence_causal_attribution_test
 product_new_run_generation_test
 project_bootstrap_test
+project_interest_test
 project_need_continuity_scenario_test
 project_offer_test
 project_runtime_test

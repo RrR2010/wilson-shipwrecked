@@ -1,20 +1,42 @@
 class_name SiteProjectProgressService
 extends RefCounted
 
-## Projects' grounded consequence of Wilson's own installs (the project system
-## proposal §6): founding the site of an unlocked project starts it, and filling every
-## essential slot completes it. It mutates only the ProjectStore. Interest, shelving
-## and abandoning are not handled here yet.
+## The life of site projects (the project system proposal §6, GUARDS §11.11). His own
+## install at a site of an unlocked project starts it, and filling every essential slot
+## completes it. Interest grows with each part and falls with a failed install, a loss
+## he sees and time without a part; low interest shelves, none abandons, and coming
+## back to the site beside a part that serves revives. It mutates only the
+## ProjectStore and reads Wilson's beliefs, plus where he is for what he has in view.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
+const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const ProjectUnlock = preload("res://src/domain/projects/project_unlock.gd")
 const SiteInstalls = preload("res://src/domain/projects/site_installs.gd")
 
 ## Role under which an instance holds its site.
 const SITE_ROLE: StringName = &"site"
+## The role a part takes in an install act and in a slot's requirement.
+const PART_ROLE: StringName = &"component"
+const SITE_TARGET_ROLE: StringName = &"target"
+
+## GUARDS_AND_CALIBRATION.md §11.11
+const PART_SET_GAIN := 0.35
+const BLOW_LOSS := 0.10
+const GRACE_SECONDS := 300.0
+## All of it in twenty minutes without a part, after the grace.
+const FADE_PER_SECOND := 1.0 / 1200.0
+const SHELVE_BELOW := 0.25
+const REVIVED_INTEREST := 0.5
+const REVIVE_WAIT_SECONDS := 600.0
+const MAX_SHELVED := 2
+const EPSILON := 0.000001
 
 var _projects
 var _ledger
@@ -22,11 +44,15 @@ var _drives
 var _world
 var _entities
 var _content
+var _beliefs
+var _self_state
 
 
-func _init(projects, ledger, drives, world_query, entities, content) -> void:
-	assert(projects != null and ledger != null and drives != null, "SiteProjectProgressService requires owners")
-	assert(world_query != null and entities != null and content != null, "SiteProjectProgressService requires World reads")
+func _init(projects, ledger, drives, world_query, entities, content, beliefs, self_state) -> void:
+	assert(projects != null and ledger != null and drives != null and beliefs != null, "SiteProjectProgressService requires owners")
+	assert(world_query != null and entities != null and content != null and self_state != null, "SiteProjectProgressService requires World reads")
+	_beliefs = beliefs
+	_self_state = self_state
 	_projects = projects
 	_ledger = ledger
 	_drives = drives
@@ -35,18 +61,81 @@ func _init(projects, ledger, drives, world_query, entities, content) -> void:
 	_content = content
 
 
-## The instances started or completed by this commit.
+## The instances started, completed or set back by this commit.
 func apply_grounded(outcome, commit_result) -> Array:
 	var changed: Array = []
 	for install in SiteInstalls.of(outcome, commit_result, _world, _entities, _content):
 		var instance = _instance_at(install.host)
-		if instance == null and install.founded:
+		# A part set before he thought of the project is adopted by the next one.
+		if instance == null:
 			instance = _start(install)
-		if instance != null and instance.is_active() and _is_whole(install):
+		if instance == null:
+			continue
+		if instance.lifecycle != ProjectInstance.Lifecycle.COMPLETED:
+			_take_up(instance)
+		instance.interest = minf(1.0, instance.interest + PART_SET_GAIN)
+		instance.idle_seconds = 0.0
+		if not instance.slots_held.has(install.slot_id):
+			instance.slots_held.append(install.slot_id)
+		if instance.is_active() and _is_whole(install):
 			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.COMPLETED)
-		if instance != null:
-			changed.append(instance)
+		changed.append(instance)
+	var set_back = _failed_at(outcome, commit_result)
+	if set_back != null:
+		_lower(set_back, set_back.interest - BLOW_LOSS)
+		changed.append(set_back)
 	return changed
+
+
+## Once per step, after he has learned from what he saw: time fades interest, a part he
+## now knows is gone sets it back, and coming back to a site can revive it.
+func advance_interest(elapsed: float) -> void:
+	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
+	var instances: Array = _site_instances()
+	if instances.is_empty():
+		return
+	_pass_time(instances, elapsed)
+	var believed = BelievedWorld.new(_beliefs)
+	for instance in instances:
+		if instance.subject_bindings.has(SITE_ROLE):
+			_notice_losses(instance, believed)
+			_notice_site(instance, believed)
+	_keep_limits()
+
+
+## Choosing to work on a shelved site makes it the active one.
+func take_up_selected(current) -> void:
+	if current == null or not current.bindings.has(SITE_TARGET_ROLE):
+		return
+	var instance = _instance_at(current.bindings.get_subject(SITE_TARGET_ROLE))
+	if instance == null or instance.lifecycle != ProjectInstance.Lifecycle.PAUSED:
+		return
+	var prefix := "install/%s/" % _definition(instance).assembly_id.value
+	if current.steps.any(func(step): return step.kind == ActivityStep.Kind.ACT and String(step.resolution_id).begins_with(prefix)):
+		_take_up(instance)
+
+
+## Slot ids of the first stage with a slot he believes empty; before the site, the
+## first stage.
+static func open_stage(definition, site, believed) -> Array:
+	if site == null:
+		return definition.stages[0]
+	for stage in definition.stages:
+		if stage.any(func(slot_id): return believed.slot_filled(site, slot_id.value) == false):
+			return stage
+	return []
+
+
+## Whether a thing he knows of seems to serve the slot: not a site and not a part of one.
+static func serves_slot(slot, subject, site, believed, evaluator, content) -> bool:
+	if believed.is_bound(subject) or (site != null and subject.equals(site)):
+		return false
+	var assembly = content.hosted_assembly(DomainId.entity_type(believed.kind_of(subject)))
+	if assembly != null and assembly.keeps_host:
+		return false
+	var bindings = RoleBinding.new()
+	bindings.bind(PART_ROLE, subject)
+	return evaluator.evaluate(slot.accepted_component_predicate, bindings) == Evaluator.Truth.TRUE
 
 
 ## The one active site project, or null. Other projects in the store are not ours.
@@ -65,16 +154,16 @@ static func instance_of(projects, definition_id):
 	return null
 
 
+## A new project for that site, shelved until it is taken up.
 func _start(install: Dictionary):
-	if active_instance(_projects, _content) != null:
-		return null
 	for definition in ProjectUnlock.unlocked(_content.site_project_definitions(), _ledger, _drives):
 		if not definition.assembly_id.equals(install.assembly_id) or instance_of(_projects, definition.id) != null:
 			continue
 		var bindings = RoleBinding.new()
 		bindings.bind(SITE_ROLE, install.host)
 		var instance = ProjectInstance.new(
-			DomainId.new(DomainId.Kind.PROJECT_INSTANCE, definition.id.value), definition.id, bindings
+			DomainId.new(DomainId.Kind.PROJECT_INSTANCE, definition.id.value), definition.id, bindings,
+			ProjectInstance.Lifecycle.PAUSED
 		)
 		return instance if _projects.add(instance) else null
 	return null
@@ -91,3 +180,138 @@ func _is_whole(install: Dictionary) -> bool:
 	var filled: Array = _world.assembly_parts(install.host).map(func(part): return part.slot_id.value)
 	return _content.get_assembly_definition(install.assembly_id).slots.all(
 		func(slot): return slot.optional or filled.has(slot.id.value))
+
+
+## The one he works on; whatever was active is shelved.
+func _take_up(instance) -> void:
+	var active = active_instance(_projects, _content)
+	if active != null and active != instance:
+		_projects.set_lifecycle(active.id, ProjectInstance.Lifecycle.PAUSED)
+	_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ACTIVE)
+	_keep_limits()
+
+
+## Interest fading over `elapsed`, cut where the active project is shelved so that one
+## long step ends like many short ones.
+func _pass_time(instances: Array, elapsed: float) -> void:
+	var left := elapsed
+	while left > 0.0:
+		var span := left
+		var active = active_instance(_projects, _content)
+		if active != null and active.interest > SHELVE_BELOW + EPSILON:
+			span = minf(left, maxf(0.0, GRACE_SECONDS - active.idle_seconds) + (active.interest - SHELVE_BELOW) / FADE_PER_SECOND)
+		for instance in instances:
+			instance.revive_wait = maxf(0.0, instance.revive_wait - span)
+			if instance.lifecycle != ProjectInstance.Lifecycle.ACTIVE and instance.lifecycle != ProjectInstance.Lifecycle.PAUSED:
+				continue
+			var fading := maxf(0.0, span - maxf(0.0, GRACE_SECONDS - instance.idle_seconds))
+			# Past the grace there is nothing more to count.
+			instance.idle_seconds = minf(GRACE_SECONDS, instance.idle_seconds + span)
+			_lower(instance, instance.interest - FADE_PER_SECOND * fading)
+		left -= span
+		_keep_limits()
+
+
+func _lower(instance, value: float) -> void:
+	var before: float = instance.interest
+	instance.interest = clampf(value, 0.0, 1.0)
+	if instance.interest <= EPSILON:
+		instance.interest = 0.0
+		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
+	elif instance.is_active() and before > SHELVE_BELOW + EPSILON and instance.interest <= SHELVE_BELOW + EPSILON:
+		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.PAUSED)
+
+
+## Never more than two shelved: the least interesting is abandoned.
+func _keep_limits() -> void:
+	var shelved: Array = _site_instances().filter(func(instance): return instance.lifecycle == ProjectInstance.Lifecycle.PAUSED)
+	while shelved.size() > MAX_SHELVED:
+		var least = shelved[0]
+		for instance in shelved:
+			if instance.interest < least.interest:
+				least = instance
+		_projects.set_lifecycle(least.id, ProjectInstance.Lifecycle.ABANDONED)
+		shelved.erase(least)
+
+
+## A part he held to be in place and now sees is not.
+func _notice_losses(instance, believed) -> void:
+	var site = instance.subject_bindings.get_subject(SITE_ROLE)
+	var held: Array[StringName] = []
+	var lost := 0
+	for slot in _content.get_assembly_definition(_definition(instance).assembly_id).slots:
+		var filled = believed.slot_filled(site, slot.id.value)
+		if filled == true or (filled == null and instance.slots_held.has(slot.id.value)):
+			held.append(slot.id.value)
+		elif instance.slots_held.has(slot.id.value):
+			lost += 1
+	instance.slots_held = held
+	if lost > 0:
+		_lower(instance, instance.interest - BLOW_LOSS * lost)
+
+
+## "Sees again": he had left, and now has the site and a part that serves in view. What
+## changes while he stays beside it is not coming back.
+func _notice_site(instance, believed) -> void:
+	if not _world.are_co_located(RuntimeWorldRef.wilson(), instance.subject_bindings.get_subject(SITE_ROLE)):
+		instance.away_from_site = true
+		return
+	if not instance.away_from_site or not _part_in_view(instance, believed):
+		return
+	instance.away_from_site = false
+	if instance.revive_wait > 0.0 or instance.interest >= REVIVED_INTEREST:
+		return
+	instance.interest = REVIVED_INTEREST
+	instance.revive_wait = REVIVE_WAIT_SECONDS
+	if instance.lifecycle == ProjectInstance.Lifecycle.COMPLETED:
+		return
+	if active_instance(_projects, _content) == null:
+		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ACTIVE)
+	elif instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED:
+		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.PAUSED)
+
+
+## A thing where he is that serves an empty slot of the stage he would work on.
+func _part_in_view(instance, believed) -> bool:
+	var wilson = RuntimeWorldRef.wilson()
+	var site = instance.subject_bindings.get_subject(SITE_ROLE)
+	var definition = _definition(instance)
+	var assembly = _content.get_assembly_definition(definition.assembly_id)
+	var empty: Array = open_stage(definition, site, believed) \
+		.filter(func(slot_id): return believed.slot_filled(site, slot_id.value) == false) \
+		.map(func(slot_id): return assembly.get_slot(slot_id))
+	if empty.is_empty():
+		return false
+	var evaluator = Evaluator.new(believed, _self_state)
+	return believed.known_subjects().any(func(subject):
+		return _world.are_co_located(wilson, subject) and not _concealed(subject) \
+			and empty.any(func(slot): return serves_slot(slot, subject, site, believed, evaluator, _content)))
+
+
+func _concealed(subject) -> bool:
+	return RelationTypes.with_trait(RelationType.CONCEALS).any(func(name):
+		return not _world.find_relations(DomainId.relation_type(name), subject).is_empty())
+
+
+## The project whose site his own install act visibly did not stay at, or null.
+func _failed_at(outcome, commit_result):
+	if outcome == null or commit_result == null or not commit_result.ok \
+			or not outcome.bindings.has(&"actor") or not outcome.bindings.has(SITE_TARGET_ROLE) \
+			or not outcome.bindings.get_subject(&"actor").equals(RuntimeWorldRef.wilson()):
+		return null
+	var instance = _instance_at(outcome.bindings.get_subject(SITE_TARGET_ROLE))
+	if instance == null:
+		return null
+	var install: Dictionary = _content.get_assembly_definition(_definition(instance).assembly_id).install
+	return instance if StringName(install.get("failed", &"")) == outcome.event_type.value else null
+
+
+func _definition(instance):
+	return _content.site_project_definitions().filter(
+		func(definition): return definition.id.equals(instance.definition_id))[0]
+
+
+## Instances of site projects only; other projects in the store are not ours.
+func _site_instances() -> Array:
+	var sites: Array = _content.site_project_definitions().map(func(definition): return definition.id.key())
+	return _projects.instances().filter(func(instance): return sites.has(instance.definition_id.key()))

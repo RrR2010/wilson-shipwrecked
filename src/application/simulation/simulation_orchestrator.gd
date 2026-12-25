@@ -278,6 +278,9 @@ func advance(step):
 	# the liking held before it.
 	if _lesson_consequences != null:
 		_lesson_consequences.apply(recorded)
+	# Interest moves on what he has just learned about his sites.
+	if _project_contribution != null and _project_contribution.has_method("advance_interest"):
+		_project_contribution.advance_interest(step.elapsed)
 	if _suspicion != null:
 		var blamed: Array = _suspicion.process(perception_result, learning_result, recorded)
 		if _emotion_appraisal != null:
@@ -365,6 +368,9 @@ func advance(step):
 		trace.record_result(&"decision", decision_result)
 		intention_commit = _decision_commit.apply(decision_result, step.step_id)
 		trace.record_result(&"intention_commit", intention_commit)
+		if _project_contribution != null and _project_contribution.has_method("take_up_selected") \
+				and intention_commit != null and intention_commit.ok:
+			_project_contribution.take_up_selected(_activity_query.current_intention())
 		if _selected_intention_executor != null and intention_commit != null and intention_commit.ok:
 			intention_execution = _selected_intention_executor.apply(_activity_query.current_intention())
 		trace.record_result(&"intention_execution", intention_execution)

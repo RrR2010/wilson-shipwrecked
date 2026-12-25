@@ -74,6 +74,8 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		project_seed.interest = float(record["interest"])
 		project_seed.idle_seconds = float(record["idle_seconds"])
 		project_seed.revive_wait = float(record["revive_wait"])
+		project_seed.slots_held = record["slots_held"].map(func(name): return StringName(name))
+		project_seed.away_from_site = bool(record["away_from_site"])
 		project_seeds.append(project_seed)
 
 	var association_seeds: Array = []

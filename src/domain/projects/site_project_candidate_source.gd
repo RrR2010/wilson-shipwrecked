@@ -21,9 +21,8 @@ const Progress = preload("res://src/domain/projects/site_project_progress_servic
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_FILLERS_PER_SLOT := 4
-## The role a part takes in an install act and in a slot's requirement.
-const PART_ROLE: StringName = &"component"
-const SITE_TARGET_ROLE: StringName = &"target"
+const PART_ROLE := Progress.PART_ROLE
+const SITE_TARGET_ROLE := Progress.SITE_TARGET_ROLE
 
 var _projects
 var _ledger
@@ -78,7 +77,7 @@ func generate(_perception_result = null) -> Array:
 ## The offers for one project; `site` is null before the first part stands.
 func _work(definition, site, interest: float, share: float, believed) -> Array:
 	var assembly = _content.get_assembly_definition(definition.assembly_id)
-	var stage: Array = _open_stage(definition, site, believed)
+	var stage: Array = Progress.open_stage(definition, site, believed)
 	if stage.is_empty():
 		return []
 	var filled: int = stage.filter(func(slot_id): return _filled(site, slot_id, believed)).size()
@@ -110,16 +109,6 @@ func _work(definition, site, interest: float, share: float, believed) -> Array:
 	return result
 
 
-## Empty slots of the first stage that has one; before the site, the first stage.
-func _open_stage(definition, site, believed) -> Array:
-	if site == null:
-		return definition.stages[0]
-	for stage in definition.stages:
-		if stage.any(func(slot_id): return believed.slot_filled(site, slot_id.value) == false):
-			return stage
-	return []
-
-
 func _filled(site, slot_id, believed) -> bool:
 	return site != null and believed.slot_filled(site, slot_id.value) == true
 
@@ -127,16 +116,7 @@ func _filled(site, slot_id, believed) -> bool:
 ## Things he knows of that seem to serve the slot: not a site and not a part of one.
 func _parts_for(slot, site, evaluator, believed) -> Array:
 	return _planner.at_hand(believed).filter(func(subject):
-		if believed.is_bound(subject) or (site != null and subject.equals(site)) or _is_site(subject, believed):
-			return false
-		var bindings = RoleBinding.new()
-		bindings.bind(PART_ROLE, subject)
-		return evaluator.evaluate(slot.accepted_component_predicate, bindings) == Evaluator.Truth.TRUE)
-
-
-func _is_site(subject, believed) -> bool:
-	var assembly = _content.hosted_assembly(DomainId.entity_type(believed.kind_of(subject)))
-	return assembly != null and assembly.keeps_host
+		return Progress.serves_slot(slot, subject, site, believed, evaluator, _content))
 
 
 func _candidate(definition, resolution, bindings, steps: Array, liking: float, last: bool):
