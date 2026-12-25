@@ -1,0 +1,407 @@
+{
+	"schema_version": 1,
+	"properties": [
+		{"id": "hydration_relief", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "satiety", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "toxicity", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "integrity", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "colour", "family": "symbol"},
+		{"id": "texture", "family": "symbol"},
+		{"id": "sound", "family": "symbol"},
+		{"id": "shine", "family": "boolean"},
+		{"id": "rattles", "family": "boolean"},
+		{"id": "breaks", "family": "boolean"},
+		{"id": "single_use", "family": "boolean"},
+				{"id": "grows", "family": "symbol"},
+		{"id": "bush_capacity", "family": "number", "min": 0.0},
+		{"id": "tide_capacity", "family": "number", "min": 0.0},
+		{"id": "nest_capacity", "family": "number", "min": 0.0},
+		{"id": "rain_root_capacity", "family": "number", "min": 0.0},
+		{"id": "spring_capacity", "family": "number", "min": 0.0},
+		{"id": "puddle_capacity", "family": "number", "min": 0.0},
+		{"id": "dew_capacity", "family": "number", "min": 0.0},
+		{"id": "rain_vessel_capacity", "family": "number", "min": 0.0},
+		{"id": "renewal_progress", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "renewal_cycle", "family": "number", "min": 0.0},
+		{"id": "coconut_progress", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "coconut_cycle", "family": "number", "min": 0.0},
+		{"id": "frond_progress", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "frond_cycle", "family": "number", "min": 0.0},
+		{"id": "mushroom_progress", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "mushroom_cycle", "family": "number", "min": 0.0},
+		{"id": "red_mushroom_progress", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "red_mushroom_cycle", "family": "number", "min": 0.0},
+		{"id": "drift_progress", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "drift_cycle", "family": "number", "min": 0.0}
+	],
+	"events": [
+		{"id": "rested", "perceptible_roles": ["actor"], "modalities": ["vision"]},
+		{"id": "item_taken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "drank", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "ate", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "felt_sick", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "found_nothing", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "split_open", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "attempt_missed", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "licked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "balanced", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "shaken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "gazed", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "draped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "driven_in", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "spread_out", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "lashed_on", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "set_out_done", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "part_set", "perceptible_roles": ["actor", "component", "target"], "modalities": ["vision"]},
+		{"id": "did_not_stay", "perceptible_roles": ["actor", "component", "target"], "modalities": ["vision"]},
+		{"id": "snatched", "perceptible_roles": ["actor", "target", "source"], "modalities": ["vision"], "takes_target": true},
+		{"id": "shouted", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "chased", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "cheered", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "storm_broke", "perceptible_roles": [], "modalities": ["vision"], "access_scope": "ambient"}
+	],
+	"materials": [
+		{"id": "wood", "capabilities": ["graspable", "structural_member"], "base_properties": {"hardness": 0.5, "colour": "brown", "texture": "rough"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "structural_member", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}, {"property": "hardness", "how": "handle"}]},
+		{"id": "fiber", "capabilities": ["graspable", "binding_component"], "base_properties": {"hardness": 0.1, "colour": "tan", "texture": "stringy"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "binding_component", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
+		{"id": "leaf", "capabilities": ["graspable", "covering"], "base_properties": {"hardness": 0.1, "colour": "green", "texture": "smooth", "integrity": 1.0}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "covering", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
+		{"id": "cloth", "capabilities": ["graspable", "covering", "absorbent"], "base_properties": {"hardness": 0.05, "colour": "faded", "texture": "soft", "integrity": 1.0}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "covering", "how": "look"}, {"capability": "absorbent", "how": "handle"}, {"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
+		{"id": "stone", "capabilities": ["graspable", "impact_surface"], "base_properties": {"hardness": 0.9, "colour": "grey", "texture": "rough"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "impact_surface", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "hardness", "how": "look"}, {"property": "texture", "how": "handle"}]},
+		{"id": "shell", "capabilities": ["graspable"], "base_properties": {"hardness": 0.6, "colour": "white", "texture": "ridged", "shine": true}, "perceivable": [{"capability": "graspable", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "shine", "how": "look"}, {"property": "texture", "how": "handle"}]},
+		{"id": "husk", "capabilities": ["graspable", "absorbent"], "base_properties": {"hardness": 0.3, "colour": "brown", "texture": "fibrous"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
+		{"id": "metal", "capabilities": ["graspable", "impact_surface"], "base_properties": {"hardness": 0.8, "colour": "rust", "texture": "cold", "shine": true, "sound": "clang"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "impact_surface", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "shine", "how": "look"}, {"property": "texture", "how": "handle"}, {"property": "sound", "how": "handle"}]},
+		{"id": "glass", "capabilities": ["graspable", "receives_impact"], "base_properties": {"hardness": 0.6, "colour": "clear", "texture": "slick", "shine": true, "sound": "clink"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "receives_impact", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "shine", "how": "look"}, {"property": "sound", "how": "handle"}]},
+		{"id": "rubber", "capabilities": ["graspable"], "base_properties": {"hardness": 0.2, "colour": "red", "texture": "smooth"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
+		{"id": "paper", "capabilities": ["graspable", "absorbent"], "base_properties": {"hardness": 0.05, "colour": "yellow", "texture": "dry"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
+		{"id": "plant_flesh", "capabilities": ["graspable"], "base_properties": {"hardness": 0.2, "colour": "green", "texture": "smooth"}, "perceivable": [{"capability": "graspable", "how": "look"}, {"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]}
+	],
+	"entities": [
+		{"id": "berry_bush", "capabilities": ["edible"], "base_properties": {"satiety": 0.2, "colour": "purple", "bush_capacity": 6}, "perceivable": [{"capability": "edible", "how": "look"}, {"property": "colour", "how": "look"}]},
+		{"id": "mussel_rock", "capabilities": ["edible"], "base_properties": {"satiety": 0.25, "colour": "black", "texture": "ridged", "tide_capacity": 5}, "perceivable": [{"capability": "edible", "how": "look"}, {"property": "colour", "how": "look"}]},
+		{"id": "egg_nest", "capabilities": ["edible"], "base_properties": {"satiety": 0.45, "colour": "speckled", "nest_capacity": 2}, "perceivable": [{"capability": "edible", "how": "look"}, {"property": "colour", "how": "look"}]},
+		{"id": "root_patch", "capabilities": ["edible"], "base_properties": {"satiety": 0.3, "colour": "tan", "rain_root_capacity": 4}, "perceivable": [{"capability": "edible", "how": "look"}, {"property": "colour", "how": "look"}]},
+		{"id": "mushroom", "material": "plant_flesh", "capabilities": ["edible"], "base_properties": {"satiety": 0.2, "colour": "cream", "toxicity": 0.0, "single_use": true}, "perceivable": [{"capability": "edible", "how": "look"}]},
+		{"id": "red_mushroom", "material": "plant_flesh", "capabilities": ["edible"], "base_properties": {"satiety": 0.2, "colour": "red", "toxicity": 0.8, "single_use": true}, "perceivable": [{"capability": "edible", "how": "look"}]},
+		{"id": "green_coconut", "material": "husk", "capabilities": ["receives_impact"], "base_properties": {"colour": "green", "hardness": 0.7, "breaks": true}, "perceivable": [{"capability": "receives_impact", "how": "look"}]},
+		{"id": "coconut_half", "material": "husk", "capabilities": ["container", "drinkable"], "base_properties": {"colour": "white", "hydration_relief": 0.35, "single_use": true}, "perceivable": [{"capability": "container", "how": "look"}, {"capability": "drinkable", "how": "look"}]},
+		{"id": "drained_half", "material": "husk", "capabilities": ["container", "edible"], "base_properties": {"colour": "white", "satiety": 0.3, "single_use": true}, "perceivable": [{"capability": "container", "how": "look"}, {"capability": "edible", "how": "look"}]},
+
+		{"id": "spring", "capabilities": ["container", "drinkable"], "base_properties": {"hydration_relief": 0.4, "colour": "blue", "spring_capacity": 5}, "perceivable": [{"capability": "drinkable", "how": "look"}, {"property": "colour", "how": "look"}]},
+		{"id": "rain_puddle", "capabilities": ["container", "drinkable"], "base_properties": {"hydration_relief": 0.25, "colour": "muddy", "puddle_capacity": 3}, "perceivable": [{"capability": "drinkable", "how": "look"}, {"property": "colour", "how": "look"}]},
+		{"id": "dew_leaf", "capabilities": ["drinkable"], "base_properties": {"hydration_relief": 0.12, "colour": "silver", "dew_capacity": 2}, "perceivable": [{"capability": "drinkable", "how": "look"}, {"property": "colour", "how": "look"}]},
+
+		{"id": "shell_bowl", "material": "shell", "capabilities": ["container", "drinkable"], "base_properties": {"hydration_relief": 0.15, "rain_vessel_capacity": 1}, "perceivable": [{"capability": "container", "how": "look"}, {"capability": "drinkable", "how": "look"}]},
+		{"id": "husk_cup", "material": "husk", "capabilities": ["container", "drinkable"], "base_properties": {"hydration_relief": 0.15, "rain_vessel_capacity": 1}, "perceivable": [{"capability": "container", "how": "look"}, {"capability": "drinkable", "how": "look"}]},
+		{"id": "gourd", "material": "husk", "capabilities": ["container", "drinkable"], "base_properties": {"colour": "ochre", "hydration_relief": 0.2, "rain_vessel_capacity": 2, "rattles": true}, "perceivable": [{"capability": "container", "how": "look"}, {"capability": "drinkable", "how": "look"}, {"property": "rattles", "how": "handle"}]},
+		{"id": "bottle", "material": "glass", "capabilities": ["container", "drinkable"], "base_properties": {"colour": "green", "hydration_relief": 0.25, "rain_vessel_capacity": 2, "breaks": true}, "perceivable": [{"capability": "container", "how": "look"}, {"capability": "drinkable", "how": "look"}]},
+		{"id": "crate", "material": "wood", "capabilities": ["container", "receives_impact"], "remove_capabilities": ["structural_member"], "remove_perceivable": [{"capability": "structural_member", "how": "look"}], "base_properties": {"breaks": true}, "perceivable": [{"capability": "container", "how": "look"}, {"capability": "receives_impact", "how": "look"}]},
+
+		{"id": "driftwood", "material": "wood", "base_properties": {"colour": "bleached"}},
+		{"id": "plank", "material": "wood", "base_properties": {"texture": "flat"}},
+		{"id": "stake", "material": "wood"},
+		{"id": "pole", "material": "wood"},
+		{"id": "fiber_vine", "material": "fiber", "base_properties": {"colour": "green"}},
+		{"id": "rope", "material": "fiber"},
+		{"id": "palm_frond", "material": "leaf"},
+		{"id": "thatch_bundle", "material": "leaf", "capabilities": ["binding_component"], "base_properties": {"colour": "straw", "texture": "stringy"}, "perceivable": [{"capability": "binding_component", "how": "handle"}]},
+		{"id": "sailcloth", "material": "cloth", "base_properties": {"colour": "white", "texture": "coarse"}},
+		{"id": "blanket_scrap", "material": "cloth", "base_properties": {"colour": "blue"}},
+		{"id": "flat_stone", "material": "stone", "base_properties": {"texture": "smooth", "hardness": 0.7}},
+		{"id": "round_stone", "material": "stone"},
+
+		{"id": "buoy", "material": "rubber", "capabilities": ["receives_impact"], "base_properties": {"colour": "orange", "sound": "thud"}, "perceivable": [{"capability": "receives_impact", "how": "look"}, {"property": "sound", "how": "handle"}]},
+		{"id": "ship_bell", "material": "metal", "capabilities": ["receives_impact"], "base_properties": {"colour": "bronze", "sound": "ring", "rattles": true}, "perceivable": [{"capability": "receives_impact", "how": "look"}, {"property": "rattles", "how": "look"}]},
+		{"id": "broken_mirror", "material": "glass", "remove_capabilities": ["receives_impact"], "remove_perceivable": [{"capability": "receives_impact", "how": "look"}], "base_properties": {"colour": "silver"}},
+		{"id": "old_boot", "material": "rubber", "capabilities": ["absorbent"], "base_properties": {"colour": "black"}},
+		{"id": "torn_map", "material": "paper"},
+		{"id": "old_hat", "material": "cloth", "base_properties": {"colour": "straw"}},
+		{"id": "pipe_salvage", "material": "metal", "base_properties": {"sound": "hum"}},
+		{"id": "old_coin", "material": "metal", "base_properties": {"colour": "gold", "sound": "ting"}},
+		{"id": "leather_ball", "material": "rubber", "base_properties": {"colour": "white", "rattles": true}, "perceivable": [{"property": "rattles", "how": "handle"}]},
+		{"id": "conch", "material": "shell", "base_properties": {"colour": "pink", "sound": "roar", "rattles": true}, "perceivable": [{"property": "rattles", "how": "handle"}, {"property": "sound", "how": "handle"}]},
+		{"id": "feather", "material": "plant_flesh", "base_properties": {"colour": "white", "texture": "soft", "hardness": 0.0}},
+
+		{"id": "coconut_palm", "capabilities": ["growth_substrate"], "base_properties": {"grows": "coconut"}},
+		{"id": "frond_palm", "capabilities": ["growth_substrate"], "base_properties": {"grows": "frond"}},
+		{"id": "rotten_log", "capabilities": ["growth_substrate"], "base_properties": {"grows": "mushroom"}},
+		{"id": "old_stump", "capabilities": ["growth_substrate"], "base_properties": {"grows": "red_mushroom"}},
+		{"id": "tideline", "capabilities": ["growth_substrate"], "base_properties": {"grows": "drift"}},
+
+		{"id": "shelter_site"},
+		{"id": "collector_site"},
+		{"id": "bed_site"},
+		{"id": "rack_site"},
+		{"id": "scarecrow_site"},
+		{"id": "ornament_site"},
+
+		{"id": "gull", "categories": ["animal"]},
+		{"id": "gerald", "categories": ["animal"]}
+	],
+	"assemblies": [
+		{"id": "shelter_frame", "host": "shelter_site", "keeps_host": true, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
+			{"id": "shelter_post_a", "role": "support", "socket": "SOCKET_SUPPORT_01", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+			{"id": "shelter_post_b", "role": "support", "socket": "SOCKET_SUPPORT_02", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+			{"id": "shelter_roof", "role": "covering", "socket": "SOCKET_COVER_01", "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"}, "provides": {"capabilities": ["covering"]}},
+			{"id": "shelter_tie", "role": "binding", "socket": "SOCKET_BINDING", "optional": true, "install": {"found": "knot_first", "add": "knot_on"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "binding_component"}}
+		]},
+		{"id": "rain_collector", "host": "collector_site", "keeps_host": true, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
+			{"id": "collector_post", "role": "support", "socket": "SOCKET_SUPPORT_01", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+			{"id": "collector_funnel", "role": "covering", "socket": "SOCKET_COVER_01", "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"}},
+			{"id": "collector_vessel", "role": "vessel", "socket": "SOCKET_VESSEL_01", "install": {"found": "set_down", "add": "set_in"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "container"}, "provides": {"capabilities": ["container"]}}
+		]},
+		{"id": "bed", "host": "bed_site", "keeps_host": true, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
+			{"id": "bed_frame", "role": "support", "socket": "SOCKET_SUPPORT_01", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+			{"id": "bed_mat", "role": "covering", "socket": "SOCKET_COVER_01", "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"}},
+			{"id": "bed_cushion", "role": "covering", "socket": "SOCKET_COVER_02", "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "absorbent"}}
+		]},
+		{"id": "drying_rack", "host": "rack_site", "keeps_host": true, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
+			{"id": "rack_leg_a", "role": "support", "socket": "SOCKET_SUPPORT_01", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+			{"id": "rack_leg_b", "role": "support", "socket": "SOCKET_SUPPORT_02", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+			{"id": "rack_line", "role": "binding", "socket": "SOCKET_BINDING", "install": {"found": "knot_first", "add": "knot_on"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "binding_component"}}
+		]},
+		{"id": "scarecrow", "host": "scarecrow_site", "keeps_host": true, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
+			{"id": "scarecrow_pole", "role": "support", "socket": "SOCKET_SUPPORT_01", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+			{"id": "scarecrow_garb", "role": "covering", "socket": "SOCKET_COVER_01", "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"}},
+			{"id": "scarecrow_charm", "role": "decoration", "socket": "SOCKET_DECOR_01", "install": {"found": "hang_first", "add": "hang_on"}, "accepted_component": {"kind": "property_compare", "role": "component", "property": "shine", "op": "==", "value": true}}
+		]},
+		{"id": "shore_ornament", "host": "ornament_site", "keeps_host": true, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
+			{"id": "ornament_stick", "role": "support", "socket": "SOCKET_SUPPORT_01", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
+			{"id": "ornament_shine", "role": "decoration", "socket": "SOCKET_DECOR_01", "install": {"found": "hang_first", "add": "hang_on"}, "accepted_component": {"kind": "property_compare", "role": "component", "property": "shine", "op": "==", "value": true}},
+			{"id": "ornament_tie", "role": "binding", "socket": "SOCKET_BINDING", "optional": true, "install": {"found": "knot_first", "add": "knot_on"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "binding_component"}}
+		]}
+	],
+	"actions": [
+		{"id": "rest", "roles": ["actor"], "requirements": {"kind": "all_of"}},
+		{"id": "take", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}},
+		{"id": "drink", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "drinkable"}},
+		{"id": "eat", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "edible"}},
+		{"id": "strike", "roles": ["actor", "target", "tool"], "requirements": {"kind": "all_of", "children": [
+			{"kind": "has_capability", "role": "tool", "capability": "impact_surface"},
+			{"kind": "has_capability", "role": "target", "capability": "receives_impact"},
+			{"kind": "has_relation", "subject_role": "tool", "relation": "held_by", "object_role": "actor"}
+		]}},
+		{"id": "tap", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}},
+		{"id": "talk_to", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "expressive": true, "pose": "lean_in"},
+		{"id": "lick", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}, "expressive": true, "pose": "bring_to_mouth"},
+		{"id": "balance_on_head", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [
+			{"kind": "has_capability", "role": "target", "capability": "graspable"},
+			{"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}
+		]}, "expressive": true, "pose": "arms_out"},
+		{"id": "shake", "roles": ["actor", "target"], "requirements": {"kind": "property_compare", "role": "target", "property": "rattles", "op": "==", "value": true}},
+		{"id": "look_into", "roles": ["actor", "target"], "requirements": {"kind": "property_compare", "role": "target", "property": "shine", "op": "==", "value": true}},
+		{"id": "drape_on_head", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [
+			{"kind": "has_capability", "role": "target", "capability": "covering"},
+			{"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}
+		]}, "expressive": true, "pose": "arms_out"},
+		{"id": "drive_in", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "structural_member"}},
+		{"id": "spread", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "covering"}},
+		{"id": "lash", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "binding_component"}},
+		{"id": "set_out", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "container"}},
+
+		{"id": "raise", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "fix", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "lay_first", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "lay_over", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "knot_first", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "knot_on", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "set_down", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "set_in", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "hang_first", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+		{"id": "hang_on", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
+
+		{"id": "chase", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "expressive": true, "pose": "run"},
+		{"id": "shout_at", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "expressive": true, "pose": "arms_out", "at_range": true},
+		{"id": "shout_at_sky", "roles": ["actor"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "bodiless_causes": ["unseen_presence", "nature"], "expressive": true, "pose": "arms_out", "at_range": true},
+		{"id": "dance_at", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["celebrate"], "expressive": true, "pose": "arms_out", "at_range": true},
+		{"id": "snatch", "roles": ["actor", "target"], "requirements": {"kind": "has_category", "role": "actor", "category": "animal"}}
+	],
+	"resolutions": [
+		{"id": "rest_default", "action": "rest", "duration": 4.8, "commit_fraction": 0.64, "event": "rested", "effects": []},
+		{"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken", "effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]},
+		{"id": "drink_default", "action": "drink", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [
+			{"id": "drained", "when": {"kind": "property_compare", "role": "target", "property": "single_use", "op": "==", "value": true}, "effects": [{"kind": "transform", "subject_role": "target", "trigger": "drained"}], "event": "drank"},
+			{"id": "sip", "when": {"kind": "quantity_at_least", "role": "target", "amount": 1}, "effects": [{"kind": "change_quantity", "subject_role": "target", "delta": -1}], "event": "drank"},
+			{"id": "dry", "effects": [], "event": "found_nothing"}
+		]},
+		{"id": "eat_default", "action": "eat", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [
+			{"id": "sickened", "when": {"kind": "property_compare", "role": "target", "property": "toxicity", "op": ">=", "value": 0.5}, "odds": {"bias": 0.1, "terms": [{"role": "target", "property": "toxicity", "weight": 0.6}]}, "effects": [{"kind": "destroy", "subject_role": "target"}], "event": "felt_sick"},
+			{"id": "whole", "when": {"kind": "property_compare", "role": "target", "property": "single_use", "op": "==", "value": true}, "effects": [{"kind": "destroy", "subject_role": "target"}], "event": "ate"},
+			{"id": "one", "when": {"kind": "quantity_at_least", "role": "target", "amount": 1}, "effects": [{"kind": "change_quantity", "subject_role": "target", "delta": -1}], "event": "ate"},
+			{"id": "bare", "effects": [], "event": "found_nothing"}
+		]},
+		{"id": "strike_default", "action": "strike", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [
+			{"id": "opened", "when": {"kind": "all_of", "children": [{"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5}, {"kind": "property_compare", "role": "target", "property": "breaks", "op": "==", "value": true}]}, "odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]}, "effects": [{"kind": "transform", "subject_role": "target", "trigger": "split"}], "event": "split_open"},
+			{"id": "nothing", "effects": [], "event": "attempt_missed"}
+		]},
+		{"id": "tap_default", "action": "tap", "duration": 1.0, "commit_fraction": 0.5, "event": "tapped", "effects": []},
+		{"id": "talk_to_default", "action": "talk_to", "duration": 2.0, "commit_fraction": 0.5, "event": "talked", "effects": []},
+		{"id": "lick_default", "action": "lick", "duration": 1.0, "commit_fraction": 0.5, "event": "licked", "effects": []},
+		{"id": "balance_on_head_default", "action": "balance_on_head", "duration": 2.0, "commit_fraction": 0.5, "event": "balanced", "effects": []},
+		{"id": "shake_default", "action": "shake", "duration": 1.5, "commit_fraction": 0.5, "event": "shaken", "effects": []},
+		{"id": "look_into_default", "action": "look_into", "duration": 2.0, "commit_fraction": 0.5, "event": "gazed", "effects": []},
+		{"id": "drape_default", "action": "drape_on_head", "duration": 2.0, "commit_fraction": 0.5, "event": "draped", "effects": []},
+		{"id": "drive_in_default", "action": "drive_in", "duration": 1.0, "commit_fraction": 0.5, "event": "driven_in", "effects": []},
+		{"id": "spread_default", "action": "spread", "duration": 1.0, "commit_fraction": 0.5, "event": "spread_out", "effects": []},
+		{"id": "lash_default", "action": "lash", "duration": 1.0, "commit_fraction": 0.5, "event": "lashed_on", "effects": []},
+		{"id": "set_out_default", "action": "set_out", "duration": 1.0, "commit_fraction": 0.5, "event": "set_out_done", "effects": []},
+		{"id": "chase_default", "action": "chase", "duration": 1.0, "commit_fraction": 0.5, "event": "chased", "effects": [{"kind": "release_held", "subject_role": "target"}]},
+		{"id": "shout_default", "action": "shout_at", "duration": 1.0, "commit_fraction": 0.5, "event": "shouted", "effects": []},
+		{"id": "shout_at_sky_default", "action": "shout_at_sky", "duration": 1.0, "commit_fraction": 0.5, "event": "shouted", "effects": []},
+		{"id": "dance_default", "action": "dance_at", "duration": 1.0, "commit_fraction": 0.5, "event": "cheered", "effects": []},
+		{"id": "snatch_default", "action": "snatch", "duration": 1.0, "commit_fraction": 0.5, "event": "snatched", "effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]}
+	],
+	"transformations": [
+		{"id": "split_coconut", "source": "green_coconut", "trigger": "split", "result": "coconut_half", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "keep", "on_top_of": "remove", "attached_to": "remove"}},
+		{"id": "drain_half", "source": "coconut_half", "trigger": "drained", "result": "drained_half", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "keep", "on_top_of": "remove", "attached_to": "remove"}},
+		{"id": "break_crate", "source": "crate", "trigger": "split", "result": "plank", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "remove", "on_top_of": "remove", "attached_to": "remove"}, "by_products": [{"result": "stake", "quantity": "reset", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}}]},
+		{"id": "break_bottle", "source": "bottle", "trigger": "split", "result": "broken_mirror", "quantity": "drop", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "remove", "on_top_of": "remove", "attached_to": "remove"}}
+	],
+	"renewals": [
+		{"id": "berry_growth", "capacity_property": "bush_capacity", "progress_property": "renewal_progress", "seconds_empty_to_full": 900, "scarcity_threshold": 0.25, "max_multiplier": 1.5, "conditions": [{"condition": "rain", "without": 1.0, "with": 2.0}]},
+		{"id": "mussel_tide", "capacity_property": "tide_capacity", "progress_property": "renewal_progress", "seconds_empty_to_full": 700},
+		{"id": "egg_laying", "capacity_property": "nest_capacity", "progress_property": "renewal_progress", "cycle_property": "renewal_cycle", "chance": 0.35, "seconds_empty_to_full": 400},
+		{"id": "root_sprout", "capacity_property": "rain_root_capacity", "progress_property": "renewal_progress", "seconds_empty_to_full": 500, "conditions": [{"condition": "rain", "without": 0.0, "with": 1.0}]},
+		{"id": "spring_flow", "capacity_property": "spring_capacity", "progress_property": "renewal_progress", "seconds_empty_to_full": 400, "conditions": [{"condition": "rain", "without": 1.0, "with": 2.0}, {"condition": "dry", "without": 1.0, "with": 0.0}]},
+		{"id": "puddle_fill", "capacity_property": "puddle_capacity", "progress_property": "renewal_progress", "seconds_empty_to_full": 120, "conditions": [{"condition": "rain", "without": 0.0, "with": 1.0}]},
+		{"id": "dew_gather", "capacity_property": "dew_capacity", "progress_property": "renewal_progress", "cycle_property": "renewal_cycle", "chance": 0.5, "seconds_empty_to_full": 300, "conditions": [{"condition": "rain", "without": 1.0, "with": 0.0}]},
+		{"id": "vessel_rain_fill", "capacity_property": "rain_vessel_capacity", "progress_property": "renewal_progress", "seconds_empty_to_full": 100, "conditions": [{"condition": "rain", "without": 0.0, "with": 1.0}]}
+	],
+	"growth": [
+		{"id": "palm_coconut", "product": "green_coconut", "required_capability": "growth_substrate", "requirement": {"kind": "property_compare", "role": "subject", "property": "grows", "op": "==", "value": "coconut"}, "progress_property": "coconut_progress", "cycle_property": "coconut_cycle", "seconds_per_attempt": 300, "chance": 0.6, "relation": "on_top_of", "max_per_host": 3, "max_per_place": 4},
+		{"id": "palm_frond_fall", "product": "palm_frond", "required_capability": "growth_substrate", "requirement": {"kind": "property_compare", "role": "subject", "property": "grows", "op": "==", "value": "frond"}, "progress_property": "frond_progress", "cycle_property": "frond_cycle", "seconds_per_attempt": 350, "chance": 0.7, "relation": "on_top_of", "max_per_host": 3, "max_per_place": 4},
+		{"id": "log_mushroom", "product": "mushroom", "required_capability": "growth_substrate", "requirement": {"kind": "property_compare", "role": "subject", "property": "grows", "op": "==", "value": "mushroom"}, "progress_property": "mushroom_progress", "cycle_property": "mushroom_cycle", "seconds_per_attempt": 250, "chance": 0.6, "conditions": [{"condition": "rain", "without": 0.2, "with": 1.0}], "relation": "on_top_of", "max_per_host": 2, "max_per_place": 3},
+		{"id": "stump_red_mushroom", "product": "red_mushroom", "required_capability": "growth_substrate", "requirement": {"kind": "property_compare", "role": "subject", "property": "grows", "op": "==", "value": "red_mushroom"}, "progress_property": "red_mushroom_progress", "cycle_property": "red_mushroom_cycle", "seconds_per_attempt": 350, "chance": 0.5, "conditions": [{"condition": "rain", "without": 0.2, "with": 1.0}], "relation": "on_top_of", "max_per_host": 2, "max_per_place": 2},
+		{"id": "tide_driftwood", "product": "driftwood", "required_capability": "growth_substrate", "requirement": {"kind": "property_compare", "role": "subject", "property": "grows", "op": "==", "value": "drift"}, "progress_property": "drift_progress", "cycle_property": "drift_cycle", "seconds_per_attempt": 150, "chance": 0.6, "conditions": [{"condition": "storm", "without": 0.2, "with": 1.0}], "relation": "on_top_of", "max_per_host": 4, "max_per_place": 5}
+	],
+	"weather": [
+		{"id": "clear", "min_duration": 180, "max_duration": 360, "conditions": {"rain": 0.0, "storm": 0.0, "dry": 0.0}},
+		{"id": "rain", "min_duration": 90, "max_duration": 200, "conditions": {"rain": 1.0}},
+		{"id": "storm", "min_duration": 60, "max_duration": 120, "conditions": {"rain": 1.0, "storm": 1.0}},
+		{"id": "drought", "min_duration": 200, "max_duration": 400, "conditions": {"rain": 0.0, "dry": 1.0}}
+	],
+	"weather_transitions": [
+		{"from": "clear", "to": "rain", "weight": 3.0},
+		{"from": "clear", "to": "drought", "weight": 1.0},
+		{"from": "clear", "to": "storm", "weight": 1.0, "event": "storm_broke"},
+		{"from": "rain", "to": "clear", "weight": 3.0},
+		{"from": "rain", "to": "storm", "weight": 1.0, "event": "storm_broke"},
+		{"from": "storm", "to": "rain"},
+		{"from": "drought", "to": "clear"}
+	],
+	"environmental_responses": [
+		{"id": "rain_wears_cover", "condition": "rain", "target_property": "integrity", "rate": -0.0004, "required_capability": "covering"},
+		{"id": "storm_tears_cover", "condition": "storm", "target_property": "integrity", "rate": -0.002, "required_capability": "covering"}
+	],
+	"relation_failures": [
+		{"id": "worn_part_gives_way", "relation": "attached_to", "monitored_property": "integrity", "threshold": 0.5, "compare": "<="}
+	],
+	"exposures": [
+		{"need": "comfort", "condition": "rain", "per_second": 0.01, "recover_per_second": 0.003, "unless_capability": "covering"}
+	],
+	"actors": [
+		{"id": "gull_thief", "default_mode": "idle", "acts": [{"id": "gull_pecks_food", "resolution": "snatch_default", "wants": ["edible", "graspable"], "every": 45.0}]},
+		{"id": "gerald_hoarder", "default_mode": "idle", "acts": [{"id": "gerald_takes_thing", "resolution": "snatch_default", "wants": ["graspable"], "every": 150.0, "takes_attached": true}]}
+	],
+	"need_reliefs": [
+		{"need": "energy", "action": "rest", "event": "rested", "amount": 0.55},
+		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"},
+		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
+		{"need": "stimulation", "action": "strike", "event": "split_open", "amount": 0.5},
+		{"need": "stimulation", "action": "tap", "event": "tapped", "amount": 0.12},
+		{"need": "stimulation", "action": "talk_to", "event": "talked", "amount": 0.15},
+		{"need": "stimulation", "action": "lick", "event": "licked", "amount": 0.1},
+		{"need": "stimulation", "action": "balance_on_head", "event": "balanced", "amount": 0.18},
+		{"need": "stimulation", "action": "shake", "event": "shaken", "amount": 0.2},
+		{"need": "stimulation", "action": "look_into", "event": "gazed", "amount": 0.18},
+		{"need": "stimulation", "action": "drape_on_head", "event": "draped", "amount": 0.15},
+		{"need": "stimulation", "action": "drive_in", "event": "driven_in", "amount": 0.12},
+		{"need": "stimulation", "action": "spread", "event": "spread_out", "amount": 0.12},
+		{"need": "stimulation", "action": "lash", "event": "lashed_on", "amount": 0.12},
+		{"need": "stimulation", "action": "set_out", "event": "set_out_done", "amount": 0.12}
+	],
+	"weakenings": [
+		{"action": "eat", "event": "felt_sick", "amount": 0.2},
+		{"need": "hunger", "at": 0.999, "per_second": 0.00084},
+		{"need": "thirst", "at": 0.999, "per_second": 0.0012}
+	],
+	"emotions": [
+		{"id": "fear", "fade_seconds": 180, "appraisals": [{"appraisal": "harm_expected", "intensity": 0.8}], "responses": [{"response": "avoid", "from": 0.4}]},
+		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched", "attempt_missed", "found_nothing"], "after": 2}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}, {"appraisal": "suspected_of_taking", "intensity": 0.55}], "responses": [{"response": "confront", "from": 0.35}]},
+		{"id": "joy", "fade_seconds": 120, "appraisals": [{"appraisal": "goal_reached_after_effort", "intensity": 0.7}, {"appraisal": "better_than_expected", "intensity": 0.6}], "responses": [{"response": "repeat", "from": 0.4}, {"response": "celebrate", "from": 0.5}]}
+	],
+	"projects": [
+		{"id": "rain_shelter", "outcome": "comfort", "serves": "comfort", "assembly": "shelter_frame", "requires_known": [{"action": "drive_in", "event": "driven_in"}, {"action": "spread", "event": "spread_out"}, {"action": "lash", "event": "lashed_on"}], "stages": [["shelter_post_a", "shelter_post_b"], ["shelter_roof"], ["shelter_tie"]]},
+		{"id": "rain_catch", "outcome": "utility", "serves": "thirst", "assembly": "rain_collector", "requires_known": [{"action": "set_out", "event": "set_out_done"}, {"action": "spread", "event": "spread_out"}], "stages": [["collector_post"], ["collector_funnel"], ["collector_vessel"]]},
+		{"id": "sleeping_place", "outcome": "comfort", "serves": "energy", "assembly": "bed", "requires_known": [{"action": "spread", "event": "spread_out"}], "stages": [["bed_frame"], ["bed_mat"], ["bed_cushion"]]},
+		{"id": "food_rack", "outcome": "utility", "serves": "hunger", "assembly": "drying_rack", "requires_known": [{"action": "lash", "event": "lashed_on"}, {"action": "drive_in", "event": "driven_in"}], "stages": [["rack_leg_a", "rack_leg_b"], ["rack_line"]]},
+		{"id": "beach_guardian", "outcome": "belief", "assembly": "scarecrow", "requires_known": [{"action": "drive_in", "event": "driven_in"}, {"action": "drape_on_head", "event": "draped"}], "stages": [["scarecrow_pole"], ["scarecrow_garb"], ["scarecrow_charm"]]},
+		{"id": "shiny_ornament", "outcome": "belief", "assembly": "shore_ornament", "requires_known": [{"action": "look_into", "event": "gazed"}], "stages": [["ornament_stick"], ["ornament_shine"], ["ornament_tie"]]}
+	],
+	"scenario": {
+		"name": "decision_study_island",
+		"gameplay_seed": 2025,
+		"wilson_place": "beach",
+		"knowledge": [
+			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.4},
+			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3}
+		],
+		"placements": [
+			{"id": "bush_1", "type": "berry_bush", "place": "beach", "quantity": 6},
+			{"id": "mussels_1", "type": "mussel_rock", "place": "beach", "quantity": 4},
+			{"id": "nest_1", "type": "egg_nest", "place": "beach", "quantity": 1},
+			{"id": "roots_1", "type": "root_patch", "place": "beach", "quantity": 3},
+			{"id": "mushroom_1", "type": "mushroom", "place": "beach"},
+			{"id": "red_mushroom_1", "type": "red_mushroom", "place": "beach"},
+			{"id": "coconut_1", "type": "green_coconut", "place": "beach"},
+			{"id": "coconut_2", "type": "green_coconut", "place": "beach"},
+
+			{"id": "spring_1", "type": "spring", "place": "beach", "quantity": 4},
+			{"id": "puddle_1", "type": "rain_puddle", "place": "beach", "quantity": 2},
+			{"id": "dew_1", "type": "dew_leaf", "place": "beach", "quantity": 1},
+
+			{"id": "shell_bowl_1", "type": "shell_bowl", "place": "beach", "quantity": 0},
+			{"id": "husk_cup_1", "type": "husk_cup", "place": "beach", "quantity": 0},
+			{"id": "gourd_1", "type": "gourd", "place": "beach", "quantity": 1},
+			{"id": "bottle_1", "type": "bottle", "place": "beach", "quantity": 0},
+			{"id": "crate_1", "type": "crate", "place": "beach", "quantity": 1},
+
+			{"id": "driftwood_1", "type": "driftwood", "place": "beach"},
+			{"id": "plank_1", "type": "plank", "place": "beach"},
+			{"id": "stake_1", "type": "stake", "place": "beach"},
+			{"id": "pole_1", "type": "pole", "place": "beach"},
+			{"id": "pole_2", "type": "pole", "place": "beach"},
+			{"id": "vine_1", "type": "fiber_vine", "place": "beach"},
+			{"id": "rope_1", "type": "rope", "place": "beach"},
+			{"id": "frond_1", "type": "palm_frond", "place": "beach"},
+			{"id": "thatch_1", "type": "thatch_bundle", "place": "beach"},
+			{"id": "sail_1", "type": "sailcloth", "place": "beach"},
+			{"id": "blanket_1", "type": "blanket_scrap", "place": "beach"},
+			{"id": "flat_stone_1", "type": "flat_stone", "place": "beach"},
+			{"id": "stone_1", "type": "round_stone", "place": "beach"},
+
+			{"id": "buoy_1", "type": "buoy", "place": "beach"},
+			{"id": "bell_1", "type": "ship_bell", "place": "beach"},
+			{"id": "mirror_1", "type": "broken_mirror", "place": "beach"},
+			{"id": "boot_1", "type": "old_boot", "place": "beach"},
+			{"id": "map_1", "type": "torn_map", "place": "beach"},
+			{"id": "hat_1", "type": "old_hat", "place": "beach"},
+			{"id": "pipe_1", "type": "pipe_salvage", "place": "beach"},
+			{"id": "coin_1", "type": "old_coin", "place": "beach"},
+			{"id": "ball_1", "type": "leather_ball", "place": "beach"},
+			{"id": "conch_1", "type": "conch", "place": "beach"},
+			{"id": "feather_1", "type": "feather", "place": "beach"},
+
+			{"id": "palm_1", "type": "coconut_palm", "place": "beach"},
+			{"id": "palm_2", "type": "frond_palm", "place": "beach"},
+			{"id": "log_1", "type": "rotten_log", "place": "beach"},
+			{"id": "stump_1", "type": "old_stump", "place": "beach"},
+			{"id": "tideline_1", "type": "tideline", "place": "beach"},
+
+			{"id": "gull_1", "type": "gull", "place": "beach", "actor": "gull_thief", "mode": "idle"},
+			{"id": "gerald_1", "type": "gerald", "place": "beach", "actor": "gerald_hoarder", "mode": "idle"}
+		]
+	}
+}
