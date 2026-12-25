@@ -15,6 +15,8 @@ enum Kind {
 
 var kind: int
 var id
+## Kind and id never change after construction.
+var _key: StringName = &""
 
 
 func _init(p_kind: int, p_id = null) -> void:
@@ -37,11 +39,9 @@ func _init(p_kind: int, p_id = null) -> void:
 
 
 func key() -> StringName:
-	match kind:
-		Kind.WILSON:
-			return &"wilson"
-		_:
-			return StringName("%s:%s" % [kind_name(), String(id.value)])
+	if _key == &"":
+		_key = &"wilson" if kind == Kind.WILSON else StringName("%s:%s" % [kind_name(), String(id.value)])
+	return _key
 
 
 func sort_key() -> String:

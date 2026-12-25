@@ -5,12 +5,17 @@ extends RefCounted
 ## become persistent world identity.
 
 var _values: Dictionary = {}
+## Derived from _values; bind() drops them.
+var _names: Array[StringName] = []
+var _key := ""
+var _derived := false
 
 
 func bind(role_name: StringName, subject) -> void:
 	assert(role_name != &"", "RoleBinding role cannot be empty")
 	assert(subject != null, "RoleBinding subject cannot be null")
 	_values[role_name] = subject
+	_derived = false
 
 
 func has(role_name: StringName) -> bool:
@@ -29,16 +34,22 @@ func duplicate_binding():
 
 
 func role_names() -> Array[StringName]:
-	var result: Array[StringName] = []
-	for role_name in _values.keys():
-		result.append(role_name)
-	result.sort_custom(func(a, b): return String(a) < String(b))
-	return result
+	_derive()
+	return _names.duplicate()
 
 
 func stable_key() -> String:
+	_derive()
+	return _key
+
+
+func _derive() -> void:
+	if _derived:
+		return
+	_names.assign(_values.keys())
+	_names.sort_custom(func(a, b): return String(a) < String(b))
 	var parts: Array[String] = []
-	for role_name in role_names():
-		var subject = _values[role_name]
-		parts.append("%s=%s" % [String(role_name), subject.sort_key()])
-	return "|".join(parts)
+	for role_name in _names:
+		parts.append("%s=%s" % [String(role_name), _values[role_name].sort_key()])
+	_key = "|".join(parts)
+	_derived = true

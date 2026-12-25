@@ -18,6 +18,9 @@ var _ledger
 var _drives
 var _content
 var _actor_role: StringName
+## capability -> the acts that need it and nothing else of one thing, from the
+## sealed content, derived on first use.
+var _uses: Dictionary = {}
 
 
 func _init(ledger, drives, content, actor_role: StringName = &"actor") -> void:
@@ -39,8 +42,8 @@ func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, belie
 	if pressing.is_empty():
 		return []
 	var best := {}
-	for line in _ledger.hunches():
-		if line.action != action or not line.effect.begins_with(ExperienceLedger.GIVES):
+	for line in _ledger.hunches_of(action):
+		if not line.effect.begins_with(ExperienceLedger.GIVES):
 			continue
 		var given := StringName(line.effect.trim_prefix(ExperienceLedger.GIVES))
 		# With one in front of him that shows it already, there is nothing to gain.
@@ -67,15 +70,22 @@ func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, belie
 func _best_use(capability: StringName, need_id: StringName) -> Dictionary:
 	var effect := ExperienceLedger.FEELS + String(need_id)
 	var result := {}
-	for action in _content.action_definitions():
-		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
-		if roles.size() != 1 \
-				or FeatureCues.required_labels(action.requirements).keys() != [FeatureCues.label(roles[0], capability)]:
-			continue
-		var name: StringName = action.id.value
+	for name in _acts_using(capability):
 		var chance: float = _ledger.predict(name, effect, [HunchTable.BASE])
 		var share := Rules.deficit_share(_drives.value(need_id), _ledger.hunch_size(name, effect))
 		var value := Rules.need_relief(Rules.pressure(_drives.urgency(need_id)), share, chance)
 		if value > 0.0 and (result.is_empty() or value > result.value):
 			result = {"via": name, "value": value, "chance": chance, "share": share}
 	return result
+
+
+func _acts_using(capability: StringName) -> Array:
+	if not _uses.has(capability):
+		var names: Array = []
+		for action in _content.action_definitions():
+			var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+			if roles.size() == 1 \
+					and FeatureCues.required_labels(action.requirements).keys() == [FeatureCues.label(roles[0], capability)]:
+				names.append(action.id.value)
+		_uses[capability] = names
+	return _uses[capability]

@@ -8,7 +8,6 @@ extends RefCounted
 
 const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
-const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const Possession = preload("res://src/domain/world/possession.gd")
@@ -25,6 +24,9 @@ var _content
 var _beliefs
 var _self_state
 var _actor_role: StringName
+## relation -> [resolution, action, role] of the authored acts that would make him
+## hold one participant by it, from the sealed content, derived on first use.
+var _fetches: Dictionary = {}
 
 
 func _init(content, beliefs, self_state, actor_role: StringName = &"actor") -> void:
@@ -37,7 +39,8 @@ func _init(content, beliefs, self_state, actor_role: StringName = &"actor") -> v
 
 ## Steps of the activity, or null when the act is not attemptable as he believes.
 func steps_for(action, resolution, bindings, evaluator):
-	if _already_done(resolution, bindings) or _believed_taken(bindings) or _believed_in_place(resolution, bindings):
+	if _already_done(resolution, bindings) or _believed_taken(bindings) \
+			or _believed_in_place(resolution, bindings, evaluator.believed()):
 		return null
 	var fetched: Array = []
 	var steps: Array = []
@@ -94,22 +97,30 @@ static func tiredness(drives, body) -> float:
 
 ## An authored resolution whose effect makes him hold its single participant.
 func _fetch_for(relation: StringName, subject, evaluator):
-	for resolution in _content.action_resolution_definitions():
-		var action = _content.get_action_definition(resolution.action_id)
-		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
-		if roles.size() != 1:
-			continue
-		var creates: bool = resolution.effects.any(func(effect):
-			return effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.subject_role == roles[0] \
-				and effect.object_role == _actor_role and effect.semantic_id.value == relation
-		)
-		if not creates:
-			continue
+	for offered in _fetching(relation):
 		var bindings = RoleBinding.new()
-		bindings.bind(roles[0], subject)
-		if evaluator.evaluate(action.requirements, bindings) == Evaluator.Truth.TRUE:
-			return resolution
+		bindings.bind(offered[2], subject)
+		if evaluator.evaluate(offered[1].requirements, bindings) == Evaluator.Truth.TRUE:
+			return offered[0]
 	return null
+
+
+func _fetching(relation: StringName) -> Array:
+	if not _fetches.has(relation):
+		var found: Array = []
+		for resolution in _content.action_resolution_definitions():
+			var action = _content.get_action_definition(resolution.action_id)
+			var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+			if roles.size() != 1:
+				continue
+			var creates: bool = resolution.effects.any(func(effect):
+				return effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.subject_role == roles[0] \
+					and effect.object_role == _actor_role and effect.semantic_id.value == relation
+			)
+			if creates:
+				found.append([resolution, action, roles[0]])
+		_fetches[relation] = found
+	return _fetches[relation]
 
 
 ## He believes someone else has a participant in hand.
@@ -122,11 +133,11 @@ func _believed_taken(bindings) -> bool:
 
 ## The act would take up a thing he believes is a part of a site, which the World
 ## refuses: he does not tug at what stands.
-func _believed_in_place(resolution, bindings) -> bool:
+func _believed_in_place(resolution, bindings, believed) -> bool:
 	for effect in resolution.effects:
 		if effect.kind == ActionEffect.Kind.CREATE_RELATION and bindings.has(effect.subject_role) \
 				and RelationTypes.has_trait(effect.semantic_id.value, RelationType.EXCLUSIVE_INVENTORY) \
-				and BelievedWorld.new(_beliefs).is_bound(bindings.get_subject(effect.subject_role)):
+				and believed.is_bound(bindings.get_subject(effect.subject_role)):
 			return true
 	return false
 

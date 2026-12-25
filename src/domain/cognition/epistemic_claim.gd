@@ -28,6 +28,8 @@ var semantic_id
 var value: Variant = null
 var object = null
 var role_name: StringName = &""
+## A claim is immutable: its identity is derived once.
+var _key: StringName = &""
 
 
 func _init(
@@ -110,6 +112,12 @@ func referenced_subjects() -> Array:
 
 
 func key() -> StringName:
+	if _key == &"":
+		_key = _derive_key()
+	return _key
+
+
+func _derive_key() -> StringName:
 	match kind:
 		Kind.PROPERTY:
 			return StringName("property|%s|%s|%s" % [subject.sort_key(), semantic_id.sort_key(), SemanticValueKey.canonical(value)])

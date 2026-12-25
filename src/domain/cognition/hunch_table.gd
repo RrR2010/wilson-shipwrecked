@@ -47,6 +47,10 @@ class Line:
 
 
 var _lines: Dictionary = {}
+## Reconstructible order of _lines, dropped whenever a line is added or removed.
+var _sorted: Array = []
+var _sorted_by_action: Dictionary = {}
+var _indexed := false
 
 
 static func key_of(action: StringName, effect: String) -> String:
@@ -60,14 +64,26 @@ func line(action: StringName, effect: String) -> Line:
 
 ## Lines of one act, in effect order.
 func lines_of(action: StringName) -> Array:
-	return lines().filter(func(held): return held.action == action)
+	_index()
+	return _sorted_by_action.get(action, []).duplicate()
 
 
 ## Stable key order. Read-only use.
 func lines() -> Array:
+	_index()
+	return _sorted.duplicate()
+
+
+func _index() -> void:
+	if _indexed:
+		return
 	var keys: Array = _lines.keys()
 	keys.sort()
-	return keys.map(func(key): return _lines[key])
+	_sorted = keys.map(func(key): return _lines[key])
+	_sorted_by_action = {}
+	for held in _sorted:
+		_sorted_by_action.get_or_add(held.action, []).append(held)
+	_indexed = true
 
 
 func open(action: StringName, effect: String) -> Line:
@@ -78,6 +94,7 @@ func open(action: StringName, effect: String) -> Line:
 		held.action = action
 		held.effect = effect
 		_lines[key] = held
+		_indexed = false
 	return held
 
 
@@ -117,6 +134,7 @@ func trim() -> void:
 				victim = key
 				worst = held
 		_lines.erase(victim)
+		_indexed = false
 
 
 func to_record() -> Array:
@@ -134,6 +152,7 @@ func to_record() -> Array:
 
 func restore(records: Array) -> MutationResult:
 	_lines.clear()
+	_indexed = false
 	for saved in records:
 		var key := key_of(StringName(saved["action"]), String(saved["effect"]))
 		if _lines.has(key):

@@ -47,7 +47,11 @@ func process(perception_result) -> Dictionary:
 	for perceptual_evidence in perception_result.evidence:
 		var derived: Array
 		if _reconciliation != null:
-			derived = _reconciliation.derive(perceptual_evidence, _belief_store.entries())
+			# Only beliefs about the same subject can be the same mutable fact.
+			var claim = perceptual_evidence.claim
+			derived = _reconciliation.derive(
+				perceptual_evidence, [] if claim == null else _belief_store.entries_about(claim.subject)
+			)
 		else:
 			derived = _learner.derive(perceptual_evidence)
 		for belief_evidence in derived:

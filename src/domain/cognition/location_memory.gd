@@ -56,9 +56,13 @@ func apply_coverages(coverages: Array) -> Array:
 	var newly_missing: Array = []
 	if coverages.is_empty():
 		return newly_missing
+	# Only a look at the remembered location can contradict it.
+	var looks := {}
+	for coverage in coverages:
+		looks.get_or_add(coverage.scope.key(), []).append(coverage)
 	for entry in _beliefs.location_entries():
 		var claim = entry.proposition.claim
-		if not entry.missing and coverages.any(func(coverage): return coverage.contradicts(claim)):
+		if not entry.missing and looks.get(claim.object.key(), []).any(func(coverage): return coverage.contradicts(claim)):
 			entry.missing = true
 			newly_missing.append(claim.subject)
 	newly_missing.sort_custom(func(a, b): return a.sort_key() < b.sort_key())

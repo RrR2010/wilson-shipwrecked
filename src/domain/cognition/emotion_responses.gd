@@ -24,6 +24,20 @@ static func concerns(state, response: StringName, action, bindings, kinds: Dicti
 	return same_individual
 
 
+## False only when called_for() is empty for this act whatever its participants.
+static func may_call_for(emotions, content, action) -> bool:
+	for state in emotions.active():
+		var definition = content.get_emotion_definition(state.emotion)
+		if definition == null or state.answered:
+			continue
+		for response in EmotionDefinition.RESPONSES:
+			if not definition.responses.has(response) or state.intensity() < float(definition.responses[response]):
+				continue
+			if (action.id.value == state.action) if response == EmotionDefinition.REPEAT else action.responses.has(response):
+				return true
+	return false
+
+
 ## Emotions strong enough to call for this act and not yet answered:
 ## [state, response] pairs in stable order.
 static func called_for(emotions, content, action, bindings, kinds: Dictionary) -> Array:

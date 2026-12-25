@@ -49,10 +49,11 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 	var change = AgendaChange.new()
 	var wants: Array = [] if _agenda == null else _agenda.wants()
 	var overwhelming := AgendaPolicy.overwhelming_needs(mind.inputs["need_urgencies"], _need_set.boredom_ids())
+	var offered := AgendaPolicy.by_key(candidates)
 	var kept: Array = []
 	var overcome: bool = _emotions != null and _emotions.strongest() >= Rules.OVERWHELMING - Rules.COMPARISON_EPSILON
 	for want in wants:
-		var offers := AgendaPolicy.offers_of(candidates, want.key())
+		var offers := AgendaPolicy.offers_of(offered, want.key())
 		if not AgendaPolicy.serves(offers, overwhelming):
 			change.drops.append([want.key(), &"overwhelming_need"])
 		elif overcome and not AgendaPolicy.answers_emotion(offers):
@@ -60,11 +61,11 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 		else:
 			kept.append(want)
 	for candidate in candidates:
-		var offers := AgendaPolicy.offers_of(candidates, candidate.stable_key())
+		var offers := AgendaPolicy.offers_of(offered, candidate.stable_key())
 		if not AgendaPolicy.serves(offers, overwhelming) or (overcome and not AgendaPolicy.answers_emotion(offers)):
 			change.refused[candidate.stable_key()] = true
-	var offers: Array = candidates + AgendaPolicy.reminders(kept, candidates)
-	var left_recently := AgendaPolicy.just_left(kept, candidates)
+	var offers: Array = candidates + AgendaPolicy.reminders(kept, offered)
+	var left_recently := AgendaPolicy.just_left(kept, offered)
 
 	if current == null:
 		last_record = _core.what_now(offers, mind, _random, &"", 0, left_recently)
@@ -93,7 +94,7 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 		return _result(null, &"keep", change)
 	if _agenda != null:
 		change.left = AgendaPolicy.want_for(
-			running, AgendaWant.JUMPED_FROM, last_record.current_worth, AgendaPolicy.offers_of(candidates, key)
+			running, AgendaWant.JUMPED_FROM, last_record.current_worth, AgendaPolicy.offers_of(offered, key)
 		)
 	return _result(last_record.winner, &"switch", change)
 

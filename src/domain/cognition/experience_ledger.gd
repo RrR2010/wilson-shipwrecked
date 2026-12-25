@@ -81,6 +81,9 @@ class Entry:
 
 
 var _entries: Dictionary = {}
+## Reconstructible order of _entries, dropped whenever one is added or removed.
+var _sorted: Array = []
+var _indexed := false
 ## Seconds since something was new to him.
 var _since_new: float = 0.0
 var _hunches := HunchTable.new()
@@ -224,6 +227,11 @@ func hunch_size(action: StringName, effect: String) -> float:
 	return 0.0 if line == null else line.expected_size()
 
 
+## The lines of one act, in effect order. Read-only use.
+func hunches_of(action: StringName) -> Array:
+	return _hunches.lines_of(action)
+
+
 ## True when something good or new is suggested by at least `threshold`. A
 ## suspected harm makes nothing seem more familiar.
 func has_hunch(action: StringName, cues: Array, threshold: float) -> bool:
@@ -256,9 +264,12 @@ func entry(action: StringName, kinds: Dictionary) -> Entry:
 
 ## Stable key order. Read-only use.
 func entries() -> Array:
-	var keys: Array = _entries.keys()
-	keys.sort()
-	return keys.map(func(key): return _entries[key])
+	if not _indexed:
+		var keys: Array = _entries.keys()
+		keys.sort()
+		_sorted = keys.map(func(key): return _entries[key])
+		_indexed = true
+	return _sorted.duplicate()
 
 
 func entry_count() -> int:
@@ -296,6 +307,7 @@ func to_record() -> Dictionary:
 
 func restore(record: Dictionary) -> MutationResult:
 	_entries.clear()
+	_indexed = false
 	_since_new = clampf(float(record.get("since_new", 0.0)), 0.0, AGE_CAP)
 	for saved in record.get("entries", []):
 		var entry := Entry.new()
@@ -321,6 +333,7 @@ func restore(record: Dictionary) -> MutationResult:
 		if _entries.has(key):
 			return MutationResult.failure(&"duplicate_experience_entry", [key])
 		_entries[key] = entry
+		_indexed = false
 	_evict()
 	var hunches := _hunches.restore(record.get("hunches", []))
 	if not hunches.ok:
@@ -336,6 +349,7 @@ func _entry_for(action: StringName, kinds: Dictionary) -> Entry:
 		entry.action = action
 		entry.kinds = kinds.duplicate()
 		_entries[key] = entry
+		_indexed = false
 	return entry
 
 
@@ -357,6 +371,7 @@ func _evict() -> void:
 				victim = key
 				victim_entry = candidate
 		_entries.erase(victim)
+		_indexed = false
 
 
 func _less_worth_keeping(a: Entry, a_key: String, b: Entry, b_key: String) -> bool:

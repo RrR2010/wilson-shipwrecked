@@ -22,6 +22,8 @@ var _subjects: Dictionary = {}
 var _properties: Dictionary = {}
 var _relations: Dictionary = {}
 var _quantities: Dictionary = {}
+## known_subjects() of this snapshot, derived on first use.
+var _known = null
 
 
 func _init(belief_store) -> void:
@@ -44,9 +46,11 @@ func _init(belief_store) -> void:
 
 ## Subjects whose kind he has perceived, in stable order.
 func known_subjects() -> Array:
-	var keys: Array = _subjects.keys().filter(func(key): return kind_of(_subjects[key]) != &"")
-	keys.sort_custom(func(a, b): return String(a) < String(b))
-	return keys.map(func(key): return _subjects[key])
+	if _known == null:
+		var keys: Array = _subjects.keys().filter(func(key): return kind_of(_subjects[key]) != &"")
+		keys.sort_custom(func(a, b): return String(a) < String(b))
+		_known = keys.map(func(key): return _subjects[key])
+	return _known.duplicate()
 
 
 func kind_of(subject) -> StringName:

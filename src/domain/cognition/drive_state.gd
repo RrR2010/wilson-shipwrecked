@@ -27,7 +27,8 @@ var _felt: Dictionary = {}
 func _init(initial_values: Dictionary = {}, need_set = null) -> void:
 	_need_ids = (need_set if need_set != null else NeedSet.core()).ids()
 	for drive_id in initial_values:
-		assert(_need_ids.has(drive_id), "Unknown drive: %s" % String(drive_id))
+		if not _need_ids.has(drive_id):
+			assert(false, "Unknown drive: %s" % String(drive_id))
 	for drive_id in _need_ids:
 		var value := float(initial_values.get(drive_id, 0.0))
 		assert(is_finite(value), "Drive values must be finite")
@@ -149,4 +150,5 @@ func _band_with_hysteresis(previous_band: int, drive_value: float) -> int:
 
 
 func _assert_drive(drive_id: StringName) -> void:
-	assert(_values.has(drive_id), "Unknown drive: %s" % String(drive_id))
+	if not _values.has(drive_id):
+		assert(false, "Unknown drive: %s" % String(drive_id))

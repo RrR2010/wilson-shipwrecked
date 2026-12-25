@@ -83,8 +83,9 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 func generate(_perception_result = null) -> Array:
 	var believed = BelievedWorld.new(_beliefs)
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
-	var subjects: Array = Planner.rotate(_planner.at_hand(believed), MAX_SUBJECTS, _random.decision_number)
 	var result: Array = []
+	var present: Array = _planner.at_hand(believed)
+	var subjects: Array = Planner.rotate(present, MAX_SUBJECTS, _random.decision_number)
 	for action in _content.action_definitions():
 		var resolution = _resolution_of(action.id)
 		if resolution == null or _uncalled(action):
@@ -96,7 +97,7 @@ func generate(_perception_result = null) -> Array:
 			if plan != null:
 				plans.append([bindings, plan])
 		var offered: Array = Planner.rotate(plans, MAX_BINDINGS_PER_ACTION, _random.decision_number)
-		offered.append_array(_answers(action, resolution, roles, believed, evaluator, offered))
+		offered.append_array(_answers(action, resolution, roles, believed, evaluator, offered, present))
 		for planned in offered:
 			result.append(_candidate(action, planned[0], planned[1], believed))
 	return result
@@ -109,14 +110,14 @@ func _uncalled(action) -> bool:
 
 
 ## What an emotion calls for is never lost to the caps: the act on its subject.
-func _answers(action, resolution, roles: Array, believed, evaluator, offered: Array) -> Array:
+func _answers(action, resolution, roles: Array, believed, evaluator, offered: Array, present: Array) -> Array:
 	var result: Array = []
-	if _emotions == null or _emotions.active().is_empty() or roles != [Responses.TARGET]:
+	if _emotions == null or roles != [Responses.TARGET] or not Responses.may_call_for(_emotions, _content, action):
 		return result
 	var seen := {}
 	for planned in offered:
 		seen[planned[0].stable_key()] = true
-	for subject in _planner.at_hand(believed):
+	for subject in present:
 		var bindings = RoleBinding.new()
 		bindings.bind(Responses.TARGET, subject)
 		if seen.has(bindings.stable_key()):
