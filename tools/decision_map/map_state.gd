@@ -1,0 +1,262 @@
+extends RefCounted
+
+## Builds the states of the decision map. Every state is a fresh owner set from the
+## common scenario bootstrap; a history situation only supplies bootstrap seeds.
+## What he knows of comes from one pass of real perception and learning; what he has
+## lived is a ledger filled through its own record/teach commands. Nothing else is
+## written to an owner and no time passes in the World.
+
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
+const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
+const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
+const DeterministicScenarioBootstrapService = preload("res://src/application/bootstrap/deterministic_scenario_bootstrap_service.gd")
+const DeterministicScenarioDefinition = preload("res://src/application/bootstrap/deterministic_scenario_definition.gd")
+const BeliefBootstrapSeed = preload("res://src/application/bootstrap/belief_bootstrap_seed.gd")
+const AssociationBootstrapSeed = preload("res://src/application/bootstrap/association_bootstrap_seed.gd")
+const StartingKnowledge = preload("res://src/application/bootstrap/starting_knowledge.gd")
+const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
+const BeliefReconciliationService = preload("res://src/domain/cognition/belief_reconciliation_service.gd")
+const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
+const CoarseSightPerceptionSource = preload("res://src/application/simulation/coarse_sight_perception_source.gd")
+const PerceivableTagClaimSource = preload("res://src/application/simulation/perceivable_tag_claim_source.gd")
+const SimulationStepContext = preload("res://src/application/simulation/simulation_step_context.gd")
+const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
+const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
+const ExperienceCandidateSource = preload("res://src/domain/cognition/experience_candidate_source.gd")
+const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
+const EmotionState = preload("res://src/domain/cognition/emotion_state.gd")
+const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
+
+
+## What Wilson holds is his own state, not a remembered fact.
+class Hands:
+	extends RefCounted
+	var _query
+
+	func _init(query) -> void:
+		_query = query
+
+	func holds(subject, relation_name: StringName) -> bool:
+		return not _query.find_relations(
+			preload("res://src/domain/core/domain_id.gd").relation_type(relation_name), subject, preload("res://src/domain/core/runtime_world_ref.gd").wilson()
+		).is_empty()
+
+
+var content
+var config: Dictionary
+var _text: String
+var _kinds := {}  # entity id -> entity type
+var _looks := {}  # history id -> belief seeds
+var _ledgers := {}  # history id -> ledger record
+
+
+## Returns "" or why the pack cannot be loaded.
+func load_pack(p_config: Dictionary) -> String:
+	config = p_config
+	var pack = JSON.parse_string(FileAccess.get_file_as_string(config["pack"]))
+	var profiles = JSON.parse_string(FileAccess.get_file_as_string(config["profiles_path"]))
+	if not (pack is Dictionary) or not (profiles is Dictionary):
+		return "cannot read the pack or the profiles"
+	pack["profiles"] = profiles["profiles"]
+	var only: Array = config.get("only_placements", [])
+	if not only.is_empty():
+		pack["scenario"]["placements"] = pack["scenario"]["placements"].filter(
+			func(record): return only.has(record["id"]))
+	for record in pack["scenario"]["placements"]:
+		_kinds[record["id"]] = record["type"]
+	_text = JSON.stringify(pack)
+	var loaded = ContentPackLoader.new().load_dictionary(pack)
+	if not loaded.ok:
+		return "content does not load: %s" % [loaded.diagnostics]
+	content = loaded.value
+	return ""
+
+
+func need_ids() -> Array:
+	return content.need_set().ids()
+
+
+## The traits of a profile, with the point's trait values over them.
+func traits_for(profile: StringName, values: Dictionary):
+	var authored = content.get_wilson_profile_definition(profile)
+	var record: Dictionary = authored.create_traits().to_record()
+	for name in record.keys():
+		if values.has(name):
+			record[name] = values[name]
+	return TraitProfile.from_record(record)
+
+
+## A bootstrapped run for one state: {owners, runtime, traits} or {failure}.
+## `state` is {history, profile, needs, vitality, monotony, weather, daylight,
+## emotions, traits}.
+func build(state: Dictionary) -> Dictionary:
+	var history: Dictionary = state.history
+	var layout = _layout()
+	var simulation = layout.simulation
+	simulation.traits = traits_for(state.profile, state.traits)
+	simulation.profile_knowledge = content.get_wilson_profile_definition(state.profile).knowledge
+	simulation.drive_values = {}
+	for need_id in state.needs:
+		simulation.drive_values[StringName(need_id)] = state.needs[need_id]
+	simulation.wilson_body_vitality = state.vitality
+	simulation.environment_weather = StringName(state.weather)
+	simulation.environment_daylight_phase = StringName(state.daylight)
+	simulation.belief_seeds = _look(history)
+	if history.get("felt_needs", false):
+		simulation.felt_needs = need_ids()
+	var record: Dictionary = _ledger_record(history).duplicate(true)
+	record["since_new"] = state.monotony * ExperienceLedger.MONOTONY_SECONDS
+	simulation.experience = record
+	simulation.emotion_seeds = state.emotions.map(_emotion)
+	simulation.association_seeds = history.get("associations", []).filter(
+		func(liked): return _kinds.has(liked["subject"])
+	).map(func(liked): return AssociationBootstrapSeed.new(_entity(liked["subject"]), liked["valence"], liked["attachment"], 1))
+	var boot = _bootstrap(layout, simulation)
+	if not boot.ok:
+		return {"failure": "%s %s" % [boot.code, boot.diagnostics]}
+	return {"owners": boot.owners, "runtime": boot.runtime, "traits": simulation.traits}
+
+
+func _layout():
+	var layout = ScenarioLayoutLoader.new().load_json(_text)
+	assert(layout.ok, "The map scenario does not load: %s" % [layout.diagnostics])
+	return layout.value
+
+
+func _bootstrap(layout, simulation):
+	return DeterministicScenarioBootstrapService.new().bootstrap(
+		DeterministicScenarioDefinition.new(layout.scenario_name, int(config["seed"]), simulation), content
+	)
+
+
+func _entity(id: String):
+	return RuntimeWorldRef.entity(DomainId.entity(StringName(id)))
+
+
+## Null subject: the emotion is about a kind.
+func _emotion(wanted: Dictionary):
+	var definition = content.get_emotion_definition(StringName(wanted["emotion"]))
+	var state = EmotionState.new()
+	state.emotion = definition.id
+	state.appraisal = StringName(wanted["appraisal"])
+	state.peak = wanted["intensity"]
+	state.fade = definition.fade_seconds
+	if wanted.has("subject"):
+		state.subject = _entity(wanted["subject"])
+		state.kind = StringName(_kinds.get(wanted["subject"], ""))
+	else:
+		state.kind = StringName(wanted["kind"])
+	state.action = StringName(wanted.get("action", ""))
+	state.harm = wanted.get("harm", 0.0)
+	return state
+
+
+## One look around through real perception and learning. A history with the
+## "handle" route also knows what things show only in the hand.
+func _look(history: Dictionary) -> Array:
+	var key: String = history["id"]
+	if _looks.has(key):
+		return _looks[key]
+	var layout = _layout()
+	var boot = _bootstrap(layout, layout.simulation)
+	assert(boot.ok, "The look around does not start: %s" % [boot.diagnostics])
+	var owners = boot.owners
+	var world = boot.runtime.world_query
+	var claims = PerceivableTagClaimSource.new(world, owners.entities, content)
+	var learner = BeliefLearningService.new()
+	var learning = BeliefLearningCoordinator.new(learner, owners.beliefs, BeliefReconciliationService.new(learner))
+	learning.process(CoarseSightPerceptionSource.new(world, owners.entities, claims, owners.beliefs).collect(
+		SimulationStepContext.new(&"map_look", 0.5, 0.5, null, [], [])))
+	var routes: Array = history.get("routes", ["look"])
+	if routes.has("handle"):
+		var subjects: Array = BelievedWorld.new(owners.beliefs).known_subjects()
+		var handled: Array = claims.collect(subjects, routes.map(func(route): return StringName(route)))
+		learning.process(PerceptionResult.new([], handled.map(
+			func(claim): return PerceptualEvidence.new(claim, 1.0, &"map_handled", &"vision")), []))
+	_looks[key] = owners.beliefs.entries().map(func(entry): return BeliefBootstrapSeed.new(
+		entry.proposition, entry.confidence, entry.evidence_count, entry.last_source_execution_id,
+		entry.last_modality, entry.observed_age, entry.missing, entry.searched))
+	return _looks[key]
+
+
+## An experienced history has tried every act on offer, with every kind, `tries`
+## times, and felt what the content declares.
+func _ledger_record(history: Dictionary) -> Dictionary:
+	var key: String = history["id"]
+	if _ledgers.has(key):
+		return _ledgers[key]
+	if not history.get("experienced", false):
+		_ledgers[key] = {}
+		return {}
+	var layout = _layout()
+	layout.simulation.belief_seeds = _look(history)
+	var boot = _bootstrap(layout, layout.simulation)
+	assert(boot.ok, "The history does not start: %s" % [boot.diagnostics])
+	var owners = boot.owners
+	var world = boot.runtime.world_query
+	var random = RunRandomState.new(int(config["seed"]))
+	var source = ExperienceCandidateSource.new(
+		owners.beliefs, owners.experience, owners.drives, content, Hands.new(world), random, 1.0, 1.0
+	)
+	var believed = BelievedWorld.new(owners.beliefs)
+	var offered := {}
+	for turn in range(int(config["enumeration"])):
+		random.decision_number = turn
+		for candidate in source.generate():
+			var kinds := {}
+			for role in candidate.bindings.role_names():
+				kinds[role] = believed.kind_of(candidate.bindings.get_subject(role))
+			var line := ExperienceLedger.key_of(candidate.intention_id.value, kinds)
+			if not offered.has(line):
+				offered[line] = [candidate, kinds]
+	var ledger = ExperienceLedger.new()
+	for hunch in StartingKnowledge.hunches(layout.simulation.knowledge, content):
+		ledger.seed_hunch(hunch["action"], hunch["effect"], hunch["cue"], hunch["weight"], hunch["size"])
+	var lines: Array = offered.keys()
+	lines.sort()
+	for turn in range(int(config["tries"])):
+		for line in lines:
+			_try(ledger, offered[line][0], offered[line][1], believed, world)
+	ledger.advance(float(config["rested_seconds"]))
+	_ledgers[key] = ledger.to_record()
+	return _ledgers[key]
+
+
+func _try(ledger, candidate, kinds: Dictionary, believed, world) -> void:
+	var action = content.get_action_definition_by_name(candidate.intention_id.value)
+	if action == null:
+		return
+	var event: StringName = &""
+	var harm := 0.0
+	for hurt in config.get("harmful", []):
+		if action.id.value == StringName(hurt["action"]) and candidate.bindings.has(&"target"):
+			var value = world.get_instance_property(candidate.bindings.get_subject(&"target"), DomainId.property(StringName(hurt["property"])))
+			if value != null and value >= hurt["at"]:
+				event = StringName(hurt["event"])
+				harm = hurt["harm"]
+	var relief := {}
+	for rule in content.need_relief_definitions():
+		if not rule.action_id.equals(action.id) or (event != &"" and rule.event_type.value != event):
+			continue
+		var drop: float = absf(rule.delta)
+		if rule.relief_property_id != null:
+			var value = world.get_instance_property(candidate.bindings.get_subject(rule.target_role), rule.relief_property_id)
+			drop = 0.0 if value == null else float(value)
+		if event == &"":
+			event = rule.event_type.value
+		if drop > 0.0:
+			relief[rule.drive_id] = drop
+	if event == &"":
+		for resolution in content.action_resolution_definitions():
+			if resolution.action_id.equals(action.id):
+				event = resolution.outcomes[0].event_type.value
+				break
+	if event == &"":
+		return
+	var cues: Array = FeatureCues.derive(action, candidate.bindings, believed, content, &"actor")
+	ledger.record(action.id.value, kinds, event, relief, harm)
+	ledger.teach(action.id.value, kinds, cues, {"relief": relief, "pressed": relief.keys(), "harm": harm})
