@@ -34,7 +34,7 @@ RESHAPE
 | 8 | The Missing Spoon | PASS | `spoon_utensil`, stable placement relations, expectation mismatch, player relocation | Expected location is belief/habit semantics. |
 | 9 | The Benefactor | PASS | project material roles, interventions, presence trust/dependency/expectation | No gifted-resource state. |
 | 10 | The Traitorous Fire | PASS | `project.fire_site`, persistent site identity, fire process, association/history | Fire lifecycle remains environment/world truth. |
-| 11 | Gerald | PASS | `animal.crab_recurring`, persistent `EntityId`, shallow actor steal/carry activity | Rivalry is Wilson cognition. |
+| 11 | Gerald | PASS | `animal.bird_recurring`, persistent `EntityId`, shallow actor steal/carry activity | Rivalry is Wilson cognition. |
 | 12 | Victory Lap | PASS | recurring crab, food, `terrain.shallow_hole`, movement/body consequence | Comedy and injury compose normally. |
 | 13 | One More Piece | PASS | `project.shelter_basic`, interchangeable components, hunger drive, project continuation | Partial construction remains world truth. |
 | 14 | Roof or Table? | PASS | shelter + `project.work_surface_basic`, shared component roles, competing intentions | No resource reservation or optimal-choice rule. |
@@ -59,7 +59,7 @@ RESHAPE
 | 33 | The Neighbor | PASS | `place.neighbor_islet`, route/topology conditions, ordinary carrying/association/history | Content is catalogued as P2/deferred production; functional coverage is complete. |
 | 34 | Captain Wilson | PASS | `shipwreck_structural_section`, wreck access regions, `buoy_life_ring`, ordinary salvage | Helm/cabin may be regions/presentation on the wreck. |
 | 35 | The Statue of Gerald | PASS | `shell_decorative`, stones, `project.decorative_arrangement`, Gerald history | No bespoke Gerald-statue primitive. |
-| 36 | Gerald Is Missing | PASS | recurring crab identity, expected place/activity, absence evidence, association | Absence is expectation mismatch, not `animal_missing`. |
+| 36 | Gerald Is Missing | PASS | recurring bird identity, expected place/activity, absence evidence, association | Absence is expectation mismatch, not `animal_missing`. |
 | 37 | The Falling Palm | PASS | palm, storm weakening, `DynamicProcessState`, perceived threat, intervention window, body effects | Canonical hazard fixture. |
 | 38 | The Brilliant Shortcut | PASS | `log_long`, wet/slippery traversal context, cargo, route alternatives, death lifecycle | Grounded autonomous death remains reconstructable. |
 | 39 | I Hate Mushrooms | PASS | mushroom category + resurrection persistence + association/belief asymmetry | Aversion survives in cognition, not entity metadata. |

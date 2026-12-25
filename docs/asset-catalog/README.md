@@ -243,7 +243,7 @@ stone_small
 coconut_whole
 project.shelter_basic
 plant.palm_coconut
-animal.crab_recurring
+animal.bird_recurring
 terrain.sand
 ```
 
