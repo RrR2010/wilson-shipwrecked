@@ -71,7 +71,7 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 func generate() -> Array:
 	var believed = BelievedWorld.new(_beliefs)
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
-	var subjects: Array = _rotate(believed.known_subjects(), MAX_SUBJECTS)
+	var subjects: Array = _rotate(_at_hand(believed), MAX_SUBJECTS)
 	var result: Array = []
 	for action in _content.action_definitions():
 		var resolution = _resolution_of(action.id)
@@ -98,7 +98,7 @@ func _answers(action, resolution, roles: Array, believed, evaluator, offered: Ar
 	var seen := {}
 	for planned in offered:
 		seen[planned[0].stable_key()] = true
-	for subject in believed.known_subjects():
+	for subject in _at_hand(believed):
 		var bindings = RoleBinding.new()
 		bindings.bind(Responses.TARGET, subject)
 		if seen.has(bindings.stable_key()):
@@ -109,6 +109,14 @@ func _answers(action, resolution, roles: Array, believed, evaluator, offered: Ar
 		if plan != null:
 			result.append([bindings, plan])
 	return result
+
+
+## The things he knows of, without those he saw were not where he remembered them:
+## no act can be done to a thing he has lost until he sees it again.
+func _at_hand(believed) -> Array:
+	return believed.known_subjects().filter(func(subject):
+		var last = _beliefs.location_entry(subject)
+		return last == null or not last.missing)
 
 
 ## At most `count` items, starting further along with every decision so that a
@@ -272,6 +280,9 @@ func _candidate(action, bindings, steps: Array, believed):
 		tiredness = maxf(tiredness, 1.0 - _body.vitality)
 	# Sight reaches only what is around him, so no walking distance is believed here.
 	var effort := Rules.effort_value(0.0, fetches, tiredness)
+	# Going after someone costs a tired body more than shouting from where he is.
+	if not action.at_range and action.responses.has(EmotionDefinition.CONFRONT):
+		effort = minf(Rules.TERM_MAX[Rules.Term.EFFORT], effort + Rules.EFFORT_TIRED * tiredness)
 	_add(reasons, Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": fetches, "tiredness": tiredness})
 	var harm := _believed_harm(action.id.value, kinds, own, cues)
 	var dread = null if _emotions == null else Responses.threatening(_emotions, action, bindings, kinds)

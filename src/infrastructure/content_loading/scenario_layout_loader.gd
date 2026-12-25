@@ -6,6 +6,8 @@ const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const DeterministicScenarioDefinition = preload("res://src/application/bootstrap/deterministic_scenario_definition.gd")
 const SimulationBootstrapDefinition = preload("res://src/application/bootstrap/simulation_bootstrap_definition.gd")
 const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
+const ActorStateBootstrapSeed = preload("res://src/application/bootstrap/actor_state_bootstrap_seed.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 
 const KNOWLEDGE_KEYS: Array[String] = ["action", "need", "confidence", "expected_relief", "role", "capability"]
@@ -38,6 +40,7 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	if not (placements is Array):
 		return _shape_failure("scenario placements must be an Array")
 	var entity_seeds: Array = []
+	var actor_seeds: Array = []
 	for record in placements:
 		if not (record is Dictionary) or not record.has("id") or not record.has("type") or not record.has("place"):
 			return _shape_failure("placement requires id, type and place")
@@ -52,11 +55,17 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 			{},
 			quantity
 		))
+		if record.has("actor"):
+			actor_seeds.append(ActorStateBootstrapSeed.new(
+				RuntimeWorldRef.entity(DomainId.entity(StringName(record["id"]))), StringName(record["actor"]),
+				StringName(record.get("mode", "idle"))
+			))
 	var knowledge := _load_knowledge(scenario.get("knowledge", []))
 	if not knowledge.ok:
 		return knowledge
 	var simulation = SimulationBootstrapDefinition.new(DomainId.place(StringName(scenario["wilson_place"])), entity_seeds)
 	simulation.knowledge = knowledge.value
+	simulation.actor_state_seeds = actor_seeds
 	return MutationResult.success(&"scenario_layout_loaded", DeterministicScenarioDefinition.new(
 		StringName(scenario["name"]),
 		int(scenario["gameplay_seed"]),

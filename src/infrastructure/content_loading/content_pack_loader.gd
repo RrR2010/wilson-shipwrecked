@@ -32,6 +32,8 @@ const EnvironmentalResponseTargetSelector = preload("res://src/domain/world/envi
 const RelationFailureDefinition = preload("res://src/domain/world/relation_failure_definition.gd")
 const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 const WilsonProfileDefinition = preload("res://src/domain/content/wilson_profile_definition.gd")
+const ActorProfileDefinition = preload("res://src/domain/actors/actor_profile_definition.gd")
+const ActorActDefinition = preload("res://src/domain/actors/actor_act_definition.gd")
 const DriveConsequenceDefinition = preload("res://src/domain/cognition/drive_consequence_definition.gd")
 const QuantityReplenishmentDefinition = preload("res://src/domain/world/quantity_replenishment_definition.gd")
 const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
@@ -59,6 +61,8 @@ const RENEWAL_KEYS: Array[String] = [
 ]
 
 const PROFILE_KEYS: Array[String] = ["id", "curiosity", "risk_tolerance", "independence", "pros", "cons"]
+## Optional: fervour about an unseen presence.
+const FERVOUR_KEYS: Array[String] = ["presence_belief", "presence_growth"]
 const TRAIT_KEYS: Array[String] = ["curiosity", "risk_tolerance", "independence"]
 
 const SCHEMA_VERSION := 1
@@ -104,6 +108,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_actions(pack.get("actions", []), registry)
 	if not result.ok: return result
 	result = _load_resolutions(pack.get("resolutions", []), registry)
+	if not result.ok: return result
+	result = _load_actors(pack.get("actors", []), registry)
 	if not result.ok: return result
 	result = _load_growth(pack.get("growth", []), registry)
 	if not result.ok: return result
@@ -151,13 +157,17 @@ func _load_events(records, registry) -> MutationResult:
 		var access_scope = _event_access_scope(String(record.get("access_scope", "spatial_roles")))
 		if access_scope < 0:
 			return MutationResult.failure(&"unknown_event_access_scope", [String(record.get("access_scope"))])
+		var means := StringName(record.get("means", ""))
+		if means != &"" and not EventDefinition.MEANINGS.has(means):
+			return MutationResult.failure(&"unknown_event_meaning", [String(means)])
 		var definition = EventDefinition.new(
 			DomainId.event_definition(StringName(record["id"])),
 			roles_result.value,
 			modalities_result.value,
 			float(record.get("base_confidence", 1.0)),
 			access_scope,
-			bool(record.get("context_transition", false))
+			bool(record.get("context_transition", false)),
+			means
 		)
 		var result = registry.register_event_definition(definition)
 		if not result.ok: return result
@@ -866,15 +876,53 @@ func _positive(value) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) > 0.0
 
 
+func _load_actors(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("actors must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has_all(["id", "default_mode", "acts"]) or not (record["acts"] is Array):
+			return _shape_failure("actor requires id, default_mode and acts")
+		var acts: Array = []
+		for act in record["acts"]:
+			if not (act is Dictionary) or not act.has_all(["id", "resolution", "wants", "every"]) \
+					or act.keys().any(func(key): return not ["id", "resolution", "wants", "every", "carry_to"].has(String(key))):
+				return _shape_failure("actor act requires id, resolution, wants, every and optionally carry_to")
+			var wants = _string_name_array(act["wants"], "actor act wants")
+			if not wants.ok: return wants
+			if wants.value.is_empty() or wants.value.any(func(tag): return not CapabilityCatalog.is_known(tag)):
+				return _shape_failure("actor act wants known capabilities: %s" % String(act["id"]))
+			if not (act["every"] is int or act["every"] is float) or not (float(act["every"]) > 0.0 and is_finite(float(act["every"]))):
+				return _shape_failure("actor act every must be a positive number")
+			var resolution_id := StringName(act["resolution"])
+			var resolution = registry.get_action_resolution_definition(resolution_id)
+			var action = null if resolution == null else registry.get_action_definition(resolution.action_id)
+			if action == null or action.roles.size() != 2 or not action.roles.has(&"actor") or not action.roles.has(&"target"):
+				return MutationResult.failure(&"actor_act_resolution", ["An act needs a resolution with actor and target: %s" % resolution_id])
+			var typed: Array[StringName] = []
+			typed.assign(wants.value)
+			acts.append(ActorActDefinition.new(StringName(act["id"]), resolution_id, typed, float(act["every"]), StringName(act.get("carry_to", ""))))
+		var result = registry.register_actor_profile_definition(ActorProfileDefinition.new(
+			StringName(record["id"]), StringName(record["default_mode"]), float(record.get("decision_interval", 1.0)), acts
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_actors_loaded")
+
+
 func _load_wilson_profiles(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("profiles must be an Array")
 	for record in records:
-		if not (record is Dictionary) or not record.has_all(PROFILE_KEYS) or record.size() != PROFILE_KEYS.size():
+		if not (record is Dictionary) or not record.has_all(PROFILE_KEYS) \
+				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key))):
 			return _shape_failure("profile requires exactly: %s" % ", ".join(PROFILE_KEYS))
 		for trait_name in TRAIT_KEYS:
 			var value = record[trait_name]
 			if not (value is int or value is float) or not (float(value) >= 0.0 and float(value) <= 1.0):
 				return _shape_failure("profile %s must be within [0,1]" % trait_name)
+		var start = record.get("presence_belief", 0.0)
+		if not (start is int or start is float) or not (float(start) >= 0.0 and float(start) <= 1.0):
+			return _shape_failure("profile presence_belief must be within [0,1]")
+		var growth = record.get("presence_growth", 1.0)
+		if not (growth is int or growth is float) or not (float(growth) >= 0.0 and float(growth) <= 2.0):
+			return _shape_failure("profile presence_growth must be within [0,2]")
 		var pros = _string_name_array(record["pros"], "profile pros")
 		if not pros.ok: return pros
 		var cons = _string_name_array(record["cons"], "profile cons")
@@ -883,7 +931,8 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 			return _shape_failure("profile requires pros and cons text")
 		var result = registry.register_wilson_profile_definition(WilsonProfileDefinition.new(
 			StringName(record["id"]), float(record["curiosity"]), float(record["risk_tolerance"]),
-			float(record["independence"]), _strings(pros.value), _strings(cons.value)
+			float(record["independence"]), _strings(pros.value), _strings(cons.value),
+			float(start), float(growth)
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_profiles_loaded")
@@ -953,9 +1002,11 @@ func _load_actions(records, registry) -> MutationResult:
 			if not EmotionDefinition.RESPONSES.has(response):
 				return MutationResult.failure(&"unknown_emotion_response", [String(response)])
 			responses.append(response)
+		var at_range_result = _flag(record, "at_range")
+		if not at_range_result.ok: return at_range_result
 		var result = registry.register_action_definition(ActionDefinition.new(
 			DomainId.action(StringName(record["id"])), roles_result.value, predicate_result.value, interruption_class,
-			expressive_result.value, StringName(pose), responses
+			expressive_result.value, StringName(pose), responses, at_range_result.value
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_actions_loaded")

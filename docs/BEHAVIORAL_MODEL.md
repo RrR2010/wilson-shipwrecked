@@ -925,7 +925,7 @@ Do not add a `superstitiousness` trait or separate superstition system.
 
 A superstition can be a low/medium-confidence causal belief formed from weak/coincidental evidence, optionally nudged by existing `presence_belief` when an unseen agency is already plausible.
 
-### Suspicion of a cause (decided 2026-12-24 by the operator; not implemented)
+### Suspicion of a cause (decided 2026-12-24 by the operator; implemented headless)
 
 - Suspicion is a weak causal hunch about who did something, not a proof and not a separate system. It is one of the candidate causes above.
 - The candidates Wilson may suspect are: himself, a known actor (Gerald), nature, the unseen presence, and **"don't know"**. "Don't know" always competes and is never removed by default.
@@ -933,6 +933,7 @@ A superstition can be a low/medium-confidence causal belief formed from weak/coi
 - A more fervent Wilson may also suspect the unseen presence. He never identifies the player as that presence; the presence stays a Wilson-side idea.
 - The presence may be credited for good events as well as bad ones (luck, food appearing), by the same rule as for bad ones.
 - Fervour is not a new trait. It comes from the chosen profile (its starting `presence_belief` and how fast it grows); experience still changes it (§17).
+- When a thing he has a use for is gone, he forms one hunch and keeps it until what he sees confirms or undoes it. A tired Wilson may only shout at a thief where a fresher one goes after it.
 - Owner for the epistemic mechanics: `DOMAIN_EPISTEMIC_INVESTIGATION.md` §12.
 
 ---
@@ -955,7 +956,7 @@ This is the useful functional replacement for a separate `faith` stat.
 
 Helpful and harmful anomalies can both increase presence belief if they provide evidence of agency.
 
-Fervour (decided 2026-12-24; not implemented): a more fervent chosen profile starts with a higher `presence_belief` and grows it faster; experience still moves it. There is no separate fervour trait. See §16, "Suspicion of a cause".
+Fervour (decided 2026-12-24; implemented headless): a more fervent chosen profile starts with a higher `presence_belief` and grows it faster; experience still moves it. There is no separate fervour trait. See §16, "Suspicion of a cause".
 
 ### Trust
 

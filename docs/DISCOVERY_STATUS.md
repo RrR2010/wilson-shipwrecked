@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **206 PASS / 206 TOTAL** on branch `runtime/131-known-rung-desperation` (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 206 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v20.
+Latest recorded strict local validation: **209 PASS / 209 TOTAL** on branch `runtime/131-known-rung-desperation` with main a46c1b1 merged in (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 209 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v21.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -320,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v20
+SimulationSnapshotService schema:      v21
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -410,6 +410,8 @@ Not done: no second step (a capability useful only with another thing is worth n
 ## Known acts and desperation (#131; headless only)
 
 Operator decisions of 2026-12-24 (contract: `DOMAIN_OPERATIONS.md` §13): an act a hunch or starting knowledge predicts at 0.50 or more is `familiar`; while the pressing need has no familiar solution, focus does not shrink the curiosity of an option without perceived danger. Over 40 seeds in `experience_island.json`: the cautious Wilson above takes the spring 40 times (before: 0 in this set-up); at thirst 0.95 with no knowledge the explorer idles 0 times and the cautious one 9 (before: 40 and 40). Idling stays in the draw. Snapshot schema and living scene unchanged. Proof: `tests/headless/known_and_desperate_test.gd`.
+
+The ledger source also offers no act on a thing believed `MISSING` (`suspicion_test.gd`): before, a cautious Wilson could pick eating a thing he had just found gone and walk to where it really was.
 
 Not calibrated (step 19). A need he has felt relieved once counts as solved for good, so with that source out of sight he can still idle beside untried things.
 
@@ -524,13 +526,21 @@ Calibration starts and interpretations, not operator decisions:
 - Weakness also adds to the effort term (`tiredness = max(tiredness, 1 - vitality)`). A bad outcome takes its authored amount; hunger at its maximum takes half the body in one game day and stops at vitality 0.2; it returns at the same rate while the need is not pressing.
 - Not implemented from #83: death from neglect, the death panel, resurrection (moderate hunger, food valued more, clearing emotions). No emotion or weakness is presented.
 
-`goal_blocked_by_actor` against another actor and `lost_something_valued` are tested with hand-built observed events: no actor produces them yet (step 10). Trace (fixture `emotion_island.json`):
+Other actors' acts now produce these events (below). Trace (fixture `emotion_island.json`):
 
 ```text
 godot --headless --path . --script tools/experience_trace/experience_trace.gd -- --pack=res://tests/headless/fixtures/emotion_island.json --seed=2 --profile=explorer
 ```
 
 Proven by `emotion_content_test.gd`, `emotion_store_test.gd`, `emotion_scope_test.gd`, `emotion_appraisal_test.gd`, `bounded_weakening_test.gd` and `emotion_activity_test.gd`.
+
+## Other actors' acts and suspicion (#149; headless only)
+
+Actor profiles are now also content (`actors`: acts with a resolution, wanted capabilities, an interval and an optional place to carry to); a scenario placement may name one. `ActorActService`, wrapped around the World advance by `ActorActWorldAdvance`, runs them through ordinary action execution and World commit, so they are World events. A thing an actor holds goes where it goes; it lingers for one interval, then carries it off. An action with `at_range` is done without walking. Contracts: `DOMAIN_MODEL.md` §7; suspicion in `DOMAIN_EPISTEMIC_INVESTIGATION.md` §12.
+
+No scene declares content actors or wires these services, so the living scene and its code-built actor rules are unchanged. Snapshot v21 adds `suspicions`, the actors' `act_cooldown` and `act_count`, and the profile's `presence_belief` and `presence_growth`; older development snapshots are refused.
+
+Limits: the headless rig moves Wilson's semantic place only when he walks to a thing elsewhere; chasing does not get the thing back (no act takes from a holder); nothing executes a search. Proven by `actor_theft_test.gd`, `theft_reaction_test.gd` and `suspicion_test.gd` (fixture `theft_island.json`).
 
 ## Runtime create, destroy, by-products and growth (#151; headless only)
 

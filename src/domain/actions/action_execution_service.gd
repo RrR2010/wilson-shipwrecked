@@ -159,6 +159,12 @@ func interrupt(execution_id: StringName) -> bool:
 	return true
 
 
+## Drops one finished execution its own driver is done with.
+func forget(execution_id: StringName) -> void:
+	if _states.has(execution_id) and _states[execution_id].is_terminal():
+		_states.erase(execution_id)
+
+
 func prune_terminal() -> MutationResult:
 	var removed: Array[StringName] = []
 	for state in states():

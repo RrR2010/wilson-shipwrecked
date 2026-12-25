@@ -295,6 +295,10 @@ ActorRuntimeState
 
 Gerald's emotional/psychological meaning lives in **Wilson's** cognition, not Gerald's actor state.
 
+## Authored acts (implemented headless)
+
+A profile may declare acts: `id`, `resolution` (an ordinary two-role actor/target resolution), `wants` (capabilities a thing must all have), `every` (seconds) and optional `carry_to` (place). When due, the actor picks by keyed draw among loose things at its place that have them and runs the resolution like any execution; the commit and its event are ordinary. It lingers one interval with what it took, then takes it to `carry_to`; held things move with it. An actor reads World truth and has no cognition. An action requirement on the actor (for example a category) keeps the act out of Wilson's options, since he does not perceive categories.
+
 ---
 
 # 8. Environment and dynamic processes

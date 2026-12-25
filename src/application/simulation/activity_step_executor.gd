@@ -85,7 +85,7 @@ func _drive(current, elapsed: float, may_finish: bool) -> Dictionary:
 	if may_finish and current.step_elapsed > step.time_limit:
 		return _fail(&"step_timed_out")
 
-	if step.role_name != &"":
+	if step.role_name != &"" and not _from_afar(step):
 		if not current.bindings.has(step.role_name):
 			return _fail(&"missing_participant") if may_finish else _result(true, &"missing_participant")
 		var target_ref = current.bindings.get_subject(step.role_name)
@@ -107,6 +107,14 @@ func _drive(current, elapsed: float, may_finish: bool) -> Dictionary:
 	if step.kind == ActivityStep.Kind.MOVE:
 		return _finish_step() if may_finish else _result(true, &"arrived")
 	return _start_action(current, step, execution_id, may_finish)
+
+
+func _from_afar(step) -> bool:
+	if step.kind != ActivityStep.Kind.ACT:
+		return false
+	var resolution = _content.get_action_resolution_definition(step.resolution_id)
+	var definition = null if resolution == null else _content.get_action_definition(resolution.action_id)
+	return definition != null and definition.at_range
 
 
 func _start_action(current, step, execution_id: StringName, may_finish: bool) -> Dictionary:

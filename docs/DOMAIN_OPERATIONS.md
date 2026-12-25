@@ -510,6 +510,8 @@ All sources produce the same candidate kind and read **only** beliefs, perceptio
 | actions marked `expressive` | whim until tried, then familiar with that subject |
 | player suggestion, Director | adds its reason to a matching candidate, or proposes one |
 
+A thing he saw was not where he remembered it (`MISSING`) takes part in no act until he sees it again; looking for it is a search candidate, not an act on it.
+
 One generic source covers the ledger and attempt rows; it replaces `AuthoredChestOpportunitySource` and `AuthoredToolOpportunitySource`, and no source names an object.
 
 1. **Perceivable tags.** Content declares which capabilities and properties perception can reveal, and how (look, handle, open). Only those become typed claims; a capability is carried as a boolean property claim unless a claim kind is justified. A closed container's contents stay unknown.
@@ -638,7 +640,7 @@ ApplyEmotion / ExpireEmotions
 
 Appraisals are a closed list: `harm_expected`, `goal_blocked_by_actor`, `lost_something_valued`, `better_than_expected`, `goal_reached_after_effort`. Responses are candidates from a closed list: `avoid`, `confront`, `repeat`, `celebrate`. Each is scoped to the emotion's subject.
 
-Content declares each emotion (`emotions`: fade, appraisals with base intensity and, where perceived events raise them, event ids and repetitions, responses with the intensity each needs, joy's reach shift), the responses an action can answer (`responses`) and how his body weakens (`weakenings`). A response is offered through the act: a called-for act gets the M term and needs no reach; acting it out spends it. While Wilson is afraid of a subject, acts involving it (except avoiding it) get the danger term with his fear. A strong emotion (>= 0.85) clears wants that answer no emotion. Weakening lowers vitality to a floor and never kills.
+Content declares each emotion (`emotions`: fade, appraisals with base intensity and, where perceived events raise them, event ids and repetitions, responses with the intensity each needs, joy's reach shift), the responses an action can answer (`responses`) and how his body weakens (`weakenings`). Content also declares other actors' acts (`actors`, `DOMAIN_MODEL.md` §7), what an event tells whoever wonders about a cause (`means`: `taken`, `windfall`) and actions done without walking (`at_range`). A response is offered through the act: a called-for act gets the M term and needs no reach; acting it out spends it. While Wilson is afraid of a subject, acts involving it (except avoiding it) get the danger term with his fear. A strong emotion (>= 0.85) clears wants that answer no emotion. Weakening lowers vitality to a floor and never kills.
 
 ## Content by data
 
