@@ -10,7 +10,9 @@ extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const Planner = preload("res://src/domain/cognition/activity_planner.gd")
+const Relevance = preload("res://src/domain/cognition/subject_relevance.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
@@ -26,7 +28,7 @@ const OneStepConsequence = preload("res://src/domain/cognition/one_step_conseque
 const LessonConsequences = preload("res://src/domain/cognition/lesson_consequences.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
-const MAX_SUBJECTS := 12
+const MAX_SUBJECTS := Relevance.TOTAL
 const MAX_FILLERS_PER_ROLE := 4
 const MAX_BINDINGS_PER_ACTION := 6
 ## A hunch this strong makes an untried act seem alike, and one this strong
@@ -56,6 +58,11 @@ var _consequence
 var _associations
 var _habits
 var _planner
+## CurrentIntentionStore and ProjectStore, read only; null runs without them.
+var _agenda
+var _projects
+## subject key -> why the last decision considered it (SubjectRelevance).
+var last_selection: Dictionary = {}
 ## Null in the game. An offline evaluator that asks about many states may set a
 ## Dictionary: what depends only on his beliefs, hands, ledger facts, content and
 ## the decision number is then kept in it. It is reconstructible, never authority,
@@ -71,7 +78,8 @@ var _called: Dictionary = {}
 
 ## `self_state` answers `holds(subject, relation_name)`; `random` is the run's
 ## persisted decision counter, used only to rotate which subjects the caps skip.
-func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor", emotions = null, body = null, associations = null, habits = null) -> void:
+## `agenda` and `projects` only say what is on his mind.
+func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor", emotions = null, body = null, associations = null, habits = null, agenda = null, projects = null) -> void:
 	assert(beliefs != null and ledger != null and drives != null, "ExperienceCandidateSource requires Wilson's own state")
 	assert(content != null and self_state != null and random != null, "ExperienceCandidateSource requires content, self state and run random")
 	_beliefs = beliefs
@@ -88,6 +96,8 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 	_consequence = OneStepConsequence.new(ledger, drives, content, actor_role)
 	_associations = associations
 	_habits = habits
+	_agenda = agenda
+	_projects = projects
 	_planner = Planner.new(content, beliefs, self_state, actor_role)
 
 
@@ -102,13 +112,16 @@ func generate(_perception_result = null) -> Array:
 		present = _planner.at_hand(believed)
 		if memo != null:
 			memo["present"] = present
-	var subjects: Array = Planner.rotate(present, MAX_SUBJECTS, _random.decision_number)
+	# action id -> {subject key -> true}: what relieves a pressing need by that act
+	var serving := {}
+	var subjects: Array = _considered(present, believed, evaluator, serving)
+	var picked: String = "" if memo == null else "%s|%s" % [last_selection.keys(), serving]
 	for action in _content.action_definitions():
 		var resolution = _resolution_of(action.id)
 		if resolution == null or _uncalled(action):
 			continue
 		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
-		var offered: Array = _offered(action, resolution, roles, subjects, evaluator)
+		var offered: Array = _offered(action, resolution, roles, subjects, evaluator, serving.get(action.id.value, {}), picked)
 		offered.append_array(_answers(action, resolution, roles, believed, evaluator, offered, present))
 		for planned in offered:
 			result.append(_candidate(action, planned[0], planned[1], believed))
@@ -124,12 +137,12 @@ func _believed():
 
 
 ## The bindings of one act with their steps, within the caps of this decision.
-func _offered(action, resolution, roles: Array, subjects: Array, evaluator) -> Array:
-	var key: String = "" if memo == null else "offered|%s|%d" % [action.id.value, _random.decision_number]
+func _offered(action, resolution, roles: Array, subjects: Array, evaluator, first: Dictionary, picked: String) -> Array:
+	var key: String = "" if memo == null else "offered|%s|%d|%s" % [action.id.value, _random.decision_number, picked]
 	if memo != null and memo.has(key):
 		return memo[key].duplicate()
 	var plans: Array = []
-	for bindings in _bindings(action, roles, subjects, evaluator):
+	for bindings in _bindings(action, roles, subjects, evaluator, first):
 		var plan = _plan(action, resolution, bindings, evaluator)
 		if plan != null:
 			plans.append([bindings, plan])
@@ -146,6 +159,132 @@ func _plan(action, resolution, bindings, evaluator):
 	if not memo.has(key):
 		memo[key] = _planner.steps_for(action, resolution, bindings, evaluator)
 	return memo[key]
+
+
+## The things this decision considers. Which got in, and why, stays in
+## `last_selection`; `serving` receives the acts by which a thing kept for a need
+## relieves it, so that no later cap drops it.
+func _considered(present: Array, believed, evaluator, serving: Dictionary) -> Array:
+	if present.size() <= MAX_SUBJECTS:
+		last_selection = Relevance.choose(present, [], [], [], _random.decision_number)
+		return present
+	var relieving := {}  # need id -> [[need id, worth, turn, subject, action id]]
+	var acts := {}  # subject key -> {action id -> true}
+	for found in _relievers(present, believed, evaluator):
+		relieving.get_or_add(found[0], []).append(found)
+		acts.get_or_add(found[3].key(), {})[found[4]] = true
+	var needs: Array = relieving.keys()
+	needs.sort_custom(func(a, b):
+		if _drives.urgency(a) != _drives.urgency(b):
+			return _drives.urgency(a) > _drives.urgency(b)
+		return String(a) < String(b))
+	var by_need: Array = []
+	for need_id in needs:
+		var ranked: Array = relieving[need_id]
+		# Best first; equals take turns.
+		ranked.sort_custom(func(a, b): return a[2] < b[2] if a[1] == b[1] else a[1] > b[1])
+		var subjects: Array = []
+		for found in ranked:
+			if not subjects.has(found[3]):
+				subjects.append(found[3])
+		by_need.append([need_id, subjects])
+	last_selection = Relevance.choose(
+		present, by_need, _on_his_mind(present, believed), _untried(present, believed), _random.decision_number)
+	for subject_key in last_selection:
+		if String(last_selection[subject_key]).begins_with(Relevance.NEED):
+			for action_id in acts[subject_key]:
+				serving.get_or_add(action_id, {})[subject_key] = true
+	return present.filter(func(subject): return last_selection.has(subject.key()))
+
+
+## [need id, worth, turn, subject, action id] per bodily need that presses, for
+## each thing he believes relieves it, at once or one step later.
+func _relievers(present: Array, believed, evaluator) -> Array:
+	var boredom: Array = _content.need_set().boredom_ids()
+	var pressing: Array = _drives.need_ids().filter(func(need_id):
+		return not boredom.has(need_id) and Rules.pressure(_drives.urgency(need_id)) > 0.0)
+	if pressing.is_empty():
+		return []
+	var felt: Array = pressing.map(func(need_id): return ExperienceLedger.FEELS + String(need_id))
+	var result: Array = []
+	for action in _content.action_definitions():
+		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+		var resolution = _resolution_of(action.id)
+		if resolution == null or roles.is_empty() or not action.bodiless_causes.is_empty():
+			continue
+		var effects: Array = _ledger.hunches_of(action.id.value).map(func(line): return line.effect)
+		var direct: bool = roles.size() == 1 and effects.any(func(effect): return felt.has(effect))
+		var indirect: bool = roles.has(Responses.TARGET) and effects.any(func(effect):
+			return effect.begins_with(ExperienceLedger.GIVES) \
+					and _consequence.useful(StringName(effect.trim_prefix(ExperienceLedger.GIVES)), pressing))
+		if not direct and not indirect:
+			continue
+		var role: StringName = roles[0] if direct else Responses.TARGET
+		for index in range(present.size()):
+			var bindings = RoleBinding.new()
+			bindings.bind(role, present[index])
+			# Alone in an act of one thing it must make a whole plan.
+			if _rules_out(action.requirements, bindings, evaluator) \
+					or (roles.size() == 1 and _plan(action, resolution, bindings, evaluator) == null):
+				continue
+			var turn := posmod(index - _random.decision_number, present.size())
+			for found in _need_worth(action, bindings, believed, direct):
+				result.append([found[0], found[1], turn, present[index], action.id.value])
+	return result
+
+
+## [need id, worth] of the bodily reasons this act on this thing would carry.
+func _need_worth(action, bindings, believed, direct: bool) -> Array:
+	var key := "" if memo == null else "%s|%s" % [action.id.value, bindings.stable_key()]
+	var known: Dictionary = _known_about(key, action, bindings, believed)
+	var reasons: Array = []
+	if direct:
+		_add_need_reasons(reasons, action.id.value, known)
+	for motive in _consequence.motives(action.id.value, known.kinds, known.cues, bindings, believed):
+		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"consequence", motive.need, motive.detail)
+	return reasons.filter(func(reason): return reason.term == Rules.Term.BODILY_NEED) \
+			.map(func(reason): return [reason.key, reason.value])
+
+
+## [subject, why] of what an emotion, a want or a project is about, the
+## strongest emotion first.
+func _on_his_mind(present: Array, believed) -> Array:
+	var result: Array = []
+	if _emotions != null:
+		var states: Array = _emotions.active()
+		states.sort_custom(func(a, b):
+			return a.key() < b.key() if a.intensity() == b.intensity() else a.intensity() > b.intensity())
+		for state in states:
+			var about: Array = present.filter(func(subject):
+				return believed.kind_of(subject) == state.kind if state.subject == null else subject.equals(state.subject))
+			for subject in Planner.rotate(about, 1, _random.decision_number):
+				result.append([subject, &"concern:emotion"])
+	if _agenda != null:
+		var wants: Array = _agenda.wants()
+		wants.sort_custom(func(a, b): return a.key() < b.key() if a.strength == b.strength else a.strength > b.strength)
+		for want in wants:
+			_add_bound(result, present, want.bindings, &"concern:want")
+	if _projects != null:
+		for instance in _projects.instances():
+			if instance.lifecycle == ProjectInstance.Lifecycle.ACTIVE:
+				_add_bound(result, present, instance.subject_bindings, &"concern:project")
+	return result
+
+
+func _add_bound(result: Array, present: Array, bindings, why: StringName) -> void:
+	for role in bindings.role_names():
+		var bound = bindings.get_subject(role)
+		if present.any(func(subject): return subject.equals(bound)):
+			result.append([bound, why])
+
+
+## Things of a kind he has never tried anything with.
+func _untried(present: Array, believed) -> Array:
+	var tried := {}
+	for entry in _ledger.entries():
+		for role in entry.kinds:
+			tried[entry.kinds[role]] = true
+	return present.filter(func(subject): return not tried.has(believed.kind_of(subject)))
 
 
 ## An act aimed at a bodiless cause is no option until an emotion calls for it.
@@ -215,7 +354,7 @@ func _resolution_of(action_id):
 
 ## Distinct subjects per role; a subject that could not complete a plan in a role,
 ## whatever fills the others, takes none of that role's places.
-func _bindings(action, roles: Array, subjects: Array, evaluator) -> Array:
+func _bindings(action, roles: Array, subjects: Array, evaluator, first: Dictionary) -> Array:
 	var result: Array = [RoleBinding.new()]
 	for role in roles:
 		var fillers: Array = []
@@ -224,7 +363,8 @@ func _bindings(action, roles: Array, subjects: Array, evaluator) -> Array:
 			probe.bind(role, subject)
 			if not _rules_out(action.requirements, probe, evaluator):
 				fillers.append(subject)
-		fillers = Planner.rotate(fillers, MAX_FILLERS_PER_ROLE, _random.decision_number)
+		fillers = Relevance.keep_then_rotate(fillers, func(subject): return first.has(subject.key()),
+				MAX_FILLERS_PER_ROLE, _random.decision_number)
 		var next: Array = []
 		for partial in result:
 			for subject in fillers:

@@ -39,6 +39,12 @@ func keep_uses() -> void:
 		_best = {}
 
 
+## True when an act he believes in would turn a thing showing `capability` into
+## relief for one of these needs.
+func useful(capability: StringName, need_ids: Array) -> bool:
+	return need_ids.any(func(need_id): return not _best_use(capability, need_id).is_empty())
+
+
 ## Per bodily need, the best indirect worth of this act with these participants:
 ## [{need, value, detail}], in need order. Boredom takes none. `chances`, when
 ## given, keeps for this act and these participants the chance of each thing shown.

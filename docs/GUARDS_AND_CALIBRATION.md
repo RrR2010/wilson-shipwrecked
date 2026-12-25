@@ -539,7 +539,7 @@ Candidate generation is bounded before evaluation. Wilson never scores all entit
 
 | Bound | Start value |
 |---|---|
-| subjects considered (perceived first, then remembered) | 12 |
+| subjects considered (of those he knows of) | 12, chosen as below |
 | fillers per role / bindings per action | 4 / 6 |
 | candidates after merging | 64 |
 | fetches per activity / wants / active emotions | 3 / 3 / 4 |
@@ -550,7 +550,19 @@ Candidate generation is bounded before evaluation. Wilson never scores all entit
 
 A subject that could not complete a plan in a role takes no filler place: a condition about the bound roles alone that is false or unknown rules it out before the cap.
 
-A subject skipped by the cap gains priority next time. Work happens on triggers only, never per frame.
+When he knows of more than 12 things, the places are (starting values):
+
+| Places | Who takes them |
+|---|---|
+| 4 | what he believes relieves a pressing bodily need, at once or one step later; needs take turns, the most pressing first, each with its best thing |
+| 2 | what an emotion (strongest first), a want or an active project is about |
+| 3 | the nearest: **not filled yet**, because his beliefs hold no distance; these places rotate until space exists |
+| 2 | things of a kind he has never tried anything with |
+| 1 | rotation |
+
+A place nobody takes rotates too. The same state and decision number give the same things, and the source keeps why each got in (`last_selection`). A thing kept for a need also keeps a filler place in the act that relieves it.
+
+A subject skipped by a cap gains priority next time. Work happens on triggers only, never per frame.
 
 ## 11.2 Plausibility floor and draw
 

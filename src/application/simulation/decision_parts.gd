@@ -35,6 +35,8 @@ class Mind:
 	var drives
 	var projects
 	var project_ideas
+	## CurrentIntentionStore; only its wants are read.
+	var agenda
 	var associations
 	var habits
 	var emotions
@@ -49,6 +51,7 @@ class Mind:
 		mind.experience = owners.experience
 		mind.drives = owners.drives
 		mind.projects = owners.projects
+		mind.agenda = owners.current_intention
 		mind.project_ideas = owners.project_ideas
 		mind.associations = owners.associations
 		mind.habits = owners.habits
@@ -70,7 +73,7 @@ func _init(content, mind: Mind, world_query) -> void:
 	source = ExperienceCandidateSource.new(
 		mind.beliefs, mind.experience, mind.drives, content, hands,
 		mind.run_random, mind.traits.curiosity, mind.traits.risk_tolerance, &"actor",
-		mind.emotions, mind.body, mind.associations, mind.habits
+		mind.emotions, mind.body, mind.associations, mind.habits, mind.agenda, mind.projects
 	)
 	ideas = ProjectIdeaService.new(
 		mind.project_ideas, mind.projects, mind.beliefs, mind.experience, mind.drives, content,

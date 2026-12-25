@@ -23,6 +23,8 @@ const RUNS := [
 	{"pack": "emotion_island", "profile": &"stubborn", "seed": 3, "steps": 60},
 	{"pack": "runtime_island", "profile": &"explorer", "seed": 7, "steps": 60},
 	{"pack": "theft_island", "profile": &"explorer", "seed": 5, "steps": 60},
+	# More things than one decision considers: `crowd` adds copies of one of them.
+	{"pack": "experience_island", "profile": &"explorer", "seed": 9, "steps": 60, "crowd": {"type": "stone", "count": 20}},
 ]
 
 var _failures: Array[String] = []
@@ -47,6 +49,8 @@ func _run() -> void:
 	var regenerate := OS.get_cmdline_user_args().has("--regenerate")
 	for spec in RUNS:
 		var name := "%s_%s_%d" % [spec.pack, spec.profile, spec.seed]
+		if spec.has("crowd"):
+			name += "_crowded"
 		var lines := _trace(spec)
 		if lines.is_empty():
 			continue
@@ -75,6 +79,12 @@ func _trace(spec: Dictionary) -> Array:
 	var text := FileAccess.get_file_as_string(FIXTURES + spec.pack + ".json")
 	var pack: Dictionary = JSON.parse_string(text)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
+	if spec.has("crowd"):
+		for index in range(spec.crowd.count):
+			pack.scenario.placements.append({
+				"id": "%s_crowd_%d" % [spec.crowd.type, index], "type": spec.crowd.type, "place": pack.scenario.wilson_place,
+			})
+		text = JSON.stringify(pack)
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	var layout = ScenarioLayoutLoader.new().load_json(text)
 	if not (content.ok and layout.ok):
