@@ -6,7 +6,7 @@ start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation
 9 did eat target=berry_bush -> ate
 11 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:rest| => current_intention_selected
 18 did rest  -> rested
-21 [action_or_intention_completion,periodic_review] idle -
+21 [action_or_intention_completion,drive_urgency_change,periodic_review] idle -
 31 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
 34 did drink target=spring -> drank
 36 [action_or_intention_completion] idle -

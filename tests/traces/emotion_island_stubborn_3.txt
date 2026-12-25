@@ -5,10 +5,11 @@ start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation
 6 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:mushroom_1 => current_intention_selected
 9 did eat target=red_mushroom -> felt_sick
 9 [major_event_or_opportunity] keep -
+10 [drive_urgency_change] keep -
 11 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:back_away|target=Entity:mushroom_1 => current_intention_selected
 12 did back_away target=red_mushroom -> backed_away
 13 [action_or_intention_completion] idle -
-21 [periodic_review] what_now SemanticIntentionId:rest| => current_intention_selected
+21 [drive_urgency_change,periodic_review] what_now SemanticIntentionId:rest| => current_intention_selected
 28 did rest  -> rested
 31 [action_or_intention_completion,periodic_review] idle -
 41 [periodic_review] idle -
@@ -16,11 +17,11 @@ start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation
 54 did eat target=berry_bush -> ate
 56 [action_or_intention_completion] idle -
 end needs hunger=0.4000 thirst=0.4500 energy=0.0990 comfort=0.0000 stimulation=0.6500
-end vitality 0.6537
+end vitality 0.6533
 end intention -
 end learned back_away target=red_mushroom: backed_away x1
 end learned drink target=spring: drank x1
 end learned eat target=berry_bush: ate x1
 end learned eat target=red_mushroom: felt_sick x1
 end learned rest : rested x1
-end saved sha256 4468be9f4b6408b652c778d9fbc90fcb636eedb4632d543068a97ca4389d50fe
+end saved sha256 f4fe5237d2cef3cc24fce98760b25c8277194763294e6d6f71bbc4b4acf5cf85

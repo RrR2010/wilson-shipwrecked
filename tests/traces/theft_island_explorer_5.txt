@@ -3,12 +3,13 @@ start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation
 1 [periodic_review] what_now SemanticIntentionId:eat|target=Entity:fig_1 => current_intention_selected
 2 did eat target=fig -> attempt_rejected
 2 [action_invalidation] what_now SemanticIntentionId:rest| => current_intention_selected
+10 [drive_urgency_change] keep -
 11 [action_invalidation,periodic_review] keep -
 13 did rest  -> rested
 14 [action_or_intention_completion] what_now SemanticIntentionId:take|target=Entity:stone_1 => current_intention_selected
 16 did take target=stone -> item_taken
 17 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
-21 [periodic_review] keep -
+21 [drive_urgency_change,periodic_review] keep -
 28 did rest  -> rested
 29 [action_or_intention_completion] idle -
 31 [periodic_review] idle -

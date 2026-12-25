@@ -109,7 +109,7 @@ func _init(
 	assert(decision_router != null, "SimulationOrchestrator requires decision router")
 	assert(decision_commit != null, "SimulationOrchestrator requires decision commit coordinator")
 	assert(trace_sink != null, "SimulationOrchestrator requires trace sink")
-	assert((drive_progression == null) == (drive_candidate_source == null), "Drive progression and candidate source must be provided together")
+	assert(drive_candidate_source == null or drive_progression != null, "Drive candidate source requires drive progression")
 	assert(drive_due_gate == null or drive_progression != null, "Drive due gate requires drive progression")
 	assert((project_contribution == null) == (project_candidate_source == null), "Project contribution and candidate source must be provided together")
 	for source in additional_candidate_sources:
