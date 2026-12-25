@@ -2,6 +2,8 @@ Status: OPEN
 
 # Sistema de projetos (passo 17, #154)
 
+**Aprovada pelo operador em 2026-12-24, com todas as recomendações da seção 13.** Fica OPEN até ser implementada. Na implementação, o snapshot parte da versão atual do `main`, e não da v20 citada abaixo.
+
 Proposta para revisão do operador e do arquiteto. Não há mudança de código. Todos os números são chute inicial de calibração.
 
 ## Resumo
