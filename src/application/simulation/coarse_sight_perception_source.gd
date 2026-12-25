@@ -1,8 +1,8 @@
 class_name CoarseSightPerceptionSource
 extends RefCounted
 
-## Passive perception for the coarse spatial model: what Wilson sees in his place
-## and what he handles. It yields the kind of each thing and its declared
+## Passive perception for the coarse spatial model: what Wilson sees around him
+## (WorldQuery.sight; of a landmark far off only what it is) and what he handles. It yields the kind of each thing and its declared
 ## perceivable tags, only when he does not already hold that belief. Things inside
 ## something are not in view, so closed contents stay unknown. When a thing now looks
 ## like another kind, what he believed it could do or was like and no longer sees
@@ -14,6 +14,7 @@ const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
+const WorldQueryImpl = preload("res://src/domain/world/default_world_query.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
@@ -45,7 +46,8 @@ func collect(step) -> PerceptionResult:
 	var believed = BelievedWorld.new(_beliefs)
 	for entity in _entities.entities():
 		var subject = RuntimeWorldRef.entity(entity.id)
-		if not _world.are_co_located(wilson, subject):
+		var sight: int = _world.sight(wilson, subject)
+		if sight == WorldQueryImpl.Sight.NONE or (sight == WorldQueryImpl.Sight.AFAR and entity.lifecycle != EntityInstance.Lifecycle.ACTIVE):
 			continue
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			if believed.kind_of(subject) != &"":
@@ -61,10 +63,14 @@ func collect(step) -> PerceptionResult:
 			if believed.kind_of(subject) != &"" and _claims.is_site_part(subject):
 				evidence.append_array(_unsettled([EpistemicClaim.property_claim(subject, BelievedWorld.bound_property(), true)], step))
 			continue
+		var kind = EpistemicClaim.property_claim(subject, DomainId.property(BelievedWorld.KIND_PROPERTY), String(entity.type_id.value))
+		if sight == WorldQueryImpl.Sight.AFAR:
+			evidence.append_array(_unsettled([kind], step))
+			continue
 		var routes: Array = [&"look"]
 		if _related(RelationType.IN_HAND, subject, wilson):
 			routes.append(&"handle")
-		var claims: Array = [EpistemicClaim.property_claim(subject, DomainId.property(BelievedWorld.KIND_PROPERTY), String(entity.type_id.value))]
+		var claims: Array = [kind]
 		claims.append_array(_claims.collect([subject], routes))
 		var held_kind: StringName = believed.kind_of(subject)
 		if held_kind != &"" and held_kind != entity.type_id.value:

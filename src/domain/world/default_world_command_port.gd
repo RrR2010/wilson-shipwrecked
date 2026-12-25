@@ -138,11 +138,12 @@ func apply_outcome(committed):
 				var held: Array = _slots_held(subject)
 				var parts: Array = [] if _assemblies == null else _property_schema_query.assembly_parts(subject)
 				var place = null if parts.is_empty() else _assemblies.whereabouts(subject)
+				var point = null if parts.is_empty() else _assemblies.whereabouts_point(subject)
 				result = _destroy(subject, change_set)
 				# Destroying a whole takes it apart; its parts survive.
 				if result.ok and not parts.is_empty():
 					for part in parts:
-						_assemblies.put_at(part.part, place)
+						_assemblies.put_at(part.part, place, point)
 					result = MutationResult.success(&"entity_destroyed_apart", parts)
 				result = _settled(result, subject, held, change_set)
 			ActionEffect.Kind.RELEASE_HELD:
@@ -409,7 +410,7 @@ func _release_held(holder, change_set):
 			return removed
 		var place = _entities.get_entity(holder.id).place_id
 		if relation.subject.kind == RuntimeWorldRef.Kind.ENTITY and place != null:
-			_entities.set_place(relation.subject.id, place)
+			_entities.set_place(relation.subject.id, place, _entities.get_entity(holder.id).point)
 		change_set.add(SemanticChange.relation_change(relation.subject, relation.relation_type, holder))
 		released.append(relation.subject)
 	return MutationResult.success(RELEASED_CODE, {"holder": holder, "released": released})

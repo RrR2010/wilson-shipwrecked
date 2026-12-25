@@ -10,10 +10,12 @@ const BeliefEvidence = preload("res://src/domain/cognition/belief_evidence.gd")
 func derive(perceptual_evidence) -> Array:
 	assert(perceptual_evidence != null, "derive requires PerceptualEvidence")
 	var proposition = BeliefProposition.new(perceptual_evidence.claim)
-	return [BeliefEvidence.new(
+	var evidence = BeliefEvidence.new(
 		proposition,
 		true,
 		perceptual_evidence.confidence,
 		perceptual_evidence.source_execution_id,
 		perceptual_evidence.modality
-	)]
+	)
+	evidence.point = perceptual_evidence.point
+	return [evidence]

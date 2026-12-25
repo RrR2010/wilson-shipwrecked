@@ -25,6 +25,7 @@ const ATTEMPT_REJECTED_EVENT: StringName = &"attempt_rejected"
 ## runtime authoring mutation fail fast. Runtime stores never live here.
 
 var _entity_definitions: Dictionary = {}
+var _place_definitions: Dictionary = {}
 var _material_definitions: Dictionary = {}
 var _property_definitions: Dictionary = {}
 var _event_definitions: Dictionary = {}
@@ -91,6 +92,28 @@ func register_entity_definition(definition: EntityDefinition) -> MutationResult:
 		return MutationResult.failure(&"duplicate_entity_definition", ["Duplicate entity definition: %s" % definition.id.sort_key()])
 	_entity_definitions[definition_key] = definition
 	return MutationResult.success(&"entity_definition_registered", definition)
+
+
+func register_place_definition(definition) -> MutationResult:
+	if _sealed:
+		return _sealed_failure()
+	assert(definition != null, "register_place_definition requires PlaceDefinition")
+	if _place_definitions.has(definition.id.key()):
+		return MutationResult.failure(&"duplicate_place_definition", ["Duplicate place definition: %s" % definition.id.sort_key()])
+	_place_definitions[definition.id.key()] = definition
+	return MutationResult.success(&"place_definition_registered", definition)
+
+
+## Null for a place content gives no point.
+func get_place_definition(place_id):
+	return _place_definitions.get(place_id.key())
+
+
+## In stable id order.
+func place_definitions() -> Array:
+	var result: Array = _place_definitions.values()
+	result.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
+	return result
 
 
 func register_material_definition(definition: MaterialDefinition) -> MutationResult:
@@ -406,6 +429,10 @@ func seal() -> MutationResult:
 	var emotion_validation = _validate_emotions()
 	if not emotion_validation.ok:
 		return emotion_validation
+	for place in _place_definitions.values():
+		for name in place.neighbours:
+			if get_place_definition(DomainId.place(name)) == null:
+				return MutationResult.failure(&"missing_place_definition", ["%s borders unknown %s" % [place.id.sort_key(), name]])
 	_attempt_rejected_definition = _build_attempt_rejected_definition()
 	_sealed = true
 	return MutationResult.success(&"content_registry_sealed")

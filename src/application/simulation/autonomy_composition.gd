@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## The host provides the run (owners and runtime) and the ports that depend on
 ## presentation: `motion` (a MotionPort it progresses between steps) and, for
-## content with other actors, `view`, which answers `accessible_subjects()`,
+## content with other actors or with points, `view`, which answers `accessible_subjects()`,
 ## `metric_distance()` and `has_line_of_sight()`.
 
 const OrchestratorParts = preload("res://src/application/simulation/orchestrator_parts.gd")
@@ -39,6 +39,8 @@ const MotionPort = preload("res://src/application/simulation/motion_port.gd")
 const WilsonBodyImpactConsequenceResolver = preload("res://src/application/simulation/wilson_body_impact_consequence_resolver.gd")
 const PhysicalConsequenceWorldAdvanceDecorator = preload("res://src/application/simulation/physical_consequence_world_advance_decorator.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const DriveProgressionService = preload("res://src/domain/cognition/drive_progression_service.gd")
 const NeedExposureService = preload("res://src/application/simulation/need_exposure_service.gd")
@@ -95,7 +97,7 @@ var _sink := LastTraceSink.new()
 func _init(p_content, p_owners, p_runtime, p_motion, view = null, impact_rules: Array = []) -> void:
 	assert(p_content != null and p_owners != null and p_runtime != null, "AutonomyComposition requires content and a bootstrapped run")
 	assert(p_motion != null, "AutonomyComposition requires a motion port")
-	assert(view != null or not p_content.has_actor_profiles(), "Content with other actors requires a view")
+	assert(view != null or not _remembers_locations(p_content, p_owners), "Content with other actors or points requires a view")
 	content = p_content
 	owners = p_owners
 	runtime = p_runtime
@@ -124,14 +126,46 @@ static func learning_for(beliefs) -> BeliefLearningCoordinator:
 	return BeliefLearningCoordinator.new(learner, beliefs, BeliefReconciliationService.new(learner))
 
 
-## Having walked to a thing elsewhere, he is where it is.
+static func _remembers_locations(p_content, p_owners) -> bool:
+	return p_content.has_actor_profiles() or p_owners.wilson_world_state.point != null
+
+
+## Having walked to a thing elsewhere, he is where it is. With points he is where
+## the walk has taken him, and what he carries comes along.
 func _follow() -> void:
 	var wilson = RuntimeWorldRef.wilson()
 	var target = motion.get_target(wilson)
-	if target != null and target.kind == RuntimeWorldRef.Kind.ENTITY and motion.get_status(wilson) == MotionPort.MotionStatus.ARRIVED:
-		var place = runtime.world_query.get_runtime_place(target)
-		if place != null:
-			owners.wilson_world_state.move_to(place)
+	var arrived: bool = target != null and motion.get_status(wilson) == MotionPort.MotionStatus.ARRIVED
+	var here = owners.wilson_world_state.point
+	if here == null:
+		if arrived and target.kind == RuntimeWorldRef.Kind.ENTITY:
+			var place = runtime.world_query.get_runtime_place(target)
+			if place != null:
+				owners.wilson_world_state.move_to(place)
+		return
+	var at = motion.get_point(wilson)
+	if at == null:
+		return
+	var place = null
+	if arrived and at == runtime.world_query.get_runtime_point(target):
+		place = runtime.world_query.get_runtime_place(target)
+	elif at != here:
+		place = runtime.world_query.place_nearest(at)
+	if place != null:
+		owners.wilson_world_state.move_to(place, at)
+		_carry(wilson, place, at, {})
+
+
+## What is held by, in or on the mover is where the mover is.
+func _carry(mover, place, point, seen: Dictionary) -> void:
+	for name in RelationTypes.with_trait(RelationType.STORED):
+		for relation in runtime.world_query.find_relations(DomainId.relation_type(name), null, mover):
+			var subject = relation.subject
+			if subject.kind != RuntimeWorldRef.Kind.ENTITY or seen.has(subject.key()):
+				continue
+			seen[subject.key()] = true
+			owners.entities.set_place(subject.id, place, point)
+			_carry(subject, place, point, seen)
 
 
 func _wire(view, impact_rules: Array) -> void:
@@ -175,6 +209,7 @@ func _wire(view, impact_rules: Array) -> void:
 			owners.actors, owners.entities, runtime.world_query, content, runtime.action_execution,
 			runtime.world_commands, owners.run_random.run_seed
 		))
+	if _remembers_locations(content, owners):
 		passive = CompositePassivePerceptionSource.new(
 			[sight, LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), VIEW_DISTANCE)]
 		)

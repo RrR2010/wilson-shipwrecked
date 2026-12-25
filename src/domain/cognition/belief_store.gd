@@ -72,7 +72,8 @@ func restore_entry(
 	last_modality: StringName = &"",
 	observed_age: float = 0.0,
 	missing: bool = false,
-	searched: Array = []
+	searched: Array = [],
+	point = null
 ):
 	assert(proposition != null, "restore_entry requires proposition")
 	assert(confidence >= 0.0 and confidence <= 1.0, "confidence must be within [0,1]")
@@ -95,6 +96,7 @@ func restore_entry(
 	entry.observed_age = observed_age if is_location else minf(observed_age, EMPTY_STALE_SECONDS)
 	entry.missing = missing
 	entry.searched.assign(searched)
+	entry.point = point
 	_admit(key, entry)
 	return MutationResult.success(&"belief_entry_restored", entry)
 

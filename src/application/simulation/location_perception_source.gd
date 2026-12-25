@@ -8,6 +8,7 @@ extends RefCounted
 ## remembered things really are.
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const WorldQueryImpl = preload("res://src/domain/world/default_world_query.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
@@ -64,19 +65,33 @@ func collect(_step_context = null):
 		var claim = _location_claim(subject)
 		if claim == null:
 			continue
-		claim_by_key[subject.key()] = claim.key()
+		var point = _world.get_runtime_point(subject)
+		var seen = claim.key() if point == null else StringName("%s@%s" % [claim.key(), point])
+		claim_by_key[subject.key()] = seen
 		# Edge-driven: newly in view, or somewhere else than a moment ago.
-		if _claim_by_key.get(subject.key(), &"") != claim.key():
+		if _claim_by_key.get(subject.key(), &"") != seen:
 			_sequence += 1
 			evidence.append(PerceptualEvidence.new(claim, _confidence, StringName("location_%d" % _sequence), _modality))
+			evidence.back().point = point
 	_claim_by_key = claim_by_key
 
+	var from = _world.get_runtime_point(_observer)
 	var here = _world.get_runtime_place(_observer)
-	if here != null:
+	if from != null:
+		# He looked at every spot within reach of his eyes, whichever its region.
+		for definition in _world.place_definitions():
+			var covered = _coverage(RuntimeWorldRef.place(definition.id), RelationTypes.with_trait(RelationType.PLACE), ObservationCoverage.CoverageClass.HIGH, perceived)
+			covered.from = from
+			covered.reach = WorldQueryImpl.SIGHT_RADIUS
+			coverage.append(covered)
+	elif here != null:
 		var place = RuntimeWorldRef.place(here)
 		if _spatial.metric_distance(_observer, place) <= _max_distance and _spatial.has_line_of_sight(_observer, place):
 			coverage.append(_coverage(place, RelationTypes.with_trait(RelationType.PLACE), ObservationCoverage.CoverageClass.HIGH, perceived))
 	for subject in subjects:
+		# Seen from afar, nothing on or in it was looked at.
+		if from != null and _world.sight(_observer, subject) != WorldQueryImpl.Sight.NEAR:
+			continue
 		coverage.append(_coverage(subject, RelationTypes.with_trait(RelationType.SEEN_WITH_OTHER_END), ObservationCoverage.CoverageClass.HIGH, perceived))
 		if _exposure != null:
 			# A closed container was looked at, but says nothing about its inside.

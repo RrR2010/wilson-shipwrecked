@@ -2,6 +2,8 @@ class_name BeliefBootstrapSeed
 extends RefCounted
 
 var proposition
+## Where a remembered location was seen (Vector2), or null.
+var point = null
 var confidence: float
 var evidence_count: int
 var last_source_execution_id: StringName

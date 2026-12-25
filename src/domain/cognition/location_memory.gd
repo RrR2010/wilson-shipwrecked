@@ -44,7 +44,7 @@ func query_last_seen(subject) -> Dictionary:
 ## perceived. Returns true only on that transition.
 func mark_not_there(subject, coverage) -> bool:
 	var entry = _beliefs.location_entry(subject)
-	if entry == null or entry.missing or not coverage.contradicts(entry.proposition.claim):
+	if entry == null or entry.missing or not coverage.contradicts(entry.proposition.claim, entry.point):
 		return false
 	entry.missing = true
 	return true
@@ -62,7 +62,7 @@ func apply_coverages(coverages: Array) -> Array:
 		looks.get_or_add(coverage.scope.key(), []).append(coverage)
 	for entry in _beliefs.location_entries():
 		var claim = entry.proposition.claim
-		if not entry.missing and looks.get(claim.object.key(), []).any(func(coverage): return coverage.contradicts(claim)):
+		if not entry.missing and looks.get(claim.object.key(), []).any(func(coverage): return coverage.contradicts(claim, entry.point)):
 			entry.missing = true
 			newly_missing.append(claim.subject)
 	newly_missing.sort_custom(func(a, b): return a.sort_key() < b.sort_key())

@@ -10,6 +10,8 @@ const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
 var id: DomainId
 ## The one material this definition inherits from, or null for a standalone object (#152).
 var material_id: DomainId = null
+## Big enough to be seen from a neighbouring region.
+var landmark := false
 var _categories: Dictionary = {}
 var _base_properties: Dictionary = {}
 var _capabilities: Dictionary = {}

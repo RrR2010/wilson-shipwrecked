@@ -14,6 +14,8 @@ var observed_age: float = 0.0
 var missing := false
 ## Location claims only: sort keys of the places already searched for the subject.
 var searched: Array[String] = []
+## Location claims only: the point where he saw the subject (Vector2), or null.
+var point = null
 
 func _init(p_proposition, p_confidence: float = 0.0) -> void:
 	assert(p_proposition != null, "BeliefEntry requires proposition")
@@ -34,5 +36,7 @@ func apply_evidence(evidence) -> void:
 	last_modality = evidence.modality
 	observed_age = 0.0
 	if evidence.supports:
+		if evidence.point != null:
+			point = evidence.point
 		missing = false
 		searched.clear()

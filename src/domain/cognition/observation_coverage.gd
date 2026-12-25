@@ -15,6 +15,9 @@ var modality: StringName
 var coverage_class: int
 ## `subject.key()` of everything perceived while looking.
 var perceived: Dictionary
+## Where the look was from and how far it reached; null when place is all there is.
+var from = null
+var reach := 0.0
 
 
 func _init(p_scope, p_relation_types: Array, p_modality: StringName, p_coverage_class: int, p_perceived: Dictionary = {}) -> void:
@@ -29,10 +32,11 @@ func _init(p_scope, p_relation_types: Array, p_modality: StringName, p_coverage_
 
 
 ## True when this look was good enough to say the claim's subject is not there.
-func contradicts(claim) -> bool:
+func contradicts(claim, point = null) -> bool:
 	return (
 		coverage_class >= CoverageClass.HIGH
 		and claim.object.equals(scope)
 		and relation_types.has(claim.semantic_id.value)
 		and not perceived.has(claim.subject.key())
+		and (from == null or point == null or from.distance_to(point) <= reach)
 	)

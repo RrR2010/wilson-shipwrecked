@@ -30,7 +30,7 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 25
+const SCHEMA_VERSION := 26
 
 var _codec
 
@@ -99,7 +99,7 @@ func capture(
 		"schema_version": SCHEMA_VERSION,
 		"entities": _capture_entities(entity_store),
 		"relations": _capture_relations(relation_store),
-		"wilson_world": {"place_id": _codec.encode(wilson_world_state.place_id)},
+		"wilson_world": {"place_id": _codec.encode(wilson_world_state.place_id), "point": _point(wilson_world_state.point)},
 		"wilson_body": {"vitality": body_vitality},
 		"beliefs": _capture_beliefs(belief_store),
 		"current_intention": _capture_intention(intention_store),
@@ -205,11 +205,16 @@ func _capture_entities(entity_store) -> Array:
 			"id": _codec.encode(entity.id),
 			"type_id": _codec.encode(entity.type_id),
 			"place_id": _codec.encode(entity.place_id),
+			"point": _point(entity.point),
 			"lifecycle": entity.lifecycle,
 			"quantity": _codec.encode(entity.quantity),
 			"state_overrides": _codec.encode(entity.state_overrides()),
 		})
 	return result
+
+
+func _point(point):
+	return null if point == null else [point.x, point.y]
 
 
 func _capture_relations(relation_store) -> Array:
@@ -236,6 +241,7 @@ func _capture_beliefs(belief_store) -> Array:
 			"observed_age": entry.observed_age,
 			"missing": entry.missing,
 			"searched": entry.searched.duplicate(),
+			"point": _point(entry.point),
 		})
 	return result
 

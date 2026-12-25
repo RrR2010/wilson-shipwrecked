@@ -28,6 +28,10 @@ func get_status(_actor_ref: RuntimeWorldRef) -> int:
 	push_error("MotionPort.get_status() is abstract")
 	return MotionStatus.IDLE
 
+## Where the walker is (Vector2), or null for a port that follows no points.
+func get_point(_actor_ref: RuntimeWorldRef):
+	return null
+
 func get_target(_actor_ref: RuntimeWorldRef) -> RuntimeWorldRef:
 	push_error("MotionPort.get_target() is abstract")
 	return null

@@ -1,0 +1,195 @@
+{
+	"schema_version": 1,
+	"places": [
+		{"id": "beach", "point": [0.0, 0.0], "neighbours": ["grove"]},
+		{"id": "grove", "point": [28.0, 0.0], "neighbours": ["spring_wood"]},
+		{"id": "spring_wood", "point": [56.0, 0.0]}
+	],
+	"properties": [
+		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "colour", "family": "symbol"},
+		{"id": "hydration_relief", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "satiety", "family": "number", "min": 0.0, "max": 1.0}
+	],
+	"events": [
+		{"id": "item_taken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "drank", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "ate", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "split_open", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "attempt_missed", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "licked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "balanced", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "rested", "perceptible_roles": ["actor"], "modalities": ["vision"]}
+	],
+	"entities": [
+		{
+			"id": "spring",
+			"capabilities": ["drinkable"],
+			"base_properties": {"hydration_relief": 0.5, "colour": "blue"},
+			"perceivable": [{"capability": "drinkable", "how": "look"}, {"property": "colour", "how": "look"}]
+		},
+		{
+			"id": "berry_bush",
+			"capabilities": ["edible"],
+			"base_properties": {"satiety": 0.3, "colour": "red"},
+			"perceivable": [{"capability": "edible", "how": "look"}, {"property": "colour", "how": "look"}]
+		},
+		{
+			"id": "coconut",
+			"capabilities": ["container", "receives_impact"],
+			"base_properties": {"colour": "brown"},
+			"perceivable": [
+				{"capability": "receives_impact", "how": "look"},
+				{"property": "colour", "how": "look"}
+			]
+		},
+		{
+			"id": "coconut_half",
+			"capabilities": ["container", "drinkable", "edible"],
+			"base_properties": {"satiety": 0.3, "hydration_relief": 0.3},
+			"perceivable": [
+				{"capability": "container", "how": "look"},
+				{"capability": "drinkable", "how": "look"},
+				{"capability": "edible", "how": "look"}
+			]
+		},
+		{
+			"id": "tall_palm",
+			"landmark": true,
+			"capabilities": [],
+			"base_properties": {"colour": "green"},
+			"perceivable": [{"property": "colour", "how": "look"}]
+		},
+		{
+			"id": "stone",
+			"capabilities": ["graspable", "impact_surface"],
+			"base_properties": {"hardness": 0.9, "colour": "grey"},
+			"perceivable": [
+				{"capability": "graspable", "how": "look"},
+				{"capability": "impact_surface", "how": "look"},
+				{"property": "hardness", "how": "look"},
+				{"property": "colour", "how": "look"}
+			]
+		}
+	],
+	"actions": [
+		{
+			"id": "rest",
+			"roles": ["actor"],
+			"requirements": {"kind": "all_of"}
+		},
+		{
+			"id": "drink",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "drinkable"}
+		},
+		{
+			"id": "eat",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "edible"}
+		},
+		{
+			"id": "take",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}
+		},
+		{
+			"id": "tap",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}
+		},
+		{
+			"id": "talk_to",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "all_of"},
+			"expressive": true,
+			"pose": "lean_in"
+		},
+		{
+			"id": "lick",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"},
+			"expressive": true,
+			"pose": "bring_to_mouth"
+		},
+		{
+			"id": "balance_on_head",
+			"roles": ["actor", "target"],
+			"requirements": {"kind": "all_of", "children": [
+				{"kind": "has_capability", "role": "target", "capability": "graspable"},
+				{"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}
+			]},
+			"expressive": true,
+			"pose": "arms_out"
+		},
+		{
+			"id": "strike",
+			"roles": ["actor", "target", "tool"],
+			"requirements": {"kind": "all_of", "children": [
+				{"kind": "has_capability", "role": "tool", "capability": "impact_surface"},
+				{"kind": "has_capability", "role": "target", "capability": "receives_impact"},
+				{"kind": "has_relation", "subject_role": "tool", "relation": "held_by", "object_role": "actor"}
+			]}
+		}
+	],
+	"resolutions": [
+		{"id": "rest_default", "action": "rest", "duration": 4.8, "commit_fraction": 0.64, "event": "rested", "effects": []},
+		{
+			"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken",
+			"effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]
+		},
+		{"id": "drink_default", "action": "drink", "duration": 2.0, "commit_fraction": 0.5, "event": "drank", "effects": []},
+		{"id": "eat_default", "action": "eat", "duration": 2.0, "commit_fraction": 0.5, "event": "ate", "effects": []},
+		{"id": "tap_default", "action": "tap", "duration": 1.0, "commit_fraction": 0.5, "event": "tapped", "effects": []},
+		{"id": "talk_to_default", "action": "talk_to", "duration": 2.0, "commit_fraction": 0.5, "event": "talked", "effects": []},
+		{"id": "lick_default", "action": "lick", "duration": 1.0, "commit_fraction": 0.5, "event": "licked", "effects": []},
+		{"id": "balance_on_head_default", "action": "balance_on_head", "duration": 2.0, "commit_fraction": 0.5, "event": "balanced", "effects": []},
+		{
+			"id": "strike_default", "action": "strike", "duration": 2.0, "commit_fraction": 0.5,
+			"outcomes": [
+				{
+					"id": "opened",
+					"when": {"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5},
+					"odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]},
+					"effects": [{"kind": "transform", "subject_role": "target", "trigger": "split"}],
+					"event": "split_open"
+				},
+				{"id": "nothing", "effects": [], "event": "attempt_missed"}
+			]
+		}
+	],
+	"transformations": [
+		{"id": "split_coconut", "source": "coconut", "trigger": "split", "result": "coconut_half", "quantity": "copy"}
+	],
+	"need_reliefs": [
+		{"need": "energy", "action": "rest", "event": "rested", "amount": 0.62},
+		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"},
+		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
+		{"need": "stimulation", "action": "tap", "event": "tapped", "amount": 0.15},
+		{"need": "stimulation", "action": "strike", "event": "split_open", "amount": 0.5},
+		{"need": "stimulation", "action": "talk_to", "event": "talked", "amount": 0.15},
+		{"need": "stimulation", "action": "lick", "event": "licked", "amount": 0.15},
+		{"need": "stimulation", "action": "balance_on_head", "event": "balanced", "amount": 0.15}
+	],
+	"scenario": {
+		"name": "distance_island",
+		"gameplay_seed": 145,
+		"wilson_place": "beach",
+		"wilson_point": [0.0, 0.0],
+		"knowledge": [
+			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3}
+		],
+		"placements": [
+			{"id": "stone_1", "type": "stone", "place": "beach", "point": [3.0, 1.0]},
+			{"id": "coconut_1", "type": "coconut", "place": "beach", "point": [9.0, 0.0]},
+			{"id": "bush_1", "type": "berry_bush", "place": "grove", "point": [24.0, 0.0]},
+			{"id": "spring_1", "type": "spring", "place": "grove", "point": [32.0, 4.0]},
+			{"id": "palm_1", "type": "tall_palm", "place": "grove", "point": [30.0, -3.0]},
+			{"id": "palm_2", "type": "tall_palm", "place": "spring_wood", "point": [58.0, 0.0]}
+		]
+	}
+}

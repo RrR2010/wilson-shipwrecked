@@ -103,7 +103,7 @@ func restored_copy():
 
 
 func _wire() -> void:
-	motion = HeadlessMotion.new()
+	motion = HeadlessMotion.new(runtime.world_query)
 	composition = AutonomyComposition.new(
 		content, owners, runtime, motion, CoarseLocation.View.new(runtime.world_query, owners.entities), impact_rules
 	)

@@ -34,6 +34,10 @@ var _codec
 func _init(codec = null) -> void:
 	_codec = codec if codec != null else DomainValueCodec.new()
 
+func _point(record):
+	return null if record == null else Vector2(float(record[0]), float(record[1]))
+
+
 func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinition:
 	var wilson_record = snapshot.get("wilson_world")
 	assert(wilson_record is Dictionary and wilson_record.has("place_id"), "Snapshot missing Wilson world state")
@@ -52,6 +56,7 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 	var entity_seeds: Array = []
 	for record in snapshot.get("entities", []):
 		entity_seeds.append(EntityBootstrapSeed.new(_codec.decode(record["id"]), _codec.decode(record["type_id"]), _codec.decode(record["place_id"]), int(record["lifecycle"]), _codec.decode(record["state_overrides"]), _codec.decode(record["quantity"])))
+		entity_seeds.back().point = _point(record["point"])
 
 	var relation_seeds: Array = []
 	for record in snapshot.get("relations", []):
@@ -60,6 +65,7 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 	var belief_seeds: Array = []
 	for record in snapshot.get("beliefs", []):
 		belief_seeds.append(BeliefBootstrapSeed.new(BeliefProposition.new(_codec.decode(record["claim"])), float(record["confidence"]), int(record["evidence_count"]), StringName(record.get("last_source_execution_id", "")), StringName(record.get("last_modality", "")), float(record.get("observed_age", 0.0)), bool(record.get("missing", false)), record.get("searched", [])))
+		belief_seeds.back().point = _point(record["point"])
 
 	var intention_seed = null
 	var intention_record = snapshot.get("current_intention")
@@ -191,6 +197,7 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		state.harm = float(record["harm"])
 		state.answered = bool(record["answered"])
 		definition.emotion_seeds.append(state)
+	definition.wilson_point = _point(wilson_record["point"])
 	return definition
 
 func _decode_drives(record: Dictionary, needs) -> Dictionary:

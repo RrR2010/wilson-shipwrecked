@@ -33,6 +33,12 @@ func query(action_definition, bindings):
 			if role_name != &"actor" and _predicate_evaluator.held_by_other(bindings.get_subject(role_name), bindings.get_subject(&"actor")):
 				return ActionAttemptabilityResult.rejected(&"held_by_another", ["Another actor holds: %s" % String(role_name)])
 
+	# Only an act at range reaches into another region.
+	if not action_definition.at_range and bindings.has(&"actor") and _predicate_evaluator.has_method("elsewhere"):
+		for role_name in bindings.role_names():
+			if role_name != &"actor" and _predicate_evaluator.elsewhere(bindings.get_subject(role_name), bindings.get_subject(&"actor")):
+				return ActionAttemptabilityResult.rejected(&"not_here", ["Not in the actor's place: %s" % String(role_name)])
+
 	var evaluation = _predicate_evaluator.evaluate(action_definition.requirements, bindings)
 	if not evaluation.passed:
 		return ActionAttemptabilityResult.rejected(&"requirements_failed", evaluation.diagnostics)
