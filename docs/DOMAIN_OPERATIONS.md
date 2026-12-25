@@ -122,6 +122,14 @@ QueryRoute(origin, destination, constraints) → RouteOption[]
 
 Current foundation proves coarse `PlaceId` co-location/nearby semantics. Fine distance, occlusion and navigation are infrastructure adapters behind this boundary.
 
+Where content gives points (region plus point, operator decision of 2026-12-25; headless only):
+
+- the region stays the truth of where a thing is; its point serves only distance and sight. Godot transforms are still not authoritative;
+- a thing shows fully within 15 m (a starting guess); a `landmark` shows beyond that from its region and the neighbouring ones, and only what it is. Looking covers only the remembered points within reach, so a thing farther off is not found missing;
+- Wilson remembers the point where he saw a thing, with the location claim, and effort counts the walk over remembered points (unknown point: a full walk);
+- walking takes time; a mid-walk Wilson is in the region whose point is nearest;
+- an act that is not `at_range` needs its participants in the actor's region.
+
 ## Containers/carry
 
 ```text

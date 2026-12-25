@@ -57,6 +57,7 @@ func apply(subject, definition, change_set):
 			_entities.next_derived_id(subject.id, definition.id), by_product["result_type"], entity.place_id,
 			_overrides(held, by_product["property_policies"]), _quantity(stock, by_product["quantity_policy"], kept)
 		)
+		born.point = entity.point
 		var added = _entities.add_entity(born)
 		if not added.ok:
 			return added

@@ -2,6 +2,8 @@ class_name SimulationBootstrapDefinition
 extends RefCounted
 
 var wilson_place_id
+## Vector2, or null where content gives no points.
+var wilson_point = null
 var entity_seeds: Array
 var relation_seeds: Array
 var belief_seeds: Array

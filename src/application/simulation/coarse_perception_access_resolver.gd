@@ -3,6 +3,7 @@ extends RefCounted
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const PerceptionAccess = preload("res://src/domain/cognition/perception_access.gd")
+const WorldQueryImpl = preload("res://src/domain/world/default_world_query.gd")
 const EventDefinition = preload("res://src/domain/content/event_definition.gd")
 
 ## Concrete engine-agnostic perception adapter for the current coarse spatial model.
@@ -40,7 +41,7 @@ func resolve(world_events: Array, _step_context) -> Dictionary:
 			if not world_event.bindings.has(role_name):
 				continue
 			var subject = world_event.bindings.get_subject(role_name)
-			if subject.equals(_observer) or _world_query.are_co_located(_observer, subject):
+			if subject.equals(_observer) or _world_query.sight(_observer, subject) == WorldQueryImpl.Sight.NEAR:
 				accessible_roles.append(role_name)
 		var observable := not accessible_roles.is_empty()
 		var modalities: Array[StringName] = []

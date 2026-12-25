@@ -557,7 +557,7 @@ When he knows of more than 12 things, the places are (starting values):
 | 4 | what he believes relieves a pressing bodily need, at once or one step later; needs take turns, the most pressing first, each with its best thing |
 | 2 | what an emotion (strongest first), a want or an active project is about |
 | 3 | tools and intermediates (operator decision, 2026-12-25): what is only of use together gets in as a whole group (below) |
-| 1 | the nearest: **not filled yet**, because his beliefs hold no distance; the place rotates until space exists |
+| 1 | the nearest by the point he remembers for it; rotates where content gives no points |
 | 1 | a thing of a kind he has never tried anything with |
 | 1 | rotation |
 

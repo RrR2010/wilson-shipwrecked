@@ -16,6 +16,7 @@ const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_FETCHES := 3
@@ -24,6 +25,7 @@ var _content
 var _beliefs
 var _self_state
 var _actor_role: StringName
+var _locations
 ## relation -> [resolution, action, role] of the authored acts that would make him
 ## hold one participant by it, from the sealed content, derived on first use.
 var _fetches: Dictionary = {}
@@ -35,6 +37,7 @@ func _init(content, beliefs, self_state, actor_role: StringName = &"actor") -> v
 	_beliefs = beliefs
 	_self_state = self_state
 	_actor_role = actor_role
+	_locations = LocationMemory.new(beliefs)
 
 
 ## Steps of the activity, or null when the act is not attemptable as he believes.
@@ -63,8 +66,64 @@ func steps_for(action, resolution, bindings, evaluator):
 	for role in bindings.role_names():
 		if not fetched.has(role) and (destination == &"" or role == &"target"):
 			destination = role
+	if not action.at_range and _believed_apart(bindings, fetched):
+		return null
 	steps.append(ActivityStep.act(resolution.definition_id, destination))
 	return steps
+
+
+## Where his own body is; null where content gives no points.
+func own_point():
+	return _self_state.point() if _self_state.has_method("point") else null
+
+
+## Metres the steps walk him, over where he remembers each thing; 0 without points
+## and INF when he remembers no point for one.
+func walk_distance(bindings, steps: Array) -> float:
+	var from = own_point()
+	if from == null:
+		return 0.0
+	var total := 0.0
+	for step in steps:
+		if step.role_name == &"" or (step.kind == ActivityStep.Kind.ACT and _from_afar(step.resolution_id)):
+			continue
+		var subject = bindings.get_subject(step.role_name)
+		if _in_hand(subject):
+			continue
+		var entry = _beliefs.location_entry(subject)
+		if entry == null or entry.point == null:
+			return INF
+		total += from.distance_to(entry.point)
+		from = entry.point
+	return total
+
+
+func _from_afar(resolution_id: StringName) -> bool:
+	var resolution = _content.get_action_resolution_definition(resolution_id)
+	return resolution != null and _content.get_action_definition(resolution.action_id).at_range
+
+
+func _in_hand(subject) -> bool:
+	return RelationTypes.with_trait(RelationType.IN_HAND).any(func(name): return _self_state.holds(subject, name))
+
+
+## One act needs its things in one place; what he holds or fetches comes with him.
+func _believed_apart(bindings, fetched: Array) -> bool:
+	if own_point() == null:
+		return false
+	var together = null
+	for role in bindings.role_names():
+		var subject = bindings.get_subject(role)
+		if fetched.has(role) or _in_hand(subject):
+			continue
+		var entry = _beliefs.location_entry(subject)
+		var place = null if entry == null else _locations.believed_place(entry.proposition.claim.object)
+		if place == null:
+			continue
+		if together != null and not together.equals(place):
+			return true
+		together = place
+	return false
 
 
 ## The things he knows of, without those he saw were not where he remembered them:

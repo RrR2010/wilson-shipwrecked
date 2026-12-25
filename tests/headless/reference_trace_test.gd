@@ -25,6 +25,8 @@ const RUNS := [
 	{"pack": "theft_island", "profile": &"explorer", "seed": 5, "steps": 60},
 	# More things than one decision considers: `crowd` adds copies of one of them.
 	{"pack": "experience_island", "profile": &"explorer", "seed": 9, "steps": 60, "crowd": {"type": "stone", "count": 20}},
+	# Things with points, three regions apart.
+	{"pack": "distance_island", "profile": &"explorer", "seed": 4, "steps": 160},
 ]
 
 var _failures: Array[String] = []

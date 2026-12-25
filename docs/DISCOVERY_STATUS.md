@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **227 PASS / 227 TOTAL** on branch `chore/phase0-freeze-old-path` from main bf490c7 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`; comment-only changes plus documents). The count equals the 227 headless test files in `tests/headless/` (one test per file). The previous record, 223 on `runtime/154-projects-6-ideas` from main 1212625, is superseded. Snapshot schema: `SimulationSnapshotService` v25.
+Latest recorded strict local validation: **233 PASS / 233 TOTAL** on branch `runtime/space` from main 1758470 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v26.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -320,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v25
+SimulationSnapshotService schema:      v26
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -499,13 +499,19 @@ Not included: quantity consumption by eating or drinking in the fixture, sleep, 
 
 ---
 
+## Space: region plus point (headless only)
+
+Content may declare `places` (point, neighbours), `landmark` entities, and scenario points for Wilson and every placement; contract: `DOMAIN_OPERATIONS.md`, spatial queries. The headless motion walks 3 m/s. Snapshot schema v26 stores the points (World and remembered); older snapshots are not migrated. Content without points behaves as before: its reference traces differ only in the saved-state hash. Proofs: `tests/headless/space_test.gd`, the `distance_island` reference trace. Not built: exploring unknown places, routes and obstacles, the island's content, a scene.
+
+---
+
 ## Rungs, expressive actions and suggestion rung (#146; headless only)
 
 Actions may declare `"expressive": true` with a `"pose"` (load rejects a missing pose; nothing presents poses yet). `ExperienceCandidateSource` puts an expressive act on the whim rung until Wilson's ledger holds that act with that perceived kind, then on familiar; same-tag experience does not lift it. Reach (`DecisionMind`) and closed rungs already existed: whims need curiosity and restlessness, and desperation stops short of them.
 
 `SuggestedWorthSource` wraps the other sources and adds the suggestion term to an option they already offer. The core lets a `player_suggestion` reason open one rung beyond reach for that option alone, when it carries no danger; whims still never interrupt. It never invents an option nobody offers. No scene wires it, the trust factor is an input (the mapping from `PresenceRelationship.trust` is not decided), and insistence is not applied.
 
-Effort has one formula, `DecisionRules.effort_value(distance, fetches, tiredness)`: walk plus 0.05 per fetch plus 0.10 x tiredness, at most 0.25. The canon names these inputs but not how they combine; the sum is a calibration start. The experience source passes distance 0 (it only sees what is around him).
+Effort has one formula, `DecisionRules.effort_value(distance, fetches, tiredness)`: walk plus 0.05 per fetch plus 0.10 x tiredness, at most 0.25. The canon names these inputs but not how they combine; the sum is a calibration start. Both candidate sources pass the walk over the points he remembers; content without points passes 0.
 
 Observed in `experience_island.json` (seed 1, explorer): no whim occurs in the default trace. Energy has nothing to relieve it, so from about 165 s tiredness holds focus at 1, which leaves a whim worth less than idling just as stimulation opens the rung. Before that, stimulation is too low for reach 0.60. This predates starting knowledge and the rest action (below). Proven by `tests/headless/reach_whims_test.gd`.
 

@@ -216,7 +216,9 @@ The current structural foundation treats `place_id` as authoritative coarse plac
 
 ## Place / region
 
-Stable semantic places support spatial history and coarse access without persisting arbitrary coordinate snapshots in cognition.
+A `PlaceDefinition` gives a place a point and neighbouring places; an entity and Wilson may hold a point inside their place, and a location belief the point where the thing was seen (`DOMAIN_OPERATIONS.md`, spatial queries).
+
+Stable semantic places support spatial history and coarse access without persisting arbitrary coordinate snapshots in cognition. The one exception is the point of a remembered location (below).
 
 ## WorldRelation
 

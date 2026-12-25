@@ -1,0 +1,50 @@
+run distance_island profile=explorer seed=4 steps=160
+start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation=0.5000
+1 [periodic_review] what_now SemanticIntentionId:rest| => current_intention_selected
+8 did rest  -> rested
+10 [drive_urgency_change] keep -
+11 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:strike|target=Entity:coconut_1|tool=Entity:stone_1 => current_intention_selected
+15 did take target=stone -> item_taken
+21 [drive_urgency_change,periodic_review] keep -
+24 did strike target=coconut tool=stone -> split_open
+26 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:coconut_1 => current_intention_selected
+28 did drink target=coconut_half -> drank
+30 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+31 [periodic_review] switch SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+34 did eat target=coconut_half -> ate
+36 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:coconut_1 => current_intention_selected
+38 did drink target=coconut_half -> drank
+40 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+41 [periodic_review] keep -
+51 [periodic_review] keep -
+52 did eat target=berry_bush -> ate
+54 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+56 did eat target=berry_bush -> ate
+58 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+61 [periodic_review] keep -
+66 did drink target=spring -> drank
+68 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
+71 [periodic_review] keep -
+75 did rest  -> rested
+78 [action_or_intention_completion] idle -
+81 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+83 did drink target=spring -> drank
+85 [action_or_intention_completion] idle -
+91 [periodic_review] idle -
+101 [periodic_review] idle -
+111 [periodic_review] idle -
+121 [periodic_review] idle -
+131 [periodic_review] idle -
+141 [periodic_review] idle -
+151 [periodic_review] idle -
+end needs hunger=0.3150 thirst=0.2340 energy=0.2580 comfort=0.0000 stimulation=0.4000
+end vitality 1.0000
+end intention -
+end learned drink target=coconut_half: drank x2
+end learned drink target=spring: drank x2
+end learned eat target=berry_bush: ate x2
+end learned eat target=coconut_half: ate x1
+end learned rest : rested x2
+end learned strike target=coconut tool=stone: split_open x1
+end learned take target=stone: item_taken x1
+end saved sha256 f5aed57027be5bfb0c6f5a94836901d11ee82ec65429ac0406acb3d43ae4c1f7

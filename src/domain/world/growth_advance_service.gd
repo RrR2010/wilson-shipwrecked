@@ -153,6 +153,7 @@ func _create(definition, host, population: Dictionary, change_set, diagnostics: 
 	var product = EntityInstance.new(
 		_entities.next_derived_id(host.entity_id, definition.id), definition.product_type, host.place_id
 	)
+	product.point = _entities.get_entity(host.entity_id).point
 	var added = _entities.add_entity(product)
 	if not added.ok:
 		diagnostics.append("Growth creation failed: %s" % String(added.code))

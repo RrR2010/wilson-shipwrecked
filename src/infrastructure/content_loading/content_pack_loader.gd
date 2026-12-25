@@ -2,11 +2,13 @@ class_name ContentPackLoader
 extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const SemanticValueKey = preload("res://src/domain/core/semantic_value_key.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 const PropertyDefinition = preload("res://src/domain/content/property_definition.gd")
 const EntityDefinition = preload("res://src/domain/content/entity_definition.gd")
+const PlaceDefinition = preload("res://src/domain/content/place_definition.gd")
 const MaterialDefinition = preload("res://src/domain/content/material_definition.gd")
 const MaterialAdjustment = preload("res://src/domain/content/material_adjustment.gd")
 const MaterialComposition = preload("res://src/domain/content/material_composition.gd")
@@ -91,6 +93,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	var result = _load_properties(pack.get("properties", []), registry)
 	if not result.ok: return result
 	result = _load_events(pack.get("events", []), registry)
+	if not result.ok: return result
+	result = _load_places(pack.get("places", []), registry)
 	if not result.ok: return result
 	result = _load_materials(pack.get("materials", []), registry)
 	if not result.ok: return result
@@ -192,6 +196,20 @@ func _load_events(records, registry) -> MutationResult:
 	return MutationResult.success(&"content_events_loaded")
 
 
+func _load_places(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("places must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has("id") or ScenarioLayoutLoader.point_of(record.get("point")) == null:
+			return _shape_failure("place record requires id and point [x, y]")
+		var neighbours = _string_name_array(record.get("neighbours", []), "place neighbours")
+		if not neighbours.ok: return neighbours
+		var result = registry.register_place_definition(PlaceDefinition.new(
+			DomainId.place(StringName(record["id"])), ScenarioLayoutLoader.point_of(record["point"]), neighbours.value
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_places_loaded")
+
+
 func _load_materials(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("materials must be an Array")
 	for record in records:
@@ -235,6 +253,9 @@ func _load_entities(records, registry) -> MutationResult:
 				entity_id, adjustment.categories, _property_keyed(adjustment.base_properties), adjustment.capabilities, adjustment.perceivable
 			))
 		if not definition_result.ok: return definition_result
+		if record.has("landmark") and not (record["landmark"] is bool):
+			return _shape_failure("entity landmark must be a boolean")
+		definition_result.value.landmark = record.get("landmark", false)
 		var result = registry.register_entity_definition(definition_result.value)
 		if not result.ok: return result
 	return MutationResult.success(&"content_entities_loaded")

@@ -37,6 +37,10 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	var placements = scenario.get("placements", [])
 	if not (placements is Array):
 		return _shape_failure("scenario placements must be an Array")
+	# Points are all or nothing: distance to a thing without one means nothing.
+	var positioned: bool = scenario.has("wilson_point")
+	if positioned and point_of(scenario["wilson_point"]) == null:
+		return _shape_failure("scenario wilson_point must be [x, y]")
 	var entity_seeds: Array = []
 	var actor_seeds: Array = []
 	for record in placements:
@@ -53,6 +57,10 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 			{},
 			quantity
 		))
+		if record.has("point") != positioned or (positioned and point_of(record["point"]) == null):
+			return _shape_failure("placements have a point [x, y] exactly when wilson_point is given")
+		if positioned:
+			entity_seeds.back().point = point_of(record["point"])
 		if record.has("actor"):
 			actor_seeds.append(ActorStateBootstrapSeed.new(
 				RuntimeWorldRef.entity(DomainId.entity(StringName(record["id"]))), StringName(record["actor"]),
@@ -63,12 +71,21 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 		return _shape_failure(knowledge.diagnostics[0])
 	var simulation = SimulationBootstrapDefinition.new(DomainId.place(StringName(scenario["wilson_place"])), entity_seeds)
 	simulation.knowledge = knowledge.value
+	if positioned:
+		simulation.wilson_point = point_of(scenario["wilson_point"])
 	simulation.actor_state_seeds = actor_seeds
 	return MutationResult.success(&"scenario_layout_loaded", DeterministicScenarioDefinition.new(
 		StringName(scenario["name"]),
 		int(scenario["gameplay_seed"]),
 		simulation
 	))
+
+
+## The authored [x, y], or null when it is not one.
+static func point_of(value):
+	if not (value is Array) or value.size() != 2 or not value.all(func(part): return (part is float or part is int) and is_finite(part)):
+		return null
+	return Vector2(value[0], value[1])
 
 
 func _shape_failure(message: String) -> MutationResult:

@@ -15,6 +15,8 @@ enum Lifecycle {
 var id: DomainId
 var type_id: DomainId
 var place_id: DomainId
+## Vector2 inside the region, or null where content gives no points.
+var point = null
 var lifecycle: int = Lifecycle.ACTIVE
 var quantity: Variant = null
 var _state_overrides: Dictionary = {}

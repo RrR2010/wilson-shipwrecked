@@ -26,6 +26,7 @@ const NEW: StringName = &"new"
 const ROTATION: StringName = &"rotation"
 
 
+## `nearest` is the things by remembered distance, nearest first.
 ## `by_need` is [[need id, subjects best first]], the most pressing need first:
 ## the needs take turns. `on_his_mind` is [[subject, why]], the weightiest first.
 ## `groups` is [[goal or null, members]]: things only of use together, such as a
@@ -33,7 +34,7 @@ const ROTATION: StringName = &"rotation"
 ## not at all, when its goal is in, and the groups take turns at going first.
 ## Returns subject key -> why, in the order of `present`.
 static func choose(present: Array, by_need: Array, on_his_mind: Array, fresh: Array, decision_number: int,
-		groups: Array = []) -> Dictionary:
+		groups: Array = [], nearest: Array = []) -> Dictionary:
 	var why := {}
 	if present.size() <= TOTAL:
 		for subject in present:
@@ -62,8 +63,9 @@ static func choose(present: Array, by_need: Array, on_his_mind: Array, fresh: Ar
 			for subject in missing:
 				why[subject.key()] = MEANS
 			places -= missing.size()
-	# Seam: no distance is in his beliefs yet, so none is nearer than another and
-	# these places come round with the rest. Space fills them here.
+	# Without remembered points none is nearer, and these places come round.
+	for subject in _left(nearest, why).slice(0, PLACES_NEAREST):
+		why[subject.key()] = NEAREST
 	for subject in Planner.rotate(_left(fresh, why), PLACES_NEW, decision_number):
 		why[subject.key()] = NEW
 	var free := TOTAL - why.size()

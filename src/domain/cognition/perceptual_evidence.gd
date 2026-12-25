@@ -11,6 +11,8 @@ var claim
 var confidence: float
 var source_execution_id: StringName
 var modality: StringName
+## Where a location claim's subject was seen (Vector2), or null.
+var point = null
 
 
 func _init(

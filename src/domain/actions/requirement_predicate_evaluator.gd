@@ -30,6 +30,10 @@ func has_ended(subject) -> bool:
 	return _world_query.has_method("has_ended") and _world_query.has_ended(subject)
 
 
+func elsewhere(subject, actor) -> bool:
+	return _world_query.has_method("elsewhere") and _world_query.elsewhere(subject, actor)
+
+
 func held_by_other(subject, actor) -> bool:
 	return Possession.held_by_other(_world_query, subject, actor)
 

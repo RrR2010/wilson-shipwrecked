@@ -83,12 +83,14 @@ func change_quantity(entity_id: DomainId, delta: Variant) -> MutationResult:
 	return MutationResult.success(&"entity_quantity_changed", entity)
 
 
-func set_place(entity_id: DomainId, place_id: DomainId) -> MutationResult:
+func set_place(entity_id: DomainId, place_id: DomainId, point = null) -> MutationResult:
 	place_id.assert_kind(DomainId.Kind.PLACE)
 	var entity := get_entity(entity_id)
 	if entity == null:
 		return MutationResult.failure(&"entity_not_found", [entity_id.sort_key()])
 	entity.place_id = place_id
+	if point != null:
+		entity.point = point
 	return MutationResult.success(&"entity_place_set", entity)
 
 

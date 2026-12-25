@@ -192,7 +192,9 @@ func assemble(effect, bindings, change_set) -> MutationResult:
 	if essential != null:
 		first = essential
 	var place = whereabouts(first)
+	var point = whereabouts_point(first)
 	var born = EntityInstance.new(_entities.next_derived_id(first.id, assembly.id.value), assembly.host, place)
+	born.point = point
 	var added = _entities.add_entity(born)
 	if not added.ok:
 		return added
@@ -202,7 +204,7 @@ func assemble(effect, bindings, change_set) -> MutationResult:
 		for role in effect.value.get(slot.id.value, []):
 			var part = bindings.get_subject(role)
 			release(part, change_set)
-			put_at(part, place)
+			put_at(part, place, point)
 			var bound = _relations.add_relation(WorldRelation.new(
 				DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), part, host, slot.id
 			))
@@ -229,9 +231,19 @@ func whereabouts(subject):
 	return _world.get_runtime_place(subject)
 
 
-func put_at(part, place) -> void:
+## The point of the same, null where there are none.
+func whereabouts_point(subject):
+	for relation_name in RelationTypes.with_trait(RelationType.IN_HAND):
+		for relation in _relations.get_outgoing(subject, DomainId.relation_type(relation_name)):
+			var point = _world.get_runtime_point(relation.object)
+			if point != null:
+				return point
+	return _world.get_runtime_point(subject)
+
+
+func put_at(part, place, point = null) -> void:
 	if place != null and part.kind == RuntimeWorldRef.Kind.ENTITY:
-		_entities.set_place(part.id, place)
+		_entities.set_place(part.id, place, point)
 
 
 ## A slot was lost. A whole short of an essential part comes apart into the parts it
@@ -247,11 +259,12 @@ func settle(lost: Dictionary, change_set):
 		return null
 	var outer: Array = slots_held(host)
 	var place = whereabouts(host)
+	var point = whereabouts_point(host)
 	for relation in _relations.get_outgoing(host) + _relations.get_incoming(host):
 		if _relations.remove_relation(relation).ok:
 			change_set.add(SemanticChange.relation_change(relation.subject, relation.relation_type, relation.object))
 	for held in parts:
-		put_at(held.part, place)
+		put_at(held.part, place, point)
 	var destroyed = _entities.destroy(host.id)
 	assert(destroyed.ok, "A live host must be destroyable")
 	change_set.add(SemanticChange.lifecycle_change(host))

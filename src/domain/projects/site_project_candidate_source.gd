@@ -164,7 +164,7 @@ func _candidate(definition, resolution, bindings, steps: Array, liking: float, l
 					else Rules.Term.BODILY_NEED
 			reasons.append(WorthReason.new(term, value, &"consequence", definition.serves))
 	var tiredness := Planner.tiredness(_drives, _body)
-	var effort := Rules.effort_value(0.0, steps.size() - 1, tiredness)
+	var effort := Rules.effort_value(_planner.walk_distance(bindings, steps), steps.size() - 1, tiredness)
 	if effort > 0.0:
 		reasons.append(WorthReason.new(Rules.Term.EFFORT, effort, &"effort", &"effort", {"fetches": steps.size() - 1}))
 	var candidate = WorthCandidate.new(

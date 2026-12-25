@@ -6,6 +6,7 @@ var supports: bool
 var strength: float
 var source_execution_id: StringName
 var modality: StringName
+var point = null
 
 func _init(p_proposition, p_supports: bool, p_strength: float, p_source_execution_id: StringName, p_modality: StringName) -> void:
 	assert(p_proposition != null, "BeliefEvidence requires proposition")

@@ -7,6 +7,8 @@ var place_id
 var lifecycle: int
 var state_overrides: Dictionary
 var quantity: Variant
+## Vector2, or null where content gives no points.
+var point = null
 
 
 func _init(

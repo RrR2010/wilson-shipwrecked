@@ -21,6 +21,9 @@ class Hands:
 	func _init(query) -> void:
 		_query = query
 
+	func point():
+		return _query.get_runtime_point(RuntimeWorldRef.wilson())
+
 	func holds(subject, relation_name: StringName) -> bool:
 		return not _query.find_relations(
 			DomainId.relation_type(relation_name), subject, RuntimeWorldRef.wilson()

@@ -53,6 +53,7 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	for seed in definition.entity_seeds:
 		var entity = EntityInstance.new(seed.id, seed.type_id, seed.place_id, seed.state_overrides, seed.quantity)
 		entity.lifecycle = seed.lifecycle
+		entity.point = seed.point
 		var add_result = entities.add_entity(entity)
 		if not add_result.ok:
 			return SimulationBootstrapResult.failure(add_result.code, add_result.diagnostics)
@@ -69,7 +70,7 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 
 	var beliefs = BeliefStore.new()
 	for seed in definition.belief_seeds:
-		var belief_result = beliefs.restore_entry(seed.proposition, seed.confidence, seed.evidence_count, seed.last_source_execution_id, seed.last_modality, seed.observed_age, seed.missing, seed.searched)
+		var belief_result = beliefs.restore_entry(seed.proposition, seed.confidence, seed.evidence_count, seed.last_source_execution_id, seed.last_modality, seed.observed_age, seed.missing, seed.searched, seed.point)
 		if not belief_result.ok:
 			return SimulationBootstrapResult.failure(belief_result.code, belief_result.diagnostics)
 
@@ -182,10 +183,13 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		if idea.failures < 0 or not project_ideas.add(idea):
 			return SimulationBootstrapResult.failure(&"invalid_project_idea", ["Invalid idea: %s" % idea.definition_id.sort_key()])
 
+	var wilson_world = WilsonWorldState.new(definition.wilson_place_id)
+	wilson_world.point = definition.wilson_point
+
 	var owner_set = SimulationOwnerSet.new(
 		entities,
 		relations,
-		WilsonWorldState.new(definition.wilson_place_id),
+		wilson_world,
 		beliefs,
 		intentions,
 		WilsonBodyState.new(definition.wilson_body_vitality),

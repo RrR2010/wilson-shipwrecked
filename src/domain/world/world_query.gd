@@ -41,6 +41,15 @@ func get_runtime_place(_subject: RuntimeWorldRef):
 	assert(false, "WorldQuery.get_runtime_place must be implemented")
 	return null
 
+## Vector2, or null where content gives no points.
+func get_runtime_point(_subject: RuntimeWorldRef):
+	assert(false, "WorldQuery.get_runtime_point must be implemented")
+	return null
+
+func sight(_observer: RuntimeWorldRef, _subject: RuntimeWorldRef) -> int:
+	assert(false, "WorldQuery.sight must be implemented")
+	return 0
+
 func are_co_located(_a: RuntimeWorldRef, _b: RuntimeWorldRef) -> bool:
 	assert(false, "WorldQuery.are_co_located must be implemented")
 	return false

@@ -199,7 +199,8 @@ func _considered(present: Array, believed, evaluator, serving: Dictionary) -> Ar
 	var groups: Array = _goal_groups(by_need, acts, present, believed, evaluator) \
 			+ _making_groups(present, believed, evaluator)
 	last_selection = Relevance.choose(
-		present, by_need, _on_his_mind(present, believed), _untried(present, believed), _random.decision_number, groups)
+		present, by_need, _on_his_mind(present, believed), _untried(present, believed), _random.decision_number, groups,
+		_nearest(present))
 	for group in groups:
 		var together: Array = group[1] + ([] if group[0] == null else [group[0]])
 		if together.all(func(subject): return last_selection.has(subject.key())):
@@ -210,6 +211,20 @@ func _considered(present: Array, believed, evaluator, serving: Dictionary) -> Ar
 			for action_id in acts[subject_key]:
 				serving.get_or_add(action_id, {})[subject_key] = true
 	return present.filter(func(subject): return last_selection.has(subject.key()))
+
+
+## The things he remembers a point for, the nearest first; none without points.
+func _nearest(present: Array) -> Array:
+	var from = _planner.own_point()
+	if from == null:
+		return []
+	var ranked: Array = []
+	for subject in present:
+		var entry = _beliefs.location_entry(subject)
+		if entry != null and entry.point != null:
+			ranked.append([from.distance_squared_to(entry.point), subject.sort_key(), subject])
+	ranked.sort_custom(func(a, b): return a[1] < b[1] if a[0] == b[0] else a[0] < b[0])
+	return ranked.map(func(found): return found[2])
 
 
 ## [goal, the other things the act needs, action id] for the best relievers of each
@@ -591,8 +606,7 @@ func _candidate(action, bindings, steps: Array, believed):
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
 	var tiredness := Planner.tiredness(_drives, _body)
-	# Sight reaches only what is around him, so no walking distance is believed here.
-	var effort := Rules.effort_value(0.0, fetches, tiredness)
+	var effort := Rules.effort_value(_planner.walk_distance(bindings, steps), fetches, tiredness)
 	# Going after someone costs a tired body more than shouting from where he is.
 	if not action.at_range and action.responses.has(EmotionDefinition.CONFRONT):
 		effort = minf(Rules.TERM_MAX[Rules.Term.EFFORT], effort + Rules.EFFORT_TIRED * tiredness)

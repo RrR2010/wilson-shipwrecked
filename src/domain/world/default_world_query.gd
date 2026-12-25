@@ -9,7 +9,12 @@ const AssemblyDefinition = preload("res://src/domain/physical/assembly_definitio
 
 ## Default read-only composition over authoritative World stores + sealed content.
 ## Spatial reads are deliberately coarse and engine-agnostic: PlaceId is the
-## authoritative location available in the current domain.
+## authoritative location; content that gives points adds distance and sight.
+
+## How a subject shows to an observer: not at all, what it is only, or fully.
+enum Sight { NONE, AFAR, NEAR }
+## Metres within which things show fully (island review §2; a starting guess).
+const SIGHT_RADIUS := 15.0
 
 var _entities
 var _relations
@@ -205,6 +210,67 @@ func get_runtime_place(subject):
 			return subject.id
 		_:
 			return null
+
+
+func get_runtime_point(subject):
+	assert(subject != null, "get_runtime_point requires RuntimeWorldRef")
+	match subject.kind:
+		RuntimeWorldRef.Kind.WILSON:
+			return null if _wilson_world_state == null else _wilson_world_state.point
+		RuntimeWorldRef.Kind.ENTITY:
+			var entity = _entities.get_entity(subject.id)
+			return null if entity == null else entity.point
+		RuntimeWorldRef.Kind.PLACE:
+			var place = _content.get_place_definition(subject.id)
+			return null if place == null else place.point
+		_:
+			return null
+
+
+## Without points, the place is all there is to see by.
+func sight(observer, subject) -> int:
+	var from = get_runtime_point(observer)
+	var to = get_runtime_point(subject)
+	if from == null or to == null:
+		return Sight.NEAR if are_co_located(observer, subject) else Sight.NONE
+	if from.distance_to(to) <= SIGHT_RADIUS:
+		return Sight.NEAR
+	if subject.kind != RuntimeWorldRef.Kind.ENTITY:
+		return Sight.NONE
+	var entity = _entities.get_entity(subject.id)
+	var definition = _content.get_entity_definition(entity.type_id)
+	if definition == null or not definition.landmark or not _borders(get_runtime_place(observer), entity.place_id):
+		return Sight.NONE
+	return Sight.AFAR
+
+
+func place_definitions() -> Array:
+	return _content.place_definitions()
+
+
+## The region of a point: the one whose point is nearest, or null when none has one.
+func place_nearest(point: Vector2):
+	var best = null
+	for place in _content.place_definitions():
+		if best == null or point.distance_squared_to(place.point) < point.distance_squared_to(best.point):
+			best = place
+	return null if best == null else best.id
+
+
+func _borders(place_a, place_b) -> bool:
+	if place_a == null or place_b == null:
+		return false
+	if place_a.equals(place_b):
+		return true
+	var a = _content.get_place_definition(place_a)
+	var b = _content.get_place_definition(place_b)
+	return (a != null and a.neighbours.has(place_b.value)) or (b != null and b.neighbours.has(place_a.value))
+
+
+## A thing in another region than the actor's, where regions have points.
+func elsewhere(subject, actor) -> bool:
+	return get_runtime_point(actor) != null and subject.kind == RuntimeWorldRef.Kind.ENTITY \
+			and not are_co_located(actor, subject)
 
 
 func are_co_located(a, b) -> bool:

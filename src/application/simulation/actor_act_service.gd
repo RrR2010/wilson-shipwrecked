@@ -201,7 +201,8 @@ func _carry_off(state, profile) -> bool:
 	for act in profile.acts:
 		if act.carry_to == &"" or _world.get_runtime_place(state.actor).value == act.carry_to:
 			continue
-		_entities.set_place(state.actor.id, DomainId.place(act.carry_to))
+		var there = DomainId.place(act.carry_to)
+		_entities.set_place(state.actor.id, there, _world.get_runtime_point(RuntimeWorldRef.place(there)))
 		_bring_held(state.actor)
 		return true
 	return false
@@ -211,8 +212,8 @@ func _carry_off(state, profile) -> bool:
 func _bring_held(actor) -> void:
 	var here = _world.get_runtime_place(actor)
 	for subject in _held(actor):
-		if not _world.get_runtime_place(subject).equals(here):
-			_entities.set_place(subject.id, here)
+		if not _world.get_runtime_place(subject).equals(here) or _world.get_runtime_point(subject) != _world.get_runtime_point(actor):
+			_entities.set_place(subject.id, here, _world.get_runtime_point(actor))
 
 
 func _held(actor) -> Array:
