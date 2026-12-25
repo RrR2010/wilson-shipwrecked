@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **205 PASS / 205 TOTAL** on branch `runtime/131-learning-phase2` (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 205 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v20.
+Latest recorded strict local validation: **208 PASS / 208 TOTAL** on branch `runtime/149-actor-suspicion` with main 40cdfbd merged in (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 208 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v21.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
