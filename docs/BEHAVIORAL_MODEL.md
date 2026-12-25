@@ -66,7 +66,7 @@ This is a functional description, not a mandated runtime pipeline.
 
 ---
 
-The decision system, emotions, agenda, profiles, thirst, project unlocking and search behaviour below were accepted on 2026-12-24 (#131, #133). Verified 2026-12-24: most of them exist headless (see `DISCOVERY_STATUS.md`) and **none is in the running scene**, except that the living scene keeps its own drive rates. Project unlocking and the inspired project idea are not implemented (#154).
+The decision system, emotions, agenda, profiles, thirst, project unlocking and search behaviour below were accepted on 2026-12-24 (#131, #133). Verified 2026-12-24: most of them exist headless (see `DISCOVERY_STATUS.md`) and **none is in the running scene**, except that the living scene keeps its own drive rates. Project unlocking by need and the inspired project idea exist headless (#154).
 
 ---
 

@@ -23,6 +23,7 @@ const PresenceBootstrapSeed = preload("res://src/application/bootstrap/presence_
 const DynamicProcessBootstrapSeed = preload("res://src/application/bootstrap/dynamic_process_bootstrap_seed.gd")
 const ActorStateBootstrapSeed = preload("res://src/application/bootstrap/actor_state_bootstrap_seed.gd")
 const ActorRelationshipBootstrapSeed = preload("res://src/application/bootstrap/actor_relationship_bootstrap_seed.gd")
+const ProjectIdeaStore = preload("res://src/domain/cognition/project_idea_store.gd")
 
 ## Persistence-facing decoder from schema DTOs into the application bootstrap
 ## contract. Snapshot schema/codec concerns stay here; owner construction stays in
@@ -108,7 +109,6 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		))
 		actor_state_seeds.back().act_cooldown = float(record["act_cooldown"])
 		actor_state_seeds.back().act_count = int(record["act_count"])
-		actor_state_seeds.back().attached_wait = float(record["attached_wait"])
 
 	var actor_relationship_seeds: Array = []
 	for record in snapshot.get("actor_relationships", []):
@@ -141,6 +141,23 @@ func decode(snapshot: Dictionary, need_set = null) -> SimulationBootstrapDefinit
 		snapshot["experience"]
 	)
 	assert(snapshot.get("felt_needs") is Array, "Snapshot missing felt needs")
+	assert(snapshot.get("site_waits") is Array, "Snapshot missing site waits")
+	definition.site_waits = snapshot["site_waits"].map(func(record): return {
+		"site": _codec.decode(record["site"]), "wait": float(record["wait"]),
+	})
+	assert(snapshot.get("project_ideas") is Dictionary, "Snapshot missing project ideas")
+	var idea_record: Dictionary = snapshot["project_ideas"]
+	var ideas: Array = []
+	for record in idea_record["ideas"]:
+		var idea = ProjectIdeaStore.Idea.new(
+			_codec.decode(record["definition_id"]), _codec.decode(record["inspiration"]), int(record["status"]))
+		idea.failures = int(record["failures"])
+		for slot_id in record["guesses"]:
+			idea.guesses[StringName(slot_id)] = String(record["guesses"][slot_id])
+		for slot_id in record["tried"]:
+			idea.tried[StringName(slot_id)] = Array(record["tried"][slot_id]).duplicate()
+		ideas.append(idea)
+	definition.project_ideas = {"wait": float(idea_record["wait"]), "ideas": ideas}
 	definition.felt_needs = snapshot["felt_needs"].map(func(name): return StringName(name))
 	assert(snapshot.get("suspicions") is Dictionary, "Snapshot missing suspicions")
 	var suspicion_record: Dictionary = snapshot["suspicions"]

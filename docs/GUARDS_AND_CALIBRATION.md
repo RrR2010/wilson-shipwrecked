@@ -667,12 +667,24 @@ A long step ends like many short ones: the fade is cut where the active project 
 
 | Quantity | Value |
 |---|---|
-| installed parts another actor may take | one per actor per 600 s; loose things first |
+| installed parts other actors may take | one per work per 600 s, whoever takes; loose things first |
 | setbacks counted per project | up to 3, cleared when it is whole again |
 | stake of the joy at finishing | setbacks / 3 |
 | stake of a loss from a project site | pursued (0.5) |
 
-The wait bounds the steal-and-restore cycle even when he puts every part back at once. Interest (§11.11) bounds his side of it.
+The wait bounds the steal-and-restore cycle even when he puts every part back at once, however many takers there are. It is saved with the actors. Interest (§11.11) bounds his side of it.
+
+## 11.13 Project idea (implemented headless; calibration starts)
+
+| Quantity | Value |
+|---|---|
+| chance per eligible moment, definition and thing | 0.03 x curiosity |
+| wait after an idea | 600 s |
+| ideas in `HYPOTHESIS` at once / per definition | 1 / 1 ever |
+| failed installs in a row that make it unworkable | 3 |
+| tried guesses remembered per slot | 8 |
+
+The rate is calibrated in the decision study before step 19 (target: about one idea in two short runs).
 
 ---
 

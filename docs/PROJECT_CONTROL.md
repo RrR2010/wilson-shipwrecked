@@ -81,7 +81,7 @@ One reviewable PR per step (split a step if it grows). Each proves its rules hea
 | 14 | Runtime create/destroy, by-products, seeded growth — **done** (PR #172, #151) | mushrooms on the log with replay-stable ids and population cap |
 | 15 | Materials layer — **done** (PR #160, #152) | second object inherits behaviour from material alone |
 | 16 | Assembly: assembling and break-apart — **pending** (#153 open) | axe from three parts; wear kept; optional loss keeps it whole |
-| 17 | Project unlock by need and by idea — **pending** (#154 open) | shelter-like project unlocks when its interactions are known; an idea can end unworkable |
+| 17 | Project unlock by need and by idea — **done, headless** (project system, six PRs; #154) | shelter-like project unlocks when its interactions are known; an idea can end unworkable |
 | 18 | Derived capability/interaction graph report — **partial** (PR #162, #155); gaining-cycle detection missing; #155 stays open | flags unused tags, unsatisfiable requirements, isolated objects, gaining cycles |
 | 19 | Test island scene, poses, reason/wants panel, profile choice, probe options; calibration — **pending** (#156 open) | `SCENE_VALIDATION.md` §13 criteria and operator check; then a follow-up PR removes the old scene and authored sources |
 
@@ -92,6 +92,8 @@ One reviewable PR per step (split a step if it grows). Each proves its rules hea
 - **Phase 3** (emotion, liking, habit and episodes from the lesson) and natural intuition: done, headless only (#131).
 - All three phases come **before step 19**.
 - The accepted contract is in `DOMAIN_MODEL.md` §15, `DOMAIN_OPERATIONS.md` §13 and `GUARDS_AND_CALIBRATION.md` §11; the proposal is in `design-reviews/`.
+
+Step 17, deferred (the living scene composes none of the project system): wiring it into the scene (step 19); `belief`-outcome (altar) content; calibration of the idea rate and project numbers in the decision study before step 19; several works of one definition and dismantling one project for another (proposal §13, not in step 17).
 
 Steps 12-15 can run in parallel with 3-11 after step 2; they need step 1 for chance. Step 16 needs 4, 6 and 14.
 

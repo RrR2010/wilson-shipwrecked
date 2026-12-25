@@ -44,6 +44,17 @@ static func derive(action, bindings, believed, content, actor_role: StringName =
 	return result
 
 
+## The cue of each feature of one participant, sorted.
+static func labels(role: StringName, features: Dictionary, content) -> Array:
+	var result: Array = []
+	for name in features:
+		var cue := _cue(role, name, features[name], content)
+		if not cue.is_empty():
+			result.append(cue)
+	result.sort()
+	return result
+
+
 static func label(role: StringName, name: StringName) -> String:
 	return "%s.%s" % [role, name]
 

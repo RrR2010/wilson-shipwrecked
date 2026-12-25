@@ -88,7 +88,8 @@ func _run_slice() -> void:
 	_expect_true(entities.add_entity(EntityInstance.new(host_id, host_type, camp)).ok, "host added")
 	_expect_true(entities.add_entity(EntityInstance.new(binding_id, binding_type, camp)).ok, "binding added")
 	var relations = WorldRelationStore.new()
-	_expect_true(relations.add_relation(WorldRelation.new(attached_to, binding, host, binding_slot)).ok, "binding attached")
+	# The relation holds its own qualifier: an equal slot id, not the same object.
+	_expect_true(relations.add_relation(WorldRelation.new(attached_to, binding, host, DomainId.assembly_slot(&"roof_binding"))).ok, "binding attached")
 
 	var environment = EnvironmentState.new(&"storm", &"day")
 	var composed = RunRuntimeComposer.new().compose(

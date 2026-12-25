@@ -3,6 +3,7 @@ extends RefCounted
 
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
+const SemanticValueKey = preload("res://src/domain/core/semantic_value_key.gd")
 
 ## Evaluates authored relation-failure thresholds against authoritative subject
 ## properties and removes failed relations through the relation owner.
@@ -37,7 +38,8 @@ func advance() -> Dictionary:
 	for definition in _definitions:
 		var candidates: Array = _world_query.find_relations(definition.relation_type, null, null)
 		for relation in candidates:
-			if definition.qualifier != null and relation.qualifier != definition.qualifier:
+			# By value: two equal typed ids are different objects.
+			if definition.qualifier != null and SemanticValueKey.canonical(relation.qualifier) != SemanticValueKey.canonical(definition.qualifier):
 				continue
 			var value = _world_query.get_instance_property(relation.subject, definition.monitored_property)
 			if not _finite_numeric(value):

@@ -1,8 +1,8 @@
-Status: OPEN
+Status: COMPLETED
 
 # Sistema de projetos (passo 17, #154)
 
-**Aprovada pelo operador em 2026-12-24, com todas as recomendações da seção 13.** Fica OPEN até ser implementada. Na implementação, o snapshot parte da versão atual do `main`, e não da v20 citada abaixo.
+**Aprovada pelo operador em 2026-12-24, com todas as recomendações da seção 13.** Consumida pelos PRs 1-6 (#154) em 2026-12-25, só em testes headless. As regras duráveis estão em `DOMAIN_MODEL.md` §18, `DOMAIN_OPERATIONS.md` §14 e `GUARDS_AND_CALIBRATION.md` §11.10-11.13; pontos adiados em `PROJECT_CONTROL.md`. O snapshot partiu da versão atual do `main` (hoje v25), e não da v20 citada abaixo. Este arquivo é histórico.
 
 Proposta para revisão do operador e do arquiteto. Não há mudança de código. Todos os números são chute inicial de calibração.
 

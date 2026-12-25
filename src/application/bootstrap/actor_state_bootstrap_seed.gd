@@ -8,7 +8,6 @@ var decision_cooldown: float
 var last_rule_id: StringName
 var act_cooldown: float = 0.0
 var act_count: int = 0
-var attached_wait: float = 0.0
 
 func _init(
 	p_actor,

@@ -274,6 +274,10 @@ func advance(step):
 			raised_emotions.append_array(_emotion_appraisal.appraise_completions(_project_contribution.take_completions()))
 		trace.record_result(&"emotions_raised", raised_emotions)
 
+	# Before he learns from it, what he has never seen is still unknown to him.
+	if _project_contribution != null and _project_contribution.has_method("notice"):
+		_project_contribution.notice(perception_result, recorded)
+
 	var learning_result = _learning.process(perception_result)
 	trace.record_result(&"immediate_learning", learning_result)
 	# Liking, habit and episodes follow the emotion, which felt the lesson with

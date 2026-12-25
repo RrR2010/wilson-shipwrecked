@@ -36,6 +36,10 @@ var experience: Dictionary
 var knowledge: Array = []
 ## What the chosen profile is born believing, beside the scenario's.
 var profile_knowledge: Array = []
+## Restored project ideas: {wait, ideas: ProjectIdeaStore.Idea}.
+var project_ideas: Dictionary = {}
+## Restored waits of works: {site, wait}.
+var site_waits: Array = []
 ## Restored hunches: {formed, entries: SuspicionStore.Entry, actors: {actor, takes}}.
 var suspicions: Dictionary = {}
 

@@ -46,6 +46,7 @@ const DriveProgressionService = preload("res://src/domain/cognition/drive_progre
 const NeedExposureService = preload("res://src/application/simulation/need_exposure_service.gd")
 const SiteProjectCandidateSource = preload("res://src/domain/projects/site_project_candidate_source.gd")
 const SiteProjectProgressService = preload("res://src/domain/projects/site_project_progress_service.gd")
+const ProjectIdeaService = preload("res://src/domain/projects/project_idea_service.gd")
 
 const STEP_SECONDS := 0.5
 ## Steps between periodic reviews.
@@ -90,6 +91,7 @@ var motion
 var source
 var project_source
 var progress
+var ideas
 var router
 var recorder
 var executor
@@ -165,7 +167,7 @@ func restored_copy():
 		owners.entities, owners.relations, owners.wilson_world_state, owners.beliefs, owners.current_intention,
 		owners.drives, owners.projects, owners.associations, owners.habits, owners.episodes, owners.presence,
 		owners.environment, owners.dynamic_processes, owners.actors, _body(),
-		owners.actor_relationships, owners.run_random, owners.traits, owners.experience, owners.emotions, owners.suspicions
+		owners.actor_relationships, owners.run_random, owners.traits, owners.experience, owners.emotions, owners.suspicions, owners.project_ideas
 	)
 	var action_snapshot = ActionExecutionSnapshotService.new().capture(runtime.action_execution)
 	var result = RunRuntimeRestoreService.new().restore(
@@ -200,13 +202,17 @@ func _wire() -> void:
 		owners.run_random, owners.traits.curiosity, owners.traits.risk_tolerance, &"actor",
 		owners.emotions, _body(), owners.associations, owners.habits
 	)
+	ideas = ProjectIdeaService.new(
+		owners.project_ideas, owners.projects, owners.beliefs, owners.experience, owners.drives, content,
+		Hands.new(runtime.world_query), owners.run_random, owners.traits.curiosity
+	)
 	project_source = SiteProjectCandidateSource.new(
 		owners.projects, owners.beliefs, owners.experience, owners.drives, content, Hands.new(runtime.world_query),
-		owners.run_random, _body()
+		owners.run_random, ideas, _body()
 	)
 	progress = SiteProjectProgressService.new(
 		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
-		owners.beliefs, Hands.new(runtime.world_query)
+		owners.beliefs, Hands.new(runtime.world_query), ideas
 	)
 	router = DecisionCoreRouter.new(
 		owners.drives, owners.experience, owners.run_random, runtime.action_execution,

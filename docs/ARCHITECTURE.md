@@ -119,7 +119,7 @@ HabitStore
 EpisodeStore
 IntentionalState (agenda)
 PresenceRelationship
-EmotionStore and ExperienceLedger (headless, #148 and #145; not in the running scene); project ideas (accepted, not implemented)
+EmotionStore and ExperienceLedger (headless, #148 and #145; not in the running scene); project ideas (headless, #154; not in the running scene)
 ```
 
 Derived attention, expectations, reactions, causal hypotheses and candidate scores do not become durable stores by default.
