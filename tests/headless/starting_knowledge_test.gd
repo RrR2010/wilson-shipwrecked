@@ -31,7 +31,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	_is_held_as_beliefs_and_persisted()
+	_is_held_as_hunches_and_persisted()
 	_an_exhausted_wilson_rests()
 	_applies_to_what_he_perceives_including_a_new_object()
 	_experience_revises_it()
@@ -40,17 +40,17 @@ func _run() -> void:
 	_completed = true
 
 
-func _is_held_as_beliefs_and_persisted() -> void:
+func _is_held_as_hunches_and_persisted() -> void:
 	var rig = _rig()
 	if rig == null:
 		return
-	_expect_equal(_known(rig).keys(), ["drink drinkable thirst", "eat edible hunger", "rest  energy"], "believed from the start")
+	_expect_equal(_known(rig), {"drink act feels:thirst": 0.8, "eat act feels:hunger": 0.8, "rest act feels:energy": 0.8}, "believed from the start")
 	var blank = _rig(func(pack): pack.scenario.erase("knowledge"))
 	_expect(blank != null and _known(blank).is_empty(), "how much he knows is data")
 	var restored = rig.restored_copy()
 	_expect(restored != null, "restores")
 	if restored != null:
-		_expect_equal(_known(restored), _known(rig), "persisted like other beliefs")
+		_expect_equal(_known(restored), _known(rig), "persisted like other hunches")
 
 
 func _an_exhausted_wilson_rests() -> void:
@@ -70,7 +70,7 @@ func _an_exhausted_wilson_rests() -> void:
 	var entry = rig.owners.experience.entry(&"rest", {})
 	_expect(entry != null and entry.relief.has(&"energy"), "and it is now his own experience")
 	_expect_equal(_acts(rig)["rest"].rung, DecisionRules.Rung.FAMILIAR, "familiar afterwards")
-	_expect(_known(rig)["rest  energy"] > 0.8, "confirmed")
+	_expect(_known(rig)["rest act feels:energy"] > 0.8, "confirmed")
 
 
 func _applies_to_what_he_perceives_including_a_new_object() -> void:
@@ -110,14 +110,16 @@ func _experience_revises_it() -> void:
 	rig.owners.drives.set_value(&"thirst", 0.9)
 	_look(rig)
 	var before: float = _term(_acts(rig)["drink spring_1"], DecisionRules.Term.BODILY_NEED)
+	var cues: Array = rig.recorder.cues_for(&"drink", _acts(rig)["drink spring_1"].bindings)
 	_perform(rig, "drink spring_1")
-	var once: float = _known(rig)["drink drinkable thirst"]
-	_expect(once < 0.8 and once > 0.0, "one miss weakens it: %s" % once)
+	var once: float = rig.owners.experience.predict(&"drink", "feels:thirst", cues)
+	_expect_near(once, 0.56, "one miss shakes what he believed by the learning rate, shared by what was there")
+	_expect_near(rig.owners.experience.chance(&"drink", {&"target": &"spring"}, "feels:thirst", cues), 0.28, "and that water drops at once")
 	_perform(rig, "drink spring_1")
-	_expect(_known(rig)["drink drinkable thirst"] < once, "and more so again")
+	_expect(rig.owners.experience.predict(&"drink", "feels:thirst", cues) < once, "and more so again")
 	var after: float = _term(_acts(rig)["drink spring_1"], DecisionRules.Term.BODILY_NEED)
 	_expect(after < before * 0.5, "he counts on it much less: %s -> %s" % [before, after])
-	_expect_equal(_known(rig)["eat edible hunger"], 0.8, "other knowledge is untouched")
+	_expect_equal(_known(rig)["eat act feels:hunger"], 0.8, "other knowledge is untouched")
 
 
 func _nothing_is_learned_from_a_need_he_does_not_feel() -> void:
@@ -127,7 +129,7 @@ func _nothing_is_learned_from_a_need_he_does_not_feel() -> void:
 	rig.owners.drives.set_value(&"thirst", 0.0)
 	_look(rig)
 	_perform(rig, "drink spring_1")
-	_expect_equal(_known(rig)["drink drinkable thirst"], 0.8, "not thirsty, nothing to judge by")
+	_expect_equal(_known(rig)["drink act feels:thirst"], 0.8, "not thirsty, nothing to judge by")
 
 
 func _rejects_invalid_knowledge() -> void:
@@ -150,15 +152,12 @@ func _rejects_invalid_knowledge() -> void:
 		_expect(not failure.is_empty(), "refused: %s" % change)
 
 
-## "action capability need" -> confidence.
+## "action cue effect" -> weight.
 func _known(rig) -> Dictionary:
 	var found := {}
-	for entry in rig.owners.beliefs.entries():
-		var claim = entry.proposition.claim
-		if claim.tag() != &"relief_claim":
-			continue
-		var capability: String = "" if claim.object == null else String(claim.object.value)
-		found["%s %s %s" % [claim.subject.value, capability, claim.semantic_id.value]] = entry.confidence
+	for line in rig.owners.experience.hunches():
+		for cue in line.weights:
+			found["%s %s %s" % [line.action, cue, line.effect]] = line.weights[cue]
 	return found
 
 
@@ -223,6 +222,10 @@ func _term(candidate, term: int) -> float:
 		if reason.term == term:
 			total += reason.value
 	return total
+
+
+func _expect_near(actual: float, expected: float, label: String) -> void:
+	_expect(absf(actual - expected) < 0.0015, "%s | expected=%s actual=%s" % [label, expected, actual])
 
 
 func _expect(condition: bool, label: String) -> void:

@@ -6,9 +6,6 @@ const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const DeterministicScenarioDefinition = preload("res://src/application/bootstrap/deterministic_scenario_definition.gd")
 const SimulationBootstrapDefinition = preload("res://src/application/bootstrap/simulation_bootstrap_definition.gd")
 const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
-const BeliefBootstrapSeed = preload("res://src/application/bootstrap/belief_bootstrap_seed.gd")
-const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
-const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 
 const KNOWLEDGE_KEYS: Array[String] = ["action", "need", "confidence", "expected_relief", "role", "capability"]
@@ -58,9 +55,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	var knowledge := _load_knowledge(scenario.get("knowledge", []))
 	if not knowledge.ok:
 		return knowledge
-	var simulation = SimulationBootstrapDefinition.new(
-		DomainId.place(StringName(scenario["wilson_place"])), entity_seeds, [], knowledge.value
-	)
+	var simulation = SimulationBootstrapDefinition.new(DomainId.place(StringName(scenario["wilson_place"])), entity_seeds)
+	simulation.knowledge = knowledge.value
 	return MutationResult.success(&"scenario_layout_loaded", DeterministicScenarioDefinition.new(
 		StringName(scenario["name"]),
 		int(scenario["gameplay_seed"]),
@@ -71,7 +67,7 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 func _load_knowledge(records) -> MutationResult:
 	if not (records is Array):
 		return _shape_failure("scenario knowledge must be an Array")
-	var seeds: Array = []
+	var result: Array = []
 	for record in records:
 		if not (record is Dictionary) or not record.has_all(["action", "need", "confidence", "expected_relief"]) \
 				or record.has("role") != record.has("capability") \
@@ -81,18 +77,14 @@ func _load_knowledge(records) -> MutationResult:
 			var number = record[key]
 			if not (number is int or number is float) or not (float(number) > 0.0 and float(number) <= 1.0):
 				return _shape_failure("knowledge %s must be within (0,1]" % key)
-		var capability = null
-		if record.has("capability"):
-			if not CapabilityCatalog.is_known(StringName(record["capability"])):
-				return _shape_failure("knowledge names an unknown capability: %s" % record["capability"])
-			capability = DomainId.capability(StringName(record["capability"]))
-		var claim = EpistemicClaim.relief_claim(
-			DomainId.action(StringName(record["action"])),
-			DomainId.new(DomainId.Kind.SEMANTIC_CONCEPT, StringName(record["need"])),
-			float(record["expected_relief"]), StringName(record.get("role", "")), capability
-		)
-		seeds.append(BeliefBootstrapSeed.new(BeliefProposition.new(claim), float(record["confidence"]), 0))
-	return MutationResult.success(&"knowledge_loaded", seeds)
+		if record.has("capability") and not CapabilityCatalog.is_known(StringName(record["capability"])):
+			return _shape_failure("knowledge names an unknown capability: %s" % record["capability"])
+		result.append({
+			"action": StringName(record["action"]), "need": StringName(record["need"]),
+			"confidence": float(record["confidence"]), "expected_relief": float(record["expected_relief"]),
+			"role": StringName(record.get("role", "")), "capability": StringName(record.get("capability", "")),
+		})
+	return MutationResult.success(&"knowledge_loaded", result)
 
 
 func _shape_failure(message: String) -> MutationResult:

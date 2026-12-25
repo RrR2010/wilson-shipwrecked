@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **201 PASS / 201 TOTAL** on branch `runtime/151-create-destroy` synced with main f469e38 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 201 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v19.
+Latest recorded strict local validation: **203 PASS / 203 TOTAL** on branch `runtime/131-learning-phase1` from main acde5c9 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 203 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v20.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -320,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v19
+SimulationSnapshotService schema:      v20
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -389,6 +389,14 @@ Nothing in the current scene uses either: its per-intention executors are unchan
 
 ---
 
+## Learning, phase 1 (#131; headless only)
+
+The experience ledger now holds cases and per-feature hunches (contracts: `DOMAIN_MODEL.md` §15, `DOMAIN_OPERATIONS.md` §13, `GUARDS_AND_CALIBRATION.md` §11.7). Each try yields a lesson (expected against perceived, per effect). Starting knowledge is seeded as hunches; the `RELIEF` claim and `ReliefKnowledgeRevision` are gone. Hunches replace the same-capability borrowing, which lost a kind's capabilities once its only thing had transformed. Perceivable hardness and colour are content (`experience_island.json`). Snapshot schema v20; older snapshots are not migrated. Proofs: `tests/headless/hunch_table_test.gd`, `hunch_activity_test.gd`, `starting_knowledge_test.gd`.
+
+Not done: `gives:` hunches carry no worth yet (no one-step consequence); nothing reads the lesson for emotion, liking or habits; no observation of others; no presentation. A number or symbol feature that a transformed thing no longer shows stays believed (only capabilities are withdrawn). Numbers are uncalibrated.
+
+---
+
 ## Last-seen location and search (#133; headless only)
 
 Location claims (`at_place`, `inside`, `on_top_of`, `held_by`, `carried_by`, `attached_to`) are one per subject, age while out of view, are bounded to 64 and persist with `BeliefStore`. `ObservationCoverage` turns them `MISSING`, which raises `ACTION_INVALIDATION`. `LocationMemory` derives search places from memory only; `SearchCandidateSource` offers one place per step (at most four) as a `WorthCandidate`; `RememberedSourcePeek` is an optional input of the drive-backed source. Believed distance feeds `DecisionRules.effort_value` (maximum at 30 units, a calibration start).
@@ -447,7 +455,7 @@ Not implemented: WORLD threshold transformations (burning from heat rather than 
 
 `ExperienceLedger` is Wilson's record per action and perceived kind of each participant: counts per perceived outcome, felt relief or harm, ages and freshness; monotony derives from it. At most 256 entries. It is persisted (key `experience`, added in `SimulationSnapshotService` v17; older development snapshots are refused).
 
-`ExperienceCandidateSource` is one generic source over authored actions, Wilson's beliefs, hands, needs and ledger. `BelievedRequirementEvaluator` applies the requirement grammar to beliefs with unknown distinct from false; only believed-true acts are offered. The only chaining is gathering (at most three fetches and one act). Relief is believed after it was felt, on the same or a same-tag kind, or from starting knowledge (below). No source names an object.
+`ExperienceCandidateSource` is one generic source over authored actions, Wilson's beliefs, hands, needs and ledger. `BelievedRequirementEvaluator` applies the requirement grammar to beliefs with unknown distinct from false; only believed-true acts are offered. The only chaining is gathering (at most three fetches and one act). Relief is believed from his own tries with a kind and from hunches on perceived features, starting knowledge included (below). No source names an object.
 
 Around it: `CoarseSightPerceptionSource` (kind and look tags of co-located things not inside something; handle tags of held things), `ExperienceRecorder` (writes only acts whose participants he all perceived), `DecisionCoreRouter`, and execution ids taken from the persisted decision counter so they stay unique after a load.
 

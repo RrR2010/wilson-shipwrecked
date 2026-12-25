@@ -83,6 +83,8 @@ var appraisal
 var weakening
 var orchestrator
 var clock := 0
+## The latest lesson a caller saw, kept for traces and tests.
+var last_lesson = null
 var _sink := OneTraceSink.new()
 
 

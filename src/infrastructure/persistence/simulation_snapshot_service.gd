@@ -28,7 +28,7 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 19
+const SCHEMA_VERSION := 20
 
 var _codec
 

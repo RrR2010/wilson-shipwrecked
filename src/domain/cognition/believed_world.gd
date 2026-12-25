@@ -17,8 +17,6 @@ var _subjects: Dictionary = {}
 var _properties: Dictionary = {}
 var _relations: Dictionary = {}
 var _quantities: Dictionary = {}
-## action name -> general relief knowledge, in belief order.
-var _reliefs: Dictionary = {}
 
 
 func _init(belief_store) -> void:
@@ -28,17 +26,6 @@ func _init(belief_store) -> void:
 			continue
 		var claim = entry.proposition.claim
 		var key: StringName = claim.subject.key()
-		if claim.kind == EpistemicClaim.Kind.RELIEF:
-			if not _reliefs.has(claim.subject.value):
-				_reliefs[claim.subject.value] = []
-			_reliefs[claim.subject.value].append({
-				"need": claim.semantic_id.value,
-				"role": claim.role_name,
-				"capability": &"" if claim.object == null else claim.object.value,
-				"expected": float(claim.value),
-				"confidence": entry.confidence,
-			})
-			continue
 		match claim.kind:
 			EpistemicClaim.Kind.PROPERTY:
 				_subjects[key] = claim.subject
@@ -48,20 +35,6 @@ func _init(belief_store) -> void:
 				_keep_strongest(_quantities, key, &"quantity", claim.value, entry.confidence)
 			EpistemicClaim.Kind.RELATION:
 				_relations["%s|%s|%s" % [key, claim.semantic_id.value, claim.object.key()]] = true
-
-
-## need -> {expected, confidence}: what he knows in general the act relieves, given
-## what he perceives about these participants. The most trusted claim per need.
-func known_reliefs(action_name: StringName, bindings) -> Dictionary:
-	var result: Dictionary = {}
-	for known in _reliefs.get(action_name, []):
-		if known["capability"] != &"" and not (bindings.has(known["role"]) \
-				and property_value(bindings.get_subject(known["role"]), known["capability"]) == true):
-			continue
-		var held = result.get(known["need"])
-		if held == null or known["confidence"] > held["confidence"]:
-			result[known["need"]] = known
-	return result
 
 
 ## Subjects whose kind he has perceived, in stable order.
@@ -91,17 +64,13 @@ func has_relation(subject, relation_name: StringName, object) -> bool:
 	return _relations.has("%s|%s|%s" % [subject.key(), relation_name, object.key()])
 
 
-## Capability names he believes things of this kind have, sorted.
-func kind_capabilities(kind_name: StringName, capability_names: Array) -> Array:
-	var found: Dictionary = {}
-	for subject in known_subjects():
-		if kind_of(subject) != kind_name:
-			continue
-		for capability_name in capability_names:
-			if property_value(subject, capability_name) == true:
-				found[capability_name] = true
-	var result: Array = found.keys()
-	result.sort_custom(func(a, b): return String(a) < String(b))
+## name -> value of each feature he perceives of the subject, its kind left out.
+func features_of(subject) -> Dictionary:
+	var result := {}
+	var held: Dictionary = _properties.get(subject.key(), {})
+	for name in held:
+		if name != KIND_PROPERTY:
+			result[name] = held[name]["value"]
 	return result
 
 

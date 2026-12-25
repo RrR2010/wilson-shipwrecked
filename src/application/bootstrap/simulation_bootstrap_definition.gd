@@ -29,6 +29,9 @@ var environment_weather_transition_index: int
 var traits
 ## ExperienceLedger record; empty for a run that has attempted nothing.
 var experience: Dictionary
+## What Wilson believes a new run begins with: {action, need, confidence,
+## expected_relief, role, capability}. A restored run has it in `experience`.
+var knowledge: Array = []
 
 func _init(
 	p_wilson_place_id,

@@ -503,8 +503,8 @@ All sources produce the same candidate kind and read **only** beliefs, perceptio
 | Source | Rung |
 |---|---|
 | projects (unlocked), habits, wants | routine |
-| ledger: this action on this kind of thing had this result | familiar |
-| ledger evidence for things with the same tags, not this kind | similar |
+| ledger case: this action on this kind of thing had this result | familiar |
+| ledger hunch: a perceived feature (or the act itself) suggests an effect, at least 0.10 | similar |
 | attempt conditions perceived as met, no evidence | new |
 | actions marked `expressive` | whim until tried, then familiar with that subject |
 | player suggestion, Director | adds its reason to a matching candidate, or proposes one |
@@ -518,15 +518,31 @@ One generic source covers the ledger and attempt rows; it replaces `AuthoredChes
 
 Physical legality is still decided by attemptability when the action starts: a wrong belief produces a failed attempt and new evidence, not a silently missing candidate.
 
+## Learning (implemented headless)
+
+```text
+CuesFor(action, participants)      -> cues from his own perception
+Teach(action, kinds, cues, felt)   -> effects {expected, occurred, surprise}; moves cases and hunches
+Predict(action, effect, cues)      = sum of the present weights, clamped to 0..1
+Chance(action, kinds, effect, cues)= (prediction x 1 + own successes) / (1 + own fair tries)
+```
+
+- A hunch therefore counts as exactly one try: it guides him before something new and loses weight as he lives it.
+- One try moves every present cue by an equal share of `rate x (what happened - prediction)` (`GUARDS_AND_CALIBRATION.md` §11.7). What goes with an effect gains; what also goes without it loses.
+- A hunch line is born the first time its effect happens. From then on its absence teaches too.
+- A **fair try** happened (a refused start teaches nothing) and, per effect: `feels:<need>` when the need pressed (above 0.45) or the drop was felt whole; `hurts` and `gives:` on every try that happened. A drop cut short at a calm need may start a hunch but neither confirms nor weakens one. A participant that already shows a capability does not test whether the act gives it.
+- `gives:<capability>` happens when a participant is seen to become something else and then shows a capability it did not show. It is recorded and predicted; nothing yet turns it into worth (the one-step consequence is a later phase).
+- Believed worth: chance as above per need; size is the mean whole drop felt with these kinds, else the hunch's, never below the largest cut drop. Believed harm: chance of `hurts` x how much it hurt.
+- `unknown` (curiosity) comes only from cases.
+
 ## Starting knowledge (implemented headless)
 
-What Wilson believes when a run begins is data: a list of "this action relieves this need", either by itself or with whatever shows a named capability in one role (`action`, `need`, `confidence`, `expected_relief`, optionally `role` + `capability`). It is a `RELIEF` claim in `BeliefStore`, seeded through the common bootstrap and persisted like any belief. He discovers everything else.
+What Wilson believes when a run begins is data: a list of "this action relieves this need", either by itself or with whatever shows a named capability in one role (`action`, `need`, `confidence`, `expected_relief`, optionally `role` + `capability`). It is a hunch with `confidence` as its weight, on the capability's cue, or on the act itself when the act already requires that capability. It is seeded through the common bootstrap and persisted with the ledger. He discovers everything else.
 
-- It applies by what he perceives: a thing added later only as content that shows the capability is covered; one that does not show it is not. It never reads World truth.
+- It applies by what he perceives: a thing added later only as content that shows the capability is covered; one that does not show it is not offered the relief. It never reads World truth.
 - It counts as evidence he has not lived: the act sits on the `similar` rung until his ledger holds it, and the need still has no *familiar* solution for reach.
-- Believed chance: the claim counts as one observation of weight 1 and value `confidence`, beside his own and same-tag experience. `expected_relief` gives the size until he has felt it; then felt amounts replace it.
-- A relief cut short because the need ran out shows that the act helps but not how much: it counts as felt, stays out of the average size and only sets its lower bound.
-- A try of his own made while the need pressed (above 0.45) revises it: felt relief supports, nothing felt contradicts more sharply (`GUARDS_AND_CALIBRATION.md` §11.7). A refused start teaches nothing about it.
+- `expected_relief` gives the size until he has felt it; then felt amounts replace it.
+- It follows the same rule as what he learns and needs no special case: one miss takes 0.30 of it (0.8 to 0.56), so the general belief bends while the kind that failed him drops at once (0.28 in chance).
 
 ## Agenda wants (implemented headless)
 
@@ -594,7 +610,8 @@ No draw, and whims do not take part. Options on closed rungs, and options worth 
 
 ```text
 RecordExperience(perceived own outcome, felt relief/harm)   Wilson cognition
-QueryExperience(action, participant kinds | tags)
+QueryExperience(action, participant kinds)
+CuesFor / Teach / Predict / Chance                          see Learning
 AppraiseEvidence(evidence, wants, beliefs, associations) -> EmotionImpact
 ApplyEmotion / ExpireEmotions
 ```
