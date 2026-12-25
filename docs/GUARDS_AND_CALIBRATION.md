@@ -442,6 +442,8 @@ Start bounds: at most 4 active emotions; intensity at or above 0.85 clears unrel
 
 ## 9.1 Few simultaneous persistent projects
 
+At most one project instance per definition, ever; this bounds every project record. `interest` is within [0,1].
+
 Keep active/paused project count small enough for player readability.
 
 This is a narrative guard as much as a CPU guard.

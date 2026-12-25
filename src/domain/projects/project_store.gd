@@ -9,7 +9,8 @@ var _instances: Dictionary = {}
 func add(instance) -> bool:
 	assert(instance != null, "ProjectStore.add requires instance")
 	var key: StringName = instance.id.key()
-	if _instances.has(key):
+	# One instance per definition, ever: this bounds every project record.
+	if _instances.has(key) or _instances.values().any(func(held): return held.definition_id.equals(instance.definition_id)):
 		return false
 	_instances[key] = instance
 	return true

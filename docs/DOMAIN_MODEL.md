@@ -842,7 +842,7 @@ ProjectIdea
 
 Physical structure truth remains World-owned. Projects update only from grounded outcomes/contributions.
 
-A project's place is a hosted assembly that keeps its host (`DOMAIN_PROCEDURAL_COMPOSITION.md` §5, implemented headless, #154). What Wilson holds about each of its slots is an ordinary property belief, `slot:<slot id>`, not project state. The project definition, offer, interest and ideas of the approved design are not implemented.
+A project's place is a hosted assembly that keeps its host (`DOMAIN_PROCEDURAL_COMPOSITION.md` §5, implemented headless, #154). What Wilson holds about each of its slots is an ordinary property belief, `slot:<slot id>`, not project state. The project definition is authored content (`SiteProjectDefinition`: outcome `utility | comfort | belief`, optional `serves`, `requires_known` of `{action, event}`, a site assembly, and `stages` that name each of its slots once). A `ProjectInstance` also holds `interest` (0..1), seconds without progress and a revival wait; there is at most one instance per definition. The offer, the rules that move interest, and ideas are not implemented.
 
 ---
 

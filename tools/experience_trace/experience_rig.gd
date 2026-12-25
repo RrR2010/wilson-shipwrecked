@@ -42,6 +42,8 @@ const HeadlessMotion = preload("res://tools/experience_trace/headless_motion.gd"
 const WilsonBodyImpactConsequenceResolver = preload("res://src/application/simulation/wilson_body_impact_consequence_resolver.gd")
 const PhysicalConsequenceWorldAdvanceDecorator = preload("res://src/application/simulation/physical_consequence_world_advance_decorator.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const DriveProgressionService = preload("res://src/domain/cognition/drive_progression_service.gd")
+const NeedExposureService = preload("res://src/application/simulation/need_exposure_service.gd")
 
 const STEP_SECONDS := 0.5
 ## Steps between periodic reviews.
@@ -87,6 +89,8 @@ var source
 var router
 var recorder
 var executor
+## His needs over time, weather and shelter included.
+var needs
 var commit
 var emotions
 var appraisal
@@ -137,7 +141,7 @@ func step():
 		StringName("step_%d" % clock), STEP_SECONDS, clock * STEP_SECONDS, null, triggers, pending_observations
 	))
 	pending_observations = []
-	owners.drives.advance(STEP_SECONDS, content.need_set().rates())
+	needs.advance(STEP_SECONDS)
 	return _sink.last
 
 
@@ -184,6 +188,9 @@ func _body():
 
 func _wire() -> void:
 	motion = HeadlessMotion.new()
+	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(), NeedExposureService.new(
+		owners.environment, owners.wilson_world_state, runtime.world_query, owners.entities, content
+	))
 	source = ExperienceCandidateSource.new(
 		owners.beliefs, owners.experience, owners.drives, content, Hands.new(runtime.world_query),
 		owners.run_random, owners.traits.curiosity, owners.traits.risk_tolerance, &"actor",

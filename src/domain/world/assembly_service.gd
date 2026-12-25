@@ -76,12 +76,6 @@ func subject_of(effect, bindings):
 	return subject if lender == null else lender
 
 
-## Whether the subject is a whole that stays when it loses essential parts.
-func keeps_host(subject) -> bool:
-	var assembly = assembly_of(subject)
-	return assembly != null and assembly.keeps_host
-
-
 ## Why the World would refuse this effect now for reasons of assembly, or "".
 func refusal(effect, bindings) -> String:
 	if effect.part_slot != null and subject_of(effect, bindings) == null:
@@ -112,8 +106,8 @@ func _assemble_refusal(effect, bindings) -> String:
 			var refused := _part_refusal(part, slot)
 			if refused != "":
 				return refused
-			# A part carried to a site is where its carrier is.
-			var part_place = whereabouts(part) if assembly.keeps_host else _world.get_runtime_place(part)
+			# A held part is where its carrier is.
+			var part_place = whereabouts(part)
 			if used.has(part.key()) or (place != null and not place.equals(part_place)):
 				return "Parts must be different things in one place"
 			used[part.key()] = true
@@ -140,11 +134,8 @@ func _attach_refusal(part, host, slot_id) -> String:
 		return "Slot %s is full" % String(slot_id.value)
 	if part.equals(host) or _is_within(host, part):
 		return "A thing cannot be part of itself"
-	var together: bool = _world.are_co_located(part, host)
-	if assembly.keeps_host:
-		var at = whereabouts(part)
-		together = at != null and at.equals(whereabouts(host))
-	if not together:
+	var at = whereabouts(part)
+	if at == null or not at.equals(whereabouts(host)):
 		return "%s is not where %s is" % [part.sort_key(), host.sort_key()]
 	return _part_refusal(part, slot)
 
@@ -199,7 +190,7 @@ func assemble(effect, bindings, change_set) -> MutationResult:
 				essential = bindings.get_subject(role)
 	if essential != null:
 		first = essential
-	var place = whereabouts(first) if assembly.keeps_host else _world.get_runtime_place(first)
+	var place = whereabouts(first)
 	var born = EntityInstance.new(_entities.next_derived_id(first.id, assembly.id.value), assembly.host, place)
 	var added = _entities.add_entity(born)
 	if not added.ok:
@@ -210,8 +201,7 @@ func assemble(effect, bindings, change_set) -> MutationResult:
 		for role in effect.value.get(slot.id.value, []):
 			var part = bindings.get_subject(role)
 			release(part, change_set)
-			if assembly.keeps_host:
-				put_at(part, place)
+			put_at(part, place)
 			var bound = _relations.add_relation(WorldRelation.new(
 				DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), part, host, slot.id
 			))

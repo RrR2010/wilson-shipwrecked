@@ -151,7 +151,11 @@ func _the_site_survives_losing_essential_parts() -> void:
 	_expect_equal(_slots(rig), [], "with nothing on it")
 
 	# The same content without the flag is a tool: it comes apart.
-	rig = _rig(func(pack): pack.assemblies[0].erase("install"); pack.assemblies[0].erase("keeps_host"))
+	rig = _rig(func(pack):
+		pack.assemblies[0].erase("install")
+		pack.assemblies[0].erase("keeps_host")
+		for slot in pack.assemblies[0].slots:
+			slot.erase("install"))
 	if rig == null:
 		return
 	var parts := RoleBinding.new()
@@ -243,7 +247,7 @@ func _wilson_builds_it_through_the_real_loop() -> void:
 	if rig == null:
 		return
 	_look(rig)
-	_expect(_acts(rig).all(func(name): return not name.begins_with("raise") and not name.begins_with("fix")),
+	_expect(_acts(rig).all(func(name): return not ["raise", "fix", "lay_", "knot_"].any(func(verb): return name.begins_with(verb))),
 		"installing is not a thing to experiment with; a project will offer it")
 	var plan: Array = [["post_a", &"pole_1", &""], ["cover", &"pebble_1", SITE], ["cover", &"leaf_1", SITE], ["post_b", &"pole_2", SITE]]
 	for entry in plan:
@@ -258,8 +262,10 @@ func _wilson_builds_it_through_the_real_loop() -> void:
 		])
 	_expect_equal(_slots(rig), ["cover=leaf_1", "post_a=pole_1", "post_b=pole_2"], "built")
 	_expect_equal(rig.believed().property_value(_ref(SITE), &"covering"), true, "and he sees it covers")
-	var failed = rig.owners.experience.entry(&"fix", {&"component": &"pebble", &"target": &"frame_site"})
-	var fitted = rig.owners.experience.entry(&"fix", {&"component": &"broad_leaf", &"target": &"frame_site"})
+	var failed = rig.owners.experience.entry(&"lay_over", {&"component": &"pebble", &"target": &"frame_site"})
+	var fitted = rig.owners.experience.entry(&"lay_over", {&"component": &"broad_leaf", &"target": &"frame_site"})
+	_expect(rig.owners.experience.entry(&"fix", {&"component": &"pebble", &"target": &"frame_site"}) == null,
+		"a pebble failing as a cover says nothing about it as a post")
 	_expect(failed != null and failed.outcomes.has(&"did_not_stay"), "he remembers the pebble did not stay")
 	_expect(fitted != null and fitted.outcomes.has(&"part_set"), "and that the leaf did")
 	_finished += 1

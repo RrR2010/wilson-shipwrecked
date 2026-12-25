@@ -6,6 +6,9 @@ var definition_id
 var subject_bindings
 var lifecycle: int
 var contribution_count: int
+var interest := 1.0
+var idle_seconds := 0.0
+var revive_wait := 0.0
 
 
 func _init(

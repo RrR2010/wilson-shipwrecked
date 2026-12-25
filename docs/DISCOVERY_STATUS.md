@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **217 PASS / 217 TOTAL** on branch `runtime/154-projects-1-keeps-host` with main 2f1042d merged in (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 216 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v21.
+Latest recorded strict local validation: **218 PASS / 218 TOTAL** on branch `runtime/154-projects-2-unlock` from main e032990 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 218 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v22.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -320,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v21
+SimulationSnapshotService schema:      v22
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -632,5 +632,7 @@ An assembly with a `host` type can be put together by an action effect and comes
 `tests/headless/assembly_test.gd` with `fixtures/assembly_island.json` covers a hatchet (three essential parts, one optional) and, with no further code, a food skewer. No living-scene content declares a hosted assembly, so the scene is unchanged.
 
 **Sites that keep their host (#154, project system PR 1 of 6; headless only).** A `keeps_host` assembly is born with its first part and survives losing essential parts, while tools still break apart. The loader generates an install act per slot with two ordered outcomes (it attaches, or visibly does not stay up), and Wilson holds a belief per slot from looking and from his own install. No durable state was added (snapshot stays v21). The living scene declares no site, and its perception does not emit slot claims. Proof: `tests/headless/project_site_test.gd` with `fixtures/project_site_island.json`. Project definition, candidate source, interest, theft and ideas are not implemented.
+
+**Project definition and unlock by need (#154, project system PR 2 of 6; headless only).** Content declares `projects` and `exposures` (`DOMAIN_OPERATIONS.md` §14). A project unlocks when its required interactions are known and the need it serves has been felt; rain on an uncovered Wilson can raise `comfort`. Also fixed here: install acts are learned per slot kind, and tool assembly and repair read where a held part's holder is, not the part's stored place. Snapshot v22 adds `felt_needs` and each project's `interest`, `idle_seconds` and `revive_wait`; older snapshots are refused. The living scene declares no project and no exposure, so it is unchanged and nothing there raises `comfort`. Proof: `tests/headless/project_unlock_test.gd` with `fixtures/project_unlock_island.json`. The candidate source, interest, theft and ideas are not implemented.
 
 Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks a part on its own; Wilson forgetting that a part he once saw loose is now bound (as with things put inside containers, he may still try it and fail).

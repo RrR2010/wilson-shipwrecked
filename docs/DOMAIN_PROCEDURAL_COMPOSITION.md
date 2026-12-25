@@ -380,6 +380,7 @@ Parts keep their identity, material, behaviour and wear.
 ```text
 assembly: id, host?: entity type, slots[], keeps_host?, install?
 install:  found, add: action ids; fitted, failed: event ids; duration?, commit_fraction?
+          (a slot may name its own found and add: install {found, add})
 slot:     id, role, accepted_component, optional?, min_count?, max_count?,
           provides?: {capabilities[], properties[]}, socket?: "SOCKET_*"
 effects:  {kind: assemble, assembly, parts: {slot: action role | [roles]}}
@@ -391,7 +392,7 @@ Only an assembly with a `host` has the rules above, except as "Sites that keep t
 
 - **Lending.** While every essential slot is filled, the host has each capability a slot `provides` and its part has, and shows each provided property it has no value of its own for. These are reads of the part, never copies. Perception follows the same rule with the part's own `perceivable` tags; bound parts are not seen on their own.
 - **Wear.** A write on the host to a lent property lands on the part that lends it. Process, weather response and renewal state is never copied onto the host.
-- **Guards.** A bound part cannot be held, stored or attached twice; parts must be in one place; a slot qualifier that only hosted assemblies declare binds only to such a host. `assemble` cannot be in a fallback outcome.
+- **Guards.** A bound part cannot be held, stored or attached twice; parts must be in one place (a held part is where its holder is, and a part that joins a whole lies where the whole is); a slot qualifier that only hosted assemblies declare binds only to such a host. `assemble` cannot be in a fallback outcome.
 - **For presentation.** Assembling, and a commit that takes a whole apart, report `[{slot_id, role, socket, part, type_id, material_id}]`; `WorldQuery.assembly_parts(host)` gives the same while it exists. The socket is an adapter name, not identity.
 - **Operator decisions (2026-12-24), not implemented where said.** The handle model is the assembly root and carries the sockets for the other parts. The first tool is the hatchet; an axe would be new content. Before the step 19 scene, attachment to a rebuilt tool must follow its handle (not implemented: a rebuilt tool is a new entity). Destroying the whole tool takes it apart and the parts survive.
 
@@ -401,10 +402,9 @@ An assembly with `keeps_host: true` is a place to build on, not a tool. It needs
 
 - **Born with one part.** `assemble` fills exactly one slot, essential or not. Nothing exists in the World before it.
 - **Stays.** Losing a part, essential or not, leaves the host, down to no parts at all. It lends only while every essential slot is filled. Destroying the host itself still frees its parts.
-- **Parts arrive carried.** Co-location counts a held part where its holder is, and an installed part's place is set to the site's.
 - **Slot beliefs.** Looking at a site yields one claim per slot, filled or empty, under the property `slot:<slot id>` (`BelievedWorld.slot_filled`). A committed install by Wilson tells him the site and the filled slot without a look. A part removed out of sight stays in his mind until he looks. Slot claims are not features of the thing: they make no cues or hunches.
 
-**Install act.** With `install`, the loader generates two resolutions per slot, `install/<assembly>/<slot>/found` (roles `actor`, `component`) and `.../add` (roles `actor`, `component`, `target`); the two actions and the two events are authored. Each has two ordered outcomes: `fitted`, when the slot accepts the component and the World allows it, attaches the part (founding the site for `found`); otherwise `failed` changes nothing and raises its own event, so a wrong part is a perceived failure and the experience ledger learns it. An install action's requirements must not repeat the slot filter. `ExperienceCandidateSource` does not offer generated resolutions; a project offers them (not implemented).
+**Install act.** With `install`, the loader generates two resolutions per slot, `install/<assembly>/<slot>/found` (roles `actor`, `component`) and `.../add` (roles `actor`, `component`, `target`); the two actions and the two events are authored. Each has two ordered outcomes: `fitted`, when the slot accepts the component and the World allows it, attaches the part (founding the site for `found`); otherwise `failed` changes nothing and raises its own event, so a wrong part is a perceived failure and the experience ledger learns it. An install action's requirements must not repeat the slot filter. What stands or falls is remembered per action, so slots of different roles must not share an install action (the loader rejects it); a slot names its own with `install`. `ExperienceCandidateSource` does not offer generated resolutions; a project offers them (not implemented).
 
 ## Presentation sockets
 

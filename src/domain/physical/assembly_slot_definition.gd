@@ -14,6 +14,8 @@ var provided_capabilities: Array = []
 var provided_properties: Array = []
 ## Semantic node where presentation attaches the part (docs/ASSET_SPEC.md); not identity.
 var socket: StringName = &""
+## {found, add} action ids for this kind of slot, or empty for the assembly's own.
+var install_actions: Dictionary = {}
 
 
 func _init(

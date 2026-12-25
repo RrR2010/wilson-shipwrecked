@@ -20,6 +20,8 @@ const URGENT_EXIT := 0.70
 var _need_ids: Array[StringName]
 var _values: Dictionary = {}
 var _bands: Dictionary = {}
+## Needs that have pressed him at least once: above PRESSING_EXIT, where urgency starts.
+var _felt: Dictionary = {}
 
 
 func _init(initial_values: Dictionary = {}, need_set = null) -> void:
@@ -32,6 +34,7 @@ func _init(initial_values: Dictionary = {}, need_set = null) -> void:
 		assert(value >= 0.0 and value <= 1.0, "Drive values must be within [0,1]")
 		_values[drive_id] = value
 		_bands[drive_id] = _band_from_value(value)
+		_note_felt(drive_id)
 
 
 func need_ids() -> Array[StringName]:
@@ -66,6 +69,7 @@ func set_value(drive_id: StringName, new_value: float) -> void:
 	assert(new_value >= 0.0 and new_value <= 1.0, "Drive values must be within [0,1]")
 	_values[drive_id] = new_value
 	_bands[drive_id] = _band_from_value(new_value)
+	_note_felt(drive_id)
 
 
 func advance(elapsed: float, rates_per_second: Dictionary) -> DriveAdvanceResult:
@@ -80,9 +84,25 @@ func advance(elapsed: float, rates_per_second: Dictionary) -> DriveAdvanceResult
 		var next_band := _band_with_hysteresis(previous_band, next_value)
 		_values[drive_id] = next_value
 		_bands[drive_id] = next_band
+		_note_felt(drive_id)
 		if next_band > previous_band:
 			crossings.append(drive_id)
 	return DriveAdvanceResult.new(previous, snapshot_values(), crossings)
+
+
+func has_felt(drive_id: StringName) -> bool:
+	return _felt.has(drive_id)
+
+
+## In need order.
+func felt_needs() -> Array:
+	return _need_ids.filter(func(drive_id): return _felt.has(drive_id))
+
+
+func restore_felt(drive_ids: Array) -> void:
+	for drive_id in drive_ids:
+		_assert_drive(drive_id)
+		_felt[drive_id] = true
 
 
 func snapshot_values() -> Dictionary:
@@ -93,6 +113,11 @@ func restore_values(values: Dictionary) -> void:
 	for drive_id in _need_ids:
 		assert(values.has(drive_id), "Drive snapshot missing %s" % String(drive_id))
 		set_value(drive_id, float(values[drive_id]))
+
+
+func _note_felt(drive_id: StringName) -> void:
+	if float(_values[drive_id]) > PRESSING_EXIT:
+		_felt[drive_id] = true
 
 
 func _band_from_value(drive_value: float) -> int:

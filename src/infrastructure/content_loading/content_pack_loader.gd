@@ -43,6 +43,8 @@ const TransformationDefinition = preload("res://src/domain/content/transformatio
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
+const NeedExposureDefinition = preload("res://src/domain/content/need_exposure_definition.gd")
+const SiteProjectDefinition = preload("res://src/domain/projects/site_project_definition.gd")
 
 ## Suspects nothing can be aimed at.
 const BODILESS_CAUSES: Array[StringName] = [SuspicionStore.UNSEEN_PRESENCE, SuspicionStore.NATURE]
@@ -50,8 +52,10 @@ const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "respon
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
 const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots", "keeps_host", "install"]
+const PROJECT_KEYS: Array[String] = ["id", "outcome", "serves", "requires_known", "assembly", "stages"]
+const EXPOSURE_KEYS: Array[String] = ["need", "condition", "per_second", "unless_capability"]
 const INSTALL_KEYS: Array[String] = ["found", "add", "fitted", "failed", "duration", "commit_fraction"]
-const SLOT_KEYS: Array[String] = ["id", "role", "accepted_component", "optional", "min_count", "max_count", "provides", "socket"]
+const SLOT_KEYS: Array[String] = ["id", "role", "accepted_component", "optional", "min_count", "max_count", "provides", "socket", "install"]
 ## Effects that may aim at a part of their subject with "part": slot id.
 const PART_EFFECTS: Array[String] = ["set_property", "change_property", "transform", "destroy"]
 const BY_PRODUCT_KEYS: Array[String] = ["result", "quantity", "properties"]
@@ -131,6 +135,10 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_emotions(pack.get("emotions", []), registry)
 	if not result.ok: return result
 	result = _load_weakenings(pack.get("weakenings", []), registry)
+	if not result.ok: return result
+	result = _load_exposures(pack.get("exposures", []), registry)
+	if not result.ok: return result
+	result = _load_projects(pack.get("projects", []), registry)
 	if not result.ok: return result
 	var seal_result = registry.seal()
 	if not seal_result.ok:
@@ -366,6 +374,9 @@ func _load_assemblies(records, registry) -> MutationResult:
 		)
 		var site_result = _load_site_rules(record, definition)
 		if not site_result.ok: return site_result
+		for index in range(slots.size()):
+			var install_result = _load_slot_install(record["slots"][index], slots[index], definition)
+			if not install_result.ok: return install_result
 		var result = registry.register_assembly_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_assemblies_loaded")
@@ -398,23 +409,41 @@ func _load_site_rules(record: Dictionary, assembly) -> MutationResult:
 	return MutationResult.success(&"site_rules_loaded")
 
 
+## A slot's own install actions, so what stands or falls in it is learned apart
+## from the other kinds of slot.
+func _load_slot_install(record: Dictionary, slot, assembly) -> MutationResult:
+	if not record.has("install"):
+		return MutationResult.success(&"slot_install_loaded")
+	var install = record["install"]
+	if assembly.install.is_empty() or not (install is Dictionary) or install.size() != 2 \
+			or not ["found", "add"].all(func(key): return _is_name(install.get(key))):
+		return _shape_failure("a slot install names found and add, on an assembly with install")
+	slot.install_actions = {"found": StringName(install["found"]), "add": StringName(install["add"])}
+	return MutationResult.success(&"slot_install_loaded")
+
+
 ## Per slot of a site: one resolution that founds it with its first part and one that
 ## adds to it. Each has two ordered outcomes, it fits and attaches or it visibly does
 ## not stay up, so a wrong part is a perceived failure and never a silent refusal.
 func _generate_install_resolutions(registry) -> MutationResult:
+	var taught_about := {}  # install action id -> kind of slot
 	for assembly in registry.assembly_definitions():
 		if assembly.install.is_empty():
 			continue
 		var install: Dictionary = assembly.install
 		for form in ["found", "add"]:
-			var action_id = DomainId.action(install[form])
-			var action = registry.get_action_definition(action_id)
 			var roles: Array[StringName] = [&"actor", &"component"]
 			if form == "add":
 				roles.append(&"target")
-			if action == null or action.roles.size() != roles.size() or not roles.all(func(role): return action.roles.has(role)):
-				return _shape_failure("install %s needs an action with the roles %s" % [form, ", ".join(roles)])
 			for slot in assembly.slots:
+				var action_id = DomainId.action(slot.install_actions.get(form, install[form]))
+				var action = registry.get_action_definition(action_id)
+				if action == null or action.roles.size() != roles.size() or not roles.all(func(role): return action.roles.has(role)):
+					return _shape_failure("install %s needs an action with the roles %s" % [form, ", ".join(roles)])
+				# What stands or falls is remembered per action.
+				if taught_about.get(action_id.value, slot.semantic_role.value) != slot.semantic_role.value:
+					return _shape_failure("kinds of slot need their own install actions: %s" % action_id.value)
+				taught_about[action_id.value] = slot.semantic_role.value
 				var effect = ActionEffect.assemble(assembly.id, &"component", {slot.id.value: [&"component"]}) if form == "found" \
 						else ActionEffect.new(
 							ActionEffect.Kind.CREATE_RELATION, &"component",
@@ -849,6 +878,49 @@ func _load_needs(records, registry) -> MutationResult:
 		var result = registry.register_need_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_needs_loaded")
+
+
+func _load_exposures(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("exposures must be an Array")
+	for record in records:
+		if not (record is Dictionary) or record.size() != EXPOSURE_KEYS.size() or not record.has_all(EXPOSURE_KEYS) \
+				or not ["need", "condition", "unless_capability"].all(func(key): return _is_name(record[key])) \
+				or not _positive(record["per_second"]):
+			return _shape_failure("exposure requires need, condition, a positive per_second and unless_capability")
+		var result = registry.register_need_exposure_definition(NeedExposureDefinition.new(
+			StringName(record["need"]), StringName(record["condition"]), float(record["per_second"]),
+			StringName(record["unless_capability"])
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_exposures_loaded")
+
+
+func _load_projects(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("projects must be an Array")
+	for record in records:
+		if not (record is Dictionary) or not record.has_all(["id", "outcome", "requires_known", "assembly", "stages"]) \
+				or record.keys().any(func(key): return not PROJECT_KEYS.has(String(key))) \
+				or not ["id", "outcome", "assembly"].all(func(key): return _is_name(record[key])) \
+				or (record.has("serves") and not _is_name(record["serves"])):
+			return _shape_failure("project requires id, outcome, requires_known, assembly and stages[, serves]")
+		if not SiteProjectDefinition.OUTCOMES.has(StringName(record["outcome"])):
+			return _shape_failure("project outcome must be one of %s" % ", ".join(SiteProjectDefinition.OUTCOMES))
+		var known = record["requires_known"]
+		if not (known is Array) or known.is_empty() or not known.all(func(item):
+				return item is Dictionary and item.size() == 2 and _is_name(item.get("action")) and _is_name(item.get("event"))):
+			return _shape_failure("project requires_known lists {action, event}")
+		var stages = record["stages"]
+		if not (stages is Array) or stages.is_empty() or not stages.all(func(stage):
+				return stage is Array and not stage.is_empty() and stage.all(func(name): return _is_name(name))):
+			return _shape_failure("project stages list slot ids")
+		var result = registry.register_site_project_definition(SiteProjectDefinition.new(
+			DomainId.new(DomainId.Kind.PROJECT_DEFINITION, StringName(record["id"])), StringName(record["outcome"]),
+			StringName(record.get("serves", "")), DomainId.assembly_definition(StringName(record["assembly"])),
+			known.map(func(item): return {"action": StringName(item["action"]), "event": StringName(item["event"])}),
+			stages.map(func(stage): return stage.map(func(name): return DomainId.assembly_slot(StringName(name))))
+		))
+		if not result.ok: return result
+	return MutationResult.success(&"content_projects_loaded")
 
 
 ## A relief removes either an authored amount or the value of a property of one

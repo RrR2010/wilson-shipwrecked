@@ -64,7 +64,8 @@ func _run() -> void:
 	_a_second_object_uses_the_same_rules()
 	_wilson_builds_it_and_learns_it_by_sight()
 	_the_report_counts_what_a_host_provides()
-	_completed = _finished == 11
+	_a_part_carried_from_elsewhere_is_where_its_carrier_is()
+	_completed = _finished == 12
 
 
 func _loader_rejects_bad_assemblies() -> void:
@@ -284,10 +285,18 @@ func _wrong_and_bound_parts_are_refused() -> void:
 	var rig = _rig()
 	if rig == null:
 		return
-	_hold(rig, [&"pole_1", &"head_1", &"rope_1"])
+	# A part nobody holds lies where its own place says.
+	_hold(rig, [&"pole_1", &"rope_1"])
 	rig.owners.entities.set_place(DomainId.entity(&"head_1"), DomainId.place(&"grove"))
-	_expect_equal(_act(rig, "bind_tool", {&"handle": &"pole_1", &"head": &"head_1", &"binding": &"rope_1"}), &"nothing", "parts must be together")
+	var parts := RoleBinding.new()
+	for role in [[&"handle", &"pole_1"], [&"head", &"head_1"], [&"binding", &"rope_1"]]:
+		parts.bind(role[0], _ref(role[1]))
+	_expect(not rig.runtime.world_commands.apply_outcome(ActionOutcome.new(
+		&"far", DomainId.action(&"bind_tool"), parts,
+		rig.content.get_action_resolution_definition(&"bind_tool_default").outcomes[0].effects, DomainId.event_definition(&"assembled")
+	)).ok, "parts must be together")
 	rig.owners.entities.set_place(DomainId.entity(&"head_1"), DomainId.place(&"beach"))
+	_hold(rig, [&"head_1"])
 	_expect_equal(_act(rig, "bind_tool", {&"handle": &"rope_1", &"head": &"head_1", &"binding": &"pole_1"}), &"", "a rope is no handle")
 	_build(rig)
 	_expect_equal(_act(rig, "lash", {&"target": &"head_1", &"wrap": &"vine_1"}), &"nothing", "a stone takes no wrap")
@@ -350,6 +359,23 @@ func _wilson_builds_it_and_learns_it_by_sight() -> void:
 	_expect_equal(believed.kind_of(_ref(HOST)), &"", "he sees the tool is gone")
 	_expect(believed.property_value(_ref(HOST), &"cutting_edge") != true, "and no longer thinks it cuts")
 	_expect(not _acts(rig).has("chop %s" % HOST), "nothing to chop with")
+	_finished += 1
+
+
+## A held part's stored place is where it was picked up, not where it is.
+func _a_part_carried_from_elsewhere_is_where_its_carrier_is() -> void:
+	var rig = _rig()
+	if rig == null:
+		return
+	rig.owners.entities.set_place(DomainId.entity(&"rope_1"), DomainId.place(&"grove"))
+	rig.owners.entities.set_place(DomainId.entity(&"vine_1"), DomainId.place(&"grove"))
+	var apart = _build(rig)
+	_expect(apart.ok, "a held part brought from the grove assembles: %s" % str(apart.diagnostics))
+	if not apart.ok:
+		return
+	_expect_equal(rig.owners.entities.get_entity(DomainId.entity(&"rope_1")).place_id.value, &"beach", "and lies where the tool is")
+	_hold(rig, [&"vine_1"])
+	_expect_equal(_act(rig, "lash", {&"target": HOST, &"wrap": &"vine_1"}), &"lashed", "and a held part brought from elsewhere attaches in repair")
 	_finished += 1
 
 

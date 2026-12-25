@@ -29,7 +29,7 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
-const SCHEMA_VERSION := 21
+const SCHEMA_VERSION := 22
 
 var _codec
 
@@ -88,6 +88,7 @@ func capture(
 		"current_intention": _capture_intention(intention_store),
 		"wants": _capture_wants(intention_store),
 		"drives": _capture_drives(drives),
+		"felt_needs": drives.felt_needs().map(func(need_id): return String(need_id)),
 		"projects": _capture_projects(projects),
 		"associations": _capture_associations(associations),
 		"habits": _capture_habits(habits),
@@ -281,6 +282,9 @@ func _capture_projects(project_store) -> Array:
 			"lifecycle": project.lifecycle,
 			"subject_bindings": _encode_binding(project.subject_bindings),
 			"contribution_count": project.contribution_count,
+			"interest": project.interest,
+			"idle_seconds": project.idle_seconds,
+			"revive_wait": project.revive_wait,
 		})
 	return result
 
