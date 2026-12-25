@@ -691,7 +691,7 @@ A case is what he lived with those kinds. A hunch is what each perceived feature
 
 Believed chance it works, how big it is, how unknown it still is, how stale it is and monotony are derived from them, as are learned semantic interactions (no second store). *Unknown* falls with evidence and does not regrow; *freshness* recovers. It records outcomes, not a failure counter. Nothing is forgotten with time; only the bounds drop entries. Persisted.
 
-A **lesson** is the derived, unsaved result of one try: origin (`own`), credibility, action, participants, cues, outcome, whether new, and per effect what he expected, whether it came and the surprise (their difference), plus relief and harm. Whatever reacts to learning reads the lesson and knows no object: emotion, liking, habit and episodes (`DOMAIN_OPERATIONS.md` §13, "Lesson impacts").
+A **lesson** is the derived, unsaved result of one try: origin (`own`, or `suffered` for harm that came to him), credibility, action, participants, cues, outcome, whether new, and per effect what he expected, whether it came and the surprise (their difference), plus relief and harm. Whatever reacts to learning reads the lesson and knows no object: emotion, liking, habit and episodes (`DOMAIN_OPERATIONS.md` §13, "Lesson impacts").
 
 ## Typed epistemic model
 

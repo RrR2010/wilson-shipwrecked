@@ -27,6 +27,8 @@ const VALUED_FROM := 0.2
 ## A hunch weaker than this angers nobody.
 const SUSPICION_FROM := 0.3
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
+const Lesson = preload("res://src/domain/cognition/lesson.gd")
+const ExperienceRecorder = preload("res://src/application/simulation/experience_recorder.gd")
 
 var _emotions
 var _content
@@ -49,15 +51,19 @@ func _init(emotions, content, beliefs, associations, drives, intention_store, ac
 	_actor_role = actor_role
 
 
-## `records` are the step's ExperienceRecorder entries of his own acts. Returns
-## the emotions raised.
+## `records` are the step's ExperienceRecorder entries: of his own acts and of
+## harm that came to him. Returns the emotions raised.
 func appraise(perception_result, records: Array, elapsed: float) -> Array:
 	_emotions.advance(elapsed)
 	var raised: Array = []
-	for record in records:
+	var own: Array = records.filter(func(record): return record["lesson"].origin != Lesson.SUFFERED)
+	for record in own:
 		_answer(record)
 	for record in records:
-		_appraise_own(record, raised)
+		if record["lesson"].origin == Lesson.SUFFERED:
+			_appraise_suffered(record, raised)
+		else:
+			_appraise_own(record, raised)
 	var believed = null
 	for observed in perception_result.observed_events:
 		var actor = observed.perceived_bindings.get(_actor_role)
@@ -123,6 +129,21 @@ func _appraise_own(record: Dictionary, raised: Array) -> void:
 		_raise(Emotion.BETTER_THAN_EXPECTED, minf(1.0, felt / FULL_RELIEF) * lesson.relief_surprise(), target, raised, [target, kind, action, 0.0])
 	if record["failures"] > 0:
 		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, record["failures"] / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0])
+
+
+## Harm that came to him: fear of each perceived cause, of its kind when he
+## knows it. With none perceived he is just frightened.
+func _appraise_suffered(record: Dictionary, raised: Array) -> void:
+	var harm: float = record["harm"]
+	var stake := minf(1.0, harm / FULL_HARM)
+	var roles: Array = record["bindings"].role_names()
+	roles.sort_custom(func(a, b): return String(a) < String(b))
+	if roles.is_empty():
+		_raise(Emotion.HARM_EXPECTED, stake, null, raised, [null, ExperienceRecorder.UNKNOWN_CAUSE, &"", harm])
+	for role in roles:
+		var cause = record["bindings"].get_subject(role)
+		var kind: StringName = record["kinds"].get(role, &"")
+		_raise(Emotion.HARM_EXPECTED, stake, cause, raised, [cause if kind == &"" else null, kind, &"", harm])
 
 
 ## Another actor's act: blame it for what was taken or for what kept him from it.

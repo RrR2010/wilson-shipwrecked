@@ -262,7 +262,9 @@ func advance(step):
 		var outcome_id: StringName = &""
 		if action_progress != null and action_progress.new_outcome != null:
 			outcome_id = action_progress.new_outcome.execution_id
-		recorded = _experience_recorder.record(perception_result, outcome_id, drive_consequence_result, step.elapsed, body_harm)
+		recorded = _experience_recorder.record(
+			perception_result, outcome_id, drive_consequence_result, step.elapsed, body_harm, world_advance_result.felt_harm
+		)
 		trace.record_result(&"experience", recorded)
 
 	var raised_emotions: Array = []

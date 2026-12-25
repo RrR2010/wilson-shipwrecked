@@ -39,6 +39,7 @@ func resolve_result(observations: Array, step_id: StringName):
 	var events: Array = []
 	var changes = SemanticChangeSet.new()
 	var diagnostics: Array[String] = []
+	var felt_harm: Dictionary = {}
 
 	for observation_index in range(observations.size()):
 		var observation = observations[observation_index]
@@ -62,6 +63,7 @@ func resolve_result(observations: Array, step_id: StringName):
 			var event_type = rule.death_event_type if bool(mutation.value.get("died", false)) else rule.injury_event_type
 			var occurrence_id := StringName("physical_body:%s:%d" % [String(step_id), observation_index])
 			events.append(WorldEvent.new(event_type, null, bindings, occurrence_id))
+			felt_harm[occurrence_id] = float(mutation.value["previous_vitality"]) - float(mutation.value["vitality"])
 			break
 
-	return PhysicalConsequenceResolution.new(events, changes, diagnostics)
+	return PhysicalConsequenceResolution.new(events, changes, diagnostics, felt_harm)

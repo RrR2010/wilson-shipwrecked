@@ -17,8 +17,9 @@ const BANDS: Array[String] = ["low", "mid", "high"]
 
 
 ## Sorted, the base included. Past the cap the roles take turns, in name order.
+## A null `action` is something that happened to him: no feature is required of it.
 static func derive(action, bindings, believed, content, actor_role: StringName = &"actor") -> Array:
-	var required := required_labels(action.requirements)
+	var required := {} if action == null else required_labels(action.requirements)
 	var roles: Array = bindings.role_names().filter(func(role): return role != actor_role)
 	roles.sort_custom(func(a, b): return String(a) < String(b))
 	var per_role: Array = []

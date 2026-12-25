@@ -39,6 +39,9 @@ const LocationPerceptionSource = preload("res://src/application/simulation/locat
 const CoarseLocation = preload("res://tools/experience_trace/coarse_location.gd")
 const MotionPort = preload("res://src/application/simulation/motion_port.gd")
 const HeadlessMotion = preload("res://tools/experience_trace/headless_motion.gd")
+const WilsonBodyImpactConsequenceResolver = preload("res://src/application/simulation/wilson_body_impact_consequence_resolver.gd")
+const PhysicalConsequenceWorldAdvanceDecorator = preload("res://src/application/simulation/physical_consequence_world_advance_decorator.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
 
 const STEP_SECONDS := 0.5
 ## Steps between periodic reviews.
@@ -91,6 +94,9 @@ var suspicion
 var weakening
 var orchestrator
 var clock := 0
+## WilsonBodyImpactRule list set before start; observations wait for the next step.
+var impact_rules: Array = []
+var pending_observations: Array = []
 ## The latest lesson a caller saw, kept for traces and tests.
 var last_lesson = null
 var _sink := OneTraceSink.new()
@@ -128,8 +134,9 @@ func step():
 		triggers.append(ReconsiderationGate.Trigger.PERIODIC_REVIEW)
 	router.last_record = null
 	orchestrator.advance(SimulationStepContext.new(
-		StringName("step_%d" % clock), STEP_SECONDS, clock * STEP_SECONDS, null, triggers
+		StringName("step_%d" % clock), STEP_SECONDS, clock * STEP_SECONDS, null, triggers, pending_observations
 	))
+	pending_observations = []
 	owners.drives.advance(STEP_SECONDS, content.need_set().rates())
 	return _sink.last
 
@@ -163,6 +170,7 @@ func restored_copy():
 		return null
 	var copy = get_script().new()
 	copy.content = content
+	copy.impact_rules = impact_rules
 	copy.owners = result.simulation
 	copy.runtime = result.runtime
 	copy._wire()
@@ -216,6 +224,10 @@ func _wire() -> void:
 		))
 		var view = CoarseLocation.View.new(runtime.world_query, owners.entities)
 		passive = CoarseLocation.new(sight, LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), 4.0))
+	if not impact_rules.is_empty():
+		world = PhysicalConsequenceWorldAdvanceDecorator.new(world, WilsonBodyImpactConsequenceResolver.new(
+			RuntimeWorldRef.wilson(), _body(), DomainId.property(&"wilson_vitality"), impact_rules
+		))
 	orchestrator = SimulationOrchestrator.new(
 		world, runtime.action_execution, runtime.world_commands, runtime.derived_invalidator,
 		runtime.activity_query, runtime.perception_access, runtime.perception, learning,
