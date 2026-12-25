@@ -1,5 +1,5 @@
 class_name ProjectCandidateSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 
@@ -15,7 +15,7 @@ func _init(store, definitions: Array) -> void:
 		_definitions_by_key[definition.id.key()] = definition
 
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var result: Array = []
 	for instance in _store.instances():
 		if not instance.is_active():

@@ -6,6 +6,8 @@ extends RefCounted
 ## World truth about what is around it and has no cognition of its own.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
@@ -15,9 +17,6 @@ const WorldCommands = preload("res://src/domain/world/default_world_command_port
 
 const ACTOR_ROLE: StringName = &"actor"
 const TARGET_ROLE: StringName = &"target"
-const HELD_BY: StringName = &"held_by"
-## Things in any of these are not loose to be taken.
-const BOUND_RELATIONS: Array[StringName] = [&"inside", &"held_by", &"carried_by", &"attached_to"]
 
 var _actors
 var _entities
@@ -122,7 +121,7 @@ func _within_reach(actor, subject) -> bool:
 	var entity = _entities.get_entity(subject.id)
 	if entity == null or entity.lifecycle != EntityInstance.Lifecycle.ACTIVE or not _world.are_co_located(actor, subject):
 		return false
-	return not BOUND_RELATIONS.any(func(name): return not _world.find_relations(DomainId.relation_type(name), subject).is_empty())
+	return not RelationTypes.with_trait(RelationType.BOUND).any(func(name): return not _world.find_relations(DomainId.relation_type(name), subject).is_empty())
 
 
 ## Takes what it holds to the act's place. True while it was away from there.
@@ -147,4 +146,7 @@ func _bring_held(actor) -> void:
 
 
 func _held(actor) -> Array:
-	return _world.find_relations(DomainId.relation_type(HELD_BY), null, actor).map(func(relation): return relation.subject)
+	var held: Array = []
+	for relation_name in RelationTypes.with_trait(RelationType.IN_HAND):
+		held.append_array(_world.find_relations(DomainId.relation_type(relation_name), null, actor))
+	return held.map(func(relation): return relation.subject)

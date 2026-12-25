@@ -1,4 +1,4 @@
-class_name AlreadyProtectedCandidateFilter
+class_name AlreadyProtectedCandidateFilter # PROTOTYPE(#156): shelter filter, used only by the old living scene; remove at step 19
 extends RefCounted
 
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")

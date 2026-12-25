@@ -1,5 +1,5 @@
 class_name WeatherTransitionDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 

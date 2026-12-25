@@ -1,5 +1,5 @@
 class_name PerceivedOpportunityDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
@@ -43,3 +43,7 @@ func matches(claim) -> bool:
 	if claim == null or claim.kind != claim_kind:
 		return false
 	return semantic_id == null or semantic_id.equals(claim.semantic_id)
+
+
+func stable_key() -> String:
+	return "%s|%s" % [semantic_id.sort_key(), intention_id.sort_key()]

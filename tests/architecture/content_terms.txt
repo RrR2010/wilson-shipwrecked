@@ -50,3 +50,24 @@ bed
 rock
 gerald
 seagull
+
+# Ids declared in data that src/ code must not repeat. A term in quotes counts only a
+# string or StringName literal that is exactly the id, and only under src/ (the words
+# are too common as identifiers). Behaviour belongs to traits and capabilities.
+# Relation types
+"at_place"
+"inside"
+"on_top_of"
+"held_by"
+"carried_by"
+"attached_to"
+# Weather
+"clear"
+"rain"
+"storm"
+# Needs
+"hunger"
+"thirst"
+"energy"
+"comfort"
+"stimulation"

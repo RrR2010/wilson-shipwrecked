@@ -7,12 +7,13 @@ extends RefCounted
 ## presence he may or may not believe in.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const Store = preload("res://src/domain/cognition/suspicion_store.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const PresenceEvidence = preload("res://src/domain/cognition/presence_evidence.gd")
-const EventDefinition = preload("res://src/domain/content/event_definition.gd")
 const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11: calibration starts.
@@ -30,7 +31,6 @@ const PRESENCE_WEIGHT := 1.5
 const PRESENCE_CREDIT := 0.1
 const PRESENCE_TRUST := 0.05
 const PRESENCE_RETRACTION := 0.5
-const LOCATION_HOLDERS: Array[StringName] = [&"held_by", &"carried_by"]
 
 var _store
 var _beliefs
@@ -77,16 +77,15 @@ func process(perception_result, learning_result: Dictionary, records: Array) -> 
 ## Seeing the act settles who.
 func _witness(observed) -> void:
 	var event = _content.get_event_definition(observed.event_type)
-	var means: StringName = &"" if event == null else event.means
 	var actor = observed.perceived_bindings.get(_actor_role)
 	var target = observed.perceived_bindings.get(&"target")
 	if actor == null:
-		if means == EventDefinition.WINDFALL and target != null:
+		if event != null and event.unexplained_gain and target != null:
 			_wonder(target, Store.WINDFALL, false)
 		return
 	if actor.equals(RuntimeWorldRef.wilson()):
 		return
-	var takes: bool = means == EventDefinition.TAKEN and target != null
+	var takes: bool = event != null and event.takes_target and target != null
 	_store.remember_actor(actor, 1 if takes else 0)
 	if takes:
 		_store.put(Store.Entry.new(target, Store.MISSING, Store.KNOWN_ACTOR, actor, 1.0, true))
@@ -98,7 +97,7 @@ func _located(claim) -> void:
 	if entry == null or entry.anomaly != Store.MISSING:
 		return
 	# Whoever holds it, other than him, is an actor.
-	if LOCATION_HOLDERS.has(claim.semantic_id.value) and claim.object.kind == RuntimeWorldRef.Kind.ENTITY:
+	if RelationTypes.has_trait(claim.semantic_id.value, RelationType.POSSESSION) and claim.object.kind == RuntimeWorldRef.Kind.ENTITY:
 		_store.remember_actor(claim.object)
 		var found = Store.Entry.new(claim.subject, Store.MISSING, Store.KNOWN_ACTOR, claim.object, 1.0, true)
 		_store.put(found)

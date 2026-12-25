@@ -6,12 +6,11 @@ extends RefCounted
 ## death needs another grounded cause. The body owner does the mutation.
 
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 
 ## Calibration starts.
 const VITALITY_FLOOR := 0.2
 const WEAK_VITALITY := 0.5
-## Half of the body comes back in one game day of not being worn down.
-const RECOVERY_PER_SECOND := 0.5 / 600.0
 
 var _body
 var _drives
@@ -52,7 +51,14 @@ func advance(elapsed: float) -> void:
 	if worn > 0.0:
 		_body.weaken(worn * elapsed, VITALITY_FLOOR)
 	elif not pressing:
-		_body.recover(RECOVERY_PER_SECOND * elapsed)
+		_body.recover(recovery_per_second() * elapsed)
+
+
+## The slowest recovery any declared weakening allows; the default with none declared.
+func recovery_per_second() -> float:
+	if _definitions.is_empty():
+		return WeakeningDefinition.DEFAULT_RECOVERY_PER_SECOND
+	return _definitions.map(func(definition): return definition.recovery_per_second).min()
 
 
 func is_weak() -> bool:

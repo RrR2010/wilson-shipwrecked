@@ -1,5 +1,5 @@
 class_name PropertyDerivationDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const PropertyInputSelector = preload("res://src/domain/physical/property_input_selector.gd")
@@ -34,4 +34,8 @@ func _init(p_id: StringName, p_inputs: Array, p_output, p_policy_id: StringName)
 			input_properties.append(selector.property_id)
 
 func sort_key() -> String:
+	return String(id)
+
+
+func stable_key() -> String:
 	return String(id)

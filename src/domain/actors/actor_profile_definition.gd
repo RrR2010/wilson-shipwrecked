@@ -1,5 +1,5 @@
 class_name ActorProfileDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 var id: StringName
 var default_mode: StringName
@@ -16,3 +16,7 @@ func _init(p_id: StringName, p_default_mode: StringName = &"idle", p_decision_in
 	default_mode = p_default_mode
 	decision_interval = p_decision_interval
 	acts = p_acts.duplicate()
+
+
+func stable_key() -> String:
+	return String(id)

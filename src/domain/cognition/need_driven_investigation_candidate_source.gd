@@ -1,5 +1,5 @@
-class_name NeedDrivenInvestigationCandidateSource
-extends RefCounted
+class_name NeedDrivenInvestigationCandidateSource # PROTOTYPE(#156): hunger-driven investigation, used only by the old living scene; remove at step 19
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 const DecisionCandidate = preload("res://src/domain/cognition/decision_candidate.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
@@ -30,7 +30,7 @@ func _init(drives, beliefs, resource_property, investigation_property, investiga
 	_investigation_intention = investigation_intention
 
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	if _drives.band(DriveState.HUNGER) != DriveState.UrgencyBand.URGENT:
 		return []
 	var known_food := false

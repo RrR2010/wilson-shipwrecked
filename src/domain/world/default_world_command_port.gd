@@ -13,6 +13,8 @@ const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const ActionOutcome = preload("res://src/domain/actions/action_outcome.gd")
 const Possession = preload("res://src/domain/world/possession.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 
 const RELEASED_CODE: StringName = &"held_released"
 
@@ -196,7 +198,7 @@ func _aimed_at_parts(committed, errors: Array[String]):
 
 
 func _attaches(effect) -> bool:
-	return effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.semantic_id.value == &"attached_to"
+	return effect.kind == ActionEffect.Kind.CREATE_RELATION and RelationTypes.has_trait(effect.semantic_id.value, RelationType.BINDS_PART)
 
 
 ## A whole that may come apart takes no further effects in this batch.
@@ -421,7 +423,7 @@ func _detach(subject, relation_type, change_set):
 
 ## A part that comes loose lies where the whole is.
 func _leave_whole(part, relation_type) -> void:
-	if relation_type.value != &"attached_to":
+	if not RelationTypes.has_trait(relation_type.value, RelationType.BINDS_PART):
 		return
 	for held in _slots_held(part):
 		_assemblies.put_at(part, _assemblies.whereabouts(held.host))
@@ -492,4 +494,4 @@ func _record_change(effect, outcome, change_set) -> void:
 
 
 func _is_exclusive_inventory_relation(relation_type) -> bool:
-	return relation_type != null and (relation_type.value == &"inside" or relation_type.value == &"held_by" or relation_type.value == &"carried_by")
+	return relation_type != null and RelationTypes.has_trait(relation_type.value, RelationType.EXCLUSIVE_INVENTORY)

@@ -1,5 +1,5 @@
 class_name InterventionDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 var id: StringName
 var permission: StringName
@@ -11,3 +11,7 @@ func _init(p_id: StringName, p_permission: StringName, p_god_power_cost: float) 
 	id = p_id
 	permission = p_permission
 	god_power_cost = p_god_power_cost
+
+
+func stable_key() -> String:
+	return String(id)

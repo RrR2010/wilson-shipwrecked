@@ -9,8 +9,8 @@
 		{"id": "rested", "perceptible_roles": ["actor"], "modalities": ["vision"]},
 		{"id": "shouted", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "chased", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
-		{"id": "snatched", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "means": "taken"},
-		{"id": "washed_up", "perceptible_roles": ["target"], "modalities": ["vision"], "means": "windfall"}
+		{"id": "snatched", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "takes_target": true},
+		{"id": "washed_up", "perceptible_roles": ["target"], "modalities": ["vision"], "unexplained_gain": true}
 	],
 	"entities": [
 		{"id": "fig", "capabilities": ["graspable", "edible"], "base_properties": {"satiety": 0.3}, "perceivable": [{"capability": "graspable", "how": "look"}, {"capability": "edible", "how": "look"}]},

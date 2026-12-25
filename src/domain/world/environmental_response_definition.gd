@@ -1,5 +1,5 @@
 class_name EnvironmentalResponseDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const EnvironmentalResponseTargetSelector = preload("res://src/domain/world/environmental_response_target_selector.gd")
@@ -57,3 +57,7 @@ func _init(
 	susceptibility_property = p_susceptibility_property
 	minimum_susceptibility = p_minimum_susceptibility
 	target_selector = p_target_selector if p_target_selector != null else EnvironmentalResponseTargetSelector.self_target()
+
+
+func stable_key() -> String:
+	return String(id)

@@ -1,5 +1,5 @@
 class_name ActionDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
@@ -59,3 +59,7 @@ func _init(
 	responses = p_responses.duplicate()
 	at_range = p_at_range
 	bodiless_causes = p_bodiless_causes.duplicate()
+
+
+func stable_key() -> String:
+	return id.sort_key()

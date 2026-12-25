@@ -1,5 +1,5 @@
 class_name DirectedOpportunityDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
@@ -23,3 +23,7 @@ func _init(p_id: StringName, p_intention_id, p_bindings, p_candidate_bias: float
 	candidate_bias = p_candidate_bias
 	cooldown_seconds = p_cooldown_seconds
 	max_activations = p_max_activations
+
+
+func stable_key() -> String:
+	return String(id)

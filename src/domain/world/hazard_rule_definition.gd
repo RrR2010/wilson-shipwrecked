@@ -1,5 +1,5 @@
 class_name HazardRuleDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 ## Authored mapping from a dynamic process family to a coarse physical hazard
 ## projection. It commits no collision victim or consequence.
@@ -27,3 +27,7 @@ func _init(
 	severity = p_severity
 	urgency = p_urgency
 	horizon = p_horizon
+
+
+func stable_key() -> String:
+	return String(id)

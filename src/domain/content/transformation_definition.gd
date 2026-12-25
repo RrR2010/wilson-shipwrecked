@@ -1,5 +1,5 @@
 class_name TransformationDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
@@ -52,3 +52,7 @@ func _init(
 	relation_policies = p_relation_policies.duplicate()
 	requirement = p_requirement
 	by_products = p_by_products.duplicate(true)
+
+
+func stable_key() -> String:
+	return String(id)

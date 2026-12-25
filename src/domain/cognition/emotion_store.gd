@@ -1,5 +1,5 @@
 class_name EmotionStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 ## Wilson cognition owner of his emotions (GUARDS_AND_CALIBRATION.md §8): at most
 ## MAX_ACTIVE, intensity within [0,1], each about one subject and fading to
@@ -109,3 +109,7 @@ func _record(change: StringName, state) -> void:
 	})
 	if _events.size() > EVENT_LIMIT:
 		_events.pop_front()
+
+
+func snapshot_entries() -> Array:
+	return active()

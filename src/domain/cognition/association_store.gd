@@ -1,5 +1,5 @@
 class_name AssociationStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 ## GUARDS_AND_CALIBRATION.md Â§11.1
 const MAX_ENTRIES := 128
@@ -79,3 +79,7 @@ func _evict() -> void:
 			if strength < weakest or (strength == weakest and held["evidence_count"] < worst["evidence_count"]):
 				victim = key
 		_entries.erase(victim)
+
+
+func snapshot_entries() -> Array:
+	return entries()

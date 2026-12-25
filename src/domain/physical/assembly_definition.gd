@@ -1,10 +1,12 @@
 class_name AssemblyDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
 ## A part fills a slot of its host through this relation, qualified by the slot id.
-const BINDING_RELATION: StringName = &"attached_to"
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
+static var BINDING_RELATION: StringName = RelationTypes.with_trait(RelationType.BINDS_PART)[0]
 
 var id
 var slots: Array
@@ -39,3 +41,7 @@ func get_slot(slot_id):
 	assert(slot_id != null, "get_slot requires AssemblySlotId")
 	slot_id.assert_kind(DomainId.Kind.ASSEMBLY_SLOT)
 	return _slots_by_key.get(slot_id.key())
+
+
+func stable_key() -> String:
+	return id.sort_key()

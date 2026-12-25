@@ -6,7 +6,10 @@ extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
-const RELATIONS: Array[StringName] = [&"held_by", &"carried_by"]
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
+
+static var RELATIONS: Array[StringName] = RelationTypes.with_trait(RelationType.POSSESSION)
 
 
 static func held_by_other(relations, subject, actor) -> bool:

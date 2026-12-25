@@ -1,5 +1,5 @@
 class_name NeedExposureDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 ## Authored: a need rises while the weather holds a condition and nothing where
 ## Wilson is shields him from it.

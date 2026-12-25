@@ -1,5 +1,5 @@
 class_name WeatherDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 ## Authored weather regime. A regime is composition data, not a behavior callback.
 ## Conditions expose generic environmental magnitudes that downstream rules may read.
@@ -35,3 +35,7 @@ func _init(
 
 func condition(condition_id: StringName, fallback: float = 0.0) -> float:
 	return float(conditions.get(condition_id, fallback))
+
+
+func stable_key() -> String:
+	return String(id)

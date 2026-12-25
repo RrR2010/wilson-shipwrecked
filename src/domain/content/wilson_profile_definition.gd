@@ -1,5 +1,5 @@
 class_name WilsonProfileDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 ## Authored profile the player chooses when a run starts: three trait values and
 ## the pros and cons shown instead of numbers. It grants no rule of its own.
@@ -46,3 +46,7 @@ func _init(
 
 func create_traits():
 	return TraitProfile.new(id, curiosity, risk_tolerance, independence, presence_belief, presence_growth)
+
+
+func stable_key() -> String:
+	return String(id)

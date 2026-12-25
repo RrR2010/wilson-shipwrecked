@@ -2,8 +2,14 @@
 # Format: <count> <path relative to res://>. Counts may only shrink; a count below its
 # entry fails until this file is tightened. Regenerate with the command in
 # tests/headless/architecture_guard_test.gd (never raises a count).
+1 src/application/bootstrap/product_world_generation_profile.gd
+1 src/application/bootstrap/simulation_bootstrap_definition.gd
 3 src/application/simulation/already_protected_candidate_filter.gd
-18 src/domain/cognition/authored_chest_opportunity_source.gd
+17 src/domain/cognition/authored_chest_opportunity_source.gd
+4 src/domain/cognition/drive_state.gd
+1 src/domain/cognition/need_driven_investigation_candidate_source.gd
+1 src/domain/projects/site_project_definition.gd
+1 src/domain/world/environment_state.gd
 4 tools/art/pack_diorama_shelter.gd
 3 tools/art/pack_salvage_chest.gd
 3 tools/art/pack_wreck_pickup.gd

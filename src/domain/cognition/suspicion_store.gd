@@ -1,5 +1,5 @@
 class_name SuspicionStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 ## Owner of Wilson's hunches about how something came about, one per thing, and of
 ## the other actors he has seen act. Bounded; the oldest hunch goes first.
@@ -93,3 +93,7 @@ func knows_actor(subject) -> bool:
 func suspects_for(subject) -> Array:
 	var entry = get_entry(subject)
 	return [] if entry == null or entry.actor == null else [entry.actor]
+
+
+func snapshot_entries() -> Dictionary:
+	return {"formed": formed, "entries": entries(), "actors": actors()}

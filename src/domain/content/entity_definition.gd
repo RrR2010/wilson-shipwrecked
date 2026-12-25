@@ -1,5 +1,5 @@
 class_name EntityDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
@@ -106,3 +106,7 @@ func _sorted_string_keys(source: Dictionary) -> Array[String]:
 		result.append(String(key))
 	result.sort()
 	return result
+
+
+func stable_key() -> String:
+	return id.sort_key()

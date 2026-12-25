@@ -1,5 +1,5 @@
 class_name ProjectStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 
@@ -56,3 +56,7 @@ func set_lifecycle(project_id, lifecycle: int) -> bool:
 		return false
 	instance.lifecycle = lifecycle
 	return true
+
+
+func snapshot_entries() -> Array:
+	return instances()

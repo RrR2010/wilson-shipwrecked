@@ -1,5 +1,5 @@
 class_name SuggestedWorthSource
-extends RefCounted
+extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 ## The player's suggestion as one more reason on the shared worth scale
 ## (DOMAIN_OPERATIONS.md §13). It wraps the other sources and adds the reason to
@@ -25,7 +25,7 @@ func _init(sources: Array, player_state, independence: float, trust_factor: floa
 	_trust_factor = trust_factor
 
 
-func generate() -> Array:
+func generate(_perception_result = null) -> Array:
 	var result: Array = []
 	for source in _sources:
 		result.append_array(source.generate())

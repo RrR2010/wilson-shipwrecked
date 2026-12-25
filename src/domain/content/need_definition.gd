@@ -1,5 +1,5 @@
 class_name NeedDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 ## One authored need. Its kind decides which worth term it feeds: a bodily need
 ## occupies focus, boredom only makes the mind restless (DOMAIN_OPERATIONS.md §13).
@@ -32,3 +32,7 @@ static func from_record(record: Variant):
 	if not (rate is int or rate is float) or not is_finite(float(rate)):
 		return null
 	return new(StringName(record["id"]), StringName(record["kind"]), float(rate))
+
+
+func stable_key() -> String:
+	return String(id)

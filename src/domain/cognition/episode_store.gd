@@ -1,5 +1,5 @@
 class_name EpisodeStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 var _max_entries: int
 var _minimum_importance: float
@@ -72,3 +72,7 @@ func _prune_if_needed() -> void:
 				weakest_importance = importance
 				oldest_sequence = sequence
 		_entries.erase(weakest_key)
+
+
+func snapshot_entries() -> Array:
+	return entries()

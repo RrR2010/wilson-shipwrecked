@@ -1,5 +1,5 @@
 class_name ActionResolutionDefinition
-extends RefCounted
+extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const ActionOutcomeDefinition = preload("res://src/domain/actions/action_outcome_definition.gd")
@@ -62,3 +62,7 @@ static func with_outcomes(
 	var definition = new(p_action_id, p_duration, p_commit_fraction, fallback.effects, fallback.event_type, p_definition_id)
 	definition.outcomes = p_outcomes.duplicate()
 	return definition
+
+
+func stable_key() -> String:
+	return String(definition_id)

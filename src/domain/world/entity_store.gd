@@ -1,5 +1,5 @@
 class_name EntityStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
@@ -135,3 +135,7 @@ func _is_finite_number(value: Variant) -> bool:
 	if value is int:
 		return true
 	return value is float and is_finite(value)
+
+
+func snapshot_entries() -> Array:
+	return entities()

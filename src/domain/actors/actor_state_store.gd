@@ -1,5 +1,5 @@
 class_name ActorStateStore
-extends RefCounted
+extends "res://src/domain/core/state_owner.gd"
 
 var _states: Dictionary = {}
 
@@ -22,3 +22,7 @@ func states() -> Array:
 	var result: Array = _states.values()
 	result.sort_custom(func(a, b): return a.actor.sort_key() < b.actor.sort_key())
 	return result
+
+
+func snapshot_entries() -> Array:
+	return states()

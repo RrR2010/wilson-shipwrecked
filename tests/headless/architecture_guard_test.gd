@@ -7,7 +7,14 @@ extends SceneTree
 # content term from tests/architecture/content_terms.txt. Counts per file may only shrink:
 #   - a count above the committed baseline fails (new content-specific code);
 #   - a count below the baseline also fails, so the baseline is tightened in the same change.
-# A line with `# PROTOTYPE(#<issue>): <reason>` is exempt, counted and printed.
+# A term written in quotes is a data id (relation type, weather, need): only an exact
+# string literal counts, and only under src/.
+# A line with `# PROTOTYPE(#<issue>): <reason>` is exempt, counted and printed. On a
+# `class_name` line with no term it marks the whole file for removal (printed; it exempts
+# nothing else).
+#
+# It also checks that every definition, state store and candidate source extends its
+# abstract root directly.
 #
 # Tighten the baseline after removing violations (never raises a count; refuses if any count would rise):
 #   <path-to-godot.exe> --headless --path . --script tests/headless/architecture_guard_test.gd -- --tighten-architecture-baseline
@@ -21,7 +28,17 @@ const TIGHTEN_FLAG := "--tighten-architecture-baseline"
 const INITIALIZE_FLAG := "--initialize-architecture-baseline"
 const TIGHTEN_COMMAND := "godot --headless --path . --script tests/headless/architecture_guard_test.gd -- --tighten-architecture-baseline"
 
+## File name suffix -> the abstract root such a file must extend.
+const ROOTS := {
+	"_definition.gd": "res://src/domain/content/content_definition.gd",
+	"_store.gd": "res://src/domain/core/state_owner.gd",
+	"_candidate_source.gd": "res://src/domain/cognition/decision_candidate_source.gd",
+}
+## Produces worth candidates from wants, not decision candidates.
+const ROOTLESS: Array[String] = ["res://src/domain/cognition/search_candidate_source.gd"]
+
 var _failures: Array[String] = []
+var _literal_pattern: RegEx
 var _camel_lower_upper: RegEx
 var _camel_acronym: RegEx
 var _token_pattern: RegEx
@@ -39,6 +56,7 @@ func _init() -> void:
 		return
 	_run_fixture_tests()
 	_run_repository_guard()
+	_run_root_guard()
 	if _failures.is_empty():
 		print("PASS architecture_guard_test")
 		quit(0)
@@ -54,6 +72,7 @@ func _compile_patterns() -> void:
 	_camel_acronym = RegEx.create_from_string("([A-Z]+)([A-Z][a-z])")
 	_token_pattern = RegEx.create_from_string("[A-Za-z0-9_]+")
 	_term_pattern = RegEx.create_from_string("^[a-z0-9]+(_[a-z0-9]+)*$")
+	_literal_pattern = RegEx.create_from_string("\"([^\"\\\\]*)\"")
 	_marker_pattern = RegEx.create_from_string("#\\s*PROTOTYPE\\(#(\\d+)\\):\\s*(\\S.*?)\\s*$")
 
 
@@ -117,17 +136,33 @@ func count_term_hits(code: String, terms: Array) -> int:
 	return hits
 
 
+# Number of string literals in `code` that are exactly one of the data ids.
+func count_literal_hits(code: String, literals: Array) -> int:
+	var hits := 0
+	for literal in _literal_pattern.search_all(code):
+		if literals.has(literal.get_string(1)):
+			hits += 1
+	return hits
+
+
 # Scans one source text. Returns {violations:int, violation_lines:Array, prototypes:Array, stale_prototypes:Array}.
-func scan_source(text: String, path: String, terms: Array) -> Dictionary:
+func scan_source(text: String, path: String, terms: Array, literals: Array = []) -> Dictionary:
 	var result := {"violations": 0, "violation_lines": [], "prototypes": [], "stale_prototypes": []}
 	var lines := text.split("\n")
 	for index in range(lines.size()):
 		var raw := lines[index].rstrip("\r")
 		var code := code_part(raw)
 		var hits := count_term_hits(code, terms)
+		if path.begins_with("src/"):
+			hits += count_literal_hits(code, literals)
 		var marker := _marker_pattern.search(raw.substr(code.length()))
 		if hits == 0:
-			if marker != null:
+			if marker != null and code.begins_with("class_name "):
+				result.prototypes.append({
+					"path": path, "line": index + 1, "issue": marker.get_string(1),
+					"reason": marker.get_string(2), "hits": 0,
+				})
+			elif marker != null:
 				result.stale_prototypes.append({"path": path, "line": index + 1, "issue": marker.get_string(1)})
 			continue
 		if marker != null:
@@ -178,12 +213,16 @@ func tighten(counts: Dictionary, baseline: Dictionary) -> Dictionary:
 
 func parse_terms(text: String) -> Dictionary:
 	var terms: Array = []
+	var literals: Array = []
 	var seen := {}
 	var errors: Array[String] = []
 	for raw in text.split("\n"):
 		var line := raw.strip_edges()
 		if line == "" or line.begins_with("#"):
 			continue
+		var quoted := line.length() > 2 and line.begins_with("\"") and line.ends_with("\"")
+		if quoted:
+			line = line.substr(1, line.length() - 2)
 		if _term_pattern.search(line) == null:
 			errors.append("invalid content term '%s': use lowercase words joined by '_'" % line)
 			continue
@@ -191,8 +230,11 @@ func parse_terms(text: String) -> Dictionary:
 			errors.append("duplicate content term '%s'" % line)
 			continue
 		seen[line] = true
-		terms.append(PackedStringArray(line.split("_", false)))
-	return {"terms": terms, "errors": errors}
+		if quoted:
+			literals.append(line)
+		else:
+			terms.append(PackedStringArray(line.split("_", false)))
+	return {"terms": terms, "literals": literals, "errors": errors}
 
 
 func parse_baseline(text: String) -> Dictionary:
@@ -230,7 +272,7 @@ func format_baseline(counts: Dictionary) -> String:
 
 # Scans every .gd file under SCAN_ROOTS in sorted order.
 # Returns {files:int, counts:Dictionary, prototypes:Array, stale_prototypes:Array, violation_lines:Array}.
-func scan_repository(terms: Array) -> Dictionary:
+func scan_repository(parsed: Dictionary) -> Dictionary:
 	var files: Array[String] = []
 	for root in SCAN_ROOTS:
 		_collect_gd_files(root, files)
@@ -239,7 +281,7 @@ func scan_repository(terms: Array) -> Dictionary:
 	for path in files:
 		var text := FileAccess.get_file_as_string(path)
 		var relative := path.trim_prefix("res://")
-		var result := scan_source(text, relative, terms)
+		var result := scan_source(text, relative, parsed.terms, parsed.literals)
 		if result.violations > 0:
 			summary.counts[relative] = result.violations
 		summary.prototypes.append_array(result.prototypes)
@@ -265,14 +307,14 @@ func _collect_gd_files(dir_path: String, out: Array[String]) -> void:
 			_collect_gd_files(dir_path + "/" + directory_name, out)
 
 
-func _load_terms() -> Array:
+func _load_terms() -> Dictionary:
 	if not FileAccess.file_exists(TERMS_PATH):
 		_failures.append("missing content terms file %s" % TERMS_PATH)
-		return []
+		return {"terms": [], "literals": []}
 	var parsed := parse_terms(FileAccess.get_file_as_string(TERMS_PATH))
 	for error in parsed.errors:
 		_failures.append("content terms: %s" % error)
-	return parsed.terms
+	return parsed
 
 
 func _load_baseline() -> Dictionary:
@@ -365,13 +407,31 @@ func _run_repository_guard() -> void:
 		print("WARNING architecture guard: %s:%d has PROTOTYPE(#%s) but no content term; remove the marker" % [entry.path, entry.line, entry.issue])
 	print("ARCHITECTURE GUARD: %d file(s) scanned, %d term(s), baseline total %d, violations %d, PROTOTYPE lines %d" % [
 		summary.files,
-		terms.size(),
+		terms.terms.size() + terms.literals.size(),
 		_total(baseline),
 		_total(summary.counts),
 		summary.prototypes.size(),
 	])
 	for entry in summary.prototypes:
 		print("PROTOTYPE #%s %s:%d (%d term hit(s)): %s" % [entry.issue, entry.path, entry.line, entry.hits, entry.reason])
+
+
+# Every domain definition, store and candidate source extends its root directly, so the
+# hierarchy stays one level deep.
+func _run_root_guard() -> void:
+	var files: Array[String] = []
+	_collect_gd_files("res://src/domain", files)
+	var checked := 0
+	for path in files:
+		for suffix in ROOTS:
+			var root: String = ROOTS[suffix]
+			if not path.ends_with(suffix) or path == root or ROOTLESS.has(path):
+				continue
+			checked += 1
+			var base = load(path).get_base_script()
+			if base == null or base.resource_path != root:
+				_failures.append("%s must extend %s" % [path.trim_prefix("res://"), root.trim_prefix("res://")])
+	_expect_true(checked > 0, "the root guard found files to check")
 
 
 # ---------------------------------------------------------------------------
@@ -423,6 +483,17 @@ func _run_fixture_tests() -> void:
 	_expect_equal(raised.baseline, {}, "refused tighten produces no baseline")
 	var cleared := tighten({"src/fixture.gd": 0}, {"src/fixture.gd": 1})
 	_expect_equal(cleared.baseline, {}, "tighten drops entries that reach zero")
+
+	# Data ids count only as exact string literals under src/.
+	var ids := parse_terms("\"held_by\"\n\"rain\"\n")
+	_expect_equal(ids.literals, ["held_by", "rain"], "quoted terms are literal ids")
+	_expect_equal(ids.terms.size(), 0, "a quoted term is not an identifier term")
+	var source := "var held_by := rain\nvar a := &\"held_by\"\nvar b := \"rain\" # \"rain\"\nvar c := \"rainy %s held_by\"\n"
+	_expect_equal(scan_source(source, "src/fixture.gd", [], ids.literals).violations, 2, "exact literals only")
+	_expect_equal(scan_source(source, "tools/fixture.gd", [], ids.literals).violations, 0, "tools may name data ids")
+	var file_mark := scan_source("class_name Old # PROTOTYPE(#156): goes away\nvar a := _shelter_ref\n", "src/fixture.gd", terms)
+	_expect_true(file_mark.prototypes.size() == 1 and file_mark.stale_prototypes.is_empty(), "a class_name line marks the file")
+	_expect_equal(file_mark.violations, 1, "a file mark exempts nothing else")
 
 	# Stale entry for a file that no longer violates fails.
 	_expect_equal(compare_to_baseline({}, {"src/gone.gd": 1}).size(), 1, "a stale baseline entry fails")

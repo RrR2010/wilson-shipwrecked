@@ -15,9 +15,12 @@ enum Kind {
 	QUANTITY,
 }
 
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
+
 ## Relation types that say where a subject is. Each subject has at most one current
 ## belief among them (DOMAIN_EPISTEMIC_INVESTIGATION.md, last-seen location).
-const LOCATION_RELATIONS: Array[StringName] = [&"at_place", &"inside", &"on_top_of", &"held_by", &"carried_by", &"attached_to"]
+static var LOCATION_RELATIONS: Array[StringName] = RelationTypes.with_trait(RelationType.LOCATION)
 
 var kind: int
 var subject
@@ -96,7 +99,7 @@ func tag() -> StringName:
 
 
 func is_location() -> bool:
-	return kind == Kind.RELATION and LOCATION_RELATIONS.has(semantic_id.value)
+	return kind == Kind.RELATION and RelationTypes.has_trait(semantic_id.value, RelationType.LOCATION)
 
 
 func referenced_subjects() -> Array:
