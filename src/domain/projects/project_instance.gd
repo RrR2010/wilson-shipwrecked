@@ -20,6 +20,8 @@ var revive_wait := 0.0
 var slots_held: Array[StringName] = []
 ## Whether he has been away from the site since he last saw it with a part that serves.
 var away_from_site := false
+## Failed installs and seen losses since it was last whole, counted up to the cap.
+var setbacks := 0
 
 
 func _init(p_id, p_definition_id, p_subject_bindings, p_lifecycle: int = Lifecycle.ACTIVE, p_contribution_count: int = 0) -> void:

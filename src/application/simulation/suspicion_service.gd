@@ -22,6 +22,8 @@ const SELF_WEIGHT := 0.1
 const SELF_HANDLED_WEIGHT := 0.6
 const NATURE_WEIGHT := 0.3
 const NATURE_WINDFALL_WEIGHT := 0.5
+## A part of a work may simply give way.
+const NATURE_LOSS_WEIGHT := 0.5
 const TAKER_WEIGHT := 0.8
 const ACTOR_WEIGHT := 0.2
 const SAME_PLACE_WEIGHT := 0.4
@@ -31,6 +33,8 @@ const PRESENCE_WEIGHT := 1.5
 const PRESENCE_CREDIT := 0.1
 const PRESENCE_TRUST := 0.05
 const PRESENCE_RETRACTION := 0.5
+## Role under which a taking names the work the thing was taken off.
+const SOURCE_ROLE: StringName = &"source"
 
 var _store
 var _beliefs
@@ -56,9 +60,10 @@ func _init(store, beliefs, presence, content, run_random, presence_growth: float
 
 
 ## `learning_result` is this step's BeliefLearningCoordinator result and `records`
-## the ExperienceRecorder entries of his own acts. Returns the hunches that newly
-## blame someone without his having seen the act.
-func process(perception_result, learning_result: Dictionary, records: Array) -> Array:
+## the ExperienceRecorder entries of his own acts, `losses` the works he saw lose a
+## part. Returns the hunches that newly blame someone, or the weather, without his
+## having seen the act.
+func process(perception_result, learning_result: Dictionary, records: Array, losses: Array = []) -> Array:
 	_blamed = []
 	for observed in perception_result.observed_events:
 		_witness(observed)
@@ -71,6 +76,13 @@ func process(perception_result, learning_result: Dictionary, records: Array) -> 
 			_wonder(record["bindings"].get_subject(&"target"), Store.WINDFALL, true)
 	for subject in learning_result.get("expectation_mismatches", []):
 		_wonder(subject, Store.MISSING, false)
+	for work in losses:
+		var seen = _store.get_entry(work)
+		if seen != null and seen.anomaly == Store.LOSS and seen.confirmed:
+			# He watched it being taken: nothing to wonder about.
+			_store.remove(work)
+		else:
+			_draw(work, Store.LOSS, false)
 	return _blamed
 
 
@@ -89,6 +101,9 @@ func _witness(observed) -> void:
 	_store.remember_actor(actor, 1 if takes else 0)
 	if takes:
 		_store.put(Store.Entry.new(target, Store.MISSING, Store.KNOWN_ACTOR, actor, 1.0, true))
+		var work = observed.perceived_bindings.get(SOURCE_ROLE)
+		if work != null:
+			_store.put(Store.Entry.new(work, Store.LOSS, Store.KNOWN_ACTOR, actor, 1.0, true))
 
 
 ## Seeing where the thing is now confirms or undoes the hunch.
@@ -118,6 +133,10 @@ func _wonder(subject, anomaly: StringName, own_act: bool) -> void:
 		func(tag): return believed.property_value(subject, tag) == true)
 	if not useful:
 		return
+	_draw(subject, anomaly, own_act)
+
+
+func _draw(subject, anomaly: StringName, own_act: bool) -> void:
 	var candidates := _candidates(subject, anomaly, own_act)
 	var total := 0.0
 	for candidate in candidates:
@@ -132,7 +151,8 @@ func _wonder(subject, anomaly: StringName, own_act: bool) -> void:
 			break
 	var entry = Store.Entry.new(subject, anomaly, drawn[0], drawn[1], drawn[2] / total)
 	_store.put(entry)
-	if anomaly == Store.MISSING and (entry.cause == Store.KNOWN_ACTOR or entry.cause == Store.UNSEEN_PRESENCE):
+	if (anomaly == Store.MISSING and (entry.cause == Store.KNOWN_ACTOR or entry.cause == Store.UNSEEN_PRESENCE)) \
+			or (anomaly == Store.LOSS and [Store.KNOWN_ACTOR, Store.UNSEEN_PRESENCE, Store.NATURE].has(entry.cause)):
 		_blamed.append(entry)
 	if drawn[0] == Store.UNSEEN_PRESENCE:
 		_credit(PRESENCE_CREDIT, PRESENCE_TRUST if anomaly == Store.WINDFALL else -PRESENCE_TRUST)
@@ -143,10 +163,10 @@ func _candidates(subject, anomaly: StringName, own_act: bool) -> Array:
 	var result: Array = [[Store.UNKNOWN, null, UNKNOWN_WEIGHT]]
 	var last = _beliefs.location_entry(subject)
 	var origin = null if last == null else last.proposition.claim.object
-	if anomaly == Store.MISSING:
+	if anomaly == Store.MISSING or anomaly == Store.LOSS:
 		var handled: bool = origin != null and origin.equals(RuntimeWorldRef.wilson())
 		result.append([Store.SELF, null, SELF_HANDLED_WEIGHT if handled else SELF_WEIGHT])
-		result.append([Store.NATURE, null, NATURE_WEIGHT])
+		result.append([Store.NATURE, null, NATURE_WEIGHT if anomaly == Store.MISSING else NATURE_LOSS_WEIGHT])
 		var actors: Array = _store.actors().map(func(record): return record)
 		actors.sort_custom(func(a, b): return a["actor"].sort_key() < b["actor"].sort_key())
 		for record in actors:

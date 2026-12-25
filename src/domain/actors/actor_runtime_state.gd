@@ -11,6 +11,8 @@ var last_rule_id: StringName
 ## Seconds until its next act, and how many it has started.
 var act_cooldown: float = 0.0
 var act_count: int = 0
+## Seconds before it may take another installed part.
+var attached_wait: float = 0.0
 
 
 func _init(

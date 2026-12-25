@@ -53,6 +53,8 @@ func apply_outcome(committed):
 	## subject key -> true once the batch transforms or destroys it.
 	var ended: Dictionary = {}
 	var property_shadow: Dictionary = {}
+	## part key -> true once the batch takes it off what it was part of.
+	var detached: Dictionary = {}
 	# Another actor may have taken a participant since the act began.
 	if outcome.bindings.has(&"actor"):
 		for role in outcome.bindings.role_names():
@@ -67,7 +69,7 @@ func apply_outcome(committed):
 			validation_errors.append("Effect on a destroyed thing: %s" % gone)
 			continue
 		if _assemblies != null:
-			var refused: String = _assemblies.refusal(effect, outcome.bindings)
+			var refused: String = _assemblies.refusal(effect, outcome.bindings, detached)
 			if refused != "":
 				validation_errors.append(refused)
 				continue
@@ -77,6 +79,9 @@ func apply_outcome(committed):
 				validation_errors.append("One thing attached twice in a batch")
 				continue
 			attaching[part_key] = true
+		if effect.kind == ActionEffect.Kind.DETACH and RelationTypes.has_trait(effect.semantic_id.value, RelationType.BINDS_PART) \
+				and outcome.bindings.has(effect.subject_role):
+			detached[outcome.bindings.get_subject(effect.subject_role).key()] = true
 		match effect.kind:
 			ActionEffect.Kind.ASSEMBLE:
 				if _assemblies == null:

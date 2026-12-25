@@ -7,6 +7,7 @@ extends RefCounted
 ## World truth.
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const AssociationImpact = preload("res://src/domain/cognition/association_impact.gd")
@@ -37,9 +38,10 @@ var _associations
 var _drives
 var _intentions
 var _actor_role: StringName
+var _projects
 
 
-func _init(emotions, content, beliefs, associations, drives, intention_store, actor_role: StringName = &"actor") -> void:
+func _init(emotions, content, beliefs, associations, drives, intention_store, actor_role: StringName = &"actor", projects = null) -> void:
 	assert(emotions != null and content != null and beliefs != null, "EmotionAppraisalService requires emotions, content and beliefs")
 	assert(associations != null and drives != null and intention_store != null, "EmotionAppraisalService requires associations, drives and agenda")
 	_emotions = emotions
@@ -49,6 +51,7 @@ func _init(emotions, content, beliefs, associations, drives, intention_store, ac
 	_drives = drives
 	_intentions = intention_store
 	_actor_role = actor_role
+	_projects = projects
 
 
 ## `records` are the step's ExperienceRecorder entries: of his own acts and of
@@ -75,14 +78,26 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 	return raised
 
 
+## `completions` are works finished after setbacks: {site, kind, action, setbacks}.
+func appraise_completions(completions: Array) -> Array:
+	var raised: Array = []
+	for done in completions:
+		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, done["setbacks"] / FULL_EFFORT_TRIES), done["site"], raised,
+			[done["site"], done["kind"], done["action"], 0.0])
+	return raised
+
+
 ## `hunches` newly blame someone for a missing thing. A strong one about a known
 ## actor or the unseen presence, over a thing he cares about or pursues, raises a
-## weaker emotion than seeing it would, and leaves no lasting association.
+## weaker emotion than seeing it would, and leaves no lasting association. A part he
+## saw gone from a work is certain, only its cause is guessed: any guess of an actor,
+## the presence or nature counts.
 func appraise_suspicions(hunches: Array) -> Array:
 	var raised: Array = []
 	for hunch in hunches:
-		if hunch.confidence < SUSPICION_FROM \
-				or (hunch.cause != SuspicionStore.KNOWN_ACTOR and hunch.cause != SuspicionStore.UNSEEN_PRESENCE):
+		var lost: bool = hunch.anomaly == SuspicionStore.LOSS
+		if not lost and (hunch.confidence < SUSPICION_FROM \
+				or (hunch.cause != SuspicionStore.KNOWN_ACTOR and hunch.cause != SuspicionStore.UNSEEN_PRESENCE)):
 			continue
 		var association = _associations.get_association(hunch.subject)
 		var stake: float = _valued(association)
@@ -90,8 +105,8 @@ func appraise_suspicions(hunches: Array) -> Array:
 			stake = maxf(stake, PURSUED_STAKE)
 		if stake <= 0.0:
 			continue
-		# The presence is no thing in the world, so the emotion is about it by name.
-		var about: Array = [null, SuspicionStore.UNSEEN_PRESENCE, &"", 0.0] if hunch.actor == null \
+		# The presence and nature are no things in the world, so the emotion is about them by name.
+		var about: Array = [null, hunch.cause, &"", 0.0] if hunch.actor == null \
 				else [hunch.actor, BelievedWorld.new(_beliefs).kind_of(hunch.actor), &"", 0.0]
 		_raise(Emotion.SUSPECTED, stake, hunch.actor, raised, about)
 	return raised
@@ -208,6 +223,11 @@ func _pursues(thing) -> bool:
 	var held: Array = _intentions.wants()
 	if _intentions.has_current():
 		held.append(_intentions.current())
+	if _projects != null:
+		# The site of a work he has not given up.
+		for instance in _projects.instances():
+			if instance.lifecycle != ProjectInstance.Lifecycle.ABANDONED:
+				held.append({"bindings": instance.subject_bindings})
 	return held.any(func(entry): return entry.bindings.role_names().any(
 		func(role): return entry.bindings.get_subject(role).equals(thing)
 	))

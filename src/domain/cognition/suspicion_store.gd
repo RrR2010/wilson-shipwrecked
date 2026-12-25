@@ -9,6 +9,8 @@ const MAX_ACTORS := 4
 
 const MISSING: StringName = &"missing"
 const WINDFALL: StringName = &"windfall"
+## A work of his is short of a part it had; the entry is about the work.
+const LOSS: StringName = &"loss"
 
 const SELF: StringName = &"self"
 const KNOWN_ACTOR: StringName = &"known_actor"

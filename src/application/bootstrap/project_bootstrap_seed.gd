@@ -10,6 +10,7 @@ var interest := 1.0
 var idle_seconds := 0.0
 var revive_wait := 0.0
 var slots_held: Array = []
+var setbacks := 0
 var away_from_site := false
 
 

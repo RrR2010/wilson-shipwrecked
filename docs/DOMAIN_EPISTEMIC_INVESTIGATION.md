@@ -376,6 +376,7 @@ Wilson may hold a weak causal hypothesis about who did something. `SuspicionStor
 | Anomaly | Opens when | Candidates |
 |---|---|---|
 | `missing` | a thing he believes has a use is not where he remembers it | self, each actor he has seen act, nature, the unseen presence, "don't know" |
+| `loss` | he sees a site of his project short of a part and did not see it taken (about the site; implemented headless, #154) | as `missing` |
 | `windfall` | an event with `unexplained_gain` and no perceived actor, or an act of his own pays off unexpectedly | self (own act only), nature, the unseen presence, "don't know" |
 
 - One candidate is drawn once, weighted, keyed by run seed, thing and hunch number. Its confidence is its share of the total weight. "Don't know" is always a candidate.

@@ -29,8 +29,8 @@ func _init(predicate_evaluator, property_values, run_random, transformations = n
 
 
 ## Whether assembly lets this outcome happen: parts fit, and no part is taken on its own.
-func allowed_by_assembly(outcome, bindings) -> bool:
-	return _assemblies == null or outcome.effects.all(func(effect): return _assemblies.refusal(effect, bindings) == "")
+func allowed_by_assembly(outcome, bindings, detached: Dictionary = {}) -> bool:
+	return _assemblies == null or outcome.effects.all(func(effect): return _assemblies.refusal(effect, bindings, detached) == "")
 
 
 func select(outcomes: Array, bindings, execution_id: StringName):

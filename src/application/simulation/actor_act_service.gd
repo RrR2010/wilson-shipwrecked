@@ -15,8 +15,18 @@ const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
 const WorldCommands = preload("res://src/domain/world/default_world_command_port.gd")
 
+const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
+const ActionOutcome = preload("res://src/domain/actions/action_outcome.gd")
+const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
+
 const ACTOR_ROLE: StringName = &"actor"
 const TARGET_ROLE: StringName = &"target"
+## The site an installed part was taken off, for whoever perceives it.
+const SOURCE_ROLE: StringName = &"source"
+## GUARDS_AND_CALIBRATION.md §11.12: an installed part at most this often.
+const ATTACHED_EVERY := 600.0
+
+enum Reach { NONE, LOOSE, INSTALLED }
 
 var _actors
 var _entities
@@ -64,6 +74,7 @@ func advance(elapsed: float) -> Dictionary:
 		if profile == null or profile.acts.is_empty():
 			continue
 		_bring_held(state.actor)
+		state.attached_wait = maxf(0.0, state.attached_wait - elapsed)
 		var execution_id := StringName("actor_%s_%d" % [String(state.actor.id.value), state.act_count])
 		var running = _executions.get_state(execution_id)
 		if running != null:
@@ -79,13 +90,16 @@ func advance(elapsed: float) -> Dictionary:
 
 func _progress(state, running, elapsed: float, events: Array, changes) -> void:
 	# The thing left or someone else has it: give up.
-	if not running.committed and not _within_reach(state.actor, running.bindings.get_subject(TARGET_ROLE)):
+	if not running.committed and not _may_take(state, _takes_attached(state, running), running.bindings.get_subject(TARGET_ROLE)):
 		_executions.interrupt(running.execution_id)
 	else:
 		var progress = _executions.advance(running.execution_id, elapsed)
 		if progress != null and progress.new_outcome != null:
-			var committed = _commands.apply_outcome(progress.new_outcome)
+			var outcome = _loosened(progress.new_outcome)
+			var committed = _commands.apply_outcome(outcome)
 			if committed.ok:
+				if outcome != progress.new_outcome:
+					state.attached_wait = ATTACHED_EVERY
 				events.append_array(committed.events)
 				for change in committed.change_set.changes:
 					changes.add(change)
@@ -96,12 +110,16 @@ func _start(state, profile) -> void:
 	for act in profile.acts:
 		var resolution = _content.get_action_resolution_definition(act.resolution_id)
 		var found: Array = []
+		var installed: Array = []
 		for entity in _entities.entities():
 			var subject = RuntimeWorldRef.entity(entity.id)
-			if subject.equals(state.actor) or not _within_reach(state.actor, subject):
+			if subject.equals(state.actor) or not _may_take(state, act.takes_attached, subject):
 				continue
 			if act.wants.all(func(tag): return _world.has_authored_capability(subject, DomainId.capability(tag))):
-				found.append(subject)
+				(found if _reach(state.actor, subject) == Reach.LOOSE else installed).append(subject)
+		# Loose things first: what is installed only when nothing loose serves.
+		if found.is_empty():
+			found = installed
 		if found.is_empty():
 			continue
 		found.sort_custom(func(a, b): return a.sort_key() < b.sort_key())
@@ -110,18 +128,62 @@ func _start(state, profile) -> void:
 		bindings.bind(ACTOR_ROLE, state.actor)
 		bindings.bind(TARGET_ROLE, found[mini(int(draw * found.size()), found.size() - 1)])
 		var execution_id := StringName("actor_%s_%d" % [String(state.actor.id.value), state.act_count + 1])
-		if _executions.start(execution_id, _content.get_action_definition(resolution.action_id), resolution, bindings) == null:
+		var target = bindings.get_subject(TARGET_ROLE)
+		var detached := {target.key(): true} if _reach(state.actor, target) == Reach.INSTALLED else {}
+		if _executions.start(execution_id, _content.get_action_definition(resolution.action_id), resolution, bindings, detached) == null:
 			continue
 		state.act_count += 1
 		state.act_cooldown = act.every
 		return
 
 
-func _within_reach(actor, subject) -> bool:
+func _may_take(state, takes_attached: bool, subject) -> bool:
+	var reach := _reach(state.actor, subject)
+	return reach == Reach.LOOSE or (reach == Reach.INSTALLED and takes_attached and state.attached_wait <= 0.0)
+
+
+## A thing where the actor is: loose, installed at a site, or out of reach (held,
+## stored, part of a tool, or a site itself).
+func _reach(actor, subject) -> Reach:
 	var entity = _entities.get_entity(subject.id)
 	if entity == null or entity.lifecycle != EntityInstance.Lifecycle.ACTIVE or not _world.are_co_located(actor, subject):
-		return false
-	return not RelationTypes.with_trait(RelationType.BOUND).any(func(name): return not _world.find_relations(DomainId.relation_type(name), subject).is_empty())
+		return Reach.NONE
+	if _is_site(subject):
+		return Reach.NONE
+	var result := Reach.LOOSE
+	for name in RelationTypes.with_trait(RelationType.BOUND):
+		for relation in _world.find_relations(DomainId.relation_type(name), subject):
+			if name != AssemblyDefinition.BINDING_RELATION or not _is_site(relation.object):
+				return Reach.NONE
+			result = Reach.INSTALLED
+	return result
+
+
+func _is_site(subject) -> bool:
+	var entity = _entities.get_entity(subject.id) if subject.kind == RuntimeWorldRef.Kind.ENTITY else null
+	var assembly = null if entity == null else _content.hosted_assembly(entity.type_id)
+	return assembly != null and assembly.keeps_host
+
+
+func _takes_attached(state, running) -> bool:
+	return _content.get_actor_profile_definition(state.profile_id).acts.any(func(act):
+		return act.takes_attached and act.resolution_id == running.resolution_definition.definition_id)
+
+
+## Taking an installed part first takes it off, in the same commit and the same event.
+func _loosened(outcome):
+	var target = outcome.bindings.get_subject(TARGET_ROLE)
+	for relation in _world.find_relations(DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), target):
+		if not _is_site(relation.object):
+			continue
+		var bindings = outcome.bindings.duplicate_binding()
+		bindings.bind(SOURCE_ROLE, relation.object)
+		var effects: Array = [ActionEffect.new(
+			ActionEffect.Kind.DETACH, TARGET_ROLE, DomainId.relation_type(AssemblyDefinition.BINDING_RELATION))]
+		effects.append_array(outcome.effects)
+		return ActionOutcome.new(
+			outcome.execution_id, outcome.action_id, bindings, effects, outcome.event_type, outcome.outcome_id)
+	return outcome
 
 
 ## Takes what it holds to the act's place. True while it was away from there.

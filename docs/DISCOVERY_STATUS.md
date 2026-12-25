@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **221 PASS / 221 TOTAL** on branch `runtime/154-projects-4-interest` from main 6355e83 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 221 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v23.
+Latest recorded strict local validation: **222 PASS / 222 TOTAL** on branch `runtime/154-projects-5-disasters` from main bb4338e (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 222 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v24.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -320,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v22
+SimulationSnapshotService schema:      v24
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -648,5 +648,7 @@ An assembly with a `host` type can be put together by an action effect and comes
 **Project work offer (#154, project system PR 3 of 6; headless only).** `SiteProjectCandidateSource` offers "fetch a part, then install it at the site" from Wilson's beliefs, one part per act; `SiteProjectProgressService` starts an instance when he founds a site and completes it when the essential slots are full. The gathering logic is shared (`ActivityPlanner`). A part he believes is in place is neither offered nor taken (belief `slot:#bound`, no schema change). Exposures may declare `recover_per_second`, so `comfort` falls while he is dry or covered. In `project_offer_test` Wilson builds the frame by his own decisions, leaves it to drink and returns. The living scene declares no project and no exposure, so it is unchanged. Interest changes, shelving, abandonment, theft and ideas are not implemented.
 
 **Project interest (#154, project system PR 4 of 6; headless only).** Interest grows with each part and falls with a failed install, a loss Wilson sees and time without a part; low interest shelves a site project, none abandons it, and coming back to the site beside a part that serves revives it (`GUARDS_AND_CALIBRATION.md` §11.11). Choosing shelved work or setting a part makes that project the active one; a site started before its project unlocked is adopted by his next install there. Snapshot v23 adds each project's `slots_held` and `away_from_site`; older snapshots are refused. The living scene declares no project, so it is unchanged. Proof: `tests/headless/project_interest_test.gd`. Storm, theft, project emotions and ideas are not implemented.
+
+**What disturbs a work (#154, project system PR 5 of 6; headless only).** Weather wear and relation failures loosen installed parts; an actor act with `takes_attached` takes loose things first and an installed part of a site at most once per ten minutes; a loss Wilson sees lowers interest and can anger him at the taker he saw, or raise a guess about the site (known actor, the presence, nature, unknown) that content responses such as shouting at the sky answer; finishing after setbacks raises `goal_reached_after_effort` (`DOMAIN_OPERATIONS.md` §14, `GUARDS_AND_CALIBRATION.md` §11.12). Snapshot v24 adds the actors' `attached_wait` and each project's `setbacks`; older snapshots are refused. The living scene declares no project and no content actor, so it is unchanged, and tools are unchanged. Proof: `tests/headless/project_disaster_test.gd` with `fixtures/project_disaster_island.json`. Ideas are not implemented.
 
 Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks a part on its own; Wilson forgetting that a part he once saw loose is now bound (as with things put inside containers, he may still try it and fail).

@@ -36,7 +36,7 @@ func _run_test() -> void:
 	var snapshots = SimulationSnapshotService.new()
 	var snapshot = _capture(snapshots, boot.owners)
 	_expect_equal(int(snapshot.get("schema_version", -1)), SimulationSnapshotService.SCHEMA_VERSION, "snapshot uses the current schema")
-	_expect_equal(int(snapshot.get("schema_version", -1)), 23, "run random state bumps the simulation snapshot schema past the run random version")
+	_expect_equal(int(snapshot.get("schema_version", -1)), 24, "run random state bumps the simulation snapshot schema past the run random version")
 
 	var json_text := JSON.stringify(snapshot)
 	var decoded = JSON.parse_string(json_text)
