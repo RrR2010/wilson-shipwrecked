@@ -24,6 +24,7 @@ const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
+const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const OneStepConsequence = preload("res://src/domain/cognition/one_step_consequence.gd")
 const LessonConsequences = preload("res://src/domain/cognition/lesson_consequences.gd")
 
@@ -61,6 +62,9 @@ var _planner
 ## CurrentIntentionStore and ProjectStore, read only; null runs without them.
 var _agenda
 var _projects
+## [resolution, action, assembly, slot name -> action roles] of the authored acts
+## that put a thing together, from the sealed content, derived on first use.
+var _makings = null
 ## subject key -> why the last decision considered it (SubjectRelevance).
 var last_selection: Dictionary = {}
 ## Null in the game. An offline evaluator that asks about many states may set a
@@ -146,7 +150,10 @@ func _offered(action, resolution, roles: Array, subjects: Array, evaluator, firs
 		var plan = _plan(action, resolution, bindings, evaluator)
 		if plan != null:
 			plans.append([bindings, plan])
-	var offered: Array = Planner.rotate(plans, MAX_BINDINGS_PER_ACTION, _random.decision_number)
+	# A plan made wholly of things kept for this act is not lost to the cap.
+	var kept := func(planned): return _all_in(planned[0], first)
+	var offered: Array = Relevance.keep_then_rotate(plans, kept, MAX_BINDINGS_PER_ACTION, _random.decision_number) \
+			if plans.any(kept) else Planner.rotate(plans, MAX_BINDINGS_PER_ACTION, _random.decision_number)
 	if memo != null:
 		memo[key] = offered.duplicate()
 	return offered
@@ -163,7 +170,8 @@ func _plan(action, resolution, bindings, evaluator):
 
 ## The things this decision considers. Which got in, and why, stays in
 ## `last_selection`; `serving` receives the acts by which a thing kept for a need
-## relieves it, so that no later cap drops it.
+## relieves it, and the acts that things kept together are for, so that no later
+## cap drops them.
 func _considered(present: Array, believed, evaluator, serving: Dictionary) -> Array:
 	if present.size() <= MAX_SUBJECTS:
 		last_selection = Relevance.choose(present, [], [], [], _random.decision_number)
@@ -188,13 +196,170 @@ func _considered(present: Array, believed, evaluator, serving: Dictionary) -> Ar
 			if not subjects.has(found[3]):
 				subjects.append(found[3])
 		by_need.append([need_id, subjects])
+	var groups: Array = _goal_groups(by_need, acts, present, believed, evaluator) \
+			+ _making_groups(present, believed, evaluator)
 	last_selection = Relevance.choose(
-		present, by_need, _on_his_mind(present, believed), _untried(present, believed), _random.decision_number)
+		present, by_need, _on_his_mind(present, believed), _untried(present, believed), _random.decision_number, groups)
+	for group in groups:
+		var together: Array = group[1] + ([] if group[0] == null else [group[0]])
+		if together.all(func(subject): return last_selection.has(subject.key())):
+			for subject in together:
+				serving.get_or_add(group[2], {})[subject.key()] = true
 	for subject_key in last_selection:
 		if String(last_selection[subject_key]).begins_with(Relevance.NEED):
 			for action_id in acts[subject_key]:
 				serving.get_or_add(action_id, {})[subject_key] = true
 	return present.filter(func(subject): return last_selection.has(subject.key()))
+
+
+## [goal, the other things the act needs, action id] for the best relievers of each
+## need: a thing for every other role, or, where none fills it, the parts of a
+## thing he could make that would.
+func _goal_groups(by_need: Array, acts: Dictionary, present: Array, believed, evaluator) -> Array:
+	var result: Array = []
+	for turn in range(Relevance.PLACES_NEED):
+		for ranked in by_need:
+			if turn >= ranked[1].size():
+				continue
+			var goal = ranked[1][turn]
+			for action_id in acts[goal.key()]:
+				var action = _content.get_action_definition(DomainId.action(action_id))
+				var group = _group_for(action, goal, present, believed, evaluator)
+				if group != null and not result.has(group):
+					result.append(group)
+	return result
+
+
+func _group_for(action, goal, present: Array, believed, evaluator):
+	var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+	if roles.size() < 2:
+		return null
+	var bindings = RoleBinding.new()
+	bindings.bind(Responses.TARGET, goal)
+	var members: Array = []
+	var missing: Array = []
+	for role in roles:
+		if role == Responses.TARGET:
+			continue
+		var fillers: Array = present.filter(func(subject):
+			if subject.equals(goal) or members.has(subject):
+				return false
+			var probe = RoleBinding.new()
+			probe.bind(role, subject)
+			return not _rules_out(action.requirements, probe, evaluator))
+		if fillers.is_empty():
+			missing.append(role)
+			continue
+		var filler = Planner.rotate(fillers, 1, _random.decision_number)[0]
+		bindings.bind(role, filler)
+		members.append(filler)
+	if missing.is_empty():
+		return null if _plan(action, _resolution_of(action.id), bindings, evaluator) == null else [goal, members, action.id.value]
+	# One missing thing at most is made; what it must show is what the act asks of it.
+	if missing.size() > 1:
+		return null
+	var prefix := String(missing[0]) + "."
+	var wanted: Array = FeatureCues.required_labels(action.requirements).keys() \
+			.filter(func(label): return label.begins_with(prefix)) \
+			.map(func(label): return StringName(label.trim_prefix(prefix)))
+	for making in _making_acts():
+		if not wanted.all(func(capability): return making[2].slots.any(
+				func(slot): return slot.provided_capabilities.any(func(id): return id.value == capability))):
+			continue
+		var parts: Array = _parts_to_make(making, wanted, present, believed, evaluator)
+		if not parts.is_empty():
+			# The goal's act waits for the thing, so what is kept together is for the making.
+			return [goal, members + parts, making[1].id.value]
+	return null
+
+
+## [null, parts, action id] for each thing he could put together and has none of;
+## for each one he has, [null, it and what it works on, action id].
+func _making_groups(present: Array, believed, evaluator) -> Array:
+	var result: Array = []
+	for making in _making_acts():
+		var host: StringName = making[2].host.value
+		var made: Array = present.filter(func(subject): return believed.kind_of(subject) == host)
+		if not made.is_empty():
+			result.append_array(_use_groups(Planner.rotate(made, 1, _random.decision_number)[0], present, believed, evaluator))
+			continue
+		var parts: Array = _parts_to_make(making, [], present, believed, evaluator)
+		if not parts.is_empty():
+			result.append([null, parts, making[1].id.value])
+	return result
+
+
+## A thing he put together is of no use alone: per act it can be the tool of, it
+## and a thing to use it on.
+func _use_groups(tool, present: Array, believed, evaluator) -> Array:
+	var result: Array = []
+	for action in _content.action_definitions():
+		var roles: Array = action.roles.filter(func(role): return role != _actor_role)
+		if roles.size() != 2 or not roles.has(Responses.TARGET) or _resolution_of(action.id) == null:
+			continue
+		var role: StringName = roles[0] if roles[1] == Responses.TARGET else roles[1]
+		var probe = RoleBinding.new()
+		probe.bind(role, tool)
+		if _rules_out(action.requirements, probe, evaluator):
+			continue
+		var targets: Array = present.filter(func(subject):
+			if subject.equals(tool):
+				return false
+			var aimed = RoleBinding.new()
+			aimed.bind(Responses.TARGET, subject)
+			return not _rules_out(action.requirements, aimed, evaluator))
+		if targets.is_empty():
+			continue
+		var target = Planner.rotate(targets, 1, _random.decision_number)[0]
+		probe.bind(Responses.TARGET, target)
+		if _plan(action, _resolution_of(action.id), probe, evaluator) != null:
+			result.append([null, [tool, target], action.id.value])
+	return result
+
+
+## One thing per slot the act fills, making a whole plan, or nothing. `wanted`
+## are capabilities the finished thing must have, shown by the part that lends each.
+func _parts_to_make(making: Array, wanted: Array, present: Array, believed, evaluator) -> Array:
+	var action = making[1]
+	var bindings = RoleBinding.new()
+	var parts: Array = []
+	for slot in making[2].slots:
+		for role in making[3].get(slot.id.value, []):
+			var lent: Array = slot.provided_capabilities.filter(func(id): return wanted.has(id.value))
+			var fillers: Array = present.filter(func(subject):
+				if parts.has(subject) or not lent.all(func(id): return believed.property_value(subject, id.value) == true):
+					return false
+				var component = RoleBinding.new()
+				component.bind(&"component", subject)
+				if evaluator.evaluate(slot.accepted_component_predicate, component) != Evaluator.Truth.TRUE:
+					return false
+				var probe = RoleBinding.new()
+				probe.bind(role, subject)
+				return not _rules_out(action.requirements, probe, evaluator))
+			if fillers.is_empty():
+				return []
+			var filler = Planner.rotate(fillers, 1, _random.decision_number)[0]
+			bindings.bind(role, filler)
+			parts.append(filler)
+	return [] if _plan(action, making[0], bindings, evaluator) == null else parts
+
+
+func _making_acts() -> Array:
+	if _makings == null:
+		_makings = []
+		for resolution in _content.action_resolution_definitions():
+			for outcome in resolution.outcomes:
+				for effect in outcome.effects:
+					if effect.kind != ActionEffect.Kind.ASSEMBLE:
+						continue
+					var assembly = _content.get_assembly_definition(effect.semantic_id)
+					if not assembly.keeps_host:
+						_makings.append([resolution, _content.get_action_definition(resolution.action_id), assembly, effect.value])
+	return _makings
+
+
+func _all_in(bindings, kept: Dictionary) -> bool:
+	return bindings.role_names().all(func(role): return kept.has(bindings.get_subject(role).key()))
 
 
 ## [need id, worth, turn, subject, action id] per bodily need that presses, for

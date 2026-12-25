@@ -556,11 +556,14 @@ When he knows of more than 12 things, the places are (starting values):
 |---|---|
 | 4 | what he believes relieves a pressing bodily need, at once or one step later; needs take turns, the most pressing first, each with its best thing |
 | 2 | what an emotion (strongest first), a want or an active project is about |
-| 3 | the nearest: **not filled yet**, because his beliefs hold no distance; these places rotate until space exists |
-| 2 | things of a kind he has never tried anything with |
+| 3 | tools and intermediates (operator decision, 2026-12-25): what is only of use together gets in as a whole group (below) |
+| 1 | the nearest: **not filled yet**, because his beliefs hold no distance; the place rotates until space exists |
+| 1 | a thing of a kind he has never tried anything with |
 | 1 | rotation |
 
-A place nobody takes rotates too. The same state and decision number give the same things, and the source keeps why each got in (`last_selection`). A thing kept for a need also keeps a filler place in the act that relieves it.
+Groups are derived from the authored actions and assemblies, never from content names: (a) for an act by which a thing in a need place relieves that need, one thing for each other role, or, when nothing fills the role, the parts of an assembly that would; (b) the parts of an assembly he has none of; (c) for a thing he has put together, it and one thing to use it on. A group must make a whole plan (so at most 3 fetches), gets in whole or not at all, and the groups take turns at going first. An assembly of more than 3 parts never gets in this way. A project needs no group: its source sees every thing he knows of.
+
+A place nobody takes rotates too. The same state and decision number give the same things, and the source keeps why each got in (`last_selection`). A thing kept for a need, or in a group, also keeps a filler place in the act it is kept for, and a plan made wholly of such things is not dropped by the binding cap.
 
 A subject skipped by a cap gains priority next time. Work happens on triggers only, never per frame.
 
