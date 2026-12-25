@@ -3,9 +3,10 @@ param(
     # Optional: run only tests whose file name contains this text (e.g. "simulation_probe").
     # Empty (default) runs the selected tier.
     [string]$Filter = "",
-    # full (default): every headless test, the integration gate.
+    # full (default): every headless test except the frozen old-path tests; the normal gate.
     # fast: only tests listed in tests/fast_tier.txt, for iteration. Not a substitute for the full gate.
-    [ValidateSet("full", "fast")]
+    # frozen: only the opt-in frozen old-path tests in tests/frozen_path_tests.txt (run when touching that path).
+    [ValidateSet("full", "fast", "frozen")]
     [string]$Tier = "full",
     # Number of Godot test processes run at the same time. 1 = serial (default).
     [ValidateRange(1, 32)]
@@ -23,6 +24,29 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $headlessDir = Join-Path $PSScriptRoot "headless"
 $tests = @(Get-ChildItem -Path $headlessDir -Filter "*_test.gd" -File | Sort-Object Name)
 
+# Frozen old-path tests (old living scene, DecisionRouter): excluded from full and fast,
+# run only with -Tier frozen. See tests/frozen_path_tests.txt and docs/WORKFLOW.md.
+$frozenListPath = Join-Path $PSScriptRoot "frozen_path_tests.txt"
+if (-not (Test-Path $frozenListPath)) {
+    Write-Error "Frozen path list not found: $frozenListPath"
+    exit 1
+}
+$frozenNames = @(Get-Content -Path $frozenListPath |
+    ForEach-Object { $_.Trim() } |
+    Where-Object { $_ -ne "" -and -not $_.StartsWith("#") })
+$allNames = @($tests | ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension($_.Name) })
+$unknownFrozen = @($frozenNames | Where-Object { $allNames -notcontains $_ })
+if ($unknownFrozen.Count -gt 0) {
+    Write-Error "frozen_path_tests.txt names tests that do not exist: $($unknownFrozen -join ', ')"
+    exit 1
+}
+if ($Tier -eq "frozen") {
+    $tests = @($tests | Where-Object { $frozenNames -contains [System.IO.Path]::GetFileNameWithoutExtension($_.Name) })
+} elseif ($Tier -eq "full") {
+    $tests = @($tests | Where-Object { $frozenNames -notcontains [System.IO.Path]::GetFileNameWithoutExtension($_.Name) })
+    Write-Host "TIER full: excludes $($frozenNames.Count) frozen old-path test(s); run -Tier frozen when touching that path."
+}
+
 if ($Tier -eq "fast") {
     $fastListPath = Join-Path $PSScriptRoot "fast_tier.txt"
     if (-not (Test-Path $fastListPath)) {
@@ -36,6 +60,11 @@ if ($Tier -eq "fast") {
     $unknown = @($fastNames | Where-Object { $knownNames -notcontains $_ })
     if ($unknown.Count -gt 0) {
         Write-Error "fast_tier.txt names tests that do not exist: $($unknown -join ', ')"
+        exit 1
+    }
+    $fastFrozen = @($fastNames | Where-Object { $frozenNames -contains $_ })
+    if ($fastFrozen.Count -gt 0) {
+        Write-Error "fast_tier.txt names frozen old-path tests: $($fastFrozen -join ', ')"
         exit 1
     }
     $tests = @($tests | Where-Object { $fastNames -contains [System.IO.Path]::GetFileNameWithoutExtension($_.Name) })

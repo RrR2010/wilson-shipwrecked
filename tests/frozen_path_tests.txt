@@ -1,0 +1,35 @@
+# Opt-in tests for the FROZEN old living scene and old decision path (PROTOTYPE(#156)).
+# Run them only when a change touches that path:  .\tests\run_headless_tests.ps1 -Tier frozen
+# They are excluded from the normal suite (-Tier full) and from the fast tier.
+# Selection rule (by what each test loads, 2026-12-25): loads tools/living_simulation/*
+# (the old scene, its visuals or the probe), or its subject is DecisionRouter alone.
+# Tests that only pass DecisionRouter in as an injected router, or that also cover shared
+# domain code, stay in the normal suite. Delete this file's entries together with the old
+# path after build step 19 (PROJECT_CONTROL.md).
+decision_router_tactical_idle_test
+living_island_playground_test
+living_simulation_approach_test
+living_simulation_art_polish_test
+living_simulation_atmosphere_test
+living_simulation_chest_custody_test
+living_simulation_chest_visual_test
+living_simulation_contact_test
+living_simulation_debug_overlay_test
+living_simulation_epistemic_destination_test
+living_simulation_hidden_regrowth_test
+living_simulation_inventory_sidebar_test
+living_simulation_island_life_test
+living_simulation_island_visual_test
+living_simulation_long_run_test
+living_simulation_pause_test
+living_simulation_post_project_weather_test
+living_simulation_regrowth_visual_test
+living_simulation_shelter_camera_test
+living_simulation_shore_weather_test
+living_simulation_spine_scene_test
+living_simulation_spyglass_scan_test
+living_simulation_spyglass_visual_test
+living_simulation_weather_context_test
+living_simulation_wilson_rig_test
+living_simulation_work_rest_visual_test
+simulation_probe_test
