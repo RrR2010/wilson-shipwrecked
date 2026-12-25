@@ -87,10 +87,10 @@ One reviewable PR per step (split a step if it grows). Each proves its rules hea
 
 ### Learning system phases (design accepted 2026-12-24)
 
-- **Phase 1:** in progress on the local branch `runtime/131-learning-phase1`. At this refresh that branch exists only in a local worktree and is not on `origin`.
-- **Phases 2 and 3:** not started.
+- **Phase 1** (lesson and per-feature hunches): done, headless only (#173).
+- **Phases 2** (one-step consequence) **and 3** (emotion, liking and episodes from the lesson): not started.
 - All three phases come **before step 19**.
-- The canonical phase text was not found on `main` at this refresh; record it in its owning document before relying on it.
+- The accepted contract is in `DOMAIN_MODEL.md` §15, `DOMAIN_OPERATIONS.md` §13 and `GUARDS_AND_CALIBRATION.md` §11; the proposal is in `design-reviews/`.
 
 Steps 12-15 can run in parallel with 3-11 after step 2; they need step 1 for chance. Step 16 needs 4, 6 and 14.
 
