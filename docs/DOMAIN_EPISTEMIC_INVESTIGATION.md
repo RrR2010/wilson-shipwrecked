@@ -383,6 +383,7 @@ Wilson may hold a weak causal hypothesis about who did something. `SuspicionStor
 - Seeing another actor do an act whose event means `taken` settles it (confidence 1). Seeing the thing held by someone else settles it on that holder; seeing it anywhere else removes the hunch.
 - Blaming the presence raises `presence_belief` at the chosen profile's rate; trust moves up for a windfall and down for a loss. An undone hunch takes back half the belief step.
 - A known-actor hunch is a suspect for the search for that thing.
+- A `missing` hunch that newly blames a known actor or the unseen presence, without his having seen the act (drawn, or the thing found in someone's hands), is appraised once as `suspected_of_taking`. Undoing the hunch raises and refreshes nothing; it leaves no association with the suspect. Anger at the presence has no individual, so no response act takes it.
 - There is no candidate for the player. Fervour is the profile's starting `presence_belief` and growth rate, not a trait.
 
 Event meanings (`means`: `taken`, `windfall`) are authored content. Owner of the behaviour: `BEHAVIORAL_MODEL.md` §16–17; numbers: `GUARDS_AND_CALIBRATION.md` §11.8.

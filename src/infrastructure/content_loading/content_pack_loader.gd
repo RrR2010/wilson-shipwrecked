@@ -846,6 +846,10 @@ func _load_emotions(records, registry) -> MutationResult:
 		var shift = record.get("reach_shift", 0.0)
 		if not (shift is int or shift is float) or float(shift) < 0.0 or float(shift) > 0.15:
 			return _shape_failure("reach_shift must be within [0,0.15]")
+		var suspected = appraisals.get(EmotionDefinition.SUSPECTED)
+		if suspected != null and EmotionDefinition.EVENT_APPRAISALS.any(func(name):
+				return appraisals.has(name) and suspected["intensity"] >= appraisals[name]["intensity"]):
+			return _shape_failure("%s must be weaker than what is seen" % EmotionDefinition.SUSPECTED)
 		var result = registry.register_emotion_definition(EmotionDefinition.new(
 			StringName(record["id"]), float(record["fade_seconds"]), appraisals, responses, float(shift)
 		))
@@ -1193,6 +1197,10 @@ func _parse_effect(record) -> MutationResult:
 			if record.size() != 3 or not _is_name(record.get("relation")):
 				return _shape_failure("detach requires exactly subject_role and relation")
 			return MutationResult.success(&"effect_parsed", ActionEffect.new(ActionEffect.Kind.DETACH, StringName(record["subject_role"]), DomainId.relation_type(StringName(record["relation"]))))
+		"release_held":
+			if record.size() != 2:
+				return _shape_failure("release_held requires exactly subject_role")
+			return MutationResult.success(&"effect_parsed", ActionEffect.new(ActionEffect.Kind.RELEASE_HELD, StringName(record["subject_role"])))
 		"destroy":
 			if record.size() != 2:
 				return _shape_failure("destroy requires exactly subject_role")

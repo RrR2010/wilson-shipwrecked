@@ -10,7 +10,9 @@ const GOAL_BLOCKED: StringName = &"goal_blocked_by_actor"
 const LOST_VALUED: StringName = &"lost_something_valued"
 const BETTER_THAN_EXPECTED: StringName = &"better_than_expected"
 const REACHED_AFTER_EFFORT: StringName = &"goal_reached_after_effort"
-const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT]
+## A hunch that someone took what he cares about; always the weaker one.
+const SUSPECTED: StringName = &"suspected_of_taking"
+const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED]
 ## Appraisals that only perceived events with authored ids can raise.
 const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, LOST_VALUED]
 

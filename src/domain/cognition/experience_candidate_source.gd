@@ -8,6 +8,8 @@ extends RefCounted
 ## thing missing is that he holds a participant, up to three fetches precede the act.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const Possession = preload("res://src/domain/world/possession.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
@@ -192,7 +194,7 @@ func _is_settled(predicate, bindings) -> bool:
 
 ## Steps of the activity, or null when the act is not attemptable as he believes.
 func _plan(action, resolution, bindings, evaluator):
-	if _already_done(resolution, bindings):
+	if _already_done(resolution, bindings) or _believed_taken(bindings):
 		return null
 	var fetched: Array = []
 	var steps: Array = []
@@ -237,6 +239,14 @@ func _fetch_for(relation: StringName, subject, evaluator):
 		if evaluator.evaluate(action.requirements, bindings) == Evaluator.Truth.TRUE:
 			return resolution
 	return null
+
+
+## He believes someone else has a participant in hand.
+func _believed_taken(bindings) -> bool:
+	return bindings.role_names().any(func(role):
+		var seen = _beliefs.location_entry(bindings.get_subject(role))
+		return seen != null and Possession.RELATIONS.has(seen.proposition.claim.semantic_id.value) \
+				and not seen.proposition.claim.object.equals(RuntimeWorldRef.wilson()))
 
 
 ## He holds already what the act would make him hold.

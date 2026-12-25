@@ -607,6 +607,8 @@ Saturating by construction: the step is proportional to the surprise. When a lin
 
 Presence credit: 0.1 x profile growth per blame, saturating; trust +-0.05; an undone hunch returns half the belief step. Profiles (start belief, growth): explorer 0.20, 1.0; cautious 0.45, 1.5; stubborn 0.05, 0.5. At most 8 hunches and 4 known actors, oldest dropped.
 
+`suspected_of_taking` applies only from hunch confidence 0.3, and only for a thing he is attached to or pursuing (stake as for a seen loss). Content must give it a lower intensity than the same emotion's event appraisals (load refuses otherwise); the fixture uses 0.55 against 0.7 and 0.8. With these weights a remembered taker usually keeps the presence below 0.3.
+
 A confront act that means walking to someone adds 0.20 x tiredness of effort over one done from afar, so a tired Wilson shouts where a fresh one chases.
 
 ---

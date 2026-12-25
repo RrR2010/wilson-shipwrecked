@@ -11,6 +11,10 @@ const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const ActionOutcome = preload("res://src/domain/actions/action_outcome.gd")
+const Possession = preload("res://src/domain/world/possession.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+
+const RELEASED_CODE: StringName = &"held_released"
 
 ## Owner-local mutation boundary for committed ActionOutcome effects.
 ## Prevalidation simulates relation presence and quantity values in effect order so
@@ -47,6 +51,11 @@ func apply_outcome(committed):
 	## subject key -> true once the batch transforms or destroys it.
 	var ended: Dictionary = {}
 	var property_shadow: Dictionary = {}
+	# Another actor may have taken a participant since the act began.
+	if outcome.bindings.has(&"actor"):
+		for role in outcome.bindings.role_names():
+			if role != &"actor" and Possession.held_by_other(_relations, outcome.bindings.get_subject(role), outcome.bindings.get_subject(&"actor")):
+				validation_errors.append("Another actor holds %s" % String(role))
 	for effect in outcome.effects:
 		if _touches_any(effect, outcome.bindings, ended):
 			validation_errors.append("No effect may follow a transformation or destruction of its subject")
@@ -80,6 +89,14 @@ func apply_outcome(committed):
 				_validate_transformation(effect, outcome.bindings, validation_errors, forms)
 				_end(effect, outcome.bindings, ended)
 				_end_wholes(effect, outcome.bindings, ended)
+			ActionEffect.Kind.RELEASE_HELD:
+				if not outcome.bindings.has(effect.subject_role) \
+						or outcome.bindings.get_subject(effect.subject_role).kind != RuntimeWorldRef.Kind.ENTITY \
+						or not _entities.has_entity(outcome.bindings.get_subject(effect.subject_role).id):
+					validation_errors.append("Effect subject must be an existing entity: %s" % String(effect.subject_role))
+				else:
+					for relation in _held_relations(outcome.bindings.get_subject(effect.subject_role)):
+						relation_shadow[relation.key()] = false
 			ActionEffect.Kind.DESTROY, ActionEffect.Kind.DETACH:
 				if not outcome.bindings.has(effect.subject_role) \
 						or outcome.bindings.get_subject(effect.subject_role).kind != RuntimeWorldRef.Kind.ENTITY \
@@ -121,6 +138,8 @@ func apply_outcome(committed):
 						_assemblies.put_at(part.part, place)
 					result = MutationResult.success(&"entity_destroyed_apart", parts)
 				result = _settled(result, subject, held, change_set)
+			ActionEffect.Kind.RELEASE_HELD:
+				result = _release_held(outcome.bindings.get_subject(effect.subject_role), change_set)
 			ActionEffect.Kind.DETACH:
 				result = _detach(outcome.bindings.get_subject(effect.subject_role), effect.semantic_id, change_set)
 			_:
@@ -363,6 +382,29 @@ func _destroy(subject, change_set):
 		if _relations.remove_relation(relation).ok:
 			change_set.add(SemanticChange.relation_change(relation.subject, relation.relation_type, relation.object))
 	return result
+
+
+func _held_relations(holder) -> Array:
+	var result: Array = []
+	for name in Possession.RELATIONS:
+		result.append_array(_relations.find_relations(DomainId.relation_type(name), null, holder))
+	return result
+
+
+## What the holder had lies where the holder is. Empty hands are not an error; the
+## value lists what was let go, with the holder.
+func _release_held(holder, change_set):
+	var released: Array = []
+	for relation in _held_relations(holder):
+		var removed = _relations.remove_relation(relation)
+		if not removed.ok:
+			return removed
+		var place = _entities.get_entity(holder.id).place_id
+		if relation.subject.kind == RuntimeWorldRef.Kind.ENTITY and place != null:
+			_entities.set_place(relation.subject.id, place)
+		change_set.add(SemanticChange.relation_change(relation.subject, relation.relation_type, holder))
+		released.append(relation.subject)
+	return MutationResult.success(RELEASED_CODE, {"holder": holder, "released": released})
 
 
 ## Removes every outgoing relation of one type; having none is not an error.
