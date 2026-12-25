@@ -66,7 +66,7 @@ This is a functional description, not a mandated runtime pipeline.
 
 ---
 
-The decision system, emotions, agenda, profiles, thirst, project unlocking and search behaviour below were accepted on 2026-12-24 (#131, #133) and are **not implemented** in the running scene; `DISCOVERY_STATUS.md` describes what exists headless.
+The decision system, emotions, agenda, profiles, thirst, project unlocking and search behaviour below were accepted on 2026-12-24 (#131, #133). Verified 2026-12-24: most of them exist headless (see `DISCOVERY_STATUS.md`) and **none is in the running scene**, except that the living scene keeps its own drive rates. Project unlocking and the inspired project idea are not implemented (#154).
 
 ---
 
@@ -420,7 +420,7 @@ Wilson needs selected expectations about relevant world arrangement, for example
 
 Do **not** imply that Wilson keeps a complete snapshot of the world. Spatial expectations should be limited to important, recently used, deliberately arranged, stored, attached or habitual subjects.
 
-Decided, not implemented (#133, 2026-12-24): Wilson remembers where he last saw a thing. When it is not there, he searches around before giving up. A curious Wilson searches longer; a hungry or incurious one gives up sooner; belief in the unseen presence and history with Gerald decide whom he suspects (see `brainstorming/representative-scene-catalog.md`, "The Thing Is Gone"). No impatience trait is added unless a scene proves it. Contract: `DOMAIN_EPISTEMIC_INVESTIGATION.md`.
+Decided (#133, 2026-12-24); headless only (PR #165), not in the running scene: Wilson remembers where he last saw a thing. When it is not there, he searches around before giving up. A curious Wilson searches longer; a hungry or incurious one gives up sooner; belief in the unseen presence and history with Gerald decide whom he suspects (see `brainstorming/representative-scene-catalog.md`, "The Thing Is Gone"). No impatience trait is added unless a scene proves it. Contract: `DOMAIN_EPISTEMIC_INVESTIGATION.md`.
 
 ### 7.6 Source accessibility
 
@@ -925,6 +925,16 @@ Do not add a `superstitiousness` trait or separate superstition system.
 
 A superstition can be a low/medium-confidence causal belief formed from weak/coincidental evidence, optionally nudged by existing `presence_belief` when an unseen agency is already plausible.
 
+### Suspicion of a cause (decided 2026-12-24 by the operator; not implemented)
+
+- Suspicion is a weak causal hunch about who did something, not a proof and not a separate system. It is one of the candidate causes above.
+- The candidates Wilson may suspect are: himself, a known actor (Gerald), nature, the unseen presence, and **"don't know"**. "Don't know" always competes and is never removed by default.
+- Evidence strengthens a suspect or kills it. Strong contradiction must be able to remove a suspect.
+- A more fervent Wilson may also suspect the unseen presence. He never identifies the player as that presence; the presence stays a Wilson-side idea.
+- The presence may be credited for good events as well as bad ones (luck, food appearing), by the same rule as for bad ones.
+- Fervour is not a new trait. It comes from the chosen profile (its starting `presence_belief` and how fast it grows); experience still changes it (§17).
+- Owner for the epistemic mechanics: `DOMAIN_EPISTEMIC_INVESTIGATION.md` §12.
+
 ---
 
 ## 17. Relationship with the unseen presence
@@ -944,6 +954,8 @@ How plausible Wilson considers the existence of an unseen agency responsible for
 This is the useful functional replacement for a separate `faith` stat.
 
 Helpful and harmful anomalies can both increase presence belief if they provide evidence of agency.
+
+Fervour (decided 2026-12-24; not implemented): a more fervent chosen profile starts with a higher `presence_belief` and grows it faster; experience still moves it. There is no separate fervour trait. See §16, "Suspicion of a cause".
 
 ### Trust
 

@@ -258,7 +258,7 @@ use_as_cutting_tool
 
 An affordance/attemptability result does not guarantee goal success.
 
-Decided, not implemented (#131, 2026-12-24):
+Decided (#131, 2026-12-24). Headless status: the derived report (#155) and reserved-tag handling exist; the broad-capability list is still illustrative and under review:
 
 - few broad capabilities, refined by properties (for example a liquid container is a container whose capacity is a property), rather than one capability per object kind. The capability list above is illustrative and will be reviewed in the #131 catalogue;
 - a tag with no consumer yet is marked **reserved**;
@@ -392,6 +392,7 @@ Only an assembly with a `host` has the rules above. A host type declares no mate
 - **Wear.** A write on the host to a lent property lands on the part that lends it. Process, weather response and renewal state is never copied onto the host.
 - **Guards.** A bound part cannot be held, stored or attached twice; parts must be in one place; a slot qualifier that only hosted assemblies declare binds only to such a host. `assemble` cannot be in a fallback outcome.
 - **For presentation.** Assembling, and a commit that takes a whole apart, report `[{slot_id, role, socket, part, type_id, material_id}]`; `WorldQuery.assembly_parts(host)` gives the same while it exists. The socket is an adapter name, not identity.
+- **Operator decisions (2026-12-24), not implemented where said.** The handle model is the assembly root and carries the sockets for the other parts. The first tool is the hatchet; an axe would be new content. Before the step 19 scene, attachment to a rebuilt tool must follow its handle (not implemented: a rebuilt tool is a new entity). Destroying the whole tool takes it apart and the parts survive.
 
 ## Presentation sockets
 

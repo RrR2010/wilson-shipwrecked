@@ -10,7 +10,15 @@ This file records the **currently implemented and locally validated runtime base
 
 Strict external runner: **Godot 4.7.2** (used for the latest recorded runs below; earlier entries used 4.7.1).
 
-Current integrated `main` checkpoint at this refresh (squash merge of PR #130, 2026-12-24; `main` may have moved since):
+Current integrated `main` checkpoint at this refresh (squash merge of PR #172, EPIC #131 step 14, 2026-12-24; `main` may have moved since):
+
+```text
+acde5c9 (origin/main at the 2026-12-24 spec sync)
+```
+
+The 201/201 validation below was recorded on `runtime/151-create-destroy` synced with `f469e38`. It was **not** re-run for `acde5c9` in the spec-sync refresh; no new test result is claimed here.
+
+Previous integrated checkpoint (squash merge of PR #130, 2026-12-24):
 
 ```text
 9e9a93126a4d0f06adf673669026c96ca9439ddf
@@ -28,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **202 PASS / 202 TOTAL** on branch `runtime/153-assembly` based on main acde5c9 (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 202 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v19.
+Latest recorded strict local validation: **204 PASS / 204 TOTAL** on branch `runtime/153-assembly` with main fa03e20 merged in (run locally on 2026-12-24, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). The count equals the 204 headless test files in `tests/headless/` (one test per file). Snapshot schema: `SimulationSnapshotService` v20.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -60,6 +68,7 @@ Brief summary from merged PR descriptions and titles (implementation claims are 
 - PR #127: regrowing food bushes (#115). Each bush keeps a capacity and partial progress as World properties; stock restores in whole units after dynamic processes, with a bounded scarcity multiplier. Hunger rate halved (0.012 to 0.006).
 - PR #130: remembered empty food is rechecked after `BeliefStore.EMPTY_STALE_SECONDS` (slice of #111; see `DOMAIN_EPISTEMIC_INVESTIGATION.md`). Not implemented: the lazy peek at a nearer remembered-empty source and repeated wreck inspection.
 - PR #134: architecture guard against content-specific names in `src/` and `tools/` (`tests/headless/architecture_guard_test.gd`, baseline in `tests/architecture/`).
+- EPIC #131 build steps, headless (PRs #157–#172; see [PROJECT_CONTROL.md](PROJECT_CONTROL.md) for the step map): content-declared entities and perceivable tags (#157), persisted run seed and keyed draws (#158), decision core (#159), materials layer (#160), generic step executor (#161), derived capability report (#162), needs and profiles (#163), experience ledger (#164), last-seen search (#165), renewal with weather (#166), rungs and suggestion (#167), starting knowledge as data (#168), transformation (#169), agenda wants (#170), emotions (#171), runtime create/destroy (#172). Not yet on main: steps 10, 16, 17, 19.
 
 No GitHub Actions status check currently replaces this runtime gate; the operator-run strict Godot suite remains authoritative.
 
@@ -311,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v19
+SimulationSnapshotService schema:      v20
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -350,9 +359,9 @@ lazy peek in a running scene (built headless, not enabled) and repeated wreck in
 
 Do not implement these merely to clear a backlog.
 
-## Accepted and not implemented (#131, #133; 2026-12-24)
+## Accepted; not in the running scene (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 8 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags; and the headless decision core, step executor, experience ledger, rungs, expressive actions and suggestion rung described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. Much of the design is now in `src/` and tested headless (see the sections below, marked "headless only"). The items listed here are **not in the running scene** and some are not built at all; build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md) (verified 2026-12-24 against `origin/main` acde5c9):
 
 ```text
 decision core wired into a running scene (the router still takes the maximum by fixed scope precedence)
@@ -363,7 +372,7 @@ agenda wants in a running scene (built headless, below)
 look as an action for requirements that are unknown rather than believed
 last-seen locations, searching and the remembered-source peek in a running scene (built headless, below)
 suspecting a taker of a missing thing (the search accepts suspects; nothing chooses them)
-interaction contract: transformation, runtime create/destroy, assembly break-apart, weather renewal
+assembly and break-apart in a running scene (built headless, #153; transformation, runtime create/destroy and weather renewal are headless too, see below)
 project unlock by need and inspired project ideas
 systemic test island and its success criteria
 ```
@@ -377,6 +386,14 @@ systemic test island and its success criteria
 `ActionResolutionDefinition` holds an ordered outcome list chosen at commit: first entry whose World-truth condition holds and whose keyed draw falls inside `clamp(bias + Σ weight × participant property, 0, 1)`; the last entry always applies. Proof: `tests/headless/fixtures/step_executor_island.json`.
 
 Nothing in the current scene uses either: its per-intention executors are unchanged. A refused start or World commit yields the trigger, the reason and an `attempt_rejected` event that goes to perception only (no reason reaches Wilson). A suspended intention is still not persisted.
+
+---
+
+## Learning, phase 1 (#131; headless only)
+
+The experience ledger now holds cases and per-feature hunches (contracts: `DOMAIN_MODEL.md` §15, `DOMAIN_OPERATIONS.md` §13, `GUARDS_AND_CALIBRATION.md` §11.7). Each try yields a lesson (expected against perceived, per effect). Starting knowledge is seeded as hunches; the `RELIEF` claim and `ReliefKnowledgeRevision` are gone. Hunches replace the same-capability borrowing, which lost a kind's capabilities once its only thing had transformed. Perceivable hardness and colour are content (`experience_island.json`). Snapshot schema v20; older snapshots are not migrated. Proofs: `tests/headless/hunch_table_test.gd`, `hunch_activity_test.gd`, `starting_knowledge_test.gd`.
+
+Not done: `gives:` hunches carry no worth yet (no one-step consequence); nothing reads the lesson for emotion, liking or habits; no observation of others; no presentation. A number or symbol feature that a transformed thing no longer shows stays believed (only capabilities are withdrawn). Numbers are uncalibrated.
 
 ---
 
@@ -438,7 +455,7 @@ Not implemented: WORLD threshold transformations (burning from heat rather than 
 
 `ExperienceLedger` is Wilson's record per action and perceived kind of each participant: counts per perceived outcome, felt relief or harm, ages and freshness; monotony derives from it. At most 256 entries. It is persisted (key `experience`, added in `SimulationSnapshotService` v17; older development snapshots are refused).
 
-`ExperienceCandidateSource` is one generic source over authored actions, Wilson's beliefs, hands, needs and ledger. `BelievedRequirementEvaluator` applies the requirement grammar to beliefs with unknown distinct from false; only believed-true acts are offered. The only chaining is gathering (at most three fetches and one act). Relief is believed after it was felt, on the same or a same-tag kind, or from starting knowledge (below). No source names an object.
+`ExperienceCandidateSource` is one generic source over authored actions, Wilson's beliefs, hands, needs and ledger. `BelievedRequirementEvaluator` applies the requirement grammar to beliefs with unknown distinct from false; only believed-true acts are offered. The only chaining is gathering (at most three fetches and one act). Relief is believed from his own tries with a kind and from hunches on perceived features, starting knowledge included (below). No source names an object.
 
 Around it: `CoarseSightPerceptionSource` (kind and look tags of co-located things not inside something; handle tags of held things), `ExperienceRecorder` (writes only acts whose participants he all perceived), `DecisionCoreRouter`, and execution ids taken from the persisted decision counter so they stay unique after a load.
 
@@ -568,7 +585,7 @@ The three profiles are in `content/wilson_profiles.json`. `ProductNewRunParamete
 
 ## Assembly: assembling and break-apart (#153; headless only)
 
-An assembly with a `host` type can be put together by an action effect and comes apart when an essential part is destroyed or breaks; parts stay the same entities, so material and wear are kept. The host borrows capabilities and properties from its parts and Wilson learns them by looking. Contract: `DOMAIN_PROCEDURAL_COMPOSITION.md` §5. No `AssemblyStore`; the host is an ordinary entity and bindings are ordinary relations, so the snapshot schema stays v19.
+An assembly with a `host` type can be put together by an action effect and comes apart when an essential part is destroyed or breaks; parts stay the same entities, so material and wear are kept. The host borrows capabilities and properties from its parts and Wilson learns them by looking. Contract: `DOMAIN_PROCEDURAL_COMPOSITION.md` §5. No `AssemblyStore`; the host is an ordinary entity and bindings are ordinary relations, so the snapshot schema is unchanged by this work (v20).
 
 `tests/headless/assembly_test.gd` with `fixtures/assembly_island.json` covers a hatchet (three essential parts, one optional) and, with no further code, a food skewer. No living-scene content declares a hosted assembly, so the scene is unchanged.
 

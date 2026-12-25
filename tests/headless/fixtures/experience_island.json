@@ -2,6 +2,7 @@
 	"schema_version": 1,
 	"properties": [
 		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "colour", "family": "symbol"},
 		{"id": "hydration_relief", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "satiety", "family": "number", "min": 0.0, "max": 1.0}
 	],
@@ -21,20 +22,22 @@
 		{
 			"id": "spring",
 			"capabilities": ["drinkable"],
-			"base_properties": {"hydration_relief": 0.5},
-			"perceivable": [{"capability": "drinkable", "how": "look"}]
+			"base_properties": {"hydration_relief": 0.5, "colour": "blue"},
+			"perceivable": [{"capability": "drinkable", "how": "look"}, {"property": "colour", "how": "look"}]
 		},
 		{
 			"id": "berry_bush",
 			"capabilities": ["edible"],
-			"base_properties": {"satiety": 0.3},
-			"perceivable": [{"capability": "edible", "how": "look"}]
+			"base_properties": {"satiety": 0.3, "colour": "red"},
+			"perceivable": [{"capability": "edible", "how": "look"}, {"property": "colour", "how": "look"}]
 		},
 		{
 			"id": "coconut",
 			"capabilities": ["container", "receives_impact"],
+			"base_properties": {"colour": "brown"},
 			"perceivable": [
-				{"capability": "receives_impact", "how": "look"}
+				{"capability": "receives_impact", "how": "look"},
+				{"property": "colour", "how": "look"}
 			]
 		},
 		{
@@ -50,10 +53,12 @@
 		{
 			"id": "stone",
 			"capabilities": ["graspable", "impact_surface"],
-			"base_properties": {"hardness": 0.9},
+			"base_properties": {"hardness": 0.9, "colour": "grey"},
 			"perceivable": [
 				{"capability": "graspable", "how": "look"},
-				{"capability": "impact_surface", "how": "look"}
+				{"capability": "impact_surface", "how": "look"},
+				{"property": "hardness", "how": "look"},
+				{"property": "colour", "how": "look"}
 			]
 		}
 	],

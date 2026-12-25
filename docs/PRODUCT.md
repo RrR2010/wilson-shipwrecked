@@ -336,7 +336,7 @@ risk_tolerance
 independence
 ```
 
-These are stable disposition modifiers rather than goals or continuously self-correcting values. The player picks a profile for each run and sees its pros and cons: Explorer, Cautious or Stubborn to start (`BEHAVIORAL_MODEL.md` §4.4; not implemented).
+These are stable disposition modifiers rather than goals or continuously self-correcting values. The player picks a profile for each run and sees its pros and cons: Explorer, Cautious or Stubborn to start (`BEHAVIORAL_MODEL.md` §4.4; headless only, #144; the living scene chooses none).
 
 ### Core drives
 

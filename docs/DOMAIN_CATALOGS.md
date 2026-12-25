@@ -499,7 +499,7 @@ The initial catalogues have passed the structural-domain and runtime-foundation 
 
 ---
 
-# 17. Capability catalogue (#131; NOT IMPLEMENTED as a catalogue)
+# 17. Capability catalogue (#131; headless `CapabilityCatalog` in `src/domain/content/`, with the derived report of #155)
 
 Capabilities are few and broad; magnitude and variation live in properties. Before adding one, apply §15 and check that a property on an existing capability will not do.
 

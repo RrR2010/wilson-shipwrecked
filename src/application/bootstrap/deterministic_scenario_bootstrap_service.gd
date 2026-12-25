@@ -5,7 +5,9 @@ const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/sim
 const RunRuntimeComposer = preload("res://src/application/simulation/run_runtime_composer.gd")
 const DeterministicScenarioBootstrapResult = preload("res://src/application/bootstrap/deterministic_scenario_bootstrap_result.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
-const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
+const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
 ## Development scenario adapter over the normal bootstrap/composition path.
 ## Scenario names and seeds remain development metadata, not gameplay identity.
@@ -13,12 +15,12 @@ const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 func bootstrap(definition, content):
 	assert(definition != null, "bootstrap requires DeterministicScenarioDefinition")
 	assert(content != null, "bootstrap requires sealed ContentRegistry")
-	var unknown := _unknown_knowledge(definition.simulation.belief_seeds, content)
+	var unknown := _unknown_knowledge(definition.simulation.knowledge, content)
 	if not unknown.is_empty():
 		return DeterministicScenarioBootstrapResult.failure(
 			&"unknown_knowledge_reference", unknown, definition.scenario_name, definition.gameplay_seed
 		)
-	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed), content.need_set())
+	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed), content.need_set(), _hunches(definition.simulation.knowledge, content))
 	if not owner_result.ok:
 		return DeterministicScenarioBootstrapResult.failure(
 			owner_result.code,
@@ -54,14 +56,28 @@ func bootstrap(definition, content):
 
 
 ## General knowledge may only name authored actions, their roles and the run's needs.
-func _unknown_knowledge(belief_seeds: Array, content) -> Array[String]:
+func _unknown_knowledge(knowledge: Array, content) -> Array[String]:
 	var diagnostics: Array[String] = []
-	for seed in belief_seeds:
-		var claim = seed.proposition.claim
-		if claim.kind != EpistemicClaim.Kind.RELIEF:
-			continue
-		var action = content.get_action_definition(claim.subject)
-		if action == null or not content.need_set().has(claim.semantic_id.value) \
-				or (claim.role_name != &"" and not action.roles.has(claim.role_name)):
-			diagnostics.append("Knowledge names no authored action, role or need: %s" % claim.sort_key())
+	for known in knowledge:
+		var action = content.get_action_definition(DomainId.action(known["action"]))
+		if action == null or not content.need_set().has(known["need"]) \
+				or (known["role"] != &"" and not action.roles.has(known["role"])):
+			diagnostics.append("Knowledge names no authored action, role or need: %s %s %s" % [known["action"], known["role"], known["need"]])
 	return diagnostics
+
+
+## Starting knowledge as hunches. A capability the act already requires is what
+## the act itself stands for.
+func _hunches(knowledge: Array, content) -> Array:
+	return knowledge.map(func(known):
+		var action = content.get_action_definition(DomainId.action(known["action"]))
+		var cue := "act"
+		if known["role"] != &"":
+			var label := FeatureCues.label(known["role"], known["capability"])
+			if not FeatureCues.required_labels(action.requirements).has(label):
+				cue = label
+		return {
+			"action": known["action"], "effect": ExperienceLedger.FEELS + String(known["need"]), "cue": cue,
+			"weight": known["confidence"], "size": known["expected_relief"],
+		}
+	)

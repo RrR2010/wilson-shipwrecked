@@ -161,3 +161,5 @@ world_truth_belief_reconciliation_test
 quantity_replenishment_test
 living_simulation_regrowth_visual_test
 regrowth_persistence_test
+hunch_table_test
+hunch_activity_test

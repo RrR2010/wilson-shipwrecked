@@ -11,6 +11,7 @@ const ContentPackLoader = preload("res://src/infrastructure/content_loading/cont
 const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
 const RelationBootstrapSeed = preload("res://src/application/bootstrap/relation_bootstrap_seed.gd")
 const ExperienceRig = preload("res://tools/experience_trace/experience_rig.gd")
+const ExperienceCandidateSource = preload("res://src/domain/cognition/experience_candidate_source.gd")
 
 const FIXTURE := "res://tests/headless/fixtures/experience_island.json"
 const PROFILES := "res://content/wilson_profiles.json"
@@ -35,6 +36,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_offers_only_what_he_perceived()
+	_what_can_never_fit_takes_no_place()
 	_learns_from_what_happens_and_extends_it_to_a_new_object()
 	_gathers_at_most_three_things()
 	_learns_from_a_refused_start()
@@ -66,6 +68,36 @@ func _offers_only_what_he_perceived() -> void:
 		_expect(candidate.reasons.all(func(reason): return reason.term == DecisionRules.Term.CURIOSITY or reason.term == DecisionRules.Term.EFFORT), "no relief is believed before it is felt")
 	var strike = offered["strike coconut_1 stone_1"]
 	_expect_equal(strike.steps.map(func(step): return step.kind), [ActivityStep.Kind.FETCH, ActivityStep.Kind.ACT], "he picks up the tool first")
+
+
+## A decision counter of the test's own, to walk the whole rotation of the caps.
+class Turn:
+	extends RefCounted
+	var decision_number := 0
+
+
+## He does not know whether a spring takes a blow, so no plan can strike or tap
+## one: springs must not use up the places the caps leave for what he can.
+func _what_can_never_fit_takes_no_place() -> void:
+	var rig = _rig(func(pack):
+		for index in range(2, 8):
+			pack.scenario.placements.append({"id": "spring_%d" % index, "type": "spring", "place": "beach"})
+	)
+	if rig == null:
+		return
+	_look(rig)
+	var turn := Turn.new()
+	var source = ExperienceCandidateSource.new(
+		rig.owners.beliefs, rig.owners.experience, rig.owners.drives, rig.content,
+		rig.source._self_state, turn, rig.owners.traits.curiosity, rig.owners.traits.risk_tolerance
+	)
+	for number in range(12):
+		turn.decision_number = number
+		var offered: Array = source.generate().map(func(candidate): return "%s %s" % [
+			candidate.intention_id.value, candidate.bindings.get_subject(&"target").id.value,
+		])
+		for act in ["tap coconut_1", "strike coconut_1"]:
+			_expect(offered.has(act), "turn %d offers %s: %s" % [number, act, offered])
 
 
 func _learns_from_what_happens_and_extends_it_to_a_new_object() -> void:
