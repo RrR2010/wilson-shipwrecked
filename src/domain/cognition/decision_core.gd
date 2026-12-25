@@ -51,7 +51,8 @@ func what_now(
 	record.decision_number = run_random.advance_decision()
 	record.run_seed = run_random.run_seed
 
-	var entries: Array = _evaluate(_merge(candidates), mind, recently_left)
+	var merged := _merge(candidates)
+	var entries: Array = _evaluate(merged, mind, recently_left, _desperate(merged, mind))
 	_exclude_closed_rungs(entries, mind)
 	_apply_cap(entries)
 	_ensure_idle(entries, mind)
@@ -125,13 +126,16 @@ func worth_stopping(
 			current_parts.append(candidate)
 		else:
 			others.append(candidate)
-	var current_entry = _evaluate(_merge(current_parts), mind, {})[0]
+	var current_merged := _merge(current_parts)
+	var others_merged := _merge(others)
+	var desperate := _desperate(current_merged + others_merged, mind)
+	var current_entry = _evaluate(current_merged, mind, {}, desperate)[0]
 	record.current_worth = current_entry.worth
 	record.threshold = (
 		current_entry.worth + Rules.SWITCH_MARGIN + Rules.SWITCH_PROGRESS_COST * record.progress
 	)
 
-	var entries: Array = _evaluate(_merge(others), mind, recently_left)
+	var entries: Array = _evaluate(others_merged, mind, recently_left, desperate)
 	_exclude_closed_rungs(entries, mind)
 	for entry in entries:
 		if entry.exclusion != &"":
@@ -205,7 +209,16 @@ func _merge(candidates: Array) -> Array:
 	return merged
 
 
-func _evaluate(merged: Array, mind, recently_left: Dictionary) -> Array:
+## A pressing need he has no familiar solution for: never felt relieved, and no
+## routine or familiar act on offer that he expects to relieve it.
+func _desperate(merged: Array, mind) -> bool:
+	return mind.pressing_unsolved.any(func(need_id):
+		return not merged.any(func(candidate):
+			return candidate.rung <= Rules.Rung.FAMILIAR and candidate.reasons.any(func(reason):
+				return reason.term == Rules.Term.BODILY_NEED and reason.key == need_id)))
+
+
+func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool = false) -> Array:
 	var entries: Array = []
 	for candidate in merged:
 		var entry = DecisionRecord.Entry.new()
@@ -214,7 +227,8 @@ func _evaluate(merged: Array, mind, recently_left: Dictionary) -> Array:
 		entry.rung = candidate.rung
 		entry.reasons = candidate.reasons
 		entry.terms = _terms(candidate.reasons)
-		entry.worth = Rules.worth(entry.terms, mind.focus)
+		entry.worth = Rules.worth(entry.terms, mind.focus, desperate)
+		entry.curiosity_unshrunk = entry.worth > Rules.worth(entry.terms, mind.focus)
 		if recently_left.has(entry.key):
 			var age := maxf(0.0, float(recently_left[entry.key]))
 			entry.just_left_penalty = Rules.JUST_LEFT_PENALTY * clampf(1.0 - age / Rules.JUST_LEFT_SECONDS, 0.0, 1.0)
