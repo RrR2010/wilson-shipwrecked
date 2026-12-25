@@ -400,10 +400,10 @@ Decorative animation never blocks gameplay. Missing presentation assets never ch
 
 ## Decisions
 
-Accepted, not yet implemented (`DOMAIN_OPERATIONS.md` §13):
+Accepted 2026-12-24 (`DOMAIN_OPERATIONS.md` §13). Headless only, not in the running scene (verified 2026-12-24; see `DISCOVERY_STATUS.md`): the decision core with two questions and a keyed draw (#142), the step executor with attempt conditions (#143), and rungs with the suggestion rung (#146). The list below is the decision text from `DOMAIN_OPERATIONS.md` §13 (not edited here); the items about attempts and the three-fetch limit are headless in #143 and #145, and the rest are not verified as built:
 
 - free Wilson asks "what now?" with a weighted, keyed-seeded draw; busy Wilson asks "is this worth stopping for?" with a deterministic margin;
-- tactical scope is not a precedence over intentional choice;
+- tactical scope is not a precedence over intentional choice (the router still uses fixed scope precedence);
 - attempt conditions are separate from success: the World chooses the outcome at commit and attempts can fail;
 - plans are at most three fetches and one act; longer efforts are Projects.
 

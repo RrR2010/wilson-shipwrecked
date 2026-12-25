@@ -258,7 +258,7 @@ use_as_cutting_tool
 
 An affordance/attemptability result does not guarantee goal success.
 
-Decided, not implemented (#131, 2026-12-24):
+Decided (#131, 2026-12-24). Headless status: the derived report (#155) and reserved-tag handling exist; the broad-capability list is still illustrative and under review:
 
 - few broad capabilities, refined by properties (for example a liquid container is a container whose capacity is a property), rather than one capability per object kind. The capability list above is illustrative and will be reviewed in the #131 catalogue;
 - a tag with no consumer yet is marked **reserved**;

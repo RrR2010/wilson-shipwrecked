@@ -10,7 +10,15 @@ This file records the **currently implemented and locally validated runtime base
 
 Strict external runner: **Godot 4.7.2** (used for the latest recorded runs below; earlier entries used 4.7.1).
 
-Current integrated `main` checkpoint at this refresh (squash merge of PR #130, 2026-12-24; `main` may have moved since):
+Current integrated `main` checkpoint at this refresh (squash merge of PR #172, EPIC #131 step 14, 2026-12-24; `main` may have moved since):
+
+```text
+acde5c9 (origin/main at the 2026-12-24 spec sync)
+```
+
+The 201/201 validation below was recorded on `runtime/151-create-destroy` synced with `f469e38`. It was **not** re-run for `acde5c9` in the spec-sync refresh; no new test result is claimed here.
+
+Previous integrated checkpoint (squash merge of PR #130, 2026-12-24):
 
 ```text
 9e9a93126a4d0f06adf673669026c96ca9439ddf
@@ -60,6 +68,7 @@ Brief summary from merged PR descriptions and titles (implementation claims are 
 - PR #127: regrowing food bushes (#115). Each bush keeps a capacity and partial progress as World properties; stock restores in whole units after dynamic processes, with a bounded scarcity multiplier. Hunger rate halved (0.012 to 0.006).
 - PR #130: remembered empty food is rechecked after `BeliefStore.EMPTY_STALE_SECONDS` (slice of #111; see `DOMAIN_EPISTEMIC_INVESTIGATION.md`). Not implemented: the lazy peek at a nearer remembered-empty source and repeated wreck inspection.
 - PR #134: architecture guard against content-specific names in `src/` and `tools/` (`tests/headless/architecture_guard_test.gd`, baseline in `tests/architecture/`).
+- EPIC #131 build steps, headless (PRs #157–#172; see [PROJECT_CONTROL.md](PROJECT_CONTROL.md) for the step map): content-declared entities and perceivable tags (#157), persisted run seed and keyed draws (#158), decision core (#159), materials layer (#160), generic step executor (#161), derived capability report (#162), needs and profiles (#163), experience ledger (#164), last-seen search (#165), renewal with weather (#166), rungs and suggestion (#167), starting knowledge as data (#168), transformation (#169), agenda wants (#170), emotions (#171), runtime create/destroy (#172). Not yet on main: steps 10, 16, 17, 19.
 
 No GitHub Actions status check currently replaces this runtime gate; the operator-run strict Godot suite remains authoritative.
 
@@ -350,9 +359,9 @@ lazy peek in a running scene (built headless, not enabled) and repeated wreck in
 
 Do not implement these merely to clear a backlog.
 
-## Accepted and not implemented (#131, #133; 2026-12-24)
+## Accepted; not in the running scene (#131, #133; 2026-12-24)
 
-Canon was updated ahead of code. None of the following is in `src/` (build steps 1 to 8 landed separately: keyed draws; needs and traits as data with Wilson profiles (below); content-declared entities with perceivable tags; and the headless decision core, step executor, experience ledger, rungs, expressive actions and suggestion rung described below); build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md):
+Canon was updated ahead of code. Much of the design is now in `src/` and tested headless (see the sections below, marked "headless only"). The items listed here are **not in the running scene** and some are not built at all; build order in [PROJECT_CONTROL.md](PROJECT_CONTROL.md) (verified 2026-12-24 against `origin/main` acde5c9):
 
 ```text
 decision core wired into a running scene (the router still takes the maximum by fixed scope precedence)
@@ -363,7 +372,7 @@ agenda wants in a running scene (built headless, below)
 look as an action for requirements that are unknown rather than believed
 last-seen locations, searching and the remembered-source peek in a running scene (built headless, below)
 suspecting a taker of a missing thing (the search accepts suspects; nothing chooses them)
-interaction contract: transformation, runtime create/destroy, assembly break-apart, weather renewal
+assembly break-apart (step 16; the transformation, runtime create/destroy and weather renewal parts are headless, see below)
 project unlock by need and inspired project ideas
 systemic test island and its success criteria
 ```

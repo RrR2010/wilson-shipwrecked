@@ -250,7 +250,7 @@ Stimulation is not randomness and not a `fun` meter. It increases the value of o
 
 ## 4.5 Thirst
 
-Admitted 2026-12-24, not implemented. Same persistence, offline and resurrection rules as hunger; relieved by anything perceived as drinkable. Consequences of extreme thirst are not decided (#83).
+Admitted 2026-12-24. Headless only (#144, `content/core_needs.json`); not in the running scene. Same persistence, offline and resurrection rules as hunger; relieved by anything perceived as drinkable. Consequences of extreme thirst are not decided (#83).
 
 ---
 
@@ -358,7 +358,7 @@ Do not require knowledge entries such as every concrete `stone + coconut = opene
 
 ## 6.3a Experience ledger and location memory
 
-Not implemented. The experience ledger (what Wilson did to what kind of thing and what he saw) and location claims (`DOMAIN_EPISTEMIC_INVESTIGATION.md`) are Wilson-relative persistent, bounded state. Unknown does not regrow with time; freshness does. They survive resurrection like ordinary knowledge and do not transfer across runs except through eligible Legacy Knowledge.
+Headless only (#145 experience ledger, #133 location claims); not in the running scene. The experience ledger (what Wilson did to what kind of thing and what he saw) and location claims (`DOMAIN_EPISTEMIC_INVESTIGATION.md`) are Wilson-relative persistent, bounded state. Unknown does not regrow with time; freshness does. They survive resurrection like ordinary knowledge and do not transfer across runs except through eligible Legacy Knowledge.
 
 ## 6.4 Discovery eligibility and acquisition
 
@@ -572,7 +572,7 @@ This supports “returning to unfinished thoughts” without making every unfini
 
 ## 9.3 Wants
 
-Not implemented. At most three, short-lived (minutes), persisted with the agenda, never restored automatically, cleared by overwhelming states, do not survive death.
+Headless only (#147). At most three, short-lived (minutes), persisted with the agenda, never restored automatically, cleared by overwhelming states, do not survive death.
 
 This supports "next: swim" and returning to unfinished thoughts.
 

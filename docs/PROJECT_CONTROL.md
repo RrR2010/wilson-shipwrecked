@@ -35,7 +35,7 @@ Can a short autonomous run yield legible, memorable causal situations, including
 | `assets/modeling-pilot-batch-01` | Remote branch: 2 ahead, 40 behind `main`; no open PR | Inspect the two tooling edits for applicability before cherry-pick/rewrite; avoid deleting without local check |
 | Local uncommitted or unpushed work | UNKNOWN: GitHub cannot see operator filesystem | Run read-only local audit (below); decide explicitly what to commit/push |
 
-Merged since the previous review (no longer queue items): PR #78, #98, #101, #104, #108, #109, #122, #126, #127, #130, #134.
+Merged since the previous review (no longer queue items): PR #78, #98, #101, #104, #108, #109, #122, #126, #127, #130, #134, #135, #139, #157–#172 (EPIC #131 steps, see build order).
 
 These observations are snapshots. Refresh against GitHub before any operation; avoid maintaining a second manual running issue tracker in this file.
 
@@ -57,31 +57,40 @@ These observations are snapshots. Refresh against GitHub before any operation; a
 4. Current runtime queue: **EPIC #131**, in the build order below. #111 remainder, #124 and #83 attach to steps 11, 2 and 9. Do not assume any of #95, #99 or #106 is complete (see [DISCOVERY_STATUS.md](DISCOVERY_STATUS.md)).
 5. Resume runtime and art work in small isolated PRs following [WORKFLOW.md](WORKFLOW.md).
 
-## Build order (#131, accepted 2026-12-24; nothing below is implemented)
+## Build order (#131, accepted 2026-12-24)
+
+State column verified on 2026-12-24 against `origin/main` (acde5c9) and merged PRs (`gh pr list --state merged`). This is a status index, not a test-result claim. "Headless" means the rules are covered by tests only; the running scene does not necessarily use them (see `DISCOVERY_STATUS.md`).
 
 One reviewable PR per step (split a step if it grows). Each proves its rules headless; strict suite and architecture guard pass every time. The current scene stays until step 19 passes.
 
-| # | PR | Acceptance |
+| # | Step (state, merged PR / issue) | Acceptance |
 |---|---|---|
-| 1 | Persisted run seed, decision counter, keyed draws | same key gives same number; snapshot round trip |
-| 2 | Content-only entity declarations, perceivable tags, loader gaps (#124) | headless test island loads from data; closed contents yield no claim |
-| 3 | Decision core: named terms, merging, two questions, draw, trace | worked cases from the consumed proposal §2.13 as tests; reorder and unrelated candidate change no other draw; urgent-need ranking invariant |
-| 4 | Generic step executor, attempt conditions, ordered outcomes with odds | blocked route or rejected start never stalls; a failed attempt is perceived; restore mid-activity |
-| 5 | Needs and traits as data, profiles, thirst | a sixth need by data only; three profiles bootstrap |
-| 6 | Experience ledger and generic candidate source | second object works with no code; nothing hidden read; up to three fetches |
-| 7 | Reach, rungs, expressive actions, suggestion rung | whims only when curious and restless; suggestion opens one rung only |
-| 8 | Agenda wants: jump, clear, expiry | every exit has a reason; no restore without winning |
-| 9 | Emotions, appraisal, outbursts; bounded weakening (#83) | fear stays on its subject; outbursts compete; one experiment never kills |
-| 10 | Gerald selects by tags; his acts are World events | theft, perceived, raises anger; chase, or shout and keep working, both reachable |
-| 11 | Last-seen location and search (#133, #111 peek) | checks in `DOMAIN_EPISTEMIC_INVESTIGATION.md` |
-| 12 | Renewal generalised with weather (#128) | rain refills the spring; bushes unaffected by its scarcity |
-| 13 | Transformation with transfer policies | coconut opens, keeps id; step-12 rule fills it; missing policy rejected at load |
-| 14 | Runtime create/destroy, by-products, seeded growth | mushrooms on the log with replay-stable ids and population cap |
-| 15 | Materials layer | second object inherits behaviour from material alone |
-| 16 | Assembly: assembling and break-apart | axe from three parts; wear kept; optional loss keeps it whole |
-| 17 | Project unlock by need and by idea | shelter-like project unlocks when its interactions are known; an idea can end unworkable |
-| 18 | Derived capability/interaction graph report | flags unused tags, unsatisfiable requirements, isolated objects, gaining cycles |
-| 19 | Test island scene, poses, reason/wants panel, profile choice, probe options; calibration | `SCENE_VALIDATION.md` §13 criteria and operator check; then a follow-up PR removes the old scene and authored sources |
+| 1 | Persisted run seed, decision counter, keyed draws — **done** (PR #158, #140) | same key gives same number; snapshot round trip |
+| 2 | Content-only entity declarations, perceivable tags, loader gaps (#124) — **done** (PR #157, #141); #124 still open | headless test island loads from data; closed contents yield no claim |
+| 3 | Decision core: named terms, merging, two questions, draw, trace — **done** (PR #159, #142) | worked cases from the consumed proposal §2.13 as tests; reorder and unrelated candidate change no other draw; urgent-need ranking invariant |
+| 4 | Generic step executor, attempt conditions, ordered outcomes with odds — **done** (PR #161, #143) | blocked route or rejected start never stalls; a failed attempt is perceived; restore mid-activity |
+| 5 | Needs and traits as data, profiles, thirst — **done** (PR #163, #144) | a sixth need by data only; three profiles bootstrap |
+| 6 | Experience ledger and generic candidate source — **done** (PR #164, #145) | second object works with no code; nothing hidden read; up to three fetches |
+| 7 | Reach, rungs, expressive actions, suggestion rung — **done** (PR #167, #146) | whims only when curious and restless; suggestion opens one rung only |
+| 8 | Agenda wants: jump, clear, expiry — **done** (PR #170, #147) | every exit has a reason; no restore without winning |
+| 9 | Emotions, appraisal, outbursts; bounded weakening (#83) — **done** (PR #171, #148); #83 still open (death from neglect, death panel and resurrection not implemented) | fear stays on its subject; outbursts compete; one experiment never kills |
+| 10 | Gerald selects by tags; his acts are World events — **pending** (#149 open) | theft, perceived, raises anger; chase, or shout and keep working, both reachable |
+| 11 | Last-seen location and search (#133, #111 peek) — **done** (PR #165, #133); #111 remainder open | checks in `DOMAIN_EPISTEMIC_INVESTIGATION.md` |
+| 12 | Renewal generalised with weather (#128) — **done** (PR #166) | rain refills the spring; bushes unaffected by its scarcity |
+| 13 | Transformation with transfer policies — **done** (PR #169, #150) | coconut opens, keeps id; step-12 rule fills it; missing policy rejected at load |
+| 14 | Runtime create/destroy, by-products, seeded growth — **done** (PR #172, #151) | mushrooms on the log with replay-stable ids and population cap |
+| 15 | Materials layer — **done** (PR #160, #152) | second object inherits behaviour from material alone |
+| 16 | Assembly: assembling and break-apart — **pending** (#153 open) | axe from three parts; wear kept; optional loss keeps it whole |
+| 17 | Project unlock by need and by idea — **pending** (#154 open) | shelter-like project unlocks when its interactions are known; an idea can end unworkable |
+| 18 | Derived capability/interaction graph report — **partial** (PR #162, #155); gaining-cycle detection missing; #155 stays open | flags unused tags, unsatisfiable requirements, isolated objects, gaining cycles |
+| 19 | Test island scene, poses, reason/wants panel, profile choice, probe options; calibration — **pending** (#156 open) | `SCENE_VALIDATION.md` §13 criteria and operator check; then a follow-up PR removes the old scene and authored sources |
+
+### Learning system phases (design accepted 2026-12-24)
+
+- **Phase 1:** in progress on the local branch `runtime/131-learning-phase1`. At this refresh that branch exists only in a local worktree and is not on `origin`.
+- **Phases 2 and 3:** not started.
+- All three phases come **before step 19**.
+- The canonical phase text was not found on `main` at this refresh; record it in its owning document before relying on it.
 
 Steps 12-15 can run in parallel with 3-11 after step 2; they need step 1 for chance. Step 16 needs 4, 6 and 14.
 
