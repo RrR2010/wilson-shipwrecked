@@ -12,6 +12,8 @@ var diagnostics: Array[String]
 var change_set
 ## Whole units regrown this advance; observation-only, not gameplay state.
 var regrown_units: int = 0
+## occurrence id -> vitality that event took from Wilson (PhysicalConsequenceResolution).
+var felt_harm: Dictionary = {}
 
 
 func _init(

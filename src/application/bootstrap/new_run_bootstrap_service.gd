@@ -8,6 +8,7 @@ const DirectorStateStore = preload("res://src/domain/director/director_state_sto
 const PlayerRunState = preload("res://src/domain/player/player_run_state.gd")
 const NewRunBootstrapResult = preload("res://src/application/bootstrap/new_run_bootstrap_result.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
+const StartingKnowledge = preload("res://src/application/bootstrap/starting_knowledge.gd")
 
 ## Production-facing fresh-run bootstrap boundary.
 ##
@@ -20,7 +21,15 @@ func bootstrap(definition, content):
 	assert(definition != null, "bootstrap requires NewRunDefinition")
 	assert(content != null, "bootstrap requires sealed ContentRegistry")
 
-	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(definition.simulation, RunRandomState.new(definition.gameplay_seed), content.need_set())
+	var knowledge: Array = definition.simulation.knowledge + definition.simulation.profile_knowledge
+	var unknown := StartingKnowledge.problems(knowledge, content)
+	if not unknown.is_empty():
+		return NewRunBootstrapResult.failure(&"unknown_knowledge_reference", unknown, definition.run_id, definition.gameplay_seed)
+
+	var owner_result = SimulationOwnerBootstrapper.new().bootstrap(
+		definition.simulation, RunRandomState.new(definition.gameplay_seed), content.need_set(),
+		StartingKnowledge.hunches(knowledge, content)
+	)
 	if not owner_result.ok:
 		return NewRunBootstrapResult.failure(
 			owner_result.code,

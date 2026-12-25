@@ -87,7 +87,7 @@ func _habits(lesson, habits: Array, at_hand: Dictionary, result: Array) -> void:
 ## The episode is about the target, else the first participant, else himself.
 func _claim(lesson):
 	var roles := _roles(lesson.bindings)
-	var role: StringName = &"actor"
+	var role: StringName = lesson.self_role
 	var subject = RuntimeWorldRef.wilson()
 	if not roles.is_empty():
 		role = &"target" if roles.has(&"target") else roles[0]

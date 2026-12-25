@@ -625,6 +625,8 @@ A confront act that means walking to someone adds 0.20 x tiredness of effort ove
 | episode importance of a first outcome | 0.5 |
 | surprise above which relief was not counted on | 0.5 |
 | intuitions of one act and need, summed | below 0.50 |
+| suffered lessons per step | 4 |
+| harm at which the fear it raises is fullest | 0.5 |
 
 All updates saturate in their owners; a lesson touches each owner once. Liking and habit are optional reasons, so focus shrinks them.
 

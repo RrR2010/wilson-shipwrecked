@@ -565,11 +565,19 @@ One try yields one lesson. Each reader takes a few numbers from it, knows no obj
 - **Habit** (`HabitStore`): relief of the need that pressed him most strengthens `need:<need> -> this act with these things`. A try made under that need weakens its other habits whose things he could have used, and this one when it did not help.
 - **Episode** (`EpisodeStore`): importance is the largest of |surprise|, relief, harm and, for a first outcome, 0.5.
 - **As reasons** (term L of the worth): the strongest association valence among the participants x 0.15, and a habit of at least 0.2 for a pressing need x 0.20; such a habit makes the act `routine`.
-- The authored `ExperienceLearningRule` is retired. Harm from something that was not his own act yields no lesson yet.
+- The authored `ExperienceLearningRule` is retired.
+
+**Harm that no act of his brought** (a blow from a thing, another actor) is a lesson through the same readers, with origin `suffered`:
+
+- It needs an event he perceived as happening to him and the harm he felt in his own body (the vitality that event took). An unperceived event teaches nothing; needs wearing him down are no event and teach nothing.
+- The cause is every other participant he perceived in that event. No hidden truth is read, and no name: the hunch is on the causes' perceived features, under the ledger "act" `suffered:<event>` (one per perceived event kind), so a different thing with the same features is partly expected to hurt and surprises him less.
+- Emotion: fear (`harm_expected`) of each cause's kind, or of the individual when he does not know its kind; with no perceived cause, fear about nothing (`unknown_cause`), which matches no act. Liking and episode as for a try; no habit.
+- At most four such lessons per step, the hardest blows first.
+- The hunch only sets how surprised he is. What keeps him away is the fear while it lasts and the dislike as a reason; no act reads the `suffered:` hunches.
 
 ## Starting knowledge (implemented headless)
 
-What Wilson believes when a run begins is data: a list of "this action relieves this need", either by itself or with whatever shows a named capability or property value in one role (`action`, `need`, `confidence`, `expected_relief`, optionally `role` + `capability`, or `role` + `property` + `value`; a number is named by its band `low|mid|high`). The scenario declares what everyone brings; a Wilson profile may declare more (`knowledge` on the profile). It is a hunch with `confidence` as its weight, on the capability's cue, or on the act itself when the act already requires that capability. It is seeded through the common bootstrap and persisted with the ledger. He discovers everything else.
+What Wilson believes when a run begins is data: a list of "this action relieves this need", either by itself or with whatever shows a named capability or property value in one role (`action`, `need`, `confidence`, `expected_relief`, optionally `role` + `capability`, or `role` + `property` + `value`; a number is named by its band `low|mid|high`). The scenario declares what everyone brings; a Wilson profile may declare more (`knowledge` on the profile). It is a hunch with `confidence` as its weight, on the capability's cue, or on the act itself when the act already requires that capability. It is seeded through the common bootstrap, by scenario and production new runs alike (`StartingKnowledge`), and persisted with the ledger. A generated production run carries its profile's records; a world generation profile declares none yet. He discovers everything else.
 
 - **Natural intuition** (operator decision, 2026-12-24) is the same record with a low confidence (about 0.25 against 0.8 for knowledge), mostly about bodily needs, keyed by features and possibly wrong ("a red thing is tasty"). Below 0.50 it opens the act only as `similar`: it inclines him to try and does not make him count on it, and desperation is unchanged. Tried in vain, an act he never felt work and predicts below 0.50 is no familiar solution for desperation. Load refuses intuitions of one act and need that add up to 0.50 or more.
 - It applies by what he perceives: a thing added later only as content that shows the capability is covered; one that does not show it is not offered the relief. It never reads World truth.

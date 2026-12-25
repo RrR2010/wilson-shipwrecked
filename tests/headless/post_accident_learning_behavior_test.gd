@@ -83,8 +83,8 @@ func _run() -> void:
 	_expect_equal(perception.observed_events.size(), 1, "accessible injury becomes an observed event")
 	_expect_equal(perception.evidence.size(), 2, "accessible injury roles become perceptual evidence")
 
-	# No lesson covers harm from something that was not his own act, so the test
-	# states the aversion the perceived impact source leaves.
+	# One lesson of one blow dislikes its cause only mildly (harm_lesson_test), so
+	# the test states the strong aversion the route choice is about.
 	var applied_impacts := 0
 	for evidence in perception.evidence:
 		if evidence.claim.role_name != &"other":
