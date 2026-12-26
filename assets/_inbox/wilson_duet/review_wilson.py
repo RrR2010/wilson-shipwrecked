@@ -8,6 +8,8 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+from generate_wilson import HEAD_SCALE, K, fit
+
 V = Vector
 ROOT: Path = Path(__file__).resolve().parent
 X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
@@ -63,7 +65,7 @@ def reach(rig: bpy.types.Object, side: str, wrist: Vector, elbow_hint: tuple[flo
 def cup_point(rig: bpy.types.Object) -> Vector:
     """Where the drinking coconut sits: in front of the mouth socket of the posed head."""
     head = rig.pose.bones["Head"]
-    return head.matrix @ rig.data.bones["Head"].matrix_local.inverted() @ V((0, -.205, 1.305))
+    return head.matrix @ rig.data.bones["Head"].matrix_local.inverted() @ fit(V((0, -.205, 1.300)), True)
 
 
 def hands(rig: bpy.types.Object, side: str, curl: float) -> None:
@@ -91,7 +93,7 @@ def face(rig: bpy.types.Object, body: bpy.types.Object, mouth: dict[str, float],
         turn(rig, side + "LidUpper", X, upper[i])
         turn(rig, side + "LidLower", X, -lower[i])
         lift, tilt = brows[i]
-        move(rig, side + "Brow", (0, 0, lift))
+        move(rig, side + "Brow", (0, 0, lift * HEAD_SCALE))
         turn(rig, side + "Brow", Y, -s * tilt)
         turn(rig, side + "Eye", Z, gaze)
     turn(rig, "Jaw", X, jaw)
@@ -103,9 +105,9 @@ FACES = {
                    brows=((.014, 4), (.014, 4))),
     "assustado": dict(mouth={"mouth_o": .8, "mouth_open": .6}, upper=(-12, -12), lower=(-6, -6),
                       brows=((.028, -8), (.028, -8))),
-    "enjoado": dict(mouth={"mouth_frown": 1.0}, upper=(29, 29), lower=(8, 8), brows=((.004, -18), (.004, -18))),
+    "enjoado": dict(mouth={"mouth_frown": 1.0}, upper=(29, 29), lower=(8, 8), brows=((.010, -26), (.010, -26))),
     "desconfiado": dict(mouth={"mouth_smile": .35}, upper=(30, 27), lower=(18, 16),
-                        brows=((-.012, 18), (.012, -2)), gaze=-17),
+                        brows=((-.016, 22), (.019, -6)), gaze=-17),
 }
 
 
@@ -119,9 +121,9 @@ def pose(rig: bpy.types.Object, name: str) -> None:
         aim(rig, "RightArm", (-.22, -.45, -.87)); aim(rig, "RightForeArm", (-.12, -.82, -.56))
         for side in ("Left", "Right"):
             hands(rig, side, 16)
-        move(rig, "Hips", (0, 0, -.035))
+        move(rig, "Hips", (0, 0, -.012 * K))
     elif name == "sentado":
-        move(rig, "Hips", (0, 0, -.64))
+        move(rig, "Hips", (0, 0, -.64 * K))
         turn(rig, "Spine", X, -10); turn(rig, "Head", X, 8)
         for side, s in (("Left", 1), ("Right", -1)):
             aim(rig, side + "UpLeg", (s * .40, -.50, .77) if s > 0 else (s * .30, -.95, -.03))
@@ -130,7 +132,7 @@ def pose(rig: bpy.types.Object, name: str) -> None:
             aim(rig, side + "Arm", (s * .50, .45, -.74)); aim(rig, side + "ForeArm", (s * .32, .62, -.72))
             aim(rig, side + "Hand", (s * .8, .55, -.2))
     elif name == "agachado":
-        move(rig, "Hips", (0, .14, -.402))
+        move(rig, "Hips", (0, .14 * K, -.402 * K))
         turn(rig, "Spine", X, 24); turn(rig, "Spine1", X, 12); turn(rig, "Head", X, -26)
         for side, s in (("Left", 1), ("Right", -1)):
             aim(rig, side + "UpLeg", (s * .34, -.92, .18)); aim(rig, side + "Leg", (-s * .08, .52, -.85))
@@ -146,7 +148,7 @@ def pose(rig: bpy.types.Object, name: str) -> None:
         turn(rig, "Neck", X, -10); turn(rig, "Head", X, -16)
         cup = cup_point(rig)
         for side, s in (("Left", 1), ("Right", -1)):
-            reach(rig, side, cup + V((s * .170, .035, -.125)), (s * .75, -.2, -.65))
+            reach(rig, side, cup + V((s * .185, .040, -.140)), (s * .75, -.2, -.65))
             aim(rig, side + "Hand", (-s * .78, -.45, .44))
             hands(rig, side, 17)
 
@@ -246,7 +248,7 @@ POSES = (("andando", 62), ("sentado", 58), ("agachado", 48), ("bracos_para_cima"
 
 
 def render(rig: bpy.types.Object, parts: dict[str, bpy.types.Object]) -> None:
-    """Sheet 1: front/side/back T pose and four faces. Sheet 2: five test poses."""
+    """Sheet 1: front/side/back T pose and four faces. Sheet 2: five test poses. Sheet 3: 150 px readability."""
     (ROOT / "previews").mkdir(exist_ok=True)
     cam, body = stage(), parts["body"]
     reset(rig, body)
@@ -258,7 +260,7 @@ def render(rig: bpy.types.Object, parts: dict[str, bpy.types.Object]) -> None:
         face(rig, body, **settings)
         for side, s in (("Left", 1), ("Right", -1)):
             aim(rig, side + "Arm", (s * .25, 0, -.97)); aim(rig, side + "ForeArm", (s * .2, -.05, -.98))
-        faces.append(shot(cam, 0, 0, V((0, 0, 1.47)), .74, (665, 800)))
+        faces.append(shot(cam, 0, 0, V((0, 0, 1.44)), .86, (665, 800)))
     save(np.vstack((np.hstack(faces), top)), "wilson_tpose_expressoes")
     floor, tiles = ground(), []
     for name, azimuth in POSES:
@@ -270,6 +272,40 @@ def render(rig: bpy.types.Object, parts: dict[str, bpy.types.Object]) -> None:
             bpy.data.objects.remove(obj)
     save(np.hstack(tiles), "wilson_poses")
     bpy.data.objects.remove(floor)
+    reset(rig, body)
+    small(cam, rig, parts)
+
+
+def small(cam: bpy.types.Object, rig: bpy.types.Object, parts: dict[str, bpy.types.Object], tall: int = 150) -> None:
+    """Readability sheet at native size: four faces and the walk with Wilson ``tall`` pixels high.
+
+    Top row looks from the front, bottom row from the game camera (38 degrees down, 45 around).
+    """
+    body, (w, h) = parts["body"], (120, 180)
+    rows = []
+    for elevation, turned in ((0, None), (38, 45)):
+        tiles = []
+        for name in (*FACES, "andando"):
+            reset(rig, body)
+            if name in FACES:
+                face(rig, body, **FACES[name])
+                for side, s in (("Left", 1), ("Right", -1)):
+                    aim(rig, side + "Arm", (s * .28, 0, -.96)); aim(rig, side + "ForeArm", (s * .2, -.08, -.98))
+            else:
+                pose(rig, name)
+            azimuth = 62 if name == "andando" and turned is None else turned or 0
+            # Frame by the posed vertices, so the figure spans exactly ``tall`` pixels on screen.
+            a, e = radians(azimuth), radians(elevation)
+            back = V((sin(a) * cos(e), -cos(a) * cos(e), sin(e)))
+            right = V((cos(a), sin(a), 0))
+            up = back.cross(right)
+            graph = bpy.context.evaluated_depsgraph_get()
+            points = [v.co for o in parts.values() for v in o.evaluated_get(graph).data.vertices]
+            ys, xs = [p.dot(up) for p in points], [p.dot(right) for p in points]
+            centre = up * ((min(ys) + max(ys)) / 2) + right * ((min(xs) + max(xs)) / 2)
+            tiles.append(shot(cam, azimuth, elevation, centre, (max(ys) - min(ys)) * h / tall, (w, h)))
+        rows.append(np.hstack(tiles))
+    save(np.vstack(rows[::-1]), "wilson_150px")
     reset(rig, body)
 
 

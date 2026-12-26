@@ -48,6 +48,40 @@ MATERIALS: dict[str, tuple[str, float]] = {
 SKIN, HAIR, RED, CREAM, KHAKI, WHITE, DARK, MOUTH, TOOTH = MATERIALS
 
 
+# Proportions for reading small on screen. The head grows about the chin and everything below it shrinks by K, so
+# the skull top stays at 1.70 m. Factors are absolute (1.4 = 40 % thicker than the concept), hence the "/ K".
+HEAD_SCALE, CHIN, SKULL = 1.15, V((0, .006, 1.268)), 1.70
+K = (SKULL - (SKULL - CHIN.z) * HEAD_SCALE) / CHIN.z
+LIMB, EXTREMITY = 1.4 / K, 1.15 / K
+
+
+def fit(p: Vector, head: bool = False) -> Vector:
+    """Authoring space -> final space, for a body or a head point."""
+    return CHIN * K + (p - CHIN) * HEAD_SCALE if head else p * K
+
+
+def big_hand(p: Vector) -> Vector:
+    """Enlarge a point of either hand about its wrist."""
+    wrist = V((.68 if p.x > 0 else -.68, 0, ARM_Z))
+    return wrist + (p - wrist) * EXTREMITY
+
+
+def big_foot(p: Vector) -> Vector:
+    """Enlarge a point of either foot about the ground under its ankle."""
+    under = V((.085 if p.x > 0 else -.085, 0, 0))
+    return under + (p - under) * EXTREMITY
+
+
+def arm_fat(x: float) -> float:
+    """Arm thickness factor, easing into the shoulder."""
+    return float(np.interp(x, (.135, .165, .21), (1.0, 1.15, LIMB)))
+
+
+def leg_fat(z: float) -> float:
+    """Leg thickness factor, easing into the hips."""
+    return float(np.interp(z, (.53, .60, .66), (LIMB, 1.3, 1.1)))
+
+
 class Mesh:
     """Triangle soup with one material per triangle, one weight map and one optional mouth tag per vertex."""
 
@@ -56,6 +90,7 @@ class Mesh:
         self.v: list[Vector] = []
         self.w: list[W] = []
         self.f: list[Tag | None] = []
+        self.h: list[bool] = []
         self.t: list[tuple[int, int, int]] = []
         self.m: list[str] = []
 
@@ -64,6 +99,7 @@ class Mesh:
         self.v.append(V(p))
         self.w.append(dict(w))
         self.f.append(tag)
+        self.h.append(False)
         return len(self.v) - 1
 
     def ring(self, points: Sequence[Vector], w: W | Sequence[W], tags: Sequence[Tag | None] | None = None) -> list[int]:
@@ -90,6 +126,7 @@ class Mesh:
         self.v += other.v
         self.w += other.w
         self.f += other.f
+        self.h += other.h
         self.t += [(a + base, b + base, c + base) for a, b, c in other.t]
         self.m += other.m
         return self
@@ -123,6 +160,12 @@ def shell(outer: Mesh, inner: Mesh) -> Mesh:
     for a, b, mat in rim:
         out.face([b, a, a + n, b + n], mat)
     return out
+
+
+def headed(mesh: Mesh) -> Mesh:
+    """Mark every vertex as part of the head, so it is fitted with the head scale."""
+    mesh.h = [True] * len(mesh.v)
+    return mesh
 
 
 def mix(t: float, table: Sequence[tuple[float, ...]]) -> list[float]:
@@ -263,20 +306,20 @@ def body_frame() -> Mesh:
         # Arm: from the torso hole out to the wrist, then a flat palm.
         last = hole_loop(loops, LEVELS, s)
         for x, r in ARM[1:]:
-            ring = mesh.ring(arm_points(x, s, r), arm_weights(x, s))
+            ring = mesh.ring(arm_points(x, s, r * arm_fat(x)), arm_weights(x, s))
             mesh.band(last, ring, SKIN)
             last = ring
         for x, wide, thick in ((0.705, .034, .022), (0.745, .062, .027), (0.805, .066, .022)):
             pts = [V((s * x, wide * max(-1, min(1, 1.3 * cos(radians(225 + 45 * i)))),
                       ARM_Z + thick * max(-1, min(1, 1.3 * sin(radians(225 + 45 * i)))))) for i in range(8)]
-            ring = mesh.ring(pts, arm_weights(x, s))
+            ring = mesh.ring([big_hand(p) for p in pts], arm_weights(x, s))
             mesh.band(last, ring, SKIN)
             last = ring
         mesh.face(last, SKIN)
         # Leg: from the pelvis loop down into the foot.
         last = pelvis_loop(mesh, loops[0], crotch, s)
         for z, _, r in reversed(LEG):
-            ring = mesh.ring(leg_points(z, s, r), leg_weights(z, s))
+            ring = mesh.ring(leg_points(z, s, r * leg_fat(z)), leg_weights(z, s))
             mesh.band(last, ring, SKIN)
             last = ring
         mesh.face(last, SKIN)
@@ -295,7 +338,7 @@ FINGERS = {"Thumb": [THUMB],
 def fingers(s: int) -> Mesh:
     """Separate finger tubes; the three last fingers share the Middle bones."""
     out = Mesh()
-    mirror = lambda p: V((s * p.x, p.y, p.z))
+    mirror = lambda p: big_hand(V((s * p.x, p.y, p.z)))
     for chain, tubes in FINGERS.items():
         bones = [f"{side_name(s)}Hand{chain}{i}" for i in (1, 2, 3)]
         for base, along, lengths, radius in tubes:
@@ -331,7 +374,7 @@ def foot(s: int) -> Mesh:
         w = {n + "Foot": 1 - toe, n + "ToeBase": toe} if 0 < toe < 1 else {n + ("ToeBase" if toe else "Foot"): 1}
         pts = [V((x + s * dx * hw, y, z)) for dx, z in
                ((-.8, 0), (.8, 0), (1, top * .35), (.62, top), (-.62, top), (-1, top * .35))]
-        ring = out.ring(pts, w)
+        ring = out.ring([big_foot(p) for p in pts], w)
         if last:
             out.band(last, ring, SKIN)
         else:
@@ -342,7 +385,8 @@ def foot(s: int) -> Mesh:
     for dx, r, y_end in ((-.037, .0185, -.197), (-.009, .0128, -.190), (.014, .0120, -.184), (.035, .0112, -.176),
                          (.053, .0100, -.167)):
         x = s * (0.097 + dx)
-        out.add(hull([(x + i * r * k, y, z) for y, k, top in ((-.142, .9, 1.9), (y_end + r, 1.0, 1.8), (y_end, .6, 1.3))
+        out.add(hull([big_foot(V((x + i * r * k, y, z)))
+                      for y, k, top in ((-.142, .9, 1.9), (y_end + r, 1.0, 1.8), (y_end, .6, 1.3))
                       for i in (-1, 1) for z in (0.0, r * top)], SKIN, {n + "ToeBase": 1}))
     return out
 
@@ -353,8 +397,8 @@ def foot(s: int) -> Mesh:
 HEAD = ((1.268, .034, .100, -.040), (1.285, .060, .116, .010), (1.305, .072, .116, .045), (1.335, .083, .117, .075),
         (1.362, .091, .118, .095), (1.400, .099, .116, .115), (1.445, .114, .114, .132), (1.490, .112, .102, .142),
         (1.548, .120, .122, .146), (1.605, .118, .114, .142), (1.655, .099, .090, .118), (1.688, .064, .056, .082))
-ANGLES = (0, 13, 27, 41, 60, 86, 116, 150, 180, -150, -116, -86, -60, -41, -27, -13)
-MOUTH_Z, MOUTH_Y, LIP_W = 1.335, -0.119, 0.050
+ANGLES = (0, 16, 33, 52, 68, 90, 118, 150, 180, -150, -118, -90, -68, -52, -33, -16)
+MOUTH_Z, MOUTH_Y, LIP_W, CURVE = 1.335, -0.119, 0.063, 0.030
 EYE, EYE_R = V((0.050, -0.071, 1.486)), 0.0405
 
 
@@ -402,10 +446,10 @@ def skull() -> Mesh:
             arch = max(0.0, 1 - u * u) ** 0.5
             z = MOUTH_Z + (up if side > 0 else -down if side < 0 else 0.0) * arch + bow * u * u
             w = {"Head": 1.0} if side > 0 else {"Head": .5, "Jaw": .5} if side == 0 else {"Jaw": 1.0}
-            ids.append(mesh.vert((u * width, y + 0.022 * (u * width / .06) ** 2, z), w, (u, side, strength)))
+            ids.append(mesh.vert((u * width, y + CURVE * (u * width / .06) ** 2, z), w, (u, side, strength)))
         return ids
 
-    loops_m = [edge, lip_loop(.054, .013, .015, MOUTH_Y - .003, .75, .0035),
+    loops_m = [edge, lip_loop(LIP_W + .004, .013, .015, MOUTH_Y - .003, .75, .0035),
                lip_loop(LIP_W, .0011, .0011, MOUTH_Y, 1.0, .0062),
                lip_loop(LIP_W + .004, .018, .019, MOUTH_Y + .022, .55, .002),
                lip_loop(LIP_W - .012, .013, .014, MOUTH_Y + .048, .35)]
@@ -422,11 +466,11 @@ def skull() -> Mesh:
 def teeth_and_tongue() -> Mesh:
     """Arched tooth rows (upper on the head, lower on the jaw) and a tongue, hidden while the mouth is shut."""
     out = Mesh()
-    for z0, z1, bone, side, mat, depth in ((1.3375, 1.352, "Head", 1.0, TOOTH, .0), (1.318, 1.3325, "Jaw", -1.0, TOOTH, .004)):
-        xs = (-.036, -.018, 0, .018, .036)
+    for z0, z1, bone, side, mat, depth in ((1.3385, 1.352, "Head", 1.0, TOOTH, .0), (1.318, 1.3325, "Jaw", -1.0, TOOTH, .004)):
+        xs = (-.046, -.023, 0, .023, .046)
         for a, b in zip(xs, xs[1:]):
-            y = lambda x: MOUTH_Y + .010 + depth + 0.022 * (x / .06) ** 2
-            out.add(hull([(x, y(x) + d, z) for x in (a + .0006, b - .0006) for d in (0, .006) for z in (z0, z1)],
+            y = lambda x: MOUTH_Y + .014 + depth + CURVE * (x / .06) ** 2
+            out.add(hull([(x, y(x) + d, z + .0062 * (x / LIP_W) ** 2) for x in (a + .0006, b - .0006) for d in (0, .006) for z in (z0, z1)],
                          mat, {bone: 1}, ((a + b) / 2 / LIP_W, side * 2, 1.0)))
     out.add(hull([(x, y, z) for x, y, z in ((-.022, -.090, 1.316), (.022, -.090, 1.316), (0, -.096, 1.317),
                                              (-.020, -.075, 1.322), (.020, -.075, 1.322), (0, -.089, 1.326),
@@ -503,7 +547,7 @@ def eyes_and_brows() -> Mesh:
             sheets = []
             for r in (EYE_R * 1.15, EYE_R * 1.055):
                 sheet = Mesh()
-                loops = [[sheet.vert(lid_point(el, lat, r), {n + "Lid" + lid: 1}) for lat in (-82, -50, -17, 17, 50, 82)]
+                loops = [[sheet.vert(lid_point(el, lat, r), {n + "Lid" + lid: 1}) for lat in (-89, -54, -18, 18, 54, 89)]
                          for el in els]
                 for a, b in zip(loops, loops[1:]):
                     for i in range(5):
@@ -513,8 +557,8 @@ def eyes_and_brows() -> Mesh:
         # Brow: four cross sections give the thick arched stroke.
         brow = Mesh()
         last = None
-        for x, z, y, half, depth in ((.013, 1.539, -.121, .011, .016), (.040, 1.552, -.124, .013, .018),
-                                     (.072, 1.555, -.116, .011, .016), (.101, 1.540, -.093, .005, .010)):
+        for x, z, y, half, depth in ((.012, 1.545, -.121, .017, .019), (.040, 1.558, -.125, .020, .022),
+                                     (.073, 1.561, -.117, .017, .019), (.103, 1.545, -.093, .008, .012)):
             ring = brow.ring([V((s * x, y, z - half)), V((s * x, y + depth, z - half * .8)),
                               V((s * x, y + depth, z + half * .8)), V((s * x, y, z + half))], {n + "Brow": 1})
             if last:
@@ -588,7 +632,7 @@ def shirt_sheet(pad: float) -> Mesh:
     for s in (1, -1):
         last = hole_loop(loops, SHIRT_Z, s)
         for x, r, mat in ((0.165, .040, CREAM), (0.21, .032, RED), (0.262, .032, CREAM), (0.285, .034, CREAM)):
-            ring = mesh.ring(arm_points(x, s, r + pad), arm_weights(x, s))
+            ring = mesh.ring(arm_points(x, s, r * arm_fat(x) + pad), arm_weights(x, s))
             mesh.band(last, ring, mat)
             last = ring
     return mesh
@@ -600,8 +644,8 @@ def shorts_sheet(pad: float) -> Mesh:
     crotch = mesh.vert((0, 0, 0.652 - pad), {"Hips": .6, "LeftUpLeg": .2, "RightUpLeg": .2})
     for s in (1, -1):
         last = pelvis_loop(mesh, loops[0], crotch, s)
-        for z, r, cx in ((0.655, .060, .072), (0.60, .054, .082), (0.553, .052, .084), (0.548, .057, .084),
-                         (0.515, .057, .084)):
+        for z, r, cx in ((0.655, .068, .074), (0.60, .065, .085), (0.553, .066, .087), (0.548, .071, .087),
+                         (0.515, .071, .087)):
             ring = mesh.ring(leg_points(z, s, r + pad, cx), leg_weights(z, s))
             mesh.band(last, ring, KHAKI)
             last = ring
@@ -621,8 +665,8 @@ def shorts() -> Mesh:
     out = shell(shorts_sheet(.013), shorts_sheet(.005))
     for s in (1, -1):
         w = {side_name(s) + "UpLeg": 1.0}
-        out.add(box(V((s * .156, .004, 0.610)), V((.026, .072, .074)), KHAKI, w))
-        out.add(box(V((s * .165, .004, 0.643)), V((.018, .080, .024)), KHAKI, w))
+        out.add(box(V((s * .172, .004, 0.610)), V((.026, .072, .074)), KHAKI, w))
+        out.add(box(V((s * .181, .004, 0.643)), V((.018, .080, .024)), KHAKI, w))
     for a in (35, 100, 180, 260, 325):
         p = torso_points(0.81, .016)
         t = radians(a)
@@ -680,7 +724,7 @@ def skeleton() -> dict[str, tuple[Vector, Vector, str | None]]:
         add(n + "Eye", e, (e[0], e[1] - .05, e[2]), "Head")
         add(n + "LidUpper", e, (e[0], e[1] - .04, e[2] + .03), "Head")
         add(n + "LidLower", e, (e[0], e[1] - .04, e[2] - .03), "Head")
-        add(n + "Brow", (s * .055, -.115, 1.553), (s * .055, -.115, 1.593), "Head")
+        add(n + "Brow", (s * .055, -.115, 1.559), (s * .055, -.115, 1.599), "Head")
         add(n + "Shoulder", (s * .025, 0, 1.180), (s * .140, 0, ARM_Z), "Spine2")
         add(n + "Arm", (s * .140, 0, ARM_Z), (s * .410, .004, ARM_Z), n + "Shoulder")
         add(n + "ForeArm", (s * .410, .004, ARM_Z), (s * .680, 0, ARM_Z), n + "Arm")
@@ -698,6 +742,17 @@ def skeleton() -> dict[str, tuple[Vector, Vector, str | None]]:
         add(n + "Leg", (s * .085, -.004, .410), (s * .085, .004, .085), n + "UpLeg")
         add(n + "Foot", (s * .085, .004, .085), (s * .095, -.120, .025), n + "Leg")
         add(n + "ToeBase", (s * .095, -.120, .025), (s * .097, -.185, .020), n + "Foot")
+    # Same names and hierarchy; positions go through the fit of the geometry they drive.
+    for name, (head, tail, parent) in bones.items():
+        if name == "Head" or parent == "Head":
+            head, tail = fit(head, True), fit(tail, True)
+        else:
+            if "Hand" in name:
+                head, tail = (head if name.endswith("Hand") else big_hand(head)), big_hand(tail)
+            if name.endswith(("Foot", "ToeBase")):
+                head, tail = (head if name.endswith("Foot") else big_foot(head)), big_foot(tail)
+            head, tail = fit(head), fit(bones["Head"][0], True) if name == "Neck" else fit(tail)
+        bones[name] = (head, tail, parent)
     return bones
 
 
@@ -720,7 +775,7 @@ def material(name: str) -> bpy.types.Material:
 def to_object(name: str, mesh: Mesh, rig: bpy.types.Object, keys: Sequence[str] = ()) -> bpy.types.Object:
     """Create the skinned mesh object: materials, outward flat normals, vertex groups and shape keys."""
     data = bpy.data.meshes.new(name)
-    data.from_pydata(mesh.v, [], mesh.t)
+    data.from_pydata([fit(p, h) for p, h in zip(mesh.v, mesh.h)], [], mesh.t)
     used = [m for m in MATERIALS if m in mesh.m]
     for m in used:
         data.materials.append(material(m))
@@ -744,7 +799,7 @@ def to_object(name: str, mesh: Mesh, rig: bpy.types.Object, keys: Sequence[str] 
             block = obj.shape_key_add(name=key, from_mix=False)
             for i, tag in enumerate(mesh.f):
                 if tag:
-                    block.data[i].co = mesh.v[i] + shape_offset(key, tag, mesh.v[i])
+                    block.data[i].co = fit(mesh.v[i] + shape_offset(key, tag, mesh.v[i]), mesh.h[i])
     obj.parent = rig
     obj.modifiers.new("skin", "ARMATURE").object = rig
     return obj
@@ -779,9 +834,9 @@ def build() -> tuple[bpy.types.Object, dict[str, bpy.types.Object]]:
             bone.parent = arm.edit_bones[parent]
     bpy.ops.object.mode_set(mode="OBJECT")
     body = body_frame().add(fingers(1)).add(fingers(-1)).add(foot(1)).add(foot(-1))
-    body.add(skull()).add(teeth_and_tongue()).add(features()).add(eyes_and_brows())
+    body.add(headed(skull().add(teeth_and_tongue()).add(features()).add(eyes_and_brows())))
     parts = {"body": to_object("body", body, rig, KEYS),
-             "PART_HAIR": to_object("PART_HAIR", hair(), rig),
+             "PART_HAIR": to_object("PART_HAIR", headed(hair()), rig),
              "PART_SCARF": to_object("PART_SCARF", scarf(), rig),
              "PART_SHIRT": to_object("PART_SHIRT", shell(shirt_sheet(.011), shirt_sheet(.005)), rig),
              "PART_SHORTS": to_object("PART_SHORTS", shorts(), rig)}
@@ -793,7 +848,12 @@ def build() -> tuple[bpy.types.Object, dict[str, bpy.types.Object]]:
         scene.collection.objects.link(empty)
         empty.parent, empty.parent_type, empty.parent_bone = rig, "BONE", bone
         bpy.context.view_layer.update()
-        empty.matrix_world = Matrix.Translation(V(at) if at else V((0, .02, top)))
+        # Authoring point -> fitted point; the head socket sits on top of the fitted hair.
+        if at:
+            place = fit(V(at), True) if bone == "Head" else fit(big_hand(V(at)))
+        else:
+            place = V((0, fit(V((0, .02, CHIN.z)), True).y, top))
+        empty.matrix_world = Matrix.Translation(place)
     # Everything belongs to the asset collection only.
     for obj in [root, rig, *parts.values(), *(bpy.data.objects[n] for n in SOCKETS)]:
         for col in list(obj.users_collection):
