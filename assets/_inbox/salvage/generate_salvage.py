@@ -11,9 +11,11 @@ Flat shading, sem textura/UV/vertex color, ate 4 materiais por objeto.
 Semente fixa: irregularidade deterministica (senos e listas), sem random.
 """
 import bpy
+import bmesh  # after bpy: with the pip module it only exists once bpy is loaded
 import math
 import os
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 CAM_DIR = Vector((0.62, 0.86, 0.74))  # ortografica 3/4, elevacao ~35 graus
@@ -374,82 +376,87 @@ def solid_patch(verts, faces, fm, center, u, v, ru, rv, lift, depth, mat,
 # leather_ball (diametro 0,30) - gomos costurados, murcha, remendo
 # desenho original: gomos alternados claros, sem rosto/marca/logo
 # ============================================================
-def build_leather_ball():
+def tidy_normals(*objects) -> None:
+    """Make every closed shell of the given mesh objects wind consistently, facing outwards."""
+    for obj in objects:
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(obj.data)
+        bm.free()
+
+
+def build_leather_ball() -> None:
+    """Sagging leather ball: two tone panels, sunk seams with cross stitches and a stitched patch, all on the surface.
+
+    Step by step: 1) a closed dented sphere; 2) a ray caster over it, so that seams, stitches and the patch are
+    placed on the real surface instead of the ideal sphere; 3) stitches straddle each seam, half sunk.
+    """
     clear_scene()
     root = make_root("leather_ball")
-    R, CZ = 0.15, 0.142
-    SEG, RINGS = 12, 8
+    R, CZ, SEG, RINGS = 0.15, 0.142, 16, 10
     verts, faces, fm = [], [], []
-    rings = []
-    for ri in range(RINGS + 1):
-        phi = -math.pi / 2 + math.pi * ri / RINGS  # latitude
-        ring = []
-        for i in range(SEG):
-            a = i * 2 * math.pi / SEG + 0.18 * math.sin(ri * 1.7)
-            rr = R * math.cos(phi)
-            x, y = math.cos(a) * rr, math.sin(a) * rr
-            z = CZ + R * math.sin(phi) * 0.96
-            # murcha: amassado no lado +X/+Y e base achatada
-            dent = math.exp(-((a - 0.7) / 0.6) ** 2) * math.exp(-((phi - 0.25) / 0.55) ** 2)
-            shrink = 1.0 - 0.16 * dent
-            x, y = x * shrink, y * shrink
-            z -= 0.028 * dent
-            if z < 0.012:
-                z = 0.012 + z * 0.25
-            j = 1.0 + 0.025 * math.sin(ri * 3.1 + i * 2.39)
-            ring.append((x * j, y * j, z))
-        rings.append(ring)
-    # gomos: pares de colunas alternam couro claro / fibra (tom vizinho)
-    starts = tube(verts, faces, fm, rings, SEG,
-                  lambda r, i: 0 if (i // 2) % 2 == 0 else 1, flip=True)
-    # costuras levantadas: pontos grossos ao longo de dois meridianos
-    for seam_a in (0.55, 0.55 + math.pi):
-        for k in range(9):
-            phi = -1.15 + k * 0.29
-            rr = R * math.cos(phi) * 0.998
-            p = (math.cos(seam_a) * rr, math.sin(seam_a) * rr,
-                 CZ + R * math.sin(phi) * 0.96)
-            tangent = (-math.cos(seam_a) * math.sin(phi),
-                       -math.sin(seam_a) * math.sin(phi), math.cos(phi))
-            dash(verts, faces, fm, p, tangent, 0.020, 0.007, 0.007, 2)
-    # equador costurado
-    for k in range(12):
-        a = k * 2 * math.pi / 12 + 0.13
-        p = (math.cos(a) * R * 0.998, math.sin(a) * R * 0.998, CZ + 0.004)
-        dash(verts, faces, fm, p, (-math.sin(a), math.cos(a), 0.06),
-             0.022, 0.007, 0.007, 2)
-    # remendo grosso na frente, com saia (espessura)
-    # remendo acompanhando a curvatura da bola, com saia (espessura)
-    d = Vector((0.30, 0.86, 0.30)).normalized()
-    tu = Vector((1, -0.35, 0)).normalized()
-    tv = d.cross(tu).normalized()
-    tu = tv.cross(d).normalized()
-    ball_c = Vector((0, 0, CZ))
-    grid_top, grid_bot = [], []
-    for gy in (-1, 0, 1):
-        row_top, row_bot = [], []
-        for gx in (-1, 0, 1):
-            dirv = (d + tu * (gx * 0.30) + tv * (gy * 0.26)).normalized()
-            row_top.append(len(verts))
-            verts.append(tuple(ball_c + dirv * (R + 0.007)))
-            row_bot.append(len(verts))
-            verts.append(tuple(ball_c + dirv * (R - 0.014)))
-        grid_top.append(row_top)
-        grid_bot.append(row_bot)
-    for gy in range(2):
-        for gx in range(2):
-            faces.append((grid_top[gy][gx], grid_top[gy][gx + 1],
-                          grid_top[gy + 1][gx + 1], grid_top[gy + 1][gx]))
-            fm.append(1)
-    edge = [(0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0)]
-    for k in range(len(edge)):
-        gy1, gx1 = edge[k]
-        gy2, gx2 = edge[(k + 1) % len(edge)]
-        faces.append((grid_bot[gy1][gx1], grid_bot[gy2][gx2],
-                      grid_top[gy2][gx2], grid_top[gy1][gx1]))
-        fm.append(1)
-    body = make_mesh(root, "PART_BODY", verts, faces, fm,
-                     ["mat_leather_light", "mat_fiber", "mat_leather_dark"])
+
+    def shape(phi: float, a: float) -> tuple:
+        """Ball surface with one deflated dent and a flattened base."""
+        dent = math.exp(-((a - 0.7) / 0.6) ** 2) * math.exp(-((phi - 0.25) / 0.55) ** 2)
+        r = R * (1.0 - 0.16 * dent)
+        z = CZ + R * math.sin(phi) * 0.96 - 0.028 * dent
+        if z < 0.012:
+            z = 0.012 + (z - 0.012) * 0.25
+        return (math.cos(a) * r * math.cos(phi), math.sin(a) * r * math.cos(phi), z)
+
+    lats = [-math.pi / 2 + math.pi * i / RINGS for i in range(1, RINGS)]
+    rings = [[shape(phi, i * 2 * math.pi / SEG) for i in range(SEG)] for phi in lats]
+    tube(verts, faces, fm, rings, SEG, lambda r, i: 0 if (i // 4) % 2 == 0 else 1,
+         cap_start=(shape(-math.pi / 2, 0.0), 0, True), cap_end=(shape(math.pi / 2, 0.0), 1, False))
+    tree = BVHTree.FromPolygons([Vector(v) for v in verts], faces)
+    centre = Vector((0, 0, CZ))
+
+    def on_surface(direction: Vector) -> tuple:
+        """Surface point and outward normal seen from the ball centre."""
+        hit, normal, _, _ = tree.ray_cast(centre, direction.normalized())
+        return hit, normal
+
+    def seam(directions: list) -> None:
+        """A dark sunk cord along the directions, with a pale stitch across every other step."""
+        points = [on_surface(d) for d in directions]
+        start = len(faces)
+        arc_tube(verts, faces, fm, [tuple(p - n * 0.001) for p, n in points], 0.0042, 4, 2, seed=1.0)
+        for k in range(1, len(points) - 1, 2):
+            p, n = points[k]
+            across = n.cross(points[k + 1][0] - points[k - 1][0]).normalized()
+            start = len(faces)
+            dash(verts, faces, fm, tuple(p + n * 0.003), tuple(across), 0.032, 0.007, 0.006, 1)
+
+    def polar(phi: float, a: float) -> Vector:
+        """Unit direction of a latitude and longitude."""
+        return Vector((math.cos(phi) * math.cos(a), math.cos(phi) * math.sin(a), math.sin(phi)))
+
+    for a in (0.2, 0.2 + math.pi / 2, 0.2 + math.pi, 0.2 + 3 * math.pi / 2):
+        seam([polar(-1.15 + i * 2.3 / 22, a) for i in range(23)])
+    # Patch on the camera side: a domed disc following the surface, with stitches around its rim.
+    axis = polar(0.45, 1.05)
+    tu = axis.orthogonal().normalized()
+    tv = axis.cross(tu)
+    spokes = [axis + (tu * math.cos(k * 2 * math.pi / 9) + tv * math.sin(k * 2 * math.pi / 9)) * (0.34 + 0.05 * math.sin(k * 2.7))
+              for k in range(9)]
+    start, base = len(faces), len(verts)
+    for lift in (0.006, -0.008):
+        for d in [axis] + spokes:
+            p, n = on_surface(d)
+            verts.append(tuple(p + n * lift))
+    for k in range(9):
+        a, b = base + 1 + k, base + 1 + (k + 1) % 9
+        faces.extend([(base, a, b), (base + 10, b + 10, a + 10), (a, a + 10, b + 10, b)])
+        fm.extend([2, 2, 2])
+    for k in range(9):
+        p, n = on_surface(spokes[k])
+        out = (p - on_surface(axis)[0]).normalized()
+        start = len(faces)
+        dash(verts, faces, fm, tuple(p + n * 0.005), tuple(out), 0.024, 0.007, 0.006, 1)
+    body = make_mesh(root, "PART_BODY", verts, faces, fm, ["mat_leather_light", "mat_fiber", "mat_leather_dark"])
+    tidy_normals(body)
     add_empty(root, "ANCHOR_GRIP", (0.0, 0.0, 0.295))
     finish_object(root, "leather_ball", [body], (0, 0, 0.14), 0.46)
 

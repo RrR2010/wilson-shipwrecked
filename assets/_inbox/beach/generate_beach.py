@@ -11,9 +11,10 @@ Flat shading, sem textura/UV/vertex color, ate 4 materiais por objeto.
 Semente fixa: irregularidade deterministica (senos e listas), sem random.
 """
 import bpy
+import bmesh  # after bpy: with the pip module it only exists once bpy is loaded
 import math
 import os
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 CAM_DIR = Vector((0.62, 0.86, 0.74))  # ortografica 3/4, elevacao ~35 graus
@@ -471,45 +472,87 @@ def soil_mound(verts, faces, fm, radius, height, mat, seed=0.0):
 # conch (0,32 x 0,20 x 0,18) - espiral, abertura rosada visivel
 # eixo ao longo de X, espira em -X, abertura para +Y (frente)
 # ============================================================
-def build_conch():
+def tidy_normals(*objects) -> None:
+    """Make every closed shell of the given mesh objects wind consistently, facing outwards."""
+    for obj in objects:
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(obj.data)
+        bm.free()
+
+
+def build_conch() -> None:
+    """Conch lying on its side: stepped spiral spire, knobbed shoulder, flared pink lip and short siphon canal.
+
+    Step by step: 1) a lathe along +Y whose radius saws with the angle, which draws the spiral sutures;
+    2) knobs on the shoulder; 3) a wide curled lip plate whose upper face is pink (the aperture side).
+    """
     clear_scene()
     root = make_root("conch")
-    SEG = 10
     verts, faces, fm = [], [], []
-    # eixo ao longo de Y: espira atras (-Y), abertura grande na frente (+Y)
-    # (y, cx, cz, raio_x, raio_z)
-    spec = [(-0.160, 0.000, 0.115, 0.012, 0.012), (-0.135, 0.005, 0.110, 0.032, 0.030),
-            (-0.105, 0.008, 0.105, 0.050, 0.046), (-0.070, 0.010, 0.100, 0.068, 0.060),
-            (-0.030, 0.008, 0.095, 0.084, 0.074), (0.015, 0.004, 0.090, 0.096, 0.082),
-            (0.060, 0.000, 0.088, 0.100, 0.084), (0.100, -0.002, 0.086, 0.094, 0.080),
-            (0.130, -0.004, 0.084, 0.082, 0.072)]
-    rings = [ring_verts((cx, y, cz), (1, 0, 0), (0, 0, 1), rx, rz, SEG,
-                        twist=ri * 0.35, seed=ri * 1.8, amp=0.06)
-             for ri, (y, cx, cz, rx, rz) in enumerate(spec)]
-    tube(verts, faces, fm, rings, SEG,
-         lambda r, i: 0,
-         cap_start=((0.0, -0.168, 0.116), 0, True))
-    # cristas da espiral encostadas no corpo
-    for y, cx, cz, rx, rz in spec[2:7:2]:
-        tube_loop(verts, faces, fm, (cx, y, cz), (1, 0, 0), (0, 0, 1),
-                  rx * 1.01, rz * 1.01, 0.008, 1, path_n=12, tube_n=4, seed=y * 30)
-    # nos no ombro do bojo
-    for x in (-0.068, 0.0, 0.068):
-        bump(verts, faces, fm, (x, 0.030, 0.158), (0.016, 0.015, 0.014), 0)
-    # abertura frontal: labio rosado grosso + cavidade rebaixada com fundo
-    tube_loop(verts, faces, fm, (-0.004, 0.138, 0.084), (1, 0, 0), (0, 0, 1),
-              0.070, 0.058, 0.016, 1, path_n=14, tube_n=5, seed=2.0)
-    cav_rings = []
-    for ri, (cy, rx, rz) in enumerate([(0.132, 0.060, 0.048), (0.102, 0.048, 0.038),
-                                       (0.074, 0.032, 0.025)]):
-        cav_rings.append(ring_verts((-0.004, cy, 0.084), (1, 0, 0), (0, 0, 1),
-                                    rx, rz, 12, twist=ri * 0.15,
-                                    seed=4.0 + ri, amp=0.04))
-    cstarts = tube(verts, faces, fm, cav_rings, 12, lambda r, i: 1, flip=True)
-    cap(verts, faces, fm, cstarts[-1], 12, (-0.004, 0.062, 0.084), 2, flip=False)
-    body = make_mesh(root, "PART_BODY", verts, faces, fm,
-                     ["mat_shell", "mat_shell_pink", "mat_husk_dark"])
-    add_empty(root, "ANCHOR_GRIP", (0.0, 0.02, 0.180))
+    sides, lift_z = 14, 0.090
+    # Base radius along the axis: (s from spire tip to canal end, radius).
+    profile = [(0.0, 0.004), (0.10, 0.024), (0.22, 0.044), (0.34, 0.064), (0.46, 0.086), (0.56, 0.088),
+               (0.68, 0.068), (0.80, 0.043), (0.90, 0.027), (1.0, 0.018)]
+
+    def radius(s: float, a: float) -> float:
+        """Surface radius: the base profile plus a saw tooth that winds four times along the spire."""
+        for (s0, r0), (s1, r1) in zip(profile, profile[1:]):
+            if s <= s1:
+                break
+        base = 0.90 * (r0 + (r1 - r0) * (s - s0) / (s1 - s0))
+        step = (s * 6.5 - a / (2 * math.pi)) % 1.0
+        return base * (1.0 + (0.22 if s < 0.50 else 0.05) * (step - 0.5))
+
+    def surface(s: float, a: float, grow: float = 0.0) -> Vector:
+        """Point on the shell; angle 0 points to +X and 90 degrees to +Z."""
+        r = radius(s, a) + grow
+        return Vector((r * math.cos(a), -0.165 + 0.325 * s, lift_z + r * 0.90 * math.sin(a)))
+
+    rings = [[tuple(surface(i / 34, k * 2 * math.pi / sides)) for k in range(sides)] for i in range(35)]
+    # A pink line follows the suture, so the spiral reads from the game camera.
+    tube(verts, faces, fm, rings, sides, lambda r, i: 1 if r < 17 and (r / 34 * 6.5 - i / sides) % 1.0 < 0.17 else 0,
+         cap_start=((0.0, -0.170, lift_z), 0, True), cap_end=((0.0, 0.166, lift_z), 0, False))
+    # Knobs: closed pyramids on the shoulder (large) and along the spire (small).
+    knobs = [(0.47, math.radians(d), 0.026) for d in (35, 70, 105, 140, 175)]
+    knobs += [(0.32, math.radians(d), 0.016) for d in (50, 115, 180)] + [(0.20, math.radians(90), 0.011)]
+    for s, a, size in knobs:
+        start = len(faces)
+        base = len(verts)
+        foot = [surface(s - size, a, -0.004), surface(s, a + size * 9, -0.004), surface(s + size, a, -0.004),
+                surface(s, a - size * 9, -0.004)]
+        verts.extend(tuple(p) for p in foot + [surface(s, a, size)])
+        faces.append((base, base + 1, base + 2, base + 3))
+        faces.extend((base + i, base + (i + 1) % 4, base + 4) for i in range(4))
+        fm.extend([0] * 5)
+    # Flared lip on the camera side: rows along the body, three points from the root to the curled edge.
+    rows = []
+    for i, (s, width) in enumerate(((0.44, 0.008), (0.50, 0.062), (0.58, 0.092), (0.66, 0.090), (0.74, 0.070),
+                                    (0.82, 0.042), (0.90, 0.010))):
+        root_p = surface(s, math.radians(12), -0.006)
+        wave = 0.006 * (i % 2)
+        rows.append([root_p, root_p + Vector((width * 0.62 + wave, 0.0, -width * 0.02)),
+                     root_p + Vector((width * 1.05 + wave, 0.004, width * 0.14))])
+    start, base = len(faces), len(verts)
+    n = len(rows)
+    for layer in (0.0045, -0.0045):
+        verts.extend(tuple(p + Vector((0, 0, layer))) for row in rows for p in row)
+    for i in range(n - 1):
+        for j in range(2):
+            a, b, c, d = base + i * 3 + j, base + i * 3 + j + 1, base + i * 3 + j + 4, base + i * 3 + j + 3
+            faces.append((a, b, c, d))
+            fm.append(1)
+            faces.append(tuple(v + n * 3 for v in (a, d, c, b)))
+            fm.append(0)
+    edge = [base + j for j in (0, 1, 2)] + [base + i * 3 + 2 for i in range(1, n)]
+    edge += [base + (n - 1) * 3 + j for j in (1, 0)] + [base + i * 3 for i in range(n - 2, 0, -1)]
+    for a, b in zip(edge, edge[1:] + edge[:1]):
+        faces.append((b, a, a + n * 3, b + n * 3))
+        fm.append(1)
+    body = make_mesh(root, "PART_BODY", verts, faces, fm, ["mat_shell", "mat_shell_pink"])
+    tidy_normals(body)
+    add_empty(root, "ANCHOR_GRIP", (0.0, 0.0, 0.180))
     finish_object(root, "conch", [body], (0, 0, 0.09), 0.50)
 
 # ============================================================
@@ -652,7 +695,8 @@ def build_egg_nest():
     root = make_root("egg_nest")
     verts, faces, fm = [], [], []
     # base do ninho: tigela baixa de capim com interior
-    outer = [(0.060, 0.002), (0.150, 0.018), (0.205, 0.055), (0.225, 0.105)]
+    # Flat base exactly on the ground.
+    outer = [(0.085, 0.0), (0.150, 0.018), (0.205, 0.055), (0.225, 0.105)]
     orings = []
     for ri, (r, z) in enumerate(outer):
         ring = ring_verts((0, 0, z), (1, 0, 0), (0, 1, 0), r, r * 0.95, 13,
@@ -661,7 +705,7 @@ def build_egg_nest():
             ring = [(x, y, z + 0.016 * math.sin(i * 2.7)) for i, (x, y, z) in enumerate(ring)]
         orings.append(ring)
     ostarts = tube(verts, faces, fm, orings, 13, lambda r, i: 0, flip=True)
-    cap(verts, faces, fm, ostarts[0], 13, (0.004, -0.003, -0.001), 0, flip=True)
+    cap(verts, faces, fm, ostarts[0], 13, (0.004, -0.003, 0.0), 0, flip=True)
     inner = [(0.205, 0.100), (0.165, 0.068), (0.100, 0.052)]
     irings = [ring_verts((0, 0, z), (1, 0, 0), (0, 1, 0), r, r * 0.95, 13,
                          twist=0.6 - ri * 0.2, seed=7.0 + ri, amp=0.07)
@@ -711,9 +755,11 @@ def build_egg_nest():
                  (math.cos(a) * r * 0.97, math.sin(a) * r * 0.97, z), (0.007, 0.007, 0.005), 1)
         egg = make_mesh(root, f"PART_UNIT_0{idx + 1}", verts, faces, fm,
                         ["mat_egg", "mat_egg_spot"])
+        # The tilt is baked into the mesh: a rotated node made box based checks read the egg below the ground.
+        egg.data.transform(Euler((tilt, tilt * 0.6, idx * 1.2)).to_matrix().to_4x4())
         egg.location = (ex, ey, 0.022)
-        egg.rotation_euler = (tilt, tilt * 0.6, idx * 1.2)
         eggs.append(egg)
+    tidy_normals(nest, *eggs)
     add_empty(root, "ANCHOR_REACH", (0.0, 0.0, 0.190))
     add_empty(root, "ANCHOR_APPROACH", (0.0, 0.42, 0.0), (-90, 0, 0))
     finish_object(root, "egg_nest", [nest] + eggs, (0, 0, 0.08), 0.68)
@@ -949,52 +995,67 @@ def build_sailcloth():
 # ============================================================
 # blanket_scrap (0,7 x 0,55 x 0,10) - cobertor azul dobrado, listra
 # ============================================================
-def build_blanket_scrap():
+def build_blanket_scrap() -> None:
+    """Blue blanket folded once: bottom layer, round fold at the back, wrinkled top layer with one corner turned up.
+
+    Step by step: 1) a (y, z) path follows the cloth from the front edge, around the fold and forward again;
+    2) each of nine columns across X bends that path with its own wrinkles; 3) the two faces are the path
+    offset along its normal, and walls close the rim; 4) two pale stripes and a frayed fringe.
+    """
     clear_scene()
     root = make_root("blanket_scrap")
     verts, faces, fm = [], [], []
-    # camada de baixo, macia e irregular
-    def slab(cx, cy, w, d, zbase, thick, seed):
-        NROWS, NCOLS = 5, 7
-        rows = []
-        for r in range(NROWS):
-            row = []
-            for c in range(NCOLS):
-                x = cx - w / 2 + w * c / (NCOLS - 1)
-                y = cy - d / 2 + d * r / (NROWS - 1)
-                edge = min(c, NCOLS - 1 - c, r, NROWS - 1 - r)
-                z = (zbase + thick * min(1.0, 0.35 + edge * 0.45)
-                     + 0.008 * math.sin(seed + c * 2.1 + r * 2.8))
-                row.append((x, y, z))
-            rows.append(row)
-        return rows
-    grid_solid(verts, faces, fm, slab(0.0, 0.0, 0.70, 0.55, 0.004, 0.042, 1.0),
-               0.038, 0)
-    # camada dobrada por cima, deslocada
-    grid_solid(verts, faces, fm, slab(-0.045, 0.035, 0.58, 0.44, 0.046, 0.040, 4.0),
-               0.036, 0)
-    # listra clara grossa atravessando a dobra (segue a superficie)
-    stripe_rows = []
-    for r in range(3):
-        row = []
-        for c in range(8):
-            x = -0.045 - 0.27 + 0.54 * c / 7
-            y = 0.115 + 0.045 * r
-            edge = min(c, 7 - c)
-            z = 0.046 + 0.040 * min(1.0, 0.35 + edge * 0.45) + 0.005 \
-                + 0.008 * math.sin(4.0 + c * 2.1 + (r + 3) * 2.8)
-            row.append((x, y, z))
-        stripe_rows.append(row)
-    grid_solid(verts, faces, fm, stripe_rows, 0.007, 1)
-    # franja desfiada na borda da frente
-    for k in range(7):
-        x = -0.27 + k * 0.09
-        arc_tube(verts, faces, fm,
-                 [(x, 0.262, 0.028), (x + 0.012 * math.sin(k * 3.0), 0.312, 0.018),
-                  (x + 0.020 * math.sin(k * 2.0), 0.345, 0.010)],
-                 0.008, 4, 2 if k % 2 else 0, seed=k * 1.7)
-    body = make_mesh(root, "PART_BODY", verts, faces, fm,
-                     ["mat_cloth_blue", "mat_cloth", "mat_fiber"])
+    thick, bend = 0.022, 0.034
+    low = thick / 2
+    # Path points (y, z): bottom layer, half circle fold, top layer descending onto the bottom one.
+    path = [(0.262, low), (0.13, low), (-0.02, low), (-0.17, low)]
+    path += [(-0.215 - bend * math.sin(a), low + bend * (1 - math.cos(a)))
+             for a in (math.radians(d) for d in (0, 45, 90, 135, 180))]
+    path += [(-0.12, low + 0.056), (-0.02, low + 0.040), (0.07, low + 0.030), (0.14, low + 0.024)]
+    normals = []
+    for i in range(len(path)):
+        a, b = Vector(path[max(i - 1, 0)]), Vector(path[min(i + 1, len(path) - 1)])
+        t = (b - a).normalized()
+        normals.append((t.y, -t.x))
+    columns = [-0.35 + 0.0875 * c for c in range(9)]
+    sheets = ([], [])
+    for c, x in enumerate(columns):
+        for i, ((y, z), (ny, nz)) in enumerate(zip(path, normals)):
+            top_layer = i >= 8
+            wrinkle = 0.007 * math.sin(c * 2.3 + i * 1.7) if i not in (0, 1, 2, 3) else 0.0015 * (1 + math.sin(c * 2.1 + i))
+            # The right hand corner of the top layer is pulled back and curls up.
+            pull = max(0.0, (x - 0.08) / 0.27) if top_layer else 0.0
+            yy = y - pull * (0.20 if i == len(path) - 1 else 0.07 if i == len(path) - 2 else 0.0)
+            yy += 0.010 * math.sin(c * 1.9 + i) * (i in (0, len(path) - 1))
+            zz = z + (wrinkle if top_layer or 3 < i < 9 else wrinkle)
+            zz += pull * (0.045 if i == len(path) - 1 else 0.012 if i == len(path) - 2 else 0.0)
+            for side, sheet in zip((1, -1), sheets):
+                sheet.append(len(verts))
+                verts.append((x + 0.006 * math.sin(i * 2.6) * (c in (0, 8)), yy + side * ny * thick / 2,
+                              max(zz + side * nz * thick / 2, 0.0)))
+    rows = len(path)
+    top, under = sheets
+    for c in range(len(columns) - 1):
+        for i in range(rows - 1):
+            a, b, d, e = c * rows + i, (c + 1) * rows + i, (c + 1) * rows + i + 1, c * rows + i + 1
+            mat = 1 if c in (1, 6) else 0
+            faces.append((top[a], top[b], top[d], top[e]))
+            faces.append((under[a], under[e], under[d], under[b]))
+            fm.extend([mat, mat])
+    last = len(columns) - 1
+    rim = [(0, i) for i in range(rows)] + [(c, rows - 1) for c in range(1, last + 1)]
+    rim += [(last, i) for i in range(rows - 2, -1, -1)] + [(c, 0) for c in range(last - 1, 0, -1)]
+    ids = [c * rows + i for c, i in rim]
+    for a, b in zip(ids, ids[1:] + ids[:1]):
+        faces.append((top[b], top[a], under[a], under[b]))
+        fm.append(0)
+    # Frayed fringe on the front edge of the bottom layer.
+    for k in range(8):
+        x = -0.31 + k * 0.088
+        arc_tube(verts, faces, fm, [(x, 0.255, 0.014), (x + 0.012 * math.sin(k * 3.0), 0.300, 0.010),
+                                    (x + 0.022 * math.sin(k * 2.0), 0.335, 0.008)], 0.007, 4, 2 if k % 2 else 0, seed=k * 1.7)
+    body = make_mesh(root, "PART_BODY", verts, faces, fm, ["mat_cloth_blue", "mat_cloth", "mat_fiber"])
+    tidy_normals(body)
     add_empty(root, "ANCHOR_GRIP", (0.0, -0.20, 0.100))
     finish_object(root, "blanket_scrap", [body], (0, 0, 0.05), 0.95)
 

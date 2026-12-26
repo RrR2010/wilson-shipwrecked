@@ -11,9 +11,11 @@ Flat shading, sem textura/UV/vertex color, ate 4 materiais por objeto.
 Semente fixa: irregularidade deterministica (senos e listas), sem random.
 """
 import bpy
+import bmesh  # after bpy: with the pip module it only exists once bpy is loaded
 import math
 import os
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 CAM_DIR = Vector((0.62, 0.86, 0.74))  # ortografica 3/4, elevacao ~35 graus
@@ -318,6 +320,47 @@ def build_hatchet():
 # ============================================================
 # driftwood (1,1 x 0,22 x 0,2 m, 150-400 tri)
 # ============================================================
+def tidy_normals(*objects) -> None:
+    """Make every closed shell of the given mesh objects wind consistently, facing outwards."""
+    for obj in objects:
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(obj.data)
+        bm.free()
+
+
+def add_cracks(verts: list, faces: list, fm: list) -> None:
+    """Long dark splits following the driftwood surface (closed wedges, so they read from the game camera).
+
+    Step by step: 1) ray cast from the log axis outwards along each crack; 2) build a triangular section that
+    is widest in the middle, its two lips just above the bark and its keel buried.
+    """
+    tree = BVHTree.FromPolygons([Vector(v) for v in verts], faces)
+    # (start x, end x, angle around the log in degrees: 90 is the top, 0 the +Y side, largest width)
+    for x0, x1, degrees, width in ((-0.50, -0.14, 72, 0.015), (-0.20, 0.30, 112, 0.012), (0.05, 0.40, 45, 0.016),
+                                   (0.28, 0.54, 95, 0.011), (-0.46, -0.24, 25, 0.010), (-0.05, 0.18, 70, 0.008)):
+        points = []
+        for i in range(7):
+            x = x0 + (x1 - x0) * i / 6
+            a = math.radians(degrees + 5 * math.sin(i * 2.7 + x0 * 20))
+            out = Vector((0, math.cos(a), math.sin(a)))
+            hit, normal, _, _ = tree.ray_cast(Vector((x, 0, 0.095)), out)
+            points.append((hit, normal))
+        base = len(verts)
+        for i, (p, n) in enumerate(points):
+            side = n.cross(Vector((1, 0, 0))).normalized() * width / 2 * (0.15 + math.sin(math.pi * i / 6))
+            verts.extend([tuple(p + n * 0.0035 - side), tuple(p + n * 0.0035 + side), tuple(p - n * 0.012)])
+        first = len(faces)
+        faces.append((base, base + 2, base + 1))
+        for i in range(6):
+            for j in range(3):
+                a, b = base + i * 3 + j, base + i * 3 + (j + 1) % 3
+                faces.append((a, b, b + 3, a + 3))
+        faces.append((base + 18, base + 19, base + 20))
+        fm.extend([1] * (len(faces) - first))
+
+
 def build_driftwood():
     clear_scene()
     root = make_root("driftwood")
@@ -348,8 +391,10 @@ def build_driftwood():
     # lascas nas pontas
     bump(verts, faces, fm, (-0.52, -0.05, 0.13), (0.05, 0.02, 0.03), 0)
     bump(verts, faces, fm, (0.50, 0.06, 0.05), (0.045, 0.018, 0.025), 1)
+    add_cracks(verts, faces, fm)
     body = make_mesh(root, "PART_BODY", verts, faces, fm,
                      ["mat_wood_bleached", "mat_wood_dark", "mat_wood_cut"])
+    tidy_normals(body)
     add_empty(root, "ANCHOR_GRIP", (-0.25, 0.0, 0.20))
     add_empty(root, "ANCHOR_GRIP_02", (0.25, 0.0, 0.20))
     add_empty(root, "SOCKET_ATTACHMENT_01", (-0.56, 0.01, 0.085), (0, -90, 0))

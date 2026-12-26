@@ -5,8 +5,10 @@ Modelled by Muse (Meta), outside the repository, from a self contained prompt, i
 ## Checked on arrival (GLB)
 - Ten assets with the names, anchors, sockets and separate parts asked (two eggs, four roots, two drops, water in the bowl and the gourd); up to four named materials; no texture or animation.
 
-## To adjust (seen in the lineup)
-- `conch` reads more as a roll than as a spiral shell.
-- `blanket_scrap` reads as stacked flat slabs.
-- `egg_nest` sits 7 mm below the ground.
+## Adjusted (states and assembly batch)
+- `conch`: rebuilt with a spiral spire, shoulder knobs and a flared pink lip; now two materials, about 0.27 x 0.34 x 0.17 m.
+- `blanket_scrap`: rebuilt as one folded cloth with a round fold, wrinkles and a turned corner.
+- `egg_nest`: flat base on the ground; egg tilt baked into the meshes (the rotated nodes made box based checks
+  read 4 to 10 mm below the ground; the vertices themselves were not below it).
+- The egg speckles are still open shells, as before.
 - Godot import not tested.
