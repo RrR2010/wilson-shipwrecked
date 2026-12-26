@@ -27,8 +27,10 @@ const CONCEALS: StringName = &"conceals"
 const BINDS_PART: StringName = &"binds_part"
 ## The two are in contact: water and blows pass between them.
 const TOUCHES: StringName = &"touches"
+## The subject lies over the object: one that can cover keeps off it what falls.
+const SHELTERS: StringName = &"shelters"
 const TRAITS: Array[StringName] = [
-	LOCATION, STORED, PLACE, POSSESSION, IN_HAND, EXCLUSIVE_INVENTORY, BOUND, SEEN_WITH_OTHER_END, CONCEALS, BINDS_PART, TOUCHES,
+	LOCATION, STORED, PLACE, POSSESSION, IN_HAND, EXCLUSIVE_INVENTORY, BOUND, SEEN_WITH_OTHER_END, CONCEALS, BINDS_PART, TOUCHES, SHELTERS,
 ]
 
 var id: StringName

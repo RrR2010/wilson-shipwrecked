@@ -5,6 +5,7 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const WorldRelation = preload("res://src/domain/world/world_relation.gd")
+const ChangeLog = preload("res://src/domain/core/change_log.gd")
 const RelationTraversalResult = preload("res://src/domain/world/relation_traversal_result.gd")
 
 ## Authoritative relation store plus reconstructible indexes.
@@ -18,6 +19,7 @@ var _incoming: Dictionary = {}
 var _by_type: Dictionary = {}
 ## Not saved: tells a cache of this run that relations changed.
 var _revision := 0
+var _log := ChangeLog.new()
 
 
 func add_relation(relation: WorldRelation) -> MutationResult:
@@ -27,7 +29,7 @@ func add_relation(relation: WorldRelation) -> MutationResult:
 		return MutationResult.failure(&"duplicate_relation", ["Relation already exists: %s" % relation.sort_key()])
 	_relations_by_key[relation_key] = relation
 	_index_relation(relation)
-	_revision += 1
+	_changed(relation)
 	return MutationResult.success(&"relation_added", relation)
 
 
@@ -39,7 +41,7 @@ func remove_relation(relation: WorldRelation) -> MutationResult:
 	var stored: WorldRelation = _relations_by_key[relation_key]
 	_relations_by_key.erase(relation_key)
 	_unindex_relation(stored)
-	_revision += 1
+	_changed(stored)
 	return MutationResult.success(&"relation_removed", stored)
 
 
@@ -49,6 +51,17 @@ func get_relation(relation_key: StringName):
 
 func revision() -> int:
 	return _revision
+
+
+## Both ends of the relations made and undone.
+func change_log() -> ChangeLog:
+	return _log
+
+
+func _changed(relation: WorldRelation) -> void:
+	_revision += 1
+	_log.note(relation.subject)
+	_log.note(relation.object)
 
 
 func relation_count() -> int:
@@ -64,8 +77,12 @@ func relations() -> Array:
 func find_relations(relation_type: DomainId = null, subject: RuntimeWorldRef = null, object: RuntimeWorldRef = null) -> Array:
 	if relation_type != null:
 		relation_type.assert_kind(DomainId.Kind.RELATION_TYPE)
+	# Most things are at neither end of anything, and this is read many times a step.
+	if (subject != null and not _outgoing.has(subject.key())) or (object != null and not _incoming.has(object.key())):
+		return []
 	var candidate_keys: Array = _select_candidate_keys(relation_type, subject, object)
-	candidate_keys.sort_custom(_less_string_name)
+	if candidate_keys.size() > 1:
+		candidate_keys.sort_custom(_less_string_name)
 	var result: Array = []
 	for relation_key in candidate_keys:
 		var relation: WorldRelation = _relations_by_key.get(relation_key)

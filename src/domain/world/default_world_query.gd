@@ -274,6 +274,21 @@ func get_runtime_place(subject):
 			return null
 
 
+## How much the place a subject is in keeps off of what falls, by the name of the
+## weather condition or of the protection; 0 in the open.
+func roof_share(subject, kind: StringName) -> float:
+	var place_id = get_runtime_place(subject)
+	var place = null if place_id == null else _content.get_place_definition(place_id)
+	return 0.0 if place == null else place.shelters.get(kind, 0.0)
+
+
+## What follows from a thing's parts, or null for one not described by them.
+func composition_of(subject):
+	var entity = _entities.get_entity(subject.id) if subject.kind == RuntimeWorldRef.Kind.ENTITY else null
+	var definition = null if entity == null else _content.get_entity_definition(entity.type_id)
+	return null if definition == null else definition.composition
+
+
 func get_runtime_point(subject):
 	assert(subject != null, "get_runtime_point requires RuntimeWorldRef")
 	match subject.kind:

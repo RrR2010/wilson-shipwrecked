@@ -4,7 +4,7 @@
 		{"id": "carried_by", "priority": 20, "traits": ["location", "stored", "possession", "exclusive_inventory", "bound", "seen_with_other_end", "touches"]},
 		{"id": "attached_to", "priority": 30, "traits": ["location", "stored", "bound", "seen_with_other_end", "binds_part", "touches"]},
 		{"id": "inside", "priority": 40, "traits": ["location", "stored", "exclusive_inventory", "bound", "conceals", "touches"]},
-		{"id": "on_top_of", "priority": 50, "traits": ["location", "stored", "seen_with_other_end", "touches"]},
+		{"id": "on_top_of", "priority": 50, "traits": ["location", "stored", "seen_with_other_end", "touches", "shelters"]},
 		{"id": "at_place", "priority": 60, "traits": ["location", "place"]}
 	]
 }

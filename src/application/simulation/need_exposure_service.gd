@@ -38,6 +38,7 @@ func rates(base: Dictionary) -> Dictionary:
 	var recovery := {}
 	for definition in definitions:
 		var strength := clampf(float(weather.conditions.get(definition.condition_id, 0.0)), 0.0, 1.0)
+		strength *= 1.0 - _world.roof_share(RuntimeWorldRef.wilson(), definition.condition_id)
 		if strength > 0.0 and not _shielded(definition.unless_capability):
 			exposed[definition.need_id] = true
 			result[definition.need_id] = float(result.get(definition.need_id, 0.0)) + definition.per_second * strength

@@ -19,6 +19,10 @@ static func problems(knowledge: Array, content) -> Array[String]:
 	var diagnostics: Array[String] = []
 	for known in knowledge:
 		var action = content.get_action_definition(DomainId.action(known["action"]))
+		if known.get("quality", &"") != &"":
+			if action == null or not action.roles.has(known["role"]) or content.composition == null or content.composition.quality(known["quality"]) == null:
+				diagnostics.append("Knowledge of harm names no authored action, role or quality: %s %s %s" % [known["action"], known["role"], known["quality"]])
+			continue
 		if action == null or not content.need_set().has(known["need"]) \
 				or (known["role"] != &"" and not action.roles.has(known["role"])):
 			diagnostics.append("Knowledge names no authored action, role or need: %s %s %s" % [known["action"], known["role"], known["need"]])
@@ -35,6 +39,12 @@ static func problems(knowledge: Array, content) -> Array[String]:
 ## the act itself stands for.
 static func hunches(knowledge: Array, content) -> Array:
 	return knowledge.map(func(known):
+		if known.get("quality", &"") != &"":
+			return {
+				"action": known["action"], "effect": ExperienceLedger.HURTS,
+				"cue": FeatureCues.label(known["role"], content.composition.quality(known["quality"]).property_id.value),
+				"weight": known["confidence"], "size": known["expected_relief"],
+			}
 		var action = content.get_action_definition(DomainId.action(known["action"]))
 		var cue := "act"
 		if known["property"] != &"":

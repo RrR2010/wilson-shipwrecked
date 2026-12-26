@@ -170,3 +170,9 @@ world_truth_belief_reconciliation_test
 refused_attempt_test
 perceived_bands_test
 island_conversion_test
+breaking_test
+decay_test
+smell_test
+struck_things_test
+animal_life_test
+cover_test

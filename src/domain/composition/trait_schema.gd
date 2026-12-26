@@ -20,9 +20,9 @@ const MATERIAL := {
 	&"shine": UNIT,
 }
 ## Yes/no marks of a material; one left out is a no.
-const MATERIAL_MARKS: Array[StringName] = [&"granular", &"food", &"dissolves", &"rusts"]
+const MATERIAL_MARKS: Array[StringName] = [&"granular", &"food", &"dissolves", &"rusts", &"ripens"]
 ## What is worked out of an object's parts (ObjectComposition).
-const DERIVED := {&"rigid": TYPE_BOOL, &"bend": TYPE_FLOAT, &"weight": TYPE_FLOAT, &"volume": TYPE_FLOAT}
+const DERIVED := {&"rigid": TYPE_BOOL, &"bend": TYPE_FLOAT, &"weight": TYPE_FLOAT, &"volume": TYPE_FLOAT, &"joins": TYPE_BOOL}
 
 const SIZES: Array[StringName] = [&"S", &"M", &"L"]
 ## How much room a part of each size takes, in volumes of a small one.

@@ -28,6 +28,7 @@
 		{"id": "leaf", "family": "plant", "traits": {"density": 0.1, "hardness": 0.1, "toughness": 0.2, "flexibility": 0.9, "absorbency": 0.1, "watertight": 0.7, "breaks": "tears", "shine": 0.0}},
 		{"id": "fiber", "family": "plant", "traits": {"density": 0.2, "hardness": 0.1, "toughness": 0.7, "flexibility": 1.0, "absorbency": 0.5, "watertight": 0.1, "breaks": "tears", "shine": 0.0}},
 		{"id": "husk", "family": "plant", "traits": {"density": 0.2, "hardness": 0.35, "toughness": 0.6, "flexibility": 0.3, "absorbency": 0.5, "watertight": 0.8, "breaks": "cracks", "shine": 0.0}},
+		{"id": "green_husk", "family": "plant", "traits": {"density": 0.2, "hardness": 0.35, "toughness": 0.6, "flexibility": 0.3, "absorbency": 0.5, "watertight": 0.8, "breaks": "cracks", "shine": 0.0, "ripens": true}},
 		{"id": "flesh", "family": "food", "traits": {"density": 0.5, "hardness": 0.1, "toughness": 0.15, "flexibility": 0.4, "absorbency": 0.2, "watertight": 0.5, "breaks": "squashes", "shine": 0.0, "food": true}},
 		{"id": "fungus", "family": "food", "traits": {"density": 0.2, "hardness": 0.1, "toughness": 0.1, "flexibility": 0.4, "absorbency": 0.5, "watertight": 0.2, "breaks": "squashes", "shine": 0.0, "food": true}},
 		{"id": "meat", "family": "food", "traits": {"density": 0.5, "hardness": 0.1, "toughness": 0.3, "flexibility": 0.6, "absorbency": 0.2, "watertight": 0.6, "breaks": "squashes", "shine": 0.0, "food": true}},
@@ -53,17 +54,20 @@
 		{"id": "wax", "family": "other", "traits": {"density": 0.4, "hardness": 0.15, "toughness": 0.3, "flexibility": 0.3, "absorbency": 0.0, "watertight": 1.0, "breaks": "crumbles", "shine": 0.0}}
 	],
 	"state_axes": [
-		{"id": "moisture", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"absorbency": {"min": 0.05}}}, "capacity": "absorbency", "bands": [{"id": "dry", "from": 0}, {"id": "damp", "from": 0.3}, {"id": "soaked", "from": 0.8, "emits": [{"stimulus": "soaked_through", "strength": 1.0}]}], "perceived_by": ["look", "handle"], "on_split": "share", "changes_over_time": true}
+		{"id": "moisture", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"absorbency": {"min": 0.05}}}, "capacity": "absorbency", "bands": [{"id": "dry", "from": 0}, {"id": "damp", "from": 0.3}, {"id": "soaked", "from": 0.8, "emits": [{"stimulus": "soaked_through", "strength": 1.0}]}], "perceived_by": ["look", "handle"], "on_split": "share", "changes_over_time": true},
+		{"id": "decay", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"food": true}}, "bands": [{"id": "fresh", "from": 0, "gives_off": [{"stimulus": "smell", "strength": 0.3, "qualities": ["food"]}]}, {"id": "stale", "from": 0.4, "gives_off": [{"stimulus": "smell", "strength": 0.5, "qualities": ["food"]}]}, {"id": "rotten", "from": 0.7, "gives_off": [{"stimulus": "smell", "strength": 0.6, "qualities": ["food"]}, {"stimulus": "smell", "strength": 0.9, "qualities": ["rotten"]}]}, {"id": "gone", "from": 0.99, "emits": [{"stimulus": "rotted_through", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true},
+		{"id": "ripeness", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"ripens": true}}, "bands": [{"id": "green", "from": 0}, {"id": "turning", "from": 0.7}, {"id": "dry", "from": 0.99, "emits": [{"stimulus": "ripened", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true}
 	],
 	"affordances": [
 		{"id": "graspable", "perceived_by": "look", "when": [{"form": {"axis": ["compact", "flat", "long"]}, "derived": {"weight": {"max": 4}}, "size": {"max": "M"}}, {"form": {"axis": ["compact", "flat", "long"], "thinness": {"min": 0.95}}, "derived": {"weight": {"max": 4}}}]},
-		{"id": "container", "perceived_by": "look", "when": {"form": {"cavity": {"min": 0.4}}}},
+		{"id": "container", "perceived_by": "look", "when": {"form": {"cavity": {"min": 0.4}, "mouth": ["none", "wide", "narrow"]}}},
 		{"id": "liquid_container", "when": {"form": {"cavity": {"min": 0.4}, "mouth": ["wide", "narrow"], "gaps": {"max": 0.1}}, "material": {"watertight": {"min": 0.6}}}},
-		{"id": "covering", "perceived_by": "look", "when": {"form": {"axis": "flat", "edge": {"max": 0.4}}, "size": {"min": "M"}}},
+		{"id": "covering", "perceived_by": "look", "when": {"form": {"axis": "flat", "edge": {"max": 0.4}}, "size": {"min": "M"}, "derived": {"rigid": false}}},
+		{"id": "keeps_off", "when": {"form": {"axis": "flat", "edge": {"max": 0.4}}, "size": {"min": "M"}}},
 		{"id": "structural_member", "perceived_by": "look", "when": {"form": {"axis": ["long", "flat"], "cavity": {"max": 0.39}, "edge": {"max": 0.4}}, "size": {"min": "M"}, "derived": {"rigid": true, "weight": {"max": 8}}}},
 		{"id": "binding_component", "perceived_by": "look", "when": {"form": {"axis": "long"}, "material": {"toughness": {"min": 0.5}}, "derived": {"bend": {"min": 0.35}}}},
-		{"id": "impact_surface", "perceived_by": "look", "when": [{"form": {"edge": {"max": 0.4}, "cavity": {"max": 0.39}}, "material": {"hardness": {"min": 0.5}, "toughness": {"min": 0.6}}, "derived": {"rigid": true, "weight": {"min": 0.5}}}, {"form": {"edge": {"max": 0.4}, "axis": "long"}, "material": {"hardness": {"min": 0.5}, "toughness": {"min": 0.6}}, "derived": {"rigid": true, "weight": {"min": 0.5}}}]},
-		{"id": "receives_impact", "perceived_by": "look", "when": [{"form": {"cavity": {"min": 0.4}}, "derived": {"rigid": true}}, {"material": {"toughness": {"max": 0.45}, "breaks": ["cracks", "shatters", "crumbles"]}, "derived": {"rigid": true}}]},
+		{"id": "impact_surface", "perceived_by": "look", "when": [{"form": {"axis": ["compact", "flat", "long"], "edge": {"max": 0.4}, "cavity": {"max": 0.39}}, "material": {"hardness": {"min": 0.5}, "toughness": {"min": 0.6}}, "derived": {"rigid": true, "weight": {"min": 0.5}}}, {"form": {"edge": {"max": 0.4}, "axis": "long"}, "material": {"hardness": {"min": 0.5}, "toughness": {"min": 0.6}}, "derived": {"rigid": true, "weight": {"min": 0.5}}}]},
+		{"id": "receives_impact", "perceived_by": "look", "when": [{"form": {"cavity": {"min": 0.4}}, "derived": {"rigid": true}}, {"form": {"axis": ["compact", "flat", "long"]}, "material": {"toughness": {"max": 0.45}, "breaks": ["cracks", "shatters", "crumbles"]}, "derived": {"rigid": true}}]},
 		{"id": "cutting_edge", "perceived_by": "look", "when": {"form": {"edge": {"min": 0.6}}, "material": {"hardness": {"min": 0.5}}}},
 		{"id": "piercing_tip", "when": {"form": {"point": {"min": 0.6}}, "material": {"hardness": {"min": 0.4}}}},
 		{"id": "absorbent", "perceived_by": "handle", "when": {"material": {"absorbency": {"min": 0.5}}}, "blocked_by": {"moisture": ["soaked"]}},
@@ -72,15 +76,28 @@
 		{"id": "work_surface", "when": {"form": {"flatness": {"min": 0.8}}, "size": {"min": "M"}, "derived": {"rigid": true}}},
 		{"id": "stackable", "when": {"form": {"axis": ["compact", "flat"], "flatness": {"min": 0.8}}, "derived": {"rigid": true}}},
 		{"id": "rolls", "when": [{"form": {"roll": {"min": 0.6}}, "derived": {"rigid": true}}, {"form": {"roll": {"min": 0.6}}, "material": {"toughness": {"min": 0.8}}}]},
+		{"id": "brittle", "when": {"material": {"breaks": "shatters", "toughness": {"max": 0.4}}, "form": {"axis": ["compact", "flat", "long"]}}},
 		{"id": "floats", "when": [{"material": {"density": {"max": 0.4}}}, {"form": {"cavity": {"min": 0.4}, "mouth": ["none", "wide", "narrow"], "gaps": {"max": 0.1}}, "material": {"watertight": {"min": 0.8}}}]},
 		{"id": "wearable", "when": {"form": {"cavity": {"min": 0.4}}, "size": "S", "derived": {"bend": {"min": 0.35}}}}
 	],
+	"qualities": [
+		{"id": "food", "sense": "smell"},
+		{"id": "rotten", "sense": "smell"}
+	],
 	"stimuli": [
+		{"id": "smell", "channel": "area", "unit": "per_second", "reach": 15, "into_closed": 0.1},
 		{"id": "rain_water", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 0, "with": 1}], "protection": "rain", "into_closed": 0},
 		{"id": "dry_air", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 1, "with": 0}, {"condition": "dry", "without": 1, "with": 2}], "into_closed": 0.25},
 		{"id": "seeping", "channel": "contact", "unit": "per_second"},
 		{"id": "shaking_out", "channel": "contact", "unit": "once"},
-		{"id": "soaked_through", "channel": "contact", "unit": "once"}
+		{"id": "soaked_through", "channel": "contact", "unit": "once"},
+		{"id": "impact", "channel": "contact", "unit": "once"},
+		{"id": "fall", "channel": "contact", "unit": "once"},
+		{"id": "jolt", "channel": "contact", "unit": "once"},
+		{"id": "poured_over", "channel": "contact", "unit": "once"},
+		{"id": "passing_time", "channel": "exposure", "unit": "per_second", "conditions": [], "into_closed": 1},
+		{"id": "rotted_through", "channel": "contact", "unit": "once"},
+		{"id": "ripened", "channel": "contact", "unit": "once"}
 	],
 	"effects": [
 		{"id": "soak", "operation": "change_state", "parameters": {"axis": {"default": "moisture"}, "amount": {"default": 0.015, "min": 0, "max": 0.1}}},
@@ -88,13 +105,42 @@
 		{"id": "seep", "operation": "transfer", "parameters": {"axis": {"default": "moisture"}, "rate": {"default": 0.02, "min": 0, "max": 1}}},
 		{"id": "shake_off", "operation": "change_state", "parameters": {"axis": {"default": "moisture"}, "amount": {"default": -0.3, "min": -1, "max": 0}}},
 		{"id": "fall_apart", "operation": "remove", "parameters": {}, "event": "fell_apart", "event_traits": ["gradual", "destroys"], "perceived_by": ["look"]},
-		{"id": "shatter", "operation": "split", "parameters": {"pieces": {"default": 3, "min": 2, "max": 4}, "piece_form": {"default": "shard"}, "releases_contents": {"default": true}}, "event": "thing_shattered", "event_traits": ["sudden", "destroys", "loud"], "perceived_by": ["look", "hear"]}
+		{"id": "shatter", "operation": "split", "parameters": {"pieces": {"default": 3, "min": 2, "max": 4}, "piece_form": {"default": "shard"}, "bits_form": {"default": "heap"}, "releases_contents": {"default": true}}, "event": "thing_shattered", "event_traits": ["sudden", "destroys", "loud"], "perceived_by": ["look", "hear"]},
+		{"id": "crack_into_plates", "operation": "split", "parameters": {"pieces": {"default": 3, "min": 2, "max": 4}, "piece_form": {"default": "plate"}, "bits_form": {"default": "heap"}, "releases_contents": {"default": true}}, "event": "thing_cracked", "event_traits": ["sudden", "destroys", "loud"], "perceived_by": ["look", "hear"]},
+		{"id": "crack_into_bowls", "operation": "split", "parameters": {"pieces": {"default": 3, "min": 2, "max": 4}, "piece_form": {"default": "bowl"}, "bits_form": {"default": "heap"}, "releases_contents": {"default": true}}, "event": "thing_cracked", "event_traits": ["sudden", "destroys", "loud"], "perceived_by": ["look", "hear"]},
+		{"id": "crack_into_chunks", "operation": "split", "parameters": {"pieces": {"default": 3, "min": 2, "max": 4}, "piece_form": {"default": "chunk"}, "bits_form": {"default": "heap"}, "releases_contents": {"default": true}}, "event": "thing_cracked", "event_traits": ["sudden", "destroys", "loud"], "perceived_by": ["look", "hear"]},
+		{"id": "crumble", "operation": "split", "parameters": {"pieces": {"default": 3, "min": 2, "max": 4}, "piece_form": {"default": "heap"}, "bits_form": {"default": "heap"}, "releases_contents": {"default": true}}, "event": "thing_crumbled", "event_traits": ["sudden", "destroys"], "perceived_by": ["look", "hear"]},
+		{"id": "come_apart", "operation": "unrelate", "parameters": {"relation": {"default": "parts"}}, "event": "thing_came_apart", "event_traits": ["sudden", "destroys"], "perceived_by": ["look"]},
+		{"id": "pour_out", "operation": "emit", "parameters": {}, "emits": [{"stimulus": "poured_over", "strength": 1.0}]},
+		{"id": "jolt_contents", "operation": "emit", "parameters": {}, "emits": [{"stimulus": "jolt", "strength": 0.4}]},
+		{"id": "get_drenched", "operation": "change_state", "parameters": {"axis": {"default": "moisture"}, "amount": {"default": 0.95, "min": 0, "max": 1}}},
+		{"id": "rot", "operation": "change_state", "parameters": {"axis": {"default": "decay"}, "amount": {"default": 0.0008, "min": 0, "max": 0.1}}},
+		{"id": "ripen", "operation": "change_state", "parameters": {"axis": {"default": "ripeness"}, "amount": {"default": 0.0008, "min": 0, "max": 0.1}}},
+		{"id": "rot_away", "operation": "remove", "parameters": {}, "event": "rotted_away", "event_traits": ["gradual", "destroys"], "perceived_by": ["look"]},
+		{"id": "dry_brown", "operation": "become", "parameters": {"form": {"default": "same"}, "material": {"default": "husk"}}, "event": "ripened_through", "event_traits": ["gradual"], "perceived_by": ["look"]}
 	],
 	"rules": [
 		{"id": "rain_wets", "stimulus": "rain_water", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "soak", "scaled_by": "receiver.absorbency"}]},
 		{"id": "air_dries", "stimulus": "dry_air", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "dry_out"}]},
 		{"id": "water_evens_out", "stimulus": "seeping", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "seep"}]},
 		{"id": "shaking_sheds_water", "stimulus": "shaking_out", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "shake_off"}]},
-		{"id": "soaked_falls_apart", "stimulus": "soaked_through", "receiver": {"material": {"dissolves": true}}, "effects": [{"effect": "fall_apart"}]}
+		{"id": "soaked_falls_apart", "stimulus": "soaked_through", "receiver": {"material": {"dissolves": true}}, "effects": [{"effect": "fall_apart"}]},
+		{"id": "brittle_shatters", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "shatters"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "shatter"}], "group": "shattering"},
+		{"id": "brittle_vessel_spills", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": ["flask", "bowl"], "axis": ["compact", "flat", "long"]}, "material": {"breaks": "shatters"}, "stock": true}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "pour_out"}, {"effect": "shatter"}], "group": "shattering"},
+		{"id": "hard_cracks", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "crack_into_chunks"}], "group": "cracking"},
+		{"id": "box_cracks", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": "box", "axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "crack_into_plates"}], "group": "cracking"},
+		{"id": "flask_cracks", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": "flask", "axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "crack_into_bowls"}], "group": "cracking"},
+		{"id": "flask_cracks_and_spills", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": "flask", "axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}, "stock": true}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "pour_out"}, {"effect": "crack_into_bowls"}], "group": "cracking"},
+		{"id": "bowl_cracks_and_spills", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": "bowl", "axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}, "stock": true}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "pour_out"}, {"effect": "crack_into_chunks"}], "group": "cracking"},
+		{"id": "soft_stone_crumbles", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "crumbles"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "crumble"}], "group": "crumbling"},
+		{"id": "soft_vessel_spills", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": ["flask", "bowl"], "axis": ["compact", "flat", "long"]}, "material": {"breaks": "crumbles"}, "stock": true}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "pour_out"}, {"effect": "crumble"}], "group": "crumbling"},
+		{"id": "joint_gives", "stimulus": ["impact", "fall", "jolt"], "receiver": {"derived": {"joins": true}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "come_apart"}]},
+		{"id": "blow_jolts_contents", "stimulus": ["impact", "fall"], "receiver": {"form": {"cavity": {"min": 0.4}}}, "effects": [{"effect": "jolt_contents"}]},
+		{"id": "pouring_drenches", "stimulus": "poured_over", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "get_drenched"}]},
+		{"id": "food_rots", "stimulus": "passing_time", "receiver": {"material": {"food": true}}, "group": "rotting", "effects": [{"effect": "rot"}]},
+		{"id": "damp_food_rots_sooner", "stimulus": "passing_time", "receiver": {"material": {"food": true}, "state": {"moisture": ["damp", "soaked"]}}, "group": "rotting", "effects": [{"effect": "rot", "amount": 0.0016}]},
+		{"id": "rotten_food_goes", "stimulus": "rotted_through", "receiver": {"material": {"food": true}}, "effects": [{"effect": "rot_away"}]},
+		{"id": "green_things_ripen", "stimulus": "passing_time", "receiver": {"material": {"ripens": true}}, "effects": [{"effect": "ripen"}]},
+		{"id": "ripe_husk_dries", "stimulus": "ripened", "receiver": {"material": {"id": "green_husk"}}, "effects": [{"effect": "dry_brown"}]}
 	]
 }

@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **221 PASS / 221 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/composition-base` from main 9f7a5d8 (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v27.
+Latest recorded strict local validation: **227 PASS / 227 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/breaking-smell-crab` from main 1853c07 (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v27.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -677,10 +677,18 @@ Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks
 
 The living scene declares no place points, so it is unchanged.
 
-## Composition vocabulary, states and water (headless only; blocks 1 and 2 of `design-reviews/2026-12-25-composition-and-effects-design.md`)
+## Composition vocabulary, states and water (headless only; blocks 1 to 3 of `design-reviews/2026-12-25-composition-and-effects-design.md`)
 
-**Vocabulary.** Forms, materials, states, affordances, stimuli, effects and rules are data (`content/core_composition.json`; contract: `DOMAIN_CATALOGS.md` §18). The study island's 35 loose objects are described by parts. What is derived differs from what was written by hand in 98 places: 59 are new capabilities nothing uses yet, one is a padding use the old boot lost when it became leather, and 38 are kept as they were by an exception in the record, each with its reason in `tests/headless/fixtures/island_conversion.json`, until the operator chooses. Proof: `composition_derivation_test`, `island_conversion_test`.
+**Vocabulary.** Forms, materials, states, affordances, stimuli, effects and rules are data (`content/core_composition.json`; contract: `DOMAIN_CATALOGS.md` §18). The study island's 35 loose objects are described by parts. Where what is derived differs from what was written by hand, each difference is listed with its reason in `tests/headless/fixtures/island_conversion.json`; those marked `kept` are exceptions in the record until the operator chooses. Proof: `composition_derivation_test`, `island_conversion_test`.
 
 **States and water.** Moisture is a state with the bands dry, damp and soaked. Rain wets what it reaches, air dries, water passes between absorbent things in contact without loss, shaking sheds some, and soaked paper falls apart. Soaked things stop being good bedding, seats and absorbers until they dry. Wilson sees the band, remembers it and learns from it like any other feature. Contract: `DOMAIN_OPERATIONS.md` §15. Snapshot v27 adds the stimuli still to be delivered; older snapshots are not migrated. Proof: `world_states_test`, `world_states_perceived_test`.
 
-**Not done.** Block 3 (breaking, smell, the crab), block 4 (icons and thought balloon), stimuli by area, water as an amount that spills (a bowl or puddle holds stock, but water has no unit shared with moisture), wear as a state, contents of an object as something derived, and conversion of places, plants and assembled things. A project's roof does not yet cover what lies under it: no relation says so.
+**Breaking, time and smell.** Blows shatter, crack, crumble or bring apart what is weaker than they are, food rots (sooner when damp) and a green coconut dries into a `dry_coconut`, with more pulp and no water. What rots smells of it. Wilson learns the smell of things he already knows of, and expects harm of eating what smells rotten from birth; experience can undo that. Proof: `breaking_test`, `decay_test`, `smell_test`.
+
+An act on any thing that can be struck reaches these rules (`struck_things_test`); a joined thing with no part that can be struck cannot yet be hit apart.
+
+**Known limit: crowds in the rain.** The reactor is over its design budget (1.5 ms mean, 6 ms worst) in a synthetic scene where everything lies in the rain, half of it in or on something else: about 1.9 to 2.6 ms mean at 200 things and 6.5 to 7.7 ms at 600, on a noisy development machine. The first step after a start or a load builds the whole contact index and takes the longest, 6 to 18 ms at 200 and 18 to 58 ms at 600. The work grows with the number of things still getting wet; most of it is working out what covers each. The study island was measured in review at 0.21 ms mean and 0.33 ms worst.
+
+**Animals and cover.** The study island has a crab that eats what smells of food (`DOMAIN_MODEL.md` §7). Covers and roofed places keep rain off. The study island declares no points, so its crab neither walks nor flees there; only the test content shows that. Proof: `animal_life_test`, `cover_test`.
+
+**Not done.** Block 4 (icons and thought balloon), sound, a World event for loose falls, smells whose source he has not seen, water as an amount that spills (a bowl or puddle holds stock, but water has no unit shared with moisture), wear as a state, contents of an object as something derived, and conversion of places, plants and assembled things. A project's roof does not yet cover what lies under it: no relation says so.

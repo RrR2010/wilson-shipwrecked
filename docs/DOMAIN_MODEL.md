@@ -266,6 +266,8 @@ Relations are World truth. Wilson may believe differently.
 | `seen_with_other_end` | the subject is seen whenever the object is | `held_by`, `carried_by`, `attached_to`, `on_top_of` |
 | `conceals` | the subject is out of view | `inside` |
 | `binds_part` | fills an assembly slot | `attached_to` |
+| `touches` | the two are in contact: water and blows pass between them | all but `at_place` |
+| `shelters` | the subject lies over the object and may keep rain off it | `on_top_of` |
 
 ## Containers / carried state
 
@@ -317,6 +319,8 @@ Gerald's emotional/psychological meaning lives in **Wilson's** cognition, not Ge
 ## Authored acts (implemented headless)
 
 A profile may declare acts: `id`, `resolution` (an ordinary two-role actor/target resolution), `wants` (capabilities a thing must all have), `every` (seconds) and optional `carry_to` (place). When due, the actor picks by keyed draw among loose things at its place that have them (never a site that keeps its host) and runs the resolution like any execution; the commit and its event are ordinary. It lingers one interval with what it took, then takes it to `carry_to`; held things move with it. An act may declare `takes_attached`: when no loose thing serves, it may take a part installed at a site that keeps its host (never a tool's part), at most once per wait (`GUARDS_AND_CALIBRATION.md` §11.12); the commit detaches it first, in the same World event, which also binds the site under the role `source` (implemented headless, #154). An actor reads World truth and has no cognition. An action requirement on the actor (for example a category) keeps the act out of Wilson's options, since he does not perceive categories.
+
+**Animals.** An act may be `drawn_by` qualities of smell instead of, or as well as, `wants`: the actor goes to what smells strongest of them where it stands, if at least `least_smell`. A profile may have a `size` (`S`/`M`/`L`; Wilson counts as `L`), a distance `wary_within` at which it runs from any bigger being, and a `home` place it runs to; without one it runs straight away. Running interrupts an act that has not committed. All of it needs points: content without them has no distances, so nothing flees. A new animal is one entity, one profile and one placement (implemented headless).
 
 ---
 

@@ -19,12 +19,21 @@ const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const ActionOutcome = preload("res://src/domain/actions/action_outcome.gd")
 const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 
+const ActorActDefinition = preload("res://src/domain/actors/actor_act_definition.gd")
+const AreaSense = preload("res://src/domain/world/area_sense.gd")
+const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
+
 const ACTOR_ROLE: StringName = &"actor"
 const TARGET_ROLE: StringName = &"target"
 ## The site an installed part was taken off, for whoever perceives it.
 const SOURCE_ROLE: StringName = &"source"
 ## GUARDS_AND_CALIBRATION.md §11.12: an installed part of one work at most this often.
 const ATTACHED_EVERY := 600.0
+
+const SMELL: StringName = &"smell"
+## How big Wilson is to the others.
+const WILSON_SIZE: StringName = &"L"
+const FLEEING := ActorActDefinition.FLEEING
 
 enum Reach { NONE, LOOSE, INSTALLED }
 
@@ -35,6 +44,7 @@ var _content
 var _executions
 var _commands
 var _run_seed: int
+var _sense
 
 
 func _init(actor_states, entities, world_query, content, action_execution, world_commands, run_seed: int) -> void:
@@ -47,6 +57,7 @@ func _init(actor_states, entities, world_query, content, action_execution, world
 	_executions = action_execution
 	_commands = world_commands
 	_run_seed = run_seed
+	_sense = AreaSense.new(entities, world_query, content)
 
 
 ## An actor made to drop what it held is put off for its longest interval, so what
@@ -78,6 +89,8 @@ func advance(elapsed: float) -> Dictionary:
 		_bring_held(state.actor)
 		var execution_id := StringName("actor_%s_%d" % [String(state.actor.id.value), state.act_count])
 		var running = _executions.get_state(execution_id)
+		if _runs(state, profile, running, elapsed):
+			continue
 		if running != null:
 			_progress(state, running, elapsed, events, changes)
 			continue
@@ -90,6 +103,56 @@ func advance(elapsed: float) -> Dictionary:
 			continue
 		_start(state, profile)
 	return {"events": events, "change_set": changes}
+
+
+## Runs from a bigger being that is too near, to its home or just away, leaving what
+## it was about. True while that is all it does.
+func _runs(state, profile, running, elapsed: float) -> bool:
+	if profile.wary_within <= 0.0:
+		return false
+	var here = _world.get_runtime_point(state.actor)
+	if here == null:
+		return false
+	var threat = _nearest_bigger(state.actor, profile, here)
+	if threat == null and state.walk_act != FLEEING:
+		return false
+	if running != null and running.committed:
+		return false
+	if threat != null:
+		if running != null:
+			_executions.interrupt(running.execution_id)
+			_executions.forget(running.execution_id)
+		state.stop_walking()
+		state.walk_act = FLEEING
+		if profile.home != &"":
+			state.walk_to = _world.get_runtime_point(RuntimeWorldRef.place(DomainId.place(profile.home)))
+		else:
+			var away: Vector2 = here - threat
+			state.walk_to = here + (Vector2.RIGHT if away == Vector2.ZERO else away.normalized()) * profile.wary_within
+	var point: Vector2 = here.move_toward(state.walk_to, profile.walk_speed * elapsed)
+	var region = _world.place_nearest(point)
+	_entities.set_place(state.actor.id, _world.get_runtime_place(state.actor) if region == null else region, point)
+	_bring_held(state.actor)
+	if point == state.walk_to:
+		state.stop_walking()
+	return true
+
+
+## The point of the nearest bigger being within the distance it minds, or null.
+func _nearest_bigger(actor, profile, here: Vector2):
+	var nearest = null
+	var beings: Array = [[RuntimeWorldRef.wilson(), WILSON_SIZE]]
+	for other in _actors.states():
+		var its = _content.get_actor_profile_definition(other.profile_id)
+		if its != null and not other.actor.equals(actor) and _world.is_live_subject(other.actor):
+			beings.append([other.actor, its.size])
+	for being in beings:
+		var point = _world.get_runtime_point(being[0])
+		if point == null or TraitSchema.SIZES.find(being[1]) <= TraitSchema.SIZES.find(profile.size) or here.distance_to(point) > profile.wary_within:
+			continue
+		if nearest == null or here.distance_to(point) < here.distance_to(nearest):
+			nearest = point
+	return nearest
 
 
 func _progress(state, running, elapsed: float, events: Array, changes) -> void:
@@ -114,6 +177,11 @@ func _start(state, profile) -> void:
 	for act in profile.acts:
 		var found: Array = []
 		var installed: Array = []
+		if not act.drawn_by.is_empty():
+			var drawn = _drawn_to(state, act)
+			if drawn != null and _go_to(state, act, drawn):
+				return
+			continue
 		for entity in _entities.entities():
 			var subject = RuntimeWorldRef.entity(entity.id)
 			if subject.equals(state.actor) or not _may_take(state, act.takes_attached, subject):
@@ -128,13 +196,34 @@ func _start(state, profile) -> void:
 		found.sort_custom(func(a, b): return a.sort_key() < b.sort_key())
 		var draw := RunRandomState.keyed_unit(_run_seed, state.act_count + 1, "actor_act|%s" % state.actor.sort_key())
 		var target = found[mini(int(draw * found.size()), found.size() - 1)]
-		if _is_away(state.actor, target, act.resolution_id):
-			state.walk_to = _world.get_runtime_point(target)
-			state.walk_target = target
-			state.walk_act = act.id
+		if _go_to(state, act, target):
 			return
-		if _begin(state, act, target):
-			return
+
+
+## Walks to the thing, or acts on it where it is; false when it cannot.
+func _go_to(state, act, target) -> bool:
+	if _is_away(state.actor, target, act.resolution_id):
+		state.walk_to = _world.get_runtime_point(target)
+		state.walk_target = target
+		state.walk_act = act.id
+		return true
+	return _begin(state, act, target)
+
+
+## The thing whose smell draws it most where it stands, among those it may take.
+func _drawn_to(state, act):
+	var best = null
+	var strongest := 0.0
+	for found in _sense.reaching(state.actor, SMELL):
+		if not _may_take(state, act.takes_attached, found.subject) \
+				or not act.wants.all(func(tag): return _world.has_authored_capability(found.subject, DomainId.capability(tag))):
+			continue
+		for quality in act.drawn_by:
+			var strength: float = found.qualities.get(quality, 0.0)
+			if strength > strongest and strength >= act.least_smell:
+				strongest = strength
+				best = found.subject
+	return best
 
 
 ## Whether it must walk to the thing before acting on it: only where both have a

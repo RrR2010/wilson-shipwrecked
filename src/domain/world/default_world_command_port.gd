@@ -16,6 +16,10 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 
+const ComingApart = preload("res://src/domain/world/coming_apart.gd")
+
+## The trigger of a transformation that says what an object opens into.
+const SPLIT_TRIGGER: StringName = &"split"
 const RELEASED_CODE: StringName = &"held_released"
 
 ## Owner-local mutation boundary for committed ActionOutcome effects.
@@ -27,6 +31,7 @@ var _relations
 var _property_schema_query
 var _transformations
 var _assemblies
+var _coming_apart
 
 
 func _init(entities, relations, property_schema_query = null, transformations = null, assemblies = null) -> void:
@@ -37,6 +42,7 @@ func _init(entities, relations, property_schema_query = null, transformations = 
 	_property_schema_query = property_schema_query
 	_transformations = transformations
 	_assemblies = assemblies
+	_coming_apart = null if transformations == null else ComingApart.new(entities, relations, transformations)
 
 
 func apply_outcome(committed):
@@ -431,6 +437,42 @@ func remove_subject(subject, change_set) -> MutationResult:
 	if result.ok:
 		change_set.add(SemanticChange.lifecycle_change(subject))
 	return result
+
+
+## Breaks a thing into what `results` lists (PieceBook), or into what the object itself
+## says it opens into. False when it stays whole.
+func split_subject(subject, results: Array, releases_contents: bool, rule_id: StringName, change_set) -> bool:
+	var held: Array = _slots_held(subject)
+	var authored = _transformations.find(subject, SPLIT_TRIGGER)
+	if authored != null:
+		var opened = _transformations.apply(subject, authored, change_set)
+		assert(opened.ok, "a transformation found for a thing applies to it")
+		change_set.add(SemanticChange.type_change(subject))
+		_settled(opened, subject, held, change_set)
+		return true
+	return _part(subject, results, releases_contents, rule_id, held, change_set)
+
+
+## Takes some parts away from a thing, leaving what `results` lists (PieceBook). What
+## is in it stays there when what is left can hold it. False when nothing changes.
+func strip_subject(subject, results: Array, rule_id: StringName, change_set) -> bool:
+	return _part(subject, results, not _coming_apart.holds_things(results[0].type), rule_id, _slots_held(subject), change_set)
+
+
+func _part(subject, results: Array, releases_contents: bool, rule_id: StringName, held: Array, change_set) -> bool:
+	var where := {
+		"place": _property_schema_query.get_runtime_place(subject) if _assemblies == null else _assemblies.whereabouts(subject),
+		"point": _property_schema_query.get_runtime_point(subject) if _assemblies == null else _assemblies.whereabouts_point(subject),
+	}
+	if not _coming_apart.split(subject, results, releases_contents, rule_id, where, change_set):
+		return false
+	_settled(MutationResult.success(&"subject_split"), subject, held, change_set)
+	return true
+
+
+## Makes a thing another kind of thing. False when it is that already.
+func become_subject(subject, results: Array, change_set) -> bool:
+	return _coming_apart.become(subject, results, change_set)
 
 
 func _held_relations(holder) -> Array:

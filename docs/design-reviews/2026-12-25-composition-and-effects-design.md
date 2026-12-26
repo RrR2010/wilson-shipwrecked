@@ -3,7 +3,7 @@ Status: OPEN
 > **Decisões do operador (2026-12-25), todas na opção recomendada (A) da seção de decisões:** regras sobre características, com grafo apenas como relatório gerado; efeitos na mente surgem da percepção, com poucas reações inatas; peças de objeto montado ficam embutidas até se soltarem; capacidade é sim/não com nota de qualidade; um estado pode tirar uma capacidade por faixa; o balão de ícones aparece na seleção e sozinho só em momentos marcantes.
 > Catálogo: funções só `inscrição` e `mecanismo`; tamanho P/M/G como atributo da parte; Wilson lembra só a faixa visível mais recente; primeiro água, quebra e cheiro; caranguejo antes de altura e declive.
 
-> **Situação:** blocos 1 e 2 implementados (2026-12-26); os contratos valem em `DOMAIN_CATALOGS.md` §18 e `DOMAIN_OPERATIONS.md` §15. Blocos 3 em diante continuam abertos.
+> **Situação:** blocos 1, 2 e 3 implementados (2026-12-26); os contratos valem em `DOMAIN_CATALOGS.md` §18 e `DOMAIN_OPERATIONS.md` §15. Blocos 4 em diante continuam abertos.
 
 # Desenho do sistema de composição e interação
 

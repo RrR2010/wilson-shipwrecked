@@ -3,6 +3,8 @@ extends "res://src/domain/core/state_owner.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
+const ChangeLog = preload("res://src/domain/core/change_log.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 
 ## Authoritative runtime entity storage. Callers outside World should read through
@@ -17,6 +19,7 @@ var _ordered: Array = []
 ## stale, so every change to a stored entity must go through this store.
 var _revisions: Dictionary = {}
 var _kind_revision := 0
+var _kind_log := ChangeLog.new()
 
 
 func add_entity(entity: EntityInstance) -> MutationResult:
@@ -27,9 +30,11 @@ func add_entity(entity: EntityInstance) -> MutationResult:
 			&"duplicate_entity",
 			["Entity already exists: %s" % entity.id.sort_key()]
 		)
+	# One more thing goes in its place; sorting them all again is for a fresh start.
+	if _ordered.size() == _entities.size():
+		_ordered.insert(_ordered.bsearch_custom(entity, _comes_before), entity)
 	_entities[entity_key] = entity
-	_kind_revision += 1
-	_changed(entity)
+	_kind_changed(entity)
 	return MutationResult.success(&"entity_added", entity)
 
 
@@ -61,8 +66,7 @@ func destroy(entity_id: DomainId) -> MutationResult:
 	if entity == null or entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 		return MutationResult.failure(&"entity_not_active", [entity_id.sort_key()])
 	entity.lifecycle = EntityInstance.Lifecycle.DESTROYED
-	_kind_revision += 1
-	_changed(entity)
+	_kind_changed(entity)
 	return MutationResult.success(&"entity_destroyed", entity)
 
 
@@ -115,8 +119,7 @@ func transform(entity_id: DomainId, type_id: DomainId, overrides: Dictionary, qu
 	entity.type_id = type_id
 	entity.quantity = quantity
 	entity.replace_state_overrides(overrides)
-	_kind_revision += 1
-	_changed(entity)
+	_kind_changed(entity)
 	return MutationResult.success(&"entity_transformed", entity)
 
 
@@ -174,6 +177,17 @@ func kind_revision() -> int:
 	return _kind_revision
 
 
+## The things that came to be, ended or became another kind.
+func kind_log() -> ChangeLog:
+	return _kind_log
+
+
+func _kind_changed(entity: EntityInstance) -> void:
+	_kind_revision += 1
+	_kind_log.note(RuntimeWorldRef.entity(entity.id))
+	_changed(entity)
+
+
 func _changed(entity: EntityInstance) -> void:
 	_revisions[entity.id.key()] = int(_revisions.get(entity.id.key(), 0)) + 1
 
@@ -181,8 +195,12 @@ func _changed(entity: EntityInstance) -> void:
 func entities() -> Array:
 	if _ordered.size() != _entities.size():
 		_ordered = _entities.values()
-		_ordered.sort_custom(func(a, b): return a.id.sort_key() < b.id.sort_key())
+		_ordered.sort_custom(_comes_before)
 	return _ordered.duplicate()
+
+
+func _comes_before(entity: EntityInstance, other: EntityInstance) -> bool:
+	return entity.id.sort_key() < other.id.sort_key()
 
 
 func entity_ids() -> Array[String]:

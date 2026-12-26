@@ -8,6 +8,12 @@ var decision_interval: float
 var acts: Array
 ## Metres per second it walks, where content gives points.
 var walk_speed: float
+## How big it is, against others (TraitSchema.SIZES).
+var size: StringName = &"M"
+## Metres at which it runs from a bigger being; 0 when it minds none.
+var wary_within := 0.0
+## The place it runs to; empty when it only gets away.
+var home: StringName = &""
 
 
 func _init(p_id: StringName, p_default_mode: StringName = &"idle", p_decision_interval: float = 1.0, p_acts: Array = [], p_walk_speed: float = 3.0) -> void:

@@ -38,6 +38,25 @@ func _init(record: Dictionary, p_form, p_material) -> void:
 	closed = record.get("closed", false)
 
 
+## The part written out again. `alone`: as it is once nothing joins or encloses it.
+func record(alone := false) -> Dictionary:
+	var result := {"role": String(role), "form": String(form.id), "material": String(material.id.value), "size": String(size)}
+	if closed:
+		result["closed"] = true
+	if function != &"":
+		result["function"] = String(function)
+	if alone:
+		result["role"] = "body"
+		return result
+	if joined_to != &"":
+		result["joined_to"] = String(joined_to)
+	if within != &"":
+		result["within"] = String(within)
+	if not joins.is_empty():
+		result["joins"] = joins.map(func(name): return String(name))
+	return result
+
+
 func is_exposed() -> bool:
 	return within == &""
 

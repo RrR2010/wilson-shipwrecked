@@ -166,7 +166,11 @@ func _change(rig, chance: int) -> void:
 			if not tags.is_empty():
 				var tag = tags[random.randi_range(0, tags.size() - 1)]
 				var donor: Variant = rig.runtime.world_query.get_instance_property(RuntimeWorldRef.entity(other.id), tag.target)
-				if donor != null:
+				# A state moves only as the World moves it.
+				var axis = null if rig.content.composition == null else rig.content.composition.axis_of_property(tag.target)
+				if donor != null and axis != null:
+					done = rig.owners.entities.set_state(entity.id, axis, float(donor)).ok
+				elif donor != null:
 					done = rig.owners.entities.set_property_override(entity.id, tag.target, donor).ok
 		6:
 			done = rig.owners.entities.clear_property_override(entity.id, _any_override(entity)).ok if _any_override(entity) != null else false
