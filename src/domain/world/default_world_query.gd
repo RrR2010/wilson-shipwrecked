@@ -5,6 +5,8 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const WorldRelationStore = preload("res://src/domain/world/world_relation_store.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 
 ## Default read-only composition over authoritative World stores + sealed content.
@@ -49,6 +51,8 @@ func get_instance_property(subject, property_id) -> Variant:
 		return entity.get_property_override(property_id)
 	var definition = _content.get_entity_definition(entity.type_id)
 	var own: Variant = null if definition == null else definition.get_base_property(property_id)
+	if own == null and definition != null and definition.composition != null:
+		own = definition.composition.number(property_id.value)
 	if own != null:
 		return own
 	var lender = lending_part(subject, property_id)
@@ -380,6 +384,12 @@ func _borders(place_a, place_b) -> bool:
 func elsewhere(subject, actor) -> bool:
 	return get_runtime_point(actor) != null and subject.kind == RuntimeWorldRef.Kind.ENTITY \
 			and not are_co_located(actor, subject)
+
+
+## A thing that hangs too high to be touched.
+func out_of_reach(subject) -> bool:
+	return RelationTypes.ids_with_trait(RelationType.OUT_OF_REACH).any(func(type_id):
+		return not _relations.get_outgoing(subject, type_id).is_empty())
 
 
 func are_co_located(a, b) -> bool:

@@ -34,6 +34,10 @@ func elsewhere(subject, actor) -> bool:
 	return _world_query.has_method("elsewhere") and _world_query.elsewhere(subject, actor)
 
 
+func out_of_reach(subject) -> bool:
+	return _world_query.has_method("out_of_reach") and _world_query.out_of_reach(subject)
+
+
 func held_by_other(subject, actor) -> bool:
 	return Possession.held_by_other(_world_query, subject, actor)
 

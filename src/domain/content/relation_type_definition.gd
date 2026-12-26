@@ -29,8 +29,14 @@ const BINDS_PART: StringName = &"binds_part"
 const TOUCHES: StringName = &"touches"
 ## The subject lies over the object: one that can cover keeps off it what falls.
 const SHELTERS: StringName = &"shelters"
+## The subject comes down when the object is shaken or knocked: it only lies on it or
+## hangs from it.
+const LOOSE: StringName = &"loose"
+## The subject is too high to be touched where it is.
+const OUT_OF_REACH: StringName = &"out_of_reach"
 const TRAITS: Array[StringName] = [
 	LOCATION, STORED, PLACE, POSSESSION, IN_HAND, EXCLUSIVE_INVENTORY, BOUND, SEEN_WITH_OTHER_END, CONCEALS, BINDS_PART, TOUCHES, SHELTERS,
+	LOOSE, OUT_OF_REACH,
 ]
 
 var id: StringName

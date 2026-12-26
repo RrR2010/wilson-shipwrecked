@@ -10,14 +10,16 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
-	_expect(RelationType.LOCATION, [&"held_by", &"carried_by", &"attached_to", &"inside", &"on_top_of", &"at_place"])
-	_expect(RelationType.STORED, [&"held_by", &"carried_by", &"attached_to", &"inside", &"on_top_of"])
+	_expect(RelationType.LOCATION, [&"held_by", &"carried_by", &"attached_to", &"inside", &"on_top_of", &"hangs_from", &"at_place"])
+	_expect(RelationType.STORED, [&"held_by", &"carried_by", &"attached_to", &"inside", &"on_top_of", &"hangs_from"])
 	_expect(RelationType.PLACE, [&"at_place"])
 	_expect(RelationType.POSSESSION, [&"held_by", &"carried_by"])
 	_expect(RelationType.IN_HAND, [&"held_by"])
 	_expect(RelationType.EXCLUSIVE_INVENTORY, [&"held_by", &"carried_by", &"inside"])
 	_expect(RelationType.BOUND, [&"held_by", &"carried_by", &"attached_to", &"inside"])
-	_expect(RelationType.SEEN_WITH_OTHER_END, [&"held_by", &"carried_by", &"attached_to", &"on_top_of"])
+	_expect(RelationType.SEEN_WITH_OTHER_END, [&"held_by", &"carried_by", &"attached_to", &"on_top_of", &"hangs_from"])
+	_expect(RelationType.LOOSE, [&"on_top_of", &"hangs_from"])
+	_expect(RelationType.OUT_OF_REACH, [&"hangs_from"])
 	_expect(RelationType.CONCEALS, [&"inside"])
 	_expect(RelationType.BINDS_PART, [&"attached_to"])
 	if RelationTypes.has_trait(&"undeclared", RelationType.LOCATION):

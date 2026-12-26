@@ -234,7 +234,7 @@ func _wire(view, impact_rules: Array) -> void:
 		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects,
 		owners.attention if content.attention != null else null
 	)
-	weakening = BodyWeakeningService.new(mind.body, owners.drives, content.weakening_definitions())
+	weakening = BodyWeakeningService.new(mind.body, owners.drives, content.weakening_definitions(), content.knocks)
 	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
 	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson(), &"actor", owners.happenings,
 		runtime.world_query, owners.attention if content.attention != null else null)

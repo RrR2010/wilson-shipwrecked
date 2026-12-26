@@ -87,7 +87,8 @@ func _one_thing_after_the_other() -> void:
 		strolled = strolled or (current != null and current.intention_id.value in [&"stroll", &"look_at_sea", &"look_at_sky", &"admire"])
 		var moment = rig.owners.attention.moment()
 		if moment != null:
-			_expect(rig.runtime.action_execution.active_states().is_empty(), "he does nothing else while something holds him")
+			_expect(rig.runtime.action_execution.active_states().all(func(state):
+				return not state.bindings.get_subject(&"actor").equals(RuntimeWorldRef.wilson())), "he does nothing else while something holds him")
 			moments[moment.kind] = true
 		_expect(HandRoom.taken_by(rig.runtime.world_query, HandRoom.held(rig.runtime.world_query, RuntimeWorldRef.wilson())) <= 2, "he has two hands")
 		var what: String = "nothing" if moment == null else String(moment.kind)

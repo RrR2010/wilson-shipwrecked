@@ -67,8 +67,9 @@ static func _likeness(candidate, trail: Array, kind_of: Callable, metres_to: Cal
 			var turns: int = trail.filter(func(past): return subjects.any(func(subject): return _has(past.subjects, subject))).size()
 			likeness = SAME_THING * maxf(0.0, 1.0 - float(turns - 1) / (ENOUGH - 1))
 			by = &"same_thing"
-			if done.action == candidate.intention_id.value and subjects.size() == done.subjects.size() \
-					and subjects.all(func(subject): return _has(done.subjects, subject)):
+			# Something else done with it in between does not make the act new again.
+			if trail.any(func(past): return past.action == candidate.intention_id.value and subjects.size() == past.subjects.size() \
+					and subjects.all(func(subject): return _has(past.subjects, subject))):
 				likeness *= REPEATED
 		elif purpose != "" and purpose == done.purpose and (SUBJECTS.has(purpose) or purpose.begins_with(Purpose.NEED)):
 			likeness = SAME_PURPOSE

@@ -25,7 +25,9 @@ var conditions: Array
 var requirement
 var chance: float
 var cycle_property
-## Where given, what grew comes down: {event, within}, metres from the host it may land.
+## Where given, what grew comes down: {event, within, hangs}, metres from the host it may
+## land and how many hang there first. A new one then takes the place of the one that has
+## hung longest; with none hanging it comes down as soon as it has grown.
 var falls = null
 
 

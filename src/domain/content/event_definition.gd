@@ -26,6 +26,8 @@ var unexplained_gain: bool
 var emissions: Array = []
 ## It comes all at once and changes something: what may take him by surprise.
 var sudden := false
+## An own act that ends so went wrong: what else it changed is nothing he was after.
+var mishap := false
 ## Seconds it goes on after it began (HappeningStore); 0 when it is over at once.
 var unfolds := 0.0
 const LONGEST := 8.0

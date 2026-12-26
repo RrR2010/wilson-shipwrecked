@@ -11,6 +11,9 @@ var event_type
 var action_id
 var bindings
 var execution_id: StringName
+## What it was like, for whoever shows or sounds it: material, form, size, force and
+## what it landed on. Never read by the mind, and empty where nothing says it.
+var details: Dictionary = {}
 
 
 func _init(p_event_type, p_action_id, p_bindings, p_execution_id: StringName) -> void:

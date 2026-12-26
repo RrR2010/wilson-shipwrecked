@@ -8,8 +8,6 @@ const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const WorldRelation = preload("res://src/domain/world/world_relation.gd")
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
-const WorldEvent = preload("res://src/domain/actions/world_event.gd")
-const DomainId = preload("res://src/domain/core/domain_id.gd")
 const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 const RecomputeShortcuts = preload("res://src/domain/core/recompute_shortcuts.gd")
 
@@ -26,6 +24,8 @@ var _query
 var _definitions: Array
 var _evaluator
 var _random
+## ComingDown, for rules by which what grew comes down.
+var _down
 ## rule id -> {entity key -> the entity's revision when the rule did not select
 ## it}. Never saved.
 var _outside: Dictionary = {}
@@ -35,7 +35,7 @@ var _within: Dictionary = {}
 var _events: Array = []
 
 
-func _init(entity_store, relation_store, world_query, definitions: Array, predicate_evaluator, run_random = null) -> void:
+func _init(entity_store, relation_store, world_query, definitions: Array, predicate_evaluator, run_random = null, coming_down = null) -> void:
 	assert(entity_store != null and relation_store != null and world_query != null, "GrowthAdvanceService requires World stores and query")
 	assert(predicate_evaluator != null, "GrowthAdvanceService requires predicate evaluator")
 	_entities = entity_store
@@ -44,6 +44,8 @@ func _init(entity_store, relation_store, world_query, definitions: Array, predic
 	_definitions = definitions.duplicate()
 	_definitions.sort_custom(func(a, b): return String(a.id) < String(b.id))
 	_evaluator = predicate_evaluator
+	assert(coming_down != null or not definitions.any(func(rule): return rule.falls != null), "What grows and falls requires ComingDown")
+	_down = coming_down
 	_random = run_random if run_random != null else RunRandomState.new()
 
 
@@ -153,22 +155,37 @@ func _remember_outside(definition, entity, subject) -> void:
 func _population(definition) -> Dictionary:
 	var result: Dictionary = {}
 	for entity in _entities.entities():
-		if entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.type_id.equals(definition.product_type):
+		if entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.type_id.equals(definition.product_type) \
+				and (definition.falls == null or _is_down(definition, entity)):
 			result[entity.place_id.key()] = int(result.get(entity.place_id.key(), 0)) + 1
 	return result
 
 
 func _has_room(definition, host, population: Dictionary) -> bool:
+	if definition.falls != null and _hanging(definition, host).size() < definition.falls.hangs:
+		return true
 	if int(population.get(host.place_id.key(), 0)) >= definition.max_per_place:
 		return false
 	if definition.falls != null:
 		return _lying_near(definition, host) < definition.max_per_host
-	var on_host := 0
+	return _hanging(definition, host).size() < definition.max_per_host
+
+
+## Its products still on the host, in the order they grew. What hangs until it falls
+## may have become something else by then.
+func _hanging(definition, host) -> Array:
+	var result: Array = []
 	for relation in _relations.get_incoming(host.subject, definition.relation_type):
 		var entity = _entities.get_entity(relation.subject.id)
-		if entity != null and entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.type_id.equals(definition.product_type):
-			on_host += 1
-	return on_host < definition.max_per_host
+		if entity != null and entity.lifecycle == EntityInstance.Lifecycle.ACTIVE \
+				and (definition.falls != null or entity.type_id.equals(definition.product_type)):
+			result.append(entity)
+	result.sort_custom(func(a, b): return a.id.sort_key().naturalnocasecmp_to(b.id.sort_key()) < 0)
+	return result.map(func(entity): return RuntimeWorldRef.entity(entity.id))
+
+
+func _is_down(definition, entity) -> bool:
+	return _relations.get_outgoing(RuntimeWorldRef.entity(entity.id), definition.relation_type).is_empty()
 
 
 ## What came down from this host and still lies about, going by where it is.
@@ -177,6 +194,7 @@ func _lying_near(definition, host) -> int:
 	return _entities.entities().filter(func(entity):
 		return entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.type_id.equals(definition.product_type) \
 				and entity.place_id.equals(host.place_id) \
+				and _is_down(definition, entity) \
 				and (at == null or entity.point == null or entity.point.distance_to(at) <= definition.falls.within + 0.5)).size()
 
 
@@ -203,12 +221,7 @@ func _create(definition, host, population: Dictionary, change_set, diagnostics: 
 		_entities.next_derived_id(host.entity_id, definition.id), definition.product_type, host.place_id
 	)
 	product.point = _entities.get_entity(host.entity_id).point
-	if definition.falls != null and product.point != null:
-		# The same tree and turn always land it in the same spot.
-		var key := "fall/%s/%s" % [definition.id, product.id.sort_key()]
-		var turn := RunRandomState.keyed_unit(_random.run_seed, host.cycle, key) * TAU
-		var far := lerpf(0.5, 1.0, RunRandomState.keyed_unit(_random.run_seed, host.cycle, key + "/far"))
-		product.point += Vector2.from_angle(turn) * definition.falls.within * far
+	var waiting: Array = [] if definition.falls == null else _hanging(definition, host)
 	var added = _entities.add_entity(product)
 	if not added.ok:
 		diagnostics.append("Growth creation failed: %s" % String(added.code))
@@ -216,18 +229,17 @@ func _create(definition, host, population: Dictionary, change_set, diagnostics: 
 	population[host.place_id.key()] = int(population.get(host.place_id.key(), 0)) + 1
 	var subject = RuntimeWorldRef.entity(product.id)
 	change_set.add(SemanticChange.lifecycle_change(subject))
-	if definition.falls != null:
-		var bindings = RoleBinding.new()
-		bindings.bind(&"target", subject)
-		bindings.bind(&"source", host.subject)
-		_events.append(WorldEvent.new(DomainId.event_definition(definition.falls.event), null, bindings,
-				StringName("%s:%s" % [definition.falls.event, product.id.sort_key()])))
-		return
-	var related = _relations.add_relation(WorldRelation.new(definition.relation_type, subject, host.subject))
-	if not related.ok:
-		diagnostics.append("Growth relation failed: %s" % String(related.code))
-		return
-	change_set.add(SemanticChange.relation_change(subject, definition.relation_type, host.subject))
+	var falling = null
+	if definition.falls != null and waiting.size() >= definition.falls.hangs:
+		falling = subject if waiting.is_empty() else waiting[0]
+	if falling == null or not falling.equals(subject):
+		var related = _relations.add_relation(WorldRelation.new(definition.relation_type, subject, host.subject))
+		if not related.ok:
+			diagnostics.append("Growth relation failed: %s" % String(related.code))
+			return
+		change_set.add(SemanticChange.relation_change(subject, definition.relation_type, host.subject))
+	if falling != null:
+		_events.append_array(_down.let_down(falling, host.subject, definition.falls.within, definition.falls.event, host.cycle, change_set))
 
 
 func _write(host, property_id, value: Variant, diagnostics: Array[String]) -> void:

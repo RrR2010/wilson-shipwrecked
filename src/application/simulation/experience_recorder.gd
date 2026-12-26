@@ -11,12 +11,15 @@ const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
+const ActivityPlanner = preload("res://src/domain/cognition/activity_planner.gd")
 const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 
+const SOURCE_ROLE := &"source"
 ## A ledger "act" for what happens to him, one per perceived event kind.
 const SUFFERED := "suffered:"
 ## What fear is about when he perceived no cause.
@@ -224,6 +227,22 @@ func _shown_and_given(perception_result, bindings, believed) -> Dictionary:
 		for claim in seen:
 			var name: StringName = claim.semantic_id.value
 			if _content.knows_capability(name) and claim.value == true and believed.property_value(subject, name) != true:
+				gives[name] = true
+	# With nothing hanging from it, that nothing came down tells him nothing.
+	var hanging: Dictionary = ActivityPlanner.hanging_in(_beliefs, believed, _content)
+	if not roles.any(func(role): return hanging.has(bindings.get_subject(role).key())):
+		shown[ExperienceLedger.HANGING] = true
+	# What it let go of is now where he can have it.
+	for observed in perception_result.observed_events:
+		var source = observed.perceived_bindings.get(SOURCE_ROLE)
+		var thing = observed.perceived_bindings.get(Responses.TARGET)
+		if source == null or thing == null or observed.action_id != null or thing.equals(RuntimeWorldRef.wilson()) \
+				or not roles.any(func(role): return bindings.get_subject(role).equals(source)):
+			continue
+		gives[ExperienceLedger.HANGING] = true
+		for name in believed.features_of(thing):
+			if _content.knows_capability(name) and believed.property_value(thing, name) == true \
+					and not roles.any(func(role): return believed.property_value(bindings.get_subject(role), name) == true):
 				gives[name] = true
 	var given: Array = gives.keys()
 	given.sort_custom(func(a, b): return String(a) < String(b))

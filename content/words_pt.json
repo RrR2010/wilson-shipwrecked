@@ -8,18 +8,18 @@
 	},
 	"weather": {"clear": "Tempo aberto", "rain": "Chuva", "storm": "Tempestade", "drought": "Seca"},
 	"needs": {"hunger": "fome", "thirst": "sede", "energy": "cansaço", "comfort": "desconforto", "stimulation": "tédio"},
-	"emotions": {"fear": "medo", "anger": "raiva", "frustration": "frustração", "joy": "alegria", "sadness": "tristeza", "longing": "saudade", "surprise": "surpresa", "wonder": "encanto", "serenity": "calma", "confusion": "confusão"},
+	"emotions": {"fear": "medo", "anger": "raiva", "frustration": "frustração", "joy": "alegria", "sadness": "tristeza", "longing": "saudade", "surprise": "surpresa", "wonder": "encanto", "serenity": "calma", "delight": "gosto", "pride": "orgulho", "pain": "dor", "sickness": "enjoo", "embarrassment": "vergonha", "confusion": "confusão"},
 	"places": {"beach": "Praia da Chegada", "grove": "Coqueiral", "spring_wood": "Mata da Nascente", "rocky_coast": "Costa das Pedras", "cave_mouth": "Boca da Gruta"},
 	"purposes": {
 		"need:thirst": "Quer beber", "need:hunger": "Quer comer", "need:energy": "Quer descansar", "need:comfort": "Quer conforto", "need:stimulation": "Quer se distrair",
 		"find_out": "Quer descobrir", "explore": "Quer explorar", "search": "Está procurando", "have_fun": "Quer se divertir", "build": "Quer construir",
 		"leisure": "Só passeando", "fond": "Gosta disso", "idea": "Teve uma ideia",
 		"emotion:fear": "Está com medo", "emotion:anger": "Está com raiva", "emotion:frustration": "Precisa desabafar", "emotion:joy": "Está feliz", "emotion:longing": "Sente saudade",
-		"emotion:surprise": "Quer entender o que houve", "emotion:wonder": "Quer ver melhor", "emotion:serenity": "Está em paz"
+		"emotion:surprise": "Quer entender o que houve", "emotion:wonder": "Quer ver melhor", "emotion:serenity": "Está em paz", "emotion:pride": "Está orgulhoso"
 	},
 	"moments": {
 		"watch": "Esperando para ver", "look": "Vendo o que deu", "look_around": "Olhando em volta",
-		"surprise": "Levou um susto!", "wonder": "Descobriu uma coisa!", "serenity": "Em paz", "joy": "Comemorando!", "frustration": "Que frustração...",
+		"surprise": "Levou um susto!", "wonder": "Descobriu uma coisa!", "serenity": "Em paz", "delight": "Que delícia!", "pride": "Todo orgulhoso!", "pain": "Ai!", "sickness": "Passando mal...", "embarrassment": "Caiu... ninguém viu, né?", "joy": "Comemorando!", "frustration": "Que frustração...",
 		"anger": "Com raiva!", "fear": "Com medo!", "sadness": "Triste", "longing": "Com saudade"
 	},
 	"reasons": {
@@ -28,6 +28,7 @@
 		"boredom_relief": "espanta o tédio",
 		"curiosity": "curiosidade",
 		"curiosity:unknown": "quer saber o que acontece",
+		"curiosity:hanging": "tem uma coisa pendurada lá em cima",
 		"liking": "gosta disso",
 		"liking:habit": "já é costume",
 		"liking:wanted": "estava com isso na cabeça",
@@ -43,7 +44,7 @@
 	},
 	"acts": {
 		"rest": "Descansar", "take": "Pegar", "drink": "Beber", "eat": "Comer", "strike": "Golpear", "tap": "Bater de leve", "talk_to": "Conversar",
-		"lick": "Lamber", "balance_on_head": "Equilibrar na cabeça", "shake": "Sacudir", "look_into": "Olhar dentro", "drape_on_head": "Pôr na cabeça",
+		"lick": "Lamber", "balance_on_head": "Equilibrar na cabeça", "shake": "Sacudir", "kick": "Chutar", "look_into": "Olhar dentro", "drape_on_head": "Pôr na cabeça",
 		"drive_in": "Fincar", "spread": "Estender", "lash": "Amarrar", "set_out": "Arrumar", "raise": "Erguer", "fix": "Firmar", "lay_first": "Forrar",
 		"lay_over": "Cobrir", "knot_first": "Dar o primeiro nó", "knot_on": "Dar um nó", "set_down": "Pôr no chão", "set_in": "Encaixar", "hang_first": "Pendurar",
 		"hang_on": "Pendurar", "chase": "Correr atrás", "shout_at": "Gritar", "shout_at_sky": "Gritar para o céu", "dance_at": "Dançar", "look_closer": "Olhar de perto",

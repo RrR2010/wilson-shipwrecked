@@ -19,6 +19,10 @@ static func problems(knowledge: Array, content) -> Array[String]:
 	var diagnostics: Array[String] = []
 	for known in knowledge:
 		var action = content.get_action_definition(DomainId.action(known["action"]))
+		if known.get("brings_down", false):
+			if action == null:
+				diagnostics.append("Knowledge of what an act brings down names no authored action: %s" % known["action"])
+			continue
 		if known.get("quality", &"") != &"":
 			if action == null or not action.roles.has(known["role"]) or content.composition == null or content.composition.quality(known["quality"]) == null:
 				diagnostics.append("Knowledge of harm names no authored action, role or quality: %s %s %s" % [known["action"], known["role"], known["quality"]])
@@ -39,6 +43,8 @@ static func problems(knowledge: Array, content) -> Array[String]:
 ## the act itself stands for.
 static func hunches(knowledge: Array, content) -> Array:
 	return knowledge.map(func(known):
+		if known.get("brings_down", false):
+			return {"action": known["action"], "effect": ExperienceLedger.BRINGS_DOWN, "cue": "act", "weight": known["confidence"], "size": 0.0}
 		if known.get("quality", &"") != &"":
 			return {
 				"action": known["action"], "effect": ExperienceLedger.HURTS,

@@ -798,7 +798,26 @@ In code (`LineOfThought`, `AttentionService`, `ExperienceCandidateSource`):
 | `PRESSED_FROM` 0.7, `PRESSED_SHARE` 0.5 | bodily pressure from which moments are half as long |
 | 3 moments of 8 s, 5 activities, 6 tries, 48 kinds of sight, 16 happenings | bounds on what is held |
 
+## 11.20 Blows, falls and hiding (calibration starts)
+
+Contract: `DOMAIN_OPERATIONS.md` §15, `DOMAIN_MODEL.md` §7.
+
+| Value | Meaning |
+|---|---|
+| `knocks.chance` 0.3 | that what comes down hits whoever is under it |
+| `knocks.harm` 0.2, `most` 0.05 | vitality for a blow of force 1, and the most one takes; recovery and the floor are those of every weakening |
+| `knocks.light` 0.05 | a softer blow is not felt (a leaf) |
+| `let_fall.share` 0.8 shaken, 0.35 kicked | before weight, for each loose thing |
+| `roll_off.distance` 2.8 | metres for a weightless ball; at most 2.9 |
+| `UNDER` 0.5, `FAR_OUT` 6 (`ComingDown`) | metres past the reach that still count as under; distance from the middle of a region past which a thing is sent back inward |
+| `hangs` 2 coconuts, 1 frond | on each palm |
+| `unsteadiness` 0.1 + 0.75 × roll + 0.3 when long − 0.1 × flatness; 0.05 when limp | chance that a thing slips off his head; wet adds a draw of 0.1 + 0.4 × moisture, with something in it one of 0.25 + half of it |
+| `balanced` 0.25, `slipped_off` 0.12 | boredom a balancing act takes away, so what keeps falling comes to be worth less |
+| `every` 220, `unseen_within` 8, `roams` 60 | the thief: seconds between thefts, metres, seconds in an empty place |
+
 `ENOUGH` and `HOPE_AFTER_TRY` came out of measuring: without them he drank from an empty puddle and stayed with one bottle for minutes.
+
+A line of thought counts an act on a thing as `REPEATED` when it is anywhere in the activities he remembers, not only the last: eating and shaking in turn at one plant had each counted as new.
 
 # 12. Memory growth guards
 

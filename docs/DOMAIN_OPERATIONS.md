@@ -931,6 +931,7 @@ Content declares rules under `growth` (#151). While a host qualifies, progress a
 
 - Hosts run in entity id order, rules in rule id order. Ids derive from `(host id, rule id, index)` and are never reused, so a replay creates the same ids.
 - `max_per_host` counts live products related to the host; `max_per_place` counts live products of that definition in the place, wherever they came from, including picked ones that stayed there.
+- With `falls: {event, within, hangs}` the product hangs first, up to `hangs` for each host, by the rule's `relation` (`hangs_from`). When that many hang, a completed attempt sends the oldest down as the new one takes its place. Hanging things count toward no cap; what lies on the ground does. Nothing more is saved: the relation is the state.
 - An unmet requirement keeps progress. At a cap the host does not progress, and progress is reset.
 - Runs once per weather segment, after renewal. A created thing is evaluated from the next advance. Advance is partition-invariant for elapsed time, weather and chance; a requirement on a property that another gradual rule changes has the same limit as renewal.
 - Creation and destruction are `SemanticChange` invalidations, not events: Wilson finds new things by sight.
@@ -946,6 +947,12 @@ Content declares rules under `growth` (#151). While a host qualifies, progress a
 - **Contact** is a relation with the `touches` trait. Two things in contact move toward the level both would share, weighted by what each can hold; what one loses the other gains. Below a difference of 0.0001 (`SETTLED_DIFFERENCE`) they rest.
 - **Leaving settled things out** must give exactly the result of doing all of them (`RecomputeShortcuts`).
 - **Owner.** `StimulusStore` holds what is still to happen (waiting stimuli, owed time and weather, the turn that keys the draws) and is saved. Contacts and groups are rebuilt; within a run only what the change logs of the entity and relation stores name is worked out again (`ChangeLog`), and everything when a log no longer reaches back far enough.
+
+- **Coming down, flying off, hitting back.** `ComingDown` serves growth and the rules alike. `let_fall` lets each thing that is `loose` on the receiver go by a keyed chance (`share` × strength × 0.5 to 1 by weight); `move` sends the receiver away from whoever did it, further the rounder and lighter it is; `strike_back` gives the doer the blow. Whoever stands under what comes down is hit by a keyed chance. There is no physics: end points are drawn, once, at the commit.
+- **A number read from the parts.** `unsteadiness` (0 to 1, `ObjectComposition.number`) is a property the parts give when nobody authored it: rolling and long forms sway, flat ones lie well, limp ones stay. Outcome odds may name it. Balancing uses it, with wetness and contents: the thing slips off (`slipped_off`), leaves his hand, and rules on the stimulus `dropped` say whether it rolls away or finds his toes; `fall` may break it.
+- **Mishaps.** An event declared `mishap` ends an own act badly. What else changed in that step is not something he was after, so it raises neither pride nor discovery and the row of tries goes on.
+- **A blow** is an ordinary event (`knocks` in content) with the one hit as `target` and the thing as `source`. Its force is weight (at most 1) × hardness. `BodyWeakeningService.apply_blows` takes the vitality. A blow brought on by his own act is part of that act's harm, so the act teaches it; one out of nowhere is suffered.
+- **`WorldEvent.details`** (material, form, size, `onto`, and `force` for a blow) describe such an event for sound and picture. The mind never reads them.
 
 ---
 

@@ -14,6 +14,9 @@ var size: StringName = &"M"
 var wary_within := 0.0
 ## The place it runs to; empty when it only gets away.
 var home: StringName = &""
+## Seconds it stays before it moves to another place when nothing here is worth
+## taking; 0 when it stays where it is.
+var roams := 0.0
 
 
 func _init(p_id: StringName, p_default_mode: StringName = &"idle", p_decision_interval: float = 1.0, p_acts: Array = [], p_walk_speed: float = 3.0) -> void:

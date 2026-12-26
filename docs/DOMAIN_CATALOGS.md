@@ -549,6 +549,7 @@ What a thing can do follows from what it is made of and how it is shaped. No cod
 | `looks` | a word for how a thing looks as a whole, by its form and material (`round`, `shiny`); used to find things alike | a condition |
 | `rules` | stimulus + receiver (and its state) → effects | all three |
 
+- **Rooted things** (`trunk`, `crown`) have the axis `standing`: nothing about them can be picked up, laid, built with or cracked.
 - **Derived once.** Weight, capabilities and their quality, states and which rules apply are worked out per definition at load and never saved. Each object has one value per state; parts are embedded until something takes the object apart.
 - **Which rules apply.** Every rule that fits applies, except that of rules sharing a `group` only the one with most conditions does. A tie in a group does not load.
 - **Strength against toughness.** A blow tells for certain when it is 0.1 or more above what the receiver bears (`InteractionReactor.CHANCE_MARGIN`), never when it is 0.1 or more below, and is a keyed draw in between.
@@ -564,6 +565,6 @@ What a thing can do follows from what it is made of and how it is shaped. No cod
 - **Weather conditions and protections** a stimulus names must be listed in `weather_conditions` or `protections`, or come from the pack's own weather or protection rules.
 - **Refused at load, with the record and the reason:** unknown sections, fields and names (also of a form or material in a condition), a rule whose receiver nothing can be, missing traits, values out of bounds, a form in a material it cannot have, chains of effects that feed themselves, a second writer of a state (weather response, process, growth), and operations nothing carries out yet.
 
-Operations carried out: `change_state`, `transfer`, `emit`, `remove`, `split`, `become` and `unrelate` (of the relation `parts`). Declared and refused in rules until they are built: `relate`, `create`, `move`, `change_body` (`EffectDefinition.OPERATIONS`). An area stimulus is perceived, by Wilson and by animals; no rule may react to one, and sound is not built.
+Operations carried out: `change_state`, `transfer`, `emit`, `remove`, `split`, `become`, `unrelate` (of the relation `parts`), `let_fall`, `move` and `strike_back` (`DOMAIN_OPERATIONS.md` §15). Declared and refused in rules until they are built: `relate`, `create`, `change_body` (`EffectDefinition.OPERATIONS`). An area stimulus is perceived, by Wilson and by animals; no rule may react to one, and sound is not built.
 
 `tools/content/capability_graph_report.gd` prints what the vocabulary of a pack connects, what each item reaches, and what nothing uses.

@@ -161,11 +161,34 @@ func _believed_apart(bindings, fetched: Array) -> bool:
 
 
 ## The things he knows of, without those he saw were not where he remembered them:
-## no act can be done to a thing he has lost until he sees it again.
+## no act can be done to a thing he has lost until he sees it again. Nor to one he
+## last saw hanging too high to touch.
 func at_hand(believed) -> Array:
 	return believed.known_subjects().filter(func(subject):
 		var last = _beliefs.location_entry(subject)
-		return last == null or not last.missing)
+		return last == null or not last.missing and not _hangs(last))
+
+
+## What he last saw hanging too high to touch: subject key of what it hangs from ->
+## {kind -> what such a thing can do}.
+func hanging(believed) -> Dictionary:
+	return hanging_in(_beliefs, believed, _content)
+
+
+static func hanging_in(beliefs, believed, content) -> Dictionary:
+	var result := {}
+	for subject in believed.known_subjects():
+		var last = beliefs.location_entry(subject)
+		if last == null or last.missing or not _hangs(last) or believed.kind_of(subject) == &"":
+			continue
+		var features: Dictionary = believed.features_of(subject)
+		result.get_or_add(last.proposition.claim.object.key(), {})[believed.kind_of(subject)] = \
+			features.keys().filter(func(name): return content.knows_capability(name) and features[name] == true)
+	return result
+
+
+static func _hangs(last) -> bool:
+	return RelationTypes.has_trait(last.proposition.claim.semantic_id.value, RelationType.OUT_OF_REACH)
 
 
 ## At most `count` items, starting further along with every decision so that a

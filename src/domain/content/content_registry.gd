@@ -57,6 +57,8 @@ var _site_project_definitions: Dictionary = {}
 var composition = null
 ## AttentionDefinition, or null: then he goes from one thing straight to the next.
 var attention = null
+## KnockDefinition, or null: then nothing that comes down hits anybody.
+var knocks = null
 ## How many hands he has to hold things with (HandRoom); 0 for no limit.
 var hands := 0
 var _sealed := false

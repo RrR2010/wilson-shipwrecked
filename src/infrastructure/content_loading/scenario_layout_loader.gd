@@ -8,6 +8,7 @@ const SimulationBootstrapDefinition = preload("res://src/application/bootstrap/s
 const EntityBootstrapSeed = preload("res://src/application/bootstrap/entity_bootstrap_seed.gd")
 const ActorStateBootstrapSeed = preload("res://src/application/bootstrap/actor_state_bootstrap_seed.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const RelationBootstrapSeed = preload("res://src/application/bootstrap/relation_bootstrap_seed.gd")
 const KnowledgeRecordLoader = preload("res://src/infrastructure/content_loading/knowledge_record_loader.gd")
 
 const SCHEMA_VERSION := 1
@@ -15,6 +16,7 @@ const SCHEMA_VERSION := 1
 ## Authored starting layout: which entities exist where, and Wilson's place, read from the
 ## "scenario" section of a content file. Definitions come from ContentPackLoader; the result
 ## is a plain bootstrap input that must still enter through DeterministicScenarioBootstrapService.
+## A placement's optional "related" says what it hangs from or lies on.
 ## Its optional "knowledge" list is what Wilson believes when the run begins: that an
 ## action relieves a need (KnowledgeRecordLoader).
 
@@ -43,6 +45,7 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 		return _shape_failure("scenario wilson_point must be [x, y]")
 	var entity_seeds: Array = []
 	var actor_seeds: Array = []
+	var relation_seeds: Array = []
 	for record in placements:
 		if not (record is Dictionary) or not record.has("id") or not record.has("type") or not record.has("place"):
 			return _shape_failure("placement requires id, type and place")
@@ -61,6 +64,12 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 			return _shape_failure("placements have a point [x, y] exactly when wilson_point is given")
 		if positioned:
 			entity_seeds.back().point = point_of(record["point"])
+		if record.has("related"):
+			var related = record["related"]
+			if not (related is Dictionary) or related.size() != 2 or not (related.get("relation") is String) or not (related.get("to") is String):
+				return _shape_failure("placement related takes exactly a relation and the thing it is to")
+			relation_seeds.append(RelationBootstrapSeed.new(DomainId.relation_type(StringName(related["relation"])),
+				RuntimeWorldRef.entity(DomainId.entity(StringName(record["id"]))), RuntimeWorldRef.entity(DomainId.entity(StringName(related["to"])))))
 		if record.has("actor"):
 			actor_seeds.append(ActorStateBootstrapSeed.new(
 				RuntimeWorldRef.entity(DomainId.entity(StringName(record["id"]))), StringName(record["actor"]),
@@ -69,7 +78,7 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	var knowledge := KnowledgeRecordLoader.load_records(scenario.get("knowledge", []))
 	if not knowledge.ok:
 		return _shape_failure(knowledge.diagnostics[0])
-	var simulation = SimulationBootstrapDefinition.new(DomainId.place(StringName(scenario["wilson_place"])), entity_seeds)
+	var simulation = SimulationBootstrapDefinition.new(DomainId.place(StringName(scenario["wilson_place"])), entity_seeds, relation_seeds)
 	simulation.knowledge = knowledge.value
 	if positioned:
 		simulation.wilson_point = point_of(scenario["wilson_point"])

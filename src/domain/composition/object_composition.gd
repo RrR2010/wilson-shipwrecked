@@ -18,6 +18,13 @@ const THICK_BEND := 0.4
 ## A part is rigid when it bends less than this and is at least this hard.
 const RIGID_BELOW := 0.35
 const RIGID_HARDNESS := 0.3
+## A number read from the parts, like any property: how easily the thing falls off what
+## it is balanced on, from 0 to 1.
+const UNSTEADINESS: StringName = &"unsteadiness"
+const LEAST_UNSTEADY := 0.1
+const ROLL_UNSTEADY := 0.75
+const LONG_UNSTEADY := 0.3
+const FLAT_STEADIES := 0.1
 
 var parts: Array
 var weight := 0.0
@@ -112,6 +119,20 @@ func capability_names() -> Array:
 ## 0 when the parts do not give it.
 func quality_of(capability_name: StringName) -> float:
 	return _qualities.get(capability_name, 0.0)
+
+
+## A number the parts give under a property's name, or null when they give none such.
+## What rolls hardly stays up, what is long sways, what is flat lies well, and what
+## hangs limp stays where it is put.
+func number(property_name: StringName) -> Variant:
+	var main = main_part() if property_name == UNSTEADINESS else null
+	if main == null:
+		return null
+	var form: Dictionary = main.form.traits
+	if form[&"flatness"] < 0.9 and float(_facts(main)[&"derived"][&"bend"]) >= RIGID_BELOW:
+		return LEAST_UNSTEADY * 0.5
+	return clampf(LEAST_UNSTEADY + ROLL_UNSTEADY * form[&"roll"] + (LONG_UNSTEADY if form[&"axis"] == &"long" else 0.0) \
+			- FLAT_STEADIES * form[&"flatness"], 0.0, 1.0)
 
 
 ## The part one sees first: the biggest on the outside, or the first of equals.

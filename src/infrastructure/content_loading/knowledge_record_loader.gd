@@ -5,7 +5,8 @@ extends RefCounted
 ## a profile: an action relieves a need, in itself or with whatever shows a
 ## capability, or a property value, in a role. A low confidence is an intuition. A
 ## record with "harm" in place of a need says instead that the action hurts, with
-## whatever is of a quality (QualityDefinition): what he minds from birth.
+## whatever is of a quality (QualityDefinition): what he minds from birth. One with
+## "brings_down" says that the action brings down what hangs from the thing.
 
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 
@@ -20,6 +21,16 @@ static func load_records(records) -> MutationResult:
 		return _failure("knowledge must be an Array")
 	var result: Array = []
 	for record in records:
+		if record is Dictionary and record.has("brings_down"):
+			var sure = record.get("confidence")
+			if record.size() != 3 or not record.has("action") or not record["brings_down"] is bool or not record["brings_down"] \
+					or not (sure is int or sure is float) or not (float(sure) > 0.0 and float(sure) <= 1.0):
+				return _failure("knowledge of what an act brings down requires exactly action, confidence within (0,1] and brings_down true")
+			result.append({
+				"action": StringName(record["action"]), "need": &"", "confidence": float(sure), "expected_relief": 0.0,
+				"role": &"", "capability": &"", "property": &"", "value": "", "quality": &"", "brings_down": true,
+			})
+			continue
 		if record is Dictionary and record.has("harm"):
 			if record.size() != HARM_KEYS.size() or not record.has_all(HARM_KEYS):
 				return _failure("knowledge of harm requires exactly %s" % ", ".join(HARM_KEYS))

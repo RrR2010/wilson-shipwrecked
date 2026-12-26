@@ -97,11 +97,14 @@ func advance(elapsed: float) -> Dictionary:
 		if state.walk_to != null:
 			_walk(state, profile, elapsed)
 			continue
+		if _hide(state, profile):
+			continue
 		state.act_cooldown = maxf(0.0, state.act_cooldown - elapsed)
 		# It lingers with what it took until its next turn, then makes off with it.
 		if state.act_cooldown > 0.0 or _carry_off(state, profile):
 			continue
-		_start(state, profile)
+		if not _start(state, profile):
+			_roam(state, profile)
 	return {"events": events, "change_set": changes}
 
 
@@ -157,7 +160,7 @@ func _nearest_bigger(actor, profile, here: Vector2):
 
 func _progress(state, running, elapsed: float, events: Array, changes) -> void:
 	# The thing left or someone else has it: give up.
-	if not running.committed and not _may_take(state, _takes_attached(state, running), running.bindings.get_subject(TARGET_ROLE)):
+	if not running.committed and not _holds(state.actor, running.bindings.get_subject(TARGET_ROLE)) and not _may_take(state, _takes_attached(state, running), running.bindings.get_subject(TARGET_ROLE)):
 		_executions.interrupt(running.execution_id)
 	else:
 		var progress = _executions.advance(running.execution_id, elapsed)
@@ -173,18 +176,19 @@ func _progress(state, running, elapsed: float, events: Array, changes) -> void:
 	_executions.forget(running.execution_id)
 
 
-func _start(state, profile) -> void:
+func _start(state, profile) -> bool:
 	for act in profile.acts:
 		var found: Array = []
 		var installed: Array = []
 		if not act.drawn_by.is_empty():
 			var drawn = _drawn_to(state, act)
 			if drawn != null and _go_to(state, act, drawn):
-				return
+				return true
 			continue
 		for entity in _entities.entities():
 			var subject = RuntimeWorldRef.entity(entity.id)
-			if subject.equals(state.actor) or not _may_take(state, act.takes_attached, subject):
+			if subject.equals(state.actor) or not _may_take(state, act.takes_attached, subject) \
+					or _puts_off(act, subject):
 				continue
 			if act.wants.all(func(tag): return _world.has_authored_capability(subject, DomainId.capability(tag))):
 				(found if _reach(state.actor, subject) == Reach.LOOSE else installed).append(subject)
@@ -197,7 +201,8 @@ func _start(state, profile) -> void:
 		var draw := RunRandomState.keyed_unit(_run_seed, state.act_count + 1, "actor_act|%s" % state.actor.sort_key())
 		var target = found[mini(int(draw * found.size()), found.size() - 1)]
 		if _go_to(state, act, target):
-			return
+			return true
+	return false
 
 
 ## Walks to the thing, or acts on it where it is; false when it cannot.
@@ -207,7 +212,69 @@ func _go_to(state, act, target) -> bool:
 		state.walk_target = target
 		state.walk_act = act.id
 		return true
-	return _begin(state, act, target)
+	return _begin(state, act, target, act.resolution_id)
+
+
+## Not what it takes, or Wilson is too near to it.
+func _puts_off(act, subject) -> bool:
+	return act.but_not.any(func(tag): return _world.has_authored_capability(subject, DomainId.capability(tag))) \
+			or _is_watched(act, _world.get_runtime_point(subject))
+
+
+func _is_watched(act, point) -> bool:
+	var his = _world.get_runtime_point(RuntimeWorldRef.wilson())
+	return act.unseen_within > 0.0 and point != null and his != null and his.distance_to(point) < act.unseen_within
+
+
+## Goes to leave what it holds behind something big elsewhere, where Wilson is not.
+## True while it is about that.
+func _hide(state, profile) -> bool:
+	var held := _held(state.actor)
+	for act in profile.acts:
+		if held.is_empty() or act.hides == &"":
+			continue
+		var here = _world.get_runtime_place(state.actor)
+		var spots: Array = _entities.entities().filter(func(entity):
+			return entity.point != null and entity.place_id != null and not entity.place_id.equals(here) and _is_big(entity) \
+				and not _is_watched(act, entity.point))
+		if spots.is_empty():
+			return false
+		spots.sort_custom(func(a, b): return a.id.sort_key() < b.id.sort_key())
+		var spot = spots[mini(int(_draw(state, "hide") * spots.size()), spots.size() - 1)]
+		state.walk_to = spot.point + Vector2.from_angle(_draw(state, "behind") * TAU)
+		state.walk_act = act.id
+		return true
+	return false
+
+
+func _is_big(entity) -> bool:
+	var composition = _world.composition_of(RuntimeWorldRef.entity(entity.id))
+	var main = null if composition == null else composition.main_part()
+	return main != null and main.size == TraitSchema.SIZES.back()
+
+
+## With nothing to take here it goes to look elsewhere.
+func _roam(state, profile) -> void:
+	if profile.roams <= 0.0 or _world.get_runtime_point(state.actor) == null:
+		return
+	var here = _world.get_runtime_place(state.actor)
+	var places: Array = _content.place_definitions().filter(func(place):
+		return not place.id.equals(here) and _world.get_runtime_point(RuntimeWorldRef.place(place.id)) != null)
+	if places.is_empty():
+		return
+	places.sort_custom(func(a, b): return a.id.sort_key() < b.id.sort_key())
+	state.act_count += 1
+	state.walk_to = _world.get_runtime_point(RuntimeWorldRef.place(places[mini(int(_draw(state, "roam") * places.size()), places.size() - 1)].id))
+	state.walk_act = profile.acts[0].id
+	state.act_cooldown = profile.roams
+
+
+func _draw(state, what: String) -> float:
+	return RunRandomState.keyed_unit(_run_seed, state.act_count + 1, "actor_%s|%s" % [what, state.actor.sort_key()])
+
+
+func _holds(actor, subject) -> bool:
+	return _held(actor).any(func(held): return held.equals(subject))
 
 
 ## The thing whose smell draws it most where it stands, among those it may take.
@@ -236,8 +303,8 @@ func _is_away(actor, target, resolution_id: StringName) -> bool:
 
 
 ## Starts the act on a thing within reach; false when it cannot start.
-func _begin(state, act, target) -> bool:
-	var resolution = _content.get_action_resolution_definition(act.resolution_id)
+func _begin(state, act, target, resolution_id: StringName) -> bool:
+	var resolution = _content.get_action_resolution_definition(resolution_id)
 	var bindings = RoleBinding.new()
 	bindings.bind(ACTOR_ROLE, state.actor)
 	bindings.bind(TARGET_ROLE, target)
@@ -254,7 +321,7 @@ func _begin(state, act, target) -> bool:
 func _walk(state, profile, elapsed: float) -> void:
 	var found: Array = profile.acts.filter(func(act): return act.id == state.walk_act)
 	var target = state.walk_target
-	if found.is_empty() or target != null and not _may_take(state, found[0].takes_attached, target):
+	if found.is_empty() or target != null and (not _may_take(state, found[0].takes_attached, target) or _is_watched(found[0], _world.get_runtime_point(target))):
 		state.stop_walking()
 		return
 	if target != null:
@@ -265,13 +332,15 @@ func _walk(state, profile, elapsed: float) -> void:
 	# passes nearer another place; a walk that carries off changes region on the way.
 	var region = _world.get_runtime_place(state.actor)
 	if target == null:
-		region = DomainId.place(found[0].carry_to) if arrived else _world.place_nearest(point)
+		region = DomainId.place(found[0].carry_to) if arrived and found[0].carry_to != &"" else _world.place_nearest(point)
 	_entities.set_place(state.actor.id, region, point)
 	_bring_held(state.actor)
 	if arrived:
 		state.stop_walking()
 		if target != null:
-			_begin(state, found[0], target)
+			_begin(state, found[0], target, found[0].resolution_id)
+		elif found[0].hides != &"" and not _held(state.actor).is_empty():
+			_begin(state, found[0], _held(state.actor)[0], found[0].hides)
 
 
 func _may_take(state, takes_attached: bool, subject) -> bool:
@@ -283,7 +352,8 @@ func _may_take(state, takes_attached: bool, subject) -> bool:
 ## stored, part of a tool, or a site itself).
 func _reach(actor, subject) -> Reach:
 	var entity = _entities.get_entity(subject.id)
-	if entity == null or entity.lifecycle != EntityInstance.Lifecycle.ACTIVE or not _world.are_co_located(actor, subject):
+	if entity == null or entity.lifecycle != EntityInstance.Lifecycle.ACTIVE or not _world.are_co_located(actor, subject) \
+			or _world.out_of_reach(subject):
 		return Reach.NONE
 	if _is_site(subject):
 		return Reach.NONE

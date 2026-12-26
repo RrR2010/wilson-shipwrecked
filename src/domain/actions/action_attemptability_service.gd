@@ -39,6 +39,11 @@ func query(action_definition, bindings):
 			if role_name != &"actor" and _predicate_evaluator.elsewhere(bindings.get_subject(role_name), bindings.get_subject(&"actor")):
 				return ActionAttemptabilityResult.rejected(&"not_here", ["Not in the actor's place: %s" % String(role_name)])
 
+	if not action_definition.at_range and _predicate_evaluator.has_method("out_of_reach"):
+		for role_name in bindings.role_names():
+			if _predicate_evaluator.out_of_reach(bindings.get_subject(role_name)):
+				return ActionAttemptabilityResult.rejected(&"out_of_reach", ["Too high to touch: %s" % String(role_name)])
+
 	var evaluation = _predicate_evaluator.evaluate(action_definition.requirements, bindings)
 	if not evaluation.passed:
 		return ActionAttemptabilityResult.rejected(&"requirements_failed", evaluation.diagnostics)
