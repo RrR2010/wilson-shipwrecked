@@ -38,24 +38,24 @@ Three profiles, three seeds each, 900 s: means of the nine runs. Before is `2b90
 
 | In 15 minutes | Before | Now |
 |---|---|---|
-| shakes something | 0 | 13.1 |
-| something comes down because he shook or kicked | 0 | 3.0 |
+| shakes something | 0 | 13.4 |
+| something comes down because he shook or kicked | 0 | 2.9 |
 | something comes down by itself | not counted | 3.1 |
-| he is hit (head or toe) | 0 | 3.0 (1 to 5) |
-| kicks | 0 | 4.0 |
-| things that roll off | 0 | 4.1 |
-| balances and it stays / falls | never fell | 4.4 / 3.0 |
+| he is hit (head or toe) | 0 | 3.2 (1 to 5) |
+| kicks | 0 | 4.6 |
+| things that roll off | 0 | 4.6 |
+| balances and it stays / falls | never fell | 4.1 / 2.8 |
 | things the thief hides | 0 | 4.0 |
 | made sick by food | not counted | 0.6 |
 
 | Health and pace | Before | Now |
 |---|---|---|
-| activities a minute | 9.76 | 9.46 |
+| activities a minute | 9.76 | 9.30 |
 | share of time parched | 0.02 | 0.05 |
 | lowest body, mean of runs | 0.90 | 0.78 |
-| highest hunger, mean of runs | 0.82 | 0.95 |
+| highest hunger, mean of runs | 0.82 | 0.92 |
 | share of time idle | 0.45 | 0.45 |
 
-He is somewhat worse off, never in danger: the lowest body of any run was 0.65. One run (explorer, seed 2) was parched for 24% of the time: he went to the dry east side first, his puddle ran out and he crossed the island to the spring. Nine runs are too few to tell a small change from chance.
+He is somewhat worse off, never in danger: the lowest body of any run was 0.61. One run (explorer, seed 2) was parched for 23% of the time: he went to the dry east side first, his puddle ran out and he crossed the island to the spring. Nine runs are too few to tell a small change from chance.
 
 Balancing was a `whim`, the last kind of act he turns to, and came up in one run of nine. It is now ordinary play like shaking.

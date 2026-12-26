@@ -172,8 +172,9 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 		# Fear is about the kind: whatever else looks like it frightens him too.
 		_raise(Emotion.HARM_EXPECTED, minf(1.0, harm / FULL_HARM), target, raised, [null, kind, action, harm])
 	var times: int = record["times"]
-	var ended = _content.get_event_definition(record["lesson"].event_type)
-	var got: bool = (ended == null or not ended.mishap) and changed.values().any(func(subject): return record["bindings"].role_names().any(
+	var ended = null if record["lesson"].event_type == null else _content.get_event_definition(record["lesson"].event_type)
+	var mishap: bool = ended != null and ended.mishap
+	var got: bool = not mishap and changed.values().any(func(subject): return record["bindings"].role_names().any(
 		func(role): return record["bindings"].get_subject(role).equals(subject)))
 	var effort := 0
 	if _attention != null:
@@ -195,7 +196,8 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 	var felt := 0.0
 	for need_id in record["relief"]:
 		felt += float(record["relief"][need_id])
-	if felt <= 0.0:
+	# A laugh out of what went wrong is no success.
+	if felt <= 0.0 or mishap:
 		return
 	var lesson = record["lesson"]
 	if lesson.unexpected_relief():
