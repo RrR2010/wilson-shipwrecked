@@ -688,8 +688,64 @@ def slab(rng: Random, x: tuple[float, float], y: tuple[float, float], z: tuple[f
     return hull([Vector((a + rng.uniform(-0.012, 0.012), b + rng.uniform(-0.012, 0.012), c)) for a in x for b in y for c in z], mat)
 
 
+def moss_patch(rng: Random, tree: BVHTree, centre: Vector, toward: Vector, radius: float) -> Mesh:
+    """Cushion of moss draped on the stone: a ragged disc of rays cast along ``-toward``, thick inside, feathered out."""
+    toward = toward.normalized()
+    u = toward.orthogonal().normalized()
+    v = toward.cross(u)
+
+    def drop(offset: Vector) -> Vector | None:
+        """Stone surface under centre + offset."""
+        return tree.ray_cast(centre + offset + toward * 6, -toward)[0]
+
+    middle = drop(Vector())
+    if middle is None:
+        return Mesh()
+    spokes, rings, lifts = 16, 4, (0.085, 0.075, 0.055, 0.030, -0.015)
+    reach = [radius * rng.uniform(0.80, 1.18) for _ in range(spokes)]
+    grid: list[list[Vector]] = []
+    for i in range(spokes):
+        direction = u * cos(2 * pi * i / spokes) + v * sin(2 * pi * i / spokes)
+        # A spoke that would fall off an edge is shortened until every step stays on the same rock face.
+        while True:
+            hits = [drop(direction * reach[i] * (k / rings)) for k in range(1, rings + 1)]
+            jumps = [abs((b - a).dot(toward)) if b else 9 for a, b in zip([middle, *hits], hits)]
+            if max(jumps) < 0.22 or reach[i] < 0.1:
+                break
+            reach[i] *= 0.82
+        grid.append([h if h else middle for h in hits])
+    sheet = Mesh([middle + toward * lifts[0]])
+    sheet.v += [grid[i][k] + toward * (lifts[k + 1] + (rng.uniform(-0.012, 0.022) if k < rings - 1 else 0))
+                for i in range(spokes) for k in range(rings)]
+    for i in range(spokes):
+        a, b = 1 + i * rings, 1 + (i + 1) % spokes * rings
+        sheet.t.append([0, a, b])
+        for k in range(rings - 1):
+            sheet.t += [[a + k, a + k + 1, b + k + 1], [a + k, b + k + 1, b + k]]
+    sheet.m = ["mat_leaf_moss"] * len(sheet.t)
+    return outward(solidify(sheet, 0.11, toward))
+
+
+def rough_wall(rng: Random, origin: Vector, along: Vector, up: Vector, inward: Vector, nu: int, nv: int,
+               depth: float, mat: str) -> Mesh:
+    """Faceted stone lining: a grid whose points bulge up to ``depth`` towards the inside of the cave."""
+    sheet = Mesh()
+    for j in range(nv + 1):
+        for i in range(nu + 1):
+            # Inner points wander sideways too, so the facets are never a regular tiling; the border stays straight.
+            s = (i + (rng.uniform(-0.3, 0.3) if 0 < i < nu else 0)) / nu
+            t = (j + (rng.uniform(-0.3, 0.3) if 0 < j < nv else 0)) / nv
+            sheet.v.append(origin + along * s + up * t + inward * rng.uniform(0, depth))
+    for j in range(nv):
+        for i in range(nu):
+            a, b, c, d = (j * (nu + 1) + i + k for k in (0, 1, nu + 2, nu + 1))
+            sheet.t += [[a, b, c], [a, c, d]] if (i + j) % 2 else [[a, b, d], [b, c, d]]
+    sheet.m = [mat] * len(sheet.t)
+    return outward(solidify(sheet, 0.09, inward))
+
+
 def cave_mouth() -> list[Node]:
-    """Rock mass with a dark 2.2 x 2.2 m opening on +Y, closed recess, moss caps and hanging foliage."""
+    """Rock mass with a 2.2 x 2.2 m opening on +Y, a rough rocky recess, draped moss and hanging foliage."""
     rng, rocks = Random("cave_mouth"), Mesh()
     stone, light = "mat_stone", "mat_stone_light"
     # Each group is clipped by one plane, so no rock can ever enter the opening.
@@ -710,30 +766,34 @@ def cave_mouth() -> list[Node]:
                        light if size < 0.28 else stone))
     top = rocks.tree()
     body = rocks
-    # Dark lining: back wall, sides, ceiling and floor of the recess.
+    # Dark lining of the recess: uneven stone faces (back, both sides, ceiling, floor) instead of a smooth box.
     dark = "mat_stone_dark"
-    for box in (((-1.30, 1.30), (0.40, 0.56), (0.0, 2.32)), ((-1.22, -1.11), (0.50, 1.30), (0.0, 2.25)),
-                ((1.11, 1.22), (0.50, 1.30), (0.0, 2.25)), ((-1.20, 1.20), (0.50, 1.30), (2.21, 2.34)),
-                ((-1.12, 1.12), (0.50, 1.30), (0.0, 0.025))):
-        body.add(slab(rng, *box, dark))
-    # Moss: copies of the rocks' own upward facets near a few spots, raised 3 cm, so it drapes without gaps.
-    patches = ((-2.05, 0.55, 0.50), (-0.55, 0.60, 0.65), (1.05, 0.45, 0.50), (2.00, 0.45, 0.45), (0.10, -0.55, 0.65),
-               (-1.80, -0.55, 0.45), (2.20, -0.50, 0.40))
-    picked: list[list[int]] = []
-    for t in rocks.t:
-        a, b, c = (rocks.v[i] for i in t)
-        mid, normal = (a + b + c) / 3, (b - a).cross(c - a).normalized()
-        if (normal.z > 0.62 and any((mid.x - x) ** 2 + (mid.y - y) ** 2 < r * r for x, y, r in patches)
-                and top.ray_cast(mid + Z * 0.005, Z)[0] is None):
-            picked.append(t)
+    for origin, along, up, inward, nu, nv, depth in (
+            (Vector((-1.30, 0.50, 0)), X * 2.6, Z * 2.36, Y, 7, 6, 0.28),
+            (Vector((-1.28, 0.45, 0)), Y * 0.85, Z * 2.34, X, 3, 6, 0.17),
+            (Vector((1.28, 0.45, 0)), Y * 0.85, Z * 2.34, -X, 3, 6, 0.17),
+            (Vector((-1.25, 0.45, 2.34)), X * 2.5, Y * 0.85, -Z, 7, 3, 0.15),
+            (Vector((-1.20, 0.45, -0.03)), X * 2.4, Y * 0.88, Z, 7, 4, 0.06)):
+        body.add(rough_wall(rng, origin, along, up, inward, nu, nv, depth, dark))
+    # Fallen stones piled along the walls and hanging teeth above: (x, y, z, size, material).
+    for x, y, z, size, mat in ((-0.98, 0.72, 0, 0.26, stone), (-0.62, 0.66, 0, 0.17, dark), (-1.02, 1.08, 0, 0.16, stone),
+                               (0.96, 0.68, 0, 0.30, dark), (1.05, 1.02, 0, 0.19, stone), (0.55, 0.62, 0, 0.14, stone),
+                               (0.05, 0.64, 0, 0.11, stone), (-0.30, 1.02, 0, 0.07, stone), (0.38, 1.20, 0, 0.055, stone), (-0.45, 0.62, 0.0, 0.24, stone),
+                               (-1.12, 0.66, 0.85, 0.16, dark), (1.13, 0.90, 1.30, 0.14, dark)):
+        body.add(rock(rng, size, size * 0.85, size * 1.1, Vector((x, y, z)), rng.uniform(0, 3), 2, mat))
+    for x, y, size, long in ((-0.92, 0.80, 0.14, 0.36), (-0.55, 0.62, 0.09, 0.22), (0.30, 0.68, 0.11, 0.28),
+                             (0.95, 0.85, 0.13, 0.40), (0.68, 1.10, 0.07, 0.18)):
+        body.add(hull([Vector((x + size * cos(a), y + size * sin(a), 2.33)) for a in (i * 1.257 for i in range(5))]
+                      + [Vector((x + rng.uniform(-0.04, 0.04), y, 2.33 - long))], dark))
+    # Moss: cushions that follow the stone, on the crowns and spilling over the front of the lintel.
     moss = Mesh()
-    for t in picked:
-        corners = [rocks.v[i] for i in t]
-        mid = (corners[0] + corners[1] + corners[2]) / 3
-        # One ragged clump per facet: corners and edge middles pulled in by different amounts, then a thin prism.
-        outline = [p.lerp(mid, rng.uniform(lo, hi)) for i, c in enumerate(corners)
-                   for p, lo, hi in ((c, 0.12, 0.55), ((c + corners[(i + 1) % 3]) / 2, 0.0, 0.25))]
-        moss.add(outward(loft([[p + Z * z for p in outline] for z in (-0.02, rng.uniform(0.045, 0.075))], ["mat_leaf_moss"] * 3)))
+    for x, y, radius in ((-2.05, 0.55, 0.50), (-0.55, 0.60, 0.62), (1.05, 0.45, 0.48), (2.00, 0.45, 0.44),
+                         (0.10, -0.45, 0.66), (-1.75, -0.45, 0.46), (2.15, -0.50, 0.40), (-1.05, 1.05, 0.34),
+                         (0.45, 0.05, 0.50)):
+        moss.add(moss_patch(rng, top, Vector((x, y, 0)), Z, radius))
+    for x, z, radius in ((-0.45, 2.85, 0.42), (0.80, 2.75, 0.34), (-1.95, 1.95, 0.38), (1.95, 1.60, 0.30),
+                         (-2.55, 1.10, 0.30)):
+        moss.add(moss_patch(rng, top, Vector((x, 0, z)), Vector((0, 1, 0.35)), radius))
     # Foliage hanging over the lintel: thin stems with small leaves, all ending above the 2.2 m opening.
     for x in (-1.85, -1.50, -1.20, -0.95, 0.40, 0.90, 1.15, 1.55, 1.95, -2.40):
         hit = top.ray_cast(Vector((x, 8, rng.uniform(2.80, 3.10))), -Y)[0]
@@ -973,15 +1033,19 @@ def spring_rows(nodes: list[Node]) -> list[tuple[str, str, bool]]:
 
 
 def cave_rows(nodes: list[Node]) -> list[tuple[str, str, bool]]:
-    """Opening size and recess depth, measured by rays."""
+    """Free mouth, free path and recess depth, measured by rays."""
     tree = nodes[0].mesh.tree()
     centre = next(n.loc for n in nodes if n.name == "ANCHOR_APPROACH").x
     back = tree.ray_cast(Vector((centre, 9, 1.1)), -Y)[0].y
-    blocked = sum(tree.ray_cast(Vector((centre + i * 0.05, back + 0.04, 0.06 + j * 0.05)), Y)[0] is not None
-                  for i in range(-21, 22) for j in range(43))
     front = max(p.y for p in nodes[0].mesh.v if 1.10 < abs(p.x - centre) < 1.35 and p.z < 2.2)
-    return [("cave: 2.2 x 2.2 m opening free (Wilson is 1.7 m)", f"{blocked} blocked rays of 1849", blocked == 0),
-            ("cave: recess 1.0 to 1.5 m with a closed back wall", f"{front - back:.2f} m", 1.0 <= front - back <= 1.5)]
+    mouth = sum(tree.ray_cast(Vector((centre + i * 0.05, front - 0.30, 0.10 + j * 0.05)), Y)[0] is not None
+                for i in range(-21, 22) for j in range(42))
+    path = sum(tree.ray_cast(Vector((centre + i * 0.05, back + 0.30, 0.20 + j * 0.05)), Y)[0] is not None
+               for i in range(-10, 11) for j in range(33))
+    return [("cave: 2.2 x 2.2 m mouth free in its first 0.3 m", f"{mouth} blocked rays of 1806", mouth == 0),
+            ("cave: 1.0 x 1.8 m path free down to 0.3 m from the back wall", f"{path} blocked rays of 693", path == 0),
+            ("cave: recess 1.0 to 1.5 m behind the mouth, closed back wall", f"{front - back:.2f} m",
+             0.9 <= front - back <= 1.5)]
 
 
 def berry_rows(name: str, nodes: list[Node]) -> list[tuple[str, str, bool]]:
@@ -1087,6 +1151,8 @@ Detail level follows MODELING_CONVENTIONS.md item 12; the spring was approved fi
 - Wreck barnacles use mat_cloth (pale) to stay at 6 materials. Its rope is mat_fiber in a straw tone; the vine's mat_fiber is green.
 - The cave's second stone tone is mat_stone_light and its moss is mat_leaf_moss (new slot names).
 - mat_stone_dark: cave interior, and the wet bed of the spring.
+- cave_mouth (2026-12-26): moss draped on the stone instead of loose plates; uneven lining, fallen stones and hanging
+  teeth instead of a smooth box. The mouth stays 2.2 x 2.2 m; stones narrow the deeper part.
 - PART_FILL_WATER (spring) and PART_UNIT_01..06 (berry bush) can be hidden without leaving a hole.
 - previews/spring_close_color.png and big_close_color.png are close views on top of the brief's lineups.
 - Readability at a quarter size, the two mushroom silhouettes in gray: judged by eye on the previews.

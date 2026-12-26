@@ -7,7 +7,7 @@ Detail level follows MODELING_CONVENTIONS.md item 12; the spring was approved fi
 |---|---|---|---|---|
 | spring | 1884 (body 1624, PART_FILL_WATER 260) | 1.219 x 1.331 x 0.644 | mat_leaf, mat_stone, mat_stone_dark, mat_water | SOCKET_CONTENT, SOCKET_CONTENT_FULL, ANCHOR_REACH, ANCHOR_APPROACH |
 | shipwreck_structural_section | 3914 (body 3914) | 7.729 x 3.830 x 3.130 | mat_cloth, mat_fiber, mat_leaf, mat_metal, mat_wood, mat_wood_dark | ANCHOR_APPROACH |
-| cave_mouth | 3994 (body 3994) | 6.488 x 3.823 x 3.508 | mat_leaf, mat_leaf_light, mat_leaf_moss, mat_stone, mat_stone_dark, mat_stone_light | ANCHOR_APPROACH |
+| cave_mouth | 7176 (body 7176) | 6.488 x 3.823 x 3.636 | mat_leaf, mat_leaf_light, mat_leaf_moss, mat_stone, mat_stone_dark, mat_stone_light | ANCHOR_APPROACH |
 | ground_cluster_a | 196 (body 196) | 0.949 x 0.930 x 0.517 | mat_leaf, mat_leaf_light | none |
 | ground_cluster_b | 216 (body 216) | 1.022 x 0.852 x 0.714 | mat_leaf, mat_leaf_light | none |
 | ground_cluster_c | 100 (body 100) | 0.463 x 0.520 x 0.328 | mat_leaf, mat_leaf_light | none |
@@ -38,8 +38,9 @@ Detail level follows MODELING_CONVENTIONS.md item 12; the spring was approved fi
 | spring: water visible from the front at 32 / 38 degrees | 94% / 95% | OK |
 | spring: pool edge closed by stones below the surface | 0 open directions of 360 | OK |
 | wreck: supported on the ground along its length | 22 contact vertices over 7.0 m | OK |
-| cave: 2.2 x 2.2 m opening free (Wilson is 1.7 m) | 0 blocked rays of 1849 | OK |
-| cave: recess 1.0 to 1.5 m with a closed back wall | 1.50 m | OK |
+| cave: 2.2 x 2.2 m mouth free in its first 0.3 m | 0 blocked rays of 1806 | OK |
+| cave: 1.0 x 1.8 m path free down to 0.3 m from the back wall | 0 blocked rays of 693 | OK |
+| cave: recess 1.0 to 1.5 m behind the mouth, closed back wall | 1.48 m | OK |
 | berry_bush: six identical bunches (saved .blend, vertex by vertex) | 6 units, 1 shape | OK |
 | berry_bush: each bunch seen from the front at 35 degrees | 65%, 71%, 66%, 69%, 66%, 66% | OK |
 | berry_bush: bunches between 0.3 and 0.8 m | 0.39 to 0.78 m | OK |
@@ -51,6 +52,8 @@ Detail level follows MODELING_CONVENTIONS.md item 12; the spring was approved fi
 - Wreck barnacles use mat_cloth (pale) to stay at 6 materials. Its rope is mat_fiber in a straw tone; the vine's mat_fiber is green.
 - The cave's second stone tone is mat_stone_light and its moss is mat_leaf_moss (new slot names).
 - mat_stone_dark: cave interior, and the wet bed of the spring.
+- cave_mouth (2026-12-26): moss draped on the stone instead of loose plates; uneven lining, fallen stones and hanging
+  teeth instead of a smooth box. The mouth stays 2.2 x 2.2 m; stones narrow the deeper part.
 - PART_FILL_WATER (spring) and PART_UNIT_01..06 (berry bush) can be hidden without leaving a hole.
 - previews/spring_close_color.png and big_close_color.png are close views on top of the brief's lineups.
 - Readability at a quarter size, the two mushroom silhouettes in gray: judged by eye on the previews.
