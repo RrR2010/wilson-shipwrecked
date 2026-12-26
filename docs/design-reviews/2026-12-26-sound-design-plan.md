@@ -266,7 +266,7 @@ Construída só sobre essas sílabas; é original, sem imitar Simlish nem palavr
 
 ### 3.3 Falas por momento
 
-Os resmungos curtos (colunas 2) são o dia a dia; as frases (coluna 3) são o "pensar alto".
+Os resmungos curtos (coluna 2) são o dia a dia; as frases (coluna 3) são o "pensar alto".
 
 | momento | resmungos curtos | pensar alto | onda |
 |---|---|---|---|
