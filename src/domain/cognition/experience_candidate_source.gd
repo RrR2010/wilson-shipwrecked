@@ -452,7 +452,7 @@ func wanted_for(subject) -> Array:
 func _relievers(present: Array, believed, evaluator) -> Array:
 	var boredom: Array = _content.need_set().boredom_ids()
 	var pressing: Array = _drives.need_ids().filter(func(need_id):
-		return not boredom.has(need_id) and Rules.pressure(_drives.urgency(need_id)) > 0.0)
+		return not boredom.has(need_id) and _drives.pressure(need_id) > 0.0)
 	if pressing.is_empty():
 		return []
 	var felt: Array = pressing.map(func(need_id): return ExperienceLedger.FEELS + String(need_id))
@@ -779,7 +779,7 @@ func _add_need_reasons(reasons: Array, action: StringName, known: Dictionary) ->
 	var own = known.own
 	var boredom: Array = _content.need_set().boredom_ids()
 	for need_id in _drives.need_ids():
-		var need_pressure := Rules.pressure(_drives.urgency(need_id))
+		var need_pressure: float = _drives.pressure(need_id)
 		if need_pressure <= 0.0:
 			continue
 		var effect := ExperienceLedger.FEELS + String(need_id)

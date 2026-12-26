@@ -53,7 +53,7 @@ func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, belie
 	var pressing: Array = []
 	var boredom: Array = _content.need_set().boredom_ids()
 	for need_id in _drives.need_ids():
-		if not boredom.has(need_id) and Rules.pressure(_drives.urgency(need_id)) > 0.0:
+		if not boredom.has(need_id) and _drives.pressure(need_id) > 0.0:
 			pressing.append(need_id)
 	if pressing.is_empty():
 		return []
@@ -100,7 +100,7 @@ func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, belie
 func tool_motives(made: StringName, present_kinds: Dictionary) -> Array:
 	var boredom: Array = _content.need_set().boredom_ids()
 	var pressing: Array = _drives.need_ids().filter(func(need_id):
-		return not boredom.has(need_id) and Rules.pressure(_drives.urgency(need_id)) > 0.0)
+		return not boredom.has(need_id) and _drives.pressure(need_id) > 0.0)
 	var best := {}
 	if pressing.is_empty():
 		return []
@@ -122,7 +122,7 @@ func tool_motives(made: StringName, present_kinds: Dictionary) -> Array:
 						value = Rules.consequence_value(chance, use.value)
 				elif effect == ExperienceLedger.FEELS + String(need_id):
 					var share := Rules.deficit_share(_drives.value(need_id), entry.expected_drop(need_id, 0.0))
-					value = Rules.need_relief(Rules.pressure(_drives.urgency(need_id)), share, chance)
+					value = Rules.need_relief(_drives.pressure(need_id), share, chance)
 				# Making it is one more step before what it does.
 				value *= Rules.INDIRECT_DISCOUNT
 				if value > 0.0 and (not best.has(need_id) or value > best[need_id].value):
@@ -140,7 +140,7 @@ func _best_use(capability: StringName, need_id: StringName) -> Dictionary:
 	for name in _acts_using(capability):
 		var chance: float = _ledger.predict(name, effect, [HunchTable.BASE])
 		var share := Rules.deficit_share(_drives.value(need_id), _ledger.hunch_size(name, effect))
-		var value := Rules.need_relief(Rules.pressure(_drives.urgency(need_id)), share, chance)
+		var value: float = Rules.need_relief(_drives.pressure(need_id), share, chance)
 		if value > 0.0 and (result.is_empty() or value > result.value):
 			result = {"via": name, "value": value, "chance": chance, "share": share}
 	return result

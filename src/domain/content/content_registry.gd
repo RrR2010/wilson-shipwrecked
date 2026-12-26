@@ -382,6 +382,10 @@ func seal() -> MutationResult:
 	var environment_validation = _validate_environment_references()
 	if not environment_validation.ok:
 		return environment_validation
+	for profile in _wilson_profile_definitions.values():
+		for need_id in profile.need_curves:
+			if not need_set().has(StringName(need_id)):
+				return MutationResult.failure(&"unknown_need", ["Profile %s bends the curve of unknown need %s" % [profile.id, need_id]])
 	var renewal_validation = _validate_renewals()
 	if not renewal_validation.ok:
 		return renewal_validation

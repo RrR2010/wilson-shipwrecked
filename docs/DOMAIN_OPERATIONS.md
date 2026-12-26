@@ -612,7 +612,7 @@ A want is an act (intention and bindings), why it is kept, its worth then and it
 
 ```text
 u(need)        = DriveState.urgency (0 below 0.45, 1 at 1.0)
-pressure(need) = u^1.5
+pressure(need) = u^exponent   (the need's curve; a trait may bend it)
 focus          = highest pressure among needs other than stimulation
 restlessness   = max(u(stimulation), monotony)
 monotony       = time since something was new to him / 10 min, capped at 1
@@ -639,6 +639,17 @@ reach          = max(curiosity x (0.3 + 0.7 x restlessness),
 worth = N + min(0.75, B + K + L + M + P + W) x (1 - 0.7 x focus) - E - D
 share of the deficit removed = min(1, expected drop / (need - 0.45))
 ```
+
+**Need curves and levels** (operator decisions, 2026-12-25). Each need declares its pressure exponent (default 1.5) and its level; a Wilson profile may set its own exponent for a need (above: resistant, it rises later; below: sensitive). Levels: 1 body (hunger, thirst, sleep), 2 safety (comfort and shelter, danger), 3 emotions and others, 4 the rest (boredom, curiosity, liking, projects, suggestion, window). The stronger the pressure below a level, the less that level weighs, smoothly and never to nothing:
+
+```text
+level 2 (N of a safety need, D)  x (1 - 0.9 x strongest level 1 pressure)
+level 3 (M)                      x (1 - 0.7 x focus)
+level 4 (B, K, L, P, W)          x (1 - 0.7 x max(focus, distress))
+distress = strongest emotion that does not widen reach
+```
+
+Levels 3 and 4 share the cap of the formula above. Effort is a cost, not a level. Immediate threat is its own regime and no level mutes it.
 
 **Desperation** (operator decision, 2026-12-24): when the need that sets focus has no familiar solution, focus does not shrink K; the other optional reasons still shrink, under the same cap. It has none when he has never felt it relieved **and** no routine or familiar option on offer carries it under N. An option with any D is excepted, so desperation never raises something he thinks dangerous.
 

@@ -7,6 +7,8 @@ extends RefCounted
 ## (terms, rungs) is a code change; content only supplies inputs.
 
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const NeedSet = preload("res://src/domain/content/need_set.gd")
+const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 
 enum Term { BODILY_NEED, BOREDOM_RELIEF, CURIOSITY, LIKING, EMOTION, SUGGESTION, WINDOW, EFFORT, DANGER }
 const TERM_NAMES: Array[String] = [
@@ -20,6 +22,8 @@ const OPTIONAL_TERMS: Array[int] = [
 ]
 const OPTIONAL_CAP := 0.75
 const FOCUS_SHRINK := 0.7
+## How much a pressing body mutes danger and the needs of safety.
+const SAFETY_DAMPING := 0.9
 
 enum Rung { ROUTINE, FAMILIAR, SIMILAR, NEW, WHIM }
 const RUNG_NAMES: Array[String] = ["routine", "familiar", "similar", "new", "whim"]
@@ -64,8 +68,17 @@ const EFFORT_PER_FETCH := 0.05
 const EFFORT_TIRED := 0.10
 
 
+## The default curve. A run's own needs are read through DriveState.pressure.
 static func pressure(urgency: float) -> float:
-	return pow(_unit(urgency), 1.5)
+	return pow(_unit(urgency), NeedDefinition.DEFAULT_EXPONENT)
+
+
+## What a level weighs under `below`, the strongest pressure of the levels under it.
+## Bounded: nothing is ever muted entirely.
+static func level_factor(level: int, below: float) -> float:
+	if level <= 1:
+		return 1.0
+	return 1.0 - (SAFETY_DAMPING if level == 2 else FOCUS_SHRINK) * _unit(below)
 
 
 ## Share of the deficit above the calm band that an expected drop removes.
@@ -124,7 +137,7 @@ static func danger_value(believed_harm: float, risk_tolerance: float, fear: floa
 ## worth = N + min(cap, optional) x (1 - 0.7 x focus) - E - D
 ## With `desperate`, focus leaves the curiosity of an option he sees no danger in
 ## whole; the other optional reasons still shrink.
-static func worth(terms: Dictionary, focus: float, desperate: bool = false) -> float:
+static func worth(terms: Dictionary, focus: float, desperate: bool = false, distress: float = 0.0) -> float:
 	var optional := 0.0
 	for term in OPTIONAL_TERMS:
 		optional += float(terms.get(term, 0.0))
@@ -132,10 +145,19 @@ static func worth(terms: Dictionary, focus: float, desperate: bool = false) -> f
 	var whole := 0.0
 	if desperate and float(terms.get(Term.DANGER, 0.0)) <= 0.0:
 		whole = minf(capped, float(terms.get(Term.CURIOSITY, 0.0)))
+	var shrunk := (capped - whole) * level_factor(3, focus)
+	if distress > focus:
+		# Distress mutes only what is above the level of the emotions.
+		var felt := 0.0
+		for term in OPTIONAL_TERMS:
+			if NeedSet.term_level(TERM_NAMES[term]) <= 3:
+				felt += float(terms.get(term, 0.0))
+		felt = minf(felt, capped - whole)
+		shrunk = felt * level_factor(3, focus) + (capped - whole - felt) * level_factor(4, distress)
 	return (
 		float(terms.get(Term.BODILY_NEED, 0.0))
 		+ whole
-		+ (capped - whole) * (1.0 - FOCUS_SHRINK * _unit(focus))
+		+ shrunk
 		- float(terms.get(Term.EFFORT, 0.0))
 		- float(terms.get(Term.DANGER, 0.0))
 	)

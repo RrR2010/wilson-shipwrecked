@@ -53,8 +53,8 @@ func _open_one_coconut() -> Dictionary:
 	return rig.owners.experience.to_record()
 
 
-## Thirst 0.8: pressure 0.508 x share 0.857 x chance drinking works 0.8 = 0.348;
-## x chance the blow gives a drink 0.65 x 0.8 = 0.181.
+## Thirst 0.8: pressure 0.581 x share 0.857 x chance drinking works 0.8 = 0.399;
+## x chance the blow gives a drink 0.65 x 0.8 = 0.207.
 func _thirst_is_a_motive_to_strike() -> void:
 	var rig = _rig(["coconut_1", "stone_1"], _learned, {&"thirst": 0.8})
 	if rig == null:
@@ -66,12 +66,12 @@ func _thirst_is_a_motive_to_strike() -> void:
 	_expect(reason != null, "thirst is a motive to strike")
 	if reason == null:
 		return
-	_expect_near(reason.value, 0.181, "the worth of the step")
+	_expect_near(reason.value, 0.207, "the worth of the step")
 	_expect_equal(reason.source, &"consequence", "told apart from a direct relief")
 	_expect_equal(reason.detail.get("gives"), "drinkable", "what he expects it to show")
 	_expect_equal(reason.detail.get("via"), "drink", "what that would be good for")
 	_expect_near(reason.detail.get("gives_chance", 0.0), 0.65, "chance the blow gives it")
-	_expect_near(reason.detail.get("value", 0.0), 0.348, "worth of having it now")
+	_expect_near(reason.detail.get("value", 0.0), 0.399, "worth of having it now")
 	_expect(_reason(rig, STRIKE, &"hunger") == null, "no hunger, no motive of hunger")
 	_expect(_reason(rig, STRIKE, &"stimulation") == null or _reason(rig, STRIKE, &"stimulation").source != &"consequence",
 			"boredom takes no indirect motive")

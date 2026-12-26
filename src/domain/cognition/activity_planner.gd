@@ -163,7 +163,7 @@ static func rotate(items: Array, count: int, decision_number: int) -> Array:
 
 ## How tired acting finds him; a weakened body finds everything more tiring.
 static func tiredness(drives, body) -> float:
-	var result := Rules.pressure(drives.urgency(DriveState.ENERGY)) if drives.has_need(DriveState.ENERGY) else 0.0
+	var result: float = drives.pressure(DriveState.ENERGY) if drives.has_need(DriveState.ENERGY) else 0.0
 	if body != null:
 		result = maxf(result, 1.0 - body.vitality)
 	return result

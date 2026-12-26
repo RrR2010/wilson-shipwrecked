@@ -20,26 +20,33 @@ start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation
 77 did rest  -> rested
 80 [action_or_intention_completion] idle -
 81 [periodic_review] idle -
-91 [periodic_review] idle -
-94 [drive_urgency_change] idle -
-101 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+91 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+94 [drive_urgency_change] keep -
+101 [periodic_review] keep -
+110 did drink target=spring -> drank
 110 [drive_urgency_change] keep -
 111 [periodic_review] keep -
-120 did drink target=spring -> drank
-121 [drive_urgency_change,periodic_review] keep -
-122 [action_or_intention_completion] what_now SemanticIntentionId:talk_to|target=Entity:palm_2 => current_intention_selected
+112 [action_or_intention_completion] what_now SemanticIntentionId:talk_to|target=Entity:bush_1 => current_intention_selected
+120 did talk_to target=berry_bush -> talked
+121 [periodic_review] keep -
+122 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
 131 [periodic_review] keep -
+133 did tap target=coconut -> tapped
+134 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
+135 did tap target=coconut -> tapped
+136 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
 141 [periodic_review] keep -
-142 did talk_to target=tall_palm -> talked
-144 [action_or_intention_completion] what_now SemanticIntentionId:talk_to|target=Entity:palm_2 => current_intention_selected
-146 did talk_to target=tall_palm -> talked
-148 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+148 did eat target=berry_bush -> ate
+150 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
 151 [periodic_review] keep -
-end needs hunger=0.7000 thirst=0.2500 energy=0.2520 comfort=0.0000 stimulation=0.6000
+152 did eat target=berry_bush -> ate
+154 [action_or_intention_completion] idle -
+end needs hunger=0.1000 thirst=0.2500 energy=0.2520 comfort=0.0000 stimulation=0.4500
 end vitality 1.0000
-end intention SemanticIntentionId:eat|target=Entity:bush_1
+end intention -
 end learned drink target=spring: drank x2
-end learned eat target=berry_bush: ate x1
+end learned eat target=berry_bush: ate x3
 end learned rest : rested x2
-end learned talk_to target=tall_palm: talked x2
-end saved sha256 c65f6baa00af0c4c6a861636ffdbc37ec53abab93245c40d9957b2ade7a2161b
+end learned talk_to target=berry_bush: talked x1
+end learned tap target=coconut: tapped x2
+end saved sha256 9093e8df0309c009c49a262481876a6b3a60b019fb92e2350753a5cf6f2529bb

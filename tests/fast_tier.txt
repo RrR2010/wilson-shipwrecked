@@ -139,6 +139,7 @@ space_test
 exploration_test
 memory_fading_test
 tool_wanting_test
+need_curve_test
 step_cost_budget_test
 actor_walk_test
 motion_adapter_point_test

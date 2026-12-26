@@ -258,7 +258,7 @@ func _ways(definitions: Array) -> Dictionary:
 func _unanswered_needs() -> Array:
 	var boredom: Array = _content.need_set().boredom_ids()
 	var pressing: Array = _drives.need_ids().filter(func(need_id):
-		return not boredom.has(need_id) and Rules.pressure(_drives.urgency(need_id)) > 0.0)
+		return not boredom.has(need_id) and _drives.pressure(need_id) > 0.0)
 	if pressing.is_empty():
 		return []
 	var known: Dictionary = _answers.known_answers()
@@ -268,14 +268,14 @@ func _unanswered_needs() -> Array:
 			continue
 		var doubt := 1.0 - float(known.get(need_id, 0.0))
 		if doubt > 0.0:
-			result.append([need_id, Rules.pressure(_drives.urgency(need_id)) * doubt])
+			result.append([need_id, _drives.pressure(need_id) * doubt])
 	return result
 
 
 func _boredom() -> float:
 	var result := 0.0
 	for need_id in _content.need_set().boredom_ids():
-		result = maxf(result, Rules.pressure(_drives.urgency(need_id)))
+		result = maxf(result, _drives.pressure(need_id))
 	return result
 
 

@@ -70,6 +70,16 @@ func reach_shift(content) -> float:
 	return minf(Rules.JOY_SHIFT_CAP, result)
 
 
+## The strongest emotion that does not widen reach: what presses on him.
+func distress(content) -> float:
+	var result := 0.0
+	for state in _states.values():
+		var definition = content.get_emotion_definition(state.emotion)
+		if definition != null and definition.reach_shift <= 0.0:
+			result = maxf(result, state.intensity())
+	return result
+
+
 func advance(elapsed: float) -> void:
 	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
 	for state in active():

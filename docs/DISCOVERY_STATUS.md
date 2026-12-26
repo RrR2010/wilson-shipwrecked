@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **214 PASS / 214 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/living-island` from main 2579fa6 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v26.
+Latest recorded strict local validation: **215 PASS / 215 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/living-island` from main 2579fa6 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v26.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -673,7 +673,7 @@ Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks
 
 **Not done: the far world at a slower cadence.** Renewal and growth do not give the same result when batched: something eaten half way through a 5 s interval gives 0.0125 of refill progress stepped and 0.025 batched, and even with nothing changing the float sums differ in the last digits. Exact catch-up needs a next-due scheduler invalidated by every input (quantity, pool scarcity, weather, conditions, requirements).
 
-Measured, for calibration: with no known shelter, the exposure danger puts a walk to look for water under the idle floor in rain, storm or night for every profile, even at thirst 0.9.
+**Need curves and levels.** Each need has its own pressure curve, bendable by a profile, and a pressing body mutes danger and safety needs, so a very thirsty Wilson goes to look for water in rain or at night while a mildly thirsty one stays under cover (`DOMAIN_OPERATIONS.md` §13, `GUARDS_AND_CALIBRATION.md` §11.17). Proof: `tests/headless/need_curve_test.gd`.
 
 The living scene declares no place points, so it is unchanged.
 

@@ -19,13 +19,16 @@ const URGENT_EXIT := 0.70
 
 var _need_ids: Array[StringName]
 var _values: Dictionary = {}
+var _curves: Dictionary
 var _bands: Dictionary = {}
 ## Needs that have pressed him at least once: above PRESSING_EXIT, where urgency starts.
 var _felt: Dictionary = {}
 
 
 func _init(initial_values: Dictionary = {}, need_set = null) -> void:
-	_need_ids = (need_set if need_set != null else NeedSet.core()).ids()
+	var needs = need_set if need_set != null else NeedSet.core()
+	_need_ids = needs.ids()
+	_curves = needs.curves()
 	for drive_id in initial_values:
 		if not _need_ids.has(drive_id):
 			assert(false, "Unknown drive: %s" % String(drive_id))
@@ -62,6 +65,23 @@ func urgency(drive_id: StringName) -> float:
 	if drive_value <= PRESSING_EXIT:
 		return 0.0
 	return clampf((drive_value - PRESSING_EXIT) / (1.0 - PRESSING_EXIT), 0.0, 1.0)
+
+
+## Urgency bent by the need's curve: what it weighs in decisions.
+func pressure(drive_id: StringName) -> float:
+	return pow(urgency(drive_id), _curves[drive_id]["exponent"])
+
+
+## need id -> {"exponent", "level"}, the run's own.
+func curves() -> Dictionary:
+	return _curves.duplicate(true)
+
+
+## Wilson's own curves, over the content's: need id -> exponent.
+func set_curves(exponents: Dictionary) -> void:
+	for drive_id in exponents:
+		if _curves.has(drive_id):
+			_curves[drive_id]["exponent"] = float(exponents[drive_id])
 
 
 func set_value(drive_id: StringName, new_value: float) -> void:

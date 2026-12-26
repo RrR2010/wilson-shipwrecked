@@ -41,8 +41,10 @@ func _init() -> void:
 func _run_test() -> void:
 	_check_bored_nothing_pressing()
 	_check_hunger_interrupts_long_work()
-	_check_starving_without_known_food(0.5, [0.27, 0.16, 0.17], [0.69, 0.18, 0.13])
-	_check_starving_without_known_food(0.8, [0.29, 0.16, 0.30], [0.50, 0.10, 0.40])
+	# Starving, danger keeps about a quarter of its weight (need levels), so the
+	# risky taste now beats the safe options (formerly 0.13 and 0.40 of the draws).
+	_check_starving_without_known_food(0.5, [0.31, 0.16, 0.44], [0.33, 0.00, 0.67])
+	_check_starving_without_known_food(0.8, [0.32, 0.16, 0.48], [0.29, 0.00, 0.71])
 	_check_actor_takes_tool_during_work()
 	_completed = true
 

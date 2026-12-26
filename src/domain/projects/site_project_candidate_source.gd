@@ -158,7 +158,7 @@ func _candidate(definition, resolution, bindings, steps: Array, liking: float, l
 		reasons.append(WorthReason.new(Rules.Term.LIKING, liking, &"project", definition.id.value))
 	# The last essential part is one step from what the project is for.
 	if last and definition.serves != &"" and _drives.has_need(definition.serves):
-		var value := Rules.consequence_value(1.0, Rules.pressure(_drives.urgency(definition.serves)))
+		var value: float = Rules.consequence_value(1.0, _drives.pressure(definition.serves))
 		if value > 0.0:
 			var term: int = Rules.Term.BOREDOM_RELIEF if _content.need_set().boredom_ids().has(definition.serves) \
 					else Rules.Term.BODILY_NEED

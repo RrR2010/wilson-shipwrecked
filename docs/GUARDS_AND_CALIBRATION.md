@@ -727,6 +727,20 @@ Only where content gives places points. `firmness = 0.4 + 0.6 × 600 / (600 + ag
 
 A making act whose product is not at hand takes a bodily-need reason (source `tool`) from his own tries with such a thing: the chance it came in those tries × the worth of what it gave or relieved, × `INDIRECT_DISCOUNT` once more for the making. It needs a try of his own (a seeded hunch is not enough) and, when that try had a target, a thing of the target's kind at hand. No new constant.
 
+## 11.17 Need curves and levels (implemented headless; calibration starts)
+
+Contract: `DOMAIN_OPERATIONS.md` §13. Data: `content/core_needs.json` (`pressure_exponent`, `level`, `term_levels`); a profile's `need_curves`.
+
+| Value | Meaning |
+|---|---|
+| hunger, sleep, comfort, stimulation exponent 1.5 | the former single curve |
+| thirst exponent 1.2 | thirst is more urgent: at 0.9 pressure 0.79 against hunger's 0.74 |
+| exponent bounds 0.5 to 4 | what a need or a trait may declare |
+| `SAFETY_DAMPING` 0.9 | at full body pressure, danger and safety needs keep a tenth of their weight |
+| level 3 and 4 damping | the existing `FOCUS_SHRINK` 0.7 |
+
+No existing weight was tuned. A parched Wilson also takes risks he would refuse fed, whatever the risk: eating what may harm him included. In the starving worked case (hunger 0.9, risk tolerance 0.5) the unknown taste with believed harm 0.62 goes from 13% to 67% of the draws and the safe search from 18% to 0.
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.
