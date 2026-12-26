@@ -38,6 +38,8 @@ const OwnInstallEvidenceSource = preload("res://src/application/simulation/own_i
 const RefusedAttemptEvidenceSource = preload("res://src/application/simulation/refused_attempt_evidence_source.gd")
 const EpisodicMemoryService = preload("res://src/application/simulation/episodic_memory_service.gd")
 const ThoughtService = preload("res://src/application/simulation/thought_service.gd")
+const AttentionService = preload("res://src/application/simulation/attention_service.gd")
+const HappeningService = preload("res://src/domain/world/happening_service.gd")
 const MotionPort = preload("res://src/application/simulation/motion_port.gd")
 const WilsonBodyImpactConsequenceResolver = preload("res://src/application/simulation/wilson_body_impact_consequence_resolver.gd")
 const PhysicalConsequenceWorldAdvanceDecorator = preload("res://src/application/simulation/physical_consequence_world_advance_decorator.gd")
@@ -101,6 +103,8 @@ var weakening
 ## What strong moments left him, and the thought to show; `thoughts.current` is null or a Thought.
 var memory
 var thoughts
+## What he gives a moment to between one thing and the next; null in content without pace.
+var attention = null
 var orchestrator
 var clock := 0
 var _sink := LastTraceSink.new()
@@ -224,14 +228,16 @@ func _wire(view, impact_rules: Array) -> void:
 		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
 		owners.beliefs, decisions.hands, ideas
 	)
-	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random)
+	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random, decisions.hands)
 	emotions = owners.emotions
 	appraisal = EmotionAppraisalService.new(
-		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects
+		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects,
+		owners.attention if content.attention != null else null
 	)
 	weakening = BodyWeakeningService.new(mind.body, owners.drives, content.weakening_definitions())
 	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
-	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson())
+	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson(), &"actor", owners.happenings,
+		runtime.world_query, owners.attention if content.attention != null else null)
 	commit = InterruptingDecisionCommitCoordinator.new(
 		runtime.activity_query, runtime.action_execution,
 		DecisionCommitCoordinator.new(owners.current_intention, owners.run_random)
@@ -239,7 +245,7 @@ func _wire(view, impact_rules: Array) -> void:
 	var tag_claims = PerceivableTagClaimSource.new(runtime.world_query, owners.entities, content)
 	var sight = CoarseSightPerceptionSource.new(runtime.world_query, owners.entities, tag_claims, owners.beliefs)
 	memory = EpisodicMemoryService.new(owners.episodes, emotions, owners.beliefs, content)
-	thoughts = ThoughtService.new(content, owners.beliefs, owners.current_intention)
+	thoughts = ThoughtService.new(content, owners.beliefs, owners.current_intention, &"actor", owners.attention if content.attention != null else null)
 	suspicion = SuspicionService.new(
 		owners.suspicions, owners.beliefs, owners.presence, content, owners.run_random, owners.traits.presence_growth
 	)
@@ -286,6 +292,8 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.project_contribution = progress
 	parts.project_candidate_source = project_source
 	parts.additional_candidate_sources = [source, explore]
+	if content.attention != null:
+		parts.additional_candidate_sources.append(decisions.leisure)
 	parts.passive_perception_source = passive
 	parts.selected_intention_executor = executor
 	parts.grounded_drive_consequence = GroundedDriveConsequenceService.new(
@@ -303,4 +311,11 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.refused_attempt_evidence = RefusedAttemptEvidenceSource.new(tag_claims, content, owners.beliefs)
 	parts.episodic_memory = memory
 	parts.thoughts = thoughts
+	parts.happenings = HappeningService.new(owners.happenings, content, owners.entities)
+	if content.attention != null:
+		attention = AttentionService.new(
+			owners.attention, owners.happenings, content, owners.current_intention, owners.beliefs, owners.drives,
+			owners.traits, executor, emotions
+		)
+		parts.attention = attention
 	orchestrator = parts.build()

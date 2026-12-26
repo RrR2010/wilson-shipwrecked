@@ -8,6 +8,8 @@ const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const WorldRelation = preload("res://src/domain/world/world_relation.gd")
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
+const WorldEvent = preload("res://src/domain/actions/world_event.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
 const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 const RecomputeShortcuts = preload("res://src/domain/core/recompute_shortcuts.gd")
 
@@ -29,6 +31,8 @@ var _random
 var _outside: Dictionary = {}
 ## rule id -> [revisions, the things of a kind the rule could ever select]. Never saved.
 var _within: Dictionary = {}
+## What came down in this advance.
+var _events: Array = []
 
 
 func _init(entity_store, relation_store, world_query, definitions: Array, predicate_evaluator, run_random = null) -> void:
@@ -47,10 +51,11 @@ func advance(elapsed: float, conditions: Dictionary = {}) -> Dictionary:
 	assert(is_finite(elapsed) and elapsed >= 0.0, "Growth elapsed must be finite and non-negative")
 	var change_set = SemanticChangeSet.new()
 	var diagnostics: Array[String] = []
+	_events = []
 	if elapsed > 0.0:
 		for definition in _definitions:
 			_advance_rule(definition, elapsed, conditions, change_set, diagnostics)
-	return {"change_set": change_set, "diagnostics": diagnostics}
+	return {"change_set": change_set, "diagnostics": diagnostics, "events": _events}
 
 
 func _advance_rule(definition, elapsed: float, conditions: Dictionary, change_set, diagnostics: Array[String]) -> void:
@@ -156,12 +161,23 @@ func _population(definition) -> Dictionary:
 func _has_room(definition, host, population: Dictionary) -> bool:
 	if int(population.get(host.place_id.key(), 0)) >= definition.max_per_place:
 		return false
+	if definition.falls != null:
+		return _lying_near(definition, host) < definition.max_per_host
 	var on_host := 0
 	for relation in _relations.get_incoming(host.subject, definition.relation_type):
 		var entity = _entities.get_entity(relation.subject.id)
 		if entity != null and entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.type_id.equals(definition.product_type):
 			on_host += 1
 	return on_host < definition.max_per_host
+
+
+## What came down from this host and still lies about, going by where it is.
+func _lying_near(definition, host) -> int:
+	var at = _entities.get_entity(host.entity_id).point
+	return _entities.entities().filter(func(entity):
+		return entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.type_id.equals(definition.product_type) \
+				and entity.place_id.equals(host.place_id) \
+				and (at == null or entity.point == null or entity.point.distance_to(at) <= definition.falls.within + 0.5)).size()
 
 
 func _qualifies(definition, subject) -> bool:
@@ -187,6 +203,12 @@ func _create(definition, host, population: Dictionary, change_set, diagnostics: 
 		_entities.next_derived_id(host.entity_id, definition.id), definition.product_type, host.place_id
 	)
 	product.point = _entities.get_entity(host.entity_id).point
+	if definition.falls != null and product.point != null:
+		# The same tree and turn always land it in the same spot.
+		var key := "fall/%s/%s" % [definition.id, product.id.sort_key()]
+		var turn := RunRandomState.keyed_unit(_random.run_seed, host.cycle, key) * TAU
+		var far := lerpf(0.5, 1.0, RunRandomState.keyed_unit(_random.run_seed, host.cycle, key + "/far"))
+		product.point += Vector2.from_angle(turn) * definition.falls.within * far
 	var added = _entities.add_entity(product)
 	if not added.ok:
 		diagnostics.append("Growth creation failed: %s" % String(added.code))
@@ -194,6 +216,13 @@ func _create(definition, host, population: Dictionary, change_set, diagnostics: 
 	population[host.place_id.key()] = int(population.get(host.place_id.key(), 0)) + 1
 	var subject = RuntimeWorldRef.entity(product.id)
 	change_set.add(SemanticChange.lifecycle_change(subject))
+	if definition.falls != null:
+		var bindings = RoleBinding.new()
+		bindings.bind(&"target", subject)
+		bindings.bind(&"source", host.subject)
+		_events.append(WorldEvent.new(DomainId.event_definition(definition.falls.event), null, bindings,
+				StringName("%s:%s" % [definition.falls.event, product.id.sort_key()])))
+		return
 	var related = _relations.add_relation(WorldRelation.new(definition.relation_type, subject, host.subject))
 	if not related.ok:
 		diagnostics.append("Growth relation failed: %s" % String(related.code))

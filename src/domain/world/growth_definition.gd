@@ -25,6 +25,8 @@ var conditions: Array
 var requirement
 var chance: float
 var cycle_property
+## Where given, what grew comes down: {event, within}, metres from the host it may land.
+var falls = null
 
 
 func _init(

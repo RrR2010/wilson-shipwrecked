@@ -89,7 +89,7 @@ func advance(elapsed: float, step):
 	for index in range(segments.size() - 1):
 		_advance_response(segments[index], combined_change_set, gradual_transitions, diagnostics)
 		regrown_units += _advance_renewal(segments[index], combined_change_set, diagnostics)
-		_advance_growth(segments[index], combined_change_set, diagnostics)
+		_advance_growth(segments[index], combined_change_set, diagnostics, events)
 	if not segments.is_empty():
 		_advance_response(segments[-1], combined_change_set, gradual_transitions, diagnostics)
 	if reactor != null:
@@ -112,7 +112,7 @@ func advance(elapsed: float, step):
 	# or due gates.
 	if not segments.is_empty():
 		regrown_units += _advance_renewal(segments[-1], combined_change_set, diagnostics)
-		_advance_growth(segments[-1], combined_change_set, diagnostics)
+		_advance_growth(segments[-1], combined_change_set, diagnostics, events)
 
 	# Relation-failure thresholds are evaluated after all authoritative property
 	# mutations for this environment step. They intentionally read raw World truth,
@@ -161,7 +161,7 @@ func _advance_response(segment: Dictionary, combined_change_set, gradual_transit
 		diagnostics.append(String(diagnostic))
 
 
-func _advance_growth(segment: Dictionary, combined_change_set, diagnostics: Array[String]) -> void:
+func _advance_growth(segment: Dictionary, combined_change_set, diagnostics: Array[String], events: Array) -> void:
 	if _growth_advance == null:
 		return
 	var growth_result: Dictionary = _growth_advance.advance(
@@ -169,6 +169,7 @@ func _advance_growth(segment: Dictionary, combined_change_set, diagnostics: Arra
 		Dictionary(segment.get("conditions", {}))
 	)
 	combined_change_set.append_set(growth_result["change_set"])
+	events.append_array(growth_result["events"])
 	for diagnostic in growth_result["diagnostics"]:
 		diagnostics.append(String(diagnostic))
 

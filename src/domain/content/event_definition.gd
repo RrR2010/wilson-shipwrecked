@@ -24,6 +24,11 @@ var takes_target: bool
 var unexplained_gain: bool
 ## What it sets off in the things it happens to: [{stimulus, strength, to: role}].
 var emissions: Array = []
+## It comes all at once and changes something: what may take him by surprise.
+var sudden := false
+## Seconds it goes on after it began (HappeningStore); 0 when it is over at once.
+var unfolds := 0.0
+const LONGEST := 8.0
 
 
 func _init(

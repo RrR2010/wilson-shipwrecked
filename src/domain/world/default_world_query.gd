@@ -316,6 +316,11 @@ func composition_of(subject):
 	return null if definition == null else definition.composition
 
 
+## How many hands content gives him; 0 for no limit.
+func hand_count() -> int:
+	return _content.hands
+
+
 func get_runtime_point(subject):
 	assert(subject != null, "get_runtime_point requires RuntimeWorldRef")
 	match subject.kind:

@@ -6,6 +6,7 @@ const PerceptionResult = preload("res://src/domain/cognition/perception_result.g
 const SimulationStepResult = preload("res://src/application/simulation/simulation_step_result.gd")
 const SimulationStepTrace = preload("res://src/infrastructure/diagnostics/simulation_step_trace.gd")
 const ReconsiderationGate = preload("res://src/application/simulation/reconsideration_gate.gd")
+const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 
 ## Thin application-layer coordinator. Owns deterministic ordering only.
 ## Durable truth remains in World, ActionExecution, Wilson Cognition and Projects owners.
@@ -58,6 +59,9 @@ var _own_act_evidence
 var _refused_attempt_evidence
 var _episodic_memory
 var _thoughts
+## AttentionService and HappeningService; null where nothing paces him.
+var _attention
+var _happenings
 var _malformed_candidate_reported := false
 
 
@@ -100,7 +104,9 @@ func _init(
 	own_act_evidence = null,
 	refused_attempt_evidence = null,
 	episodic_memory = null,
-	thoughts = null
+	thoughts = null,
+	attention = null,
+	happenings = null
 ) -> void:
 	assert(world_advance != null, "SimulationOrchestrator requires world advance service")
 	assert(action_execution != null, "SimulationOrchestrator requires action execution")
@@ -177,6 +183,8 @@ func _init(
 	_refused_attempt_evidence = refused_attempt_evidence
 	_episodic_memory = episodic_memory
 	_thoughts = thoughts
+	_attention = attention
+	_happenings = happenings
 
 
 func advance(step):
@@ -188,6 +196,11 @@ func advance(step):
 	# Replay-safe projection after restore or a missed post-commit Projects delivery.
 	if _project_contribution != null and _project_contribution.has_method("reconcile"):
 		trace.record_result(&"project_receipt_reconciliation", _project_contribution.reconcile())
+
+	if _happenings != null:
+		_happenings.advance(step.elapsed)
+	if _attention != null:
+		_attention.advance(step.elapsed)
 
 	var world_advance_result = _world_advance.advance(step.elapsed, step)
 	assert(world_advance_result != null, "world advance must return WorldAdvanceResult")
@@ -237,7 +250,12 @@ func advance(step):
 			trace.record_result(&"reaction_invalidation", _derived_invalidator.apply(reaction.change_set))
 			_notify_passive_semantic_changes(reaction.change_set)
 
-	var intention_execution_progress = _progress_intention_execution(step, action_progress, commit_result)
+	# While something holds him he does not go on with his walk.
+	var busy_with = _activity_query.current_intention()
+	var only_walking: bool = busy_with != null and busy_with.steps.all(func(remaining): return remaining.kind == ActivityStep.Kind.MOVE)
+	var intention_execution_progress = null
+	if _attention == null or not _attention.holds():
+		intention_execution_progress = _progress_intention_execution(step, action_progress, commit_result)
 	trace.record_result(&"intention_execution_progression", intention_execution_progress)
 
 	var committed_events: Array = world_advance_result.events.duplicate()
@@ -246,6 +264,9 @@ func advance(step):
 	if reaction != null:
 		committed_events.append_array(reaction.events)
 	trace.record_result(&"committed_events", committed_events)
+
+	if _happenings != null:
+		_happenings.begin_all(committed_events)
 
 	if _lifecycle_event_coordinator != null:
 		var lifecycle_event_result = _lifecycle_event_coordinator.process(committed_events)
@@ -275,6 +296,8 @@ func advance(step):
 	if _refused_attempt_evidence != null:
 		perception_result = _merge_perception(perception_result, _refused_attempt_evidence.collect(perception_result))
 	trace.record_result(&"perception", perception_result)
+
+	var noticed: bool = _attention != null and _attention.notice(perception_result)
 
 	# What he did is filed under what he believed he did it to, before this step's
 	# perception can show that the thing is something else now.
@@ -363,6 +386,11 @@ func advance(step):
 	# Something was not where Wilson remembered it.
 	if learning_result is Dictionary and not learning_result.get("expectation_mismatches", []).is_empty():
 		raw_triggers.append(ReconsiderationGate.Trigger.ACTION_INVALIDATION)
+	if _attention != null:
+		var ended: bool = busy_with != null and _activity_query.current_intention() == null
+		if ended:
+			_attention.activity_ended(busy_with)
+		raw_triggers = _attention.settle(raw_triggers, step.elapsed, raised_emotions, ended, ended and only_walking, noticed)
 	var admitted_triggers: Array[int] = _reconsideration_gate.coalesce(raw_triggers)
 	trace.record_result(&"reconsideration_triggers", admitted_triggers)
 	var candidates: Array = []
@@ -411,6 +439,8 @@ func advance(step):
 		if _selected_intention_executor != null and intention_commit != null and intention_commit.ok:
 			intention_execution = _selected_intention_executor.apply(_activity_query.current_intention())
 		trace.record_result(&"intention_execution", intention_execution)
+		if _attention != null and "last_record" in _decision_router:
+			_attention.took_up(_decision_router.last_record)
 	else:
 		trace.record_result(&"decision_candidates", candidates)
 		trace.record_result(&"decision", null)

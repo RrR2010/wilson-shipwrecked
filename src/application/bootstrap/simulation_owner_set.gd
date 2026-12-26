@@ -31,6 +31,10 @@ var suspicions
 var project_ideas
 ## StimulusStore.
 var stimuli
+## HappeningStore.
+var happenings
+## AttentionStore.
+var attention
 
 func _init(
 	p_entities,

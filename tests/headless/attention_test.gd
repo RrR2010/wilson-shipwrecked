@@ -1,0 +1,143 @@
+extends "res://tests/headless/support/composition_case.gd"
+
+## Where his attention is, as rules: moments pass one after the other, a line of
+## thought draws him on and fades, tries are counted only while they come to nothing,
+## and all of it is bounded and survives a save.
+
+const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
+const HappeningStore = preload("res://src/domain/world/happening_store.gd")
+const LineOfThought = preload("res://src/domain/cognition/line_of_thought.gd")
+const AttentionService = preload("res://src/application/simulation/attention_service.gd")
+const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
+const Gate = preload("res://src/application/simulation/reconsideration_gate.gd")
+const Purpose = preload("res://src/domain/cognition/purpose.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
+const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
+const Codec = preload("res://src/infrastructure/persistence/domain_value_codec.gd")
+const Sections = preload("res://src/infrastructure/persistence/simulation_owner_sections.gd")
+
+
+func _run() -> void:
+	_moments_pass_in_turn()
+	_tries_count_in_a_row()
+	_everything_is_bounded()
+	_a_subject_draws_him_on()
+	_a_happening_ends_by_itself()
+	_what_it_is_for()
+	_danger_ends_the_moment()
+	_completed = true
+
+
+func _thing(id: String):
+	return RuntimeWorldRef.entity(DomainId.entity(StringName(id)))
+
+
+func _moments_pass_in_turn() -> void:
+	var store := AttentionStore.new()
+	store.give([{"kind": &"watch", "left": 1.0, "subject": _thing("a")}, {"kind": &"joy", "left": 0.5, "subject": null}])
+	expect(not store.pass_moment(0.5), "still watching")
+	expect(not store.pass_moment(0.5) and store.moment().kind == &"joy", "then he is glad")
+	expect(store.pass_moment(0.5) and store.moment() == null, "then nothing holds him")
+	expect(not store.pass_moment(0.5), "and it ended only once")
+	store.give([{"kind": &"joy", "left": 900.0, "subject": null}])
+	expect(store.moment().left <= AttentionStore.MOMENT_SECONDS, "no moment lasts for good")
+
+
+func _tries_count_in_a_row() -> void:
+	var store := AttentionStore.new()
+	expect_equal([store.count_try("hit|box"), store.count_try("hit|box")], [1, 2], "the same again")
+	expect_equal(store.count_try("hit|jar"), 1, "something else counts for itself")
+	expect_equal([store.end_tries("hit|box"), store.end_tries("hit|jar"), store.end_tries("hit|jar")], [2, 1, 0], "success ends it")
+	store.count_try("hit|box")
+	store.advance(AttentionStore.TRY_SECONDS)
+	expect_equal(store.count_try("hit|box"), 1, "and so does time")
+
+
+func _everything_is_bounded() -> void:
+	var store := AttentionStore.new()
+	for index in 200:
+		store.see("event|%d" % index)
+		store.remember_done(&"hit", [_thing("t%d" % index)], [&"box"], "")
+	expect_equal(store.snapshot_entries().seen.size(), AttentionStore.MAX_SEEN, "what he has seen")
+	expect_equal([store.see("event|199"), store.see("event|0")], [1, 0], "the oldest is forgotten first")
+	expect_equal(store.trail().size(), AttentionStore.TRAIL, "what he did")
+	store.watching = _thing("a")
+	store.give([{"kind": &"watch", "left": 1.25, "subject": _thing("a")}])
+	store.intent = {"of": "x", "purpose": "build"}
+	store.count_try("hit|box")
+	var codec = Codec.new()
+	var definition := {"attention": {}}
+	Sections._decode_attention(JSON.parse_string(JSON.stringify(Sections._capture_attention(store, codec))), definition, codec, {})
+	var again := AttentionStore.new()
+	again.restore(definition.attention)
+	expect_equal(JSON.stringify(Sections._capture_attention(again, codec)), JSON.stringify(Sections._capture_attention(store, codec)), "a save gives back all of it")
+
+
+func _offer(act: String, id: String, term: int = Rules.Term.CURIOSITY, source := &"curiosity", key := &"unknown"):
+	var bindings = RoleBinding.new()
+	bindings.bind(&"target", _thing(id))
+	return WorthCandidate.new(DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, StringName(act)), bindings, Rules.Rung.NEW,
+			[WorthReason.new(term, 0.2, source, key)])
+
+
+func _a_subject_draws_him_on() -> void:
+	var store := AttentionStore.new()
+	var kinds := {"box_1": &"box", "box_2": &"box", "jar_1": &"jar", "far_1": &"rock"}
+	var metres := {"box_1": 1.0, "box_2": 2.0, "jar_1": 3.0, "far_1": 40.0}
+	var worth := func(candidate, steadiness := 0.5) -> float:
+		var offers: Array = LineOfThought.offers([candidate], store.trail(), func(subject): return kinds[String(subject.id.value)],
+				func(subject): return metres[String(subject.id.value)], 0.3, steadiness, 12.0)
+		return 0.0 if offers.is_empty() else offers[0].reasons[0].value
+	expect_equal(worth.call(_offer("open", "box_1")), 0.0, "nothing to go on from at first")
+	store.remember_done(&"hit", [_thing("box_1")], [&"box"], "")
+	var same: float = worth.call(_offer("open", "box_1"))
+	var kind: float = worth.call(_offer("open", "box_2"))
+	var near: float = worth.call(_offer("open", "jar_1"))
+	expect(same > kind and kind > near and near > 0.0, "the same thing, then its kind, then what is near: %s %s %s" % [same, kind, near])
+	expect_equal(worth.call(_offer("open", "far_1")), 0.0, "what has nothing to do with it gains nothing")
+	expect(worth.call(_offer("hit", "box_1")) < near + 0.05, "the very same act again leads nowhere")
+	expect(worth.call(_offer("open", "box_1"), 0.9) > same and worth.call(_offer("open", "box_1"), 0.1) < same, "some hold to it more than others")
+	expect(worth.call(_offer("open", "box_1"), 1.0) <= Rules.TERM_MAX[Rules.Term.THREAD], "never more than its bound")
+	store.advance(45.0)
+	expect(worth.call(_offer("open", "box_1")) < same * 0.55, "it fades with time")
+	store.remember_done(&"sit", [_thing("far_1")], [&"rock"], "")
+	expect(worth.call(_offer("open", "box_1")) < same * 0.37, "and with what came after")
+	store.advance(AttentionStore.TRAIL_SECONDS)
+	expect_equal(worth.call(_offer("open", "box_1")), 0.0, "until it is gone")
+	for turn in LineOfThought.ENOUGH:
+		store.remember_done(&"hit", [_thing("box_1")], [&"box"], "")
+	expect_equal(worth.call(_offer("open", "box_1")), 0.0, "in the end he has had enough of it")
+
+
+func _a_happening_ends_by_itself() -> void:
+	var store := HappeningStore.new()
+	store.begin(&"fell", _thing("a"), 1.5, Vector2(1, 2))
+	store.advance(1.0)
+	expect_equal(store.left(_thing("a")), 0.5, "half a second to go")
+	expect_equal(store.left(_thing("b")), 0.0, "nothing happens to the other")
+	store.advance(0.5)
+	expect(store.happenings().is_empty(), "over without anyone saying so")
+	for index in 40:
+		store.begin(&"fell", _thing("t%d" % index), 9.0)
+	expect_equal(store.happenings().size(), HappeningStore.MAX_HAPPENINGS, "bounded")
+
+
+func _what_it_is_for() -> void:
+	expect_equal(Purpose.of([]), "", "no reason, no purpose")
+	expect_equal(Purpose.of(_offer("a", "b").reasons), Purpose.FIND_OUT, "to find out")
+	expect_equal(Purpose.of(_offer("a", "b", Rules.Term.BODILY_NEED, &"ledger", &"thirst").reasons), "need:thirst", "a need")
+	expect_equal(Purpose.of(_offer("a", "b", Rules.Term.LIKING, &"project").reasons), Purpose.BUILD, "to build")
+	expect_equal(Purpose.of(_offer("a", "b", Rules.Term.THREAD, &"line_of_thought").reasons), "", "going on is no purpose of its own")
+
+
+func _danger_ends_the_moment() -> void:
+	var store := AttentionStore.new()
+	var stub := RefCounted.new()
+	var service = AttentionService.new(store, HappeningStore.new(), {"attention": stub}, stub, BeliefStore.new(), stub, null, stub, stub)
+	store.give([{"kind": &"joy", "left": 5.0, "subject": null}])
+	expect_equal(service.settle([Gate.Trigger.PERIODIC_REVIEW], 0.5, [], false, false, false), [], "nothing is weighed while it lasts")
+	expect(service.holds(), "it goes on")
+	expect_equal(service.settle([Gate.Trigger.THREAT], 0.5, [], false, false, false), [Gate.Trigger.THREAT], "danger is met at once")
+	expect(not service.holds(), "and the moment is over")

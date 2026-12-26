@@ -25,6 +25,8 @@ const PresenceRelationship = preload("res://src/domain/cognition/presence_relati
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const ProjectStore = preload("res://src/domain/projects/project_store.gd")
 const StimulusStore = preload("res://src/domain/world/stimulus_store.gd")
+const HappeningStore = preload("res://src/domain/world/happening_store.gd")
+const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const EnvironmentState = preload("res://src/domain/world/environment_state.gd")
 const DynamicProcessStore = preload("res://src/domain/world/dynamic_process_store.gd")
 const ActorStateStore = preload("res://src/domain/actors/actor_state_store.gd")
@@ -99,6 +101,8 @@ static func all() -> Array:
 		Section.new(&"emotions", ["emotions"], _capture_emotions, _decode_emotions, none),
 		Section.new(&"suspicions", ["suspicions"], _capture_suspicions, _decode_suspicions, SuspicionStore.new),
 		Section.new(&"stimuli", ["stimuli"], _capture_stimuli, _decode_stimuli, StimulusStore.new),
+		Section.new(&"happenings", ["happenings"], _capture_happenings, _decode_happenings, HappeningStore.new),
+		Section.new(&"attention", ["attention"], _capture_attention, _decode_attention, AttentionStore.new),
 	]
 
 
@@ -662,6 +666,55 @@ static func _decode_stimuli(snapshot: Dictionary, definition, codec, _context: D
 			for stimulus_id in group["doses"]:
 				doses[StringName(stimulus_id)] = float(group["doses"][stimulus_id])
 			return {"elapsed": float(group["elapsed"]), "doses": doses}),
+	}
+
+
+static func _capture_happenings(store, codec) -> Dictionary:
+	return {"happenings": store.happenings().map(func(held): return {
+		"event": String(held.event), "subject": codec.encode(held.subject), "elapsed": held.elapsed, "seconds": held.seconds,
+		"from": _point(held.from),
+	})}
+
+
+static func _decode_happenings(snapshot: Dictionary, definition, codec, _context: Dictionary) -> void:
+	assert(snapshot.get("happenings") is Array, "Snapshot missing happenings")
+	definition.happenings = snapshot["happenings"].map(func(record): return {
+		"event": StringName(record["event"]), "subject": codec.decode(record["subject"]), "elapsed": float(record["elapsed"]),
+		"seconds": float(record["seconds"]), "from": _read_point(record["from"]),
+	})
+
+
+static func _capture_attention(store, codec) -> Dictionary:
+	var held: Dictionary = store.snapshot_entries()
+	return {"attention": {
+		"moments": held.moments.map(func(one): return {
+			"kind": String(one.kind), "left": one.left, "subject": null if one.subject == null else codec.encode(one.subject),
+		}),
+		"trail": held.trail.map(func(done): return {
+			"action": String(done.action), "subjects": done.subjects.map(func(subject): return codec.encode(subject)),
+			"kinds": done.kinds.map(func(kind): return String(kind)), "purpose": done.purpose, "age": done.age,
+		}),
+		"tries": held.tries, "seen": held.seen, "leisure_age": held.leisure_age,
+		"watching": null if held.watching == null else codec.encode(held.watching), "intent": held.intent,
+	}}
+
+
+static func _decode_attention(snapshot: Dictionary, definition, codec, _context: Dictionary) -> void:
+	assert(snapshot.get("attention") is Dictionary, "Snapshot missing attention")
+	var record: Dictionary = snapshot["attention"]
+	definition.attention = {
+		"moments": record["moments"].map(func(one): return {
+			"kind": StringName(one["kind"]), "left": float(one["left"]), "subject": null if one["subject"] == null else codec.decode(one["subject"]),
+		}),
+		"trail": record["trail"].map(func(done): return {
+			"action": StringName(done["action"]), "subjects": done["subjects"].map(func(subject): return codec.decode(subject)),
+			"kinds": done["kinds"].map(func(kind): return StringName(kind)), "purpose": String(done["purpose"]), "age": float(done["age"]),
+		}),
+		"tries": record["tries"].map(func(held): return [String(held[0]), int(held[1]), float(held[2])]),
+		"seen": record["seen"].map(func(pair): return [String(pair[0]), int(pair[1])]),
+		"leisure_age": float(record["leisure_age"]),
+		"watching": null if record["watching"] == null else codec.decode(record["watching"]),
+		"intent": {"of": String(record["intent"]["of"]), "purpose": String(record["intent"]["purpose"])},
 	}
 
 

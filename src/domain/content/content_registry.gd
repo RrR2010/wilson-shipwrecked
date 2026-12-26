@@ -55,6 +55,10 @@ var _need_exposure_definitions: Array = []
 var _site_project_definitions: Dictionary = {}
 ## The vocabulary objects are composed from (CompositionCatalogue), or null.
 var composition = null
+## AttentionDefinition, or null: then he goes from one thing straight to the next.
+var attention = null
+## How many hands he has to hold things with (HandRoom); 0 for no limit.
+var hands := 0
 var _sealed := false
 ## Sorted views of the sealed definitions, derived on first read.
 var _sorted_views: Dictionary = {}

@@ -29,3 +29,5 @@ var emotions
 var suspicions
 var project_ideas
 var stimuli
+var happenings
+var attention

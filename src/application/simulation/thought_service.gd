@@ -27,6 +27,8 @@ var _beliefs
 var _intentions
 var _actor_role: StringName
 var _likeness
+## AttentionStore, read only: what he is giving a moment to; null in content without pace.
+var _attention
 var _passing: float = 0.0
 ## The need behind the intention under way, from the decision that took it up.
 var _need: StringName = &""
@@ -35,7 +37,8 @@ var _need_of: String = ""
 var current = null
 
 
-func _init(content, beliefs, intention_store, actor_role: StringName = &"actor") -> void:
+func _init(content, beliefs, intention_store, actor_role: StringName = &"actor", attention = null) -> void:
+	_attention = attention
 	assert(content != null and beliefs != null and intention_store != null, "ThoughtService requires content, beliefs and agenda")
 	_content = content
 	_beliefs = beliefs
@@ -54,9 +57,13 @@ func update(perception_result, recall, raised: Array, decision, elapsed: float):
 	var sudden = _refused(perception_result)
 	if sudden == null and recall != null:
 		sudden = _remembered(recall)
-	if sudden == null:
+	var moment = null if _attention == null else _attention.moment()
+	if sudden == null and moment == null:
 		sudden = _felt(raised)
-	if sudden != null:
+	if sudden == null and moment != null:
+		_passing = 0.0
+		current = _dwelt_on(moment)
+	elif sudden != null:
 		_passing = LINGER_SECONDS
 		current = sudden
 	elif _passing <= 0.0:
@@ -78,11 +85,28 @@ func _intended(action_name: StringName, bindings):
 		roles.erase(main)
 		if not roles.is_empty():
 			thought.held = _shown(bindings.get_subject(roles[0]), believed)
+	if _attention != null and _attention.intent.of == "%s|%s" % [DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action_name).sort_key(), bindings.stable_key()]:
+		thought.purpose = _attention.intent.purpose
 	if thought.id == _need_of:
 		thought.need = _need
 	thought.obstacle = _obstacle(action_name, bindings, believed)
 	if not thought.obstacle.is_empty():
 		thought.emotion = Thought.CONFUSION
+	return thought
+
+
+## What he is taking in: something still going on, a feeling about it, or a look.
+func _dwelt_on(moment: Dictionary):
+	var thought = Thought.new()
+	thought.id = "moment|%s|%s" % [moment.kind, "" if moment.subject == null else moment.subject.sort_key()]
+	if _content.get_emotion_definition(moment.kind) != null:
+		thought.mode = Thought.FEELING
+		thought.emotion = moment.kind
+	else:
+		thought.mode = Thought.THINKING
+		thought.intent = moment.kind
+	if moment.subject != null:
+		thought.target = _shown(moment.subject, BelievedWorld.of(_beliefs))
 	return thought
 
 
@@ -154,6 +178,8 @@ func _felt(raised: Array):
 	thought.mode = Thought.FEELING
 	thought.id = "feeling|%s" % strongest.key()
 	thought.emotion = strongest.emotion
+	if strongest.appraisal == Emotion.SAVOURED and strongest.subject == null:
+		return thought
 	if strongest.subject != null:
 		thought.target = _shown(strongest.subject, BelievedWorld.of(_beliefs))
 	elif _content.get_entity_definition(DomainId.entity_type(strongest.kind)) != null:

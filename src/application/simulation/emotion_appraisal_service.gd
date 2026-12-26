@@ -18,6 +18,8 @@ const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 const FULL_HARM := 0.5
 const FULL_RELIEF := 0.5
 const FULL_EFFORT_TRIES := 3.0
+## What he has seen happen this often surprises him no more.
+const SURPRISES := 4
 ## Stake of losing or being kept from something he was only pursuing.
 const PURSUED_STAKE := 0.5
 const ASSOCIATION_SCALE := 0.5
@@ -30,6 +32,7 @@ const SUSPICION_FROM := 0.3
 ## A feeling this strong is a moment he will remember.
 const STRONG_FROM := 0.5
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
+const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const ExperienceRecorder = preload("res://src/application/simulation/experience_recorder.gd")
 
@@ -41,13 +44,19 @@ var _drives
 var _intentions
 var _actor_role: StringName
 var _projects
+## AttentionStore: how often he saw such a thing and how his latest tries went. Null
+## runs without them: then only the ledger's counts speak.
+var _attention
 ## Strong moments of the step not yet collected (`take_moments`).
 var _moments: Array = []
+## subject key -> whether he had never seen that happen to its kind.
+var _first: Dictionary = {}
 ## What is being appraised: {event, id, modality}.
 var _source: Dictionary = {}
 
 
-func _init(emotions, content, beliefs, associations, drives, intention_store, actor_role: StringName = &"actor", projects = null) -> void:
+func _init(emotions, content, beliefs, associations, drives, intention_store, actor_role: StringName = &"actor", projects = null, attention = null) -> void:
+	_attention = attention
 	assert(emotions != null and content != null and beliefs != null, "EmotionAppraisalService requires emotions, content and beliefs")
 	assert(associations != null and drives != null and intention_store != null, "EmotionAppraisalService requires associations, drives and agenda")
 	_emotions = emotions
@@ -69,12 +78,13 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 	var own: Array = records.filter(func(record): return record["lesson"].origin != Lesson.SUFFERED)
 	for record in own:
 		_answer(record)
+	var changed: Dictionary = {} if _attention == null else _appraise_changes(perception_result, raised)
 	for record in records:
 		_source = {"event": record["lesson"].event_type, "id": record["lesson"].execution_id, "modality": record["lesson"].modality}
 		if record["lesson"].origin == Lesson.SUFFERED:
 			_appraise_suffered(record, raised)
 		else:
-			_appraise_own(record, raised)
+			_appraise_own(record, raised, changed)
 	var believed = null
 	for observed in perception_result.observed_events:
 		var actor = observed.perceived_bindings.get(_actor_role)
@@ -132,8 +142,13 @@ func _answer(record: Dictionary) -> void:
 		_emotions.mark_answered(called[0])
 
 
-func _appraise_own(record: Dictionary, raised: Array) -> void:
-	if not record["bindings"].has(Responses.TARGET):
+func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> void:
+	var alone: bool = not record["bindings"].has(Responses.TARGET)
+	# What he savours needs no thing: it is then about what he did.
+	var about: Array = [null, record["action"], record["action"], 0.0] if alone \
+			else [record["bindings"].get_subject(Responses.TARGET), record["kinds"].get(Responses.TARGET, &""), record["action"], 0.0]
+	_raise_on_event(Emotion.SAVOURED, record["outcome"], -1, func(_rule): return 1.0, about[0], raised, about)
+	if alone:
 		return
 	var target = record["bindings"].get_subject(Responses.TARGET)
 	var kind: StringName = record["kinds"].get(Responses.TARGET, &"")
@@ -142,9 +157,26 @@ func _appraise_own(record: Dictionary, raised: Array) -> void:
 	if harm > 0.0:
 		# Fear is about the kind: whatever else looks like it frightens him too.
 		_raise(Emotion.HARM_EXPECTED, minf(1.0, harm / FULL_HARM), target, raised, [null, kind, action, harm])
+	var times: int = record["times"]
+	var got := changed.values().any(func(subject): return record["bindings"].role_names().any(
+		func(role): return record["bindings"].get_subject(role).equals(subject)))
+	var effort := 0
+	if _attention != null:
+		# What counts is how often in a row, and only while nothing came of it.
+		var what: String = AttentionStore.try_of(action, record["bindings"])
+		if got or not _comes_to_nothing(record["outcome"]):
+			effort = _attention.end_tries(what)
+			times = 0
+		elif record["lesson"].tried:
+			times = _attention.count_try(what)
+		if got and record["lesson"].tried:
+			if effort > 0:
+				_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, effort / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0])
+			if record["new"] or _first_change(target, changed):
+				_raise(Emotion.DISCOVERED, 1.0, target, raised, [target, kind, action, 0.0])
 	var failed_stake := func(rule: Dictionary) -> float:
-		return maxf(_bodily_pressure(), minf(1.0, (record["times"] - rule["after"] + 1) / FULL_EFFORT_TRIES))
-	_raise_on_event(Emotion.GOAL_FAILED, record["outcome"], record["times"], failed_stake, target, raised, [target, kind, action, 0.0])
+		return maxf(_bodily_pressure(), minf(1.0, (times - rule["after"] + 1) / FULL_EFFORT_TRIES))
+	_raise_on_event(Emotion.GOAL_FAILED, record["outcome"], times, failed_stake, target, raised, [target, kind, action, 0.0])
 	var felt := 0.0
 	for need_id in record["relief"]:
 		felt += float(record["relief"][need_id])
@@ -155,6 +187,37 @@ func _appraise_own(record: Dictionary, raised: Array) -> void:
 		_raise(Emotion.BETTER_THAN_EXPECTED, minf(1.0, felt / FULL_RELIEF) * lesson.relief_surprise(), target, raised, [target, kind, action, 0.0])
 	if record["failures"] > 0:
 		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, record["failures"] / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0])
+
+
+## Content ties the disappointment of a try to what came of it.
+func _comes_to_nothing(outcome: StringName) -> bool:
+	return _content.emotion_definitions().any(func(definition):
+		return definition.appraisals.get(Emotion.GOAL_FAILED, {"events": []})["events"].has(outcome))
+
+
+## Everything he sees change at once: how little of that he has seen before is how much
+## it surprises him. Returns subject key -> what changed.
+func _appraise_changes(perception_result, raised: Array) -> Dictionary:
+	var result := {}
+	_first = {}
+	var believed = BelievedWorld.of(_beliefs)
+	for observed in perception_result.observed_events:
+		var definition = _content.get_event_definition(observed.event_type)
+		var subject = observed.perceived_bindings.get(Responses.TARGET)
+		if definition == null or not definition.sudden or subject == null:
+			continue
+		var kind: StringName = believed.kind_of(subject)
+		var before: int = _attention.see("%s|%s" % [observed.event_type.value, kind])
+		result[subject.key()] = subject
+		_first[subject.key()] = before == 0
+		_source = {"event": observed.event_type, "id": observed.execution_id, "modality": &"vision" if observed.modalities.is_empty() else observed.modalities[0]}
+		if before < SURPRISES:
+			_raise(Emotion.UNEXPECTED_CHANGE, 1.0 / (1.0 + before), subject, raised, [subject, kind, &"", 0.0])
+	return result
+
+
+func _first_change(subject, changed: Dictionary) -> bool:
+	return changed.has(subject.key()) and _first[subject.key()]
 
 
 ## Harm that came to him: fear of each perceived cause, of its kind when he
@@ -216,7 +279,7 @@ func _raise_on_event(appraisal: StringName, event: StringName, times: int, stake
 func _apply(definition, appraisal: StringName, stake: float, felt_about, raised: Array, about: Array) -> void:
 	var association = null if felt_about == null else _associations.get_association(felt_about)
 	var valence: float = 0.0 if association == null else float(association["valence"])
-	var pleasant: bool = appraisal == Emotion.BETTER_THAN_EXPECTED or appraisal == Emotion.REACHED_AFTER_EFFORT
+	var pleasant: bool = appraisal in [Emotion.BETTER_THAN_EXPECTED, Emotion.REACHED_AFTER_EFFORT, Emotion.DISCOVERED, Emotion.SAVOURED]
 	var scale := 1.0 + ASSOCIATION_SCALE * maxf(0.0, valence if pleasant else -valence)
 	var intensity: float = definition.appraisals[appraisal]["intensity"] * (0.5 + 0.5 * clampf(stake, 0.0, 1.0)) * scale
 	var state = _emotions.raise(definition.id, appraisal, intensity, definition.fade_seconds, about[0], about[1], about[2], about[3])

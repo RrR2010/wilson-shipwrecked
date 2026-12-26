@@ -55,7 +55,7 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 		if actor == null or not actor.equals(RuntimeWorldRef.wilson()):
 			continue
 		var action = _content.get_action_definition(observed.action_id)
-		if action == null:
+		if action == null or action.aside:
 			continue
 		if believed == null:
 			believed = BelievedWorld.of(_beliefs)

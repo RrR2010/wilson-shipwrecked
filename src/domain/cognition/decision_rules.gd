@@ -10,15 +10,15 @@ const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const NeedSet = preload("res://src/domain/content/need_set.gd")
 const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 
-enum Term { BODILY_NEED, BOREDOM_RELIEF, CURIOSITY, LIKING, EMOTION, SUGGESTION, WINDOW, EFFORT, DANGER }
+enum Term { BODILY_NEED, BOREDOM_RELIEF, CURIOSITY, LIKING, EMOTION, SUGGESTION, WINDOW, EFFORT, DANGER, THREAD }
 const TERM_NAMES: Array[String] = [
-	"bodily_need", "boredom_relief", "curiosity", "liking", "emotion", "suggestion", "window", "effort", "danger",
+	"bodily_need", "boredom_relief", "curiosity", "liking", "emotion", "suggestion", "window", "effort", "danger", "thread",
 ]
-const TERM_MIN: Array[float] = [0.0, 0.0, 0.0, -0.15, 0.0, 0.0, 0.0, 0.0, 0.0]
-const TERM_MAX: Array[float] = [1.0, 1.0, 0.35, 0.35, 0.75, 0.25, 0.20, 0.25, 0.75]
+const TERM_MIN: Array[float] = [0.0, 0.0, 0.0, -0.15, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+const TERM_MAX: Array[float] = [1.0, 1.0, 0.35, 0.35, 0.75, 0.25, 0.20, 0.25, 0.75, 0.35]
 ## Terms summed under one cap and reduced by focus.
 const OPTIONAL_TERMS: Array[int] = [
-	Term.BOREDOM_RELIEF, Term.CURIOSITY, Term.LIKING, Term.EMOTION, Term.SUGGESTION, Term.WINDOW,
+	Term.BOREDOM_RELIEF, Term.CURIOSITY, Term.LIKING, Term.EMOTION, Term.SUGGESTION, Term.WINDOW, Term.THREAD,
 ]
 const OPTIONAL_CAP := 0.75
 const FOCUS_SHRINK := 0.7

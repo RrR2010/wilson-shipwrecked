@@ -23,6 +23,8 @@ var knowledge: Array
 var need_curves: Dictionary
 ## What he is born remembering: [{like, emotion, strength}].
 var memories: Array
+## Optional pace of mind, by the names of TraitProfile.PACE.
+var pace: Dictionary = {}
 
 
 func _init(
@@ -53,7 +55,7 @@ func _init(
 
 
 func create_traits():
-	return TraitProfile.new(id, curiosity, risk_tolerance, independence, presence_belief, presence_growth, need_curves)
+	return TraitProfile.new(id, curiosity, risk_tolerance, independence, presence_belief, presence_growth, need_curves, pace)
 
 
 func stable_key() -> String:

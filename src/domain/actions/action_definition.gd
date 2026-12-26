@@ -26,6 +26,10 @@ var at_range: bool
 ## Causes with no body this act is aimed at. It takes no target and exists only
 ## while an emotion about one of them calls for it.
 var bodiless_causes: Array[StringName] = []
+## Done to make room for something else, never chosen for itself nor learned from.
+var aside := false
+## Just looking at the world: offered by LeisureCandidateSource alone.
+var leisure := false
 
 
 func _init(
