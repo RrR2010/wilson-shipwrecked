@@ -60,9 +60,10 @@
 	],
 	"affordances": [
 		{"id": "graspable", "perceived_by": "look", "when": [{"form": {"axis": ["compact", "flat", "long"]}, "derived": {"weight": {"max": 4}}, "size": {"max": "M"}}, {"form": {"axis": ["compact", "flat", "long"], "thinness": {"min": 0.95}}, "derived": {"weight": {"max": 4}}}]},
-		{"id": "container", "perceived_by": "look", "when": {"form": {"cavity": {"min": 0.4}}}},
+		{"id": "container", "perceived_by": "look", "when": {"form": {"cavity": {"min": 0.4}, "mouth": ["none", "wide", "narrow"]}}},
 		{"id": "liquid_container", "when": {"form": {"cavity": {"min": 0.4}, "mouth": ["wide", "narrow"], "gaps": {"max": 0.1}}, "material": {"watertight": {"min": 0.6}}}},
-		{"id": "covering", "perceived_by": "look", "when": {"form": {"axis": "flat", "edge": {"max": 0.4}}, "size": {"min": "M"}}},
+		{"id": "covering", "perceived_by": "look", "when": {"form": {"axis": "flat", "edge": {"max": 0.4}}, "size": {"min": "M"}, "derived": {"rigid": false}}},
+		{"id": "keeps_off", "when": {"form": {"axis": "flat", "edge": {"max": 0.4}}, "size": {"min": "M"}}},
 		{"id": "structural_member", "perceived_by": "look", "when": {"form": {"axis": ["long", "flat"], "cavity": {"max": 0.39}, "edge": {"max": 0.4}}, "size": {"min": "M"}, "derived": {"rigid": true, "weight": {"max": 8}}}},
 		{"id": "binding_component", "perceived_by": "look", "when": {"form": {"axis": "long"}, "material": {"toughness": {"min": 0.5}}, "derived": {"bend": {"min": 0.35}}}},
 		{"id": "impact_surface", "perceived_by": "look", "when": [{"form": {"axis": ["compact", "flat", "long"], "edge": {"max": 0.4}, "cavity": {"max": 0.39}}, "material": {"hardness": {"min": 0.5}, "toughness": {"min": 0.6}}, "derived": {"rigid": true, "weight": {"min": 0.5}}}, {"form": {"edge": {"max": 0.4}, "axis": "long"}, "material": {"hardness": {"min": 0.5}, "toughness": {"min": 0.6}}, "derived": {"rigid": true, "weight": {"min": 0.5}}}]},

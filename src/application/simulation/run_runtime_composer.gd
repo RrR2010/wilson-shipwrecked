@@ -174,9 +174,7 @@ func compose(
 			growth_advance
 		)
 		if content.composition != null:
-			var cover = null
-			if not content.protection_rule_definitions().is_empty():
-				cover = ExposureResolver.new(ProtectionProjectionService.new(query, content.protection_rule_definitions(), property_values))
+			var cover = ExposureResolver.new(ProtectionProjectionService.new(query, content.protection_rule_definitions(), property_values))
 			world_advance.reactor = InteractionReactor.new(
 				entities, relations, content, stimuli, commands, run_random if run_random != null else RunRandomState.new(), cover)
 

@@ -174,3 +174,4 @@ breaking_test
 decay_test
 smell_test
 animal_life_test
+cover_test

@@ -2,7 +2,14 @@ class_name ProtectionProjectionService
 extends RefCounted
 
 const ProtectionProjection = preload("res://src/domain/physical/protection_projection.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const EffectivePropertyValueResolver = preload("res://src/domain/physical/effective_property_value_resolver.gd")
+
+## What a thing must be able to do to keep anything off what it lies over.
+const KEEPS_OFF: StringName = &"keeps_off"
 
 var _world_query
 var _rules: Array
@@ -37,9 +44,37 @@ func derive_for_target(target, exposure_kind: StringName) -> Array:
 				float(strength_value),
 				{"rule_id": rule.id, "relation_key": relation.key()}
 			))
+	result.append_array(_covers(target, exposure_kind))
 	result.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
 	return result
 
 
 func _unit_numeric(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) >= 0.0 and float(value) <= 1.0
+
+
+## What lies over the thing, or over what holds it, and the place itself.
+func _covers(target, exposure_kind: StringName) -> Array:
+	var result: Array = []
+	var under = target
+	var passed := {}
+	while under != null and not passed.has(under.key()):
+		passed[under.key()] = true
+		for name in RelationTypes.with_trait(RelationType.SHELTERS):
+			for relation in _world_query.find_relations(DomainId.relation_type(name), null, under):
+				var cover = _world_query.composition_of(relation.subject)
+				if cover == null or not _world_query.has_authored_capability(relation.subject, DomainId.capability(KEEPS_OFF)):
+					continue
+				var beneath = _world_query.composition_of(under)
+				var reach: float = 1.0 if beneath == null else minf(1.0, cover.breadth() / beneath.breadth())
+				result.append(ProtectionProjection.new(relation.subject, target, exposure_kind, reach, cover.tightness(), {"relation_key": relation.key()}))
+		var holder = null
+		for name in RelationTypes.with_trait(RelationType.CONCEALS):
+			for relation in _world_query.find_relations(DomainId.relation_type(name), under):
+				holder = relation.object
+		under = holder
+	var sheltered: float = _world_query.place_shelter(target, exposure_kind)
+	if sheltered > 0.0:
+		result.append(ProtectionProjection.new(
+			RuntimeWorldRef.place(_world_query.get_runtime_place(target)), target, exposure_kind, 1.0, sheltered, {}))
+	return result

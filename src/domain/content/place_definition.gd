@@ -10,6 +10,9 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 var id: DomainId
 var point: Vector2
 var neighbours: Array[StringName] = []
+## Weather condition or protection name -> the share of it that a roof over the place
+## keeps off, 0 to 1.
+var shelters: Dictionary = {}
 
 
 func _init(p_id: DomainId, p_point: Vector2, p_neighbours: Array = []) -> void:

@@ -118,6 +118,18 @@ func is_closed() -> bool:
 	return parts.any(func(part): return part.is_exposed() and part.closed)
 
 
+## How much there is of its biggest part, in volumes of a small one: how far it reaches
+## over another thing, or how much there is of it to cover.
+func breadth() -> float:
+	return parts.reduce(func(most, part): return maxf(most, part.volume()), 0.0)
+
+
+## The share of what falls on it that it lets no further, going by its tightest part
+## that is on the outside.
+func tightness() -> float:
+	return parts.reduce(func(most, part): return maxf(most, part.material.traits[&"watertight"]) if part.is_free() else most, 0.0)
+
+
 ## How much the thing holds when the state is full.
 func capacity_of(axis) -> float:
 	return _capacities[axis.id]

@@ -230,9 +230,20 @@ func _load_places(records, registry) -> MutationResult:
 			return _shape_failure("place record requires id and point [x, y]")
 		var neighbours = _string_name_array(record.get("neighbours", []), "place neighbours")
 		if not neighbours.ok: return neighbours
-		var result = registry.register_place_definition(PlaceDefinition.new(
+		var place = PlaceDefinition.new(
 			DomainId.place(StringName(record["id"])), ScenarioLayoutLoader.point_of(record["point"]), neighbours.value
-		))
+		)
+		var shelters = record.get("shelters", {})
+		if not (shelters is Dictionary):
+			return _shape_failure("place shelters must map what it keeps off to a share")
+		for name in shelters:
+			var share = shelters[name]
+			if not (share is int or share is float) or float(share) < 0.0 or float(share) > 1.0:
+				return _shape_failure("place %s shelters from %s by a share from 0 to 1" % [record["id"], name])
+			if registry.composition == null or not (registry.composition.protections.has(StringName(name)) or registry.composition.weather_conditions.has(StringName(name))):
+				return _shape_failure("place %s shelters from %s, which nothing names" % [record["id"], name])
+			place.shelters[StringName(name)] = float(share)
+		var result = registry.register_place_definition(place)
 		if not result.ok: return result
 	return MutationResult.success(&"content_places_loaded")
 
