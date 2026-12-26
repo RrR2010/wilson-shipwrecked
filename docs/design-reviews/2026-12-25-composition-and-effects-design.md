@@ -16,7 +16,7 @@ Os números marcados **medido** vieram de execuções desta sessão. Os marcados
 3. **Uma interação é uma regra.** Uma fonte emite um **estímulo** (água, impacto, cheiro). A regra compara o estímulo com a forma, o material, o tamanho e o estado de quem recebe, e aponta um ou mais **efeitos**.
 4. **O efeito é um catálogo próprio.** Cada entrada é um dado com nome e parâmetros. Por trás dele há 11 operações em código.
 5. **A mente não recebe efeitos escritos por combinação.** Emoção, memória, gosto e crença surgem de Wilson perceber o que mudou.
-6. **O pensamento aparece como poucos ícones simples lado a lado.** Cada ícone é um conceito ("guarda coisas", "trancado"), não um objeto. A sequência conta a história.
+6. **O pensamento aparece como poucos ícones em fila.** Cada objeto tem o próprio ícone, gerado do modelo 3D. Estados, efeitos, necessidades e emoções têm ícones desenhados. A fila conta a história.
 
 ```text
         fonte (material, estado, clima, ação, animal)
@@ -154,7 +154,7 @@ O catálogo da mente existe, mas lista **avaliações**, não combinações: per
 | Palpites | Características da coisa + efeito obtido ("duro e fino corta") |
 | Animais | Estímulos (cheiro, som) e possibilidades (comestível, dá para pegar) |
 | Projetos | Possibilidades exigidas por cada encaixe |
-| Apresentação | Identificador do efeito, para animação, som e ícone de conceito |
+| Apresentação | Identificador do efeito, para animação, som e ícone do efeito |
 
 ## 4. Os dados
 
@@ -314,110 +314,90 @@ Hoje o episódio guarda sujeito, evento e papel. Ele não guarda como a coisa er
 
 **A semelhança** é a soma ponderada das características iguais, contando metade quando só a família coincide.
 
-## 7. Ícones de conceito
+## 7. O pensamento em ícones
+
+> Revisado pelo operador em 2026-12-25. A versão anterior usava um ícone por conceito, e um armário aparecia como baú. Agora cada objeto aparece como ele mesmo. É trabalho do bloco 4: nada aqui foi implementado.
 
 ### 7.1 A ideia
 
-Um conjunto pequeno de ícones simples aparece lado a lado num balão. **Cada ícone é um conceito, e a sequência conta a história.** Nada é desenhado por cima de nada, e nenhum ícone é gerado.
+Um balão mostra poucos ícones em fila, e a fila conta a cena. Ela deve ser entendida mesmo com Wilson longe ou de costas, sem ver o rosto dele.
 
 O exemplo do operador:
 
 ```text
-1. Decide guardar:      [ lanterna ] [ baú ]
-2. Chega e vê:          [ lanterna ] [ baú ] [ cadeado ]
+1. Decide guardar:   [ armário ] [ lanterna ] [ guardar ]
+2. Chega e vê:       [ armário ] [ lanterna ] [ guardar ] [ cadeado ] [ dúvida ]
 ```
 
-O baú aparece mesmo que a coisa real seja um armário, porque ali ele quer dizer "algo que guarda". O cadeado entra quando Wilson **percebe** que está trancado, e completa o pensamento.
+- O alvo é o **armário**, com o ícone dele. Um baú no lugar criaria ambiguidade.
+- "Guardar" é o efeito desejado: uma caixa aberta com uma seta curva entrando.
+- O cadeado é o estado que impede. Entra no fim da fila, com um pequeno tremor, quando Wilson **percebe** que está trancado.
 
 ### 7.2 Quem tem ícone
 
-| Vocabulário | Exemplos de conceito | Estimativa |
+| Vocabulário | De onde vem o ícone | Exemplos |
 |---|---|---|
-| Possibilidades | guarda (baú), senta (banco), corta (lâmina), come (fruta), bebe (gota), cobre (telhado), amarra (corda), ilumina (lanterna), bate (martelo) | 12 |
-| Estados que mudam uma escolha | trancado (cadeado), encharcado, quebrado, podre, vazio | 8 |
-| Efeitos marcantes | quebrou, soltou, dor, enjoo, sumiu | 7 |
-| Necessidades e emoções | fome, sede, sono, medo, raiva, alegria | 8 |
-| Seres e mundo | animal, caranguejo, ave, Presença, chuva, tempestade, abrigo | 8 |
-| Apoio | coisa qualquer, dúvida (?), não consigo | 3 |
+| **Objetos e seres** | Gerado do próprio modelo 3D; uma forma primitiva provisória enquanto não há modelo | armário, lanterna, caranguejo |
+| **Estados** que mudam uma escolha | Desenhado | trancado, encharcado, quebrado, podre, vazio |
+| **Efeitos e intenções** | Desenhado | guardar, abrir, quebrar, cortar, beber, comer, sentar, amarrar |
+| **Necessidades** | Desenhado | fome, sede, sono |
+| **Emoções** | Desenhado | raiva, tristeza, medo, alegria, dúvida |
+| **Categorias gerais** | Desenhado; poucas | criatura, recipiente, comida, coisa qualquer |
 
-São **cerca de 45 ícones ao todo**, e uns 20 bastam para começar. Essa conta não cresce com o número de objetos.
+- **Nenhum objeto exige desenho à mão.** O número de desenhos cresce com estados, efeitos e emoções, e não com o catálogo de objetos.
+- **Formas e materiais não têm ícone.** As categorias gerais só aparecem quando a lembrança já não identifica a coisa.
 
-- **Formas e materiais quase não têm ícone.** Um "cilindro" ou uma "fibra" não contam história. Eles servem só como último recurso, pela família.
-- **Objeto só ganha ícone próprio por exceção**, quando é importante para a história.
+### 7.3 A fila
 
-### 7.3 Como se escolhe o ícone de uma coisa
-
-O ícone depende do **papel dela no pensamento**. A mesma caixa é "baú" quando ele quer guardar, e "banco" quando quer sentar.
-
-Procura-se nesta ordem, até achar:
-
-1. Ícone próprio do objeto, se houver.
-2. A possibilidade que a ação está usando (guardar pede "guarda").
-3. A possibilidade principal da coisa, com prioridade definida em dados.
-4. A família da forma ou do material.
-5. "Coisa qualquer".
-
-A busca só usa o que Wilson acredita. Se ele ainda não sabe que a caixa abre, o ícone é "coisa qualquer".
-
-Assim, um objeto novo já tem ícone sem nenhuma arte. A falta de um desenho nunca trava o jogo.
-
-### 7.4 Como o pensamento vira sequência
-
-A ordem é fixa, com **no máximo três ícones**, para ser lida de relance:
+A ordem é fixa. Só aparecem os lugares que o momento preenche:
 
 ```text
-[ o que tenho ou o que sinto ]  [ alvo ]  [ estado ou resultado ]
+[ alvo ]  [ o que está na mão ]  [ efeito desejado ]  [ estado que impede ]  [ emoção ou dúvida ]
 ```
 
-| Momento | De onde vem | Sequência |
+| Momento | De onde vem | Fila |
 |---|---|---|
-| Decidiu | Registro da decisão: ação e coisas envolvidas | fome · fruta |
-| Pretende guardar | Idem | lanterna · baú |
-| Foi impedido | A condição que falhou na tentativa | lanterna · baú · cadeado |
-| Quer uma ferramenta | O desejo de ferramenta | baú · cadeado · martelo |
-| Sentiu | A causa da emoção | raiva · ave · fruta |
+| Decidiu | Registro da decisão: ação e coisas envolvidas | fruta · comer |
+| Pretende guardar | Idem | armário · lanterna · guardar |
+| Foi impedido | A condição que falhou na tentativa | armário · lanterna · guardar · cadeado · dúvida |
+| Sentiu | A causa da emoção | gaivota · raiva |
 | Lembrou | O episódio recuperado | caranguejo · dor |
 | Notou | O estado percebido | fruta · podre |
 
-- **O pensamento cresce, não pisca.** Enquanto a intenção é a mesma, os ícones anteriores ficam e o novo entra ao lado.
-- Se houver mais de três candidatos, fica o que explica melhor a escolha. O obstáculo tem preferência sobre o resto.
+- **O pensamento cresce, não pisca.** Enquanto a intenção é a mesma, os ícones ficam e o novo entra no lugar dele.
 - O balão muda um pouco conforme o modo: pensando, lembrando ou sentindo. São três molduras, e não ícones novos.
+- A emoção no balão acompanha a expressão do rosto. Assim a expressão não precisa carregar a cena sozinha.
 
-### 7.5 Memória e dúvida
+### 7.4 Memória e dúvida
 
-A perda de detalhe usa os mesmos ícones, subindo na hierarquia:
-
-| Nível | Sequência |
+| Nível de detalhe | Fila |
 |---|---|
 | 0 e 1 | caranguejo · dor |
-| 2 | animal · dor |
+| 2 | criatura · dor |
 | 3 | mancha vermelha · dor |
 
-- Quando ele **nunca soube** algo, aparece a dúvida: `coisa · ?`.
-- A mancha de cor é a única exceção ao "conceito": uma bolinha simples, para quando só a cor sobrou.
+- Ao perder o tipo exato (seção 6), a coisa passa do ícone próprio para o da categoria.
+- Quando ele **nunca soube** algo, aparece a dúvida.
+- A mancha de cor é uma bolinha simples, para quando só a cor sobrou.
 
-### 7.6 A fronteira com o domínio
+### 7.5 A fronteira com o domínio
 
-O domínio entrega um registro sem arte:
+O domínio entrega um registro sem arte, só com identificadores que já existem:
 
 ```json
 { "mode": "thinking", "thought_id": 412,
-  "items": [ { "role": "held",     "concepts": ["lantern", "gives_light", "thing"] },
-             { "role": "target",   "concepts": ["cupboard", "container", "form_hollow", "thing"] },
-             { "role": "obstacle", "concepts": ["closure.locked"] } ] }
+  "target":   { "object": "cupboard", "category": "container" },
+  "held":     { "object": "lantern" },
+  "intent":   "store",
+  "obstacle": { "axis": "closure", "band": "locked" },
+  "emotion":  "confusion" }
 ```
 
-- `concepts` é a lista em ordem de preferência. A apresentação mostra o primeiro que tiver ícone.
+- `object` falta quando a lembrança perdeu o tipo. Então vale `category`.
 - `thought_id` igual significa o mesmo pensamento, então a apresentação só acrescenta.
-- O arquivo que liga conceito a desenho fica **na apresentação**:
-
-```json
-{ "container": "chest.svg", "gives_light": "lantern.svg",
-  "closure.locked": "padlock.svg", "moisture.soaked": "drops.svg", "thing": "thing.svg" }
-```
-
-- O ícone mostra o que Wilson **acredita**. Se ele acha o cogumelo bom, o balão não revela o veneno.
-- Uma ferramenta lista os conceitos que apareceram e não têm desenho. Assim se desenha só o que faz falta.
+- A apresentação liga cada identificador ao seu ícone. **O catálogo de composição não guarda nome de ícone nenhum.**
+- A fila mostra o que Wilson **acredita**. Se ele acha o cogumelo bom, o balão não revela o veneno.
+- Uma ferramenta lista estados, efeitos e emoções que apareceram e não têm desenho. A falta de um desenho nunca trava o jogo.
 
 **Limite existente:** `PRODUCT.md` diz que balões são raros, e que atividade, motivo e desejos só aparecem com Wilson selecionado. Ver a decisão 6.
 
@@ -425,11 +405,11 @@ O domínio entrega um registro sem arte:
 
 | O que | Dados | Código | Arte |
 |---|---|---|---|
-| **Objeto** | 1 linha por parte | Nenhum | Malha própria, ou a genérica da forma |
+| **Objeto** | 1 linha por parte | Nenhum | Malha própria, ou a genérica da forma; o ícone sai dela |
 | **Material** | 1 entrada com 8 a 10 características | Nenhum | 1 cor da paleta, textura e som |
 | **Forma** | 1 entrada com 9 características | Nenhum | 1 malha ou gerador em P, M e G |
 | **Estado** | 1 entrada com faixas + regras que o alteram | Nenhum, na maioria | Ajuste de material ou variante; 1 ícone, se mudar escolhas |
-| **Possibilidade** | 1 entrada | Nenhum; a ação que a usa também é dado | 1 ícone |
+| **Possibilidade** | 1 entrada | Nenhum; a ação que a usa também é dado | Nada |
 | **Efeito** | 1 entrada sobre uma operação existente | Nenhum | Animação e som se for visível; ícone só se for marcante |
 | **Regra** | 1 entrada | Nenhum | Nada |
 | **Estímulo** | 1 entrada com canal e unidade | Raro: só se precisar de canal ou lei de transferência novos | Efeito visual |
@@ -453,7 +433,7 @@ A vara de bambu já serve de estaca, absorve água e pode ser lembrada como "coi
 
 1. Uma linha: caixa, madeira, G, com fechamento.
 2. Fazer a malha, ou usar a caixa genérica.
-3. Pronto. Guarda coisas, quebra, molha, pode ser trancado e aparece como **baú** nos pensamentos.
+3. Pronto. Guarda coisas, quebra, molha, pode ser trancado e aparece com o próprio ícone nos pensamentos.
 
 ### Passo a passo: efeito "grudar"
 
@@ -697,11 +677,11 @@ Também conferi: a água total se conservou (3,6 antes e depois), e a cadeia gar
 
 ### 4. A lanterna e o armário trancado
 
-1. Wilson segura a lanterna e acredita que o armário guarda coisas. Decide guardar. Balão: `lanterna · baú`.
+1. Wilson segura a lanterna e acredita que o armário guarda coisas. Decide guardar. Balão: `armário · lanterna · guardar`.
 2. Ele chega e percebe a faixa "trancado". A possibilidade "guardar" está bloqueada por ela.
-3. A tentativa é recusada, e a recusa ensina, como o PR 208 já faz. Balão: `lanterna · baú · cadeado`.
+3. A tentativa é recusada, e a recusa ensina, como o PR 208 já faz. Balão: `armário · lanterna · guardar · cadeado`.
 4. "Trancado" só sai com a chave, ou com impacto que vença a madeira.
-5. Ele pode querer algo que bata. Balão: `baú · cadeado · martelo`.
+5. Ele pode querer algo que bata. Balão: `armário · martelo · quebrar`.
 6. Se quebrar, a caixa vira pedaços de madeira, e o conteúdo fica solto.
 
 ### 5. O machado se desfaz
@@ -767,7 +747,7 @@ Eixos com faixas, catálogo de efeitos, reator, chuva, contato, secagem.
 
 ### Bloco 4: memória por semelhança e pensamento em ícones
 
-Assinatura no episódio, perda de detalhe, lembrança por semelhança, registro de pensamento e cerca de 20 ícones.
+Assinatura no episódio, perda de detalhe, lembrança por semelhança, registro de pensamento, ícones de objeto gerados do modelo 3D e os primeiros ícones desenhados de estados, efeitos, necessidades e emoções.
 
 **Aceite:**
 - A história do caranguejo vermelho passa como teste.
@@ -849,7 +829,7 @@ A página do Dwarf Fortress recusou a leitura direta. Usei só o que a busca mos
 - As 6 possibilidades marcadas como não testadas na seção 9.2.
 - 342 das 382 interações, à mão.
 - 22 das 57 entidades atuais.
-- A leitura dos ícones: nenhum foi desenhado, e a conta de 45 é estimada.
+- A leitura dos ícones: nenhum foi desenhado nem gerado.
 
 **Protótipos usados** (descartáveis):
 - `proto/comp.py` (protótipo temporário, fora do repositório)
