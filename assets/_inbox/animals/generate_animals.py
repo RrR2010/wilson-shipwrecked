@@ -29,6 +29,8 @@ from typing import Callable
 # The sibling generator holds the shared helpers; its folder goes on the path before importing it.
 ROOT: Path = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "landscape"))
+# No __pycache__ folders inside the asset tree.
+sys.dont_write_bytecode = True
 import generate_landscape as land  # noqa: E402  (bpy is imported in there, before mathutils)
 from generate_landscape import (FORBIDDEN, Mesh, Node, X, Y, Z, closed_and_outward, dome, material,  # noqa: E402
                                 mesh_data, new_object, outward, tube, world)
