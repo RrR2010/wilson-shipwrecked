@@ -12,7 +12,7 @@ Blender 5.2.1 LTS, run through the `bpy` module (Python). The `blender --backgro
 | flat_stone_a | 60 | 0.565 x 0.450 x 0.138 | mat_stone | ANCHOR_GRIP, ANCHOR_GRIP_02, ANCHOR_WORK, ANCHOR_HIT |
 | flat_stone_b | 60 | 0.530 x 0.475 x 0.146 | mat_stone | ANCHOR_GRIP, ANCHOR_GRIP_02, ANCHOR_WORK, ANCHOR_HIT |
 | flat_rock_a | 100 | 1.340 x 0.860 x 0.455 | mat_stone | ANCHOR_SIT, ANCHOR_WORK, ANCHOR_APPROACH |
-| flat_rock_b | 100 | 1.260 x 0.880 x 0.430 | mat_stone | ANCHOR_SIT, ANCHOR_WORK, ANCHOR_APPROACH |
+| flat_rock_b | 100 | 1.480 x 0.750 x 0.430 | mat_stone | ANCHOR_SIT, ANCHOR_WORK, ANCHOR_APPROACH |
 | boulder_a | 210 | 2.300 x 1.750 x 1.720 | mat_stone | ANCHOR_APPROACH |
 | boulder_b | 210 | 2.080 x 1.660 x 1.880 | mat_stone | ANCHOR_APPROACH |
 | boulder_c | 210 | 1.820 x 1.580 x 3.050 | mat_stone | ANCHOR_APPROACH |

@@ -176,11 +176,11 @@ RECIPES: dict[str, tuple[tuple[float, float, float], int, int, list[Plane]]] = {
                      (20, 48, 1.22), (205, 45, 1.25), (300, -45, 1.25)]),
     "flat_stone_b": ((0.530, 0.475, 0.146), 60, 3, [TOP, BASE, FRONT, *rim([8, 172, 215, 258, 300, 345], [-12, 16, -18, 12, 20, -8], 0.95),
                      (50, 35, 1.26), (130, 45, 1.24), (240, 50, 1.26)]),
-    # Sitting rocks: a flat seat; _a is a broad hexagonal block, _b overhangs like a low table.
+    # Sitting rocks: a flat seat; _a is a broad tapered block, _b is a long, pointed, overhanging slab.
     "flat_rock_a": ((1.340, 0.860, 0.455), 100, 3, [TOP, BASE, SEAT_EDGE, *rim([2, 48, 140, 186, 232, 272, 320], [6, 4, 10, 14, 5, 3, 9], 0.96),
                     (182, 55, 1.30), (330, 42, 1.34), (60, -40, 1.34)]),
-    "flat_rock_b": ((1.260, 0.880, 0.430), 100, 3, [TOP, BASE, SEAT_EDGE, *rim([0, 48, 128, 180, 250, 308], [-14, -12, 6, 16, -10, -13], 0.98),
-                    (158, 30, 1.34), (210, 48, 1.32), (335, 55, 1.38)]),
+    "flat_rock_b": ((1.480, 0.750, 0.430), 100, 3, [TOP, BASE, SEAT_EDGE, *rim([0, 62, 118, 265, 312], [-14, -10, 8, -12, -16], 0.98),
+                    (158, 0, 0.82), (212, 6, 0.78), (335, 55, 1.38)]),
     # Boulders: no near-horizontal faces, so nothing reads as a seat.
     "boulder_a": ((2.300, 1.750, 1.720), 210, 1, [(0, -90, 0.85), *ring([0, 55, 112, 172, 238, 300], [6, 12, 2, 18, 8, 14]),
                   *ring([22, 104, 196, 282], [42, 36, 48, 38], 1.05), (150, 64, 1.10), (335, 56, 1.12), (75, -38, 1.10), (255, -40, 1.12)]),
