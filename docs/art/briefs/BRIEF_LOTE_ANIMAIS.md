@@ -13,7 +13,7 @@ Medidas propostas, maiores que na vida real para ler de longe.
 
 | Asset | O que é | Medidas | Partes |
 |---|---|---|---|
-| `gerald` | papagaio, trapaceiro simpático: desengonçado, cabeça e bico grandes, cara de quem sabe que está aprontando. Corpo vermelho-coral, asas azuis, detalhe amarelo | 0,55 do bico à cauda; 0,40 de altura em pé | cabeça, bico de cima, bico de baixo, olhos, pálpebras, crista, cauda, duas pernas, asas fechadas e asas abertas |
+| `gerald` | papagaio, trapaceiro simpático: desengonçado, cabeça e bico grandes, cara de quem sabe que está aprontando. Corpo verde, asas verde-escuras, detalhe amarelo | 0,55 do bico à cauda; 0,40 de altura em pé | cabeça, bico de cima, bico de baixo, olhos, pálpebras, crista, cauda, duas pernas, asas fechadas e asas abertas |
 | `gull` | gaivota branca e cinza, bico amarelo, ar de fominha | 0,55 x 0,35 | cabeça, bicos, olhos, pálpebras, cauda, duas pernas, asas fechadas e asas abertas |
 | `crab` | caranguejo laranja-avermelhado, olhos em hastes, uma garra um pouco maior | 0,40 x 0,30 x 0,18 | duas hastes com olhos, pálpebras, duas garras (com pinça que abre), seis pernas em dois grupos ou uma a uma |
 
