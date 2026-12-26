@@ -343,7 +343,8 @@
 	],
 	"emotions": [
 		{"id": "fear", "fade_seconds": 180, "appraisals": [{"appraisal": "harm_expected", "intensity": 0.8}], "responses": [{"response": "avoid", "from": 0.4}]},
-		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched", "attempt_missed", "found_nothing"], "after": 2}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}, {"appraisal": "suspected_of_taking", "intensity": 0.55}], "responses": [{"response": "confront", "from": 0.35}]},
+		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched"]}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}, {"appraisal": "suspected_of_taking", "intensity": 0.55}], "responses": [{"response": "confront", "from": 0.35}]},
+		{"id": "frustration", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.7, "events": ["attempt_missed", "found_nothing"], "after": 2}], "responses": [{"response": "confront", "from": 0.35}]},
 		{"id": "joy", "fade_seconds": 120, "appraisals": [{"appraisal": "goal_reached_after_effort", "intensity": 0.7}, {"appraisal": "better_than_expected", "intensity": 0.6}], "responses": [{"response": "repeat", "from": 0.4}, {"response": "celebrate", "from": 0.5}]}
 	],
 	"projects": [

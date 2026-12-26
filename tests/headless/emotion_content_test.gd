@@ -7,7 +7,7 @@ func _run() -> void:
 	var loaded = ContentPackLoader.new().load_dictionary(_pack())
 	_expect(loaded.ok, "the island loads: %s" % [loaded.diagnostics])
 	if loaded.ok:
-		_expect_equal(loaded.value.emotion_definitions().map(func(e): return String(e.id)), ["anger", "fear", "joy"], "emotions in stable order")
+		_expect_equal(loaded.value.emotion_definitions().map(func(e): return String(e.id)), ["anger", "fear", "frustration", "joy"], "emotions in stable order")
 	_rejected(func(pack): pack.emotions[0].erase("fade_seconds"), "an emotion without a fade")
 	_rejected(func(pack): pack.emotions[0].fade_seconds = 0.0, "a fade that never fades")
 	_rejected(func(pack): pack.emotions[0].appraisals[0].appraisal = "bad_mood", "an unknown appraisal")

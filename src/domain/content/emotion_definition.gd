@@ -6,15 +6,18 @@ extends "res://src/domain/content/content_definition.gd"
 ## closed vocabulary (DOMAIN_OPERATIONS.md §13); the emotion itself is content.
 
 const HARM_EXPECTED: StringName = &"harm_expected"
+## Another actor's act kept him from what he pursues.
 const GOAL_BLOCKED: StringName = &"goal_blocked_by_actor"
+## His own try came to nothing: no one did it to him.
+const GOAL_FAILED: StringName = &"goal_failed"
 const LOST_VALUED: StringName = &"lost_something_valued"
 const BETTER_THAN_EXPECTED: StringName = &"better_than_expected"
 const REACHED_AFTER_EFFORT: StringName = &"goal_reached_after_effort"
 ## A hunch that someone took what he cares about; always the weaker one.
 const SUSPECTED: StringName = &"suspected_of_taking"
-const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED]
+const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED]
 ## Appraisals that only perceived events with authored ids can raise.
-const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, LOST_VALUED]
+const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED]
 
 const AVOID: StringName = &"avoid"
 const CONFRONT: StringName = &"confront"

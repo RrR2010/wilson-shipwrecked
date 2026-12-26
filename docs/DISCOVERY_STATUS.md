@@ -537,7 +537,7 @@ A relief cut short because the need ran out now counts as felt but stays out of 
 
 Calibration starts and interpretations, not operator decisions:
 
-- `goal_blocked_by_actor` also covers the thing that keeps refusing him (his own repeated miss), with the thing as culprit; the stake is bodily need pressure or the repetition count. This is how needs lead to outbursts.
+- `goal_failed` covers the thing that keeps refusing him (his own repeated miss), separately from `goal_blocked_by_actor`, which only another actor raises; the stake is bodily need pressure or the repetition count. This is how needs lead to outbursts.
 - `harm_expected` is raised from felt harm only; perceiving a threat or a feared thing again does not re-raise it.
 - Weakness also adds to the effort term (`tiredness = max(tiredness, 1 - vitality)`). A bad outcome takes its authored amount; hunger at its maximum takes half the body in one game day and stops at vitality 0.2; it returns at the same rate while the need is not pressing.
 - Not implemented from #83: death from neglect, the death panel, resurrection (moderate hunger, food valued more, clearing emotions). No emotion or weakness is presented.

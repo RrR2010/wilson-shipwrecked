@@ -1,6 +1,6 @@
 extends "res://tests/headless/support/emotion_case.gd"
 
-## Through the real services: repeated misses anger him, the outburst is offered,
+## Through the real services: repeated misses frustrate him, the outburst is offered,
 ## strong emotion clears unrelated wants, and a save keeps the next choice.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
@@ -8,13 +8,13 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 
 
 func _run() -> void:
-	_misses_anger_him()
+	_misses_frustrate_him()
 	_strong_emotion_clears_unrelated_wants()
 	_same_choices_after_a_save()
 	_completed = true
 
 
-func _misses_anger_him() -> void:
+func _misses_frustrate_him() -> void:
 	var angry := false
 	for seed in range(1, 12):
 		var rig = _rig(seed, {&"thirst": 0.9})
@@ -30,11 +30,11 @@ func _misses_anger_him() -> void:
 			_choose(rig, "strike coconut_1 stone_1")
 			_finish(rig)
 			misses += 1
-			if rig.emotions.active().any(func(state): return state.emotion == &"anger"):
+			if rig.emotions.active().any(func(state): return state.emotion == &"frustration"):
 				angry = true
 				_expect(_term(_acts(rig)["kick coconut_1"], DecisionRules.Term.EMOTION) > 0.0, "he may kick the thing that will not open")
 				return
-	_expect(angry, "some seed misses twice and angers him")
+	_expect(angry, "some seed misses twice and frustrates him")
 
 
 func _strong_emotion_clears_unrelated_wants() -> void:
