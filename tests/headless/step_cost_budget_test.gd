@@ -17,6 +17,7 @@ const BUDGET := {
 	&"plans": 30,
 	&"renewal_checks": 110,
 	&"sight_things": 18,
+	&"smell_checks": 8,
 	&"state_checks": 3,
 	&"state_updates": 3,
 }

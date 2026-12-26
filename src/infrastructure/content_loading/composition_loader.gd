@@ -14,6 +14,7 @@ const StateAxisDefinition = preload("res://src/domain/composition/state_axis_def
 const AffordanceDefinition = preload("res://src/domain/composition/affordance_definition.gd")
 const StimulusDefinition = preload("res://src/domain/composition/stimulus_definition.gd")
 const EffectDefinition = preload("res://src/domain/composition/effect_definition.gd")
+const QualityDefinition = preload("res://src/domain/composition/quality_definition.gd")
 const RuleDefinition = preload("res://src/domain/composition/interaction_rule_definition.gd")
 const ObjectPart = preload("res://src/domain/composition/object_part.gd")
 const ObjectComposition = preload("res://src/domain/composition/object_composition.gd")
@@ -40,6 +41,7 @@ const MOST_MADE_KINDS := 512
 const DEFINITIONS := {
 	Catalogue.FORMS: FormDefinition, Catalogue.STIMULI: StimulusDefinition, Catalogue.AXES: StateAxisDefinition,
 	Catalogue.AFFORDANCES: AffordanceDefinition, Catalogue.EFFECTS: EffectDefinition, Catalogue.RULES: RuleDefinition,
+	Catalogue.QUALITIES: QualityDefinition,
 }
 ## How an event an effect leaves is perceived, by the effect's senses.
 const MODALITIES := {&"look": &"vision", &"open": &"vision", &"handle": &"touch", &"hear": &"hearing", &"smell": &"smell"}
@@ -97,6 +99,10 @@ func load_vocabulary(section, registry) -> MutationResult:
 			var registered = registry.register_property_definition(definition)
 			if not registered.ok:
 				return registered
+	for quality in catalogue.qualities():
+		var registered = registry.register_property_definition(quality.definition)
+		if not registered.ok:
+			return registered
 	registry.composition = catalogue
 	return MutationResult.success(&"composition_loaded", catalogue)
 

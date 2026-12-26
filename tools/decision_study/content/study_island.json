@@ -374,7 +374,7 @@
 		"knowledge": [
 			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.4},
 			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
-			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3}
+			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3}, {"action": "eat", "role": "target", "quality": "rotten", "confidence": 0.8, "harm": 0.5}
 		],
 		"placements": [
 			{"id": "bush_1", "type": "berry_bush", "place": "beach", "quantity": 6},

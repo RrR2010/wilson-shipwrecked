@@ -55,7 +55,7 @@
 	],
 	"state_axes": [
 		{"id": "moisture", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"absorbency": {"min": 0.05}}}, "capacity": "absorbency", "bands": [{"id": "dry", "from": 0}, {"id": "damp", "from": 0.3}, {"id": "soaked", "from": 0.8, "emits": [{"stimulus": "soaked_through", "strength": 1.0}]}], "perceived_by": ["look", "handle"], "on_split": "share", "changes_over_time": true},
-		{"id": "decay", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"food": true}}, "bands": [{"id": "fresh", "from": 0}, {"id": "stale", "from": 0.4}, {"id": "rotten", "from": 0.7}, {"id": "gone", "from": 0.99, "emits": [{"stimulus": "rotted_through", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true},
+		{"id": "decay", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"food": true}}, "bands": [{"id": "fresh", "from": 0, "gives_off": [{"stimulus": "smell", "strength": 0.3, "qualities": ["food"]}]}, {"id": "stale", "from": 0.4, "gives_off": [{"stimulus": "smell", "strength": 0.5, "qualities": ["food"]}]}, {"id": "rotten", "from": 0.7, "gives_off": [{"stimulus": "smell", "strength": 0.6, "qualities": ["food"]}, {"stimulus": "smell", "strength": 0.9, "qualities": ["rotten"]}]}, {"id": "gone", "from": 0.99, "emits": [{"stimulus": "rotted_through", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true},
 		{"id": "ripeness", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"ripens": true}}, "bands": [{"id": "green", "from": 0}, {"id": "turning", "from": 0.7}, {"id": "dry", "from": 0.99, "emits": [{"stimulus": "ripened", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true}
 	],
 	"affordances": [
@@ -79,7 +79,12 @@
 		{"id": "floats", "when": [{"material": {"density": {"max": 0.4}}}, {"form": {"cavity": {"min": 0.4}, "mouth": ["none", "wide", "narrow"], "gaps": {"max": 0.1}}, "material": {"watertight": {"min": 0.8}}}]},
 		{"id": "wearable", "when": {"form": {"cavity": {"min": 0.4}}, "size": "S", "derived": {"bend": {"min": 0.35}}}}
 	],
+	"qualities": [
+		{"id": "food", "sense": "smell"},
+		{"id": "rotten", "sense": "smell"}
+	],
 	"stimuli": [
+		{"id": "smell", "channel": "area", "unit": "per_second", "reach": 15, "into_closed": 0.1},
 		{"id": "rain_water", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 0, "with": 1}], "protection": "rain", "into_closed": 0},
 		{"id": "dry_air", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 1, "with": 0}, {"condition": "dry", "without": 1, "with": 2}], "into_closed": 0.25},
 		{"id": "seeping", "channel": "contact", "unit": "per_second"},

@@ -43,6 +43,8 @@ var band_definition
 var _applies_when: TraitCondition
 ## band id -> [{stimulus, strength}] set off in the thing itself on entering it.
 var _emits: Dictionary = {}
+## band id -> [{stimulus, strength, qualities}] the thing gives off while in it.
+var _gives_off: Dictionary = {}
 ## Lowest first: [{id, from}]
 var _bands: Array = []
 var _band_ids: Array[StringName] = []
@@ -67,6 +69,9 @@ static func problem(record: Dictionary) -> String:
 		found = TraitSchema.emissions_problem(band.get("emits", []))
 		if found != "":
 			return "bands: %s" % found
+		found = _given_problem(band.get("gives_off", []))
+		if found != "":
+			return "bands: %s" % found
 	found = PropertyDefinition.band_problem(PropertyDefinition.ValueFamily.NUMBER, record["min"], record["max"], _plain_bands(record["bands"]))
 	if found != "":
 		return "bands: %s" % found
@@ -87,10 +92,26 @@ static func problem(record: Dictionary) -> String:
 	return ""
 
 
+static func _given_problem(records: Variant) -> String:
+	if not (records is Array):
+		return "gives_off must be a list"
+	for record in records:
+		if not (record is Dictionary) or not (record.get("qualities") is Array) or record["qualities"].is_empty() \
+				or not record["qualities"].all(func(name): return TraitSchema.is_name(name)):
+			return "gives_off needs a stimulus, a strength and qualities"
+		var plain: Dictionary = record.duplicate()
+		plain.erase("qualities")
+		var found := TraitSchema.emissions_problem([plain])
+		if found != "":
+			return "gives_off: %s" % found
+	return ""
+
+
 static func _plain_bands(records: Array) -> Array:
 	return records.map(func(band):
 		var plain: Dictionary = band.duplicate()
 		plain.erase("emits")
+		plain.erase("gives_off")
 		return plain)
 
 
@@ -112,6 +133,9 @@ func _init(record: Dictionary) -> void:
 		_band_ids.append(StringName(band["id"]))
 		_bands.append({"id": StringName(band["id"]), "from": float(band["from"])})
 		_emits[StringName(band["id"])] = TraitSchema.emissions(band.get("emits", []))
+		_gives_off[StringName(band["id"])] = band.get("gives_off", []).map(func(given): return {
+			"stimulus": StringName(given["stimulus"]), "strength": float(given["strength"]),
+			"qualities": given["qualities"].map(func(name): return StringName(name))})
 	number_definition = PropertyDefinition.new(property_id, PropertyDefinition.ValueFamily.NUMBER, min_value, max_value, _plain_bands(record["bands"]))
 	band_definition = PropertyDefinition.new(band_property_id, PropertyDefinition.ValueFamily.SYMBOL)
 
@@ -130,6 +154,14 @@ func band_ids() -> Array:
 
 func emissions_of(band: StringName) -> Array:
 	return _emits.get(band, [])
+
+
+func given_off(band: StringName) -> Array:
+	return _gives_off.get(band, [])
+
+
+func gives_something_off() -> bool:
+	return _gives_off.values().any(func(given): return not given.is_empty())
 
 
 ## The band of a thing nothing has happened to.

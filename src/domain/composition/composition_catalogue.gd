@@ -17,8 +17,9 @@ const AFFORDANCES: StringName = &"affordances"
 const STIMULI: StringName = &"stimuli"
 const EFFECTS: StringName = &"effects"
 const RULES: StringName = &"rules"
+const QUALITIES: StringName = &"qualities"
 ## In the order they may refer to each other.
-const FAMILIES: Array[StringName] = [FORMS, STIMULI, AXES, AFFORDANCES, EFFECTS, RULES]
+const FAMILIES: Array[StringName] = [FORMS, QUALITIES, STIMULI, AXES, AFFORDANCES, EFFECTS, RULES]
 
 ## family -> {id: definition}
 var _items: Dictionary = {}
@@ -60,6 +61,14 @@ func material(id: StringName):
 
 func axis(id: StringName):
 	return _items[AXES].get(id)
+
+
+func quality(id: StringName):
+	return _items[QUALITIES].get(id)
+
+
+func qualities() -> Array:
+	return _in_order(QUALITIES)
 
 
 func stimulus(id: StringName):
@@ -146,6 +155,13 @@ func problem() -> String:
 	for axis_definition in axes():
 		for band in axis_definition.band_ids():
 			var found := _emission_problem(axis_definition.emissions_of(band))
+			for given in axis_definition.given_off(band):
+				var sent = stimulus(given.stimulus)
+				if sent == null or sent.channel != StimulusDefinition.AREA:
+					found = "gives off %s, which is no stimulus of channel %s" % [given.stimulus, StimulusDefinition.AREA]
+				for name in given.qualities:
+					if quality(name) == null:
+						found = "unknown quality %s" % name
 			if found != "":
 				return "state %s: %s" % [axis_definition.id, found]
 	for effect_definition in effects():

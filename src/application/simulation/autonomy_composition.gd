@@ -45,6 +45,8 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const DriveProgressionService = preload("res://src/domain/cognition/drive_progression_service.gd")
 const NeedExposureService = preload("res://src/application/simulation/need_exposure_service.gd")
 const SiteProjectProgressService = preload("res://src/domain/projects/site_project_progress_service.gd")
+const SmellPerceptionSource = preload("res://src/application/simulation/smell_perception_source.gd")
+const AreaSense = preload("res://src/domain/world/area_sense.gd")
 const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 
 const STEP_SECONDS := 0.5
@@ -216,7 +218,9 @@ func _wire(view, impact_rules: Array) -> void:
 	# Weather, renewal, growth and wear, in the orchestrator's contracted order; with
 	# other actors in the content, they act after it and he remembers where things are.
 	var world = runtime.world_advance if runtime.world_advance != null else StillWorld.new()
-	var passive = sight
+	var sources: Array = [sight]
+	if AreaSense.is_used_by(content):
+		sources.append(SmellPerceptionSource.new(AreaSense.new(owners.entities, runtime.world_query, content), owners.beliefs, content))
 	var located = null
 	if content.has_actor_profiles():
 		world = ActorActWorldAdvance.new(world, ActorActService.new(
@@ -225,10 +229,10 @@ func _wire(view, impact_rules: Array) -> void:
 		))
 	if _remembers_locations(content, owners):
 		located = LocationPerceptionSource.new(view, runtime.world_query, view, RuntimeWorldRef.wilson(), VIEW_DISTANCE)
-		var sources: Array = [sight, located]
+		sources.append(located)
 		if owners.wilson_world_state.point != null:
 			sources.append(PlaceVisitPerceptionSource.new(runtime.world_query, owners.beliefs))
-		passive = CompositePassivePerceptionSource.new(sources)
+	var passive = sight if sources.size() == 1 else CompositePassivePerceptionSource.new(sources)
 	if not impact_rules.is_empty():
 		world = PhysicalConsequenceWorldAdvanceDecorator.new(world, WilsonBodyImpactConsequenceResolver.new(
 			RuntimeWorldRef.wilson(), mind.body, DomainId.property(&"wilson_vitality"), impact_rules
