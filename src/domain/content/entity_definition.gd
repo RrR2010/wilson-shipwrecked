@@ -12,6 +12,8 @@ var id: DomainId
 var material_id: DomainId = null
 ## Big enough to be seen from a neighbouring region.
 var landmark := false
+## What follows from its parts, or null for content written without them (ObjectComposition).
+var composition = null
 var _categories: Dictionary = {}
 var _base_properties: Dictionary = {}
 var _capabilities: Dictionary = {}

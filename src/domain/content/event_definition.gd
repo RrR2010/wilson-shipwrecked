@@ -22,6 +22,8 @@ var context_transition: bool
 var takes_target: bool
 ## Seen with no actor, the target is a gain nothing explains.
 var unexplained_gain: bool
+## What it sets off in the things it happens to: [{stimulus, strength, to: role}].
+var emissions: Array = []
 
 
 func _init(

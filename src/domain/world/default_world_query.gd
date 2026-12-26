@@ -96,6 +96,14 @@ func validate_property_value(property_id, value: Variant) -> bool:
 	return _content.validate_property_value(property_id, value)
 
 
+func capability_names() -> Array:
+	return _content.capability_names()
+
+
+func knows_capability(capability_name: StringName) -> bool:
+	return _content.knows_capability(capability_name)
+
+
 func get_event_definition(event_id):
 	assert(event_id != null, "get_event_definition requires EventDefinitionId")
 	event_id.assert_kind(DomainId.Kind.EVENT_DEFINITION)
@@ -114,8 +122,34 @@ func has_authored_capability(subject, capability_id) -> bool:
 	var definition = _content.get_entity_definition(entity.type_id)
 	if definition != null and definition.has_capability(capability_id):
 		return true
+	return _capability_lender(subject, capability_id) != null
+
+
+func _capability_lender(subject, capability_id):
 	return _lender(subject, func(slot): return slot.provided_capabilities.any(func(id): return id.equals(capability_id)),
-		func(part): return has_authored_capability(part, capability_id)) != null
+		func(part): return has_authored_capability(part, capability_id))
+
+
+## How well the subject has a capability now: 0 without it, 1 at best. Content that
+## does not derive it says only that it is there.
+func capability_quality(subject, capability_id) -> float:
+	if not has_authored_capability(subject, capability_id):
+		return 0.0
+	var definition = _content.get_entity_definition(_entities.get_entity(subject.id).type_id)
+	if definition == null or not definition.has_capability(capability_id):
+		return capability_quality(_capability_lender(subject, capability_id), capability_id)
+	var derived: float = 0.0 if definition.composition == null else definition.composition.quality_of(capability_id.value)
+	return derived if derived > 0.0 else 1.0
+
+
+## The band a composed thing is in on one state, or &"" when it cannot have that state.
+func state_band(subject, axis_id: StringName) -> StringName:
+	var entity = _entities.get_entity(subject.id) if subject.kind == RuntimeWorldRef.Kind.ENTITY else null
+	var definition = null if entity == null else _content.get_entity_definition(entity.type_id)
+	if definition == null or definition.composition == null:
+		return &""
+	var axis = _content.composition.axis(axis_id)
+	return axis.band_in(entity) if axis != null and definition.composition.has_axis(axis) else &""
 
 
 ## The parts of an assembled whole in stable order, each with the slot and socket it

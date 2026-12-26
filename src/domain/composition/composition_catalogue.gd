@@ -1,0 +1,256 @@
+class_name CompositionCatalogue
+extends RefCounted
+
+## The vocabulary objects are composed from: forms, materials with traits, states,
+## affordances, stimuli, effects and the rules between them. Content without a
+## "composition" section has none. Filled at load and only read afterwards.
+
+const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
+const ObjectComposition = preload("res://src/domain/composition/object_composition.gd")
+const StimulusDefinition = preload("res://src/domain/composition/stimulus_definition.gd")
+const EffectDefinition = preload("res://src/domain/composition/effect_definition.gd")
+
+const FORMS: StringName = &"forms"
+const AXES: StringName = &"state_axes"
+const AFFORDANCES: StringName = &"affordances"
+const STIMULI: StringName = &"stimuli"
+const EFFECTS: StringName = &"effects"
+const RULES: StringName = &"rules"
+## In the order they may refer to each other.
+const FAMILIES: Array[StringName] = [FORMS, STIMULI, AXES, AFFORDANCES, EFFECTS, RULES]
+
+## family -> {id: definition}
+var _items: Dictionary = {}
+## family -> definitions in id order
+var _sorted: Dictionary = {}
+## MaterialDefinition with traits, by id name.
+var _materials: Dictionary = {}
+
+
+func _init() -> void:
+	for family in FAMILIES:
+		_items[family] = {}
+
+
+## False when the id is taken.
+func add(family: StringName, definition) -> bool:
+	if _items[family].has(definition.id):
+		return false
+	_items[family][definition.id] = definition
+	_sorted.erase(family)
+	return true
+
+
+func add_material(material) -> void:
+	_materials[material.id.value] = material
+
+
+func form(id: StringName):
+	return _items[FORMS].get(id)
+
+
+func material(id: StringName):
+	return _materials.get(id)
+
+
+func axis(id: StringName):
+	return _items[AXES].get(id)
+
+
+func stimulus(id: StringName):
+	return _items[STIMULI].get(id)
+
+
+func effect(id: StringName):
+	return _items[EFFECTS].get(id)
+
+
+func affordance(id: StringName):
+	return _items[AFFORDANCES].get(id)
+
+
+func forms() -> Array:
+	return _in_order(FORMS)
+
+
+func axes() -> Array:
+	return _in_order(AXES)
+
+
+func affordances() -> Array:
+	return _in_order(AFFORDANCES)
+
+
+func stimuli() -> Array:
+	return _in_order(STIMULI)
+
+
+func effects() -> Array:
+	return _in_order(EFFECTS)
+
+
+func rules() -> Array:
+	return _in_order(RULES)
+
+
+func materials() -> Array:
+	var result: Array = _materials.values()
+	result.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
+	return result
+
+
+func _in_order(family: StringName) -> Array:
+	if not _sorted.has(family):
+		var result: Array = _items[family].values()
+		result.sort_custom(func(a, b): return String(a.id) < String(b.id))
+		_sorted[family] = result
+	return _sorted[family]
+
+
+## The state a property is the number or the band of, or null.
+func axis_of_property(property_id):
+	for axis_definition in axes():
+		if axis_definition.property_id.equals(property_id) or axis_definition.band_property_id.equals(property_id):
+			return axis_definition
+	return null
+
+
+## Every form, material and size that can be one part, as facts.
+func possible_parts() -> Array:
+	var result: Array = []
+	for form_definition in forms():
+		for material_definition in materials():
+			if not form_definition.admits(ObjectComposition.material_facts(material_definition)):
+				continue
+			for size in TraitSchema.SIZES:
+				result.append({"form": form_definition, "material": material_definition, "size": size, "facts": ObjectComposition.facts_of(
+					form_definition, material_definition, size, ObjectComposition.lone_weight(form_definition, material_definition, size))})
+	return result
+
+
+## What is wrong between the items, or "". Each item alone was checked before.
+func problem() -> String:
+	for affordance_definition in affordances():
+		var found := _band_problem(affordance_definition.blocked_by)
+		if found != "":
+			return "affordance %s: blocked_by: %s" % [affordance_definition.id, found]
+	for axis_definition in axes():
+		for band in axis_definition.band_ids():
+			var found := _emission_problem(axis_definition.emissions_of(band))
+			if found != "":
+				return "state %s: %s" % [axis_definition.id, found]
+	for effect_definition in effects():
+		var found := _emission_problem(effect_definition.emits)
+		if found == "" and effect_definition.axis_id() != &"" and axis(effect_definition.axis_id()) == null:
+			found = "unknown state %s" % effect_definition.axis_id()
+		if found != "":
+			return "effect %s: %s" % [effect_definition.id, found]
+	for rule in rules():
+		var found := _rule_problem(rule)
+		if found != "":
+			return "rule %s: %s" % [rule.id, found]
+	var tie := _tie_problem()
+	return tie if tie != "" else _loop_problem()
+
+
+func _band_problem(states: Dictionary) -> String:
+	for axis_id in states:
+		if axis(axis_id) == null:
+			return "unknown state %s" % axis_id
+		for band in states[axis_id]:
+			if not axis(axis_id).band_ids().has(band):
+				return "state %s has no band %s" % [axis_id, band]
+	return ""
+
+
+func _emission_problem(emissions: Array) -> String:
+	for emission in emissions:
+		var sent = stimulus(emission.stimulus)
+		if sent == null:
+			return "unknown stimulus %s" % emission.stimulus
+		if sent.unit != StimulusDefinition.ONCE:
+			return "emits %s, which is not a stimulus given %s" % [sent.id, StimulusDefinition.ONCE]
+	return ""
+
+
+func _rule_problem(rule) -> String:
+	var received = stimulus(rule.stimulus)
+	if received == null:
+		return "unknown stimulus %s" % rule.stimulus
+	if received.channel == StimulusDefinition.AREA:
+		return "nothing carries a stimulus of channel %s yet" % received.channel
+	var lasting: bool = received.unit == StimulusDefinition.PER_SECOND
+	if lasting and rule.against != &"":
+		return "compare measures a blow, and %s lasts" % received.id
+	var found := _band_problem(rule.state)
+	if found != "":
+		return found
+	for use in rule.effects:
+		var used = effect(use.effect)
+		if used == null:
+			return "unknown effect %s" % use.effect
+		if not EffectDefinition.CARRIED_OUT.has(used.operation):
+			return "effect %s needs the operation %s, which nothing carries out yet" % [used.id, used.operation]
+		var fitting: Array = [EffectDefinition.CHANGE_STATE, EffectDefinition.REMOVE, EffectDefinition.EMIT]
+		if lasting:
+			fitting = [EffectDefinition.CHANGE_STATE if received.channel == StimulusDefinition.EXPOSURE else EffectDefinition.TRANSFER]
+		if not fitting.has(used.operation):
+			return "operation %s of effect %s does not suit the stimulus %s" % [used.operation, used.id, received.id]
+		if lasting and (used.event != &"" or not used.emits.is_empty()):
+			return "effect %s leaves an event or emits, and %s lasts: only the state shows" % [used.id, received.id]
+		for name in use.values:
+			var parameter = used.parameters.get(name)
+			if parameter == null:
+				return "effect %s has no parameter %s" % [used.id, name]
+			if EffectDefinition.OPERATIONS[used.operation][name] != TYPE_FLOAT:
+				return "parameter %s of effect %s is not for a rule to change" % [name, used.id]
+			if not TraitSchema.is_number(use.values[name]) or float(use.values[name]) < float(parameter["min"]) or float(use.values[name]) > float(parameter["max"]):
+				return "parameter %s of effect %s is out of its bounds: %s" % [name, used.id, use.values[name]]
+	return ""
+
+
+## Two rules of a group that fit one part equally closely leave the winner to chance.
+func _tie_problem() -> String:
+	var possible: Array = []
+	var list := rules()
+	for index in range(list.size()):
+		for other in list.slice(index + 1):
+			var rule = list[index]
+			if rule.group == &"" or rule.group != other.group or rule.stimulus != other.stimulus \
+					or rule.specificity != other.specificity or not rule.may_meet(other):
+				continue
+			if possible.is_empty():
+				possible = possible_parts()
+			for part in possible:
+				if rule.fits(part.facts) and other.fits(part.facts):
+					return "rules %s and %s of group %s tie on a %s of %s" % [rule.id, other.id, rule.group, part.form.id, part.material.id.value]
+	return ""
+
+
+## A chain must end: no stimulus may lead back to itself unless a thing is used up
+## on the way.
+func _loop_problem() -> String:
+	var leads: Dictionary = {}
+	for rule in rules():
+		for use in rule.effects:
+			var used = effect(use.effect)
+			if EffectDefinition.CONSUMING.has(used.operation):
+				continue
+			var sent: Array = used.emits.duplicate()
+			if used.axis_id() != &"":
+				var changed = axis(used.axis_id())
+				for band in changed.band_ids():
+					sent.append_array(changed.emissions_of(band))
+			for emission in sent:
+				leads.get_or_add(rule.stimulus, {})[emission.stimulus] = true
+	for start in leads:
+		var pending: Array = leads[start].keys()
+		var seen := {}
+		while not pending.is_empty():
+			var next = pending.pop_back()
+			if next == start:
+				return "stimulus %s leads back to itself and nothing is used up" % start
+			if not seen.has(next):
+				seen[next] = true
+				pending.append_array(leads.get(next, {}).keys())
+	return ""

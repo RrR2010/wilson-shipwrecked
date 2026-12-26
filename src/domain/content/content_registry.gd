@@ -15,6 +15,7 @@ const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 const TransformationCoverage = preload("res://src/domain/content/transformation_coverage.gd")
 const AssemblyContentRules = preload("res://src/domain/content/assembly_content_rules.gd")
+const CompositionContentRules = preload("res://src/domain/composition/composition_content_rules.gd")
 
 ## Built-in event of an act that could not start or did nothing: Wilson sees that
 ## his try came to nothing, and no reason why.
@@ -52,11 +53,29 @@ var _emotion_definitions: Dictionary = {}
 var _weakening_definitions: Array = []
 var _need_exposure_definitions: Array = []
 var _site_project_definitions: Dictionary = {}
+## The vocabulary objects are composed from (CompositionCatalogue), or null.
+var composition = null
 var _sealed := false
 ## Sorted views of the sealed definitions, derived on first read.
 var _sorted_views: Dictionary = {}
 ## The needs of the sealed content; a NeedSet never changes.
 var _need_set = null
+
+
+## Capabilities content may name: the closed catalogue, then those derived from
+## composition, in a stable order.
+func capability_names() -> Array:
+	return _sealed_view(&"capabilities", func():
+		var names: Array = CapabilityCatalog.ADMITTED + CapabilityCatalog.RESERVED
+		if composition != null:
+			for affordance in composition.affordances():
+				if not names.has(affordance.id):
+					names.append(affordance.id)
+		return names)
+
+
+func knows_capability(capability_name: StringName) -> bool:
+	return CapabilityCatalog.is_known(capability_name) or (composition != null and composition.affordance(capability_name) != null)
 
 
 func register_property_definition(definition) -> MutationResult:
@@ -433,6 +452,9 @@ func seal() -> MutationResult:
 	var emotion_validation = _validate_emotions()
 	if not emotion_validation.ok:
 		return emotion_validation
+	var composition_validation = CompositionContentRules.validate(self)
+	if not composition_validation.ok:
+		return composition_validation
 	for place in _place_definitions.values():
 		for name in place.neighbours:
 			if get_place_definition(DomainId.place(name)) == null:
@@ -524,7 +546,7 @@ func _validate_need_exposures() -> MutationResult:
 			return MutationResult.failure(&"unknown_need", ["Exposure of unknown need %s" % definition.need_id])
 		if not _weather_definitions.values().any(func(weather): return weather.conditions.has(definition.condition_id)):
 			return MutationResult.failure(&"unknown_exposure_condition", ["Exposure to a condition no weather provides: %s" % definition.condition_id])
-		if not CapabilityCatalog.is_known(definition.unless_capability):
+		if not knows_capability(definition.unless_capability):
 			return MutationResult.failure(&"unknown_capability", ["Exposure avoided by unknown capability %s" % definition.unless_capability])
 	return MutationResult.success(&"exposures_valid")
 
@@ -906,6 +928,14 @@ func action_definition_ids() -> Array[String]:
 
 func action_resolution_definition_ids() -> Array[String]:
 	return _named_definition_ids(_action_resolution_definitions)
+
+
+func material_definitions() -> Array:
+	return _sorted_nominal_definitions(_material_definitions)
+
+
+func event_definitions() -> Array:
+	return _sorted_nominal_definitions(_event_definitions)
 
 
 ## Read-only sorted views for the derived capability/interaction report (#155).

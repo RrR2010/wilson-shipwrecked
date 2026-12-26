@@ -14,7 +14,6 @@ const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const Store = preload("res://src/domain/cognition/suspicion_store.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const PresenceEvidence = preload("res://src/domain/cognition/presence_evidence.gd")
-const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11: calibration starts.
 const UNKNOWN_WEIGHT := 1.0
@@ -129,7 +128,7 @@ func _wonder(subject, anomaly: StringName, own_act: bool) -> void:
 	if subject.kind != RuntimeWorldRef.Kind.ENTITY or _store.get_entry(subject) != null or _store.knows_actor(subject):
 		return
 	var believed = BelievedWorld.of(_beliefs)
-	var useful: bool = (CapabilityCatalog.ADMITTED + CapabilityCatalog.RESERVED).any(
+	var useful: bool = _content.capability_names().any(
 		func(tag): return believed.property_value(subject, tag) == true)
 	if not useful:
 		return

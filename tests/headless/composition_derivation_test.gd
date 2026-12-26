@@ -102,7 +102,7 @@ func _parts_add_up() -> void:
 		{"role": "binding", "form": "cord", "material": "fiber", "size": "S", "joins": ["handle", "blade"]}]}
 	var nut := {"id": "nut", "parts": [
 		{"role": "shell", "form": "flask", "material": "husk", "size": "S"},
-		{"role": "inside", "form": "chunk", "material": "flesh", "size": "S", "inside": "shell"}]}
+		{"role": "inside", "form": "chunk", "material": "flesh", "size": "S", "within": "shell"}]}
 	var run = start(pack_of([axe, nut, thing("rod", "rod", "wood", "M"), thing("flint", "shard", "flint", "S"), thing("tie", "cord", "fiber", "S")]), {"axe_1": "axe", "nut_1": "nut"})
 	if run == null:
 		return

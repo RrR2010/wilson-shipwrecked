@@ -12,7 +12,7 @@ const PlaceDefinition = preload("res://src/domain/content/place_definition.gd")
 const MaterialDefinition = preload("res://src/domain/content/material_definition.gd")
 const MaterialAdjustment = preload("res://src/domain/content/material_adjustment.gd")
 const MaterialComposition = preload("res://src/domain/content/material_composition.gd")
-const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
+const CompositionLoader = preload("res://src/infrastructure/content_loading/composition_loader.gd")
 const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
 const EventDefinition = preload("res://src/domain/content/event_definition.gd")
 const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
@@ -92,11 +92,18 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	var registry = ContentRegistry.new()
 	var result = _load_properties(pack.get("properties", []), registry)
 	if not result.ok: return result
+	var composition_loader = CompositionLoader.new()
+	result = composition_loader.load_vocabulary(pack.get("composition"), registry)
+	if not result.ok: return result
 	result = _load_events(pack.get("events", []), registry)
 	if not result.ok: return result
 	result = _load_places(pack.get("places", []), registry)
 	if not result.ok: return result
-	result = _load_materials(pack.get("materials", []), registry)
+	result = composition_loader.materials(pack.get("materials", []))
+	if not result.ok: return result
+	result = _load_materials(result.value, registry)
+	if not result.ok: return result
+	result = composition_loader.finish(registry)
 	if not result.ok: return result
 	result = _load_entities(pack.get("entities", []), registry)
 	if not result.ok: return result
@@ -196,6 +203,9 @@ func _load_events(records, registry) -> MutationResult:
 			record.get("takes_target", false),
 			record.get("unexplained_gain", false)
 		)
+		var emissions = CompositionLoader.event_emissions(record)
+		if not emissions.ok: return emissions
+		definition.emissions = emissions.value
 		var result = registry.register_event_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_events_loaded")
@@ -220,18 +230,23 @@ func _load_materials(records, registry) -> MutationResult:
 	for record in records:
 		if not (record is Dictionary) or not record.has("id"):
 			return _shape_failure("material record requires id")
-		var adjustment_result = _parse_adjustment(record)
+		var adjustment_result = _parse_adjustment(record, registry)
 		if not adjustment_result.ok: return adjustment_result
 		var adjustment: MaterialAdjustment = adjustment_result.value
 		if adjustment.has_inheritance_modifiers():
 			return _shape_failure("material %s cannot inherit from another material" % String(record["id"]))
-		var result = registry.register_material_definition(MaterialDefinition.new(
+		var definition = MaterialDefinition.new(
 			DomainId.material(StringName(record["id"])),
 			adjustment.categories,
 			_property_keyed(adjustment.base_properties),
 			adjustment.capabilities,
 			adjustment.perceivable
-		))
+		)
+		if record.has("traits"):
+			if not adjustment.capabilities.is_empty():
+				return _shape_failure("material %s has traits, so what it can do is derived: it lists no capabilities" % record["id"])
+			definition.set_traits(StringName(record["family"]), record["traits"])
+		var result = registry.register_material_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_materials_loaded")
 
@@ -241,12 +256,14 @@ func _load_entities(records, registry) -> MutationResult:
 	for record in records:
 		if not (record is Dictionary) or not record.has("id"):
 			return _shape_failure("entity record requires id")
-		var adjustment_result = _parse_adjustment(record)
+		var adjustment_result = _parse_adjustment(record, registry)
 		if not adjustment_result.ok: return adjustment_result
 		var adjustment: MaterialAdjustment = adjustment_result.value
 		var entity_id = DomainId.entity_type(StringName(record["id"]))
 		var definition_result: MutationResult
-		if record.has("material"):
+		if record.has("parts"):
+			definition_result = CompositionLoader.compose(entity_id, record, adjustment, registry)
+		elif record.has("material"):
 			var material = registry.get_material_definition(DomainId.material(StringName(record["material"])))
 			if material == null:
 				return MutationResult.failure(&"missing_material_definition", ["Missing material %s for %s" % [String(record["material"]), String(record["id"])]])
@@ -268,7 +285,7 @@ func _load_entities(records, registry) -> MutationResult:
 
 ## Parses the own declaration shared by materials and entities. Tag lists are validated
 ## here; inheritance is applied later (materials at load, entities via MaterialComposition).
-func _parse_adjustment(record: Dictionary) -> MutationResult:
+func _parse_adjustment(record: Dictionary, registry) -> MutationResult:
 	var adjustment := MaterialAdjustment.new()
 	var categories = _category_ids(record.get("categories", []))
 	if not categories.ok: return categories
@@ -279,19 +296,19 @@ func _parse_adjustment(record: Dictionary) -> MutationResult:
 	var replace_categories_result = _flag(record, "replace_categories")
 	if not replace_categories_result.ok: return replace_categories_result
 	adjustment.replace_categories = replace_categories_result.value
-	var capabilities = _capability_ids(record.get("capabilities", []))
+	var capabilities = _capability_ids(record.get("capabilities", []), registry)
 	if not capabilities.ok: return capabilities
 	adjustment.capabilities = capabilities.value
-	capabilities = _capability_ids(record.get("remove_capabilities", []))
+	capabilities = _capability_ids(record.get("remove_capabilities", []), registry)
 	if not capabilities.ok: return capabilities
 	adjustment.remove_capabilities = capabilities.value
 	var replace_capabilities_result = _flag(record, "replace_capabilities")
 	if not replace_capabilities_result.ok: return replace_capabilities_result
 	adjustment.replace_capabilities = replace_capabilities_result.value
-	var perceivable = _load_perceivable_tags(record.get("perceivable", []))
+	var perceivable = _load_perceivable_tags(record.get("perceivable", []), registry)
 	if not perceivable.ok: return perceivable
 	adjustment.perceivable = perceivable.value
-	perceivable = _load_perceivable_tags(record.get("remove_perceivable", []))
+	perceivable = _load_perceivable_tags(record.get("remove_perceivable", []), registry)
 	if not perceivable.ok: return perceivable
 	adjustment.remove_perceivable = perceivable.value
 	var replace_perceivable_result = _flag(record, "replace_perceivable")
@@ -316,11 +333,11 @@ func _category_ids(values) -> MutationResult:
 	return MutationResult.success(&"categories_parsed", result)
 
 
-func _capability_ids(values) -> MutationResult:
+func _capability_ids(values, registry) -> MutationResult:
 	if not (values is Array): return _shape_failure("capability list must be an Array")
 	var result: Array = []
 	for value in values:
-		if not CapabilityCatalog.is_known(StringName(value)):
+		if not registry.knows_capability(StringName(value)):
 			return MutationResult.failure(&"unknown_capability", [String(value)])
 		result.append(DomainId.capability(StringName(value)))
 	return MutationResult.success(&"capabilities_parsed", result)
@@ -345,7 +362,7 @@ func _property_keyed(named: Dictionary) -> Dictionary:
 	return result
 
 
-func _load_perceivable_tags(records) -> MutationResult:
+func _load_perceivable_tags(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("perceivable must be an Array")
 	var tags: Array = []
 	for record in records:
@@ -357,7 +374,7 @@ func _load_perceivable_tags(records) -> MutationResult:
 		if not PerceivableTag.ROUTES.has(route):
 			return MutationResult.failure(&"unknown_perception_route", [String(record["how"])])
 		if record.has("capability"):
-			if not CapabilityCatalog.is_known(StringName(record["capability"])):
+			if not registry.knows_capability(StringName(record["capability"])):
 				return MutationResult.failure(&"unknown_capability", [String(record["capability"])])
 			tags.append(PerceivableTag.new(DomainId.capability(StringName(record["capability"])), route))
 		else:
@@ -394,7 +411,7 @@ func _load_assemblies(records, registry) -> MutationResult:
 				int(slot_record.get("max_count", 1)),
 				optional
 			)
-			var provides_result = _load_provides(slot_record, slot, record.has("host"))
+			var provides_result = _load_provides(slot_record, slot, record.has("host"), registry)
 			if not provides_result.ok: return provides_result
 			slots.append(slot)
 		var definition = AssemblyDefinition.new(
@@ -506,7 +523,7 @@ func _generate_install_resolutions(registry) -> MutationResult:
 
 
 ## What a slot lends the whole, and where presentation attaches the part.
-func _load_provides(record: Dictionary, slot, hosted: bool) -> MutationResult:
+func _load_provides(record: Dictionary, slot, hosted: bool, registry) -> MutationResult:
 	if record.has("socket"):
 		if not _is_name(record["socket"]) or not String(record["socket"]).begins_with("SOCKET_") or slot.max_count != 1:
 			return _shape_failure("socket must be a SOCKET_ name on a single-part slot")
@@ -516,7 +533,7 @@ func _load_provides(record: Dictionary, slot, hosted: bool) -> MutationResult:
 	var provides = record["provides"]
 	if not hosted or not (provides is Dictionary) or provides.keys().any(func(key): return not ["capabilities", "properties"].has(String(key))):
 		return _shape_failure("provides requires a hosted assembly and only capabilities and properties")
-	var capabilities = _capability_ids(provides.get("capabilities", []))
+	var capabilities = _capability_ids(provides.get("capabilities", []), registry)
 	if not capabilities.ok: return capabilities
 	slot.provided_capabilities = capabilities.value
 	var properties = _string_name_array(provides.get("properties", []), "provided properties")
@@ -690,14 +707,14 @@ func _load_renewals(records, registry) -> MutationResult:
 			return _shape_failure("renewal with chance requires cycle_property")
 		var required_capability = null
 		if record.has("required_capability"):
-			if not CapabilityCatalog.is_known(StringName(record["required_capability"])):
+			if not registry.knows_capability(StringName(record["required_capability"])):
 				return MutationResult.failure(&"unknown_capability", [String(record["required_capability"])])
 			required_capability = DomainId.capability(StringName(record["required_capability"]))
 		var conditions_result = _parse_renewal_conditions(record.get("conditions", []))
 		if not conditions_result.ok: return conditions_result
 		var requirement = null
 		if record.has("requirement"):
-			var predicate_result = _parse_renewal_predicate(record["requirement"])
+			var predicate_result = _parse_renewal_predicate(record["requirement"], registry)
 			if not predicate_result.ok: return predicate_result
 			requirement = predicate_result.value
 		var partner_relation = null
@@ -706,7 +723,7 @@ func _load_renewals(records, registry) -> MutationResult:
 			var partner = record["partner"]
 			if not (partner is Dictionary) or partner.size() != 2 or not _is_name(partner.get("relation")) or not partner.has("requirement"):
 				return _shape_failure("renewal partner requires exactly relation and requirement")
-			var predicate_result = _parse_renewal_predicate(partner["requirement"])
+			var predicate_result = _parse_renewal_predicate(partner["requirement"], registry)
 			if not predicate_result.ok: return predicate_result
 			partner_relation = DomainId.relation_type(StringName(partner["relation"]))
 			partner_requirement = predicate_result.value
@@ -755,7 +772,7 @@ func _load_transformations(records, registry) -> MutationResult:
 			relation_policies[DomainId.relation_type(StringName(relation_name)).key()] = index
 		var requirement = null
 		if record.has("requirement"):
-			var predicate_result = _parse_renewal_predicate(record["requirement"])
+			var predicate_result = _parse_renewal_predicate(record["requirement"], registry)
 			if not predicate_result.ok: return predicate_result
 			requirement = predicate_result.value
 		var result = registry.register_transformation_definition(TransformationDefinition.new(
@@ -831,13 +848,13 @@ func _load_growth(records, registry) -> MutationResult:
 			return _shape_failure("growth chance must be within (0,1]")
 		if float(chance) < 1.0 and not record.has("cycle_property"):
 			return _shape_failure("growth with chance requires cycle_property")
-		if not CapabilityCatalog.is_known(StringName(record["required_capability"])):
+		if not registry.knows_capability(StringName(record["required_capability"])):
 			return MutationResult.failure(&"unknown_capability", [String(record["required_capability"])])
 		var conditions_result = _parse_renewal_conditions(record.get("conditions", []))
 		if not conditions_result.ok: return conditions_result
 		var requirement = null
 		if record.has("requirement"):
-			var predicate_result = _parse_renewal_predicate(record["requirement"])
+			var predicate_result = _parse_renewal_predicate(record["requirement"], registry)
 			if not predicate_result.ok: return predicate_result
 			requirement = predicate_result.value
 		var cycle_property = null
@@ -884,22 +901,22 @@ func _parse_renewal_conditions(records) -> MutationResult:
 	return MutationResult.success(&"renewal_conditions_parsed", conditions)
 
 
-func _parse_renewal_predicate(record) -> MutationResult:
-	var unknown := _unknown_capability_in(record)
+func _parse_renewal_predicate(record, registry) -> MutationResult:
+	var unknown := _unknown_capability_in(record, registry)
 	if unknown != "":
 		return MutationResult.failure(&"unknown_capability", [unknown])
 	return _parse_predicate(record)
 
 
-func _unknown_capability_in(record) -> String:
+func _unknown_capability_in(record, registry) -> String:
 	if not (record is Dictionary):
 		return ""
-	if record.has("capability") and not CapabilityCatalog.is_known(StringName(str(record["capability"]))):
+	if record.has("capability") and not registry.knows_capability(StringName(str(record["capability"]))):
 		return str(record["capability"])
 	var children = record.get("children", [])
 	var nested: Array = (children if children is Array else []) + [record.get("child")]
 	for child in nested:
-		var unknown := _unknown_capability_in(child)
+		var unknown := _unknown_capability_in(child, registry)
 		if unknown != "":
 			return unknown
 	return ""
@@ -1090,7 +1107,7 @@ func _load_actors(records, registry) -> MutationResult:
 				return _shape_failure("actor act requires id, resolution, wants, every and optionally carry_to, takes_attached")
 			var wants = _string_name_array(act["wants"], "actor act wants")
 			if not wants.ok: return wants
-			if wants.value.is_empty() or wants.value.any(func(tag): return not CapabilityCatalog.is_known(tag)):
+			if wants.value.is_empty() or wants.value.any(func(tag): return not registry.knows_capability(tag)):
 				return _shape_failure("actor act wants known capabilities: %s" % String(act["id"]))
 			if not (act["every"] is int or act["every"] is float) or not (float(act["every"]) > 0.0 and is_finite(float(act["every"]))):
 				return _shape_failure("actor act every must be a positive number")
@@ -1140,6 +1157,9 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 		var knowledge = KnowledgeRecordLoader.load_records(record.get("knowledge", []))
 		if not knowledge.ok:
 			return _shape_failure("profile %s" % knowledge.diagnostics[0])
+		for known in knowledge.value:
+			if known["capability"] != &"" and not registry.knows_capability(known["capability"]):
+				return _shape_failure("profile knowledge names an unknown capability: %s" % known["capability"])
 		var curves = record.get("need_curves", {})
 		if not (curves is Dictionary) or not curves.values().all(func(value): return NeedDefinition.valid_exponent(value)):
 			return _shape_failure("profile need_curves must map needs to exponents from 0.5 to 4")

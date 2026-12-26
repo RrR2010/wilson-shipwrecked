@@ -1,0 +1,105 @@
+class_name InteractionRuleDefinition
+extends "res://src/domain/content/content_definition.gd"
+
+## What a stimulus does to a receiver with these characteristics (DOMAIN_CATALOGS.md
+## §18). It names no object. Every rule that fits applies, except that of those with
+## one `group` only the most specific does.
+
+const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
+const TraitCondition = preload("res://src/domain/composition/trait_condition.gd")
+
+const KEYS: Array[String] = ["id", "stimulus", "receiver", "compare", "effects", "group"]
+const STATE_SECTION := "state"
+const RECEIVER := "receiver."
+
+var id: StringName
+var stimulus: StringName
+var group: StringName
+## axis id -> {band id: true}: the receiver must be in one of them now.
+var state: Dictionary = {}
+## The material number a blow is measured against, or &"" when any blow will do.
+var against: StringName
+## [{effect: StringName, values: {parameter: number}, scaled_by: StringName}]
+var effects: Array = []
+var specificity: int
+var _condition: TraitCondition = null
+
+
+## Why the record is no rule, or "".
+static func problem(record: Dictionary) -> String:
+	if not TraitSchema.is_name(record.get("stimulus")):
+		return "stimulus is missing"
+	if not (record.get("receiver") is Dictionary) or record["receiver"].is_empty():
+		return "receiver needs at least one check"
+	var fixed: Dictionary = record["receiver"].duplicate()
+	fixed.erase(STATE_SECTION)
+	if not fixed.is_empty():
+		var found := TraitCondition.problem(fixed)
+		if found != "":
+			return "receiver: %s" % found
+	var states = record["receiver"].get(STATE_SECTION, {})
+	if not (states is Dictionary) or not states.values().all(func(bands): return bands is Array and not bands.is_empty()):
+		return "receiver: state must list bands by state"
+	if record.has("compare"):
+		var compare = record["compare"]
+		if not (compare is Dictionary) or compare.size() != 2 or compare.get("strength") != "stimulus.strength" or _number_of(compare.get("against")) == &"":
+			return "compare measures stimulus.strength against a number of the receiver's material"
+	if record.has("group") and not TraitSchema.is_name(record["group"]):
+		return "group must be a name"
+	if not (record.get("effects") is Array) or record["effects"].is_empty():
+		return "effects is missing"
+	for use in record["effects"]:
+		if not (use is Dictionary) or not TraitSchema.is_name(use.get("effect")):
+			return "an effect needs its name"
+		if use.has("scaled_by") and _number_of(use["scaled_by"]) == &"":
+			return "scaled_by must be a number of the receiver's material, not %s" % use["scaled_by"]
+	return ""
+
+
+## The material number in "receiver.<trait>", or &"".
+static func _number_of(path: Variant) -> StringName:
+	if not (path is String) or not path.begins_with(RECEIVER):
+		return &""
+	var name := StringName(path.trim_prefix(RECEIVER))
+	return name if TraitSchema.MATERIAL.get(name) is String else &""
+
+
+func _init(record: Dictionary) -> void:
+	id = StringName(record["id"])
+	stimulus = StringName(record["stimulus"])
+	group = StringName(record.get("group", ""))
+	var fixed: Dictionary = record["receiver"].duplicate()
+	for axis_id in fixed.get(STATE_SECTION, {}):
+		var bands := {}
+		for band in fixed[STATE_SECTION][axis_id]:
+			bands[StringName(band)] = true
+		state[StringName(axis_id)] = bands
+	fixed.erase(STATE_SECTION)
+	if not fixed.is_empty():
+		_condition = TraitCondition.new(fixed)
+	specificity = state.size() + (0 if _condition == null else _condition.check_count())
+	if record.has("compare"):
+		against = _number_of(record["compare"]["against"])
+	for use in record["effects"]:
+		var values := {}
+		for name in use:
+			if not ["effect", "scaled_by"].has(String(name)):
+				values[StringName(name)] = use[name]
+		effects.append({"effect": StringName(use["effect"]), "values": values, "scaled_by": _number_of(use.get("scaled_by", ""))})
+
+
+## Whether what never changes about a part fits; its state is asked when it happens.
+func fits(facts: Dictionary) -> bool:
+	return _condition == null or _condition.holds(facts)
+
+
+## Whether both could apply to one thing at one time, going by their states.
+func may_meet(other) -> bool:
+	for axis_id in state:
+		if other.state.has(axis_id) and not state[axis_id].keys().any(func(band): return other.state[axis_id].has(band)):
+			return false
+	return true
+
+
+func stable_key() -> String:
+	return String(id)

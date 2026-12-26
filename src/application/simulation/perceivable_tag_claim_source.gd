@@ -55,13 +55,38 @@ func collect(subjects: Array, accessible_routes: Array) -> Array:
 				if _world.has_authored_capability(subject, tag.target):
 					claims.append(EpistemicClaim.property_claim(subject, tag.claim_property_id(), true))
 				continue
-			var value = _world.get_instance_property(subject, tag.target)
+			var value = _world.get_instance_property(subject, tag.target) if definition.composition == null \
+				else _composed_value(entity, definition, subject, tag.target)
 			if value != null:
 				claims.append(_property_claim(subject, tag.target, value))
 		claims.append_array(_lent_claims(subject, accessible_routes))
 		if accessible_routes.has(&"look"):
 			claims.append_array(_slot_claims(subject))
 	return claims
+
+
+## What of the subject, by these routes, would show and does not now: a capability
+## its state takes away, or a state back at rest.
+func hidden_now(subject, accessible_routes: Array) -> Array:
+	var hidden: Array = []
+	var entity = _entities.get_entity(subject.id)
+	var definition = _content.get_entity_definition(entity.type_id)
+	if definition.composition == null:
+		return hidden
+	for tag in definition.perceivable_tags():
+		if accessible_routes.has(tag.route) and (not _world.has_authored_capability(subject, tag.target) if tag.is_capability() \
+				else _composed_value(entity, definition, subject, tag.target) == null):
+			hidden.append(tag)
+	return hidden
+
+
+## A state shows as the band it is in, and at rest it is nothing to notice.
+func _composed_value(entity, definition, subject, property_id) -> Variant:
+	for axis in definition.composition.axes:
+		if axis.property_id.equals(property_id):
+			var band: StringName = axis.band_in(entity)
+			return null if band == axis.resting_band() else axis.seen_value(band)
+	return _world.get_instance_property(subject, property_id)
 
 
 ## A site shows which of its slots are filled; a tool shows none.

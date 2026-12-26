@@ -6,7 +6,6 @@ extends RefCounted
 ## capability, or a property value, in a role. A low confidence is an intuition.
 
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
-const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 
 const KEYS: Array[String] = ["action", "need", "confidence", "expected_relief", "role", "capability", "property", "value"]
 
@@ -26,8 +25,6 @@ static func load_records(records) -> MutationResult:
 			var number = record[key]
 			if not (number is int or number is float) or not (float(number) > 0.0 and float(number) <= 1.0):
 				return _failure("knowledge %s must be within (0,1]" % key)
-		if record.has("capability") and not CapabilityCatalog.is_known(StringName(record["capability"])):
-			return _failure("knowledge names an unknown capability: %s" % record["capability"])
 		if record.has("value") and (not (record["value"] is String) or String(record["value"]).is_empty()):
 			return _failure("knowledge value must be a symbol or a band name")
 		result.append({

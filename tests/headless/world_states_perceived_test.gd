@@ -30,7 +30,7 @@ func _rig(conditions: Dictionary):
 	return rig if failure.is_empty() else null
 
 
-func _set(rig, id: String, value: float) -> void:
+func _wet(rig, id: String, value: float) -> void:
 	rig.owners.entities.set_state(DomainId.entity(StringName(id)), rig.content.composition.axis(&"moisture"), value)
 
 
@@ -45,14 +45,14 @@ func _he_sees_the_band_and_forgets_it_when_it_is_gone() -> void:
 	rig.step()
 	expect_equal(_held(rig, "rag_1", &"moisture"), null, "a dry cloth is just a cloth")
 	expect(_held(rig, "rag_1", &"covering") == true, "that covers")
-	_set(rig, "rag_1", 0.95)
+	_wet(rig, "rag_1", 0.95)
 	rig.step()
 	expect(FeatureCues.labels(&"target", {&"moisture": _held(rig, "rag_1", &"moisture")}, rig.content) == ["target.moisture=soaked"], "he sees it soaked")
 	expect(_held(rig, "rag_1", &"moisture") != 0.95, "and not how much")
-	_set(rig, "rag_1", 0.5)
+	_wet(rig, "rag_1", 0.5)
 	rig.step()
 	expect(FeatureCues.labels(&"target", {&"moisture": _held(rig, "rag_1", &"moisture")}, rig.content) == ["target.moisture=damp"], "then damp, and only that")
-	_set(rig, "rag_1", 0.0)
+	_wet(rig, "rag_1", 0.0)
 	rig.step()
 	expect_equal(_held(rig, "rag_1", &"moisture"), null, "and then dry again, which is nothing to note")
 
@@ -64,10 +64,10 @@ func _what_he_handles_shows_what_it_no_longer_does() -> void:
 	rig.owners.relations.add_relation(WorldRelation.new(DomainId.relation_type(&"held_by"), ref("rag_1"), RuntimeWorldRef.wilson()))
 	rig.step()
 	expect(_held(rig, "rag_1", &"absorbent") == true, "in his hand he feels that it takes up water")
-	_set(rig, "rag_1", 1.0)
+	_wet(rig, "rag_1", 1.0)
 	rig.step()
 	expect_equal(_held(rig, "rag_1", &"absorbent"), false, "soaked, he feels that it does not")
-	_set(rig, "rag_1", 0.0)
+	_wet(rig, "rag_1", 0.0)
 	rig.step()
 	expect(_held(rig, "rag_1", &"absorbent") == true, "and dry, that it does again")
 

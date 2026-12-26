@@ -15,7 +15,6 @@ const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
-const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 
 ## A ledger "act" for what happens to him, one per perceived event kind.
@@ -210,7 +209,7 @@ func _shown_and_given(perception_result, bindings, believed) -> Dictionary:
 	var gives := {}
 	var shown := {}
 	var roles: Array = bindings.role_names()
-	for capability_name in CapabilityCatalog.ADMITTED + CapabilityCatalog.RESERVED:
+	for capability_name in _content.capability_names():
 		if not roles.is_empty() and roles.all(func(role):
 				return believed.property_value(bindings.get_subject(role), capability_name) == true):
 			shown[capability_name] = true
@@ -224,7 +223,7 @@ func _shown_and_given(perception_result, bindings, believed) -> Dictionary:
 			continue
 		for claim in seen:
 			var name: StringName = claim.semantic_id.value
-			if CapabilityCatalog.is_known(name) and claim.value == true and believed.property_value(subject, name) != true:
+			if _content.knows_capability(name) and claim.value == true and believed.property_value(subject, name) != true:
 				gives[name] = true
 	var given: Array = gives.keys()
 	given.sort_custom(func(a, b): return String(a) < String(b))

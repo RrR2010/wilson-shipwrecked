@@ -1,0 +1,156 @@
+class_name ObjectComposition
+extends RefCounted
+
+## What follows from the parts of one authored object, worked out once at load:
+## weight, capabilities with how well it has each, the states it can be in and what
+## each stimulus does to it. It is rebuilt from content, never saved.
+
+const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
+const EffectDefinition = preload("res://src/domain/composition/effect_definition.gd")
+
+## How much of the room a part takes is empty, for a fully hollow and a fully thin
+## one, and the least of it that is there.
+const HOLLOW_SHARE := 0.8
+const THIN_SHARE := 0.6
+const LEAST_SOLID := 0.1
+## A thick part bends by this share of what its material allows; a thin one by all.
+const THICK_BEND := 0.4
+## A part is rigid when it bends less than this and is at least this hard.
+const RIGID_BELOW := 0.35
+const RIGID_HARDNESS := 0.3
+
+var parts: Array
+var weight := 0.0
+var axes: Array = []
+## stimulus id -> [{rule, effects: [{effect, values}], against: float}], the most
+## specific rule first.
+var reactions: Dictionary = {}
+var _qualities: Dictionary = {}
+## capability name -> {axis: {band id: true}}
+var _blocks: Dictionary = {}
+var _capacities: Dictionary = {}
+
+
+func _init(p_parts: Array, catalogue) -> void:
+	parts = p_parts
+	for part in parts:
+		weight += part.material.traits[&"density"] * part.volume() * _solid_share(part.form.traits)
+	for affordance in catalogue.affordances():
+		var best := 0.0
+		for part in parts:
+			if part.is_free():
+				best = maxf(best, affordance.quality_for(facts_of(part.form, part.material, part.size, weight), part.size))
+		if best > 0.0:
+			_qualities[affordance.id] = best
+	var exposed: Array = parts.filter(func(part): return part.is_exposed())
+	for axis in catalogue.axes():
+		var held := 0.0
+		var applies := false
+		for part in exposed:
+			if axis.applies_to(facts_of(part.form, part.material, part.size, weight)):
+				applies = true
+				held += part.volume() * (1.0 if axis.capacity_trait == &"" else part.material.traits[axis.capacity_trait])
+		if applies:
+			axes.append(axis)
+			_capacities[axis.id] = held
+	for affordance in catalogue.affordances():
+		for axis in axes:
+			if affordance.blocked_by.has(axis.id):
+				_blocks.get_or_add(affordance.id, {})[axis] = affordance.blocked_by[axis.id]
+	for rule in catalogue.rules():
+		_react(rule, exposed.filter(func(part): return rule.fits(facts_of(part.form, part.material, part.size, weight))), catalogue)
+	for stimulus_id in reactions:
+		reactions[stimulus_id].sort_custom(func(a, b):
+			return a.rule.specificity > b.rule.specificity if a.rule.specificity != b.rule.specificity else String(a.rule.id) < String(b.rule.id))
+
+
+## What a condition can ask of a part. `whole_weight` is that of the object it is in:
+## a blade is lifted with its handle.
+static func facts_of(form, material, size: StringName, whole_weight: float) -> Dictionary:
+	var volume: float = TraitSchema.VOLUMES[size]
+	var bend: float = material.traits[&"flexibility"] * (THICK_BEND + (1.0 - THICK_BEND) * form.traits[&"thinness"])
+	return {
+		&"form": form.traits.merged({&"id": form.id, &"family": form.family}),
+		&"material": material_facts(material),
+		&"size": {&"rank": float(TraitSchema.SIZES.find(size))},
+		&"derived": {
+			&"weight": whole_weight, &"volume": volume, &"bend": bend,
+			&"rigid": bend < RIGID_BELOW and material.traits[&"hardness"] >= RIGID_HARDNESS and not material.traits[&"granular"],
+		},
+	}
+
+
+static func material_facts(material) -> Dictionary:
+	return material.traits.merged({&"id": material.id.value, &"family": material.family})
+
+
+static func lone_weight(form, material, size: StringName) -> float:
+	return material.traits[&"density"] * TraitSchema.VOLUMES[size] * _solid_share(form.traits)
+
+
+static func _solid_share(form: Dictionary) -> float:
+	var thin: float = 0.0 if form[&"axis"] == &"compact" else THIN_SHARE * form[&"thinness"]
+	return maxf(LEAST_SOLID, 1.0 - HOLLOW_SHARE * form[&"cavity"] - thin)
+
+
+func capability_names() -> Array:
+	var names: Array = _qualities.keys()
+	names.sort_custom(func(a, b): return String(a) < String(b))
+	return names
+
+
+## 0 when the parts do not give it.
+func quality_of(capability_name: StringName) -> float:
+	return _qualities.get(capability_name, 0.0)
+
+
+func has_axis(axis) -> bool:
+	return _capacities.has(axis.id)
+
+
+## How much the thing holds when the state is full.
+func capacity_of(axis) -> float:
+	return _capacities[axis.id]
+
+
+## Whether the band the entity is in now keeps it from doing this.
+func blocks(capability_name: StringName, entity) -> bool:
+	var held: Dictionary = _blocks.get(capability_name, {})
+	for axis in held:
+		if held[axis].has(axis.band_in(entity)):
+			return true
+	return false
+
+
+func _react(rule, receivers: Array, catalogue) -> void:
+	if receivers.is_empty():
+		return
+	var effects: Array = []
+	for use in rule.effects:
+		var effect = catalogue.effect(use.effect)
+		var axis = null if effect.axis_id() == &"" else catalogue.axis(effect.axis_id())
+		# What cannot be in this state is not changed by it.
+		if axis != null and not has_axis(axis):
+			continue
+		var values := {}
+		for name in effect.parameters:
+			values[name] = use.values.get(name, effect.parameters[name]["default"])
+			if use.scaled_by != &"" and EffectDefinition.OPERATIONS[effect.operation][name] == TYPE_FLOAT:
+				values[name] = float(values[name]) * _average(receivers, use.scaled_by)
+		effects.append({"effect": effect, "axis": axis, "values": values})
+	if effects.is_empty():
+		return
+	# A blow is measured against the weakest part it can reach.
+	var against := INF
+	for part in receivers:
+		against = minf(against, 0.0 if rule.against == &"" else part.material.traits[rule.against])
+	reactions.get_or_add(rule.stimulus, []).append({"rule": rule, "effects": effects, "against": against})
+
+
+func _average(receivers: Array, trait_name: StringName) -> float:
+	var total := 0.0
+	var volume := 0.0
+	for part in receivers:
+		total += part.material.traits[trait_name] * part.volume()
+		volume += part.volume()
+	return total / volume
