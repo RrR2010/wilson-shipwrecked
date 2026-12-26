@@ -39,7 +39,7 @@ func _run() -> void:
 		listed[key] = difference
 	var converted := 0
 	for definition in loaded.value.entity_definitions():
-		if definition.composition == null:
+		if definition.composition == null or definition.generated:
 			continue
 		converted += 1
 		var id := String(definition.id.value)

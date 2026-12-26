@@ -12,6 +12,10 @@ var id: DomainId
 var material_id: DomainId = null
 ## Big enough to be seen from a neighbouring region.
 var landmark := false
+## What anything made of just these parts is called, when it comes of something else.
+var canonical := false
+## Made at load for what something turns into, and written by nobody.
+var generated := false
 ## What follows from its parts, or null for content written without them (ObjectComposition).
 var composition = null
 var _categories: Dictionary = {}

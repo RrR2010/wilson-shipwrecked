@@ -289,9 +289,12 @@ func _load_entities(records, registry) -> MutationResult:
 		if record.has("landmark") and not (record["landmark"] is bool):
 			return _shape_failure("entity landmark must be a boolean")
 		definition_result.value.landmark = record.get("landmark", false)
+		if record.has("canonical") and not (record["canonical"] is bool and record.has("parts")):
+			return _shape_failure("entity %s: canonical is true or false, and only for an object of parts" % record["id"])
+		definition_result.value.canonical = record.get("canonical", false)
 		var result = registry.register_entity_definition(definition_result.value)
 		if not result.ok: return result
-	return MutationResult.success(&"content_entities_loaded")
+	return CompositionLoader.work_out_results(registry)
 
 
 ## Parses the own declaration shared by materials and entities. Tag lists are validated

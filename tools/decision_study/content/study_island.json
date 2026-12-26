@@ -44,6 +44,7 @@
 		{"id": "felt_sick", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "found_nothing", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "split_open", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
+		{"id": "struck_hard", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"], "emits": [{"stimulus": "impact", "strength": 0.6, "to": "target"}]},
 		{"id": "attempt_missed", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
 		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
@@ -104,7 +105,7 @@
 		{"id": "shell_bowl", "parts": [{"role": "body", "form": "bowl", "material": "shell", "size": "S"}], "base_properties": {"hydration_relief": 0.15, "rain_vessel_capacity": 1}, "capabilities": ["drinkable"], "remove_capabilities": ["receives_impact"], "perceivable": [{"capability": "drinkable", "how": "look"}]},
 		{"id": "husk_cup", "parts": [{"role": "body", "form": "bowl", "material": "husk", "size": "S"}], "base_properties": {"hydration_relief": 0.15, "rain_vessel_capacity": 1}, "capabilities": ["drinkable"], "remove_capabilities": ["receives_impact"], "perceivable": [{"capability": "drinkable", "how": "look"}], "remove_perceivable": [{"capability": "absorbent", "how": "handle"}]},
 		{"id": "gourd", "parts": [{"role": "body", "form": "flask", "material": "husk", "size": "S"}], "base_properties": {"colour": "ochre", "hydration_relief": 0.2, "rain_vessel_capacity": 2, "rattles": true}, "capabilities": ["drinkable"], "remove_capabilities": ["receives_impact"], "perceivable": [{"property": "rattles", "how": "handle"}, {"capability": "drinkable", "how": "look"}], "remove_perceivable": [{"capability": "absorbent", "how": "handle"}]},
-		{"id": "bottle", "parts": [{"role": "body", "form": "flask", "material": "glass", "size": "S"}], "base_properties": {"colour": "green", "hydration_relief": 0.25, "rain_vessel_capacity": 2, "breaks": true}, "capabilities": ["drinkable"], "perceivable": [{"capability": "drinkable", "how": "look"}]},
+		{"id": "bottle", "parts": [{"role": "body", "form": "flask", "material": "glass", "size": "S"}], "base_properties": {"colour": "green", "hydration_relief": 0.25, "rain_vessel_capacity": 2}, "capabilities": ["drinkable"], "perceivable": [{"capability": "drinkable", "how": "look"}]},
 		{"id": "crate", "parts": [{"role": "body", "form": "box", "material": "wood", "size": "M", "closed": true}], "base_properties": {"breaks": true}},
 
 		{"id": "driftwood", "parts": [{"role": "body", "form": "log", "material": "wood", "size": "M"}], "base_properties": {"colour": "bleached"}, "remove_capabilities": ["impact_surface"]},
@@ -249,6 +250,7 @@
 		]},
 		{"id": "strike_default", "action": "strike", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [
 			{"id": "opened", "when": {"kind": "all_of", "children": [{"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5}, {"kind": "property_compare", "role": "target", "property": "breaks", "op": "==", "value": true}]}, "odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]}, "effects": [{"kind": "transform", "subject_role": "target", "trigger": "split"}], "event": "split_open"},
+			{"id": "struck", "when": {"kind": "all_of", "children": [{"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5}, {"kind": "has_capability", "role": "target", "capability": "brittle"}]}, "odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]}, "effects": [], "event": "struck_hard"},
 			{"id": "nothing", "effects": [], "event": "attempt_missed"}
 		]},
 		{"id": "tap_default", "action": "tap", "duration": 1.0, "commit_fraction": 0.5, "event": "tapped", "effects": []},
@@ -271,10 +273,9 @@
 		{"id": "chop_default", "action": "chop", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [{"id": "felled", "when": {"kind": "has_capability", "role": "tool", "capability": "cutting_edge"}, "effects": [{"kind": "transform", "subject_role": "target", "trigger": "cut"}], "event": "chopped"}, {"id": "nothing", "effects": [], "event": "attempt_missed"}]}
 	],
 	"transformations": [
-		{"id": "split_coconut", "source": "green_coconut", "trigger": "split", "result": "coconut_half", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "keep", "on_top_of": "remove", "attached_to": "remove"}},
+		{"id": "split_coconut", "source": "green_coconut", "trigger": "split", "result": "coconut_half", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "keep", "on_top_of": "remove", "attached_to": "remove"}, "by_products": [{"result": "coconut_half", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}}]},
 		{"id": "drain_half", "source": "coconut_half", "trigger": "drained", "result": "drained_half", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "keep", "on_top_of": "remove", "attached_to": "remove"}},
 		{"id": "break_crate", "source": "crate", "trigger": "split", "result": "plank", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "remove", "on_top_of": "remove", "attached_to": "remove"}, "by_products": [{"result": "stake", "quantity": "reset", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}}]},
-		{"id": "break_bottle", "source": "bottle", "trigger": "split", "result": "broken_mirror", "quantity": "drop", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "remove", "on_top_of": "remove", "attached_to": "remove"}},
 		{"id": "cut_palm", "source": "young_palm", "trigger": "cut", "result": "palm_heart", "quantity": "copy", "properties": {"renewal_progress": "drop", "renewal_cycle": "drop"}, "relations": {"held_by": "remove", "on_top_of": "remove", "attached_to": "remove"}}
 	],
 	"renewals": [
@@ -328,6 +329,7 @@
 		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"},
 		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
 		{"need": "stimulation", "action": "strike", "event": "split_open", "amount": 0.5},
+		{"need": "stimulation", "action": "strike", "event": "struck_hard", "amount": 0.5},
 		{"need": "stimulation", "action": "tap", "event": "tapped", "amount": 0.12},
 		{"need": "stimulation", "action": "talk_to", "event": "talked", "amount": 0.15},
 		{"need": "stimulation", "action": "lick", "event": "licked", "amount": 0.1},

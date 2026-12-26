@@ -10,6 +10,9 @@ const TraitCondition = preload("res://src/domain/composition/trait_condition.gd"
 
 const KEYS: Array[String] = ["id", "stimulus", "receiver", "compare", "effects", "group"]
 const STATE_SECTION := "state"
+## Asked of the receiver as it is now: whether it has any of what it is counted in, as
+## the water in a vessel.
+const STOCK := "stock"
 const RECEIVER := "receiver."
 
 var id: StringName
@@ -17,12 +20,25 @@ var stimulus: StringName
 var group: StringName
 ## axis id -> {band id: true}: the receiver must be in one of them now.
 var state: Dictionary = {}
+## Null when it does not ask; else whether the thing must have some stock or none.
+var stock: Variant = null
 ## The material number a blow is measured against, or &"" when any blow will do.
 var against: StringName
 ## [{effect: StringName, values: {parameter: number}, scaled_by: StringName}]
 var effects: Array = []
 var specificity: int
 var _condition: TraitCondition = null
+
+
+## A rule for several stimuli is one rule for each: "stimulus" may be a list.
+static func expanded(record: Dictionary) -> Array:
+	if not (record.get("stimulus") is Array) or record["stimulus"].is_empty() or not TraitSchema.is_name(record.get("id")):
+		return [record]
+	return record["stimulus"].map(func(name):
+		var one: Dictionary = record.duplicate()
+		one["stimulus"] = name
+		one["id"] = "%s@%s" % [record["id"], name]
+		return one)
 
 
 ## Why the record is no rule, or "".
@@ -33,6 +49,9 @@ static func problem(record: Dictionary) -> String:
 		return "receiver needs at least one check"
 	var fixed: Dictionary = record["receiver"].duplicate()
 	fixed.erase(STATE_SECTION)
+	if fixed.has(STOCK) and not (fixed[STOCK] is bool):
+		return "receiver: stock is true or false"
+	fixed.erase(STOCK)
 	if not fixed.is_empty():
 		var found := TraitCondition.problem(fixed)
 		if found != "":
@@ -75,9 +94,11 @@ func _init(record: Dictionary) -> void:
 			bands[StringName(band)] = true
 		state[StringName(axis_id)] = bands
 	fixed.erase(STATE_SECTION)
+	stock = fixed.get(STOCK)
+	fixed.erase(STOCK)
 	if not fixed.is_empty():
 		_condition = TraitCondition.new(fixed)
-	specificity = state.size() + (0 if _condition == null else _condition.check_count())
+	specificity = state.size() + (0 if stock == null else 1) + (0 if _condition == null else _condition.check_count())
 	if record.has("compare"):
 		against = _number_of(record["compare"]["against"])
 	for use in record["effects"]:
@@ -98,12 +119,12 @@ func condition():
 	return _condition
 
 
-## Whether both could apply to one thing at one time, going by their states.
+## Whether both could apply to one thing at one time, going by their states and stock.
 func may_meet(other) -> bool:
 	for axis_id in state:
 		if other.state.has(axis_id) and not state[axis_id].keys().any(func(band): return other.state[axis_id].has(band)):
 			return false
-	return true
+	return stock == null or other.stock == null or stock == other.stock
 
 
 func stable_key() -> String:

@@ -8,6 +8,7 @@ extends RefCounted
 const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
 const ObjectComposition = preload("res://src/domain/composition/object_composition.gd")
 const StimulusDefinition = preload("res://src/domain/composition/stimulus_definition.gd")
+const PieceBook = preload("res://src/domain/composition/piece_book.gd")
 const EffectDefinition = preload("res://src/domain/composition/effect_definition.gd")
 
 const FORMS: StringName = &"forms"
@@ -219,19 +220,25 @@ func _rule_problem(rule) -> String:
 	var found := _band_problem(rule.state)
 	if found != "":
 		return found
-	for use in rule.effects:
+	for index in rule.effects.size():
+		var use: Dictionary = rule.effects[index]
 		var used = effect(use.effect)
 		if used == null:
 			return "unknown effect %s" % use.effect
+		if used.turns() and index < rule.effects.size() - 1:
+			return "effect %s leaves nothing for the effects after it" % used.id
 		if not EffectDefinition.CARRIED_OUT.has(used.operation):
 			return "effect %s needs the operation %s, which nothing carries out yet" % [used.id, used.operation]
-		var fitting: Array = [EffectDefinition.CHANGE_STATE, EffectDefinition.REMOVE, EffectDefinition.EMIT]
+		var fitting: Array = EffectDefinition.CARRIED_OUT.filter(func(operation): return operation != EffectDefinition.TRANSFER)
 		if lasting:
 			fitting = [EffectDefinition.CHANGE_STATE if received.channel == StimulusDefinition.EXPOSURE else EffectDefinition.TRANSFER]
 		if not fitting.has(used.operation):
 			return "operation %s of effect %s does not suit the stimulus %s" % [used.operation, used.id, received.id]
 		if lasting and (used.event != &"" or not used.emits.is_empty()):
 			return "effect %s leaves an event or emits, and %s lasts: only the state shows" % [used.id, received.id]
+		found = _turning_problem(rule, used)
+		if found != "":
+			return found
 		for name in use.values:
 			var parameter = used.parameters.get(name)
 			if parameter == null:
@@ -240,6 +247,29 @@ func _rule_problem(rule) -> String:
 				return "parameter %s of effect %s is not for a rule to change" % [name, used.id]
 			if not TraitSchema.is_number(use.values[name]) or float(use.values[name]) < float(parameter["min"]) or float(use.values[name]) > float(parameter["max"]):
 				return "parameter %s of effect %s is out of its bounds: %s" % [name, used.id, use.values[name]]
+	return ""
+
+
+## A rule that breaks a thing or makes it something else must be able to, for whatever
+## it fits.
+func _turning_problem(rule, used) -> String:
+	if used.operation != EffectDefinition.SPLIT and used.operation != EffectDefinition.BECOME:
+		return ""
+	for parameter in [&"piece_form", &"bits_form", &"form"]:
+		if used.parameters.has(parameter) and used.name_of(parameter) != EffectDefinition.SAME and form(used.name_of(parameter)) == null:
+			return "effect %s: unknown form %s" % [used.id, used.name_of(parameter)]
+	if used.operation == EffectDefinition.SPLIT and (used.name_of(&"bits_form") == EffectDefinition.SAME or form(used.name_of(&"bits_form")).traits[&"axis"] != PieceBook.LOOSE):
+		return "effect %s: bits_form must be a form that is loose" % used.id
+	if used.operation == EffectDefinition.BECOME and used.name_of(&"material") != EffectDefinition.SAME and material(used.name_of(&"material")) == null:
+		return "effect %s: unknown material %s" % [used.id, used.name_of(&"material")]
+	for part in possible_parts():
+		if not rule.fits(part.facts):
+			continue
+		if used.operation == EffectDefinition.SPLIT and part.form.traits[&"axis"] == PieceBook.LOOSE:
+			return "effect %s splits a %s of %s, which is loose already" % [used.id, part.form.id, part.material.id.value]
+		var made: Dictionary = PieceBook.turned(part, used, self)
+		if not made.form.admits(ObjectComposition.material_facts(made.material)):
+			return "effect %s: %s cannot take the form %s" % [used.id, made.material.id.value, made.form.id]
 	return ""
 
 

@@ -134,6 +134,11 @@
 		{"object": "feather", "capability": "floats", "kept": false, "reason": "new capability: light, or hollow and tight"},
 		{"object": "sharp_flint", "capability": "impact_surface", "kept": true, "reason": "authored from stone; flint is too brittle to beat with"},
 		{"object": "sharp_flint", "capability": "piercing_tip", "kept": false, "reason": "new capability: a hard point"},
-		{"object": "sharp_flint", "capability": "receives_impact", "kept": true, "reason": "stiff and hollow or brittle, so it can be struck; never written"}
+		{"object": "sharp_flint", "capability": "receives_impact", "kept": true, "reason": "stiff and hollow or brittle, so it can be struck; never written"},
+		{"object": "shell_bowl", "capability": "brittle", "kept": false, "reason": "new capability: a blow by hand can shatter it"},
+		{"object": "bottle", "capability": "brittle", "kept": false, "reason": "new capability: a blow by hand can shatter it"},
+		{"object": "broken_mirror", "capability": "brittle", "kept": false, "reason": "new capability: a blow by hand can shatter it"},
+		{"object": "conch", "capability": "brittle", "kept": false, "reason": "new capability: a blow by hand can shatter it"},
+		{"object": "sharp_flint", "capability": "brittle", "kept": false, "reason": "new capability: a blow by hand can shatter it"}
 	]
 }

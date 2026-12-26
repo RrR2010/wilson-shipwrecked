@@ -48,12 +48,14 @@ var _seeping: Array = []
 var _budget := STIMULI_PER_STEP
 var _events: Array = []
 var _changes = null
-## Derived; rebuilt when what exists or is related changes.
+## Derived; brought up to date when what exists or is related changes.
 var _known_kinds := -1
 var _known_relations := -1
+var _known_kind_changes := 0
+var _known_relation_changes := 0
 ## subject key -> each composed active thing: {entity, subject, composition, order: its
 ## place among all, closed_in: shut in something, touching: keys of what it is in contact with, in order,
-## partners: of those, the later ones that may share a state with it}.
+## partners: of those, the later ones that may share a state with it, group: the one it is in, or -1}.
 var _things: Dictionary = {}
 ## Group -> its things that have a state, in order.
 var _groups: Array = []
@@ -153,9 +155,9 @@ func _deliver(stimulus: Dictionary) -> void:
 		if not _tells(stimulus, reaction):
 			continue
 		for use in reaction.effects:
-			_apply(use, stimulus)
-			if _entity(stimulus.target) == null:
-				return
+			_apply(use, stimulus, reaction.rule.id)
+		if _composition_of(_entity(stimulus.target)) != composition:
+			return
 
 
 ## The reactions to a stimulus the thing's states allow now; of a group, the most
@@ -169,10 +171,22 @@ func _applying(composition, stimulus_id: StringName, entity) -> Array:
 		if reaction.rule.group != &"":
 			groups[reaction.rule.group] = true
 		result.append(reaction)
-	return result
+	return _in_order(result)
+
+
+## What ends the thing or makes it another comes after what only happens to it, and
+## of several such, what gives most easily gives first.
+func _in_order(applying: Array) -> Array:
+	var turning: Array = applying.filter(func(reaction): return reaction.turns)
+	if turning.is_empty() or applying.size() == 1:
+		return applying
+	turning.sort_custom(func(a, b): return a.against < b.against if a.against != b.against else String(a.rule.id) < String(b.rule.id))
+	return applying.filter(func(reaction): return not reaction.turns) + turning
 
 
 func _in_state(rule, composition, entity) -> bool:
+	if rule.stock != null and rule.stock != (entity.quantity != null and entity.quantity > 0):
+		return false
 	for axis_id in rule.state:
 		var axis = _content.composition.axis(axis_id)
 		if not composition.has_axis(axis) or not rule.state[axis_id].has(axis.band_in(entity)):
@@ -193,7 +207,7 @@ func _tells(stimulus: Dictionary, reaction: Dictionary) -> bool:
 		< (over + CHANCE_MARGIN) / (2.0 * CHANCE_MARGIN)
 
 
-func _apply(use: Dictionary, stimulus: Dictionary) -> void:
+func _apply(use: Dictionary, stimulus: Dictionary, rule_id: StringName) -> void:
 	var effect = use.effect
 	var target = stimulus.target
 	# Who hears of it must be known before the thing is gone.
@@ -203,6 +217,13 @@ func _apply(use: Dictionary, stimulus: Dictionary) -> void:
 			_change(target, use.axis, use.axis.number_in(_entity(target)) + float(use.values[&"amount"]) * stimulus.strength)
 		EffectDefinition.REMOVE:
 			if not _commands.remove_subject(target, _changes).ok:
+				return
+		EffectDefinition.SPLIT, EffectDefinition.UNRELATE:
+			var lets_go: bool = use.values.get(&"releases_contents", true)
+			if not _commands.split_subject(target, use.results, lets_go, rule_id, _changes):
+				return
+		EffectDefinition.BECOME:
+			if not _commands.become_subject(target, use.results, _changes):
 				return
 	for emission in effect.emits:
 		for thing in near:
@@ -317,68 +338,125 @@ func _touched_by(subject) -> Array:
 
 
 func _refresh_index() -> void:
-	if _entities.kind_revision() != _known_kinds:
-		_known_kinds = _entities.kind_revision()
-		_known_relations = -1
-		_index_things()
-	if _relations.revision() != _known_relations:
-		_known_relations = _relations.revision()
-		_index_contacts()
+	if _entities.kind_revision() == _known_kinds and _relations.revision() == _known_relations:
+		return
+	var kinds = _entities.kind_log().after(_known_kind_changes)
+	var ends = _relations.change_log().after(_known_relation_changes)
+	_known_kinds = _entities.kind_revision()
+	_known_relations = _relations.revision()
+	_known_kind_changes = _entities.kind_log().cursor()
+	_known_relation_changes = _relations.change_log().cursor()
+	if _groups.is_empty() or kinds == null or ends == null or not RecomputeShortcuts.enabled:
+		_index_all()
+	else:
+		_index_changed(kinds, ends)
 
 
-func _index_things() -> void:
-	WorkMeter.add(&"contact_index", _entities.entities().size())
+func _index_all() -> void:
 	_things = {}
 	_groups = []
 	for index in StimulusStore.SLOW_GROUPS:
 		_groups.append([])
-	for entity in _entities.entities():
-		var composition = _composition_of(entity)
-		if composition == null or entity.lifecycle != entity.Lifecycle.ACTIVE:
+	var entities: Array = _entities.entities()
+	WorkMeter.add(&"contact_index", entities.size())
+	for entity in entities:
+		_index_thing(RuntimeWorldRef.entity(entity.id))
+	WorkMeter.add(&"contact_index", _things.size())
+	for key in _things:
+		_index_contacts(_things[key])
+	for key in _things:
+		_index_partners(_things[key])
+
+
+## Only what a change can reach: the things themselves, what they touch or touched,
+## and what is shut in them.
+func _index_changed(kinds: Array, ends: Array) -> void:
+	var reached := {}
+	for subject in kinds + ends:
+		if subject.kind != RuntimeWorldRef.Kind.ENTITY or reached.has(subject.key()):
 			continue
-		var subject = RuntimeWorldRef.entity(entity.id)
-		var thing := {"entity": entity, "subject": subject, "composition": composition, "order": subject.sort_key(), "closed_in": false, "touching": [], "partners": []}
-		_things[subject.key()] = thing
-		if not composition.axes.is_empty():
-			_groups[String(entity.id.value).hash() % StimulusStore.SLOW_GROUPS].append(thing)
+		reached[subject.key()] = subject
+		if _things.has(subject.key()):
+			for key in _things[subject.key()].touching:
+				reached[key] = _things[key].subject
+	var made := {}
+	for subject in kinds:
+		if not made.has(subject.key()):
+			made[subject.key()] = true
+			_index_thing(subject)
+	var pending: Array = reached.values()
+	while not pending.is_empty():
+		var holder = pending.pop_back()
+		for name in RelationTypes.with_trait(RelationType.TOUCHES) + RelationTypes.with_trait(RelationType.CONCEALS):
+			for relation in _relations.get_incoming(holder, DomainId.relation_type(name)):
+				if not reached.has(relation.subject.key()):
+					reached[relation.subject.key()] = relation.subject
+					pending.append(relation.subject)
+	WorkMeter.add(&"contact_index", reached.size())
+	var things: Array = reached.keys().filter(func(key): return _things.has(key)).map(func(key): return _things[key])
+	for thing in things:
+		_index_contacts(thing)
+	for thing in things:
+		_index_partners(thing)
+
+
+## The thing as it is now, in place of what was known of it.
+func _index_thing(subject) -> void:
+	var known = _things.get(subject.key())
+	if known != null:
+		_things.erase(subject.key())
+		if known.group >= 0:
+			_groups[known.group].remove_at(_groups[known.group].bsearch_custom(known, _comes_before))
+	var entity = _entity(subject)
+	var composition = _composition_of(entity)
+	if composition == null:
+		return
+	var thing := {"entity": entity, "subject": subject, "composition": composition, "order": subject.sort_key(), "closed_in": false, "touching": [], "partners": [], "group": -1}
+	_things[subject.key()] = thing
+	if composition.axes.is_empty():
+		return
+	thing.group = String(entity.id.value).hash() % StimulusStore.SLOW_GROUPS
+	_groups[thing.group].insert(_groups[thing.group].bsearch_custom(thing, _comes_before), thing)
+
+
+func _comes_before(thing: Dictionary, other: Dictionary) -> bool:
+	return thing.order < other.order
 
 
 ## An open thing keeps nothing off; what holds that one may. What is not described by
 ## parts says nothing of its mouth, and counts as closed as it always did.
-func _is_closed_in(key: StringName, holders: Dictionary) -> bool:
+func _is_closed_in(subject) -> bool:
 	var passed := {}
-	while holders.has(key) and not passed.has(key):
-		passed[key] = true
-		key = holders[key]
-		if not _things.has(key) or _things[key].composition.is_closed():
+	while not passed.has(subject.key()):
+		passed[subject.key()] = true
+		var holder = null
+		for name in RelationTypes.with_trait(RelationType.CONCEALS):
+			for relation in _relations.get_outgoing(subject, DomainId.relation_type(name)):
+				holder = relation.object
+		if holder == null:
+			return false
+		if not _things.has(holder.key()) or _things[holder.key()].composition.is_closed():
 			return true
+		subject = holder
 	return false
 
 
-func _index_contacts() -> void:
-	WorkMeter.add(&"contact_index", _things.size())
-	for thing in _things.values():
-		thing.touching = []
-		thing.partners = []
-	var holders := {}
-	for name in RelationTypes.with_trait(RelationType.CONCEALS):
-		for relation in _relations.find_relations(DomainId.relation_type(name)):
-			holders[relation.subject.key()] = relation.object.key()
-	for key in _things:
-		_things[key].closed_in = _is_closed_in(key, holders)
-	for name in RelationTypes.with_trait(RelationType.TOUCHES):
-		for relation in _relations.find_relations(DomainId.relation_type(name)):
-			var one = _things.get(relation.subject.key())
-			var other = _things.get(relation.object.key())
-			if one != null and other != null and not one.touching.has(relation.object.key()):
-				one.touching.append(relation.object.key())
-				other.touching.append(relation.subject.key())
-	for thing in _things.values():
-		if thing.touching.size() > 1:
-			thing.touching.sort_custom(func(a, b): return String(a) < String(b))
-		if thing.composition.axes.is_empty():
-			continue
-		for key in thing.touching:
-			var other: Dictionary = _things[key]
-			if thing.order < other.order and not other.composition.axes.is_empty():
-				thing.partners.append(other)
+func _index_contacts(thing: Dictionary) -> void:
+	thing.closed_in = _is_closed_in(thing.subject)
+	thing.touching = []
+	for relation in _relations.get_outgoing(thing.subject) + _relations.get_incoming(thing.subject):
+		var other = relation.object if relation.subject.equals(thing.subject) else relation.subject
+		if RelationTypes.has_trait(relation.relation_type.value, RelationType.TOUCHES) and _things.has(other.key()) and not thing.touching.has(other.key()):
+			thing.touching.append(other.key())
+	if thing.touching.size() > 1:
+		thing.touching.sort_custom(func(a, b): return String(a) < String(b))
+
+
+func _index_partners(thing: Dictionary) -> void:
+	thing.partners = []
+	if thing.composition.axes.is_empty():
+		return
+	for key in thing.touching:
+		var other: Dictionary = _things[key]
+		if thing.order < other.order and not other.composition.axes.is_empty():
+			thing.partners.append(other)

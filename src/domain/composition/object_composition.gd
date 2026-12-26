@@ -22,8 +22,9 @@ const RIGID_HARDNESS := 0.3
 var parts: Array
 var weight := 0.0
 var axes: Array = []
-## stimulus id -> [{rule, effects: [{effect, values}], against: float}], the most
-## specific rule first.
+## stimulus id -> [{rule, effects: [{effect, axis, values, results}], against: float,
+## fits: the parts it applies to, weakest: of those, the one that gives first,
+## turns: the thing is not what it was after it}], the most specific rule first. `results` is what the thing turns into (PieceBook).
 var reactions: Dictionary = {}
 var _qualities: Dictionary = {}
 ## capability name -> {axis: {band id: true}}
@@ -39,7 +40,7 @@ func _init(p_parts: Array, catalogue) -> void:
 		var best := 0.0
 		for part in parts:
 			if part.is_free():
-				best = maxf(best, affordance.quality_for(facts_of(part.form, part.material, part.size, weight, part.closed), part.size))
+				best = maxf(best, affordance.quality_for(_facts(part), part.size))
 		if best > 0.0:
 			_qualities[affordance.id] = best
 	var exposed: Array = parts.filter(func(part): return part.is_exposed())
@@ -47,7 +48,7 @@ func _init(p_parts: Array, catalogue) -> void:
 		var held := 0.0
 		var applies := false
 		for part in exposed:
-			if axis.applies_to(facts_of(part.form, part.material, part.size, weight, part.closed)):
+			if axis.applies_to(_facts(part)):
 				applies = true
 				held += part.volume() * (1.0 if axis.capacity_trait == &"" else part.material.traits[axis.capacity_trait])
 		if applies:
@@ -58,7 +59,7 @@ func _init(p_parts: Array, catalogue) -> void:
 			if affordance.blocked_by.has(axis.id):
 				_blocks.get_or_add(affordance.id, {})[axis] = affordance.blocked_by[axis.id]
 	for rule in catalogue.rules():
-		_react(rule, exposed.filter(func(part): return rule.fits(facts_of(part.form, part.material, part.size, weight, part.closed))), catalogue)
+		_react(rule, exposed.filter(func(part): return rule.fits(_facts(part))), catalogue)
 	for stimulus_id in reactions:
 		reactions[stimulus_id].sort_custom(func(a, b):
 			return a.rule.specificity > b.rule.specificity if a.rule.specificity != b.rule.specificity else String(a.rule.id) < String(b.rule.id))
@@ -66,7 +67,7 @@ func _init(p_parts: Array, catalogue) -> void:
 
 ## What a condition can ask of a part. `whole_weight` is that of the object it is in:
 ## a blade is lifted with its handle.
-static func facts_of(form, material, size: StringName, whole_weight: float, closed := false) -> Dictionary:
+static func facts_of(form, material, size: StringName, whole_weight: float, closed := false, joins := false) -> Dictionary:
 	var volume: float = TraitSchema.VOLUMES[size]
 	var bend: float = material.traits[&"flexibility"] * (THICK_BEND + (1.0 - THICK_BEND) * form.traits[&"thinness"])
 	return {
@@ -74,10 +75,14 @@ static func facts_of(form, material, size: StringName, whole_weight: float, clos
 		&"material": material_facts(material),
 		&"size": {&"rank": float(TraitSchema.SIZES.find(size))},
 		&"derived": {
-			&"weight": whole_weight, &"volume": volume, &"bend": bend,
+			&"weight": whole_weight, &"volume": volume, &"bend": bend, &"joins": joins,
 			&"rigid": bend < RIGID_BELOW and material.traits[&"hardness"] >= RIGID_HARDNESS and not material.traits[&"granular"],
 		},
 	}
+
+
+func _facts(part) -> Dictionary:
+	return facts_of(part.form, part.material, part.size, weight, part.closed, not part.joins.is_empty())
 
 
 static func material_facts(material) -> Dictionary:
@@ -142,14 +147,19 @@ func _react(rule, receivers: Array, catalogue) -> void:
 			values[name] = use.values.get(name, effect.parameters[name]["default"])
 			if use.scaled_by != &"" and EffectDefinition.OPERATIONS[effect.operation][name] == TYPE_FLOAT:
 				values[name] = float(values[name]) * _average(receivers, use.scaled_by)
-		effects.append({"effect": effect, "axis": axis, "values": values})
+		effects.append({"effect": effect, "axis": axis, "values": values, "results": []})
 	if effects.is_empty():
 		return
 	# A blow is measured against the weakest part it can reach.
 	var against := INF
+	var weakest = null
 	for part in receivers:
-		against = minf(against, 0.0 if rule.against == &"" else part.material.traits[rule.against])
-	reactions.get_or_add(rule.stimulus, []).append({"rule": rule, "effects": effects, "against": against})
+		var bears: float = 0.0 if rule.against == &"" else part.material.traits[rule.against]
+		if bears < against:
+			against = bears
+			weakest = part
+	reactions.get_or_add(rule.stimulus, []).append({"rule": rule, "effects": effects, "against": against, "fits": receivers, "weakest": weakest,
+		"turns": effects.back().effect.turns()})
 
 
 func _average(receivers: Array, trait_name: StringName) -> float:

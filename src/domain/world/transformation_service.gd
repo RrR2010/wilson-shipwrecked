@@ -46,10 +46,10 @@ func find(subject, trigger: StringName):
 func apply(subject, definition, change_set):
 	var entity = _entities.get_entity(subject.id)
 	var held: Dictionary = entity.state_overrides()
-	var shares := _shares(entity, [definition.result_type] + definition.by_products.map(func(by_product): return by_product["result_type"]))
+	var shares := shares_of(entity, [definition.result_type] + definition.by_products.map(func(by_product): return by_product["result_type"]))
 	var stock: Variant = entity.quantity
 	var kept: Variant = _quantity(stock, definition.quantity_policy)
-	var result = _entities.transform(subject.id, definition.result_type, _overrides(held, definition.property_policies, definition.result_type, shares), kept)
+	var result = _entities.transform(subject.id, definition.result_type, state_for(held, definition.property_policies, definition.result_type, shares), kept)
 	if not result.ok:
 		return result
 	change_set.add(SemanticChange.type_change(subject))
@@ -57,7 +57,7 @@ func apply(subject, definition, change_set):
 	for by_product in definition.by_products:
 		var born = EntityInstance.new(
 			_entities.next_derived_id(subject.id, definition.id), by_product["result_type"], entity.place_id,
-			_overrides(held, by_product["property_policies"], by_product["result_type"], shares), _quantity(stock, by_product["quantity_policy"], kept)
+			state_for(held, by_product["property_policies"], by_product["result_type"], shares), _quantity(stock, by_product["quantity_policy"], kept)
 		)
 		born.point = entity.point
 		var added = _entities.add_entity(born)
@@ -67,9 +67,13 @@ func apply(subject, definition, change_set):
 	return result
 
 
+func content():
+	return _content
+
+
 ## Axis -> {number, band} of every piece: what the whole held, shared by what each
 ## can hold, so that all are equally full. What they cannot hold is lost.
-func _shares(entity, result_types: Array) -> Dictionary:
+func shares_of(entity, result_types: Array) -> Dictionary:
 	var result := {}
 	var whole = _content.get_entity_definition(entity.type_id).composition
 	for axis in [] if whole == null else whole.axes:
@@ -88,7 +92,7 @@ func _shares(entity, result_types: Array) -> Dictionary:
 
 
 ## State with no declared policy is not carried over. A state axis declares its own.
-func _overrides(held: Dictionary, policies: Dictionary, result_type, shares: Dictionary) -> Dictionary:
+func state_for(held: Dictionary, policies: Dictionary, result_type, shares: Dictionary) -> Dictionary:
 	var overrides: Dictionary = {}
 	var composition = _content.get_entity_definition(result_type).composition
 	for axis in [] if composition == null else composition.axes:

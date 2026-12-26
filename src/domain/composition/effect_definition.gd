@@ -11,15 +11,24 @@ const CHANGE_STATE: StringName = &"change_state"
 const TRANSFER: StringName = &"transfer"
 const EMIT: StringName = &"emit"
 const REMOVE: StringName = &"remove"
+const SPLIT: StringName = &"split"
+const BECOME: StringName = &"become"
+const UNRELATE: StringName = &"unrelate"
+## What joins the parts of one thing: the only relation an effect undoes so far.
+const PARTS: StringName = &"parts"
+## In place of a form or a material: that of the part itself.
+const SAME: StringName = &"same"
+const FEWEST_PIECES := 2
+const MOST_PIECES := 4
 ## The closed set of operations, with the parameters each takes. TYPE_FLOAT has a
 ## default, a min and a max; the others have a default. All are required.
 const OPERATIONS := {
 	CHANGE_STATE: {&"axis": TYPE_STRING_NAME, &"amount": TYPE_FLOAT},
 	TRANSFER: {&"axis": TYPE_STRING_NAME, &"rate": TYPE_FLOAT},
 	&"relate": {&"relation": TYPE_STRING_NAME},
-	&"unrelate": {&"relation": TYPE_STRING_NAME},
-	&"split": {&"pieces": TYPE_FLOAT, &"piece_form": TYPE_STRING_NAME, &"releases_contents": TYPE_BOOL},
-	&"become": {&"form": TYPE_STRING_NAME, &"material": TYPE_STRING_NAME},
+	UNRELATE: {&"relation": TYPE_STRING_NAME},
+	SPLIT: {&"pieces": TYPE_FLOAT, &"piece_form": TYPE_STRING_NAME, &"bits_form": TYPE_STRING_NAME, &"releases_contents": TYPE_BOOL},
+	BECOME: {&"form": TYPE_STRING_NAME, &"material": TYPE_STRING_NAME},
 	&"create": {&"object": TYPE_STRING_NAME, &"count": TYPE_FLOAT},
 	REMOVE: {},
 	&"move": {&"distance": TYPE_FLOAT},
@@ -27,9 +36,11 @@ const OPERATIONS := {
 	&"change_body": {&"need": TYPE_STRING_NAME, &"amount": TYPE_FLOAT},
 }
 ## Those the World carries out so far. A rule may not use another.
-const CARRIED_OUT: Array[StringName] = [CHANGE_STATE, TRANSFER, EMIT, REMOVE]
+const CARRIED_OUT: Array[StringName] = [CHANGE_STATE, TRANSFER, EMIT, REMOVE, SPLIT, BECOME, UNRELATE]
 ## Those that use up the thing they happen to, so a chain through them must end.
-const CONSUMING: Array[StringName] = [REMOVE, &"split"]
+const CONSUMING: Array[StringName] = [REMOVE, SPLIT, UNRELATE]
+## After these the thing is not what it was.
+const TURNING: Array[StringName] = [REMOVE, SPLIT, BECOME, UNRELATE]
 const KEYS: Array[String] = ["id", "operation", "parameters", "event", "event_traits", "perceived_by", "emits"]
 const EVENT_TRAITS: Array[StringName] = [&"sudden", &"gradual", &"destroys", &"loud", &"harmful", &"pleasant", &"gives", &"takes"]
 const SENSES: Array[StringName] = [&"look", &"handle", &"open", &"hear", &"smell"]
@@ -63,6 +74,10 @@ static func problem(record: Dictionary) -> String:
 		var found := _parameter_problem(given[name], wanted[StringName(name)])
 		if found != "":
 			return "parameter %s %s" % [name, found]
+	if StringName(record["operation"]) == SPLIT and (float(given["pieces"]["min"]) < FEWEST_PIECES or float(given["pieces"]["max"]) > MOST_PIECES):
+		return "pieces are from %d to %d" % [FEWEST_PIECES, MOST_PIECES]
+	if StringName(record["operation"]) == UNRELATE and StringName(given["relation"]["default"]) != PARTS:
+		return "undoes %s, and nothing undoes other than %s yet" % [given["relation"]["default"], PARTS]
 	if record.has("event") != record.has("event_traits") or record.has("event") != record.has("perceived_by"):
 		return "event, event_traits and perceived_by go together"
 	if record.has("event"):
@@ -100,6 +115,16 @@ func _init(record: Dictionary) -> void:
 	event_traits.assign(record.get("event_traits", []).map(func(name): return StringName(name)))
 	perceived_by.assign(record.get("perceived_by", []).map(func(name): return StringName(name)))
 	emits = TraitSchema.emissions(record.get("emits", []))
+
+
+## Whether the thing is gone or another kind of thing after it.
+func turns() -> bool:
+	return TURNING.has(operation)
+
+
+## The default of a parameter that is a name.
+func name_of(parameter: StringName) -> StringName:
+	return StringName(parameters[parameter]["default"])
 
 
 ## The state axis it changes, or &"".

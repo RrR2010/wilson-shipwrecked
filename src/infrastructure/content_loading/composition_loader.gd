@@ -17,6 +17,8 @@ const EffectDefinition = preload("res://src/domain/composition/effect_definition
 const RuleDefinition = preload("res://src/domain/composition/interaction_rule_definition.gd")
 const ObjectPart = preload("res://src/domain/composition/object_part.gd")
 const ObjectComposition = preload("res://src/domain/composition/object_composition.gd")
+const PieceBook = preload("res://src/domain/composition/piece_book.gd")
+const MaterialAdjustment = preload("res://src/domain/content/material_adjustment.gd")
 const MaterialDefinition = preload("res://src/domain/content/material_definition.gd")
 const MaterialComposition = preload("res://src/domain/content/material_composition.gd")
 const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
@@ -30,9 +32,11 @@ const USES_CORE := "uses_core"
 const NAMES: Array[String] = ["weather_conditions", "protections"]
 ## The fields of an object of parts.
 const OBJECT_KEYS: Array[String] = [
-	"id", "parts", "landmark", "categories", "remove_categories", "replace_categories", "capabilities", "remove_capabilities",
+	"id", "parts", "landmark", "canonical", "categories", "remove_categories", "replace_categories", "capabilities", "remove_capabilities",
 	"replace_capabilities", "perceivable", "remove_perceivable", "replace_perceivable", "base_properties", "add_properties", "subtract_properties",
 ]
+## The most kinds of things made at load for what objects turn into.
+const MOST_MADE_KINDS := 512
 const DEFINITIONS := {
 	Catalogue.FORMS: FormDefinition, Catalogue.STIMULI: StimulusDefinition, Catalogue.AXES: StateAxisDefinition,
 	Catalogue.AFFORDANCES: AffordanceDefinition, Catalogue.EFFECTS: EffectDefinition, Catalogue.RULES: RuleDefinition,
@@ -71,7 +75,12 @@ func load_vocabulary(section, registry) -> MutationResult:
 		for name in core.get(key, []) + section.get(key, []):
 			catalogue.get(key)[StringName(name)] = true
 	for family in Catalogue.FAMILIES:
-		for record in _section[family]:
+		var records: Array = _section[family]
+		if family == Catalogue.RULES:
+			records = []
+			for record in _section[family]:
+				records.append_array(RuleDefinition.expanded(record))
+		for record in records:
 			var label := "%s %s" % [family, record.get("id")]
 			if not TraitSchema.is_name(record.get("id")):
 				return _failure("%s: an item needs an id" % family)
@@ -197,6 +206,53 @@ static func compose(entity_id, record: Dictionary, adjustment, registry) -> Muta
 	if result.ok:
 		result.value.composition = composition
 	return result
+
+
+## Once the objects are loaded: a kind of thing for whatever each may break into, come
+## apart into or become, and for what those may in turn. An object marked canonical is
+## used where its parts are the same.
+static func work_out_results(registry) -> MutationResult:
+	var catalogue = registry.composition
+	var pending: Array = [] if catalogue == null else registry.entity_definitions().filter(func(definition): return definition.composition != null)
+	var kinds := {}
+	for definition in pending:
+		if not definition.canonical:
+			continue
+		var signature := PieceBook.signature(definition.composition.parts.map(func(part): return part.record()))
+		if kinds.has(signature):
+			return _failure("objects %s and %s are both canonical for %s" % [kinds[signature].value, definition.id.value, signature])
+		kinds[signature] = definition.id
+	var made := 0
+	while not pending.is_empty():
+		var source = pending.pop_front()
+		for stimulus_id in source.composition.reactions:
+			for reaction in source.composition.reactions[stimulus_id]:
+				for use in reaction.effects:
+					for result in PieceBook.results(source.composition, reaction, use, catalogue):
+						var entry := {"count": result.count}
+						for key in ["parts", "heap"]:
+							if result[key] == null:
+								entry["heap"] = null
+								continue
+							var signature := PieceBook.signature(result[key])
+							if not kinds.has(signature):
+								var name := PieceBook.name_of(result[key], source.id.value)
+								var id = DomainId.entity_type(StringName(name))
+								if registry.has_entity_definition(id):
+									return _failure("object %s has the name of what %s turns into; mark it canonical if it is the same" % [name, source.id.value])
+								var composed := compose(id, {"id": name, "parts": result[key]}, MaterialAdjustment.new(), registry)
+								if not composed.ok:
+									return composed
+								composed.value.generated = true
+								made += 1
+								if made > MOST_MADE_KINDS:
+									return _failure("the rules turn things into more than %d kinds" % MOST_MADE_KINDS)
+								registry.register_entity_definition(composed.value)
+								kinds[signature] = id
+								pending.append(composed.value)
+							entry["type" if key == "parts" else "heap"] = kinds[signature]
+						use.results.append(entry)
+	return MutationResult.success(&"content_entities_loaded")
 
 
 ## Fills `parts`; says why the records are no parts, or "".

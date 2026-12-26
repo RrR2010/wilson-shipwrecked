@@ -148,12 +148,14 @@ func unknown_name(catalogue) -> String:
 
 
 ## Whether a part like this could be in some object where it holds. The object may
-## weigh more than the part alone.
+## weigh more than the part alone, and the part may hold others together in it.
 func could_hold(facts: Dictionary) -> bool:
 	var heaviest: Dictionary = facts.duplicate()
 	for check in _checks:
 		if check.name == &"weight" and check.any == null and facts[&"derived"][&"weight"] < check.min:
-			heaviest[&"derived"] = facts[&"derived"].merged({&"weight": check.min}, true)
+			heaviest[&"derived"] = heaviest[&"derived"].merged({&"weight": check.min}, true)
+		elif check.name == &"joins":
+			heaviest[&"derived"] = heaviest[&"derived"].merged({&"joins": check.any[0]}, true)
 	return holds(heaviest)
 
 
