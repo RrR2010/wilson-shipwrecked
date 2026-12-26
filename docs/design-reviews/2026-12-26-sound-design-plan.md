@@ -10,7 +10,7 @@ Status: OPEN
 
 1. O som é **derivado dos dados** (material × verbo × tamanho × estado), como a aparência já é. Objeto novo soa certo sem arquivo novo.
 2. Onda 1 é a que mais preenche a ilha: mar, vento, mata, nascente, chuva, passos, impactos básicos, comer e beber, resmungos.
-3. **Atenção a dois pontos** antes de gerar em quantidade: o repositório é **público** e os termos de efeitos sonoros do ElevenLabs não permitem distribuir os arquivos soltos (§6); e o plano conectado é o **Starter** (31.037 créditos por mês), que cobre a onda 1 com folga, mas não tudo de uma vez pelo preço de tabela (§5).
+3. **Atenção a dois pontos** antes de gerar em quantidade: o repositório é **público** e os termos de efeitos sonoros do ElevenLabs não permitem distribuir os arquivos soltos (§6); e o custo foi simulado: o catálogo inteiro cabe no saldo do plano Starter (§5).
 
 ## 1. Arquitetura
 
@@ -117,47 +117,47 @@ Teto de 24 vozes (seguro para web e celular): ambientes 6, emissores pontuais 6,
 
 ## 2. Lista de sons
 
-Voz está no §3. "var." é o número de tomadas; créditos já incluem 50% de sobra para refazer, a 40 por segundo ([preços](https://elevenlabs.io/pricing), [efeitos](https://elevenlabs.io/docs/overview/capabilities/sound-effects)).
+Voz está no §3. "var." é o número de arquivos a guardar; os créditos são de tabela, a 10 por segundo, com 50% de sobra para refazer (§5). A música entra na conta do §5.
 
 | onda | famílias de som | arquivos | local | CC0 | ElevenLabs SFX | Music | créditos SFX (com 50% de sobra) |
 |---|---|---|---|---|---|---|---|
-| 1 | 27 | 104 | 18 | 35 | 51 | 0 | 13.410 |
-| 2 | 29 | 106 | 19 | 6 | 81 | 0 | 7.903 |
-| 3 | 10 | 25 | 10 | 0 | 8 | 7 | 1.722 |
-| **total** | 66 | 235 | 47 | 41 | 140 | 7 | 23.035 |
+| 1 | 27 | 104 | 18 | 35 | 51 | 0 | 3.750 |
+| 2 | 29 | 106 | 19 | 6 | 81 | 0 | 2.165 |
+| 3 | 10 | 25 | 10 | 0 | 8 | 7 | 533 |
+| **total** | 66 | 235 | 47 | 41 | 140 | 7 | 6.448 |
 
 ### A. Ambiente e clima
 
 | id | onda | var. | seg. | loop | fonte | créditos | prompt (inglês) ou método |
 |---|---|---|---|---|---|---|---|
-| `amb_surf_near` | 1 | 2 | 30 | sim | ElevenLabs SFX | 3.600 | Gentle small waves washing onto a sandy tropical beach, soft foam hiss, calm, close, no birds, no wind |
+| `amb_surf_near` | 1 | 2 | 30 | sim | ElevenLabs SFX | 900 | Gentle small waves washing onto a sandy tropical beach, soft foam hiss, calm, close, no birds, no wind |
 | `amb_surf_far` | 1 | 1 | 30 | sim | local | – | ruído filtrado com envelopes lentos (2 períodos primos) |
 | `amb_wind` | 1 | 2 | 25 | sim | local | – | ruído passa-banda com rajadas lentas; ganho sobe com o tempo fechado |
-| `amb_leaves` | 1 | 2 | 20 | sim | ElevenLabs SFX | 2.400 | Light breeze rustling palm fronds and broad tropical leaves, soft dry swishing, no birds, no water |
-| `amb_forest_life` | 1 | 1 | 30 | sim | ElevenLabs SFX | 1.800 | Quiet tropical grove, faint insects and very distant soft birds, airy, sparse, calm |
+| `amb_leaves` | 1 | 2 | 20 | sim | ElevenLabs SFX | 600 | Light breeze rustling palm fronds and broad tropical leaves, soft dry swishing, no birds, no water |
+| `amb_forest_life` | 1 | 1 | 30 | sim | ElevenLabs SFX | 600 | Quiet tropical grove, faint insects and very distant soft birds, airy, sparse, calm |
 | `bird_call` | 1 | 8 | 2 | não | CC0 | – | Freesound com filtro CC0: pássaros tropicais, chamadas curtas |
-| `spring_water` | 1 | 1 | 20 | sim | ElevenLabs SFX | 1.200 | Small natural spring trickling into a shallow rocky pool, clear gentle babbling, close, seamless |
+| `spring_water` | 1 | 1 | 20 | sim | ElevenLabs SFX | 400 | Small natural spring trickling into a shallow rocky pool, clear gentle babbling, close, seamless |
 | `rain_base` | 1 | 1 | 30 | sim | local | – | gotas sintéticas densas sobre ruído suave |
-| `rain_leaves` | 1 | 1 | 20 | sim | ElevenLabs SFX | 1.200 | Steady tropical rain pattering on large leaves, soft dense drops, no thunder, no wind |
-| `thunder_far` | 1 | 3 | 6 | não | ElevenLabs SFX | 1.080 | Distant rolling thunder, deep soft rumble, long natural tail, no rain |
-| `thunder_close` | 2 | 2 | 5 | não | ElevenLabs SFX | 600 | Close thunder crack followed by a heavy rolling rumble, natural, not cinematic |
-| `rain_on_cover` | 2 | 1 | 15 | sim | ElevenLabs SFX | 900 | Rain drumming on a thatched palm roof heard from underneath, muffled soft patter |
-| `waves_rocks` | 2 | 4 | 4 | não | ElevenLabs SFX | 960 | Single ocean wave slapping against coastal rocks, splash and draining water, natural |
-| `tide_pool` | 2 | 1 | 15 | sim | ElevenLabs SFX | 900 | Tiny tide pool, small water movements and occasional soft bubbles among rocks |
-| `cave_air` | 3 | 1 | 20 | sim | ElevenLabs SFX | 1.200 | Faint hollow wind at a cave entrance with rare distant water drips, subtle |
+| `rain_leaves` | 1 | 1 | 20 | sim | ElevenLabs SFX | 400 | Steady tropical rain pattering on large leaves, soft dense drops, no thunder, no wind |
+| `thunder_far` | 1 | 3 | 6 | não | ElevenLabs SFX | 300 | Distant rolling thunder, deep soft rumble, long natural tail, no rain |
+| `thunder_close` | 2 | 2 | 5 | não | ElevenLabs SFX | 150 | Close thunder crack followed by a heavy rolling rumble, natural, not cinematic |
+| `rain_on_cover` | 2 | 1 | 15 | sim | ElevenLabs SFX | 300 | Rain drumming on a thatched palm roof heard from underneath, muffled soft patter |
+| `waves_rocks` | 2 | 4 | 4 | não | ElevenLabs SFX | 240 | Single ocean wave slapping against coastal rocks, splash and draining water, natural |
+| `tide_pool` | 2 | 1 | 15 | sim | ElevenLabs SFX | 300 | Tiny tide pool, small water movements and occasional soft bubbles among rocks |
+| `cave_air` | 3 | 1 | 20 | sim | ElevenLabs SFX | 400 | Faint hollow wind at a cave entrance with rare distant water drips, subtle |
 | `drip` | 3 | 5 | 1 | não | local | – | seno com queda de altura + ressonância |
 
 ### B. Passos e movimento
 
 | id | onda | var. | seg. | loop | fonte | créditos | prompt (inglês) ou método |
 |---|---|---|---|---|---|---|---|
-| `step_sand` | 1 | 5 | 0,5 | não | ElevenLabs SFX | 150 | Single barefoot step on dry soft sand, close, quiet grainy crunch |
-| `step_wet_sand` | 1 | 5 | 0,5 | não | ElevenLabs SFX | 150 | Single barefoot step on wet packed beach sand, soft squelch, close |
-| `step_leaves` | 1 | 5 | 0,5 | não | ElevenLabs SFX | 150 | Single barefoot step on forest floor with dry leaves and soil, soft crunch, close |
-| `step_rock` | 1 | 5 | 0,5 | não | ElevenLabs SFX | 150 | Single barefoot step on flat rock, soft dry slap, close |
+| `step_sand` | 1 | 5 | 0,5 | não | ElevenLabs SFX | 40 | Single barefoot step on dry soft sand, close, quiet grainy crunch |
+| `step_wet_sand` | 1 | 5 | 0,5 | não | ElevenLabs SFX | 40 | Single barefoot step on wet packed beach sand, soft squelch, close |
+| `step_leaves` | 1 | 5 | 0,5 | não | ElevenLabs SFX | 40 | Single barefoot step on forest floor with dry leaves and soil, soft crunch, close |
+| `step_rock` | 1 | 5 | 0,5 | não | ElevenLabs SFX | 40 | Single barefoot step on flat rock, soft dry slap, close |
 | `step_grass` | 1 | 5 | 0,5 | não | CC0 | – | Kenney, pacotes de áudio CC0 (passos em grama) |
 | `cloth_move` | 1 | 6 | 0,6 | não | CC0 | – | Kenney RPG Audio (tecido) |
-| `sit_lie` | 2 | 4 | 1 | não | ElevenLabs SFX | 240 | Person settling down onto sand, soft body and cloth movement, gentle |
+| `sit_lie` | 2 | 4 | 1 | não | ElevenLabs SFX | 60 | Person settling down onto sand, soft body and cloth movement, gentle |
 
 ### C. Impactos por material (servem a qualquer objeto)
 
@@ -167,52 +167,52 @@ Voz está no §3. "var." é o número de tomadas; créditos já incluem 50% de s
 | `hit_stone` | 1 | 5 | 0,5 | não | local | – | síntese modal + clique de ruído |
 | `hit_husk_hollow` | 1 | 5 | 0,6 | não | local | – | síntese modal de cavidade (toc de coco) |
 | `hit_soft` | 1 | 5 | 0,5 | não | CC0 | – | Kenney Impact Sounds (macio): pano, couro, fibra, folha, borracha |
-| `hit_sand` | 1 | 4 | 0,5 | não | ElevenLabs SFX | 120 | Small heavy object dropping onto soft sand, muffled thump, close |
-| `hit_water` | 1 | 4 | 1 | não | ElevenLabs SFX | 240 | Small object plopping into shallow water, short natural splash, close |
+| `hit_sand` | 1 | 4 | 0,5 | não | ElevenLabs SFX | 30 | Small heavy object dropping onto soft sand, muffled thump, close |
+| `hit_water` | 1 | 4 | 1 | não | ElevenLabs SFX | 60 | Small object plopping into shallow water, short natural splash, close |
 | `hit_metal` | 2 | 5 | 1,5 | não | local | – | síntese modal (parciais inarmônicas, cauda longa) |
 | `hit_glass` | 2 | 4 | 0,8 | não | local | – | síntese modal aguda |
 | `hit_shell` | 2 | 4 | 0,6 | não | local | – | síntese modal curta e seca |
-| `hit_flesh` | 2 | 3 | 0,5 | não | ElevenLabs SFX | 90 | Soft wet fruit pulp squish on impact, short, close |
+| `hit_flesh` | 2 | 3 | 0,5 | não | ElevenLabs SFX | 25 | Soft wet fruit pulp squish on impact, short, close |
 
 ### D. Ações de Wilson
 
 | id | onda | var. | seg. | loop | fonte | créditos | prompt (inglês) ou método |
 |---|---|---|---|---|---|---|---|
 | `handle_pick` | 1 | 6 | 0,5 | não | CC0 | – | Kenney RPG Audio (manusear); o material entra por cima com hit_* bem baixo |
-| `eat_crunch` | 1 | 5 | 1,5 | não | ElevenLabs SFX | 450 | Person taking a bite of crisp fruit and chewing twice, natural, close, no voice |
-| `drink_sip` | 1 | 4 | 1,5 | não | ElevenLabs SFX | 360 | Person sipping water from a coconut shell, two soft gulps, close, no voice |
+| `eat_crunch` | 1 | 5 | 1,5 | não | ElevenLabs SFX | 120 | Person taking a bite of crisp fruit and chewing twice, natural, close, no voice |
+| `drink_sip` | 1 | 4 | 1,5 | não | ElevenLabs SFX | 90 | Person sipping water from a coconut shell, two soft gulps, close, no voice |
 | `swing_whoosh` | 1 | 4 | 0,5 | não | local | – | ruído com filtro varrendo |
-| `split_husk` | 2 | 4 | 1 | não | ElevenLabs SFX | 240 | Coconut cracking open with a rock, sharp woody crack and small liquid splash |
-| `break_wood` | 2 | 4 | 1,2 | não | ElevenLabs SFX | 288 | Old wooden crate breaking apart, dry splintering crack and planks falling on sand |
-| `shatter_glass` | 2 | 3 | 1,2 | não | ElevenLabs SFX | 216 | Small glass bottle shattering on rock, short bright natural break |
-| `crack_stone` | 2 | 3 | 1 | não | ElevenLabs SFX | 180 | Rock cracking into pieces, dry heavy crack and small fragments tumbling |
-| `crumble` | 2 | 3 | 1,2 | não | ElevenLabs SFX | 216 | Brittle lump crumbling into grains and small bits, soft dry rustle |
-| `tear` | 2 | 3 | 0,8 | não | ElevenLabs SFX | 145 | Wet plant fiber and leaf tearing apart, short, close |
-| `rattle` | 2 | 4 | 0,8 | não | ElevenLabs SFX | 192 | Small dry seeds rattling inside a hollow gourd, two quick shakes |
-| `tie_cord` | 2 | 4 | 1,5 | não | ElevenLabs SFX | 360 | Rough natural rope being pulled tight and knotted, fibrous creak |
-| `lay_leaves` | 2 | 4 | 1,2 | não | ElevenLabs SFX | 288 | Large dry palm leaves being laid and patted into place, papery rustle |
-| `drive_stake` | 2 | 4 | 0,6 | não | ElevenLabs SFX | 144 | Wooden stake being struck into sand with a stone, dull solid knock |
-| `chop_wood` | 2 | 4 | 0,6 | não | ElevenLabs SFX | 144 | Stone hatchet chopping into a green palm trunk, dull fibrous thock |
-| `lick` | 3 | 2 | 0,6 | não | ElevenLabs SFX | 72 | Comical single tongue lick, short, wet, close |
+| `split_husk` | 2 | 4 | 1 | não | ElevenLabs SFX | 60 | Coconut cracking open with a rock, sharp woody crack and small liquid splash |
+| `break_wood` | 2 | 4 | 1,2 | não | ElevenLabs SFX | 72 | Old wooden crate breaking apart, dry splintering crack and planks falling on sand |
+| `shatter_glass` | 2 | 3 | 1,2 | não | ElevenLabs SFX | 60 | Small glass bottle shattering on rock, short bright natural break |
+| `crack_stone` | 2 | 3 | 1 | não | ElevenLabs SFX | 50 | Rock cracking into pieces, dry heavy crack and small fragments tumbling |
+| `crumble` | 2 | 3 | 1,2 | não | ElevenLabs SFX | 60 | Brittle lump crumbling into grains and small bits, soft dry rustle |
+| `tear` | 2 | 3 | 0,8 | não | ElevenLabs SFX | 40 | Wet plant fiber and leaf tearing apart, short, close |
+| `rattle` | 2 | 4 | 0,8 | não | ElevenLabs SFX | 49 | Small dry seeds rattling inside a hollow gourd, two quick shakes |
+| `tie_cord` | 2 | 4 | 1,5 | não | ElevenLabs SFX | 90 | Rough natural rope being pulled tight and knotted, fibrous creak |
+| `lay_leaves` | 2 | 4 | 1,2 | não | ElevenLabs SFX | 72 | Large dry palm leaves being laid and patted into place, papery rustle |
+| `drive_stake` | 2 | 4 | 0,6 | não | ElevenLabs SFX | 36 | Wooden stake being struck into sand with a stone, dull solid knock |
+| `chop_wood` | 2 | 4 | 0,6 | não | ElevenLabs SFX | 36 | Stone hatchet chopping into a green palm trunk, dull fibrous thock |
+| `lick` | 3 | 2 | 0,6 | não | ElevenLabs SFX | 18 | Comical single tongue lick, short, wet, close |
 
 ### E. Quedas e esperas (algo que leva tempo)
 
 | id | onda | var. | seg. | loop | fonte | créditos | prompt (inglês) ou método |
 |---|---|---|---|---|---|---|---|
-| `fall_rustle` | 1 | 4 | 1,5 | não | ElevenLabs SFX | 360 | Heavy fruit breaking loose and rustling down through palm leaves, no impact at the end |
-| `creak_give` | 2 | 3 | 1,5 | não | ElevenLabs SFX | 270 | Palm trunk or wooden frame creaking as it starts to give way, slow strain |
-| `debris_settle` | 2 | 4 | 1 | não | ElevenLabs SFX | 240 | Small wooden and stone debris settling on sand, sparse little clicks |
+| `fall_rustle` | 1 | 4 | 1,5 | não | ElevenLabs SFX | 90 | Heavy fruit breaking loose and rustling down through palm leaves, no impact at the end |
+| `creak_give` | 2 | 3 | 1,5 | não | ElevenLabs SFX | 75 | Palm trunk or wooden frame creaking as it starts to give way, slow strain |
+| `debris_settle` | 2 | 4 | 1 | não | ElevenLabs SFX | 60 | Small wooden and stone debris settling on sand, sparse little clicks |
 
 ### F. Animais
 
 | id | onda | var. | seg. | loop | fonte | créditos | prompt (inglês) ou método |
 |---|---|---|---|---|---|---|---|
-| `parrot_squawk` | 2 | 6 | 1 | não | ElevenLabs SFX | 360 | Cheeky tropical parrot squawk, short, expressive, close, no other birds |
-| `parrot_chatter` | 2 | 5 | 1,5 | não | ElevenLabs SFX | 450 | Parrot muttering and clicking to itself, mischievous curious chatter, no human words |
-| `wing_flap` | 2 | 4 | 1 | não | ElevenLabs SFX | 240 | Medium bird taking off, a few quick soft wing flaps, close |
+| `parrot_squawk` | 2 | 6 | 1 | não | ElevenLabs SFX | 90 | Cheeky tropical parrot squawk, short, expressive, close, no other birds |
+| `parrot_chatter` | 2 | 5 | 1,5 | não | ElevenLabs SFX | 120 | Parrot muttering and clicking to itself, mischievous curious chatter, no human words |
+| `wing_flap` | 2 | 4 | 1 | não | ElevenLabs SFX | 60 | Medium bird taking off, a few quick soft wing flaps, close |
 | `gull_cry` | 2 | 6 | 1,5 | não | CC0 | – | Freesound com filtro CC0: gaivota |
-| `crab_skitter` | 2 | 4 | 1 | não | ElevenLabs SFX | 240 | Small crab legs skittering on rock, fast tiny dry clicks |
-| `crab_snip` | 3 | 3 | 0,5 | não | ElevenLabs SFX | 90 | Tiny crab claw snapping twice, crisp small clicks |
+| `crab_skitter` | 2 | 4 | 1 | não | ElevenLabs SFX | 60 | Small crab legs skittering on rock, fast tiny dry clicks |
+| `crab_snip` | 3 | 3 | 0,5 | não | ElevenLabs SFX | 25 | Tiny crab claw snapping twice, crisp small clicks |
 
 ### G. Interface e balão
 
@@ -227,7 +227,7 @@ Voz está no §3. "var." é o número de tomadas; créditos já incluem 50% de s
 | id | onda | var. | seg. | loop | fonte | créditos | prompt (inglês) ou método |
 |---|---|---|---|---|---|---|---|
 | `bell_ring` | 3 | 2 | 3 | não | local | – | síntese modal longa |
-| `conch_horn` | 3 | 2 | 3 | não | ElevenLabs SFX | 360 | Soft conch shell horn blown once, warm low tone, natural, distant |
+| `conch_horn` | 3 | 2 | 3 | não | ElevenLabs SFX | 90 | Soft conch shell horn blown once, warm low tone, natural, distant |
 | `music_discovery` | 3 | 3 | 6 | não | ElevenLabs Music | – | Short warm ukulele and marimba phrase, curious and bright, ends resolved, no drums |
 | `music_achievement` | 3 | 2 | 10 | não | ElevenLabs Music | – | Gentle tropical celebration, ukulele, marimba, light hand percussion, warm, ends cleanly |
 | `music_serenity` | 3 | 2 | 30 | não | ElevenLabs Music | – | Very sparse slow nylon guitar and soft pads, peaceful seaside evening, lots of space |
@@ -312,7 +312,7 @@ Conferido em 2026-12-26 no [adendo da Voice Library](https://elevenlabs.io/vla) 
 - **Plano:** uso comercial exige plano pago (Starter atende); o plano grátis não permite. Gerar tudo enquanto o plano for pago.
 - **Não sei o prazo de aviso da Ozzy** (o conector não mostra) nem se ela tem tarifa própria: conferir na página da voz no site.
 
-Recomendação: adicionar a voz a "My Voices" já (hoje o espaço tem 0 vozes adicionadas), gerar e guardar **cedo** o conjunto completo de falas, registrar texto e data de cada uma. Uma voz própria via Voice Design como reserva só se o prazo de aviso for curto; trocar de voz depois significa regravar tudo (cerca de 15 mil créditos de tabela).
+Recomendação: adicionar a voz a "My Voices" já (hoje o espaço tem 0 vozes adicionadas), gerar e guardar **cedo** o conjunto completo de falas, registrar texto e data de cada uma. Uma voz própria via Voice Design como reserva só se o prazo de aviso for curto; trocar de voz depois significa regravar tudo (cerca de 2 mil créditos de tabela).
 
 ### 3.7 Amostras seguintes (baratas, antes do pacote)
 
@@ -325,7 +325,7 @@ serenity:  [softly] [sighs] Haaah... lomi noma... ti lu... [hums softly]
 short:     [curious] Hmm?
 ```
 
-A última testa o pior caso (fala curtíssima). Mais três efeitos, com `prompt_influence` 0.3: `step_sand` (0,5 s), `parrot_squawk` (1 s) e `amb_surf_near` (10 s, `loop`), usando os prompts do §2. Custo: cerca de 100 créditos de voz e 460 de efeitos pelo preço de tabela.
+A última testa o pior caso (fala curtíssima). Mais três efeitos, com `prompt_influence` 0.3: `step_sand` (0,5 s), `parrot_squawk` (1 s) e `amb_surf_near` (10 s, `loop`), usando os prompts do §2. Custo: cerca de 200 créditos de voz e 115 de efeitos pelo preço de tabela.
 
 ## 4. O que dá para fazer localmente
 
@@ -339,17 +339,41 @@ Se uma síntese local não passar na escuta, o item vai para o ElevenLabs.
 
 ## 5. ElevenLabs: geração, custo e formato
 
-**Conta conectada em 2026-12-26:** plano Starter, 31.037 créditos por mês, 2.098 usados (151 deles no teste de voz), renovação em 2027-01-23. O operador falou em muitos créditos: vale confirmar se é esta a conta.
+**Catálogo pronto:** `assets/generators/audio/elevenlabs_catalogue.json` (95 itens: id, onda, tipo, prompt ou fala exata, modelo, parâmetros, duração, arquivos a guardar, tentativas previstas, loop, nomes). `estimate_cost.py`, ao lado, refaz a conta abaixo sem chamar nada.
 
-| pacote | preço de tabela | pelo conector hoje (promoção de 50%, temporária) |
-|---|---|---|
-| efeitos, onda 1 | ~13.400 | ~6.700 |
-| efeitos, ondas 2 e 3 | ~9.600 | ~4.800 |
-| voz, onda 1 (~28 falas × 2 tomadas) | ~3.400 | ~1.700 |
-| voz, completa (~60 falas × 3 + frases) | ~15.000 no total | ~7.500 |
-| **tudo, sem música** | **~38.000** | **~19.000** |
+**Como se cobra** (simulações do conector em 2026-12-26, com `estimate_only`; nada foi gasto):
 
-O teste de voz custou o esperado com o desconto. Onda 1 inteira (~16.800 de tabela) cabe nos 28.900 restantes. Tudo de uma vez só cabe com a promoção; sem ela, fica para dois meses ou para o plano Creator (121 mil, US$ 22/mês). A música não está estimada: conferir preço e termos do Eleven Music antes da onda 3.
+| tipo | preço de tabela | pelo conector hoje | depende de |
+|---|---|---|---|
+| fala (`eleven_v4`) | 1 por caractere | 0,5 por caractere | caracteres, **incluindo as tags**, × tomadas |
+| efeito (`sfx v3`) | 10 por segundo | 5 por segundo | segundos × tomadas; o tamanho do prompt e o `loop` não mudam |
+| música (`music v2.5`) | 25 por segundo | 12,5 por segundo | segundos × tomadas; sem duração, cobra 60 s |
+
+O operador está certo sobre as falas: é por caractere. Efeitos e música são por tempo. O teste de voz confere: 302 caracteres, 151 créditos.
+
+**Total do catálogo** ("uma de cada" = sem refazer nada; "com sobra" = 1,5 tentativa por efeito e música, 2 por fala). As 4 amostras aprovadas não são cobradas de novo.
+
+| onda | tipo | arquivos | uma de cada: tabela | uma de cada: com 50% | com sobra: tabela | com sobra: com 50% |
+|---|---|---|---|---|---|---|
+| 1 | fala | 30 | 580 | 290 | 1.160 | 580 |
+| 1 | efeitos | 51 | 2.235 | 1.118 | 3.750 | 1.875 |
+| **1** | **total** | **81** | **2.815** | **1.408** | **4.910** | **2.455** |
+| 2 | fala | 17 | 413 | 206 | 826 | 413 |
+| 2 | efeitos | 81 | 1.317 | 658 | 2.164 | 1.082 |
+| **2** | **total** | **98** | **1.730** | **865** | **2.990** | **1.495** |
+| 3 | fala | 3 | 69 | 34 | 138 | 69 |
+| 3 | efeitos | 8 | 287 | 144 | 533 | 266 |
+| 3 | música | 7 | 2.450 | 1.225 | 3.750 | 1.875 |
+| **3** | **total** | **18** | **2.806** | **1.403** | **4.421** | **2.210** |
+| **tudo** | | **197** | **7.351** | **3.676** | **12.321** | **6.160** |
+
+**Cabe.** Há 28.939 créditos (31.037 menos 2.098 usados; renova em 2027-01-23). Tudo, com sobra e sem desconto, usa 43% disso.
+
+**Desconto de 50%:** promoção de lançamento do conector (MCP), aplicada na cobrança "enquanto durarem as vagas com desconto". A ferramenta só informa vagas para imagem (50) e vídeo (10); para fala, música e efeitos não diz quantidade nem data. Só vale gerando pelo conector. Não planejar contando com ela.
+
+**Uma divergência a confirmar.** A [página de preços](https://elevenlabs.io/pricing) informa 40 por segundo em efeitos, quatro vezes o que o conector simula. Na primeira geração real, fazer um só efeito longo (`amb_leaves`, 20 s) e ler o saldo: deve cair 100 (ou 200 sem desconto). Se cair muito mais, parar. No pior caso (40/s, sem desconto) o total iria a cerca de 31.700, pouco acima do saldo; a onda 1 (~16.200) ainda caberia.
+
+**Onde economizar, se preciso:** música (30% do total a preço de tabela; cortar `music_serenity`, ou usar CC0); menos tentativas nas falas curtas; menos variações de passos; camas longas em 15 s em vez de 30 s; mar, ondas e gotejamento por síntese local.
 
 **Formato.** Baixar o melhor que o plano der: WAV 48 kHz em efeitos sem loop quando disponível, senão MP3 128 kbps (a [API](https://elevenlabs.io/docs/api-reference/text-to-sound-effects/convert) reserva PCM/WAV 44,1 kHz ao plano Pro). O original fica intocado; o que o jogo usa é derivado:
 
@@ -393,7 +417,7 @@ assets/audio/LICENSES.md
 ## 8. Perguntas em aberto
 
 1. **Onde guardar o áudio do ElevenLabs, com o repositório público?** Recomendo um repositório privado só para o áudio, copiado para `assets/audio/` (ignorado no público); sem ele o jogo roda em silêncio nesses sons. A alternativa é tornar o repositório privado.
-2. **Créditos: a conta certa é a Starter de 31 mil?** Recomendo gerar a onda 1 agora e só subir de plano se a onda 2 não couber.
+2. **Gerar a onda 1?** Recomendo sim, começando por um efeito só para conferir a cobrança (§5). O plano Starter basta.
 3. **Baixar os pacotes CC0** (Kenney e Freesound; o Freesound pede conta sua). Recomendo autorizar a lista exata, com nome, origem e tamanho, na hora da implementação.
 4. **Ambiente durante a pausa?** Recomendo continuar, 8 dB mais baixo.
 5. **`peru` nas falas aprovadas** soa como a palavra em português. Recomendo manter as amostras aprovadas e, nas falas novas, usar `pelu`; se incomodar na ilha, regravar as duas.

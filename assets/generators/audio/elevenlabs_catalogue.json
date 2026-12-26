@@ -1,0 +1,1877 @@
+{
+	"schema_version": 1,
+	"status": "catalogue only; nothing here is generated without the operator's approval",
+	"voice": {
+		"voice_id": "VjgsT5aF5XmdS15rVG4F",
+		"name": "Ozzy - Quirky Comedy Voice"
+	},
+	"rules": [
+		"Price every call with estimate_only true before running it.",
+		"One generation per call: pass generations_count 1 and repeat up to `generations` times only while a good take is missing.",
+		"Do not commit generated audio to this public repository."
+	],
+	"pricing": {
+		"source": "connector estimate_only, 2026-12-26",
+		"discount_percent": 50,
+		"list": {
+			"speech_per_character": 1,
+			"effect_per_second": 10,
+			"music_per_second": 25
+		}
+	},
+	"items": [
+		{
+			"id": "voice_curious_aloud_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[curious] Hmm? ... Mabo ru tikela? Noma peru... ti lu?",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 0,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_curious_aloud_01.ogg"
+			],
+			"already_generated": true
+		},
+		{
+			"id": "voice_frustrated_aloud_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[frustrated] [groans] Arrgh! Mabo, mabo, MABO! Ti ka nu... brruh pelata. [sighs]",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 0,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_frustrated_aloud_01.ogg"
+			],
+			"already_generated": true
+		},
+		{
+			"id": "voice_joy_aloud_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[excited] Ha! HA! Tikela! Noma tikela, ba-ru! [laughs] Wee hoo!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 0,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_joy_aloud_01.ogg"
+			],
+			"already_generated": true
+		},
+		{
+			"id": "voice_curious_short_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[curious] Hmm?",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_curious_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_curious_short_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[curious] Mabo?",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_curious_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_curious_short_03",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[curious] Oh? Tikanu?",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_curious_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_curious_short_04",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[curious] Mm... ketiba?",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_curious_short_04.ogg"
+			]
+		},
+		{
+			"id": "voice_surprise_short_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[surprised] Oh!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_surprise_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_surprise_short_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[gasps] Mabo!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_surprise_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_surprise_short_03",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[surprised] Wha-ta?!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_surprise_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_surprise_short_04",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[gasps] Baruke?!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_surprise_short_04.ogg"
+			]
+		},
+		{
+			"id": "voice_frustrated_short_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[frustrated] [sighs] Mm.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_frustrated_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_frustrated_short_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[annoyed] Ka nu!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_frustrated_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_frustrated_short_03",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[groans] Pelata...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_frustrated_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_frustrated_short_04",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[annoyed] Tsk. Tikanu.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_frustrated_short_04.ogg"
+			]
+		},
+		{
+			"id": "voice_joy_short_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[excited] Ha-ha!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_joy_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_joy_short_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[happy] Tikela!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_joy_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_joy_short_03",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[chuckles] Ba-ru.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_joy_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_joy_short_04",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[excited] Wee! Mabolu!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_joy_short_04.ogg"
+			]
+		},
+		{
+			"id": "voice_effort_short_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[straining] Hnnng.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_effort_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_effort_short_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[exhales] Hup!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_effort_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_effort_short_03",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[grunts] Mmf!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_effort_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_effort_short_04",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[straining] Ru... ti... HUP!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_effort_short_04.ogg"
+			]
+		},
+		{
+			"id": "voice_satisfied_short_01",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[satisfied] Mmm.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_satisfied_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_satisfied_short_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[exhales] Haa...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_satisfied_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_satisfied_short_03",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[happy] Mm, tikela.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_satisfied_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_satisfied_short_04",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[satisfied] Lomi, lomi.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_satisfied_short_04.ogg"
+			]
+		},
+		{
+			"id": "voice_curious_aloud_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[curious] Ketiba... mabo lomi? Ru, ru... ti lu.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_curious_aloud_02.ogg"
+			]
+		},
+		{
+			"id": "voice_frustrated_aloud_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[grumbling] Noma ka nu, ka nu... mabo pelu. [sighs]",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_frustrated_aloud_02.ogg"
+			]
+		},
+		{
+			"id": "voice_joy_aloud_02",
+			"wave": 1,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[proud] Noma ru tipa! Tikela, tikela. [chuckles]",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_joy_aloud_02.ogg"
+			]
+		},
+		{
+			"id": "amb_surf_near",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Gentle small waves washing onto a sandy tropical beach, soft foam hiss, calm, close, no birds, no wind",
+			"settings": {
+				"duration_seconds": 30,
+				"prompt_influence": 0.3,
+				"loop": true
+			},
+			"duration_seconds": 30,
+			"takes": 2,
+			"generations": 3,
+			"loop": true,
+			"files": [
+				"assets/audio/ambience/amb_surf_near_01.ogg",
+				"assets/audio/ambience/amb_surf_near_02.ogg"
+			]
+		},
+		{
+			"id": "amb_leaves",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Light breeze rustling palm fronds and broad tropical leaves, soft dry swishing, no birds, no water",
+			"settings": {
+				"duration_seconds": 20,
+				"prompt_influence": 0.3,
+				"loop": true
+			},
+			"duration_seconds": 20,
+			"takes": 2,
+			"generations": 3,
+			"loop": true,
+			"files": [
+				"assets/audio/ambience/amb_leaves_01.ogg",
+				"assets/audio/ambience/amb_leaves_02.ogg"
+			]
+		},
+		{
+			"id": "amb_forest_life",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Quiet tropical grove, faint insects and very distant soft birds, airy, sparse, calm",
+			"settings": {
+				"duration_seconds": 30,
+				"prompt_influence": 0.3,
+				"loop": true
+			},
+			"duration_seconds": 30,
+			"takes": 1,
+			"generations": 2,
+			"loop": true,
+			"files": [
+				"assets/audio/ambience/amb_forest_life_01.ogg"
+			]
+		},
+		{
+			"id": "spring_water",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Small natural spring trickling into a shallow rocky pool, clear gentle babbling, close, seamless",
+			"settings": {
+				"duration_seconds": 20,
+				"prompt_influence": 0.3,
+				"loop": true
+			},
+			"duration_seconds": 20,
+			"takes": 1,
+			"generations": 2,
+			"loop": true,
+			"files": [
+				"assets/audio/ambience/spring_water_01.ogg"
+			]
+		},
+		{
+			"id": "rain_leaves",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Steady tropical rain pattering on large leaves, soft dense drops, no thunder, no wind",
+			"settings": {
+				"duration_seconds": 20,
+				"prompt_influence": 0.3,
+				"loop": true
+			},
+			"duration_seconds": 20,
+			"takes": 1,
+			"generations": 2,
+			"loop": true,
+			"files": [
+				"assets/audio/ambience/rain_leaves_01.ogg"
+			]
+		},
+		{
+			"id": "thunder_far",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Distant rolling thunder, deep soft rumble, long natural tail, no rain",
+			"settings": {
+				"duration_seconds": 6,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 6,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/ambience/thunder_far_01.wav",
+				"assets/audio/ambience/thunder_far_02.wav",
+				"assets/audio/ambience/thunder_far_03.wav"
+			]
+		},
+		{
+			"id": "step_sand",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Single barefoot step on dry soft sand, close, quiet grainy crunch",
+			"settings": {
+				"duration_seconds": 0.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.5,
+			"takes": 5,
+			"generations": 8,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/step_sand_01.wav",
+				"assets/audio/actors/step_sand_02.wav",
+				"assets/audio/actors/step_sand_03.wav",
+				"assets/audio/actors/step_sand_04.wav",
+				"assets/audio/actors/step_sand_05.wav"
+			]
+		},
+		{
+			"id": "step_wet_sand",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Single barefoot step on wet packed beach sand, soft squelch, close",
+			"settings": {
+				"duration_seconds": 0.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.5,
+			"takes": 5,
+			"generations": 8,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/step_wet_sand_01.wav",
+				"assets/audio/actors/step_wet_sand_02.wav",
+				"assets/audio/actors/step_wet_sand_03.wav",
+				"assets/audio/actors/step_wet_sand_04.wav",
+				"assets/audio/actors/step_wet_sand_05.wav"
+			]
+		},
+		{
+			"id": "step_leaves",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Single barefoot step on forest floor with dry leaves and soil, soft crunch, close",
+			"settings": {
+				"duration_seconds": 0.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.5,
+			"takes": 5,
+			"generations": 8,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/step_leaves_01.wav",
+				"assets/audio/actors/step_leaves_02.wav",
+				"assets/audio/actors/step_leaves_03.wav",
+				"assets/audio/actors/step_leaves_04.wav",
+				"assets/audio/actors/step_leaves_05.wav"
+			]
+		},
+		{
+			"id": "step_rock",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Single barefoot step on flat rock, soft dry slap, close",
+			"settings": {
+				"duration_seconds": 0.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.5,
+			"takes": 5,
+			"generations": 8,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/step_rock_01.wav",
+				"assets/audio/actors/step_rock_02.wav",
+				"assets/audio/actors/step_rock_03.wav",
+				"assets/audio/actors/step_rock_04.wav",
+				"assets/audio/actors/step_rock_05.wav"
+			]
+		},
+		{
+			"id": "hit_sand",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Small heavy object dropping onto soft sand, muffled thump, close",
+			"settings": {
+				"duration_seconds": 0.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.5,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/world/hit_sand_01.wav",
+				"assets/audio/world/hit_sand_02.wav",
+				"assets/audio/world/hit_sand_03.wav",
+				"assets/audio/world/hit_sand_04.wav"
+			]
+		},
+		{
+			"id": "hit_water",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Small object plopping into shallow water, short natural splash, close",
+			"settings": {
+				"duration_seconds": 1,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/world/hit_water_01.wav",
+				"assets/audio/world/hit_water_02.wav",
+				"assets/audio/world/hit_water_03.wav",
+				"assets/audio/world/hit_water_04.wav"
+			]
+		},
+		{
+			"id": "eat_crunch",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Person taking a bite of crisp fruit and chewing twice, natural, close, no voice",
+			"settings": {
+				"duration_seconds": 1.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.5,
+			"takes": 5,
+			"generations": 8,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/eat_crunch_01.wav",
+				"assets/audio/actors/eat_crunch_02.wav",
+				"assets/audio/actors/eat_crunch_03.wav",
+				"assets/audio/actors/eat_crunch_04.wav",
+				"assets/audio/actors/eat_crunch_05.wav"
+			]
+		},
+		{
+			"id": "drink_sip",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Person sipping water from a coconut shell, two soft gulps, close, no voice",
+			"settings": {
+				"duration_seconds": 1.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.5,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/drink_sip_01.wav",
+				"assets/audio/actors/drink_sip_02.wav",
+				"assets/audio/actors/drink_sip_03.wav",
+				"assets/audio/actors/drink_sip_04.wav"
+			]
+		},
+		{
+			"id": "fall_rustle",
+			"wave": 1,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Heavy fruit breaking loose and rustling down through palm leaves, no impact at the end",
+			"settings": {
+				"duration_seconds": 1.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.5,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/world/fall_rustle_01.wav",
+				"assets/audio/world/fall_rustle_02.wav",
+				"assets/audio/world/fall_rustle_03.wav",
+				"assets/audio/world/fall_rustle_04.wav"
+			]
+		},
+		{
+			"id": "voice_object_aloud_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[mumbling to himself] Mm... peru noma... ti lu, ti lu... [hums softly] ...mabo ke? Nah. Ru tipa... mm-hm.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 0,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_object_aloud_01.ogg"
+			],
+			"already_generated": true
+		},
+		{
+			"id": "voice_disgust_short_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[disgusted] Bleh!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_disgust_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_disgust_short_02",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[groans] Uugh, ka nu...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_disgust_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_disgust_short_03",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[disgusted] Pff! Pelata!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_disgust_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_fear_short_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[scared] Ah!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_fear_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_fear_short_02",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[nervous] Mabo... mabo?",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_fear_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_fear_short_03",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[scared] Ka nu, ka nu!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_fear_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_tired_short_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[tired] [yawns] Hmaa...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_tired_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_tired_short_02",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[tired] [sighs] Lomi...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_tired_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_tired_short_03",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[yawns] Ru tipa...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_tired_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_tired_aloud_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[tired] Noma... ti lu... [yawns] ru tipa.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_tired_aloud_01.ogg"
+			]
+		},
+		{
+			"id": "voice_serene_short_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[softly] [sighs] Haaah.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_serene_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_serene_short_02",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[hums softly] Mm-mm...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_serene_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_serene_aloud_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[softly] Mm... lomi noma... ti lu... [hums softly]",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_serene_aloud_01.ogg"
+			]
+		},
+		{
+			"id": "voice_object_short_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[friendly] Mabo!",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_object_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_object_short_02",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[friendly] Noma, mabolu?",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_object_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_object_aloud_02",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[whispers] Ti lu, mabo... noma ka nu pelata. Ru? Ru.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_object_aloud_02.ogg"
+			]
+		},
+		{
+			"id": "thunder_close",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Close thunder crack followed by a heavy rolling rumble, natural, not cinematic",
+			"settings": {
+				"duration_seconds": 5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 5,
+			"takes": 2,
+			"generations": 3,
+			"loop": false,
+			"files": [
+				"assets/audio/ambience/thunder_close_01.wav",
+				"assets/audio/ambience/thunder_close_02.wav"
+			]
+		},
+		{
+			"id": "rain_on_cover",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Rain drumming on a thatched palm roof heard from underneath, muffled soft patter",
+			"settings": {
+				"duration_seconds": 15,
+				"prompt_influence": 0.3,
+				"loop": true
+			},
+			"duration_seconds": 15,
+			"takes": 1,
+			"generations": 2,
+			"loop": true,
+			"files": [
+				"assets/audio/ambience/rain_on_cover_01.ogg"
+			]
+		},
+		{
+			"id": "waves_rocks",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Single ocean wave slapping against coastal rocks, splash and draining water, natural",
+			"settings": {
+				"duration_seconds": 4,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 4,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/ambience/waves_rocks_01.wav",
+				"assets/audio/ambience/waves_rocks_02.wav",
+				"assets/audio/ambience/waves_rocks_03.wav",
+				"assets/audio/ambience/waves_rocks_04.wav"
+			]
+		},
+		{
+			"id": "tide_pool",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Tiny tide pool, small water movements and occasional soft bubbles among rocks",
+			"settings": {
+				"duration_seconds": 15,
+				"prompt_influence": 0.3,
+				"loop": true
+			},
+			"duration_seconds": 15,
+			"takes": 1,
+			"generations": 2,
+			"loop": true,
+			"files": [
+				"assets/audio/ambience/tide_pool_01.ogg"
+			]
+		},
+		{
+			"id": "sit_lie",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Person settling down onto sand, soft body and cloth movement, gentle",
+			"settings": {
+				"duration_seconds": 1,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/sit_lie_01.wav",
+				"assets/audio/actors/sit_lie_02.wav",
+				"assets/audio/actors/sit_lie_03.wav",
+				"assets/audio/actors/sit_lie_04.wav"
+			]
+		},
+		{
+			"id": "hit_flesh",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Soft wet fruit pulp squish on impact, short, close",
+			"settings": {
+				"duration_seconds": 0.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.5,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/world/hit_flesh_01.wav",
+				"assets/audio/world/hit_flesh_02.wav",
+				"assets/audio/world/hit_flesh_03.wav"
+			]
+		},
+		{
+			"id": "split_husk",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Coconut cracking open with a rock, sharp woody crack and small liquid splash",
+			"settings": {
+				"duration_seconds": 1,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/split_husk_01.wav",
+				"assets/audio/actors/split_husk_02.wav",
+				"assets/audio/actors/split_husk_03.wav",
+				"assets/audio/actors/split_husk_04.wav"
+			]
+		},
+		{
+			"id": "break_wood",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Old wooden crate breaking apart, dry splintering crack and planks falling on sand",
+			"settings": {
+				"duration_seconds": 1.2,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.2,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/break_wood_01.wav",
+				"assets/audio/actors/break_wood_02.wav",
+				"assets/audio/actors/break_wood_03.wav",
+				"assets/audio/actors/break_wood_04.wav"
+			]
+		},
+		{
+			"id": "shatter_glass",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Small glass bottle shattering on rock, short bright natural break",
+			"settings": {
+				"duration_seconds": 1.2,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.2,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/shatter_glass_01.wav",
+				"assets/audio/actors/shatter_glass_02.wav",
+				"assets/audio/actors/shatter_glass_03.wav"
+			]
+		},
+		{
+			"id": "crack_stone",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Rock cracking into pieces, dry heavy crack and small fragments tumbling",
+			"settings": {
+				"duration_seconds": 1,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/crack_stone_01.wav",
+				"assets/audio/actors/crack_stone_02.wav",
+				"assets/audio/actors/crack_stone_03.wav"
+			]
+		},
+		{
+			"id": "crumble",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Brittle lump crumbling into grains and small bits, soft dry rustle",
+			"settings": {
+				"duration_seconds": 1.2,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.2,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/crumble_01.wav",
+				"assets/audio/actors/crumble_02.wav",
+				"assets/audio/actors/crumble_03.wav"
+			]
+		},
+		{
+			"id": "tear",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Wet plant fiber and leaf tearing apart, short, close",
+			"settings": {
+				"duration_seconds": 0.8,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.8,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/tear_01.wav",
+				"assets/audio/actors/tear_02.wav",
+				"assets/audio/actors/tear_03.wav"
+			]
+		},
+		{
+			"id": "rattle",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Small dry seeds rattling inside a hollow gourd, two quick shakes",
+			"settings": {
+				"duration_seconds": 0.8,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.8,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/rattle_01.wav",
+				"assets/audio/actors/rattle_02.wav",
+				"assets/audio/actors/rattle_03.wav",
+				"assets/audio/actors/rattle_04.wav"
+			]
+		},
+		{
+			"id": "tie_cord",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Rough natural rope being pulled tight and knotted, fibrous creak",
+			"settings": {
+				"duration_seconds": 1.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.5,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/tie_cord_01.wav",
+				"assets/audio/actors/tie_cord_02.wav",
+				"assets/audio/actors/tie_cord_03.wav",
+				"assets/audio/actors/tie_cord_04.wav"
+			]
+		},
+		{
+			"id": "lay_leaves",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Large dry palm leaves being laid and patted into place, papery rustle",
+			"settings": {
+				"duration_seconds": 1.2,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.2,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/lay_leaves_01.wav",
+				"assets/audio/actors/lay_leaves_02.wav",
+				"assets/audio/actors/lay_leaves_03.wav",
+				"assets/audio/actors/lay_leaves_04.wav"
+			]
+		},
+		{
+			"id": "drive_stake",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Wooden stake being struck into sand with a stone, dull solid knock",
+			"settings": {
+				"duration_seconds": 0.6,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.6,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/drive_stake_01.wav",
+				"assets/audio/actors/drive_stake_02.wav",
+				"assets/audio/actors/drive_stake_03.wav",
+				"assets/audio/actors/drive_stake_04.wav"
+			]
+		},
+		{
+			"id": "chop_wood",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Stone hatchet chopping into a green palm trunk, dull fibrous thock",
+			"settings": {
+				"duration_seconds": 0.6,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.6,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/chop_wood_01.wav",
+				"assets/audio/actors/chop_wood_02.wav",
+				"assets/audio/actors/chop_wood_03.wav",
+				"assets/audio/actors/chop_wood_04.wav"
+			]
+		},
+		{
+			"id": "creak_give",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Palm trunk or wooden frame creaking as it starts to give way, slow strain",
+			"settings": {
+				"duration_seconds": 1.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.5,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/world/creak_give_01.wav",
+				"assets/audio/world/creak_give_02.wav",
+				"assets/audio/world/creak_give_03.wav"
+			]
+		},
+		{
+			"id": "debris_settle",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Small wooden and stone debris settling on sand, sparse little clicks",
+			"settings": {
+				"duration_seconds": 1,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/world/debris_settle_01.wav",
+				"assets/audio/world/debris_settle_02.wav",
+				"assets/audio/world/debris_settle_03.wav",
+				"assets/audio/world/debris_settle_04.wav"
+			]
+		},
+		{
+			"id": "parrot_squawk",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Cheeky tropical parrot squawk, short, expressive, close, no other birds",
+			"settings": {
+				"duration_seconds": 1,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1,
+			"takes": 6,
+			"generations": 9,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/parrot_squawk_01.wav",
+				"assets/audio/actors/parrot_squawk_02.wav",
+				"assets/audio/actors/parrot_squawk_03.wav",
+				"assets/audio/actors/parrot_squawk_04.wav",
+				"assets/audio/actors/parrot_squawk_05.wav",
+				"assets/audio/actors/parrot_squawk_06.wav"
+			]
+		},
+		{
+			"id": "parrot_chatter",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Parrot muttering and clicking to itself, mischievous curious chatter, no human words",
+			"settings": {
+				"duration_seconds": 1.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1.5,
+			"takes": 5,
+			"generations": 8,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/parrot_chatter_01.wav",
+				"assets/audio/actors/parrot_chatter_02.wav",
+				"assets/audio/actors/parrot_chatter_03.wav",
+				"assets/audio/actors/parrot_chatter_04.wav",
+				"assets/audio/actors/parrot_chatter_05.wav"
+			]
+		},
+		{
+			"id": "wing_flap",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Medium bird taking off, a few quick soft wing flaps, close",
+			"settings": {
+				"duration_seconds": 1,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/wing_flap_01.wav",
+				"assets/audio/actors/wing_flap_02.wav",
+				"assets/audio/actors/wing_flap_03.wav",
+				"assets/audio/actors/wing_flap_04.wav"
+			]
+		},
+		{
+			"id": "crab_skitter",
+			"wave": 2,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Small crab legs skittering on rock, fast tiny dry clicks",
+			"settings": {
+				"duration_seconds": 1,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 1,
+			"takes": 4,
+			"generations": 6,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/crab_skitter_01.wav",
+				"assets/audio/actors/crab_skitter_02.wav",
+				"assets/audio/actors/crab_skitter_03.wav",
+				"assets/audio/actors/crab_skitter_04.wav"
+			]
+		},
+		{
+			"id": "voice_sad_short_01",
+			"wave": 3,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[sad] [sighs] Mm.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_sad_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_sad_short_02",
+			"wave": 3,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[sad] Lomi...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_sad_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_sad_aloud_01",
+			"wave": 3,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[sad] Noma... mabo ru... ka nu. [sighs]",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_sad_aloud_01.ogg"
+			]
+		},
+		{
+			"id": "cave_air",
+			"wave": 3,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Faint hollow wind at a cave entrance with rare distant water drips, subtle",
+			"settings": {
+				"duration_seconds": 20,
+				"prompt_influence": 0.3,
+				"loop": true
+			},
+			"duration_seconds": 20,
+			"takes": 1,
+			"generations": 2,
+			"loop": true,
+			"files": [
+				"assets/audio/ambience/cave_air_01.ogg"
+			]
+		},
+		{
+			"id": "lick",
+			"wave": 3,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Comical single tongue lick, short, wet, close",
+			"settings": {
+				"duration_seconds": 0.6,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.6,
+			"takes": 2,
+			"generations": 3,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/lick_01.wav",
+				"assets/audio/actors/lick_02.wav"
+			]
+		},
+		{
+			"id": "crab_snip",
+			"wave": 3,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Tiny crab claw snapping twice, crisp small clicks",
+			"settings": {
+				"duration_seconds": 0.5,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 0.5,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/actors/crab_snip_01.wav",
+				"assets/audio/actors/crab_snip_02.wav",
+				"assets/audio/actors/crab_snip_03.wav"
+			]
+		},
+		{
+			"id": "conch_horn",
+			"wave": 3,
+			"kind": "effect",
+			"node_type": "sfx",
+			"model_id": "eleven_text_to_sound_v3",
+			"prompt": "Soft conch shell horn blown once, warm low tone, natural, distant",
+			"settings": {
+				"duration_seconds": 3,
+				"prompt_influence": 0.3,
+				"loop": false
+			},
+			"duration_seconds": 3,
+			"takes": 2,
+			"generations": 3,
+			"loop": false,
+			"files": [
+				"assets/audio/world/conch_horn_01.wav",
+				"assets/audio/world/conch_horn_02.wav"
+			]
+		},
+		{
+			"id": "music_discovery",
+			"wave": 3,
+			"kind": "music",
+			"node_type": "music",
+			"model_id": "eleven_music_v2_5",
+			"prompt": "Short warm ukulele and marimba phrase, curious and bright, ends resolved, no drums",
+			"settings": {
+				"duration_seconds": 6,
+				"instrumental": true
+			},
+			"duration_seconds": 6,
+			"takes": 3,
+			"generations": 5,
+			"loop": false,
+			"files": [
+				"assets/audio/music/music_discovery_01.ogg",
+				"assets/audio/music/music_discovery_02.ogg",
+				"assets/audio/music/music_discovery_03.ogg"
+			]
+		},
+		{
+			"id": "music_achievement",
+			"wave": 3,
+			"kind": "music",
+			"node_type": "music",
+			"model_id": "eleven_music_v2_5",
+			"prompt": "Gentle tropical celebration, ukulele, marimba, light hand percussion, warm, ends cleanly",
+			"settings": {
+				"duration_seconds": 10,
+				"instrumental": true
+			},
+			"duration_seconds": 10,
+			"takes": 2,
+			"generations": 3,
+			"loop": false,
+			"files": [
+				"assets/audio/music/music_achievement_01.ogg",
+				"assets/audio/music/music_achievement_02.ogg"
+			]
+		},
+		{
+			"id": "music_serenity",
+			"wave": 3,
+			"kind": "music",
+			"node_type": "music",
+			"model_id": "eleven_music_v2_5",
+			"prompt": "Very sparse slow nylon guitar and soft pads, peaceful seaside evening, lots of space",
+			"settings": {
+				"duration_seconds": 30,
+				"instrumental": true
+			},
+			"duration_seconds": 30,
+			"takes": 2,
+			"generations": 3,
+			"loop": false,
+			"files": [
+				"assets/audio/music/music_serenity_01.ogg",
+				"assets/audio/music/music_serenity_02.ogg"
+			]
+		}
+	]
+}
