@@ -9,21 +9,29 @@ const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.
 const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look.gd")
 ## A thing that moved farther than this in one step was put there, not walking.
 const WALKED := 3.0
+const STEP := preload("res://src/infrastructure/runtime/autonomous_run.gd").STEP_SECONDS
+## A fall takes this share of its time, from this many metres up; the rest is rolling.
+const FALLING := 0.35
+const FALL_HEIGHT := 3.4
 
 var _look
 var _plan
-var _hand: Node3D
+var _hands: Array[Node3D]
+## thing -> what is happening to it (RunView), as the view shown has it.
+var _happenings: Dictionary = {}
 ## id -> {"node", "kind", "from", "to", "shows"}
 var _held: Dictionary = {}
 
 
-func build(look, plan, hand: Node3D) -> void:
+func build(look, plan, hands: Array[Node3D]) -> void:
 	_look = look
 	_plan = plan
-	_hand = hand
+	_hands = hands
 
 
-func show_view(view: Dictionary) -> void:
+## Shows `view` as it stands; what goes on moving moves towards where `next` has it.
+func show_view(view: Dictionary, next: Dictionary) -> void:
+	_happenings = view.happenings
 	for id in _held.keys():
 		if not view.things.has(id):
 			_held[id].node.queue_free()
@@ -41,19 +49,19 @@ func show_view(view: Dictionary) -> void:
 			add_child(held.node)
 			if _look.of(thing.kind).has("facing"):
 				held.facing = deg_to_rad(_look.of(thing.kind)["facing"])
-		held.from = held.to if held.shows == thing.shows and held.to.distance_to(thing.at) < WALKED else thing.at
-		held.to = thing.at
+		var later = next.things.get(id)
+		held.from = thing.at
+		held.to = later.at if later != null and later.shows == thing.shows and later.at.distance_to(thing.at) < WALKED else thing.at
 		held.shows = thing.shows
 		held.node.visible = thing.shows != RunView.HIDDEN
 		Look.show_quantity(held.node, thing.quantity)
-		var parent: Node3D = _hand if thing.shows == RunView.HAND else self
+		var parent: Node3D = _hands[in_hand % _hands.size()] if thing.shows == RunView.HAND else self
 		if held.node.get_parent() != parent:
 			held.node.reparent(parent, false)
 		match thing.shows:
 			RunView.HAND:
-				# A second thing goes under the arm.
 				var extent: float = _look.top_of(thing.kind, _variant(id))
-				held.node.transform = Transform3D(Basis.IDENTITY, Vector3(-0.25 * in_hand, -extent * 0.3, 0.05 + 0.1 * in_hand))
+				held.node.transform = Transform3D(Basis.IDENTITY, Vector3(0, -extent * 0.3, 0.05))
 				in_hand += 1
 			RunView.PERCHED:
 				var index: int = perched.get(thing.host, 0)
@@ -73,6 +81,8 @@ func show_between(share: float, delta: float) -> void:
 				held.facing = lerp_angle(held.facing, atan2(moved.x, moved.y), minf(1.0, delta * 10.0))
 			held.node.position = _on_ground(at)
 			held.node.rotation = Vector3(0, held.facing, 0)
+			if _happenings.has(id):
+				_unfold(held, _happenings[id], share)
 		elif held.shows == RunView.PERCHED:
 			var host = _held.get(held.host)
 			if host != null:
@@ -80,6 +90,26 @@ func show_between(share: float, delta: float) -> void:
 				if host.shows != RunView.GROUND:
 					held.node.visible = host.node.visible and host.shows != RunView.HIDDEN
 				held.node.rotation = Vector3(0, host.facing + held.perch, 0)
+
+
+## Something is happening to it: it comes down from where it hung, knocks and rolls
+## to where it lies, or it jumps apart where it is. The simulation says how long this
+## takes and where it ends; only the way between is drawn here.
+func _unfold(held: Dictionary, happening: Dictionary, share: float) -> void:
+	var done: float = clampf(happening.share + share * STEP / happening.seconds, 0.0, 1.0)
+	if happening.from == null:
+		held.node.position.y += absf(sin(done * PI * 2.0)) * 0.22 * (1.0 - done)
+		held.node.rotation.z = sin(done * 38.0) * 0.2 * (1.0 - done)
+		return
+	var way: Vector2 = held.from - happening.from
+	var rolled: float = done * (2.0 - done)
+	held.node.position = _on_ground(happening.from + way * rolled)
+	if done < FALLING:
+		held.node.position.y += FALL_HEIGHT * (1.0 - pow(done / FALLING, 2.0))
+	else:
+		var after := (done - FALLING) / (1.0 - FALLING)
+		held.node.position.y += absf(sin(after * PI * 2.0)) * 0.35 * pow(1.0 - after, 2.0)
+	held.node.rotation = Vector3((1.0 - done) * way.length() * 4.0, held.facing, 0)
 
 
 ## Where he sits on this thing, or null.

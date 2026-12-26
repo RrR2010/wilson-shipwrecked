@@ -5,8 +5,20 @@
 	},
 	"weather": {"clear": "Tempo aberto", "rain": "Chuva", "storm": "Tempestade", "drought": "Seca"},
 	"needs": {"hunger": "fome", "thirst": "sede", "energy": "cansaço", "comfort": "desconforto", "stimulation": "tédio"},
-	"emotions": {"fear": "medo", "anger": "raiva", "frustration": "frustração", "joy": "alegria", "sadness": "tristeza", "longing": "saudade", "confusion": "confusão"},
+	"emotions": {"fear": "medo", "anger": "raiva", "frustration": "frustração", "joy": "alegria", "sadness": "tristeza", "longing": "saudade", "surprise": "surpresa", "wonder": "encanto", "serenity": "calma", "confusion": "confusão"},
 	"places": {"beach": "Praia da Chegada", "grove": "Coqueiral", "spring_wood": "Mata da Nascente", "rocky_coast": "Costa das Pedras", "cave_mouth": "Boca da Gruta"},
+	"purposes": {
+		"need:thirst": "Quer beber", "need:hunger": "Quer comer", "need:energy": "Quer descansar", "need:comfort": "Quer conforto", "need:stimulation": "Quer se distrair",
+		"find_out": "Quer descobrir", "explore": "Quer explorar", "search": "Está procurando", "have_fun": "Quer se divertir", "build": "Quer construir",
+		"leisure": "Só passeando", "fond": "Gosta disso", "idea": "Teve uma ideia",
+		"emotion:fear": "Está com medo", "emotion:anger": "Está com raiva", "emotion:frustration": "Precisa desabafar", "emotion:joy": "Está feliz", "emotion:longing": "Sente saudade",
+		"emotion:surprise": "Quer entender o que houve", "emotion:wonder": "Quer ver melhor", "emotion:serenity": "Está em paz"
+	},
+	"moments": {
+		"watch": "Esperando para ver", "look": "Vendo o que deu", "look_around": "Olhando em volta",
+		"surprise": "Levou um susto!", "wonder": "Descobriu uma coisa!", "serenity": "Em paz", "joy": "Comemorando!", "frustration": "Que frustração...",
+		"anger": "Com raiva!", "fear": "Com medo!", "sadness": "Triste", "longing": "Com saudade"
+	},
 	"reasons": {
 		"bodily_need": "alivia o que o corpo pede",
 		"bodily_need:*": "alivia: {need}",
@@ -19,6 +31,9 @@
 		"emotion": "por causa do que sente",
 		"emotion:*": "por causa do que sente: {emotion}",
 		"suggestion": "uma ideia que lhe veio",
+		"liking:leisure": "nada o apressa",
+		"thread": "continua no assunto",
+		"thread:nearby": "já está por perto",
 		"window": "é agora ou nunca",
 		"effort": "dá trabalho",
 		"danger": "pode dar errado"
@@ -29,7 +44,7 @@
 		"drive_in": "Fincar", "spread": "Estender", "lash": "Amarrar", "set_out": "Arrumar", "raise": "Erguer", "fix": "Firmar", "lay_first": "Forrar",
 		"lay_over": "Cobrir", "knot_first": "Dar o primeiro nó", "knot_on": "Dar um nó", "set_down": "Pôr no chão", "set_in": "Encaixar", "hang_first": "Pendurar",
 		"hang_on": "Pendurar", "chase": "Correr atrás", "shout_at": "Gritar", "shout_at_sky": "Gritar para o céu", "dance_at": "Dançar", "look_closer": "Olhar de perto",
-		"gaze_at": "Contemplar", "snatch": "Roubar", "nibble": "Mordiscar", "haft": "Encabar", "chop": "Cortar", "sit": "Sentar",
+		"gaze_at": "Contemplar", "snatch": "Roubar", "nibble": "Mordiscar", "haft": "Encabar", "chop": "Cortar", "sit": "Sentar", "put_down": "Largar", "stroll": "Passear", "look_at_sea": "Olhar o mar", "look_at_sky": "Olhar o céu", "admire": "Admirar",
 		"go_look": "Explorar", "search_place": "Procurar", "idle": "À toa", "keep_away": "Manter distância", "work_on": "Trabalhar"
 	},
 	"things": {

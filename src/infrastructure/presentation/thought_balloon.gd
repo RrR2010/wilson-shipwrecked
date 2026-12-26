@@ -64,6 +64,9 @@ func show_thought(record: Dictionary) -> void:
 				place.ring = place.spot == null
 			else:
 				place.picture = _library.drawn(item.family, item.key)
+		# What he wants and how he goes about it may be one picture: once is enough.
+		if place.picture != null and item.place == "intent" and places.any(func(shown): return shown.picture == place.picture):
+			continue
 		places.append(place)
 	_thought_id = record["thought_id"]
 	_mode = record["mode"]

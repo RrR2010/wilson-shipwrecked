@@ -48,6 +48,9 @@ var plan
 ## The view drawn towards, and the one it comes from.
 var view: Dictionary = {}
 var before: Dictionary = {}
+## The one of the two whose thought, act and things show: what the later one holds is
+## not yet seen until the way to it is over.
+var _standing: Dictionary = {}
 ## Seconds of the simulation shown of the way between them.
 var _shown := 0.0
 var _task := -1
@@ -92,6 +95,7 @@ func _start() -> String:
 	var studio := Studio.new(content.value, library)
 	add_child(studio)
 	look = Look.new(JSON.parse_string(FileAccess.get_file_as_string(look_path)), studio)
+	studio.look = look
 	words = Words.new(JSON.parse_string(FileAccess.get_file_as_string(words_path)))
 	_light()
 	var ground := Ground.new()
@@ -99,7 +103,7 @@ func _start() -> String:
 	ground.build(plan, look)
 	add_child(figure)
 	add_child(things)
-	things.build(look, plan, figure.hand)
+	things.build(look, plan, figure.hands)
 	add_child(panel)
 	panel.build(words, library, studio, run.owners.drives.need_ids())
 	panel.speed_asked.connect(set_speed)
@@ -107,7 +111,7 @@ func _start() -> String:
 	panel.everything_asked.connect(func(): eye.show_everything())
 	view = RunView.of(run, {})
 	before = view
-	_show_view()
+	_stand(view)
 	var bounds := Rect2(plan.outline[0], Vector2.ZERO)
 	for point in plan.outline:
 		bounds = bounds.expand(point)
@@ -169,26 +173,29 @@ func _take_next(wait := false) -> bool:
 	before = view
 	view = _next
 	_next = {}
-	_show_view()
+	_stand(before)
 	return true
 
 
-func _show_view() -> void:
-	things.show_view(view)
-	panel.show_view(view, _name)
+func _stand(state: Dictionary) -> void:
+	_standing = state
+	things.show_view(state, view)
+	panel.show_view(state, _name)
 
 
 ## The words for {"thing" or "place": id} of the view.
 func _name(about: Dictionary) -> String:
 	if about.has("place"):
 		return words.of("places", about.place)
-	var thing = view.things.get(about.thing)
+	var thing = _standing.things.get(about.thing)
 	return "" if thing == null else words.of("things", thing.kind)
 
 
 func _draw_between(share: float, delta: float) -> void:
+	if share >= 1.0 and not is_same(_standing, view):
+		_stand(view)
 	# The things are still while time is.
-	things.show_between(share, delta * speed)
+	things.show_between(0.0 if is_same(_standing, view) else share, delta * speed)
 	var at: Vector2 = view.at
 	var heading := Vector2.ZERO
 	var pace := 0.0
@@ -199,15 +206,16 @@ func _draw_between(share: float, delta: float) -> void:
 		pace = found[2]
 	var pose: StringName = &"stand"
 	var stands := _on_ground(at)
-	if not view.doing.is_empty() and share > 0.0:
-		pose = StringName(look.data["poses"].get(view.doing.act, "use"))
-		var target = things.point_of(view.doing.target)
+	var busy: Dictionary = _standing.doing if not _standing.doing.is_empty() else _standing.moment
+	if not busy.is_empty() and pace == 0.0:
+		pose = StringName(look.data["poses"].get(busy.act, "use") if busy.has("act") else look.data["moments"].get(busy.kind, "stand"))
+		var target = things.point_of(busy.target)
 		if target != null and target.distance_to(at) > 0.05:
 			heading = target - at
-		var seat = things.seat_of(view.doing.target) if pose == &"sit" else null
+		var seat = things.seat_of(busy.target) if pose == &"sit" else null
 		if seat != null:
 			stands = seat - Vector3(0, 0.36, 0)
-			heading = Vector2.from_angle(PI * 0.5 - things.facing_of(view.doing.target))
+			heading = Vector2.from_angle(PI * 0.5 - things.facing_of(busy.target))
 	var jump := figure.position.distance_to(stands)
 	figure.position = stands if jump > 4.0 or pace > 0.0 else figure.position.lerp(stands, 1.0 - exp(-9.0 * delta))
 	figure.show_as(pose, heading, pace, delta * maxf(speed, 0.0))

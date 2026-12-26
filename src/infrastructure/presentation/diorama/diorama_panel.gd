@@ -74,17 +74,28 @@ func show_view(view: Dictionary, names: Callable) -> void:
 		_words.of("weather", String(view.weather)),
 		"%d:%02d" % [int(view.seconds) / 60, int(view.seconds) % 60],
 	]
-	var why: Dictionary = view.why
+	# While something holds him, that is what there is to tell.
+	var why: Dictionary = view.why if view.moment.is_empty() else {"moment": view.moment}
 	var told := JSON.stringify(why)
 	if told == _shown:
 		return
 	_shown = told
 	for line in _lines.get_children():
 		line.queue_free()
+	if why.has("moment"):
+		_lines.add_child(_line(_words.of("moments", why.moment.kind), 24))
+		var about: String = names.call({"thing": why.moment.target}) if why.moment.target != "" else ""
+		if about != "":
+			_lines.add_child(_line(about.capitalize() if about.length() < 2 else about[0].to_upper() + about.substr(1), 18))
+		return
 	if why.is_empty():
 		_lines.add_child(_line(_words.of("panel", "idle"), 20))
 		return
-	_lines.add_child(_line(_told(why, names), 20))
+	if why.get("purpose", "") != "":
+		_lines.add_child(_line(_words.purpose(why.purpose), 24))
+		_lines.add_child(_line(_told(why, names), 18))
+	else:
+		_lines.add_child(_line(_told(why, names), 20))
 	if not why.reasons.is_empty():
 		_lines.add_child(_line(_words.of("panel", "why"), 13))
 	for reason in why.reasons:

@@ -5,6 +5,8 @@ extends SceneTree
 ## It plays the run for so long without drawing it, waits for a moment with a thought
 ## and reasons to show, and saves the whole map, the view that follows him, that view
 ## turned, and one through what stands before him.
+## With `--moments=<seconds>` it instead goes on to that time and takes one near picture
+## of each kind of moment and purpose it meets.
 
 const SIZE := Vector2i(1600, 900)
 
@@ -41,6 +43,10 @@ func _take(options: Dictionary) -> void:
 		if not _scene.view.thought.is_empty() and _scene.view.why.get("reasons", []).size() > 1 and _scene.view.doing.is_empty():
 			break
 		_scene.step_now()
+	if options.has("moments"):
+		await _moments(options)
+		quit(0)
+		return
 	print("at %.1f s: %s" % [_scene.view.seconds, _scene.view.why])
 	var eye = _scene.eye
 	await _shot(options.out, "follow")
@@ -57,6 +63,26 @@ func _take(options: Dictionary) -> void:
 	eye.show_everything()
 	await _shot(options.out, "whole_map")
 	quit(0)
+
+
+## One near picture of each kind of moment and purpose met until `--moments` seconds.
+func _moments(options: Dictionary) -> void:
+	var seen := {}
+	_scene.eye.lens = 26.0
+	_scene.eye.height = 9.0
+	while _scene.view.seconds < float(options.moments):
+		_scene.step_now()
+		var state: Dictionary = _scene.view
+		var what: String = "moment_" + state.moment.kind if not state.moment.is_empty() \
+				else ("purpose_" + state.why.get("purpose", "") if state.thought.has("purpose") else "")
+		if state.happenings.size() > 0 and not seen.has("happening"):
+			what = "happening"
+		if what == "" or what == "purpose_" or seen.has(what):
+			continue
+		seen[what] = true
+		for eased in 10:
+			_scene._draw_between(1.0, 0.05)
+		await _shot(options.out, what.validate_filename().replace(":", "_"))
 
 
 func _shot(folder: String, name: String) -> void:

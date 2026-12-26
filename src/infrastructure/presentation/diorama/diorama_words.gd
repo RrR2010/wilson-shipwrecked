@@ -28,5 +28,10 @@ func reason(record: Dictionary) -> String:
 	return of("reasons", record.term)
 
 
+## What he is after (Purpose), in words.
+func purpose(id: String) -> String:
+	return of("purposes", id)
+
+
 func _named(family: String, id: String) -> String:
 	return _data[family].get(id, "")
