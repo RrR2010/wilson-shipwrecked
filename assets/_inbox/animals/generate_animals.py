@@ -47,7 +47,7 @@ def linear(code: str) -> tuple[float, float, float]:
 
 # Slot name (":variant" keeps the slot name and changes the colour) -> (colour, roughness).
 land.MATERIALS.update({key: (linear(code), rough) for key, code, rough in (
-    ("mat_feather", "#E8553F", 0.8), ("mat_feather_blue", "#2468C8", 0.75), ("mat_feather_yellow", "#F7C22E", 0.7),
+    ("mat_feather", "#4FAF45", 0.8), ("mat_feather_wing", "#2E7D4F", 0.75), ("mat_feather_yellow", "#F7C22E", 0.7),
     ("mat_dark", "#211A18", 0.55), ("mat_eye", "#F7F3E6", 0.45), ("mat_feather:white", "#EEF0EA", 0.8),
     ("mat_feather_gray", "#7F8E99", 0.8), ("mat_beak", "#F2AE1F", 0.6), ("mat_shell:crab", "#D9482B", 0.6),
     ("mat_shell_light", "#F4A15D", 0.6))})
@@ -273,31 +273,31 @@ def wings(rng: Random, shoulder: Vector, out: float, span: float, chord: float, 
 
 
 def gerald() -> list[Part]:
-    """Lanky coral parrot: huge head and hooked beak, floppy yellow crest, one lid lower than the other."""
+    """Lanky green parrot: huge head and hooked beak, floppy yellow crest, one lid lower than the other."""
     rng = Random("gerald")
-    red, blue, yellow = "mat_feather", "mat_feather_blue", "mat_feather_yellow"
+    body_colour, wing, yellow = "mat_feather", "mat_feather_wing", "mat_feather_yellow"
     chest = Vector((0, -0.005, 0.168))
-    body = blob(rng, chest, (0.080, 0.112, 0.082), red, 48, 0.07, 38)
+    body = blob(rng, chest, (0.080, 0.112, 0.082), body_colour, 48, 0.07, 38)
     # Ruffled bib and a few feathers that never lie down.
     for x, y, z, length in ((-0.035, 0.075, 0.185, 0.055), (0.0, 0.086, 0.180, 0.070), (0.037, 0.074, 0.188, 0.050),
                             (-0.018, 0.078, 0.150, 0.045), (0.022, 0.076, 0.146, 0.050)):
-        body.add(feather(Vector((x, y - 0.012, z + 0.010)), Vector((x * 1.15, y - 0.004, z - length)), 0.040, Y, red))
-    body.add(feather(Vector((0.02, -0.06, 0.225)), Vector((0.045, -0.125, 0.268)), 0.024, Z, red))
+        body.add(feather(Vector((x, y - 0.012, z + 0.010)), Vector((x * 1.15, y - 0.004, z - length)), 0.040, Y, body_colour))
+    body.add(feather(Vector((0.02, -0.06, 0.225)), Vector((0.045, -0.125, 0.268)), 0.024, Z, body_colour))
     neck = Vector((0, 0.040, 0.228))
     skull = Vector((0, 0.072, 0.288))
-    head = merge(blob(rng, skull, (0.081, 0.078, 0.079), red, 50, 0.05),
-                 blob(rng, neck, (0.052, 0.050, 0.048), red, 20))
+    head = merge(blob(rng, skull, (0.081, 0.078, 0.079), body_colour, 50, 0.05),
+                 blob(rng, neck, (0.052, 0.050, 0.048), body_colour, 20))
     # Cheek tufts sweep back from under the eyes.
     for side in (1, -1):
         for dz, length in ((0.0, 0.062), (-0.024, 0.048)):
             start = skull + Vector((side * 0.060, 0.012, -0.030 + dz))
-            head.add(feather(start, start + Vector((side * 0.030, -length, -0.016)), 0.028, Vector((side, 0, 0)), red))
+            head.add(feather(start, start + Vector((side * 0.030, -length, -0.016)), 0.028, Vector((side, 0, 0)), body_colour))
     parts = [Part("body", body, pivot=Vector((0, -0.01, 0.125))),
              Part("PART_HEAD", head, parent="body", pivot=neck, extras=ball((-30, 35), (-70, 70), (-30, 30)))]
     # Eyes: big, half sly; the left lid sits higher than the right one.
     for side, suffix, rest_deg, roll in ((1, "R", 110, 10), (-1, "L", 126, -16)):
         parts += eye("PART_HEAD", suffix, skull + Vector((side * 0.047, 0.051, 0.020)),
-                     Vector((side * 0.52, 0.85, 0.02)), 0.033, "mat_eye", red, rest_deg, side * roll,
+                     Vector((side * 0.52, 0.85, 0.02)), 0.033, "mat_eye", body_colour, rest_deg, side * roll,
                      Vector((side * 0.30, 0.95, -0.10)))
     # Hooked upper beak: one tube bending down, with a dark tip.
     path = [Vector((0, y, z)) for y, z in ((0.122, 0.272), (0.158, 0.281), (0.186, 0.270), (0.199, 0.246),
@@ -313,31 +313,31 @@ def gerald() -> list[Part]:
                    extras=hinge(0, 40))]
     # Crest: three uneven yellow feathers, the last one bent sideways.
     root = skull + Vector((0, 0.010, 0.066))
-    crest = blob(rng, root, (0.018, 0.022, 0.016), red, 14)
+    crest = blob(rng, root, (0.018, 0.022, 0.016), body_colour, 14)
     for end, width in (((0.004, 0.004, 0.084), 0.030), ((-0.016, -0.050, 0.070), 0.034),
                        ((0.042, -0.078, 0.036), 0.028)):
         bend = root + Vector(end) * 0.6 + Vector((0, 0.016, 0))
         crest.add(feather(root, bend, width, Vector((0, 1, 0.3)), yellow))
         crest.add(feather(root.lerp(bend, 0.6), root + Vector(end), width * 0.75, Vector((0, 1, 0.3)), yellow))
     parts.append(Part("PART_CREST", crest, parent="PART_HEAD", pivot=root, basis=axes(-X), extras=hinge(-15, 40)))
-    # Tail: long blue and red feathers with yellow ends, unevenly worn.
+    # Tail: long wing and body_colour feathers with yellow ends, unevenly worn.
     stern = Vector((0, -0.078, 0.122))
-    tail = blob(rng, stern, (0.036, 0.036, 0.022), red, 18)
-    for x, end_y, end_z, mat in ((-0.050, -0.285, 0.052, red), (0.046, -0.305, 0.058, red),
-                                 (-0.014, -0.350, 0.040, blue), (0.012, -0.322, 0.050, blue)):
+    tail = blob(rng, stern, (0.036, 0.036, 0.022), body_colour, 18)
+    for x, end_y, end_z, mat in ((-0.050, -0.285, 0.052, body_colour), (0.046, -0.305, 0.058, body_colour),
+                                 (-0.014, -0.350, 0.040, wing), (0.012, -0.322, 0.050, wing)):
         end = Vector((x * 1.3, end_y, end_z))
         start = stern + Vector((x * 0.4, -0.004, rng.uniform(-0.006, 0.008)))
         tail.add(feather(start, start.lerp(end, 0.80), 0.046, Z, mat))
-        tail.add(feather(start.lerp(end, 0.66), end, 0.032, Z, yellow if mat == red else blue))
+        tail.add(feather(start.lerp(end, 0.66), end, 0.032, Z, yellow if mat == body_colour else wing))
     parts.append(Part("PART_TAIL", tail, parent="body", pivot=stern, basis=axes(-X), extras=hinge(-15, 40)))
-    parts += wings(rng, Vector((0.062, 0.022, 0.208)), 0.026, 0.40, 0.17, 0.230, 0.125, (blue, yellow, blue),
-                   (blue, yellow, blue))
+    parts += wings(rng, Vector((0.062, 0.022, 0.208)), 0.026, 0.40, 0.17, 0.230, 0.125, (wing, yellow, wing),
+                   (wing, yellow, wing))
     # Lanky legs: knobbly joint, turned feet with two toes forward and two back.
     for side, suffix, turn in ((1, "R", -8), (-1, "L", 14)):
         hip = Vector((side * 0.040, -0.008, 0.125))
         ankle = Vector((side * 0.058, -0.004, 0.022))
         knee = Vector((side * 0.047, 0.014, 0.068))
-        leg = merge(blob(rng, hip, (0.030, 0.030, 0.038), red, 18),
+        leg = merge(blob(rng, hip, (0.030, 0.030, 0.038), body_colour, 18),
                     tube([hip, knee, ankle, Vector((ankle.x, 0.002, 0.008))], [0.015, 0.010, 0.010, 0.011], 5,
                          ("mat_dark",)), blob(rng, knee, (0.015, 0.015, 0.015), "mat_dark", 12))
         spin = Matrix.Rotation(radians(side * turn), 3, "Z")
@@ -717,7 +717,7 @@ Brief: docs/art/briefs/BRIEF_LOTE_ANIMAIS.md and MODELING_CONVENTIONS.md section
 - Bird legs hang from the root, not from `body`, so a lean of the body keeps the feet planted.
 - `SOCKET_ATTACHMENT_01` of the birds is a child of `PART_HEAD`, between the two halves of the beak.
 - Crab: arm -> claw -> pincer on each side; six legs, one node each. The right claw is the big one.
-- Gerald uses 5 materials (coral, blue, yellow, white, dark): the brief's colours plus eye white and pupil do not fit in 4.
+- Gerald uses 5 materials (green, dark green, yellow, white, dark): the brief's colours plus eye white and pupil do not fit in 4.
 - Previews: lineups (colour and gray), the pose sheet, a profile close-up, a size sheet beside a 1.7 m figure
   and an eyelid sheet (shut, half, rest).
 """

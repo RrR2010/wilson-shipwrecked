@@ -5,7 +5,7 @@ Brief: docs/art/briefs/BRIEF_LOTE_ANIMAIS.md and MODELING_CONVENTIONS.md section
 
 | Asset | Triangles (folded) | X x Y x Z (m, folded) | Moving nodes | Materials |
 |---|---|---|---|---|
-| gerald | 2256 (+608 open wings) | 0.238 x 0.564 x 0.438 | 15 | mat_dark, mat_eye, mat_feather, mat_feather_blue, mat_feather_yellow |
+| gerald | 2256 (+608 open wings) | 0.238 x 0.564 x 0.438 | 15 | mat_dark, mat_eye, mat_feather, mat_feather_wing, mat_feather_yellow |
 | gull | 1818 (+608 open wings) | 0.226 x 0.550 x 0.350 | 14 | mat_beak, mat_dark, mat_feather, mat_feather_gray |
 | crab | 2086 (+0 open wings) | 0.398 x 0.332 x 0.184 | 18 | mat_dark, mat_eye, mat_shell, mat_shell_light |
 
@@ -21,7 +21,7 @@ Brief: docs/art/briefs/BRIEF_LOTE_ANIMAIS.md and MODELING_CONVENTIONS.md section
 | gerald: lids concentric with the eye | 0.0363/0.0396, 0.0363/0.0396 | OK |
 | gerald: GLB hierarchy and joint extras | 18 child nodes | OK |
 | gerald: anchors and sockets | SOCKET_ATTACHMENT_01, ANCHOR_SIT | OK |
-| gerald: materials, names and clean GLB | 5: mat_dark, mat_eye, mat_feather, mat_feather_blue, mat_feather_yellow | OK |
+| gerald: materials, names and clean GLB | 5: mat_dark, mat_eye, mat_feather, mat_feather_wing, mat_feather_yellow | OK |
 | gull: size within 15% of the brief | 0.226 x 0.550 x 0.350 | OK |
 | gull: origin at the middle of the ground contact | min z 0.0000, centre (+0.0000, +0.0000), 8 contact vertices | OK |
 | gull: every mesh closed, outward, no degenerate triangle | 15 meshes | OK |
@@ -52,6 +52,6 @@ Brief: docs/art/briefs/BRIEF_LOTE_ANIMAIS.md and MODELING_CONVENTIONS.md section
 - Bird legs hang from the root, not from `body`, so a lean of the body keeps the feet planted.
 - `SOCKET_ATTACHMENT_01` of the birds is a child of `PART_HEAD`, between the two halves of the beak.
 - Crab: arm -> claw -> pincer on each side; six legs, one node each. The right claw is the big one.
-- Gerald uses 5 materials (coral, blue, yellow, white, dark): the brief's colours plus eye white and pupil do not fit in 4.
+- Gerald uses 5 materials (green, dark green, yellow, white, dark): the brief's colours plus eye white and pupil do not fit in 4.
 - Previews: lineups (colour and gray), the pose sheet, a profile close-up, a size sheet beside a 1.7 m figure
   and an eyelid sheet (shut, half, rest).
