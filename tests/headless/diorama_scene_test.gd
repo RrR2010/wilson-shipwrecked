@@ -43,6 +43,7 @@ func _run() -> void:
 	_creatures_move_their_joints(scene)
 	await _the_balloon_shows_points_of_interest(scene)
 	_what_is_balanced_is_on_his_head(scene)
+	await _the_tuning_panel_keeps_the_mouse(scene)
 	await _time_obeys(scene)
 	scene.free()
 
@@ -198,6 +199,31 @@ func _what_is_balanced_is_on_his_head(scene) -> void:
 		scene.things.show_view(view, view)
 		_expect(scene.things.node_of(id).get_parent() != scene.figure.head_top, "%s: and back in his hand after" % act)
 	scene.things.show_view(scene.view, scene.view)
+
+
+## Hidden until asked for; over it the wheel does not zoom; what it tunes applies.
+func _the_tuning_panel_keeps_the_mouse(scene) -> void:
+	_expect(not scene.tuning.visible, "the panel is hidden until asked for")
+	scene.tuning.toggle()
+	await process_frame
+	await process_frame
+	var height: float = scene.eye.height
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = scene.tuning.panel.get_global_rect().get_center()
+	root.push_input(wheel)
+	await process_frame
+	_expect(scene.eye.height == height, "the wheel over the panel leaves the camera alone")
+	var away := wheel.duplicate()
+	away.position = Vector2(4, root.get_visible_rect().size.y * 0.5)
+	root.push_input(away)
+	await process_frame
+	_expect(scene.eye.height != height, "and elsewhere it zooms (the check above means something)")
+	scene.tunables.set_value("view_height", 12.0)
+	_expect(scene.eye.height == 12.0 and scene.eye.home_height == 12.0, "a tuned view applies at once")
+	scene.tunables.reset()
+	scene.tuning.toggle()
 
 
 func _height_seen(eye) -> float:

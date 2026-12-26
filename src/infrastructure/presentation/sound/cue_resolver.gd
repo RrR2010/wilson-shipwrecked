@@ -36,6 +36,9 @@ func cues(before: Dictionary, view: Dictionary, surface_at: Callable) -> Array:
 			if delay is String:
 				delay = _fall_left(view, event.thing)
 			var cue := _cue(_filled(recipe["groups"], event, surface), null if recipe.get("voice", false) else at, float(delay), recipe)
+			if recipe.has("long"):
+				cue["long"] = recipe["long"]
+				cue["about"] = "%s|%s" % [event.event, view.get("things", {}).get(event.thing, {}).get("kind", "")]
 			if cue.voice and recipe.has("fits"):
 				cue.kind = ACT
 				cue["fits"] = recipe["fits"]
@@ -64,6 +67,7 @@ func _voiced(cues: Array, before: Dictionary, view: Dictionary) -> void:
 	if felt != "":
 		var acts := cues.filter(func(cue): return cue.kind == ACT)
 		for cue in acts:
+			cue["strength"] = _strength(view, felt)
 			# What he is seen doing is heard when it can carry what he is seen to feel.
 			if cue.fits.has(felt):
 				cue.tone = felt
@@ -76,6 +80,10 @@ func _voiced(cues: Array, before: Dictionary, view: Dictionary) -> void:
 			cue.voice = true
 			cue.kind = REACTION
 			cue.tone = felt
+			if recipe.has("long") and not remembered:
+				cue["long"] = recipe["long"]
+				cue["about"] = "%s|%s" % [felt, view.get("feelings", {}).get(felt, {}).get("about", "")]
+				cue["strength"] = _strength(view, felt)
 			if remembered:
 				cue.db += float(_look.get("remembered_db", 0.0))
 			cues.append(cue)
@@ -87,6 +95,11 @@ func _voiced(cues: Array, before: Dictionary, view: Dictionary) -> void:
 		cue.voice = true
 		cue.kind = QUIET
 		cues.append(cue)
+
+
+## How strongly the feeling was raised, or 0 when only the balloon tells of it.
+static func _strength(view: Dictionary, felt: String) -> float:
+	return float(view.get("feelings", {}).get(felt, {}).get("strength", 0.0))
 
 
 ## What he is quietly looking at or about, or "".

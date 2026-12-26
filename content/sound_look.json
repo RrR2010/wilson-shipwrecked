@@ -1,6 +1,7 @@
 {
 	"audio_folder": "wilson-shipwrecked-audio",
 	"manifests": ["assets/game/manifest.json", "assets/audio/manifest.json"],
+	"mix": {"master": 0.0, "rain": 0.0, "thunder": 0.0, "sea": 0.0, "leaves": 0.0, "animals": 0.0, "spring": 0.0},
 	"buses": {"World": 0.0, "Voice": -1.0, "Ambience": -4.0},
 	"paused_ambience_db": -8.0,
 	"listener": {"unit_size": 9.0, "max_distance": 60.0, "layer_unit_size": 16.0, "layer_max_distance": 120.0, "lift": 0.35, "lift_max": 12.0},
@@ -16,7 +17,7 @@
 		"rock": {"step": ["step_rock"], "hit": ["hit_sand"]},
 		"cliff": {"step": ["step_rock"], "hit": ["hit_sand"]}
 	},
-	"step": {"db": 0.0, "pitch": 0.08, "gap": 0.22},
+	"step": {"db": -10.0, "pitch": 0.08, "gap": 0.22},
 	"events": {
 		"ate": [{"groups": ["eat_crunch"]}, {"groups": ["voice_satisfied_short"], "voice": true, "delay": 1.0, "chance": 0.5}],
 		"nibbled": [{"groups": ["eat_crunch"], "db": -6.0}],
@@ -38,40 +39,42 @@
 		"lashed_on": [{"groups": ["fall_rustle"], "db": -8.0}],
 		"did_not_stay": [{"groups": ["fall_rustle"]}, {"groups": ["voice_frustrated_short"], "voice": true, "delay": 0.6, "chance": 0.7}],
 		"set_out_done": [{"groups": ["voice_satisfied_short"], "voice": true, "chance": 0.6}],
-		"talked": [{"groups": ["voice_curious_aloud", "voice_joy_aloud"], "voice": true, "fits": ["joy", "wonder", "serenity"]}],
-		"shouted": [{"groups": ["voice_frustrated_aloud"], "voice": true, "fits": ["anger", "frustration", "fear"]}],
-		"cheered": [{"groups": ["voice_joy_short", "voice_joy_aloud"], "voice": true, "fits": ["joy", "wonder", "serenity", "surprise"]}]
+		"talked": [{"groups": ["voice_curious_short", "voice_joy_short"], "long": ["voice_curious_aloud", "voice_joy_aloud"], "voice": true, "fits": ["joy", "wonder", "serenity"]}],
+		"shouted": [{"groups": ["voice_frustrated_short"], "long": ["voice_frustrated_aloud"], "voice": true, "fits": ["anger", "frustration", "fear"]}],
+		"cheered": [{"groups": ["voice_joy_short"], "long": ["voice_joy_aloud"], "voice": true, "fits": ["joy", "wonder", "serenity", "surprise"]}]
 	},
 	"reactions": {
-		"joy": {"groups": ["voice_joy_short"]},
-		"anger": {"groups": ["voice_frustrated_short"]},
-		"frustration": {"groups": ["voice_frustrated_short"]},
-		"surprise": {"groups": ["voice_surprise_short"]},
-		"fear": {"groups": ["voice_surprise_short"]},
-		"wonder": {"groups": ["voice_curious_short"]},
+		"joy": {"groups": ["voice_joy_short"], "long": ["voice_joy_aloud"]},
+		"anger": {"groups": ["voice_frustrated_short"], "long": ["voice_frustrated_aloud"]},
+		"frustration": {"groups": ["voice_frustrated_short"], "long": ["voice_frustrated_aloud"]},
+		"surprise": {"groups": ["voice_surprise_short"], "long": ["voice_surprise_aloud"]},
+		"fear": {"groups": ["voice_surprise_short"], "long": ["voice_fear_aloud"]},
+		"wonder": {"groups": ["voice_curious_short"], "long": ["voice_curious_aloud"]},
 		"confusion": {"groups": ["voice_curious_short"]},
-		"serenity": {"groups": ["voice_satisfied_short"]},
-		"sadness": {"groups": ["voice_sad_short"]},
-		"longing": {"groups": ["voice_longing_short", "voice_sad_short"]}
+		"serenity": {"groups": ["voice_satisfied_short"], "long": ["voice_satisfied_aloud"]},
+		"sadness": {"groups": ["voice_sad_short"], "long": ["voice_sad_aloud"]},
+		"longing": {"groups": ["voice_longing_short", "voice_sad_short"], "long": ["voice_sad_aloud"]}
 	},
+	"weight": {"long_from": 0.75, "first_from": 0.55, "long_gap": 45.0},
 	"remembered_db": -4.0,
 	"repeat_gap": 6.0,
 	"voice_gap": 7.0,
-	"thinking_aloud": {"groups": ["voice_neutral_aloud", "voice_curious_aloud"], "chance": 0.5, "gap": 240.0},
+	"thinking_aloud": {"groups": ["voice_neutral_short", "voice_curious_short"], "chance": 0.5, "gap": 240.0},
 	"quiet": {
 		"moments": ["look", "look_around", "watch"],
 		"acts": ["look_at_sea", "look_at_sky", "admire", "gaze_at", "look_closer", "look_into"],
-		"groups": ["voice_neutral_aloud", "voice_curious_aloud"],
+		"groups": ["voice_neutral_short", "voice_curious_short"],
 		"chance": 0.6, "gap": 30.0, "db": -9.0
 	},
 	"layers": [
-		{"groups": ["amb_surf_near"], "at": "shore", "db": -1.0},
-		{"groups": ["amb_leaves"], "patches": ["grove", "forest"], "db": -4.0},
-		{"groups": ["amb_forest_life"], "patches": ["forest"], "daylight": ["day"], "not_weather": ["rain", "storm"], "db": -4.0},
-		{"groups": ["spring_water"], "kind": "spring", "by_quantity": true, "db": -2.0},
-		{"groups": ["rain_leaves"], "weather": ["rain", "storm"], "db": -8.0}
+		{"groups": ["amb_surf_near"], "category": "sea", "at": "shore", "db": -1.0},
+		{"groups": ["amb_leaves"], "category": "leaves", "patches": ["grove", "forest"], "db": -4.0},
+		{"groups": ["amb_forest_life"], "category": "animals", "patches": ["forest"], "daylight": ["day"], "not_weather": ["rain", "storm"], "db": -4.0},
+		{"groups": ["spring_water"], "category": "spring", "kind": "spring", "by_quantity": true, "db": -2.0},
+		{"groups": ["rain_leaves"], "category": "rain", "weather": ["rain", "storm"], "db": 0.0},
+		{"id": "rain_body", "groups": ["rain_heavy", "rain_leaves"], "category": "rain", "pitch": 0.65, "weather": ["rain", "storm"], "db": -2.0}
 	],
 	"now_and_then": [
-		{"groups": ["thunder_far"], "weather": ["storm"], "every": [12.0, 30.0], "db": -2.0}
+		{"groups": ["thunder_far"], "category": "thunder", "weather": ["storm"], "every": [12.0, 30.0], "db": -2.0}
 	]
 }

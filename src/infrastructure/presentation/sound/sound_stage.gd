@@ -40,6 +40,9 @@ var _tone := ""
 var _kind: StringName = &""
 var _voice_until := 0.0
 var _quiet_free := 0.0
+## What he has already voiced a feeling or an act about, and when a long line last went.
+var _known_about: Dictionary = {}
+var _long_at := -1000.0
 ## feeling -> when it was last voiced.
 var _voiced_at: Dictionary = {}
 ## The groups voiced, in order; for tests.
@@ -109,6 +112,7 @@ func hear(before: Dictionary, view: Dictionary) -> void:
 	_view = view
 	var cues: Array = resolver.cues(before, view, _surface_at)
 	for cue in cues:
+		_weigh(cue)
 		if _draw.randf() <= cue.chance:
 			_waiting.append(cue)
 	var aloud: Dictionary = _look.get("thinking_aloud", {})
@@ -117,6 +121,29 @@ func hear(before: Dictionary, view: Dictionary) -> void:
 		_aloud_free = _clock + float(aloud["gap"])
 		if _draw.randf() <= float(aloud["chance"]):
 			_waiting.append({"groups": aloud["groups"], "at": null, "delay": 0.0, "voice": true, "chance": 1.0, "db": -3.0, "kind": Resolver.QUIET, "tone": ""})
+
+
+## Read after the data it was built from has changed: levels apply at once.
+func retune() -> void:
+	for bus in _look.get("buses", {}):
+		var index := AudioServer.get_bus_index(bus)
+		if index >= 0:
+			AudioServer.set_bus_volume_db(index, float(_look["buses"][bus]))
+	_apply()
+
+
+## A long line is for what weighs: a feeling raised very strongly, or a fairly strong
+## one the first time he has it about such a thing; an act, the first time.
+func _weigh(cue: Dictionary) -> void:
+	if not cue.has("long"):
+		return
+	var weight: Dictionary = _look.get("weight", {})
+	var first: bool = not _known_about.has(cue.about)
+	_known_about[cue.about] = true
+	var strength: float = cue.get("strength", 0.0)
+	if cue.kind == Resolver.ACT:
+		strength = maxf(strength, float(weight.get("first_from", 1.0)))
+	cue["big"] = strength >= float(weight.get("long_from", 1.0)) or (first and strength >= float(weight.get("first_from", 1.0)))
 
 
 func footfall(point: Vector2) -> void:
@@ -156,7 +183,7 @@ func advance(delta: float, speed: float, focus: Vector3, height: float, turn: fl
 				var group: String = bank.first(held.rule["groups"])
 				if group != "":
 					held.player.stream = bank.stream(group, _pick(group))
-					held.player.volume_db = float(held.rule.get("db", 0.0))
+					held.player.volume_db = float(held.rule.get("db", 0.0)) + _offset(held.rule)
 					held.player.play()
 
 
@@ -187,15 +214,23 @@ static func emitter_for(places: PackedVector3Array, ears: Vector3) -> Vector3:
 func layer_levels(view: Dictionary) -> Dictionary:
 	var result := {}
 	for rule in _look.get("layers", []):
-		var level := float(rule.get("db", 0.0)) if Resolver.fits(rule, view) else SILENT
+		var level := float(rule.get("db", 0.0)) + _offset(rule) if Resolver.fits(rule, view) else SILENT
 		if level > SILENT and rule.has("kind"):
 			var best := 0.0
 			for thing in view.get("things", {}).values():
 				if thing.kind == rule["kind"]:
 					best = maxf(best, clampf(float(thing.quantity), 0.0, 1.0) if rule.get("by_quantity", false) else 1.0)
 			level = SILENT if best <= 0.01 else level + linear_to_db(best)
-		result[rule["groups"][0]] = level
+		result[_name_of(rule)] = level
 	return result
+
+
+func _offset(rule: Dictionary) -> float:
+	return float(_look.get("mix", {}).get(rule.get("category", ""), 0.0))
+
+
+static func _name_of(rule: Dictionary) -> String:
+	return String(rule.get("id", rule["groups"][0]))
 
 
 ## A reaction or a sounding act is heard when it is seen: it cuts off what sounds like
@@ -210,7 +245,10 @@ func _say(cue: Dictionary) -> void:
 			return
 	elif sounding or _clock < _voice_free or (cue.kind == Resolver.QUIET and _clock < _quiet_free):
 		return
-	var group: String = bank.first(cue.groups)
+	var long: bool = cue.get("big", false) and _clock - _long_at >= float(_look.get("weight", {}).get("long_gap", 45.0))
+	var group: String = bank.first(cue["long"] + cue.groups if long else cue.groups)
+	if long and cue["long"].has(group):
+		_long_at = _clock
 	if group == "":
 		# A voice that says something else must not stand in for the missing one.
 		if shown and sounding and _tone != cue.tone:
@@ -287,6 +325,7 @@ func _layer(rule: Dictionary) -> Dictionary:
 		player = AudioStreamPlayer.new()
 		player.bus = &"Ambience"
 		add_child(player)
+	player.pitch_scale = float(rule.get("pitch", 1.0))
 	layer.player = player
 	return layer
 
@@ -294,7 +333,7 @@ func _layer(rule: Dictionary) -> Dictionary:
 func _sound_layer(layer: Dictionary, delta: float) -> void:
 	var rule: Dictionary = layer.rule
 	var player = layer.player
-	var wanted: float = layer_levels(_view).get(rule["groups"][0], SILENT) if not _view.is_empty() else SILENT
+	var wanted: float = layer_levels(_view).get(_name_of(rule), SILENT) if not _view.is_empty() else SILENT
 	layer.level = move_toward(layer.level, wanted, LAYER_FADE * delta)
 	if layer.level <= SILENT:
 		if player.playing:
@@ -337,7 +376,7 @@ func _pause(value: bool) -> void:
 func _apply() -> void:
 	var game := AudioServer.get_bus_index(&"Game")
 	AudioServer.set_bus_mute(game, muted or volume <= 0.0)
-	AudioServer.set_bus_volume_db(game, linear_to_db(maxf(volume, 0.001)))
+	AudioServer.set_bus_volume_db(game, linear_to_db(maxf(volume, 0.001)) + float(_look.get("mix", {}).get("master", 0.0)))
 	var layer := AudioServer.get_bus_index(&"Ambience")
 	if layer >= 0:
 		var held := float(_look.get("paused_ambience_db", -8.0)) if _paused else 0.0

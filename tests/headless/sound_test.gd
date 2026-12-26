@@ -8,6 +8,7 @@ const Bank = preload("res://src/infrastructure/presentation/sound/sound_bank.gd"
 const Resolver = preload("res://src/infrastructure/presentation/sound/cue_resolver.gd")
 const Stage = preload("res://src/infrastructure/presentation/sound/sound_stage.gd")
 const GroundPlan = preload("res://src/infrastructure/spatial/ground_plan.gd")
+const Tunables = preload("res://src/infrastructure/presentation/tuning/tunables.gd")
 
 const FOLDER := "user://sound_test"
 
@@ -65,6 +66,8 @@ func _run() -> void:
 	_the_voice_follows_what_is_shown(resolver, look, surface)
 	_the_voice_is_the_shown_one(look, folder, surface)
 	_a_layer_moves_smoothly()
+	_long_lines_are_for_what_weighs(look, folder, surface)
+	_values_are_tuned_and_given_back()
 
 	var stage = Stage.new()
 	root.add_child(stage)
@@ -125,7 +128,7 @@ func _the_voice_follows_what_is_shown(resolver, look: Dictionary, surface: Calla
 	_expect(cues.size() == 1 and cues[0].tone == "joy", "no angry shout under a glad face: %s" % [cues])
 	var angry := {"at": Vector2.ZERO, "events": [shout], "moment": {"kind": "anger", "target": ""}}
 	cues = resolver.cues({}, angry, surface)
-	_expect(cues.size() == 1 and cues[0].groups == ["voice_frustrated_aloud"], "a shout carries the anger: %s" % [cues])
+	_expect(cues.size() == 1 and cues[0].groups == ["voice_frustrated_short"], "a shout carries the anger: %s" % [cues])
 	var looking := {"moment": {"kind": "look", "target": "a"}}
 	cues = resolver.cues({}, looking, surface)
 	_expect(cues.size() == 1 and cues[0].kind == Resolver.QUIET, "a quiet look murmurs")
@@ -149,6 +152,55 @@ func _the_voice_is_the_shown_one(look: Dictionary, folder: String, surface: Call
 		_expect(stage.spoken.slice(said).has(wanted) and stage.spoken[-1] == wanted, "%s is heard at once: %s" % [feeling, stage.spoken])
 		before = view
 	stage.free()
+
+
+## Long for a very strong feeling, or a fairly strong new one; short otherwise, and
+## two long ones never close together.
+func _long_lines_are_for_what_weighs(look: Dictionary, folder: String, surface: Callable) -> void:
+	var stage = Stage.new()
+	root.add_child(stage)
+	stage.build(look, folder, GroundPlan.read("res://content/first_island_ground.json"), surface)
+	stage.set_muted(false, false)
+	var calm := {"at": Vector2.ZERO, "weather": "clear", "daylight": "day", "things": {}, "events": [], "moment": {}, "thought": {}, "feelings": {}}
+	var said := func(strength: float, about: String, wait: float) -> String:
+		stage.advance(wait, 1.0, Vector3.ZERO, 17.0, 0.0)
+		var view := calm.merged({"moment": {"kind": "joy", "target": about}, "feelings": {"joy": {"strength": strength, "about": about}}}, true)
+		stage.hear(calm, view)
+		stage.advance(0.01, 1.0, Vector3.ZERO, 17.0, 0.0)
+		return stage.spoken[-1]
+	_expect(said.call(0.4, "a", 100.0) == "voice_joy_short", "a small joy is short, new as it is")
+	_expect(said.call(0.6, "b", 100.0) == "voice_joy_aloud", "a fairly strong new one is long")
+	_expect(said.call(0.6, "b", 100.0) == "voice_joy_short", "the same again is short")
+	_expect(said.call(0.9, "b", 100.0) == "voice_joy_aloud", "a very strong one is long")
+	_expect(said.call(0.9, "c", 10.0) == "voice_joy_short", "not two long ones close together")
+	stage.free()
+
+
+func _values_are_tuned_and_given_back() -> void:
+	var tunables = Tunables.new()
+	var data := {}
+	var definitions: Array = Tunables.read_definitions()
+	for definition in definitions:
+		if not data.has(definition.file):
+			data[definition.file] = JSON.parse_string(FileAccess.get_file_as_string("res://" + definition.file))
+			tunables.add_file(definition.file, data[definition.file], definitions)
+	_expect(tunables.items.size() == definitions.size(), "every tunable names a value there is")
+	for item in tunables.items:
+		_expect(item.default >= item.min and item.default <= item.max, "%s: its default is within its range" % item.id)
+	var file := "content/sound_look.json"
+	var before: float = data[file].step.db
+	tunables.set_value("footsteps", before - 3.0)
+	tunables.set_value("voice", 500.0)
+	_expect(data[file].step.db == before - 3.0, "a change is written where it is read from")
+	var text: Dictionary = JSON.parse_string(tunables.as_text())
+	_expect(text[file].step.db == before - 3.0 and text[file].buses.Voice == tunables.item("voice").max, "the text holds the blocks of the files: %s" % [text])
+	_expect(text[file].buses.has("World") and text[file].buses.has("Ambience"), "each block whole")
+	var saved := FOLDER + "/tuning.json"
+	_expect(tunables.save(saved), "it can be saved")
+	tunables.reset()
+	_expect(data[file].step.db == before, "and reset")
+	tunables.load_saved(saved)
+	_expect(data[file].step.db == before - 3.0, "and comes back")
 
 
 ## The one player of a layer never leaps across the listener as the camera moves.
@@ -178,7 +230,7 @@ func _make_folder() -> String:
 	var folder := ProjectSettings.globalize_path(FOLDER)
 	DirAccess.make_dir_recursive_absolute(folder.path_join("assets/game"))
 	var files: Array = []
-	for id in ["step_sand_01", "step_sand_02", "step_rock_01", "hit_sand_01", "amb_surf_near_01", "rain_leaves_01", "voice_joy_short_01", "voice_frustrated_short_01", "voice_frustrated_aloud_01", "voice_effort_short_01", "voice_curious_aloud_01"]:
+	for id in ["step_sand_01", "step_sand_02", "step_rock_01", "hit_sand_01", "amb_surf_near_01", "rain_leaves_01", "voice_joy_short_01", "voice_frustrated_short_01", "voice_frustrated_aloud_01", "voice_effort_short_01", "voice_curious_aloud_01", "voice_joy_aloud_01"]:
 		var wave := AudioStreamWAV.new()
 		wave.format = AudioStreamWAV.FORMAT_16_BITS
 		wave.mix_rate = 22050

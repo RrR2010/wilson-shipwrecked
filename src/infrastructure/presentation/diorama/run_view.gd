@@ -62,8 +62,24 @@ static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 		"known": known,
 		"daylight": &"" if owners.environment == null else owners.environment.daylight_phase,
 		"events": _events(run, committed),
+		"feelings": _feelings(owners.emotions),
 	}
 	return view
+
+
+## emotion -> {strength, about} of the freshest one of each: how strongly it was raised,
+## and about what kind of thing.
+static func _feelings(emotions) -> Dictionary:
+	var result := {}
+	var ages := {}
+	for state in [] if emotions == null else emotions.active():
+		var name := String(state.emotion)
+		if ages.has(name) and ages[name] <= state.age:
+			continue
+		ages[name] = state.age
+		var about := String(state.kind) if state.kind != &"" or state.subject == null else String(state.subject.sort_key())
+		result[name] = {"strength": state.peak, "about": about}
+	return result
 
 
 ## The thought about what he is after, with the place it takes him to: {id, known}.
