@@ -164,21 +164,24 @@ func _deliver(stimulus: Dictionary) -> void:
 ## specific, which comes first.
 func _applying(composition, stimulus_id: StringName, entity) -> Array:
 	var result: Array = []
+	var known = composition.reactions.get(stimulus_id)
+	if known == null:
+		return result
 	var groups := {}
-	for reaction in composition.reactions.get(stimulus_id, []):
+	for reaction in known:
 		if groups.has(reaction.rule.group) or not _in_state(reaction.rule, composition, entity):
 			continue
 		if reaction.rule.group != &"":
 			groups[reaction.rule.group] = true
 		result.append(reaction)
-	return _in_order(result)
+	return result if result.size() < 2 else _in_order(result)
 
 
 ## What ends the thing or makes it another comes after what only happens to it, and
 ## of several such, what gives most easily gives first.
 func _in_order(applying: Array) -> Array:
 	var turning: Array = applying.filter(func(reaction): return reaction.turns)
-	if turning.is_empty() or applying.size() == 1:
+	if turning.is_empty():
 		return applying
 	turning.sort_custom(func(a, b): return a.against < b.against if a.against != b.against else String(a.rule.id) < String(b.rule.id))
 	return applying.filter(func(reaction): return not reaction.turns) + turning
@@ -216,7 +219,11 @@ func _apply(use: Dictionary, stimulus: Dictionary, rule_id: StringName) -> void:
 		EffectDefinition.CHANGE_STATE:
 			_change(target, use.axis, use.axis.number_in(_entity(target)) + float(use.values[&"amount"]) * stimulus.strength)
 		EffectDefinition.REMOVE:
-			if not _commands.remove_subject(target, _changes).ok:
+			# Only the parts the rule is about go; what is left of the thing stays.
+			if use.results.is_empty():
+				if not _commands.remove_subject(target, _changes).ok:
+					return
+			elif not _commands.strip_subject(target, use.results, rule_id, _changes):
 				return
 		EffectDefinition.SPLIT, EffectDefinition.UNRELATE:
 			var lets_go: bool = use.values.get(&"releases_contents", true)
@@ -381,14 +388,19 @@ func _index_changed(kinds: Array, ends: Array) -> void:
 				reached[key] = _things[key].subject
 	var made := {}
 	for subject in kinds:
-		if not made.has(subject.key()):
-			made[subject.key()] = true
-			_index_thing(subject)
+		if made.has(subject.key()):
+			continue
+		made[subject.key()] = true
+		_index_thing(subject)
+		# What it lies on or in did not know it while it had no parts.
+		for relation in _relations.get_outgoing(subject):
+			if RelationTypes.has_trait(relation.relation_type.value, RelationType.TOUCHES):
+				reached[relation.object.key()] = relation.object
 	var pending: Array = reached.values()
 	while not pending.is_empty():
 		var holder = pending.pop_back()
-		for name in RelationTypes.with_trait(RelationType.TOUCHES) + RelationTypes.with_trait(RelationType.CONCEALS):
-			for relation in _relations.get_incoming(holder, DomainId.relation_type(name)):
+		for type_id in RelationTypes.ids_with_trait(RelationType.TOUCHES) + RelationTypes.ids_with_trait(RelationType.CONCEALS):
+			for relation in _relations.get_incoming(holder, type_id):
 				if not reached.has(relation.subject.key()):
 					reached[relation.subject.key()] = relation.subject
 					pending.append(relation.subject)
@@ -430,8 +442,8 @@ func _is_closed_in(subject) -> bool:
 	while not passed.has(subject.key()):
 		passed[subject.key()] = true
 		var holder = null
-		for name in RelationTypes.with_trait(RelationType.CONCEALS):
-			for relation in _relations.get_outgoing(subject, DomainId.relation_type(name)):
+		for type_id in RelationTypes.ids_with_trait(RelationType.CONCEALS):
+			for relation in _relations.get_outgoing(subject, type_id):
 				holder = relation.object
 		if holder == null:
 			return false

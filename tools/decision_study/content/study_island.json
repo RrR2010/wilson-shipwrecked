@@ -45,6 +45,7 @@
 		{"id": "found_nothing", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "split_open", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
 		{"id": "struck_hard", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"], "emits": [{"stimulus": "impact", "strength": 0.6, "to": "target"}]},
+		{"id": "struck", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"], "emits": [{"stimulus": "impact", "strength": 0.6, "to": "target"}]},
 		{"id": "attempt_missed", "perceptible_roles": ["actor", "target", "tool"], "modalities": ["vision"]},
 		{"id": "tapped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
@@ -257,6 +258,7 @@
 		{"id": "strike_default", "action": "strike", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [
 			{"id": "opened", "when": {"kind": "all_of", "children": [{"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5}, {"kind": "property_compare", "role": "target", "property": "breaks", "op": "==", "value": true}]}, "odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]}, "effects": [{"kind": "transform", "subject_role": "target", "trigger": "split"}], "event": "split_open"},
 			{"id": "struck", "when": {"kind": "all_of", "children": [{"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5}, {"kind": "has_capability", "role": "target", "capability": "brittle"}]}, "odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]}, "effects": [], "event": "struck_hard"},
+			{"id": "hit", "when": {"kind": "property_compare", "role": "tool", "property": "hardness", "op": ">=", "value": 0.5}, "odds": {"bias": 0.1, "terms": [{"role": "tool", "property": "hardness", "weight": 0.5}]}, "effects": [], "event": "struck"},
 			{"id": "nothing", "effects": [], "event": "attempt_missed"}
 		]},
 		{"id": "tap_default", "action": "tap", "duration": 1.0, "commit_fraction": 0.5, "event": "tapped", "effects": []},

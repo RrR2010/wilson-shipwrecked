@@ -908,7 +908,7 @@ Content declares rules under `growth` (#151). While a host qualifies, progress a
 
 ## Composition rules (World; headless)
 
-`InteractionReactor` carries out the rules of `DOMAIN_CATALOGS.md` §18. It decides; `DefaultWorldCommandPort` changes the World (`change_state`, `transfer_state`, `split_subject`, `become_subject`, `remove_subject`), within bounds and atomically.
+`InteractionReactor` carries out the rules of `DOMAIN_CATALOGS.md` §18. It decides; `DefaultWorldCommandPort` changes the World (`change_state`, `transfer_state`, `split_subject`, `become_subject`, `strip_subject`, `remove_subject`), within bounds and atomically.
 
 - **Two points in a step.** After the weather has advanced: the stimuli that waited, then the slow changes. After an act's outcome is committed (Wilson's or another actor's): what its events set off, in the same step and before perception.
 - **Chains.** What an effect or a newly entered band sets off waits for the next step, so a chain goes one link a step and can be watched. At most 32 stimuli are delivered in a step (`STIMULI_PER_STEP`); the rest wait in order and none is lost.

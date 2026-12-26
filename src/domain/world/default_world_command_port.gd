@@ -450,6 +450,16 @@ func split_subject(subject, results: Array, releases_contents: bool, rule_id: St
 		change_set.add(SemanticChange.type_change(subject))
 		_settled(opened, subject, held, change_set)
 		return true
+	return _part(subject, results, releases_contents, rule_id, held, change_set)
+
+
+## Takes some parts away from a thing, leaving what `results` lists (PieceBook). What
+## is in it stays there when what is left can hold it. False when nothing changes.
+func strip_subject(subject, results: Array, rule_id: StringName, change_set) -> bool:
+	return _part(subject, results, not _coming_apart.holds_things(results[0].type), rule_id, _slots_held(subject), change_set)
+
+
+func _part(subject, results: Array, releases_contents: bool, rule_id: StringName, held: Array, change_set) -> bool:
 	var where := {
 		"place": _property_schema_query.get_runtime_place(subject) if _assemblies == null else _assemblies.whereabouts(subject),
 		"point": _property_schema_query.get_runtime_point(subject) if _assemblies == null else _assemblies.whereabouts_point(subject),

@@ -11,6 +11,7 @@ const EffectivePropertyValueResolver = preload("res://src/domain/physical/effect
 ## What a thing must be able to do to keep anything off what it lies over.
 const KEEPS_OFF: StringName = &"keeps_off"
 
+var _keeps_off = DomainId.capability(KEEPS_OFF)
 var _world_query
 var _rules: Array
 var _property_values
@@ -45,7 +46,8 @@ func derive_for_target(target, exposure_kind: StringName) -> Array:
 				{"rule_id": rule.id, "relation_key": relation.key()}
 			))
 	result.append_array(_covers(target, exposure_kind))
-	result.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
+	if result.size() > 1:
+		result.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
 	return result
 
 
@@ -60,17 +62,17 @@ func _covers(target, exposure_kind: StringName) -> Array:
 	var passed := {}
 	while under != null and not passed.has(under.key()):
 		passed[under.key()] = true
-		for name in RelationTypes.with_trait(RelationType.SHELTERS):
-			for relation in _world_query.find_relations(DomainId.relation_type(name), null, under):
+		for type_id in RelationTypes.ids_with_trait(RelationType.SHELTERS):
+			for relation in _world_query.find_relations(type_id, null, under):
 				var cover = _world_query.composition_of(relation.subject)
-				if cover == null or not _world_query.has_authored_capability(relation.subject, DomainId.capability(KEEPS_OFF)):
+				if cover == null or not _world_query.has_authored_capability(relation.subject, _keeps_off):
 					continue
 				var beneath = _world_query.composition_of(under)
 				var reach: float = 1.0 if beneath == null else minf(1.0, cover.breadth() / beneath.breadth())
 				result.append(ProtectionProjection.new(relation.subject, target, exposure_kind, reach, cover.tightness(), {"relation_key": relation.key()}))
 		var holder = null
-		for name in RelationTypes.with_trait(RelationType.CONCEALS):
-			for relation in _world_query.find_relations(DomainId.relation_type(name), under):
+		for type_id in RelationTypes.ids_with_trait(RelationType.CONCEALS):
+			for relation in _world_query.find_relations(type_id, under):
 				holder = relation.object
 		under = holder
 	var sheltered: float = _world_query.roof_share(target, exposure_kind)

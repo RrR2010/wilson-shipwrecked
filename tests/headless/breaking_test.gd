@@ -36,6 +36,9 @@ func _run() -> void:
 	_what_does_not_break_does_not()
 	_a_save_in_the_middle_changes_nothing()
 	_what_is_known_of_contacts_is_never_stale()
+	_the_index_is_what_a_rebuild_gives()
+	_bits_join_the_heap_in_the_same_holder()
+	_a_blow_jolts_what_is_inside()
 	_a_new_breaking_material_is_one_entry()
 	_nonsense_does_not_load()
 	_completed = true
@@ -334,3 +337,111 @@ func _nonsense_does_not_load() -> void:
 	refused(_pack([thing("shard_of_glass_s", "chunk", "wood", "S")]), "shard_of_glass_s", "an object with the name of a piece")
 	refused(_pack([], {"effects": [{"id": "undo", "operation": "unrelate", "parameters": {"relation": {"default": "held_by"}}}],
 		"rules": [{"id": "undoing", "stimulus": "impact", "receiver": {"form": {"axis": "long"}}, "effects": [{"effect": "undo"}]}]}), "held_by", "loosening what nothing loosens yet")
+
+
+## Things described by parts and things that are not, moved, joined, parted, turned
+## into one another and ended at random: what is followed is what a rebuild finds.
+func _the_index_is_what_a_rebuild_gives() -> void:
+	var random := RandomNumberGenerator.new()
+	for run_seed in 12:
+		random.seed = run_seed
+		var kinds: Array = ["trunk", "jar", "rag", "map", "boulder", "crab_like"]
+		var placed := {}
+		for index in 14:
+			placed["t%02d" % index] = kinds[index % kinds.size()]
+		var run = start(_pack([{"id": "boulder"}, {"id": "crab_like", "categories": ["animal"]}]), placed)
+		if run == null:
+			return
+		if run_seed == 0:
+			relate(run, "t04", "on_top_of", "t00")
+		var reactor = run.runtime.world_advance.reactor
+		reactor._refresh_index()
+		if run_seed == 0:
+			run.owners.entities.transform(DomainId.entity(&"t04"), DomainId.entity_type(&"jar"), {}, null)
+			if not _index_holds(reactor, "a thing without parts that turns into one with parts"):
+				return
+		for change in 60:
+			var id := "t%02d" % random.randi_range(0, 13)
+			var other := "t%02d" % random.randi_range(0, 13)
+			var kind: int = random.randi_range(0, 4)
+			var done := ""
+			match kind:
+				0, 1:
+					var relation: String = ["on_top_of", "inside", "attached_to"][random.randi_range(0, 2)]
+					if id != other and run.owners.relations.get_outgoing(ref(id)).is_empty():
+						run.owners.relations.add_relation(WorldRelation.new(DomainId.relation_type(StringName(relation)), ref(id), ref(other)))
+						done = "%s %s %s" % [id, relation, other]
+				2:
+					var held: Array = run.owners.relations.relations()
+					if not held.is_empty():
+						run.owners.relations.remove_relation(held[random.randi_range(0, held.size() - 1)])
+						done = "a relation ends"
+				3:
+					var wanted: String = kinds[random.randi_range(0, kinds.size() - 1)]
+					run.owners.entities.transform(DomainId.entity(StringName(id)), DomainId.entity_type(StringName(wanted)), {}, null)
+					done = "%s becomes %s" % [id, wanted]
+				4:
+					if random.randf() < 0.1:
+						run.owners.entities.destroy(DomainId.entity(StringName(id)))
+						done = "%s ends" % id
+			# Now and then several changes are followed at once.
+			if random.randf() < 0.7 and not _index_holds(reactor, "seed %d change %d, %s" % [run_seed, change, done]):
+				return
+
+
+func _index_holds(reactor, label: String) -> bool:
+	reactor._refresh_index()
+	var followed := _index_text(reactor)
+	reactor._index_all()
+	var rebuilt := _index_text(reactor)
+	expect(followed == rebuilt, "%s: followed %s, rebuilt %s" % [label, followed, rebuilt])
+	return followed == rebuilt
+
+
+func _index_text(reactor) -> String:
+	var keys: Array = reactor._things.keys()
+	keys.sort_custom(func(a, b): return String(a) < String(b))
+	var things: Array = keys.map(func(key):
+		var thing: Dictionary = reactor._things[key]
+		return [key, thing.composition.get_instance_id(), thing.closed_in, thing.touching, thing.partners.map(func(other): return other.order), thing.group])
+	return str([things, reactor._groups.map(func(group): return group.map(func(thing): return thing.order))])
+
+
+func _bits_join_the_heap_in_the_same_holder() -> void:
+	for given in [["inside", false], ["inside", true], ["on_top_of", true]]:
+		var relation: String = given[0]
+		var beside: bool = given[1]
+		var placed := {"box": "trunk"}
+		for index in 12:
+			placed["in_%02d" % index] = "jar"
+			if beside:
+				placed["out_%02d" % index] = "jar"
+		var run = start(_pack(), placed)
+		if run == null:
+			return
+		for index in 12:
+			relate(run, "in_%02d" % index, relation, "box")
+		for id in placed:
+			if id != "box":
+				_hit(run, id)
+		advance(run, 10)
+		var heaps := {0: 0, 1: 0}
+		var count := {0: 0, 1: 0}
+		for id in _of(run):
+			if id == "box":
+				continue
+			var held: int = run.owners.relations.get_outgoing(ref(id)).size()
+			var quantity = _entity(run, id).quantity
+			heaps[held] += 0 if quantity == null else 1
+			count[held] += 1 if quantity == null else int(quantity)
+		expect_equal(heaps, {0: 1 if beside else 0, 1: 1}, "%s the box and beside it, one heap each" % relation)
+		expect_equal(count, {0: 36 if beside else 0, 1: 36}, "and every piece where its jar was")
+
+
+func _a_blow_jolts_what_is_inside() -> void:
+	var run = start(_pack(), {"t": "trunk", "j": "jar"})
+	relate(run, "j", "inside", "t")
+	_hit(run, "t", 0.45)
+	advance(run, 5)
+	expect_equal(_of(run, "trunk").size(), 1, "the trunk bears a light blow")
+	expect(_of(run, "jar").is_empty(), "and the jar in it does not")

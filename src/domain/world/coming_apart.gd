@@ -47,7 +47,7 @@ func split(subject, results: Array, releases_contents: bool, rule_id: StringName
 	var settled := false
 	for piece in pieces:
 		var state: Dictionary = _transformations.state_for(held, {}, piece.type, shares)
-		var heap = _heap_at(piece, where, subject)
+		var heap = _heap_at(piece, where, around, subject)
 		if heap != null:
 			_entities.change_quantity(heap.id, piece.quantity)
 			_pour_in(heap, piece.type, shares)
@@ -121,27 +121,43 @@ func _pieces(results: Array, where: Dictionary) -> Array:
 
 
 func _count_at(type_id, where: Dictionary) -> int:
-	return _entities.entities().filter(func(entity): return _is_at(entity, type_id, where)).size()
+	var count := 0
+	for entity in _entities.entities():
+		if _is_at(entity, type_id, where):
+			count += 1
+	return count
 
 
 func _is_at(entity, type_id, where: Dictionary) -> bool:
-	return entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.type_id.equals(type_id) and entity.place_id.equals(where.place)
+	return entity.type_id.value == type_id.value and entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.place_id.equals(where.place)
 
 
-## The loose heap in the place these bits join, or null: the nearest, where there are
-## points.
-func _heap_at(piece: Dictionary, where: Dictionary, but):
+## The heap these bits join, or null: one that lies in and on the same things, or as
+## loose, in the place; the nearest, where there are points.
+func _heap_at(piece: Dictionary, where: Dictionary, around: Array, but):
 	if piece.heap == null:
 		return null
 	var best = null
+	var wanted := _ends(around)
 	for entity in _entities.entities():
 		if not _is_at(entity, piece.heap, where) or entity.id.equals(but.id) or entity.quantity == null \
-				or not _relations.get_outgoing(RuntimeWorldRef.entity(entity.id)).is_empty():
+				or _ends(_relations.get_outgoing(RuntimeWorldRef.entity(entity.id))) != wanted:
 			continue
 		if best == null or (where.point != null and entity.point != null and best.point != null \
 				and entity.point.distance_squared_to(where.point) < best.point.distance_squared_to(where.point)):
 			best = entity
 	return best
+
+
+## Whether things of the kind have an inside.
+func holds_things(type_id) -> bool:
+	return _content.get_entity_definition(type_id).composition.parts.any(func(part): return part.form.is_hollow())
+
+
+func _ends(relations: Array) -> Array:
+	var ends: Array = relations.map(func(relation): return "%s %s" % [relation.relation_type.key(), relation.object.key()])
+	ends.sort()
+	return ends
 
 
 ## What the thing lies in or on, apart from whoever carries it and what it is a part of.

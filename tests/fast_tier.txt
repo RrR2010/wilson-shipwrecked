@@ -173,5 +173,6 @@ island_conversion_test
 breaking_test
 decay_test
 smell_test
+struck_things_test
 animal_life_test
 cover_test

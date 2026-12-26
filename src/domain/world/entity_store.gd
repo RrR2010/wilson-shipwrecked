@@ -30,6 +30,9 @@ func add_entity(entity: EntityInstance) -> MutationResult:
 			&"duplicate_entity",
 			["Entity already exists: %s" % entity.id.sort_key()]
 		)
+	# One more thing goes in its place; sorting them all again is for a fresh start.
+	if _ordered.size() == _entities.size():
+		_ordered.insert(_ordered.bsearch_custom(entity, _comes_before), entity)
 	_entities[entity_key] = entity
 	_kind_changed(entity)
 	return MutationResult.success(&"entity_added", entity)
@@ -192,8 +195,12 @@ func _changed(entity: EntityInstance) -> void:
 func entities() -> Array:
 	if _ordered.size() != _entities.size():
 		_ordered = _entities.values()
-		_ordered.sort_custom(func(a, b): return a.id.sort_key() < b.id.sort_key())
+		_ordered.sort_custom(_comes_before)
 	return _ordered.duplicate()
+
+
+func _comes_before(entity: EntityInstance, other: EntityInstance) -> bool:
+	return entity.id.sort_key() < other.id.sort_key()
 
 
 func entity_ids() -> Array[String]:

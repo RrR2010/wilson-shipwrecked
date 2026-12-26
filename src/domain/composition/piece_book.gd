@@ -26,6 +26,8 @@ static func turned(part, effect, catalogue) -> Dictionary:
 ## are too many, or null}] of a use of an effect; empty when it turns into nothing else.
 static func results(composition, reaction: Dictionary, use: Dictionary, catalogue) -> Array:
 	match use.effect.operation:
+		EffectDefinition.REMOVE:
+			return _left_without(composition.parts, reaction.fits)
 		EffectDefinition.UNRELATE:
 			return [] if composition.parts.size() < 2 else composition.parts.map(func(part): return _whole(part))
 		EffectDefinition.SPLIT:
@@ -45,6 +47,50 @@ static func results(composition, reaction: Dictionary, use: Dictionary, catalogu
 						record.erase("closed")
 				return record), "count": 1, "heap": null}]
 	return []
+
+
+## What stays when some parts go, one result for each group still joined together, one
+## that can hold things first. Nothing when no part stays.
+static func _left_without(parts: Array, gone: Array) -> Array:
+	var left: Array = parts.filter(func(part): return not gone.has(part))
+	var groups: Array = []
+	for part in left:
+		var group: Array = [part]
+		for other_group in groups.duplicate():
+			if other_group.any(func(other): return _go_together(part, other)):
+				groups.erase(other_group)
+				group = other_group + group
+		groups.append(group)
+	var results: Array = groups.map(func(group):
+		return _whole(group[0]) if group.size() == 1 else {"parts": group.map(func(part): return _record_among(part, group)), "count": 1, "heap": null})
+	var holds := func(group): return group.any(func(part): return part.is_exposed() and part.form.is_hollow())
+	var first := 0
+	for index in groups.size():
+		if holds.call(groups[index]):
+			first = index
+			break
+	return results if results.is_empty() else [results[first]] + results.slice(0, first) + results.slice(first + 1)
+
+
+static func _go_together(part, other) -> bool:
+	for pair in [[part, other], [other, part]]:
+		if pair[0].joined_to == pair[1].role or pair[0].within == pair[1].role or pair[0].joins.has(pair[1].role):
+			return true
+	return false
+
+
+## The part written out without its ties to parts that are gone.
+static func _record_among(part, group: Array) -> Dictionary:
+	var roles: Array = group.map(func(other): return other.role)
+	var record: Dictionary = part.record()
+	for key in ["joined_to", "within"]:
+		if record.has(key) and not roles.has(StringName(record[key])):
+			record.erase(key)
+	if record.has("joins"):
+		record["joins"] = record["joins"].filter(func(name): return roles.has(StringName(name)))
+		if record["joins"].is_empty():
+			record.erase("joins")
+	return record
 
 
 static func _whole(part) -> Dictionary:

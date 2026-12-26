@@ -77,8 +77,12 @@ func relations() -> Array:
 func find_relations(relation_type: DomainId = null, subject: RuntimeWorldRef = null, object: RuntimeWorldRef = null) -> Array:
 	if relation_type != null:
 		relation_type.assert_kind(DomainId.Kind.RELATION_TYPE)
+	# Most things are at neither end of anything, and this is read many times a step.
+	if (subject != null and not _outgoing.has(subject.key())) or (object != null and not _incoming.has(object.key())):
+		return []
 	var candidate_keys: Array = _select_candidate_keys(relation_type, subject, object)
-	candidate_keys.sort_custom(_less_string_name)
+	if candidate_keys.size() > 1:
+		candidate_keys.sort_custom(_less_string_name)
 	var result: Array = []
 	for relation_key in candidate_keys:
 		var relation: WorldRelation = _relations_by_key.get(relation_key)

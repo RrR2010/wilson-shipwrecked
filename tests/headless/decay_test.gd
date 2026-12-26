@@ -14,6 +14,8 @@ const GONE_BY := 2700
 
 func _run() -> void:
 	_food_rots_and_is_gone()
+	_only_the_food_goes()
+	_only_what_dissolves_goes()
 	_damp_food_rots_sooner()
 	_what_is_no_food_does_not_rot()
 	_what_is_shut_in_a_shell_keeps()
@@ -56,6 +58,49 @@ func _food_rots_and_is_gone() -> void:
 	var events := advance(run, GONE_BY - ROTTEN_BY)
 	expect(not _alive(run, "f"), "then it is gone")
 	expect_equal(events.map(func(event): return String(event.event_type.value)), ["rotted_away"], "and could be seen to go")
+
+
+func _only_the_food_goes() -> void:
+	var half := {"id": "half", "parts": [{"role": "shell", "form": "bowl", "material": "husk", "size": "S"},
+		{"role": "pulp", "form": "chunk", "material": "flesh", "size": "S", "joined_to": "shell"}]}
+	var run = start(pack_of([half, thing("bead", "sphere", "glass", "S"), thing("tray", "plate", "wood", "M")]), {"h": "half", "b": "bead", "t": "tray"})
+	if run == null:
+		return
+	relate(run, "h", "on_top_of", "t")
+	relate(run, "b", "inside", "h")
+	set_amount(run, "h", 0.985, "decay")
+	var events: Array = advance(run, 100)
+	expect(events.any(func(event): return String(event.event_type.value) == "rotted_away"), "the pulp rots away")
+	expect(_alive(run, "h"), "and the shell stays")
+	expect(not can(run, "h", "edible") and can(run, "h", "liquid_container"), "a bowl and no food: %s" % _type(run, "h"))
+	expect_equal(run.owners.relations.get_outgoing(ref("h")).size(), 1, "where it lay")
+	expect_equal(run.owners.relations.get_outgoing(ref("b")).size(), 1, "with what was in it")
+	var copy := reloaded(run)
+	advance(run, 20)
+	advance(copy, 20)
+	expect(JSON.stringify(saved(run)) == JSON.stringify(saved(copy)), "and a load goes on the same")
+	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ISLAND))
+	for type in ["coconut_half", "drained_half", "dry_coconut_half"]:
+		var island = start(pack.duplicate(true), {"c": type})
+		if island == null:
+			return
+		set_amount(island, "c", 0.985, "decay")
+		advance(island, 100)
+		expect(_alive(island, "c") and _type(island, "c") != type and can(island, "c", "liquid_container"), "the shell of a %s stays" % type)
+
+
+## The same for whatever takes away one of a thing's materials.
+func _only_what_dissolves_goes() -> void:
+	var labelled := {"id": "labelled", "parts": [{"role": "body", "form": "rod", "material": "wood", "size": "M"},
+		{"role": "label", "form": "sheet", "material": "paper", "size": "S", "joined_to": "body"},
+		{"role": "tie", "form": "cord", "material": "fiber", "size": "S", "joined_to": "body"}]}
+	var run = start(pack_of([labelled]), {"l": "labelled"})
+	if run == null:
+		return
+	run.owners.stimuli.wait({"stimulus": &"soaked_through", "strength": 1.0, "source": null, "target": ref("l")})
+	advance(run)
+	var left: Array = run.content.get_entity_definition(run.owners.entities.get_entity(DomainId.entity(&"l")).type_id).composition.parts
+	expect_equal(left.map(func(part): return String(part.role)), ["body", "tie"], "the stick keeps its tie and loses its label")
 
 
 func _damp_food_rots_sooner() -> void:
