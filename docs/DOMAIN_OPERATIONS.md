@@ -905,6 +905,18 @@ Content declares rules under `growth` (#151). While a host qualifies, progress a
 - Runs once per weather segment, after renewal. A created thing is evaluated from the next advance. Advance is partition-invariant for elapsed time, weather and chance; a requirement on a property that another gradual rule changes has the same limit as renewal.
 - Creation and destruction are `SemanticChange` invalidations, not events: Wilson finds new things by sight.
 
+## Composition rules (World; headless)
+
+`InteractionReactor` carries out the rules of `DOMAIN_CATALOGS.md` §18. It decides; `DefaultWorldCommandPort` changes the World (`change_state`, `transfer_state`, `remove_subject`), within bounds and atomically.
+
+- **Two points in a step.** After the weather has advanced: the stimuli that waited, then the slow changes. After an act's outcome is committed (Wilson's or another actor's): what its events set off, in the same step and before perception.
+- **Chains.** What an effect or a newly entered band sets off waits for the next step, so a chain goes one link a step and can be watched. At most 32 stimuli are delivered in a step (`STIMULI_PER_STEP`); the rest wait in order and none is lost.
+- **Slow changes** (rain, drying, water passing) reach a tenth of the things each step (`StimulusStore.SLOW_GROUPS`), with the whole time and weather since that thing's last turn. The group comes from the entity id, so creation order changes nothing.
+- **Exposure** goes through `ExposureResolver` when the stimulus names a protection and the content has protection rules. What lies in an open thing is exposed like any other. In a closed one, or in anything inside a closed one, only the share the stimulus declares (`into_closed`) arrives: no rain, and a quarter of the drying. It still exchanges with what holds it. A holder not described by parts counts as closed.
+- **Contact** is a relation with the `touches` trait. Two things in contact move toward the level both would share, weighted by what each can hold; what one loses the other gains. Below a difference of 0.0001 (`SETTLED_DIFFERENCE`) they rest.
+- **Leaving settled things out** must give exactly the result of doing all of them (`RecomputeShortcuts`).
+- **Owner.** `StimulusStore` holds what is still to happen (waiting stimuli, owed time and weather, the turn that keys the draws) and is saved. Contacts and groups are rebuilt.
+
 ---
 
 # 16. Player / Director / run lifecycle

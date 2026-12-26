@@ -24,6 +24,8 @@ static func problems(knowledge: Array, content) -> Array[String]:
 			diagnostics.append("Knowledge names no authored action, role or need: %s %s %s" % [known["action"], known["role"], known["need"]])
 		elif known["property"] != &"" and not _is_feature(known["property"], known["value"], content):
 			diagnostics.append("Knowledge names no feature he could perceive: %s=%s" % [known["property"], known["value"]])
+		elif known["capability"] != &"" and not content.knows_capability(known["capability"]):
+			diagnostics.append("Knowledge names an unknown capability: %s" % known["capability"])
 	if diagnostics.is_empty():
 		diagnostics = _counted_on_intuitions(knowledge, content)
 	return diagnostics

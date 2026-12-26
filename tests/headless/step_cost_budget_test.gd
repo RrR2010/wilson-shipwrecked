@@ -11,12 +11,17 @@ const STEPS := 40
 ## Counter -> most units per step, a fifth or so above what was measured.
 const BUDGET := {
 	&"believed_entries": 80,
+	&"contact_index": 5,
 	&"growth_checks": 65,
 	&"location_claims": 16,
 	&"plans": 30,
 	&"renewal_checks": 110,
 	&"sight_things": 18,
+	&"state_checks": 3,
 }
+## The same where it always rains, for what a dry run does not do.
+const RAIN := {"rain": 1.0}
+const RAIN_BUDGET := {&"state_updates": 3}
 ## The pack must stay crowded for the budget to mean anything.
 const MIN_ENTITIES := 40
 
@@ -36,6 +41,13 @@ func _init() -> void:
 			_expect(per_step <= BUDGET[counter], "%s per step %.1f within %d" % [counter, per_step, BUDGET[counter]])
 		for counter in first.counts:
 			_expect(BUDGET.has(counter), "%s has a budget" % counter)
+		var wet: Dictionary = Probe.measure(PACK, 1, STEPS, RAIN)
+		for counter in RAIN_BUDGET:
+			var per_step: float = wet.counts.get(counter, 0) / float(STEPS)
+			_expect(per_step > 0.0, "%s is counted in the rain" % counter)
+			_expect(per_step <= RAIN_BUDGET[counter], "%s per step in the rain %.1f within %d" % [counter, per_step, RAIN_BUDGET[counter]])
+		for counter in wet.counts:
+			_expect(BUDGET.has(counter) or RAIN_BUDGET.has(counter), "%s has a budget" % counter)
 	if _failures.is_empty():
 		print("PASS step_cost_budget_test")
 		quit(0)

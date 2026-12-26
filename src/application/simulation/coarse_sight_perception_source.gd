@@ -20,7 +20,6 @@ const BeliefProposition = preload("res://src/domain/cognition/belief_proposition
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
-const CapabilityCatalog = preload("res://src/domain/content/capability_catalog.gd")
 const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 const RecomputeShortcuts = preload("res://src/domain/core/recompute_shortcuts.gd")
 
@@ -111,9 +110,24 @@ func _look(entity, subject, sight: int, believed, step) -> Array:
 		# A whole that lost a part no longer does what that part gave it.
 		claims.append_array(_withdrawn(believed, subject, claims).filter(func(claim):
 			return not _still_has(subject, claim.semantic_id.value)))
+	else:
+		claims.append_array(_gone_with_its_state(believed, subject, routes))
 	if believed.is_bound(subject):
 		claims.append(EpistemicClaim.property_claim(subject, BelievedWorld.bound_property(), false))
 	return _unsettled(claims, step)
+
+
+## What he took it for and a look now shows it is not, though it is the same thing:
+## a soaked cloth that takes up nothing, a wet one that has dried.
+func _gone_with_its_state(believed, subject, routes: Array) -> Array:
+	var result: Array = []
+	for tag in _claims.hidden_now(subject, routes):
+		var name: StringName = tag.claim_property_id().value
+		var held = believed.property_value(subject, name)
+		if held != null and (not tag.is_capability() or held == true):
+			result.append(EpistemicClaim.property_claim(subject, tag.claim_property_id(), false if tag.is_capability() else ""))
+			result.back().exclusive = not tag.is_capability()
+	return result
 
 
 ## Whether the subject holds a relation with this trait, to `object` when given.
@@ -133,7 +147,7 @@ func _unsettled(claims: Array, step) -> Array:
 
 ## Out of view is not lost: a part's gift that another part still gives stays.
 func _still_has(subject, name: StringName) -> bool:
-	if CapabilityCatalog.is_known(name):
+	if _world.knows_capability(name):
 		return _world.has_authored_capability(subject, DomainId.capability(name))
 	return _world.get_instance_property(subject, DomainId.property(name)) != null
 
@@ -146,12 +160,12 @@ func _withdrawn(believed, subject, seen: Array) -> Array:
 	for claim in seen:
 		shown[claim.semantic_id.value] = true
 	var result: Array = []
-	for capability_name in CapabilityCatalog.ADMITTED + CapabilityCatalog.RESERVED:
+	for capability_name in _world.capability_names():
 		if not shown.has(capability_name) and believed.property_value(subject, capability_name) == true:
 			result.append(EpistemicClaim.property_claim(subject, DomainId.property(capability_name), false))
 	var features: Array = believed.features_of(subject).keys()
 	features.sort_custom(func(a, b): return String(a) < String(b))
 	for name in features:
-		if not shown.has(name) and not CapabilityCatalog.is_known(name):
+		if not shown.has(name) and not _world.knows_capability(name):
 			result.append(EpistemicClaim.property_claim(subject, DomainId.property(name), ""))
 	return result

@@ -12,12 +12,16 @@ const PROFILE: StringName = &"explorer"
 const DRIVES := {&"hunger": 0.6, &"thirst": 0.7, &"stimulation": 0.6}
 
 
+## `conditions`, when given, hold in every weather of the pack.
 ## {counts, msec_per_step, beliefs, entities}; empty when the pack does not load.
-static func measure(pack_path: String, run_seed: int, steps: int) -> Dictionary:
+static func measure(pack_path: String, run_seed: int, steps: int, conditions: Dictionary = {}) -> Dictionary:
 	var pack = JSON.parse_string(FileAccess.get_file_as_string(pack_path))
 	if not pack is Dictionary:
 		return {}
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES_PATH))["profiles"]
+	if not conditions.is_empty():
+		for weather in pack.get("weather", []):
+			weather["conditions"] = weather.get("conditions", {}).merged(conditions, true)
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	var layout = ScenarioLayoutLoader.new().load_json(JSON.stringify(pack))
 	if not content.ok or not layout.ok:

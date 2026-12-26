@@ -505,7 +505,8 @@ Supported effect batches must be validated as a prospective ordered batch before
 
 The generic interaction decides what happened physically; the transformation describes how a particular content form changes. Implemented (#150, headless; `tests/headless/transformation_test.gd`).
 
-- a state change that changes capabilities is a transformation into another definition. The transformed object **stays the same entity** (same entity id; its definition changes). By-products are new entities;
+- a state may take a capability away for as long as its band lasts, and never add one (operator decision 2026-12-25, `DOMAIN_CATALOGS.md` §18): soaked cloth does not absorb until it dries. That is read from the state and is no transformation;
+- any other change of what a thing can do is a transformation into another definition. The transformed object **stays the same entity** (same entity id; its definition changes). By-products are new entities;
 - each stateful property has an explicit transfer policy, validated at load;
 - a transformation may yield a primary result plus by-products (e.g. burning → burnt form + ash). By-products are new entities (#151; see below).
 

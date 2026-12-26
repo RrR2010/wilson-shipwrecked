@@ -19,4 +19,4 @@ end intention -
 end learned back_away target=red_mushroom: backed_away x1
 end learned drink target=spring: drank x1
 end learned eat target=red_mushroom: felt_sick x1
-end saved sha256 f3ea2a9ab05b715a72a90c64ce8ba13c5a501fa27d2f5e8b2eabba407b351ca3
+end saved sha256 bcc2706c33048c53f684941fd7b3926d48d01d6104b977265cf3d0f0f65fb50b

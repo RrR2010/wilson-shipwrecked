@@ -24,6 +24,7 @@ const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
 const PresenceRelationship = preload("res://src/domain/cognition/presence_relationship.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const ProjectStore = preload("res://src/domain/projects/project_store.gd")
+const StimulusStore = preload("res://src/domain/world/stimulus_store.gd")
 const EnvironmentState = preload("res://src/domain/world/environment_state.gd")
 const DynamicProcessStore = preload("res://src/domain/world/dynamic_process_store.gd")
 const ActorStateStore = preload("res://src/domain/actors/actor_state_store.gd")
@@ -96,6 +97,7 @@ static func all() -> Array:
 		Section.new(&"experience", ["experience"], _capture_experience, _decode_experience, ExperienceLedger.new),
 		Section.new(&"emotions", ["emotions"], _capture_emotions, _decode_emotions, none),
 		Section.new(&"suspicions", ["suspicions"], _capture_suspicions, _decode_suspicions, SuspicionStore.new),
+		Section.new(&"stimuli", ["stimuli"], _capture_stimuli, _decode_stimuli, StimulusStore.new),
 	]
 
 
@@ -578,6 +580,39 @@ static func _decode_suspicions(snapshot: Dictionary, definition, codec, context:
 	for record in suspicion_record["actors"]:
 		actors_seen.append({"actor": codec.decode(record["actor"]), "takes": int(record["takes"])})
 	definition.suspicions = {"formed": int(suspicion_record["formed"]), "entries": hunches, "actors": actors_seen}
+
+
+static func _capture_stimuli(store, codec) -> Dictionary:
+	var held: Dictionary = store.snapshot_entries()
+	return {"stimuli": {
+		"turn": held["turn"],
+		"waiting": held["waiting"].map(func(entry): return {
+			"stimulus": String(entry.stimulus), "strength": entry.strength,
+			"source": null if entry.source == null else codec.encode(entry.source), "target": codec.encode(entry.target),
+		}),
+		"owed": held["owed"].map(func(group):
+			var doses := {}
+			for stimulus_id in group.doses:
+				doses[String(stimulus_id)] = group.doses[stimulus_id]
+			return {"elapsed": group.elapsed, "doses": doses}),
+	}}
+
+
+static func _decode_stimuli(snapshot: Dictionary, definition, codec, _context: Dictionary) -> void:
+	assert(snapshot.get("stimuli") is Dictionary, "Snapshot missing stimuli")
+	var held: Dictionary = snapshot["stimuli"]
+	definition.stimuli = {
+		"turn": int(held["turn"]),
+		"waiting": held["waiting"].map(func(entry): return {
+			"stimulus": StringName(entry["stimulus"]), "strength": float(entry["strength"]),
+			"source": null if entry["source"] == null else codec.decode(entry["source"]), "target": codec.decode(entry["target"]),
+		}),
+		"owed": held["owed"].map(func(group):
+			var doses := {}
+			for stimulus_id in group["doses"]:
+				doses[StringName(stimulus_id)] = float(group["doses"][stimulus_id])
+			return {"elapsed": float(group["elapsed"]), "doses": doses}),
+	}
 
 
 static func _point(point):

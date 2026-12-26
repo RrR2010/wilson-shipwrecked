@@ -3,6 +3,7 @@ extends "res://src/domain/content/content_definition.gd"
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
+const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
 
 ## Immutable authored behaviour shared by every object that names this material (#152).
 ## A material defines tags and numeric characteristics only; it is not an object and has
@@ -10,6 +11,9 @@ const PerceivableTag = preload("res://src/domain/content/perceivable_tag.gd")
 ## or replace them at content load (see MaterialComposition).
 
 var id: DomainId
+## Empty for a material no form can be made of.
+var family: StringName
+var traits: Dictionary = {}
 var _categories: Dictionary = {}
 var _base_properties: Dictionary = {}
 var _capabilities: Dictionary = {}
@@ -44,6 +48,12 @@ func _init(
 		assert(tag is PerceivableTag, "perceivable tags must contain PerceivableTag")
 		_perceivable_tags.append(tag)
 	_perceivable_tags.sort_custom(func(a, b): return a.sort_key() < b.sort_key())
+
+
+## `p_traits` must have no TraitSchema.problem().
+func set_traits(p_family: StringName, p_traits: Dictionary) -> void:
+	family = p_family
+	traits = TraitSchema.normalised(p_traits, TraitSchema.MATERIAL_MARKS)
 
 
 func has_category(category_id: DomainId) -> bool:

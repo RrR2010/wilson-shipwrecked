@@ -220,12 +220,22 @@ func advance(step):
 				intention_completion_result = _grounded_intention_completion.apply_grounded(action_progress.new_outcome, commit_result)
 				trace.record_result(&"intention_completion", intention_completion_result)
 
+	# What the act set off belongs to this step, before he looks.
+	var reaction = null
+	if commit_result != null and commit_result.ok and _world_advance.has_method("react"):
+		reaction = _world_advance.react(commit_result.events)
+		if not reaction.change_set.is_empty():
+			trace.record_result(&"reaction_invalidation", _derived_invalidator.apply(reaction.change_set))
+			_notify_passive_semantic_changes(reaction.change_set)
+
 	var intention_execution_progress = _progress_intention_execution(step, action_progress, commit_result)
 	trace.record_result(&"intention_execution_progression", intention_execution_progress)
 
 	var committed_events: Array = world_advance_result.events.duplicate()
 	if commit_result != null and commit_result.ok:
 		committed_events.append_array(commit_result.events)
+	if reaction != null:
+		committed_events.append_array(reaction.events)
 	trace.record_result(&"committed_events", committed_events)
 
 	if _lifecycle_event_coordinator != null:

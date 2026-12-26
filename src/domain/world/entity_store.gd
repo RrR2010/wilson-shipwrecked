@@ -129,6 +129,32 @@ func set_property_override(entity_id: DomainId, property_id: DomainId, value: Va
 	return MutationResult.success(&"entity_property_override_set", entity)
 
 
+## Moves a thing's state on one axis (StateAxisDefinition). The number is the World's
+## alone: only a new band counts as a change of the thing. The result's value is the
+## band entered, or &"".
+func set_state(entity_id: DomainId, axis, value: float) -> MutationResult:
+	var entity := get_entity(entity_id)
+	if entity == null:
+		return MutationResult.failure(&"entity_not_found", [entity_id.sort_key()])
+	if not is_finite(value):
+		return MutationResult.failure(&"invalid_state", ["State %s must be finite" % axis.id])
+	var kept: float = axis.kept(value)
+	if kept == axis.initial:
+		entity.clear_property_override(axis.property_id)
+	else:
+		entity.set_property_override(axis.property_id, kept)
+	var before: StringName = axis.band_in(entity)
+	var after: StringName = axis.band_after(before, kept)
+	if after == before:
+		return MutationResult.success(&"entity_state_set", &"")
+	if after == axis.resting_band():
+		entity.clear_property_override(axis.band_property_id)
+	else:
+		entity.set_property_override(axis.band_property_id, String(after))
+	_changed(entity)
+	return MutationResult.success(&"entity_state_set", after)
+
+
 func clear_property_override(entity_id: DomainId, property_id: DomainId) -> MutationResult:
 	var entity := get_entity(entity_id)
 	if entity == null:

@@ -48,7 +48,8 @@ func bootstrap(definition, content):
 		content,
 		owners.environment,
 		owners.dynamic_processes,
-		owners.run_random
+		owners.run_random,
+		owners.stimuli
 	)
 	if not runtime_result.ok:
 		return NewRunBootstrapResult.failure(

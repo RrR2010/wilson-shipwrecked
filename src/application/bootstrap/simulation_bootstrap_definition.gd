@@ -44,6 +44,8 @@ var project_ideas: Dictionary = {}
 var site_waits: Array = []
 ## Restored hunches: {formed, entries: SuspicionStore.Entry, actors: {actor, takes}}.
 var suspicions: Dictionary = {}
+## Restored StimulusStore.snapshot_entries(); empty for a new run.
+var stimuli: Dictionary = {}
 
 func _init(
 	p_wilson_place_id,

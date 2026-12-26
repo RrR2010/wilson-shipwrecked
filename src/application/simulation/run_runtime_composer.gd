@@ -20,6 +20,7 @@ const RequirementPredicateEvaluator = preload("res://src/domain/actions/requirem
 const ActionAttemptabilityService = preload("res://src/domain/actions/action_attemptability_service.gd")
 const ActionExecutionService = preload("res://src/domain/actions/action_execution_service.gd")
 const ActionOutcomeSelector = preload("res://src/domain/actions/action_outcome_selector.gd")
+const InteractionReactor = preload("res://src/domain/world/interaction_reactor.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const TransformationService = preload("res://src/domain/world/transformation_service.gd")
 const AssemblyService = preload("res://src/domain/world/assembly_service.gd")
@@ -54,7 +55,8 @@ func compose(
 	content,
 	environment = null,
 	dynamic_processes = null,
-	run_random = null
+	run_random = null,
+	stimuli = null
 ):
 	assert(entities != null, "compose requires EntityStore")
 	assert(relations != null, "compose requires WorldRelationStore")
@@ -89,6 +91,9 @@ func compose(
 	var learning = BeliefLearningCoordinator.new(BeliefLearningService.new(), beliefs)
 	var activity_query = DefaultSimulationActivityQuery.new(execution, current_intention)
 	var world_advance = null
+	if content.composition != null and environment != null and stimuli == null:
+		return RunRuntimeCompositionResult.failure(
+			&"composition_requires_stimuli", ["Content with composition requires the run's StimulusStore"] as Array[String])
 
 	if environment != null:
 		var dynamic_process_advance = DynamicProcessAdvanceService.new(
@@ -168,6 +173,12 @@ func compose(
 			quantity_replenishment_advance,
 			growth_advance
 		)
+		if content.composition != null:
+			var cover = null
+			if not content.protection_rule_definitions().is_empty():
+				cover = ExposureResolver.new(ProtectionProjectionService.new(query, content.protection_rule_definitions(), property_values))
+			world_advance.reactor = InteractionReactor.new(
+				entities, relations, content, stimuli, commands, run_random if run_random != null else RunRandomState.new(), cover)
 
 	return RunRuntimeCompositionResult.success(RunRuntimeComposition.new(
 		query,

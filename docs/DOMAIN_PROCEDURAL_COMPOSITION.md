@@ -106,6 +106,8 @@ effective instance value = instance override, if any, else authored value
 
 Adding and subtracting a property is numeric only, clamped to the property bounds; booleans and symbols can only be replaced. For tags, the object may add tags or remove inherited ones, or replace the whole set. Resolution happens at content load for authored values, so predicates and derivations need no new read path.
 
+**From traits (2026-12-25; headless).** A material may also have traits (density, hardness, toughness, flexibility, absorbency, watertightness, how it breaks, shine), and an object may be described by parts, each a form in a material at a size. Its capabilities are then derived from them instead of listed (`DOMAIN_CATALOGS.md` §18). Objects not described by parts work as before. The parts of such an object are embedded in it; an assembly (§5) is still for parts that are things of their own.
+
 ---
 
 # 3. EffectivePhysicalProfile

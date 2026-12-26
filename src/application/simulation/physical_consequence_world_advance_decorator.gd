@@ -24,6 +24,10 @@ func _init(inner, physical_consequence_resolver) -> void:
 	_physical_consequence_resolver = physical_consequence_resolver
 
 
+func react(committed_events: Array) -> WorldAdvanceResult:
+	return _inner.react(committed_events) if _inner.has_method("react") else WorldAdvanceResult.new()
+
+
 func advance(elapsed: float, step):
 	var inner_result = _inner.advance(elapsed, step)
 	assert(inner_result != null, "Wrapped World advance must return WorldAdvanceResult")
@@ -47,6 +51,9 @@ func advance(elapsed: float, step):
 	var combined_changes = inner_result.change_set.duplicate_set()
 	for change in physical_resolution.change_set.changes:
 		combined_changes.add(change)
+	var set_off := react(physical_resolution.events)
+	combined_changes.append_set(set_off.change_set)
+	events.append_array(set_off.events)
 	if not observations.is_empty():
 		diagnostics.append("Physical observations=%d admitted_events=%d committed_changes=%d" % [
 			observations.size(),

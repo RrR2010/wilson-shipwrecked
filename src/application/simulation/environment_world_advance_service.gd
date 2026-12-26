@@ -15,6 +15,8 @@ var _environmental_response_advance
 var _relation_failure_advance
 var _quantity_replenishment_advance
 var _growth_advance
+## InteractionReactor, or null where the content has no composition.
+var reactor = null
 
 
 func _init(
@@ -90,6 +92,12 @@ func advance(elapsed: float, step):
 		_advance_growth(segments[index], combined_change_set, diagnostics)
 	if not segments.is_empty():
 		_advance_response(segments[-1], combined_change_set, gradual_transitions, diagnostics)
+	if reactor != null:
+		for segment in segments:
+			reactor.add_time(float(segment.get("elapsed", 0.0)), Dictionary(segment.get("conditions", {})))
+		var reaction: Dictionary = reactor.advance()
+		combined_change_set.append_set(reaction.change_set)
+		events.append_array(reaction.events)
 
 	var process_elapsed: float = elapsed
 	if _dynamic_process_due_gate != null:
@@ -130,6 +138,14 @@ func advance(elapsed: float, step):
 	var result = WorldAdvanceResult.new(events, diagnostics, combined_change_set)
 	result.regrown_units = regrown_units
 	return result
+
+
+## What committed events set off in the same step (InteractionReactor).
+func react(committed_events: Array) -> WorldAdvanceResult:
+	if reactor == null:
+		return WorldAdvanceResult.new()
+	var reaction: Dictionary = reactor.react(committed_events)
+	return WorldAdvanceResult.new(reaction.events, [], reaction.change_set)
 
 
 func _advance_response(segment: Dictionary, combined_change_set, gradual_transitions: Array, diagnostics: Array[String]) -> void:
