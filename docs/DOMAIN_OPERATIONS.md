@@ -554,6 +554,8 @@ Chance(action, kinds, effect, cues)= (prediction x 1 + own successes) / (1 + own
 
 **Refused attempts.** A refusal (at the start or at the commit) teaches a belief: this act came to nothing on these things as he then believed them to be (kind, location and whether it is a part; `RefusalMemory`). While it stands, no plan takes that act, or that fetch, on them. It stops applying when he believes one of them to be elsewhere, held, bound or of another kind, and is forgotten after `REFUSAL_STALE_SECONDS` (`GUARDS_AND_CALIBRATION.md` §11.1), so it is never a ban. A plan that first takes something up is not stopped by a refusal of the bare act. Separately, sight shows that a known thing is a part of a whole (of a tool as of a site), and no plan takes up a believed part.
 
+**Gradual states.** A numeric property may declare `bands` (lowest first, `{"id", "from"}`, starting at its `min`). The World keeps the number; sight gives Wilson the middle of its band, so believed comparisons stay numeric and a try is described by the band id. Any number he sees of a thing is the one value it has now: a new one replaces the belief instead of standing beside it, so belief count does not follow how often the number moves.
+
 ## One step of consequence (implemented headless)
 
 What an act may make a thing show is a motive for the act:

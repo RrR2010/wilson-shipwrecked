@@ -165,3 +165,4 @@ world_relation_store_test
 world_truth_belief_orchestrator_integration_test
 world_truth_belief_reconciliation_test
 refused_attempt_test
+perceived_bands_test
