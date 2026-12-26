@@ -40,7 +40,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	var pack: Dictionary = ContentPackLoader.read(PACK)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	var text := JSON.stringify(pack)
 	var content = ContentPackLoader.new().load_dictionary(pack)

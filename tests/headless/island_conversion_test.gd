@@ -26,7 +26,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var loaded = ContentPackLoader.new().load_dictionary(JSON.parse_string(FileAccess.get_file_as_string(ISLAND)))
+	var loaded = ContentPackLoader.new().load_dictionary(ContentPackLoader.read(ISLAND))
 	var fixture = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
 	if not loaded.ok or not (fixture is Dictionary):
 		_failures.append("the island and its fixture load: %s" % [loaded.diagnostics])

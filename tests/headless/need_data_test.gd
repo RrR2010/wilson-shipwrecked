@@ -139,7 +139,7 @@ func _test_loader_rejects_invalid_needs() -> void:
 
 
 func _expect_rejected(needs: Array, reliefs: Array, needle: String, label: String) -> void:
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK_PATH))
+	var pack: Dictionary = ContentPackLoader.read(PACK_PATH)
 	pack["needs"] = needs
 	pack["need_reliefs"] = reliefs
 	var result = ContentPackLoader.new().load_dictionary(pack)

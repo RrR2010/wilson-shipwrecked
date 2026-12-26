@@ -102,7 +102,7 @@ func _scripts(folder: String) -> Array:
 
 
 func _rig():
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	var pack: Dictionary = ContentPackLoader.read(PACK)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	var layout = ScenarioLayoutLoader.new().load_json(JSON.stringify(pack))

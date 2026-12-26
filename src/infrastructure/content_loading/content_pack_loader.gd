@@ -79,6 +79,8 @@ const FERVOUR_KEYS: Array[String] = ["presence_belief", "presence_growth"]
 const TRAIT_KEYS: Array[String] = ["curiosity", "risk_tolerance", "independence"]
 
 const SCHEMA_VERSION := 1
+## Packs a pack builds on, by path: read() and load_dictionary() join them.
+const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
 	"actions", "actors", "assemblies", "composition", "dynamic_processes", "emotions",
@@ -89,6 +91,30 @@ const SECTIONS: Array[String] = [
 ]
 
 
+## The whole pack in a file, with what it builds on; null when it is not one.
+static func read(path: String):
+	var pack = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return joined(pack) if pack is Dictionary else null
+
+
+## A pack and the ones its "base" lists, as one: lists follow the base's, section by
+## section; anything else a pack says replaces it. Null when a base cannot be read.
+static func joined(pack: Dictionary):
+	if not pack.has(BASE):
+		return pack
+	var result := {}
+	for part in pack[BASE] + [pack]:
+		var section = part if part is Dictionary else read(part)
+		if section == null:
+			return null
+		for key in section:
+			if section[key] is Array and result.get(key) is Array:
+				result[key] = result[key] + section[key]
+			elif key != BASE:
+				result[key] = section[key]
+	return result
+
+
 func load_json(json_text: String) -> MutationResult:
 	var parsed = JSON.parse_string(json_text)
 	if not (parsed is Dictionary):
@@ -97,6 +123,11 @@ func load_json(json_text: String) -> MutationResult:
 
 
 func load_dictionary(pack: Dictionary) -> MutationResult:
+	if pack.has(BASE):
+		var whole = joined(pack)
+		if whole == null:
+			return _shape_failure("a pack in base cannot be read: %s" % [pack[BASE]])
+		pack = whole
 	if int(pack.get("schema_version", -1)) != SCHEMA_VERSION:
 		return MutationResult.failure(&"unsupported_content_schema", ["Expected content schema version %d" % SCHEMA_VERSION])
 	for key in pack:

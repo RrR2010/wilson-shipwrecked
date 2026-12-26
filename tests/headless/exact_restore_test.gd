@@ -43,7 +43,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_the_text_gives_back_every_value()
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	var pack: Dictionary = ContentPackLoader.read(PACK)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	_expect(content.ok, "the pack loads: %s" % [content.diagnostics])
