@@ -325,7 +325,10 @@ DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
 ContentPackLoader schema:              v1
+RunSaveService (run save document):    v1
 ```
+
+Exact restore (`ARCHITECTURE.md` §15): a run saved as text and loaded goes on to the bit, for the headless autonomous composition. Before this, a loaded run went another way through lost float bits and ints in the JSON text, the step counter, location perception's last look, the walk under way and the order of hunch weights. Not covered: the living scene's host state and a Godot motion adapter's walk.
 
 Historical development-snapshot migration remains requirement-driven.
 

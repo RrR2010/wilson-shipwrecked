@@ -84,6 +84,8 @@ var source
 var project_source
 ## "Go look" and search.
 var explore
+## Location perception, for content that remembers where things are; else null.
+var located
 var progress
 var ideas
 var router
@@ -129,6 +131,26 @@ func step(observations: Array = []):
 		StringName("step_%d" % clock), STEP_SECONDS, clock * STEP_SECONDS, null, triggers, observations
 	))
 	return _sink.last
+
+
+## What a run carries from step to step and no owner holds: the step counter (it
+## sets the periodic review and names each step), what location perception saw at
+## its last look, and the motion port's walk. A save keeps it beside the owners
+## (RunSaveService); without it a loaded run goes another way.
+func session_state() -> Dictionary:
+	return {
+		"clock": clock,
+		"sight": null if located == null else located.memory_state(),
+		"motion": motion.saved_state(),
+	}
+
+
+## For a composition just built over a restored run.
+func restore_session_state(state: Dictionary) -> void:
+	clock = state["clock"]
+	if located != null:
+		located.restore_memory_state(state["sight"])
+	motion.restore_state(state["motion"])
 
 
 ## The one way new evidence revises what he believes.
@@ -227,7 +249,7 @@ func _wire(view, impact_rules: Array) -> void:
 	var sources: Array = [sight]
 	if AreaSense.is_used_by(content):
 		sources.append(SmellPerceptionSource.new(AreaSense.new(owners.entities, runtime.world_query, content), owners.beliefs, content))
-	var located = null
+	located = null
 	if content.has_actor_profiles():
 		world = ActorActWorldAdvance.new(world, ActorActService.new(
 			owners.actors, owners.entities, runtime.world_query, content, runtime.action_execution,

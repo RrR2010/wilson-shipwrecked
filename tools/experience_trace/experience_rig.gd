@@ -9,9 +9,7 @@ const DeterministicScenarioBootstrapService = preload("res://src/application/boo
 const AutonomyComposition = preload("res://src/application/simulation/autonomy_composition.gd")
 const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
-const SimulationSnapshotService = preload("res://src/infrastructure/persistence/simulation_snapshot_service.gd")
-const ActionExecutionSnapshotService = preload("res://src/infrastructure/persistence/action_execution_snapshot_service.gd")
-const RunRuntimeRestoreService = preload("res://src/infrastructure/persistence/run_runtime_restore_service.gd")
+const RunSaveService = preload("res://src/infrastructure/persistence/run_save_service.gd")
 const CoarseLocation = preload("res://tools/experience_trace/coarse_location.gd")
 const HeadlessMotion = preload("res://tools/experience_trace/headless_motion.gd")
 
@@ -82,15 +80,16 @@ func step():
 	return trace
 
 
-## A saved and restored copy. Its host step counter starts over, as after a load.
+## This run as the text of a save.
+func save_text() -> String:
+	return RunSaveService.new().write(owners, runtime.action_execution, composition)
+
+
+## A saved and restored copy, which goes on as this run does.
 func restored_copy():
-	var simulation_snapshot = SimulationSnapshotService.new().capture_owners(owners)
-	var action_snapshot = ActionExecutionSnapshotService.new().capture(runtime.action_execution)
-	var result = RunRuntimeRestoreService.new().restore(
-		JSON.parse_string(JSON.stringify(simulation_snapshot)),
-		JSON.parse_string(JSON.stringify(action_snapshot)),
-		content
-	)
+	var saves = RunSaveService.new()
+	var loaded: Dictionary = saves.read(save_text(), content)
+	var result = loaded["result"]
 	if not result.ok:
 		push_error("restore failed: %s %s" % [result.code, result.diagnostics])
 		return null
@@ -100,6 +99,7 @@ func restored_copy():
 	copy.owners = result.simulation
 	copy.runtime = result.runtime
 	copy._wire()
+	saves.resume(copy.composition, loaded["session"])
 	return copy
 
 

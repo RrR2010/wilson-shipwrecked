@@ -158,9 +158,8 @@ func restore(records: Array) -> MutationResult:
 		if _lines.has(key):
 			return MutationResult.failure(&"duplicate_hunch", [key])
 		var held := open(StringName(saved["action"]), String(saved["effect"]))
-		var cues: Array = saved["weights"].keys()
-		cues.sort()
-		for cue in cues:
+		# In the saved order: it is the order the sums of a live table run in.
+		for cue in saved["weights"]:
 			held.weights[String(cue)] = clampf(float(saved["weights"][cue]), -1.0, 1.0)
 		held.size = float(saved["size"])
 		held.sized = int(saved["sized"])

@@ -35,3 +35,12 @@ func get_point(_actor_ref: RuntimeWorldRef):
 func get_target(_actor_ref: RuntimeWorldRef) -> RuntimeWorldRef:
 	push_error("MotionPort.get_target() is abstract")
 	return null
+
+## The walk under way, for a save: {status, target (RuntimeWorldRef or null),
+## point (Vector2 or null)}. A port that a saved run goes through implements both.
+func saved_state() -> Dictionary:
+	push_error("MotionPort.saved_state() is abstract")
+	return {"status": MotionStatus.IDLE, "target": null, "point": null}
+
+func restore_state(_state: Dictionary) -> void:
+	push_error("MotionPort.restore_state() is abstract")

@@ -44,6 +44,16 @@ func get_point(_actor):
 	return _point
 
 
+func saved_state() -> Dictionary:
+	return {"status": _status, "target": _target, "point": _point}
+
+
+func restore_state(state: Dictionary) -> void:
+	_status = state["status"]
+	_target = state["target"]
+	_point = state["point"]
+
+
 func tick() -> void:
 	if _status != MotionStatus.MOVING:
 		return

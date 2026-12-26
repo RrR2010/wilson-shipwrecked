@@ -62,6 +62,19 @@ func accessible_keys() -> Dictionary:
 	return _claim_by_key
 
 
+## What the last look saw and how much evidence was given: the look is told apart
+## from the one before it, and both outlive a save.
+func memory_state() -> Dictionary:
+	return {"seen": _claim_by_key.keys().map(func(key): return [key, _claim_by_key[key]]), "sequence": _sequence}
+
+
+func restore_memory_state(state: Dictionary) -> void:
+	_claim_by_key = {}
+	for pair in state["seen"]:
+		_claim_by_key[pair[0]] = pair[1]
+	_sequence = state["sequence"]
+
+
 func collect(_step_context = null):
 	var subjects: Array = _accessible_source.accessible_subjects()
 	var perceived := {}
