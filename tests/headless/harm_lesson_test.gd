@@ -57,7 +57,7 @@ func _a_knock_frightens_him_and_teaches_about_its_cause() -> void:
 	_expect_near(0.0 if fear == null else fear.harm, 0.25, "as much as it hurt")
 	var liked = rig.owners.associations.get_association(stone)
 	_expect(liked != null and liked.valence < 0.0, "dislikes the cause: %s" % [liked])
-	_expect_equal(rig.owners.episodes.entries().size(), 1, "remembers it")
+	_expect_equal(_lived(rig).size(), 1, "remembers it")
 	_expect(rig.owners.habits.entries().is_empty(), "harm forms no habit")
 	var line = _line(rig)
 	_expect(line != null and line.weights.get("other.colour=grey", 0.0) > 0.0, "a hunch on what he saw")
@@ -100,7 +100,7 @@ func _an_unperceived_cause_is_blamed_on_nothing() -> void:
 	_expect(fear != null and fear.subject == null and fear.kind == ExperienceRecorder.UNKNOWN_CAUSE, "frightened, of nothing he knows")
 	_expect(rig.owners.associations.entries().is_empty(), "nothing is disliked")
 	_expect(_line(rig) == null, "and nothing is learned about causes")
-	_expect_equal(rig.owners.episodes.entries().size(), 1, "but he remembers being hurt")
+	_expect_equal(_lived(rig).size(), 1, "but he remembers being hurt")
 	_trace("unseen cause", rig)
 
 
@@ -110,7 +110,7 @@ func _an_event_he_cannot_perceive_teaches_nothing() -> void:
 		return
 	rig.step()
 	_hit(rig, "stone_1")
-	_expect(_fear(rig) == null and rig.owners.episodes.entries().is_empty() and _line(rig) == null, "no perception, no lesson")
+	_expect(_fear(rig) == null and _lived(rig).is_empty() and _line(rig) == null, "no perception, no lesson")
 
 
 func _one_step_holds_a_bounded_number_of_lessons() -> void:
@@ -202,3 +202,8 @@ func _expect(condition: bool, label: String) -> void:
 func _expect_equal(actual: Variant, expected: Variant, label: String) -> void:
 	if actual != expected:
 		_failures.append("%s | expected=%s actual=%s" % [label, expected, actual])
+
+
+## His episodes but for the one he was born with.
+func _lived(rig) -> Array:
+	return rig.owners.episodes.entries().filter(func(entry): return entry["source_execution_id"] != &"long_ago_0")

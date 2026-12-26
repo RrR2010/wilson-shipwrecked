@@ -57,6 +57,7 @@ func start(p_content, definition, run_seed: int, profile, drive_values: Dictiona
 	content = p_content
 	definition.simulation.traits = profile.create_traits()
 	definition.simulation.profile_knowledge = profile.knowledge
+	definition.simulation.profile_memories = profile.memories
 	definition.simulation.drive_values = drive_values.duplicate()
 	var boot = DeterministicScenarioBootstrapService.new().bootstrap(
 		DeterministicScenarioDefinition.new(definition.scenario_name, run_seed, definition.simulation), content

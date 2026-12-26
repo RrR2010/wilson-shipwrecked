@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **227 PASS / 227 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/breaking-smell-crab` from main 1853c07 (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v27.
+Latest recorded strict local validation: **230 PASS / 230 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/memory-and-thoughts` with main b14ef36 merged (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v28.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -320,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v27
+SimulationSnapshotService schema:      v28
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -677,7 +677,7 @@ Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks
 
 The living scene declares no place points, so it is unchanged.
 
-## Composition vocabulary, states and water (headless only; blocks 1 to 3 of `design-reviews/2026-12-25-composition-and-effects-design.md`)
+## Composition vocabulary, states and water (headless only; blocks 1 to 4 of `design-reviews/2026-12-25-composition-and-effects-design.md`)
 
 **Vocabulary.** Forms, materials, states, affordances, stimuli, effects and rules are data (`content/core_composition.json`; contract: `DOMAIN_CATALOGS.md` §18). The study island's 35 loose objects are described by parts. Where what is derived differs from what was written by hand, each difference is listed with its reason in `tests/headless/fixtures/island_conversion.json`; those marked `kept` are exceptions in the record until the operator chooses. Proof: `composition_derivation_test`, `island_conversion_test`.
 
@@ -691,4 +691,8 @@ An act on any thing that can be struck reaches these rules (`struck_things_test`
 
 **Animals and cover.** The study island has a crab that eats what smells of food (`DOMAIN_MODEL.md` §7). Covers and roofed places keep rain off. The study island declares no points, so its crab neither walks nor flees there; only the test content shows that. Proof: `animal_life_test`, `cover_test`.
 
-**Not done.** Block 4 (icons and thought balloon), sound, a World event for loose falls, smells whose source he has not seen, water as an amount that spills (a bowl or puddle holds stock, but water has no unit shared with moisture), wear as a state, contents of an object as something derived, and conversion of places, plants and assembled things. A project's roof does not yet cover what lies under it: no relation says so.
+**Memory by likeness and thoughts.** Strong moments are remembered, lose strength and detail, and are recalled by what is alike; a recall only wakes the emotion again. Profiles may be born with a memory; the three current ones have one of something round. What is on his mind is a record of believed ids, and a separate presentation layer turns it into a row of pictures (`tools/thought_preview`, examples in `design-reviews/thought-preview/`). Contract: `DOMAIN_OPERATIONS.md` §13, constants and measured cost `GUARDS_AND_CALIBRATION.md` §11.18. Snapshot v28 adds memories and what recall needs to go on; older snapshots are not migrated. Proof: `look_alike_memory_test`, `thought_test`, `thought_picture_test`.
+
+Limits: no scene shows the balloon yet; only the study island (and test content) has acts that answer `examine` and `dwell`; in two seeded runs of 700 steps there he recalled something round twice each, and in one of them gazed at the ball and at a coconut; only two kinds of thing have a model, the rest show a plain shape worked out from their parts.
+
+**Not done.** Sound, a World event for loose falls, smells whose source he has not seen, water as an amount that spills (a bowl or puddle holds stock, but water has no unit shared with moisture), wear as a state, contents of an object as something derived, and conversion of places, plants and assembled things. A project's roof does not yet cover what lies under it: no relation says so.

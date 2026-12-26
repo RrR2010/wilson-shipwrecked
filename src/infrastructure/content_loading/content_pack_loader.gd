@@ -33,6 +33,7 @@ const WeatherTransitionDefinition = preload("res://src/domain/world/weather_tran
 const EnvironmentalResponseDefinition = preload("res://src/domain/world/environmental_response_definition.gd")
 const EnvironmentalResponseTargetSelector = preload("res://src/domain/world/environmental_response_target_selector.gd")
 const RelationFailureDefinition = preload("res://src/domain/world/relation_failure_definition.gd")
+const CoreMind = preload("res://src/domain/content/core_mind.gd")
 const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 const KnowledgeRecordLoader = preload("res://src/infrastructure/content_loading/knowledge_record_loader.gd")
 const WilsonProfileDefinition = preload("res://src/domain/content/wilson_profile_definition.gd")
@@ -154,6 +155,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_need_reliefs(pack.get("need_reliefs", []), registry)
 	if not result.ok: return result
 	result = _load_wilson_profiles(pack.get("profiles", []), registry)
+	if not result.ok: return result
+	result = _load_emotions(CoreMind.emotions(), registry)
 	if not result.ok: return result
 	result = _load_emotions(pack.get("emotions", []), registry)
 	if not result.ok: return result
@@ -1068,6 +1071,7 @@ func _load_emotions(records, registry) -> MutationResult:
 				return _shape_failure("appraisal after must be at least 1")
 			appraisals[name] = {"intensity": float(intensity), "events": events.value, "after": int(after)}
 		var responses: Dictionary = {}
+		var limits: Dictionary = {}
 		for response in record["responses"]:
 			if not (response is Dictionary) or not EmotionDefinition.RESPONSES.has(StringName(response.get("response", ""))):
 				return MutationResult.failure(&"unknown_emotion_response", [str(response)])
@@ -1075,6 +1079,10 @@ func _load_emotions(records, registry) -> MutationResult:
 			if not _positive(from) or float(from) > 1.0:
 				return _shape_failure("response threshold must be within (0,1]")
 			responses[StringName(response["response"])] = float(from)
+			if response.has("until"):
+				if not _positive(response["until"]) or float(response["until"]) <= float(from):
+					return _shape_failure("response until must be above from")
+				limits[StringName(response["response"])] = float(response["until"])
 		var shift = record.get("reach_shift", 0.0)
 		if not (shift is int or shift is float) or float(shift) < 0.0 or float(shift) > 0.15:
 			return _shape_failure("reach_shift must be within [0,0.15]")
@@ -1083,7 +1091,7 @@ func _load_emotions(records, registry) -> MutationResult:
 				return appraisals.has(name) and suspected["intensity"] >= appraisals[name]["intensity"]):
 			return _shape_failure("%s must be weaker than what is seen" % EmotionDefinition.SUSPECTED)
 		var result = registry.register_emotion_definition(EmotionDefinition.new(
-			StringName(record["id"]), float(record["fade_seconds"]), appraisals, responses, float(shift)
+			StringName(record["id"]), float(record["fade_seconds"]), appraisals, responses, float(shift), limits
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_emotions_loaded")
@@ -1188,7 +1196,7 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("profiles must be an Array")
 	for record in records:
 		if not (record is Dictionary) or not record.has_all(PROFILE_KEYS) \
-				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key)) and String(key) != "knowledge" and String(key) != "need_curves"):
+				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key)) and String(key) != "knowledge" and String(key) != "need_curves" and String(key) != "memories"):
 			return _shape_failure("profile requires exactly: %s" % ", ".join(PROFILE_KEYS))
 		for trait_name in TRAIT_KEYS:
 			var value = record[trait_name]
@@ -1215,13 +1223,35 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 		var curves = record.get("need_curves", {})
 		if not (curves is Dictionary) or not curves.values().all(func(value): return NeedDefinition.valid_exponent(value)):
 			return _shape_failure("profile need_curves must map needs to exponents from 0.5 to 4")
+		var memories = _birth_memories(record.get("memories", []), registry)
+		if not memories.ok: return memories
 		var result = registry.register_wilson_profile_definition(WilsonProfileDefinition.new(
 			StringName(record["id"]), float(record["curiosity"]), float(record["risk_tolerance"]),
 			float(record["independence"]), _strings(pros.value), _strings(cons.value),
-			float(start), float(growth), knowledge.value, curves
+			float(start), float(growth), knowledge.value, curves, memories.value
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_profiles_loaded")
+
+
+## What a profile is born remembering: [{like, emotion, strength}]. `like` holds
+## looks and symbol properties, all he has of it.
+func _birth_memories(records, registry) -> MutationResult:
+	if not (records is Array): return _shape_failure("profile memories must be an Array")
+	var result: Array = []
+	for record in records:
+		if not (record is Dictionary) or record.size() != 3 or not record.has_all(["like", "emotion", "strength"]) \
+				or not (record["like"] is Dictionary) or record["like"].size() != 1:
+			return _shape_failure("a birth memory takes exactly one like, an emotion and a strength")
+		if not _positive(record["strength"]) or float(record["strength"]) > 1.0:
+			return _shape_failure("a birth memory's strength must be within (0,1]")
+		var name: String = record["like"].keys()[0]
+		if not (record["like"][name] is String) or record["like"][name] == "":
+			return _shape_failure("a birth memory is like a look or a property's symbol")
+		if name == "look" and registry.composition != null and registry.composition.look(StringName(record["like"][name])) == null:
+			return _shape_failure("a birth memory names an unknown look: %s" % record["like"][name])
+		result.append({"like": record["like"].duplicate(), "emotion": StringName(record["emotion"]), "strength": float(record["strength"])})
+	return MutationResult.success(&"birth_memories_read", result)
 
 
 func _strings(values: Array) -> Array[String]:

@@ -55,6 +55,9 @@ var _emotion_appraisal
 var _lesson_consequences
 var _suspicion
 var _own_act_evidence
+var _refused_attempt_evidence
+var _episodic_memory
+var _thoughts
 var _malformed_candidate_reported := false
 
 
@@ -94,7 +97,10 @@ func _init(
 	emotion_appraisal = null,
 	suspicion = null,
 	lesson_consequences = null,
-	own_act_evidence = null
+	own_act_evidence = null,
+	refused_attempt_evidence = null,
+	episodic_memory = null,
+	thoughts = null
 ) -> void:
 	assert(world_advance != null, "SimulationOrchestrator requires world advance service")
 	assert(action_execution != null, "SimulationOrchestrator requires action execution")
@@ -168,6 +174,9 @@ func _init(
 	_suspicion = suspicion
 	_lesson_consequences = lesson_consequences
 	_own_act_evidence = own_act_evidence
+	_refused_attempt_evidence = refused_attempt_evidence
+	_episodic_memory = episodic_memory
+	_thoughts = thoughts
 
 
 func advance(step):
@@ -263,6 +272,8 @@ func advance(step):
 		var own = _own_act_evidence.collect(null if action_progress == null else action_progress.new_outcome, commit_result)
 		trace.record_result(&"own_act_perception", own)
 		perception_result = _merge_perception(perception_result, own)
+	if _refused_attempt_evidence != null:
+		perception_result = _merge_perception(perception_result, _refused_attempt_evidence.collect(perception_result))
 	trace.record_result(&"perception", perception_result)
 
 	# What he did is filed under what he believed he did it to, before this step's
@@ -283,6 +294,9 @@ func advance(step):
 		if _project_contribution != null and _project_contribution.has_method("take_completions"):
 			raised_emotions.append_array(_emotion_appraisal.appraise_completions(_project_contribution.take_completions()))
 		trace.record_result(&"emotions_raised", raised_emotions)
+		# A thing is remembered as he took it to be, before this step shows otherwise.
+		if _episodic_memory != null:
+			_episodic_memory.witness(_emotion_appraisal.take_moments())
 
 	# Before he learns from it, what he has never seen is still unknown to him.
 	if _project_contribution != null and _project_contribution.has_method("notice"):
@@ -304,6 +318,10 @@ func advance(step):
 		var blamed: Array = _suspicion.process(perception_result, learning_result, recorded, losses)
 		if _emotion_appraisal != null:
 			raised_emotions.append_array(_emotion_appraisal.appraise_suspicions(blamed))
+	if _episodic_memory != null:
+		raised_emotions.append_array(_episodic_memory.settle(
+			perception_result, recorded, [] if _emotion_appraisal == null else _emotion_appraisal.take_moments(), step.elapsed))
+		trace.record_result(&"recall", _episodic_memory.last_recall)
 	var expectation_stale := false
 	if _learning.has_method("advance"):
 		expectation_stale = bool(_learning.advance(step.elapsed))
@@ -398,6 +416,11 @@ func advance(step):
 		trace.record_result(&"decision", null)
 		trace.record_result(&"intention_commit", null)
 		trace.record_result(&"intention_execution", null)
+
+	if _thoughts != null:
+		trace.record_result(&"thought", _thoughts.update(
+			perception_result, null if _episodic_memory == null else _episodic_memory.last_recall, raised_emotions,
+			_decision_router.last_record if decision_result != null and "last_record" in _decision_router else null, step.elapsed))
 
 	var result = SimulationStepResult.new(
 		step.step_id,

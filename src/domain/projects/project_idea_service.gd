@@ -86,7 +86,7 @@ func consider():
 	if _ideas.wait > 0.0 or _ideas.open_idea() != null or moments.is_empty():
 		return null
 	var believed = BelievedWorld.of(_beliefs)
-	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
+	var evaluator = Evaluator.new(believed, _self_state, _actor_role, _content.composition)
 	for subject in moments:
 		if believed.kind_of(subject) == &"":
 			continue
@@ -263,7 +263,7 @@ func _slots_of_act(assembly, action_id: StringName) -> Array:
 ## all tried he starts over.
 func _guess_again(idea, definition, slots: Array, part) -> void:
 	var believed = BelievedWorld.of(_beliefs)
-	var pool := _pool(definition, believed, Evaluator.new(believed, _self_state, _actor_role))
+	var pool := _pool(definition, believed, Evaluator.new(believed, _self_state, _actor_role, _content.composition))
 	var first: StringName = slots[0].id.value
 	var current: String = idea.guesses.get(first, "")
 	var tried: Array = idea.tried.get(first, []).duplicate()

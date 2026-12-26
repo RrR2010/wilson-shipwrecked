@@ -14,13 +14,16 @@ var _believed
 ## Object with `holds(subject, relation_name) -> bool`.
 var _self_state
 var _actor_role: StringName
+## CompositionCatalogue, or null for content without states.
+var _composition
 
 
-func _init(believed_world, self_state, actor_role: StringName = &"actor") -> void:
+func _init(believed_world, self_state, actor_role: StringName = &"actor", composition = null) -> void:
 	assert(believed_world != null and self_state != null, "BelievedRequirementEvaluator requires beliefs and self state")
 	_believed = believed_world
 	_self_state = self_state
 	_actor_role = actor_role
+	_composition = composition
 
 
 ## The beliefs this evaluator reads.
@@ -72,9 +75,12 @@ func actor_relations(predicate, result: Array = []) -> Array:
 func _boolean(bindings, role: StringName, property_name: StringName) -> int:
 	if not bindings.has(role):
 		return Truth.UNKNOWN
-	var value = _believed.property_value(bindings.get_subject(role), property_name)
+	var subject = bindings.get_subject(role)
+	var value = _believed.property_value(subject, property_name)
 	if value == null:
 		return Truth.UNKNOWN
+	if value == true and not _believed.blocking_state(subject, property_name, _composition).is_empty():
+		return Truth.FALSE
 	return Truth.TRUE if value == true else Truth.FALSE
 
 

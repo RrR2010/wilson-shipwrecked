@@ -1,0 +1,143 @@
+class_name ThoughtBalloon
+extends Control
+
+## Shows one thought as a few pictures in a row. While the thought is the same, what
+## is there stays and what is new comes in at its place with a small tremble. It only
+## reads the record it is given.
+
+const Row = preload("res://src/infrastructure/presentation/thought_row.gd")
+
+const ICON := 96.0
+const GAP := 14.0
+const PAD := 26.0
+const TAIL := 46.0
+const CORNER := 34.0
+const TREMBLE_SECONDS := 0.6
+const INK := Color("#2B2320")
+const PAPER := {"thinking": Color("#FFFDF7"), "remembering": Color("#F4E6C8"), "feeling": Color("#FFF0E6")}
+
+var _library
+var _studio
+var _thought_id := ""
+var _mode := "thinking"
+## [{name, picture or null, spot: Color or null, ring, age}]
+var _places: Array = []
+var _turn := 0
+
+
+func _init(library, studio) -> void:
+	assert(library != null and studio != null, "ThoughtBalloon requires pictures")
+	_library = library
+	_studio = studio
+	hide()
+
+
+## `record` is Thought.to_record(), or an empty one for nothing. Await it when the
+## picture must be complete.
+func show_thought(record: Dictionary) -> void:
+	_turn += 1
+	var turn := _turn
+	if record.is_empty():
+		_places = []
+		_thought_id = ""
+		hide()
+		return
+	var same: bool = record["thought_id"] == _thought_id
+	var held := {}
+	for place in _places if same else []:
+		held[place.name] = place
+	var places: Array = []
+	for item in Row.of(record):
+		var name := "%s|%s|%s" % [item.place, item.family, item.key]
+		var place = held.get(name)
+		if place == null:
+			place = {"name": name, "picture": null, "spot": null, "ring": false, "age": 0.0 if same else TREMBLE_SECONDS}
+			if item.family == "object" and not _studio.can_picture(item.key) and _library.has_drawing("category", item.category):
+				place.picture = _library.drawn("category", item.category)
+			elif item.family == "object":
+				place.picture = await _studio.picture_of(item.key)
+				# Something newer came to mind meanwhile.
+				if turn != _turn:
+					return
+			elif item.family == "trait":
+				place.spot = _library.spot_of(item.key, item.value)
+				place.ring = place.spot == null
+			else:
+				place.picture = _library.drawn(item.family, item.key)
+		places.append(place)
+	_thought_id = record["thought_id"]
+	_mode = record["mode"]
+	_places = places
+	custom_minimum_size = Vector2(PAD * 2.0 + places.size() * ICON + maxi(0, places.size() - 1) * GAP, PAD * 2.0 + ICON + TAIL)
+	size = custom_minimum_size
+	visible = not places.is_empty()
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	for place in _places:
+		if place.age < TREMBLE_SECONDS:
+			place.age += delta
+			queue_redraw()
+
+
+func _draw() -> void:
+	var body := Rect2(6, 6, size.x - 12, size.y - TAIL - 12)
+	var outline := _outline(body)
+	draw_colored_polygon(outline, PAPER[_mode])
+	outline.append(outline[0])
+	outline.append(outline[1])
+	draw_polyline(outline, INK, 5.0, true)
+	var foot := Vector2(body.position.x + 46, body.end.y)
+	if _mode == "feeling":
+		var tail := PackedVector2Array([foot + Vector2(-14, -10), foot + Vector2(-20, 34), foot + Vector2(18, -10)])
+		draw_colored_polygon(tail, PAPER[_mode])
+		draw_polyline(tail, INK, 5.0, true)
+	else:
+		for bubble in [[Vector2(-6, 14), 10.0], [Vector2(-22, 32), 6.0]]:
+			draw_circle(foot + bubble[0], bubble[1], PAPER[_mode], true, -1.0, true)
+			draw_circle(foot + bubble[0], bubble[1], INK, false, 4.0, true)
+	for index in _places.size():
+		var place: Dictionary = _places[index]
+		var shake: float = maxf(0.0, 1.0 - place.age / TREMBLE_SECONDS)
+		var box := Rect2(PAD + index * (ICON + GAP) + sin(place.age * 60.0) * 5.0 * shake, PAD, ICON, ICON)
+		if place.picture != null:
+			draw_texture_rect(place.picture, box, false)
+		elif place.spot != null:
+			draw_circle(box.get_center(), ICON * 0.3, place.spot, true, -1.0, true)
+			draw_circle(box.get_center(), ICON * 0.3, INK, false, 5.0, true)
+		elif place.ring:
+			# A look he recalls and nothing else: just its outline, not to be made out.
+			draw_arc(box.get_center(), ICON * 0.34, 0.0, TAU, 40, Color(INK, 0.55), 6.0, true)
+		else:
+			draw_circle(box.get_center(), 7.0, Color(INK, 0.4), true, -1.0, true)
+
+
+## Smooth for thinking, a cloud for remembering, jagged for feeling.
+func _outline(body: Rect2) -> PackedVector2Array:
+	var inner := body.grow(-CORNER)
+	var straight := [inner.size.x, inner.size.y, inner.size.x, inner.size.y]
+	var bend := CORNER * PI * 0.5
+	var around := 2.0 * (inner.size.x + inner.size.y) + 4.0 * bend
+	var bumps := roundi(around / (34.0 if _mode == "remembering" else 20.0))
+	var steps := bumps * 8
+	var points := PackedVector2Array()
+	for index in steps:
+		var left := around * index / steps
+		var side := 0
+		while left >= straight[side] + bend:
+			left -= straight[side] + bend
+			side += 1
+		var corners := [inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)]
+		var out := Vector2.UP.rotated(side * PI * 0.5)
+		var point: Vector2 = corners[side] + Vector2.RIGHT.rotated(side * PI * 0.5) * minf(left, straight[side])
+		if left > straight[side]:
+			out = out.rotated((left - straight[side]) / CORNER)
+		var share := fposmod(index / 8.0, 1.0)
+		var wave := 0.0
+		if _mode == "remembering":
+			wave = sin(share * PI) * 9.0 - 6.0
+		elif _mode == "feeling":
+			wave = (1.0 - absf(share - 0.5) * 2.0) * 10.0 - 7.0
+		points.append(point + out * (CORNER + wave))
+	return points

@@ -57,7 +57,7 @@ func _a_good_try_is_liked_remembered_and_becomes_habit() -> void:
 	_thirsty_drink(rig)
 	var liked = rig.owners.associations.get_association(spring)
 	_expect(liked != null and liked.valence > 0.0 and liked.attachment > 0.0, "he likes what helped: %s" % [liked])
-	_expect_equal(rig.owners.episodes.entries().size(), 1, "and remembers it")
+	_expect_equal(_lived(rig).size(), 1, "and remembers it")
 	var habits: Array = rig.owners.habits.entries()
 	_expect(habits.size() == 1 and habits[0].cue_id == &"need:thirst" and habits[0].intention_id.value == &"drink", "thirst now suggests drinking: %s" % [habits])
 	_thirsty_drink(rig)
@@ -96,7 +96,7 @@ func _a_thing_that_is_only_content_is_covered() -> void:
 	var liked = rig.owners.associations.get_association(root)
 	_expect(liked != null and liked.valence > 0.0, "a new thing is liked like any other")
 	_expect(rig.owners.habits.entries().any(func(habit): return habit.cue_id == &"need:hunger"), "and forms a habit")
-	_expect(rig.owners.episodes.entries().size() == 1, "and is remembered")
+	_expect(_lived(rig).size() == 1, "and is remembered")
 
 
 func _harm_is_disliked_and_remembered() -> void:
@@ -236,3 +236,8 @@ func _expect(condition: bool, label: String) -> void:
 func _expect_equal(actual: Variant, expected: Variant, label: String) -> void:
 	if actual != expected:
 		_failures.append("%s | expected=%s actual=%s" % [label, expected, actual])
+
+
+## His episodes but for the one he was born with.
+func _lived(rig) -> Array:
+	return rig.owners.episodes.entries().filter(func(entry): return entry["source_execution_id"] != &"long_ago_0")

@@ -1,0 +1,14 @@
+{
+	"emotions": [
+		{
+			"id": "longing", "fade_seconds": 60, "appraisals": [], "reach_shift": 0.01,
+			"responses": [{"response": "dwell", "from": 0.2}]
+		}
+	],
+	"categories": [
+		{"id": "creature", "tag": "animal"},
+		{"id": "food", "capability": "edible"},
+		{"id": "container", "capability": "container"}
+	],
+	"any_thing": "thing"
+}

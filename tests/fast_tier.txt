@@ -176,3 +176,6 @@ smell_test
 struck_things_test
 animal_life_test
 cover_test
+look_alike_memory_test
+thought_test
+thought_picture_test

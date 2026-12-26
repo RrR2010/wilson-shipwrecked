@@ -18,8 +18,9 @@ const STIMULI: StringName = &"stimuli"
 const EFFECTS: StringName = &"effects"
 const RULES: StringName = &"rules"
 const QUALITIES: StringName = &"qualities"
+const LOOKS: StringName = &"looks"
 ## In the order they may refer to each other.
-const FAMILIES: Array[StringName] = [FORMS, QUALITIES, STIMULI, AXES, AFFORDANCES, EFFECTS, RULES]
+const FAMILIES: Array[StringName] = [FORMS, QUALITIES, STIMULI, AXES, AFFORDANCES, LOOKS, EFFECTS, RULES]
 
 ## family -> {id: definition}
 var _items: Dictionary = {}
@@ -93,6 +94,14 @@ func axes() -> Array:
 
 func affordances() -> Array:
 	return _in_order(AFFORDANCES)
+
+
+func looks() -> Array:
+	return _in_order(LOOKS)
+
+
+func look(id: StringName):
+	return _items[LOOKS].get(id)
 
 
 func stimuli() -> Array:
@@ -190,6 +199,9 @@ func _condition_problem() -> String:
 	for affordance_definition in affordances():
 		for way in affordance_definition.when:
 			asked.append(["affordance %s: when" % affordance_definition.id, way, false])
+	for look_definition in looks():
+		for way in look_definition.when:
+			asked.append(["look %s: when" % look_definition.id, way, true])
 	for rule in rules():
 		if rule.condition() != null:
 			asked.append(["rule %s: receiver" % rule.id, rule.condition(), true])

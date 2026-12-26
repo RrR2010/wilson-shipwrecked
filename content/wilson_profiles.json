@@ -8,6 +8,7 @@
 			"independence": 0.50,
 			"presence_belief": 0.2,
 			"presence_growth": 1.0,
+			"memories": [{"like": {"look": "round"}, "emotion": "longing", "strength": 1.0}],
 			"pros": ["tries more", "finds more ideas", "does odd things"],
 			"cons": ["takes more risks", "leaves work to chase novelty"]
 		},
@@ -18,6 +19,7 @@
 			"independence": 0.40,
 			"presence_belief": 0.45,
 			"presence_growth": 1.5,
+			"memories": [{"like": {"look": "round"}, "emotion": "longing", "strength": 1.0}],
 			"pros": ["rarely gets hurt", "open to suggestions"],
 			"cons": ["discovers slowly", "almost never fools around"]
 		},
@@ -28,6 +30,7 @@
 			"independence": 0.85,
 			"presence_belief": 0.05,
 			"presence_growth": 0.5,
+			"memories": [{"like": {"look": "round"}, "emotion": "longing", "strength": 1.0}],
 			"pros": ["decides for himself", "hard to make dependent"],
 			"cons": ["suggestions move him little"]
 		}

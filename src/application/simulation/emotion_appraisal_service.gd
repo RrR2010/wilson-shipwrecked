@@ -27,6 +27,8 @@ const BLAME := -0.2
 const VALUED_FROM := 0.2
 ## A hunch weaker than this angers nobody.
 const SUSPICION_FROM := 0.3
+## A feeling this strong is a moment he will remember.
+const STRONG_FROM := 0.5
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const ExperienceRecorder = preload("res://src/application/simulation/experience_recorder.gd")
@@ -39,6 +41,10 @@ var _drives
 var _intentions
 var _actor_role: StringName
 var _projects
+## Strong moments of the step not yet collected (`take_moments`).
+var _moments: Array = []
+## What is being appraised: {event, id, modality}.
+var _source: Dictionary = {}
 
 
 func _init(emotions, content, beliefs, associations, drives, intention_store, actor_role: StringName = &"actor", projects = null) -> void:
@@ -57,12 +63,14 @@ func _init(emotions, content, beliefs, associations, drives, intention_store, ac
 ## `records` are the step's ExperienceRecorder entries: of his own acts and of
 ## harm that came to him. Returns the emotions raised.
 func appraise(perception_result, records: Array, elapsed: float) -> Array:
+	_moments = []
 	_emotions.advance(elapsed)
 	var raised: Array = []
 	var own: Array = records.filter(func(record): return record["lesson"].origin != Lesson.SUFFERED)
 	for record in own:
 		_answer(record)
 	for record in records:
+		_source = {"event": record["lesson"].event_type, "id": record["lesson"].execution_id, "modality": record["lesson"].modality}
 		if record["lesson"].origin == Lesson.SUFFERED:
 			_appraise_suffered(record, raised)
 		else:
@@ -74,6 +82,7 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 			continue
 		if believed == null:
 			believed = BelievedWorld.of(_beliefs)
+		_source = {"event": observed.event_type, "id": observed.execution_id, "modality": &"vision" if observed.modalities.is_empty() else observed.modalities[0]}
 		_appraise_other(observed, actor, believed, raised)
 	return raised
 
@@ -81,6 +90,7 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 ## `completions` are works finished after setbacks: {site, kind, action, setbacks}.
 func appraise_completions(completions: Array) -> Array:
 	var raised: Array = []
+	_source = {}
 	for done in completions:
 		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, done["setbacks"] / FULL_EFFORT_TRIES), done["site"], raised,
 			[done["site"], done["kind"], done["action"], 0.0])
@@ -94,6 +104,7 @@ func appraise_completions(completions: Array) -> Array:
 ## the presence or nature counts.
 func appraise_suspicions(hunches: Array) -> Array:
 	var raised: Array = []
+	_source = {}
 	for hunch in hunches:
 		var lost: bool = hunch.anomaly == SuspicionStore.LOSS
 		if not lost and (hunch.confidence < SUSPICION_FROM \
@@ -211,6 +222,20 @@ func _apply(definition, appraisal: StringName, stake: float, felt_about, raised:
 	var state = _emotions.raise(definition.id, appraisal, intensity, definition.fade_seconds, about[0], about[1], about[2], about[3])
 	if not raised.has(state):
 		raised.append(state)
+	if felt_about != null and intensity >= STRONG_FROM:
+		_moments.append({
+			"emotion": definition.id, "appraisal": appraisal, "intensity": minf(1.0, intensity), "subject": felt_about, "harm": about[3],
+			"source": _source,
+		})
+
+
+## The strong moments since the last call, in order: {emotion, appraisal, intensity,
+## subject, harm, source}. `source` tells the perceived occurrence, and is empty for
+## what he only worked out.
+func take_moments() -> Array:
+	var result := _moments
+	_moments = []
+	return result
 
 
 ## His attachment to the thing; 0 while it is not yet something he values.

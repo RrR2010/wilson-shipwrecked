@@ -57,6 +57,7 @@ func _run() -> void:
 	var definition = ScenarioLayoutLoader.new().load_json(text).value
 	definition.simulation.traits = profile.create_traits()
 	definition.simulation.profile_knowledge = profile.knowledge
+	definition.simulation.profile_memories = profile.memories
 	definition.simulation.drive_values = NEEDS.duplicate()
 	var boot = DeterministicScenarioBootstrapService.new().bootstrap(
 		DeterministicScenarioDefinition.new(definition.scenario_name, SEED, definition.simulation), content.value

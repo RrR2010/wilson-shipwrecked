@@ -114,7 +114,7 @@ func generate(_perception_result = null) -> Array:
 	if memo != null:
 		_consequence.keep_uses()
 	var believed = _believed()
-	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
+	var evaluator = Evaluator.new(believed, _self_state, _actor_role, _content.composition)
 	var result: Array = []
 	var present = null if memo == null else memo.get("present")
 	if present == null:
@@ -400,7 +400,7 @@ func _all_in(bindings, kept: Dictionary) -> bool:
 func known_answers() -> Dictionary:
 	var believed = _believed()
 	var result := {}
-	for found in _relievers(_planner.at_hand(believed), believed, Evaluator.new(believed, _self_state, _actor_role)):
+	for found in _relievers(_planner.at_hand(believed), believed, Evaluator.new(believed, _self_state, _actor_role, _content.composition)):
 		result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]))
 	return result
 
@@ -431,7 +431,7 @@ func answered_by_an_act_on_something(need_id: StringName) -> bool:
 ## [need id, worth] of what a thing he cannot see would do for his needs.
 func wanted_for(subject) -> Array:
 	var believed = _believed()
-	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
+	var evaluator = Evaluator.new(believed, _self_state, _actor_role, _content.composition)
 	var best := {}
 	for action in _content.action_definitions():
 		if not action.roles.has(Responses.TARGET) or _resolution_of(action.id) == null or not action.bodiless_causes.is_empty():

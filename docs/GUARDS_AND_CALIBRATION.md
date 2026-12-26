@@ -743,6 +743,30 @@ Contract: `DOMAIN_OPERATIONS.md` §13. Data: `content/core_needs.json` (`pressur
 
 No existing weight was tuned. A parched Wilson also takes some risks he would refuse fed. In the starving worked case (hunger 0.9, believed harm 0.62) the unknown taste goes from 13% (before need levels) to 38% of the draws at risk tolerance 0.5 and the safe search from 18% to 11%. At risk tolerance 0.8 the search falls under the relative floor and is no longer drawn: a bold starving Wilson does not search safely (accepted). In the study decision map, after being harmed by a red mushroom, the chance of eating it at hunger 0.8 or more is at most 0.10 (mean 0.03) with other food at hand; before need levels it was at most 0.04, and with one damping of 0.9 for all danger 0.17.
 
+## 11.18 Memory by likeness (implemented headless; calibration starts)
+
+Contract: `DOMAIN_OPERATIONS.md` §13.
+
+| Value | Meaning |
+|---|---|
+| `STRONG_FROM` 0.5 | the least intensity that is remembered |
+| `HALF_LIFE` 5400 s | time in which strength halves |
+| `DETAIL_SECONDS` 600, 1800, 3600 | when each level of detail is lost |
+| `CLARITY` 1, 0.9, 0.7, 0.45 | how much of a reaction each level can still wake |
+| `FORGOTTEN_BELOW` 0.1 | a weaker memory goes |
+| `LASTING_FROM` 0.85, `MAX_LASTING` 6, `LASTING_FLOOR` 0.5 | the few that stay for good, and the strength they keep |
+| `LEAST_LIKENESS` 0.3, `LEAST_REACTION` 0.1 | below these nothing is recalled |
+| `RELIVED_FROM` 0.4 | living something this like the original brings the older memory back in full |
+| `FRESH_SECONDS` 60 | a new memory is not recalled at once |
+| `MEMORY_WAIT` 300 s, `THING_WAIT` 120 s | rests between recalls of one memory and by one thing |
+| `CALMED` 0.5 | what each harmless closer look leaves of that thing's reaction |
+| `REINFORCED` 0.3 | the share of lost strength a recall can give back |
+| `COMPARED_PER_STEP` 4, `MAX_NOTICED` 32, `MAX_REMINDERS` 32, `RARITY_SAMPLE` 12 | bounds on work and on what is held |
+
+What hurt him answers before what did not, whatever the strengths: with the birth memory of something round, a red buoy would otherwise only wake longing in a Wilson once hurt by something red.
+
+Cost, measured with `tools/step_cost/measure_recall_cost.gd` on a development machine in the study island, with a full store (64 memories) and four things to compare, over several runs under varying load: median 0.1 to 0.3 ms, 95% 0.15 to 0.6 ms, worst 0.25 to 1.6 ms, against a budget of 0.5 ms. With nothing new in sight about 0.01 ms, and the thought 0.02 to 0.05 ms. Looking a full store over, every 10 s, with one memory settling to its last detail: median 0.3 to 0.7 ms, worst 0.5 to 1.1 ms.
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.

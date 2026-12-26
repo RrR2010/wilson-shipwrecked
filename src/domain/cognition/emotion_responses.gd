@@ -31,7 +31,7 @@ static func may_call_for(emotions, content, action) -> bool:
 		if definition == null or state.answered:
 			continue
 		for response in EmotionDefinition.RESPONSES:
-			if not definition.responses.has(response) or state.intensity() < float(definition.responses[response]):
+			if not definition.calls_for(response, state.intensity()):
 				continue
 			if (action.id.value == state.action) if response == EmotionDefinition.REPEAT else action.responses.has(response):
 				return true
@@ -47,7 +47,7 @@ static func called_for(emotions, content, action, bindings, kinds: Dictionary) -
 		if definition == null or state.answered:
 			continue
 		for response in EmotionDefinition.RESPONSES:
-			if not definition.responses.has(response) or state.intensity() < float(definition.responses[response]):
+			if not definition.calls_for(response, state.intensity()):
 				continue
 			if concerns(state, response, action, bindings, kinds):
 				result.append([state, response])

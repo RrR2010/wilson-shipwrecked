@@ -3,7 +3,17 @@ Status: OPEN
 > **Decisões do operador (2026-12-25), todas na opção recomendada (A) da seção de decisões:** regras sobre características, com grafo apenas como relatório gerado; efeitos na mente surgem da percepção, com poucas reações inatas; peças de objeto montado ficam embutidas até se soltarem; capacidade é sim/não com nota de qualidade; um estado pode tirar uma capacidade por faixa; o balão de ícones aparece na seleção e sozinho só em momentos marcantes.
 > Catálogo: funções só `inscrição` e `mecanismo`; tamanho P/M/G como atributo da parte; Wilson lembra só a faixa visível mais recente; primeiro água, quebra e cheiro; caranguejo antes de altura e declive.
 
-> **Situação:** blocos 1, 2 e 3 implementados (2026-12-26); os contratos valem em `DOMAIN_CATALOGS.md` §18 e `DOMAIN_OPERATIONS.md` §15. Blocos 4 em diante continuam abertos.
+> **Decisões do operador (2026-12-26), para o bloco 4:**
+> - Todo momento de emoção forte, boa ou ruim, é lembrado. Lembrar acorda uma emoção em relação ao que é parecido; não há outro caminho até as escolhas.
+> - A memória perde força e detalhe. A característica mais rara é a que dura mais.
+> - Lembrar reforça a força, mas nunca devolve detalhe. Só viver de novo, com a própria coisa ou com algo parecido, devolve.
+> - Memórias fracas somem. Umas poucas muito fortes ficam para sempre, vagas.
+> - Se Wilson olha de perto algo parecido e nada acontece, a reação àquele parecido enfraquece. A memória original fica.
+> - Por enquanto, sem memórias misturadas nem falsas.
+> - Fica espaço para que traços de personalidade mudem quanto duram as memórias boas e as ruins (não implementado).
+> - Ele nasce com uma memória muito antiga, no último nível de detalhe: só "redondo", com carinho e saudade. É um dado do perfil, sem código próprio; outros perfis podem declarar outras. Ela nunca ganha detalhe nem é explicada. Uma bola de verdade fica para depois.
+
+> **Situação:** blocos 1 a 4 implementados (2026-12-26); os contratos valem em `DOMAIN_CATALOGS.md` §18 e `DOMAIN_OPERATIONS.md` §13 e §15. O balão existe só na ferramenta `tools/thought_preview`; nenhuma cena o mostra ainda.
 
 # Desenho do sistema de composição e interação
 
@@ -318,7 +328,7 @@ Hoje o episódio guarda sujeito, evento e papel. Ele não guarda como a coisa er
 
 ## 7. O pensamento em ícones
 
-> Revisado pelo operador em 2026-12-25. A versão anterior usava um ícone por conceito, e um armário aparecia como baú. Agora cada objeto aparece como ele mesmo. É trabalho do bloco 4: nada aqui foi implementado.
+> Revisado pelo operador em 2026-12-25. A versão anterior usava um ícone por conceito, e um armário aparecia como baú. Agora cada objeto aparece como ele mesmo. Implementado no bloco 4 (2026-12-26), menos quando o balão aparece numa cena.
 
 ### 7.1 A ideia
 

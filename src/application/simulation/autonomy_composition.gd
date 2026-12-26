@@ -35,6 +35,9 @@ const ActorActWorldAdvance = preload("res://src/application/simulation/actor_act
 const SuspicionService = preload("res://src/application/simulation/suspicion_service.gd")
 const LessonConsequenceCoordinator = preload("res://src/application/simulation/lesson_consequence_coordinator.gd")
 const OwnInstallEvidenceSource = preload("res://src/application/simulation/own_install_evidence_source.gd")
+const RefusedAttemptEvidenceSource = preload("res://src/application/simulation/refused_attempt_evidence_source.gd")
+const EpisodicMemoryService = preload("res://src/application/simulation/episodic_memory_service.gd")
+const ThoughtService = preload("res://src/application/simulation/thought_service.gd")
 const MotionPort = preload("res://src/application/simulation/motion_port.gd")
 const WilsonBodyImpactConsequenceResolver = preload("res://src/application/simulation/wilson_body_impact_consequence_resolver.gd")
 const PhysicalConsequenceWorldAdvanceDecorator = preload("res://src/application/simulation/physical_consequence_world_advance_decorator.gd")
@@ -93,6 +96,9 @@ var emotions
 var appraisal
 var suspicion
 var weakening
+## What strong moments left him, and the thought to show; `thoughts.current` is null or a Thought.
+var memory
+var thoughts
 var orchestrator
 var clock := 0
 var _sink := LastTraceSink.new()
@@ -208,10 +214,10 @@ func _wire(view, impact_rules: Array) -> void:
 		runtime.activity_query, runtime.action_execution,
 		DecisionCommitCoordinator.new(owners.current_intention, owners.run_random)
 	)
-	var sight = CoarseSightPerceptionSource.new(
-		runtime.world_query, owners.entities,
-		PerceivableTagClaimSource.new(runtime.world_query, owners.entities, content), owners.beliefs
-	)
+	var tag_claims = PerceivableTagClaimSource.new(runtime.world_query, owners.entities, content)
+	var sight = CoarseSightPerceptionSource.new(runtime.world_query, owners.entities, tag_claims, owners.beliefs)
+	memory = EpisodicMemoryService.new(owners.episodes, emotions, owners.beliefs, content)
+	thoughts = ThoughtService.new(content, owners.beliefs, owners.current_intention)
 	suspicion = SuspicionService.new(
 		owners.suspicions, owners.beliefs, owners.presence, content, owners.run_random, owners.traits.presence_growth
 	)
@@ -269,4 +275,10 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.suspicion = suspicion
 	parts.lesson_consequences = LessonConsequenceCoordinator.new(owners.associations, owners.habits, owners.episodes, owners.beliefs)
 	parts.own_act_evidence = OwnInstallEvidenceSource.new(runtime.world_query, owners.entities, content)
+	for axis in [] if content.composition == null else content.composition.axes():
+		if not axis.perceived_by.has(&"look"):
+			owners.beliefs.unseen_states[axis.property_id.value] = true
+	parts.refused_attempt_evidence = RefusedAttemptEvidenceSource.new(tag_claims, content, owners.beliefs)
+	parts.episodic_memory = memory
+	parts.thoughts = thoughts
 	orchestrator = parts.build()

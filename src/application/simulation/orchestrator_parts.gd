@@ -42,6 +42,9 @@ var emotion_appraisal
 var suspicion
 var lesson_consequences
 var own_act_evidence
+var refused_attempt_evidence
+var episodic_memory
+var thoughts
 
 
 func build() -> SimulationOrchestrator:
@@ -81,5 +84,8 @@ func build() -> SimulationOrchestrator:
 		emotion_appraisal,
 		suspicion,
 		lesson_consequences,
-		own_act_evidence
+		own_act_evidence,
+		refused_attempt_evidence,
+		episodic_memory,
+		thoughts
 	)
