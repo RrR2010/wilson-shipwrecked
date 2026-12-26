@@ -462,6 +462,8 @@ Fine distance, navigation, occlusion, visibility/hearing geometry and transform 
 
 `EventDefinition` describes an ordinary WorldEvent kind's potentially perceptible roles/modalities; runtime spatial access decides what Wilson actually observes.
 
+Walking around things is such an adapter: a motion port advances whole simulation steps over a navigation map baked from data, outside any scene, and the World commits the place only when the reported point is the target's own. A scene draws the way of the last step; nothing reads a node's transform back.
+
 Fine spatial adapters may refine answers such as range, route or line-of-sight, but they do not replace semantic placement identity or mutate World merely because a transform moved visually.
 
 ---
@@ -526,6 +528,8 @@ Offline is policy around the same simulation, not a second architecture.
 # 14. Presentation / Godot boundary
 
 Godot realizes navigation geometry, animation, sound/particles, UI/camera, interpolation, visual state bands, semantic anchors/regions and assembly/body/perch adapters.
+
+A scene hosts a run (`AutonomousRun`) and draws plain records read from it after each step (`RunView`), between two of them. Speed, pause and frame rate change only how fast steps are taken, so a run goes the same with a scene, without one, and after a load.
 
 Godot nodes, scene paths, meshes and sockets are not domain identity. UI queries authoritative attemptability/affordances instead of duplicating legality.
 

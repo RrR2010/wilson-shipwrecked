@@ -4,7 +4,7 @@ Status: OPEN
 
 - **Data:** 2026-12-25. **Base:** `origin/main` em `47d8cac`.
 - **Natureza:** proposta para decidir. Nenhum código mudou. Não é contrato.
-- **Mapa:** [2026-12-25-island-map.svg](2026-12-25-island-map.svg)
+- **Mapa:** [2026-12-25-island-map.svg](2026-12-25-island-map.svg), atualizado em 2026-12-26 com as posições da ilha construída
 
 ![Mapa da ilha inicial](2026-12-25-island-map.svg)
 

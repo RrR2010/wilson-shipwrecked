@@ -89,7 +89,8 @@ static func _why(record, current, before: Dictionary) -> Dictionary:
 	if record != null and record.winner != null:
 		var entry = record.entry(record.winner.stable_key())
 		if entry != null:
-			var ranked: Array = record.entries.filter(func(other): return other.exclusion == &"" and other != entry and other.worth > 0.0)
+			var ranked: Array = record.entries.filter(func(other): return other.exclusion == &"" and other != entry and other.worth > 0.0 \
+					and not other.candidate.is_idle())
 			ranked.sort_custom(func(a, b): return a.key < b.key if a.worth == b.worth else a.worth > b.worth)
 			var why := _named(record.winner)
 			why["key"] = record.winner.stable_key()

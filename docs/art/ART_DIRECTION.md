@@ -8,7 +8,7 @@ The target is not generic low-poly. The visual identity comes from the combinati
 
 - aggressive polygon simplification in the environment;
 - large coherent color masses;
-- orthographic 3/4 framing;
+- 3/4 framing with mild perspective;
 - warm tropical readability;
 - modular handmade structures;
 - strong persistent visual state;

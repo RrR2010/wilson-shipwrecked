@@ -94,7 +94,7 @@ One reviewable PR per step (split a step if it grows). Each proves its rules hea
 | 16 | Assembly: assembling and break-apart — **done, headless** (PR #175, #153) | axe from three parts; wear kept; optional loss keeps it whole |
 | 17 | Project unlock by need and by idea — **done, headless** (project system, six PRs; #154) | shelter-like project unlocks when its interactions are known; an idea can end unworkable |
 | 18 | Derived capability/interaction graph report — **partial** (PR #162, #155); gaining-cycle detection missing; #155 stays open | flags unused tags, unsatisfiable requirements, isolated objects, gaining cycles |
-| 19 | Test island scene, poses, reason/wants panel, profile choice, probe options; calibration — **pending** (#156 open) | `SCENE_VALIDATION.md` §13 criteria and operator check; then a follow-up PR removes the old scene and authored sources |
+| 19 | Test island scene, poses, reason/wants panel, profile choice, probe options; calibration — **in progress**: the first island scene (`scenes/first_island.tscn`) shows him living alone; calibration, probe options and player intervention are pending (#156 open) | `SCENE_VALIDATION.md` §13 criteria and operator check; then a follow-up PR removes the old scene and authored sources |
 
 ### Learning system phases (design accepted 2026-12-24)
 

@@ -4,7 +4,7 @@ This document is the visual source of truth for humans and 3D-generation agents.
 
 ## Target
 
-**A charming miniature tropical diorama rendered in real-time 3D through an orthographic 3/4 camera.** It should read with the immediacy of 2D while retaining the composability, anchors, rotation, lighting and procedural placement advantages of 3D.
+**A charming miniature tropical diorama rendered in real-time 3D through a 3/4 camera with mild perspective.** It should read with the immediacy of 2D while retaining the composability, anchors, rotation, lighting and procedural placement advantages of 3D.
 
 The visual language should support humor and clear actions more than visual spectacle.
 
@@ -37,15 +37,13 @@ Avoid:
 
 ## Camera
 
-Initial target is a fixed or gently moving **orthographic 3/4 view**. Exact production values must be established by the vertical slice and then recorded here.
-
-Until calibrated:
+The game camera is a **3/4 view with mild perspective** (operator, 2026-12-26; it replaces the earlier orthographic rule). It follows Wilson, turns, tilts, pans and zooms, and what stands between it and Wilson fades. Its values are being calibrated live in the first island scene and start at: 26° of view, 38° of elevation, 17 m of ground height in the picture. The lens goes down to nearly orthographic. Concept images: [`art/reference/17/`](art/reference/17/REFERENCE_17_CAMERA_AND_FEEL.md).
 
 - elevation: roughly 30–40 degrees;
 - world vertical remains visually clear;
 - avoid extreme isometric flattening;
 - important silhouettes must work from the gameplay camera, not only in turntables;
-- assets should tolerate modest camera rotation but need not look equally optimal from every angle.
+- the player may turn the camera all the way round: an asset needs no best side, but no side may be open or empty.
 
 ## Global authored orientation
 
@@ -206,7 +204,7 @@ When using an image or multimodal model for concepts, prompts should include thi
 ```text
 Stylized low-poly game asset for Wilson Shipwrecked.
 Miniature tropical diorama visual language.
-Orthographic 3/4 gameplay view.
+3/4 gameplay view from above, mild perspective.
 Chunky simplified geometry, large readable shapes, clean silhouette.
 Minimal surface detail, no photographic textures, no micro-detail.
 Designed to be recreated as modular real-time 3D geometry.

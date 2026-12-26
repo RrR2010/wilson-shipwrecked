@@ -718,6 +718,8 @@ The rate is calibrated in the decision study before step 19 (target: about one i
 | `REFRESH_SECONDS` | 20 | how often a visit is perceived again while he stays |
 | `WANTED_LIKING` | 0.15 | liking reason to search for a missing thing that is only on his mind or liked |
 
+**How well a need is answered** (the doubt in the need motive is what is left of 1): for each thing he believes relieves it, firmness (§11.15) × min(1, worth / (pressure × `HOPE`)); the best one counts. A source that promises less than a look elsewhere may, such as a last sip in a cup, leaves the rest as doubt.
+
 **The full walk** (the distance at which the effort term saturates) is now the island's span: the largest distance between two place points, never under the former 30 m.
 
 ## 11.15 Fading memory of places (implemented headless; calibration starts)

@@ -35,9 +35,11 @@ Do not stand a loose object upright merely to make framing easier.
 
 ## Canonical gameplay camera
 
-Use an orthographic 3/4 camera as the primary review camera.
+The game camera has mild perspective, follows Wilson and can be turned, tilted, moved and zoomed (`src/infrastructure/presentation/diorama/diorama_camera.gd`): 26° of view, 38° of elevation and 17 m of picture height to begin with, all adjustable live, down to a 4° lens that is nearly orthographic. Reference: [`reference/17/`](reference/17/REFERENCE_17_CAMERA_AND_FEEL.md).
 
-Until final game-scene calibration locks exact numbers, target approximately:
+Asset review keeps an orthographic 3/4 camera, which compares sizes without distortion; the game's lens differs little from it.
+
+For reviews, target approximately:
 
 ```text
 azimuth:   ~45° around global +Z
