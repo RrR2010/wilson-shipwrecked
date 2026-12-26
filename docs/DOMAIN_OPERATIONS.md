@@ -600,6 +600,7 @@ What Wilson believes when a run begins is data: a list of "this action relieves 
 - It applies by what he perceives: a thing added later only as content that shows the capability is covered; one that does not show it is not offered the relief. It never reads World truth.
 - A confidence of at least 0.50 opens the act as `familiar` (operator decision, 2026-12-24); a weaker one as `similar`. It is still not lived: for reach and desperation the need stays unsolved until he has felt it relieved.
 - `expected_relief` gives the size until he has felt it; then felt amounts replace it.
+- A record with `harm` in place of a need (`action`, `role`, `quality`, `confidence`, `harm`) says that the act hurts with whatever is of a quality (`DOMAIN_CATALOGS.md` §18): what he minds from birth, such as eating what smells rotten.
 - It follows the same rule as what he learns and needs no special case: one miss takes 0.30 of it (0.8 to 0.56), so the general belief bends while the kind that failed him drops at once (0.28 in chance).
 
 ## Agenda wants (implemented headless)
@@ -907,15 +908,15 @@ Content declares rules under `growth` (#151). While a host qualifies, progress a
 
 ## Composition rules (World; headless)
 
-`InteractionReactor` carries out the rules of `DOMAIN_CATALOGS.md` §18. It decides; `DefaultWorldCommandPort` changes the World (`change_state`, `transfer_state`, `remove_subject`), within bounds and atomically.
+`InteractionReactor` carries out the rules of `DOMAIN_CATALOGS.md` §18. It decides; `DefaultWorldCommandPort` changes the World (`change_state`, `transfer_state`, `split_subject`, `become_subject`, `remove_subject`), within bounds and atomically.
 
 - **Two points in a step.** After the weather has advanced: the stimuli that waited, then the slow changes. After an act's outcome is committed (Wilson's or another actor's): what its events set off, in the same step and before perception.
 - **Chains.** What an effect or a newly entered band sets off waits for the next step, so a chain goes one link a step and can be watched. At most 32 stimuli are delivered in a step (`STIMULI_PER_STEP`); the rest wait in order and none is lost.
 - **Slow changes** (rain, drying, water passing) reach a tenth of the things each step (`StimulusStore.SLOW_GROUPS`), with the whole time and weather since that thing's last turn. The group comes from the entity id, so creation order changes nothing.
-- **Exposure** goes through `ExposureResolver` when the stimulus names a protection and the content has protection rules. What lies in an open thing is exposed like any other. In a closed one, or in anything inside a closed one, only the share the stimulus declares (`into_closed`) arrives: no rain, and a quarter of the drying. It still exchanges with what holds it. A holder not described by parts counts as closed.
+- **Exposure** goes through `ExposureResolver` when the stimulus names a protection: protection rules, what lies over the thing and the roof of the place all count. What lies in an open thing is exposed like any other. In a closed one, or in anything inside a closed one, only the share the stimulus declares (`into_closed`) arrives: no rain, and a quarter of the drying. It still exchanges with what holds it. A holder not described by parts counts as closed.
 - **Contact** is a relation with the `touches` trait. Two things in contact move toward the level both would share, weighted by what each can hold; what one loses the other gains. Below a difference of 0.0001 (`SETTLED_DIFFERENCE`) they rest.
 - **Leaving settled things out** must give exactly the result of doing all of them (`RecomputeShortcuts`).
-- **Owner.** `StimulusStore` holds what is still to happen (waiting stimuli, owed time and weather, the turn that keys the draws) and is saved. Contacts and groups are rebuilt.
+- **Owner.** `StimulusStore` holds what is still to happen (waiting stimuli, owed time and weather, the turn that keys the draws) and is saved. Contacts and groups are rebuilt; within a run only what the change logs of the entity and relation stores name is worked out again (`ChangeLog`), and everything when a log no longer reaches back far enough.
 
 ---
 
