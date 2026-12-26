@@ -10,11 +10,9 @@ As regras gerais são as de [`MODELING_CONVENTIONS.md`](../MODELING_CONVENTIONS.
 
 Wilson (adulto, 1,7 m) vive numa ilha de cerca de 80 × 62 m, vista de cima e de lado (32–38° de elevação); uma tela mostra cerca de 21 × 20 m. Mapa e regiões: [`2026-12-25-island-and-composition.md`](../../design-reviews/2026-12-25-island-and-composition.md) e [`2026-12-25-island-map.svg`](../../design-reviews/2026-12-25-island-map.svg). O mapa é um esboço: não tire medidas exatas dele.
 
-## 2. Ordem: a nascente primeiro
+## 2. Ordem
 
-1. Envie o plano curto e espere o OK.
-2. Entregue **só a `spring`** e espere o OK do operador. Ela testa de uma vez pedra, água, anchors e o aspecto feito à mão.
-3. Depois, os outros nove.
+Entregue os dez de uma vez (regra 10 da seção 9), sem esperar OK no meio. Comece pela `spring`, que testa de uma vez pedra, água, anchors e o aspecto feito à mão, e mande junto da lineup uma imagem de perto dela.
 
 ## 3. Os modelos
 
