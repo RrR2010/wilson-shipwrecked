@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **215 PASS / 215 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/living-island` from main 2579fa6 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v26.
+Latest recorded strict local validation: **217 PASS / 217 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/content-cleanup` from main b289ff4 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v26.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -537,7 +537,7 @@ A relief cut short because the need ran out now counts as felt but stays out of 
 
 Calibration starts and interpretations, not operator decisions:
 
-- `goal_blocked_by_actor` also covers the thing that keeps refusing him (his own repeated miss), with the thing as culprit; the stake is bodily need pressure or the repetition count. This is how needs lead to outbursts.
+- `goal_failed` covers the thing that keeps refusing him (his own repeated miss), separately from `goal_blocked_by_actor`, which only another actor raises; the stake is bodily need pressure or the repetition count. This is how needs lead to outbursts.
 - `harm_expected` is raised from felt harm only; perceiving a threat or a feared thing again does not re-raise it.
 - Weakness also adds to the effort term (`tiredness = max(tiredness, 1 - vitality)`). A bad outcome takes its authored amount; hunger at its maximum takes half the body in one game day and stops at vitality 0.2; it returns at the same rate while the need is not pressing.
 - Not implemented from #83: death from neglect, the death panel, resurrection (moderate hunger, food valued more, clearing emotions). No emotion or weakness is presented.

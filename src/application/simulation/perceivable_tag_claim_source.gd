@@ -32,13 +32,6 @@ func is_part(subject) -> bool:
 		func(relation): return is_whole(relation.object))
 
 
-## Whether the subject is bound into a site, a whole that keeps its host.
-func is_site_part(subject) -> bool:
-	return _world.find_relations(DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), subject).any(
-		func(relation): return is_whole(relation.object) \
-			and _content.hosted_assembly(_entities.get_entity(relation.object.id).type_id).keeps_host)
-
-
 func is_whole(subject) -> bool:
 	var entity = _entities.get_entity(subject.id) if subject.kind == RuntimeWorldRef.Kind.ENTITY else null
 	return entity != null and _content.hosted_assembly(entity.type_id) != null
@@ -64,7 +57,7 @@ func collect(subjects: Array, accessible_routes: Array) -> Array:
 				continue
 			var value = _world.get_instance_property(subject, tag.target)
 			if value != null:
-				claims.append(EpistemicClaim.property_claim(subject, tag.target, value))
+				claims.append(_property_claim(subject, tag.target, value))
 		claims.append_array(_lent_claims(subject, accessible_routes))
 		if accessible_routes.has(&"look"):
 			claims.append_array(_slot_claims(subject))
@@ -105,5 +98,13 @@ func _lent_claims(subject, accessible_routes: Array) -> Array:
 				value = _world.get_instance_property(subject, tag.target)
 			if value != null:
 				claimed[tag.claim_property_id().value] = true
-				claims.append(EpistemicClaim.property_claim(subject, tag.claim_property_id(), value))
+				claims.append(_property_claim(subject, tag.claim_property_id(), value))
 	return claims
+
+
+## A number is seen in its band and is the one value the thing has now.
+func _property_claim(subject, property_id, value: Variant):
+	var definition = _content.get_property_definition(property_id)
+	var claim = EpistemicClaim.property_claim(subject, property_id, value if definition == null else definition.seen_value(value))
+	claim.exclusive = value is int or value is float
+	return claim

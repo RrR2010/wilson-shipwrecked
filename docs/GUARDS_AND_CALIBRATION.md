@@ -546,6 +546,7 @@ Candidate generation is bounded before evaluation. Wilson never scores all entit
 | experience cases (least informative, then oldest, removed first) | 256 |
 | hunch lines / cues per line / cues present in one try | 96 / 16 / 12 |
 | remembered locations (oldest unattached removed first) | 64 |
+| seconds a refused attempt is remembered (`BeliefStore.REFUSAL_STALE_SECONDS`) | 180 |
 | associations (least felt about, then least experienced, removed first) / habits (weakest first) | 128 / 64 |
 
 A subject that could not complete a plan in a role takes no filler place: a condition about the bound roles alone that is false or unknown rules it out before the cap.

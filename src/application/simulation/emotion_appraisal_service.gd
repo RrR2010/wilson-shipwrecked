@@ -131,9 +131,9 @@ func _appraise_own(record: Dictionary, raised: Array) -> void:
 	if harm > 0.0:
 		# Fear is about the kind: whatever else looks like it frightens him too.
 		_raise(Emotion.HARM_EXPECTED, minf(1.0, harm / FULL_HARM), target, raised, [null, kind, action, harm])
-	var blocked_stake := func(rule: Dictionary) -> float:
+	var failed_stake := func(rule: Dictionary) -> float:
 		return maxf(_bodily_pressure(), minf(1.0, (record["times"] - rule["after"] + 1) / FULL_EFFORT_TRIES))
-	_raise_on_event(Emotion.GOAL_BLOCKED, record["outcome"], record["times"], blocked_stake, target, raised, [target, kind, action, 0.0])
+	_raise_on_event(Emotion.GOAL_FAILED, record["outcome"], record["times"], failed_stake, target, raised, [target, kind, action, 0.0])
 	var felt := 0.0
 	for need_id in record["relief"]:
 		felt += float(record["relief"][need_id])

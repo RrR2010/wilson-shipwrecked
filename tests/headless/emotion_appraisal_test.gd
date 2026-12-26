@@ -30,7 +30,7 @@ func _own_acts() -> void:
 	_appraise(rig, _act(&"strike", &"coconut", coconut, &"attempt_missed", {"times": 1}))
 	_expect_equal(_emotions(rig), [], "one miss is nothing")
 	_appraise(rig, _act(&"strike", &"coconut", coconut, &"attempt_missed", {"times": 2}))
-	_expect_equal(_emotions(rig), ["anger:goal_blocked_by_actor:coconut"], "blocked again")
+	_expect_equal(_emotions(rig), ["frustration:goal_failed:coconut"], "failing again frustrates him: no one did it to him")
 	rig.emotions.clear()
 	_appraise(rig, _act(&"strike", &"coconut", coconut, &"split_open", {"relief": {&"stimulation": 0.5}, "failures": 2}))
 	_expect_equal(_emotions(rig), ["joy:better_than_expected:coconut"], "one joy per subject, the stronger cause")
@@ -86,7 +86,7 @@ func _appraise(rig, record: Dictionary) -> void:
 func _emotions(rig) -> Array:
 	return rig.emotions.active().map(func(state):
 		var subject: String = String(state.kind) if state.subject == null or state.emotion == &"joy" else String(state.subject.id.value)
-		if state.emotion == &"anger" and state.kind != &"":
+		if state.emotion == &"frustration" and state.kind != &"":
 			subject = String(state.kind)
 		return "%s:%s:%s" % [state.emotion, state.appraisal, subject]
 	)

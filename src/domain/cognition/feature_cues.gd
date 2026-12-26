@@ -70,8 +70,8 @@ static func required_labels(predicate) -> Dictionary:
 	return result
 
 
-## A yes/no feature is its label; a number is one of three bands of its declared
-## range; a symbol is itself. What is false or has no range says nothing.
+## A yes/no feature is its label; a number is its declared band, or else one of
+## three bands of its declared range; a symbol is itself. What is false or has no range says nothing.
 static func _cue(role: StringName, name: StringName, value: Variant, content) -> String:
 	if value is bool:
 		return label(role, name) if value else ""
@@ -80,6 +80,8 @@ static func _cue(role: StringName, name: StringName, value: Variant, content) ->
 		if definition == null or definition.min_value == null or definition.max_value == null \
 				or float(definition.max_value) <= float(definition.min_value):
 			return ""
+		if not definition.bands.is_empty():
+			return "%s=%s" % [label(role, name), definition.band_of(float(value))]
 		var share := (float(value) - float(definition.min_value)) / (float(definition.max_value) - float(definition.min_value))
 		return "%s=%s" % [label(role, name), BANDS[clampi(int(share * BANDS.size()), 0, BANDS.size() - 1)]]
 	return "%s=%s" % [label(role, name), value]

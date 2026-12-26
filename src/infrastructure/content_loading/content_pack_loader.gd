@@ -157,8 +157,13 @@ func _load_properties(records, registry) -> MutationResult:
 			return _shape_failure("property record requires id and family")
 		var family = _property_family(String(record["family"]))
 		if family < 0: return MutationResult.failure(&"unknown_property_family", [String(record["family"])])
+		var bands = record.get("bands", [])
+		if not (bands is Array): return _shape_failure("property bands must be an Array")
+		var problem := PropertyDefinition.band_problem(family, record.get("min"), record.get("max"), bands)
+		if problem != "":
+			return _shape_failure("property %s: %s" % [record["id"], problem])
 		var result = registry.register_property_definition(PropertyDefinition.new(
-			DomainId.property(StringName(record["id"])), family, record.get("min"), record.get("max")
+			DomainId.property(StringName(record["id"])), family, record.get("min"), record.get("max"), bands
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_properties_loaded")

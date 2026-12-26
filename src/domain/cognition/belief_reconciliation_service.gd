@@ -20,7 +20,8 @@ func derive(perceptual_evidence, existing_entries: Array) -> Array:
 	assert(perceptual_evidence != null, "derive requires PerceptualEvidence")
 	var result: Array = _learner.derive(perceptual_evidence)
 	var claim = perceptual_evidence.claim
-	if claim == null or not _is_mutually_exclusive_observation(claim):
+	# An exclusive claim replaces what was held, so nothing is left to weaken.
+	if claim == null or claim.exclusive or not _is_mutually_exclusive_observation(claim):
 		return result
 
 	for entry in existing_entries:

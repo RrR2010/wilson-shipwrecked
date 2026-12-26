@@ -2,6 +2,12 @@ class_name BeliefLearningCoordinator
 extends RefCounted
 
 const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
+const RefusalMemory = preload("res://src/domain/cognition/refusal_memory.gd")
+const BeliefEvidence = preload("res://src/domain/cognition/belief_evidence.gd")
+const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
+const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 
 ## Application-layer bridge from perceptual evidence proposals to Wilson's
 ## authoritative BeliefStore. The domain learner derives evidence; this
@@ -61,8 +67,31 @@ func process(perception_result) -> Dictionary:
 			))
 	# Sightings first, so a thing seen elsewhere in the same step is not "missing".
 	var mismatches: Array = _locations.apply_coverages(perception_result.coverage)
+	# Last, so what a refusal is remembered against is what he now believes.
+	for event in perception_result.observed_events:
+		var refused = _refusal_evidence(event)
+		if refused != null:
+			derived_evidence.append(refused)
+			mutation_results.append(_belief_store.apply_evidence(refused))
 	return {
 		"derived_evidence": derived_evidence,
 		"mutation_results": mutation_results,
 		"expectation_mismatches": mismatches,
 	}
+
+
+## His own refused attempt, as far as he perceived it; null for any other event.
+func _refusal_evidence(event):
+	if event.event_type.value != ContentRegistry.ATTEMPT_REJECTED_EVENT or event.action_id == null:
+		return null
+	var bindings = RoleBinding.new()
+	var own := false
+	for role in event.perceived_bindings:
+		bindings.bind(role, event.perceived_bindings[role])
+		own = own or (role == &"actor" and event.perceived_bindings[role].equals(RuntimeWorldRef.wilson()))
+	if not own:
+		return null
+	var claim = RefusalMemory.claim(_belief_store, event.action_id.value, bindings, &"actor")
+	if claim == null:
+		return null
+	return BeliefEvidence.new(BeliefProposition.new(claim), true, 1.0, event.execution_id, &"own_act")

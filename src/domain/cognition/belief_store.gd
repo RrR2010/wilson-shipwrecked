@@ -4,6 +4,7 @@ extends "res://src/domain/core/state_owner.gd"
 const BeliefEntry = preload("res://src/domain/cognition/belief_entry.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 
 ## Wilson cognition authority for proposition confidence.
@@ -12,6 +13,10 @@ const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 ## Seconds without perceiving a subject after which a remembered "empty" quantity
 ## is no longer current: Wilson may go back to check it, once.
 const EMPTY_STALE_SECONDS := 180.0
+
+## Seconds after which a refused attempt no longer keeps him from trying again
+## (GUARDS_AND_CALIBRATION.md §11.1).
+const REFUSAL_STALE_SECONDS := 180.0
 
 ## Bound on subjects with a remembered location (GUARDS_AND_CALIBRATION.md §11.1).
 const MAX_REMEMBERED_LOCATIONS := 64
@@ -65,6 +70,12 @@ func apply_evidence(evidence, protected_keys: Dictionary = {}):
 		var previous = location_entry(evidence.proposition.claim.subject)
 		if previous != null and previous != entry:
 			_forget(previous.proposition.key())
+	var claim = evidence.proposition.claim
+	if evidence.supports and claim.exclusive:
+		for other in entries_about(claim.subject):
+			var held = other.proposition.claim
+			if other != entry and held.kind == claim.kind and held.semantic_id.equals(claim.semantic_id):
+				_forget(other.proposition.key())
 	if entry == null:
 		entry = BeliefEntry.new(evidence.proposition)
 		_admit(key, entry)
@@ -103,7 +114,7 @@ func restore_entry(
 	entry.evidence_count = evidence_count
 	entry.last_source_execution_id = last_source_execution_id
 	entry.last_modality = last_modality
-	entry.observed_age = observed_age if is_location or _is_visit(proposition.claim) else minf(observed_age, EMPTY_STALE_SECONDS)
+	entry.observed_age = observed_age if is_location or _is_visit(proposition.claim) or _is_refusal(proposition.claim) else minf(observed_age, EMPTY_STALE_SECONDS)
 	entry.missing = missing
 	entry.searched.assign(searched)
 	entry.point = point
@@ -119,6 +130,11 @@ func advance(elapsed: float, in_view_keys: Dictionary) -> bool:
 	var stale_before := _stale_subject_keys()
 	for entry in _entries.values():
 		var claim = entry.proposition.claim
+		if claim != null and _is_refusal(claim):
+			entry.observed_age += elapsed
+			if entry.observed_age >= REFUSAL_STALE_SECONDS:
+				_forget(entry.proposition.key())
+			continue
 		if claim == null or not (claim.kind == EpistemicClaim.Kind.QUANTITY or claim.is_location() or _is_visit(claim)):
 			continue
 		if in_view_keys.has(claim.subject.key()):
@@ -135,6 +151,10 @@ func advance(elapsed: float, in_view_keys: Dictionary) -> bool:
 ## Whether the claim says he has been somewhere.
 static func _is_visit(claim) -> bool:
 	return claim.kind == EpistemicClaim.Kind.PROPERTY and claim.semantic_id.value == VISITED_PROPERTY
+
+
+static func _is_refusal(claim) -> bool:
+	return claim.kind == EpistemicClaim.Kind.PROPERTY and String(claim.semantic_id.value).begins_with(BelievedWorld.REFUSAL_PREFIX)
 
 
 ## Strongest (highest-confidence) quantity belief decides the expectation.
