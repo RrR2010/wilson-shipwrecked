@@ -7,6 +7,7 @@ extends CanvasLayer
 
 signal speed_asked(speed: float)
 signal follow_asked
+signal mute_asked
 signal everything_asked
 
 const Balloon = preload("res://src/infrastructure/presentation/thought_balloon.gd")
@@ -24,6 +25,7 @@ var _why := PanelContainer.new()
 var _lines := VBoxContainer.new()
 var _needs := {}
 var _condition := Label.new()
+var _mute: Button
 var _buttons: Array[Button] = []
 var _shown := ""
 
@@ -59,6 +61,10 @@ func toggle_why() -> void:
 	_why.visible = not _why.visible
 
 
+func show_muted(muted: bool) -> void:
+	_mute.text = _words.of("panel", "muted" if muted else "sound")
+
+
 func show_speed(speed: float) -> void:
 	for index in SPEEDS.size():
 		_buttons[index].set_pressed_no_signal(is_equal_approx(SPEEDS[index], speed))
@@ -76,7 +82,8 @@ func show_view(view: Dictionary, names: Callable) -> void:
 	]
 	# While something holds him, that is what there is to tell.
 	var why: Dictionary = view.why if view.moment.is_empty() else {"moment": view.moment}
-	var told := JSON.stringify(why)
+	# A place may gain its name while he still does the same.
+	var told := JSON.stringify([why, view.known.keys()])
 	if told == _shown:
 		return
 	_shown = told
@@ -182,6 +189,9 @@ func _controls(theme: Theme) -> Control:
 	var why := _button(_words.of("panel", "why"))
 	why.pressed.connect(toggle_why)
 	row.add_child(why)
+	_mute = _button(_words.of("panel", "sound"))
+	_mute.pressed.connect(func(): mute_asked.emit())
+	row.add_child(_mute)
 	return row
 
 

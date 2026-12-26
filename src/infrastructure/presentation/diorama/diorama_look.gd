@@ -6,13 +6,18 @@ extends RefCounted
 ## Nothing here knows a kind by name.
 ##
 ## File: {"kinds": {kind: {"models": [paths] or "shape": [solids], "scale", "sway",
-## "seat": [x, y, z], "perch": [x, y, z]}}, "colours": {name: "#hex"},
+## "seat": [x, y, z], "perch": [x, y, z], "always": [parts no quantity hides]}},
+## A kind with "rig": true keeps the nodes of its model, turned by "turn" degrees, so
+## that named joints can move: "idle": [{"nodes", "move": "look"|"beat"|"burst"|"blink",
+## "axis", "deg", "every" (seconds)}].
+## "water": [names of materials or colours that move as water], "colours": {name: "#hex"},
 ## "perches": [starts of the names of anchors on which another thing may rest or hang,
 ## the preferred first], ...}
 ## A solid is {"mesh", "size", "at" (its foot), "turn" (degrees), "colour", "rough",
 ## "ring": {"count", "radius", "lean", "from", "to"}, "part"}.
 
 const Paint = preload("res://src/infrastructure/presentation/diorama/solid_paint.gdshader")
+const WaterPaint = preload("res://src/infrastructure/presentation/diorama/diorama_water.gdshader")
 
 const SEAT := "ANCHOR_SIT"
 ## A part that shows only while there are that many left, or anything at all.
@@ -49,6 +54,9 @@ func colour(name: String) -> Color:
 ## A node of this kind; `variant` picks one of its models, always the same one.
 func build(kind: String, variant: int) -> Node3D:
 	var root := Node3D.new()
+	if of(kind).get("rig", false):
+		_rigged(root, kind, variant)
+		return root
 	for piece in pieces(kind, variant):
 		var shown := MeshInstance3D.new()
 		shown.mesh = piece.mesh
@@ -56,6 +64,32 @@ func build(kind: String, variant: int) -> Node3D:
 		shown.set_meta("part", piece.part)
 		root.add_child(shown)
 	return root
+
+
+## The model itself under `root`, painted, with its joints by name for DioramaRig.
+func _rigged(root: Node3D, kind: String, variant: int) -> void:
+	var look := of(kind)
+	var model: Node3D = load(look["models"][posmod(variant, look["models"].size())]).instantiate()
+	var held := Node3D.new()
+	held.rotation_degrees.y = float(look.get("turn", 0.0))
+	held.scale = Vector3.ONE * float(look.get("scale", 1.0))
+	held.add_child(model)
+	root.add_child(held)
+	var joints := {}
+	var waiting: Array[Node] = [model]
+	while not waiting.is_empty():
+		var node: Node = waiting.pop_back()
+		waiting.append_array(node.get_children())
+		if look.get("hide", []).has(String(node.name)):
+			node.visible = false
+		if node is MeshInstance3D:
+			for surface in node.mesh.get_surface_count():
+				var was = node.mesh.surface_get_material(surface)
+				if was is BaseMaterial3D and was.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+					node.set_surface_override_material(surface, paint(was.albedo_color))
+		if node is Node3D:
+			joints[String(node.name)] = {"node": node, "rest": node.basis, "extras": node.get_meta("extras", {})}
+	root.set_meta("joints", joints)
 
 
 ## Shows of a thing what its quantity says is there.
@@ -87,6 +121,8 @@ func pieces(kind: String, variant: int) -> Array:
 			root.free()
 		for piece in found:
 			piece.at = grown * piece.at
+			if look.get("always", []).has(piece.part):
+				piece.part = ""
 		for anchor in _anchors[key]:
 			anchor.at = grown * anchor.at
 		_pieces[key] = found
@@ -147,14 +183,26 @@ func paint(tint: Color, sway: float = 0.0) -> ShaderMaterial:
 	return _paints[key]
 
 
+func water(tint: Color) -> ShaderMaterial:
+	var key := "water|%s" % tint.to_html()
+	if not _paints.has(key):
+		var made := ShaderMaterial.new()
+		made.shader = WaterPaint
+		made.set_shader_parameter(&"paint", Color(tint, 1.0))
+		_paints[key] = made
+	return _paints[key]
+
+
 func _collect(node: Node, at: Transform3D, sway: float, hidden: Array, found: Array, anchors: Array) -> void:
 	var here: Transform3D = at * node.transform if node is Node3D else at
 	if node is MeshInstance3D and not hidden.has(String(node.name)):
 		var mesh: Mesh = node.mesh.duplicate()
 		for surface in mesh.get_surface_count():
 			var was = mesh.surface_get_material(surface)
+			if was is BaseMaterial3D and data.get("water", []).has(was.resource_name):
+				mesh.surface_set_material(surface, water(was.albedo_color))
 			# Glass keeps its own material.
-			if was is BaseMaterial3D and was.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+			elif was is BaseMaterial3D and was.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
 				mesh.surface_set_material(surface, paint(was.albedo_color, sway))
 		found.append({"part": String(node.name), "mesh": mesh, "at": here})
 	elif node is Node3D and (String(node.name).begins_with("ANCHOR_") or String(node.name).begins_with("SOCKET_")):
@@ -196,7 +244,8 @@ func _shaped(solids: Array, sway: float) -> Array:
 		var mesh := ArrayMesh.new()
 		for tint in parts[part]:
 			_add_flat(mesh, parts[part][tint])
-			mesh.surface_set_material(mesh.get_surface_count() - 1, paint(colour(tint), sway))
+			var shown: Material = water(colour(tint)) if data.get("water", []).has(tint) else paint(colour(tint), sway)
+			mesh.surface_set_material(mesh.get_surface_count() - 1, shown)
 		result.append({"part": part, "mesh": mesh, "at": Transform3D.IDENTITY})
 	return result
 
