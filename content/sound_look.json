@@ -1,0 +1,67 @@
+{
+	"audio_folder": "wilson-shipwrecked-audio",
+	"manifests": ["assets/game/manifest.json", "assets/audio/manifest.json"],
+	"buses": {"World": 0.0, "Voice": -1.0, "Ambience": -4.0},
+	"paused_ambience_db": -8.0,
+	"listener": {"unit_size": 7.0, "max_distance": 45.0, "layer_max_distance": 70.0, "lift": 0.35},
+	"voices": 24,
+	"surfaces": {
+		"sea": {"step": ["step_wet_sand"], "hit": ["hit_water"]},
+		"wet": {"step": ["step_wet_sand"], "hit": ["hit_sand"]},
+		"sand": {"step": ["step_sand"], "hit": ["hit_sand"]},
+		"trail": {"step": ["step_sand"], "hit": ["hit_sand"]},
+		"belt": {"step": ["step_leaves"], "hit": ["hit_sand"]},
+		"grove": {"step": ["step_leaves"], "hit": ["hit_sand"]},
+		"forest": {"step": ["step_leaves"], "hit": ["hit_sand"]},
+		"rock": {"step": ["step_rock"], "hit": ["hit_sand"]},
+		"cliff": {"step": ["step_rock"], "hit": ["hit_sand"]}
+	},
+	"step": {"db": -9.0, "pitch": 0.08, "gap": 0.22},
+	"events": {
+		"ate": [{"groups": ["eat_crunch"]}, {"groups": ["voice_satisfied_short"], "voice": true, "delay": 1.0, "chance": 0.5}],
+		"nibbled": [{"groups": ["eat_crunch"], "db": -6.0}],
+		"drank": [{"groups": ["drink_sip"]}],
+		"felt_sick": [{"groups": ["voice_frustrated_short"], "voice": true, "delay": 0.8}],
+		"came_down": [{"groups": ["fall_rustle"]}, {"groups": ["hit_$material", "hit_$family", "$hit"], "delay": "fall"}],
+		"split_open": [{"groups": ["split_$material", "hit_$material", "hit_$family", "$hit"]}],
+		"struck": [{"groups": ["hit_$material", "hit_$family", "$hit"]}],
+		"struck_hard": [{"groups": ["hit_$material", "hit_$family", "$hit"], "db": 3.0}, {"groups": ["voice_effort_short"], "voice": true, "chance": 0.6}],
+		"attempt_missed": [{"groups": ["hit_$material", "$hit"], "db": -6.0}],
+		"tapped": [{"groups": ["tap_$material", "hit_$material", "hit_$family", "$hit"], "db": -8.0}],
+		"chopped": [{"groups": ["chop_$material", "hit_$material", "$hit"]}, {"groups": ["voice_effort_short"], "voice": true, "chance": 0.5}],
+		"shaken": [{"groups": ["fall_rustle"]}, {"groups": ["voice_effort_short"], "voice": true, "chance": 0.4}],
+		"driven_in": [{"groups": ["hit_$material", "$hit"]}, {"groups": ["voice_effort_short"], "voice": true, "chance": 0.4}],
+		"item_taken": [{"groups": ["voice_effort_short"], "voice": true, "chance": 0.1}],
+		"laid_down": [{"groups": ["hit_$material", "hit_$family", "$hit"], "db": -12.0}],
+		"draped": [{"groups": ["fall_rustle"], "db": -8.0}],
+		"spread_out": [{"groups": ["fall_rustle"], "db": -8.0}],
+		"lashed_on": [{"groups": ["fall_rustle"], "db": -8.0}],
+		"did_not_stay": [{"groups": ["fall_rustle"]}, {"groups": ["voice_frustrated_short"], "voice": true, "delay": 0.6, "chance": 0.7}],
+		"set_out_done": [{"groups": ["voice_satisfied_short"], "voice": true, "chance": 0.6}],
+		"talked": [{"groups": ["voice_curious_aloud", "voice_joy_aloud"], "voice": true}],
+		"shouted": [{"groups": ["voice_frustrated_aloud"], "voice": true}],
+		"cheered": [{"groups": ["voice_joy_aloud", "voice_joy_short"], "voice": true}]
+	},
+	"moments": {
+		"surprise": {"groups": ["voice_surprise_short"], "chance": 0.8},
+		"fear": {"groups": ["voice_surprise_short"], "chance": 0.8},
+		"joy": {"groups": ["voice_joy_short"], "chance": 0.9},
+		"frustration": {"groups": ["voice_frustrated_short"], "chance": 0.8},
+		"anger": {"groups": ["voice_frustrated_short"], "chance": 0.9},
+		"wonder": {"groups": ["voice_curious_short"], "chance": 0.7},
+		"look": {"groups": ["voice_curious_short"], "chance": 0.15},
+		"serenity": {"groups": ["voice_satisfied_short"], "chance": 0.4}
+	},
+	"voice_gap": 7.0,
+	"thinking_aloud": {"groups": ["voice_curious_aloud"], "chance": 0.5, "gap": 240.0},
+	"layers": [
+		{"groups": ["amb_surf_near"], "at": "shore", "db": 0.0},
+		{"groups": ["amb_leaves"], "patches": ["grove", "forest"], "db": -5.0},
+		{"groups": ["amb_forest_life"], "patches": ["forest"], "daylight": ["day"], "not_weather": ["rain", "storm"], "db": -4.0},
+		{"groups": ["spring_water"], "kind": "spring", "by_quantity": true, "db": -2.0},
+		{"groups": ["rain_leaves"], "weather": ["rain", "storm"], "db": 0.0}
+	],
+	"now_and_then": [
+		{"groups": ["thunder_far"], "weather": ["storm"], "every": [12.0, 30.0], "db": 0.0}
+	]
+}

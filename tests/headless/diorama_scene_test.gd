@@ -37,6 +37,10 @@ func _run() -> void:
 	_everything_has_a_look_and_words(scene)
 	_goes_as_without_a_scene(scene)
 	_the_camera_answers(scene)
+	_the_litter_is_always_the_same(scene)
+	_water_moves(scene)
+	_places_are_named_only_once_visited(scene)
+	_creatures_move_their_joints(scene)
 	await _time_obeys(scene)
 	scene.free()
 
@@ -97,6 +101,72 @@ func _the_camera_answers(scene) -> void:
 	eye.follow()
 	eye.place_now()
 	_expect(eye.following and eye.distance() > 0.0 and eye.height == eye.HEIGHT, "one key brings it back")
+
+
+## Scenery the look file strews is fixed and only for the eye.
+func _the_litter_is_always_the_same(scene) -> void:
+	var first: Array = scene.ground.scattered()
+	_expect(not first.is_empty(), "something is strewn over the map")
+	_expect(first == scene.ground.scattered(), "and in the same places every time")
+	for item in first:
+		_expect(scene.look.knows(item.kind), "%s has a look" % item.kind)
+		_expect(scene.plan.solid.get(item.kind, 0.0) == 0.0, "%s does not block the way" % item.kind)
+
+
+func _water_moves(scene) -> void:
+	var moving := 0
+	for kind in ["spring", "tide_pool", "rain_puddle"]:
+		for piece in scene.look.pieces(kind, 0):
+			for surface in piece.mesh.get_surface_count():
+				var material = piece.mesh.surface_get_material(surface)
+				if material is ShaderMaterial and material.shader == scene.look.WaterPaint:
+					moving += 1
+	_expect(moving >= 3, "standing water moves: %d surfaces" % moving)
+
+
+## A place he has not been to is never given by name, in the signs or in the panel.
+func _places_are_named_only_once_visited(scene) -> void:
+	var view: Dictionary = scene.view
+	var signs: Dictionary = scene.markers.shown()
+	var unknown := 0
+	for place in scene.look.data.markers.places:
+		var name: String = scene.words.of("places", place)
+		var sign: Dictionary = signs.get("place:" + place, {})
+		_expect(not sign.is_empty(), "%s has a sign" % place)
+		_expect(ResourceLoader.exists("%s%s.svg" % [scene.look.data.markers.folder, sign.icon]), "%s: its picture is there" % place)
+		if view.known.has(place):
+			_expect(sign.name == name and scene._name({"place": place}) == name, "%s is named: he has been there" % place)
+		else:
+			unknown += 1
+			_expect(sign.name == "" and sign.icon == "unknown", "%s is not named by its sign" % place)
+			_expect(scene._name({"place": place}) == scene.words.of("panel", "unknown_place"), "%s is not named by the panel" % place)
+	_expect(not view.known.is_empty(), "he knows where he has been")
+	_expect(unknown > 0, "there is still something he has not seen")
+
+
+## A rigged look names joints its model really has, and they move.
+func _creatures_move_their_joints(scene) -> void:
+	var rigged := 0
+	for kind in scene.look.data.kinds:
+		var look: Dictionary = scene.look.of(kind)
+		if not look.get("rig", false):
+			continue
+		rigged += 1
+		var node: Node3D = scene.look.build(kind, 0)
+		var joints: Dictionary = node.get_meta("joints")
+		for move in look.idle:
+			for name in move.nodes:
+				_expect(joints.has(name), "%s has the joint %s" % [kind, name])
+		for name in look.get("hide", []):
+			_expect(joints.has(name) and not joints[name].node.visible, "%s does not show %s" % [kind, name])
+		var blink: Array = look.idle.filter(func(move): return move.move == "blink")
+		if not blink.is_empty():
+			var lid: Dictionary = joints[blink[0].nodes[0]]
+			_expect(float(lid.extras.get("closed_deg", 0.0)) > 0.0, "%s: the model says how far a lid closes" % kind)
+			scene.Things.Rig.pose(joints, blink, 0.09)
+			_expect(not lid.node.basis.is_equal_approx(lid.rest), "%s blinks" % kind)
+		node.free()
+	_expect(rigged >= 3, "the creatures are rigged")
 
 
 func _height_seen(eye) -> float:

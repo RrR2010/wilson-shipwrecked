@@ -1,6 +1,27 @@
 {
 	"plain_scale": 0.45,
 	"perches": ["ANCHOR_FRUIT", "ANCHOR_DROP", "SOCKET_CONTENT_FULL", "ANCHOR_WORK"],
+	"water": ["mat_water", "water", "tide_water", "muddy_water"],
+	"markers": {
+		"folder": "res://assets/icons/places/",
+		"unknown": "unknown",
+		"places": {
+			"beach": {"icon": "beach"},
+			"grove": {"icon": "palm", "at": "big_palm"},
+			"spring_wood": {"icon": "spring", "at": "spring"},
+			"rocky_coast": {"icon": "rock", "at": "sea_rock"},
+			"cave_mouth": {"icon": "cave", "at": "cave_mouth"}
+		},
+		"things": {
+			"wreck_hull": {"icon": "wreck", "place": "beach"},
+			"tide_pool": {"icon": "pool", "place": "rocky_coast"}
+		}
+	},
+	"scatter": [
+		{"kind": "tideline", "shore": 0.75, "spacing": 4.5, "chance": 0.6, "size": [0.8, 1.2]},
+		{"kind": "branch", "patches": ["forest", "grove"], "count": 36, "size": [0.7, 1.1]},
+		{"kind": "coast_rock", "sea": [2.0, 5.0], "near": ["cliff", "rock"], "spacing": 6.5, "chance": 0.7, "size": [0.8, 1.3]}
+	],
 	"ground": {
 		"sand": "#DEC690",
 		"wet": "#BF9F6A",
@@ -128,6 +149,12 @@
 		"crab_light": "#E5704A"
 	},
 	"kinds": {
+		"coast_rock": {
+			"models": ["res://assets/models/drafts/scenery/coast_rock_a.glb", "res://assets/models/drafts/scenery/coast_rock_b.glb", "res://assets/models/drafts/scenery/coast_rock_c.glb"]
+		},
+		"branch": {
+			"models": ["res://assets/models/drafts/scenery/branch_a.glb", "res://assets/models/drafts/scenery/branch_b.glb"]
+		},
 		"coconut_palm": {
 			"models": ["res://assets/models/drafts/coconut/coconut_palm_a.glb", "res://assets/models/drafts/coconut/coconut_palm_b.glb", "res://assets/models/drafts/coconut/coconut_palm_c.glb"],
 			"sway": 0.006
@@ -232,182 +259,65 @@
 			"models": ["res://assets/models/drafts/wood_tools/hatchet.glb"]
 		},
 		"tree": {
-			"shape": [
-				{"mesh": "post", "size": [0.45, 3.2, 0.45], "colour": "bark", "rough": 0.12},
-				{"mesh": "post", "size": [0.22, 1.6, 0.22], "colour": "bark", "at": [0.05, 2.0, 0], "turn": [0, 0, -42]},
-				{"mesh": "lump", "size": [3.0, 2.1, 2.8], "colour": "leaf_dark", "at": [0, 2.7, 0], "rough": 0.28},
-				{"mesh": "lump", "size": [2.1, 1.6, 2.0], "colour": "leaf", "at": [1.0, 3.3, 0.4], "rough": 0.28},
-				{"mesh": "lump", "size": [1.9, 1.5, 2.0], "colour": "leaf_light", "at": [-0.7, 3.9, -0.5], "rough": 0.28},
-				{"mesh": "lump", "size": [0.9, 0.35, 0.9], "colour": "bark", "rough": 0.2}
-			],
+			"models": ["res://assets/models/drafts/scenery/tree_a.glb", "res://assets/models/drafts/scenery/tree_b.glb", "res://assets/models/drafts/scenery/tree_c.glb"],
 			"sway": 0.004
 		},
 		"shrub": {
-			"shape": [
-				{"mesh": "lump", "size": [1.2, 0.9, 1.1], "colour": "leaf_dark", "rough": 0.3},
-				{"mesh": "lump", "size": [0.8, 0.8, 0.8], "colour": "leaf", "at": [0.4, 0.25, 0.25], "rough": 0.3},
-				{"mesh": "lump", "size": [0.7, 0.6, 0.7], "colour": "leaf_light", "at": [-0.35, 0.4, 0.2], "rough": 0.3},
-				{"mesh": "blade", "size": [0.28, 0.3, 0.7], "colour": "leaf", "at": [0, 0.35, 0], "ring": {"count": 6, "radius": 0.3, "lean": -20}}
-			],
+			"models": ["res://assets/models/drafts/scenery/shrub_a.glb", "res://assets/models/drafts/scenery/shrub_b.glb"],
+			"scale": 1.15,
 			"sway": 0.012
 		},
 		"fern": {
-			"shape": [
-				{"mesh": "blade", "size": [0.34, 0.42, 1.0], "colour": "fern_dark", "ring": {"count": 7, "radius": 0.05, "lean": -14}},
-				{"mesh": "blade", "size": [0.28, 0.55, 0.75], "colour": "fern", "at": [0, 0.05, 0], "ring": {"count": 5, "radius": 0.04, "lean": -34}}
-			],
-			"sway": 0.03
+			"models": ["res://assets/models/drafts/landscape/ground_cluster_a.glb", "res://assets/models/drafts/landscape/ground_cluster_b.glb"],
+			"sway": 0.02
 		},
 		"tuft": {
-			"shape": [
-				{"mesh": "blade", "size": [0.09, 0.42, 0.34], "colour": "grass", "ring": {"count": 9, "radius": 0.05, "lean": -38}},
-				{"mesh": "blade", "size": [0.08, 0.3, 0.45], "colour": "grass_light", "ring": {"count": 6, "radius": 0.06, "lean": -16}}
-			],
-			"sway": 0.05
+			"models": ["res://assets/models/drafts/landscape/ground_cluster_c.glb"],
+			"sway": 0.03
 		},
 		"spring": {
-			"shape": [
-				{"mesh": "disc", "size": [1.9, 0.16, 1.9], "colour": "wet_stone", "at": [0, 0, 0]},
-				{"mesh": "disc", "size": [1.75, 0.2, 1.75], "colour": "water", "part": "PART_FILL_WATER"},
-				{"mesh": "lump", "size": [0.62, 0.42, 0.5], "colour": "stone", "rough": 0.22, "ring": {"count": 11, "radius": 1.0, "from": 25, "to": 335}},
-				{"mesh": "lump", "size": [1.3, 1.15, 0.8], "colour": "stone_dark", "at": [0, 0, -1.15], "rough": 0.25},
-				{"mesh": "lump", "size": [0.7, 0.8, 0.6], "colour": "stone", "at": [0.8, 0, -1.05], "rough": 0.25},
-				{"mesh": "box", "size": [0.24, 0.62, 0.07], "colour": "water", "at": [0.05, 0.1, -0.66], "turn": [-14, 0, 3], "part": "PART_FILL_WATER"},
-				{"mesh": "blade", "size": [0.3, 0.4, 0.8], "colour": "fern", "at": [-0.95, 0.1, -1.0], "ring": {"count": 5, "radius": 0.05, "lean": -20}},
-				{"mesh": "ball", "size": [0.3, 0.12, 0.3], "colour": "moss", "at": [0.1, 1.05, -1.2]}
-			],
-			"facing": 20
+			"models": ["res://assets/models/drafts/landscape/spring.glb"],
+			"scale": 1.9,
+			"facing": 200
 		},
 		"tide_pool": {
-			"shape": [
-				{"mesh": "disc", "size": [4.4, 0.05, 3.6], "colour": "wet_stone"},
-				{"mesh": "disc", "size": [4.1, 0.1, 3.3], "colour": "tide_water"},
-				{"mesh": "lump", "size": [1.15, 0.6, 0.9], "colour": "stone_dark", "rough": 0.25, "ring": {"count": 13, "radius": 2.05}},
-				{"mesh": "lump", "size": [0.6, 0.35, 0.5], "colour": "stone", "rough": 0.25, "ring": {"count": 9, "radius": 1.65}},
-				{"mesh": "lump", "size": [0.24, 0.14, 0.24], "colour": "coral", "at": [0.5, 0.06, 0.3], "rough": 0.2, "ring": {"count": 4, "radius": 0.7}},
-				{"mesh": "cone", "size": [0.16, 0.14, 0.16], "colour": "shell_pink", "ring": {"count": 3, "radius": 1.2}}
-			]
+			"models": ["res://assets/models/drafts/scenery/tide_pool.glb"],
+			"always": ["PART_FILL_WATER"]
 		},
 		"sea_rock": {
-			"shape": [
-				{"mesh": "lump", "size": [4.6, 2.3, 3.9], "colour": "stone_dark", "rough": 0.16},
-				{"mesh": "lump", "size": [3.4, 2.75, 2.9], "colour": "stone", "at": [0.5, 0, 0.1], "rough": 0.14},
-				{"mesh": "disc", "size": [1.5, 0.16, 1.2], "colour": "stone_light", "at": [0.6, 2.58, 0.15], "turn": [2, 0, -3]},
-				{"mesh": "lump", "size": [1.5, 0.9, 1.3], "colour": "stone", "at": [-2.1, 0, 0.8], "rough": 0.25},
-				{"mesh": "lump", "size": [1.2, 1.4, 1.1], "colour": "stone_dark", "at": [-1.5, 0, -0.9], "rough": 0.25},
-				{"mesh": "lump", "size": [0.9, 0.5, 0.8], "colour": "stone", "at": [2.3, 0, 1.2], "rough": 0.25},
-				{"mesh": "lump", "size": [1.0, 0.12, 0.7], "colour": "moss", "at": [-0.6, 2.25, -0.5], "rough": 0.2}
-			],
-			"seat": [0.6, 2.72, 0.25],
+			"models": ["res://assets/models/drafts/scenery/sea_rock.glb"],
 			"facing": 100
 		},
 		"wreck_hull": {
-			"shape": [
-				{"mesh": "box", "size": [7.2, 0.28, 0.4], "colour": "wreck_dark", "at": [0, 0, 0], "turn": [0, 0, 1.5], "rough": 0.08},
-				{"mesh": "post", "size": [0.2, 1.76, 0.24], "colour": "wreck_dark", "at": [-2.8499999999999996, 0.1, -0.95], "turn": [-21, 0, -6], "rough": 0.12},
-				{"mesh": "post", "size": [0.2, 2.04, 0.24], "colour": "wreck_dark", "at": [-1.9, 0.1, -0.95], "turn": [-20, 0, -4], "rough": 0.12},
-				{"mesh": "post", "size": [0.2, 2.3200000000000003, 0.24], "colour": "wreck_dark", "at": [-0.95, 0.1, -0.95], "turn": [-19, 0, -2], "rough": 0.12},
-				{"mesh": "post", "size": [0.2, 2.6, 0.24], "colour": "wreck_dark", "at": [0.0, 0.1, -0.95], "turn": [-18, 0, 0], "rough": 0.12},
-				{"mesh": "post", "size": [0.2, 2.3200000000000003, 0.24], "colour": "wreck_dark", "at": [0.95, 0.1, -0.95], "turn": [-17, 0, 2], "rough": 0.12},
-				{"mesh": "post", "size": [0.2, 2.04, 0.24], "colour": "wreck_dark", "at": [1.9, 0.1, -0.95], "turn": [-16, 0, 4], "rough": 0.12},
-				{"mesh": "post", "size": [0.2, 1.76, 0.24], "colour": "wreck_dark", "at": [2.8499999999999996, 0.1, -0.95], "turn": [-15, 0, 6], "rough": 0.12},
-				{"mesh": "post", "size": [0.18, 1.9, 0.22], "colour": "wreck_dark", "at": [-2.8499999999999996, 0.1, 0.95], "turn": [24, 0, -9], "rough": 0.12},
-				{"mesh": "post", "size": [0.18, 1.1, 0.22], "colour": "wreck_dark", "at": [-1.9, 0.1, 0.95], "turn": [24, 0, -6], "rough": 0.12},
-				{"mesh": "post", "size": [0.18, 2.1, 0.22], "colour": "wreck_dark", "at": [-0.95, 0.1, 0.95], "turn": [24, 0, -3], "rough": 0.12},
-				{"mesh": "post", "size": [0.18, 0.7, 0.22], "colour": "wreck_dark", "at": [0.0, 0.1, 0.95], "turn": [24, 0, 0], "rough": 0.12},
-				{"mesh": "post", "size": [0.18, 1.6, 0.22], "colour": "wreck_dark", "at": [0.95, 0.1, 0.95], "turn": [24, 0, 3], "rough": 0.12},
-				{"mesh": "post", "size": [0.18, 1.2, 0.22], "colour": "wreck_dark", "at": [1.9, 0.1, 0.95], "turn": [24, 0, 6], "rough": 0.12},
-				{"mesh": "post", "size": [0.18, 0.6, 0.22], "colour": "wreck_dark", "at": [2.8499999999999996, 0.1, 0.95], "turn": [24, 0, 9], "rough": 0.12},
-				{"mesh": "box", "size": [6.4, 0.3, 0.09], "colour": "wreck_wood", "at": [0, 0.2, -1.05], "turn": [-14, 0, 1], "rough": 0.06},
-				{"mesh": "box", "size": [5.9, 0.3, 0.09], "colour": "wreck_light", "at": [-0.2, 0.55, -1.16], "turn": [-16, 0, 1.5], "rough": 0.06},
-				{"mesh": "box", "size": [5.2, 0.3, 0.09], "colour": "wreck_wood", "at": [-0.4, 0.9, -1.27], "turn": [-18, 0, -1], "rough": 0.06},
-				{"mesh": "box", "size": [3.6, 0.3, 0.09], "colour": "wreck_light", "at": [-1.1, 1.25, -1.4], "turn": [-18, 0, 2], "rough": 0.06},
-				{"mesh": "box", "size": [2.2, 0.3, 0.09], "colour": "wreck_wood", "at": [-1.6, 1.6, -1.52], "turn": [-18, 0, 3], "rough": 0.06},
-				{"mesh": "box", "size": [5.6, 0.3, 0.09], "colour": "wreck_wood", "at": [0.1, 0.2, 1.05], "turn": [20, 0, -1], "rough": 0.06},
-				{"mesh": "box", "size": [2.5, 0.3, 0.09], "colour": "wreck_light", "at": [-1.6, 0.52, 1.18], "turn": [22, 0, -3], "rough": 0.06},
-				{"mesh": "box", "size": [1.4, 0.3, 0.09], "colour": "wreck_wood", "at": [1.9, 0.5, 1.16], "turn": [22, 0, 6], "rough": 0.06},
-				{"mesh": "box", "size": [2.6, 0.3, 0.09], "colour": "wreck_light", "at": [3.0, 0.02, 2.2], "turn": [0, 35, 4], "rough": 0.06},
-				{"mesh": "box", "size": [2.6, 0.08, 1.6], "colour": "wreck_wood", "at": [-1.3, 0.42, 0], "turn": [2, 0, 2]},
-				{"mesh": "post", "size": [0.3, 3.3, 0.3], "colour": "wreck_dark", "at": [0.9, 0.2, 0], "turn": [8, 0, -24], "rough": 0.08},
-				{"mesh": "post", "size": [0.13, 2.0, 0.13], "colour": "wreck_light", "at": [1.35, 2.2, -0.9], "turn": [84, 0, 0]},
-				{"mesh": "box", "size": [0.06, 1.25, 1.5], "colour": "canvas", "at": [1.45, 1.1, -0.1], "turn": [6, 4, -16], "rough": 0.16},
-				{"mesh": "lump", "size": [2.2, 0.3, 1.4], "colour": "sand", "at": [2.4, -0.1, 0.9], "rough": 0.2},
-				{"mesh": "lump", "size": [2.8, 0.35, 1.2], "colour": "sand", "at": [-2.0, -0.1, -1.5], "rough": 0.2}
-			],
-			"facing": -18
+			"models": ["res://assets/models/drafts/landscape/shipwreck_structural_section.glb"],
+			"facing": 162
 		},
 		"cave_mouth": {
-			"shape": [
-				{"mesh": "lump", "size": [2.6, 3.6, 2.6], "colour": "stone_dark", "at": [-2.15, 0, 0], "rough": 0.22},
-				{"mesh": "lump", "size": [2.7, 3.9, 2.7], "colour": "stone", "at": [2.2, 0, -0.1], "rough": 0.22},
-				{"mesh": "lump", "size": [5.4, 1.9, 3.0], "colour": "stone_dark", "at": [0.1, 2.45, -0.3], "rough": 0.22},
-				{"mesh": "lump", "size": [2.4, 1.4, 1.8], "colour": "stone", "at": [-0.9, 3.6, -0.3], "rough": 0.25},
-				{"mesh": "lump", "size": [6.2, 3.4, 2.4], "colour": "stone_dark", "at": [0, 0, -1.7], "rough": 0.2},
-				{"mesh": "box", "size": [2.6, 2.9, 0.2], "colour": "dark", "at": [0, 0, -0.35]},
-				{"mesh": "lump", "size": [1.0, 0.7, 0.8], "colour": "stone", "at": [-1.5, 0, 1.4], "rough": 0.25},
-				{"mesh": "lump", "size": [0.8, 0.5, 0.7], "colour": "stone_light", "at": [1.7, 0, 1.5], "rough": 0.25},
-				{"mesh": "blade", "size": [0.22, -0.5, 0.7], "colour": "fern", "at": [-0.8, 2.75, 1.0], "ring": {"count": 3, "radius": 0.05, "lean": 20, "from": -40, "to": 40}},
-				{"mesh": "blade", "size": [0.22, -0.4, 0.6], "colour": "leaf", "at": [0.7, 2.8, 1.0], "ring": {"count": 3, "radius": 0.05, "lean": 20, "from": -40, "to": 40}},
-				{"mesh": "lump", "size": [1.6, 0.2, 1.0], "colour": "moss", "at": [0.6, 4.2, -0.2], "rough": 0.25}
-			],
-			"facing": 0
+			"models": ["res://assets/models/drafts/landscape/cave_mouth.glb"],
+			"facing": 180
 		},
 		"berry_bush": {
-			"shape": [
-				{"mesh": "lump", "size": [1.15, 0.85, 1.1], "colour": "leaf_dark", "rough": 0.28},
-				{"mesh": "lump", "size": [0.75, 0.7, 0.75], "colour": "leaf", "at": [0.3, 0.3, 0.2], "rough": 0.28},
-				{"mesh": "blade", "size": [0.22, 0.25, 0.5], "colour": "leaf_light", "at": [0, 0.45, 0], "ring": {"count": 7, "radius": 0.3, "lean": -15}},
-				{"mesh": "ball", "size": [0.17, 0.17, 0.17], "colour": "berry", "at": [0.42, 0.55, 0.42], "ring": {"count": 3, "radius": 0.07}, "part": "PART_UNIT_01"},
-				{"mesh": "ball", "size": [0.17, 0.17, 0.17], "colour": "berry", "at": [-0.35, 0.62, 0.4], "ring": {"count": 3, "radius": 0.07}, "part": "PART_UNIT_02"},
-				{"mesh": "ball", "size": [0.17, 0.17, 0.17], "colour": "berry", "at": [0.05, 0.85, 0.35], "ring": {"count": 3, "radius": 0.07}, "part": "PART_UNIT_03"},
-				{"mesh": "ball", "size": [0.17, 0.17, 0.17], "colour": "berry", "at": [-0.5, 0.4, 0.15], "ring": {"count": 3, "radius": 0.07}, "part": "PART_UNIT_04"},
-				{"mesh": "ball", "size": [0.17, 0.17, 0.17], "colour": "berry", "at": [0.55, 0.75, -0.05], "ring": {"count": 3, "radius": 0.07}, "part": "PART_UNIT_05"},
-				{"mesh": "ball", "size": [0.17, 0.17, 0.17], "colour": "berry", "at": [0.1, 0.38, 0.6], "ring": {"count": 3, "radius": 0.07}, "part": "PART_UNIT_06"}
-			],
+			"models": ["res://assets/models/drafts/landscape/berry_bush.glb"],
 			"sway": 0.01
 		},
 		"root_patch": {
-			"shape": [
-				{"mesh": "lump", "size": [1.0, 0.16, 0.8], "colour": "soil", "rough": 0.2},
-				{"mesh": "blade", "size": [0.2, 0.35, 0.42], "colour": "leaf_light", "at": [0.2, 0.1, 0.1], "ring": {"count": 4, "radius": 0.03, "lean": -30}, "part": "PART_UNIT_01"},
-				{"mesh": "blade", "size": [0.2, 0.35, 0.42], "colour": "leaf_light", "at": [-0.25, 0.1, 0.15], "ring": {"count": 4, "radius": 0.03, "lean": -30}, "part": "PART_UNIT_02"},
-				{"mesh": "blade", "size": [0.2, 0.35, 0.42], "colour": "leaf_light", "at": [0, 0.1, -0.2], "ring": {"count": 4, "radius": 0.03, "lean": -30}, "part": "PART_UNIT_03"},
-				{"mesh": "blade", "size": [0.2, 0.35, 0.42], "colour": "leaf_light", "at": [-0.1, 0.1, 0.28], "ring": {"count": 4, "radius": 0.03, "lean": -30}, "part": "PART_UNIT_04"},
-				{"mesh": "cone", "size": [0.12, 0.2, 0.12], "colour": "root", "at": [0.2, 0.06, 0.1], "part": "PART_UNIT_01"},
-				{"mesh": "cone", "size": [0.12, 0.2, 0.12], "colour": "root", "at": [-0.25, 0.06, 0.15], "part": "PART_UNIT_02"},
-				{"mesh": "cone", "size": [0.12, 0.2, 0.12], "colour": "root", "at": [0, 0.06, -0.2], "part": "PART_UNIT_03"},
-				{"mesh": "cone", "size": [0.12, 0.2, 0.12], "colour": "root", "at": [-0.1, 0.06, 0.28], "part": "PART_UNIT_04"}
-			]
+			"models": ["res://assets/models/drafts/beach/root_patch.glb"]
 		},
 		"mushroom": {
-			"shape": [
-				{"mesh": "post", "size": [0.1, 0.16, 0.1], "colour": "cream"},
-				{"mesh": "ball", "size": [0.3, 0.14, 0.3], "colour": "cream_dark", "at": [0, 0.13, 0]},
-				{"mesh": "post", "size": [0.07, 0.1, 0.07], "colour": "cream", "at": [0.17, 0, 0.06]},
-				{"mesh": "ball", "size": [0.18, 0.1, 0.18], "colour": "cream_dark", "at": [0.17, 0.08, 0.06]}
-			]
+			"models": ["res://assets/models/drafts/landscape/mushroom.glb"],
+			"scale": 1.8
 		},
 		"red_mushroom": {
-			"shape": [
-				{"mesh": "post", "size": [0.08, 0.2, 0.08], "colour": "cream"},
-				{"mesh": "cone", "size": [0.26, 0.2, 0.26], "colour": "red", "at": [0, 0.15, 0]},
-				{"mesh": "ball", "size": [0.05, 0.04, 0.05], "colour": "cream", "at": [0, 0.21, 0], "ring": {"count": 4, "radius": 0.08}}
-			]
+			"models": ["res://assets/models/drafts/landscape/red_mushroom.glb"],
+			"scale": 1.8
 		},
 		"egg_nest": {
-			"shape": [
-				{"mesh": "blade", "size": [0.1, 0.16, 0.42], "colour": "straw", "ring": {"count": 16, "radius": 0.2, "lean": -10}},
-				{"mesh": "disc", "size": [0.6, 0.1, 0.6], "colour": "straw_dark"},
-				{"mesh": "ball", "size": [0.17, 0.22, 0.17], "colour": "egg", "at": [0.1, 0.08, 0.05], "part": "PART_UNIT_01"},
-				{"mesh": "ball", "size": [0.17, 0.22, 0.17], "colour": "egg", "at": [-0.11, 0.08, 0.02], "part": "PART_UNIT_02"},
-				{"mesh": "ball", "size": [0.17, 0.22, 0.17], "colour": "egg", "at": [0.0, 0.08, -0.12], "part": "PART_UNIT_03"}
-			]
+			"models": ["res://assets/models/drafts/beach/egg_nest.glb"],
+			"scale": 1.2
 		},
 		"dew_leaf": {
-			"shape": [
-				{"mesh": "blade", "size": [0.7, 0.3, 0.9], "colour": "leaf_light", "ring": {"count": 4, "radius": 0.05, "lean": -22}},
-				{"mesh": "disc", "size": [0.24, 0.05, 0.24], "colour": "water", "at": [0, 0.14, 0], "part": "PART_FILL_WATER"}
-			]
+			"models": ["res://assets/models/drafts/beach/dew_leaf.glb"],
+			"scale": 1.3
 		},
 		"rain_puddle": {
 			"shape": [
@@ -416,139 +326,73 @@
 			]
 		},
 		"shell_bowl": {
-			"shape": [
-				{"mesh": "cone", "size": [0.36, -0.16, 0.36], "colour": "shell_pink", "at": [0, 0.16, 0]},
-				{"mesh": "disc", "size": [0.27, 0.02, 0.27], "colour": "water", "at": [0, 0.13, 0], "part": "PART_FILL_WATER"}
-			]
+			"models": ["res://assets/models/drafts/beach/shell_bowl.glb"],
+			"scale": 1.2
 		},
 		"gourd": {
-			"shape": [
-				{"mesh": "ball", "size": [0.26, 0.26, 0.26], "colour": "ochre"},
-				{"mesh": "ball", "size": [0.15, 0.18, 0.15], "colour": "ochre", "at": [0, 0.22, 0]}
-			]
+			"models": ["res://assets/models/drafts/beach/gourd.glb"],
+			"scale": 1.2
 		},
 		"driftwood": {
-			"shape": [
-				{"mesh": "post", "size": [0.17, 1.5, 0.17], "colour": "driftwood", "at": [-0.75, 0.08, 0], "turn": [0, 0, -88], "rough": 0.2},
-				{"mesh": "post", "size": [0.09, 0.5, 0.09], "colour": "driftwood", "at": [0.1, 0.08, 0], "turn": [40, 0, -40]}
-			]
+			"models": ["res://assets/models/drafts/wood_tools/driftwood.glb"]
 		},
 		"pole": {
-			"shape": [
-				{"mesh": "post", "size": [0.1, 2.0, 0.1], "colour": "bark", "at": [-1.0, 0.05, 0], "turn": [0, 0, -90], "rough": 0.1}
-			]
+			"models": ["res://assets/models/drafts/wood_tools/pole.glb"]
 		},
 		"fiber_vine": {
-			"shape": [
-				{"mesh": "ball", "size": [0.16, 0.13, 0.26], "colour": "vine", "ring": {"count": 8, "radius": 0.2}},
-				{"mesh": "ball", "size": [0.13, 0.1, 0.22], "colour": "fern_dark", "at": [0, 0.09, 0], "ring": {"count": 7, "radius": 0.16}},
-				{"mesh": "blade", "size": [0.14, 0.12, 0.3], "colour": "leaf_light", "at": [0, 0.1, 0], "ring": {"count": 3, "radius": 0.2}}
-			]
+			"models": ["res://assets/models/drafts/landscape/fiber_vine.glb"]
 		},
 		"rope": {
-			"shape": [
-				{"mesh": "ball", "size": [0.12, 0.09, 0.2], "colour": "rope", "ring": {"count": 10, "radius": 0.2, "loose": 0}},
-				{"mesh": "ball", "size": [0.12, 0.09, 0.2], "colour": "rope_dark", "at": [0, 0.07, 0], "ring": {"count": 10, "radius": 0.17, "loose": 0}},
-				{"mesh": "box", "size": [0.05, 0.05, 0.4], "colour": "rope", "at": [0.28, 0, 0.25], "turn": [0, 35, 0]}
-			]
+			"models": ["res://assets/models/drafts/beach/rope.glb"]
 		},
 		"sailcloth": {
-			"shape": [
-				{"mesh": "lump", "size": [1.0, 0.14, 0.8], "colour": "canvas", "rough": 0.35},
-				{"mesh": "lump", "size": [0.6, 0.22, 0.5], "colour": "canvas_dark", "at": [0.15, 0, 0.05], "rough": 0.35}
-			]
+			"models": ["res://assets/models/drafts/beach/sailcloth.glb"]
 		},
 		"blanket_scrap": {
-			"shape": [
-				{"mesh": "lump", "size": [0.7, 0.12, 0.5], "colour": "cloth_blue", "rough": 0.35}
-			]
+			"models": ["res://assets/models/drafts/beach/blanket_scrap.glb"]
 		},
 		"buoy": {
-			"shape": [
-				{"mesh": "ball", "size": [0.5, 0.5, 0.5], "colour": "orange"},
-				{"mesh": "disc", "size": [0.52, 0.1, 0.52], "colour": "cream", "at": [0, 0.2, 0]},
-				{"mesh": "post", "size": [0.08, 0.2, 0.08], "colour": "metal", "at": [0, 0.46, 0]}
-			]
+			"models": ["res://assets/models/drafts/salvage/buoy.glb"]
 		},
 		"ship_bell": {
-			"shape": [
-				{"mesh": "post", "size": [0.4, 0.3, 0.4], "colour": "bronze"},
-				{"mesh": "disc", "size": [0.46, 0.06, 0.46], "colour": "bronze"},
-				{"mesh": "ball", "size": [0.2, 0.14, 0.2], "colour": "bronze_dark", "at": [0, 0.28, 0]}
-			]
+			"models": ["res://assets/models/drafts/salvage/ship_bell.glb"]
 		},
 		"broken_mirror": {
-			"shape": [
-				{"mesh": "box", "size": [0.4, 0.04, 0.3], "colour": "bark_light", "turn": [-8, 0, 0]},
-				{"mesh": "box", "size": [0.3, 0.05, 0.22], "colour": "silver", "at": [0, 0.01, 0], "turn": [-8, 0, 0]}
-			]
+			"models": ["res://assets/models/drafts/salvage/broken_mirror.glb"]
 		},
 		"old_boot": {
-			"shape": [
-				{"mesh": "box", "size": [0.14, 0.12, 0.34], "colour": "leather", "at": [0, 0, 0.06], "rough": 0.08},
-				{"mesh": "post", "size": [0.17, 0.3, 0.17], "colour": "leather", "at": [0, 0.06, -0.06]},
-				{"mesh": "box", "size": [0.15, 0.04, 0.36], "colour": "dark", "at": [0, 0, 0.06]}
-			]
+			"models": ["res://assets/models/drafts/salvage/old_boot.glb"],
+			"scale": 1.2
 		},
 		"old_hat": {
-			"shape": [
-				{"mesh": "disc", "size": [0.52, 0.03, 0.52], "colour": "straw"},
-				{"mesh": "post", "size": [0.27, 0.16, 0.27], "colour": "straw_dark", "at": [0, 0.02, 0]}
-			]
+			"models": ["res://assets/models/drafts/salvage/old_hat.glb"]
 		},
 		"pipe_salvage": {
-			"shape": [
-				{"mesh": "post", "size": [0.12, 0.9, 0.12], "colour": "rust", "at": [-0.45, 0.06, 0], "turn": [0, 0, -90]}
-			]
+			"models": ["res://assets/models/drafts/salvage/pipe_salvage.glb"]
 		},
 		"old_coin": {
-			"shape": [
-				{"mesh": "disc", "size": [0.16, 0.03, 0.16], "colour": "gold"}
-			]
+			"models": ["res://assets/models/drafts/salvage/old_coin.glb"],
+			"scale": 1.8
 		},
 		"leather_ball": {
-			"shape": [
-				{"mesh": "ball", "size": [0.3, 0.3, 0.3], "colour": "cream"},
-				{"mesh": "disc", "size": [0.305, 0.04, 0.305], "colour": "leather", "at": [0, 0.13, 0]}
-			]
+			"models": ["res://assets/models/drafts/salvage/leather_ball.glb"]
 		},
 		"conch": {
-			"shape": [
-				{"mesh": "cone", "size": [0.2, 0.34, 0.2], "colour": "shell_pink", "at": [0, 0.09, -0.15], "turn": [80, 0, 0]},
-				{"mesh": "ball", "size": [0.24, 0.2, 0.24], "colour": "cream", "at": [0, 0, -0.08]}
-			]
+			"models": ["res://assets/models/drafts/beach/conch.glb"],
+			"scale": 1.3
 		},
 		"feather": {
-			"shape": [
-				{"mesh": "blade", "size": [0.08, 0.05, 0.3], "colour": "white"}
-			]
+			"models": ["res://assets/models/drafts/beach/feather.glb"],
+			"scale": 1.3
 		},
 		"rotten_log": {
-			"shape": [
-				{"mesh": "post", "size": [0.55, 2.0, 0.55], "colour": "rotten", "at": [-1.0, 0.24, 0], "turn": [0, 0, -90], "rough": 0.16},
-				{"mesh": "disc", "size": [0.42, 0.03, 0.42], "colour": "dark", "at": [1.0, 0.26, 0], "turn": [0, 0, -90]},
-				{"mesh": "lump", "size": [0.8, 0.12, 0.5], "colour": "moss", "at": [-0.2, 0.42, 0], "rough": 0.3},
-				{"mesh": "post", "size": [0.16, 0.5, 0.16], "colour": "rotten", "at": [0.35, 0.35, 0], "turn": [30, 0, -20]}
-			],
-			"perch": [0.1, 0.5, 0.1]
+			"models": ["res://assets/models/drafts/wood_tools/rotten_log.glb"]
 		},
 		"old_stump": {
-			"shape": [
-				{"mesh": "post", "size": [0.75, 0.55, 0.75], "colour": "bark", "rough": 0.14},
-				{"mesh": "disc", "size": [0.56, 0.04, 0.56], "colour": "cut_wood", "at": [0, 0.53, 0]},
-				{"mesh": "cone", "size": [0.3, 0.3, 0.3], "colour": "bark", "ring": {"count": 5, "radius": 0.36}}
-			],
-			"perch": [0.12, 0.56, 0.1]
+			"models": ["res://assets/models/drafts/wood_tools/old_stump.glb"]
 		},
 		"tideline": {
-			"shape": [
-				{"mesh": "lump", "size": [0.9, 0.06, 0.3], "colour": "weed", "at": [-0.7, 0, 0.1], "rough": 0.4},
-				{"mesh": "lump", "size": [0.8, 0.07, 0.35], "colour": "weed", "at": [0.1, 0, -0.05], "rough": 0.4},
-				{"mesh": "lump", "size": [0.7, 0.05, 0.25], "colour": "weed", "at": [0.85, 0, 0.1], "turn": [0, 20, 0], "rough": 0.4},
-				{"mesh": "blade", "size": [0.1, 0.06, 0.5], "colour": "weed", "at": [-0.2, 0, 0], "ring": {"count": 7, "radius": 0.1}},
-				{"mesh": "blade", "size": [0.1, 0.06, 0.4], "colour": "weed", "at": [0.7, 0, 0], "ring": {"count": 5, "radius": 0.1}},
-				{"mesh": "cone", "size": [0.1, 0.1, 0.1], "colour": "shell_pink", "at": [0.2, 0, 0.3]}
-			]
+			"models": ["res://assets/models/drafts/scenery/tideline_a.glb", "res://assets/models/drafts/scenery/tideline_b.glb"]
 		},
 		"shelter_site": {
 			"shape": [
@@ -587,44 +431,44 @@
 			]
 		},
 		"crab": {
-			"shape": [
-				{"mesh": "ball", "size": [0.34, 0.17, 0.26], "colour": "crab", "at": [0, 0.07, 0]},
-				{"mesh": "ball", "size": [0.26, 0.1, 0.2], "colour": "crab_light", "at": [0, 0.15, 0]},
-				{"mesh": "ball", "size": [0.13, 0.09, 0.16], "colour": "crab", "at": [0.2, 0.08, 0.18]},
-				{"mesh": "ball", "size": [0.11, 0.08, 0.14], "colour": "crab", "at": [-0.2, 0.08, 0.18]},
-				{"mesh": "post", "size": [0.03, 0.2, 0.03], "colour": "crab", "at": [0.13, 0.1, -0.08], "turn": [0, 0, -118]},
-				{"mesh": "post", "size": [0.03, 0.2, 0.03], "colour": "crab", "at": [0.13, 0.1, 0], "turn": [0, 0, -118]},
-				{"mesh": "post", "size": [0.03, 0.2, 0.03], "colour": "crab", "at": [0.13, 0.1, 0.08], "turn": [0, 0, -118]},
-				{"mesh": "post", "size": [0.03, 0.2, 0.03], "colour": "crab", "at": [-0.13, 0.1, -0.08], "turn": [0, 0, 118]},
-				{"mesh": "post", "size": [0.03, 0.2, 0.03], "colour": "crab", "at": [-0.13, 0.1, 0], "turn": [0, 0, 118]},
-				{"mesh": "post", "size": [0.03, 0.2, 0.03], "colour": "crab", "at": [-0.13, 0.1, 0.08], "turn": [0, 0, 118]},
-				{"mesh": "post", "size": [0.025, 0.08, 0.025], "colour": "crab", "at": [0.05, 0.2, 0.09]},
-				{"mesh": "post", "size": [0.025, 0.08, 0.025], "colour": "crab", "at": [-0.05, 0.2, 0.09]},
-				{"mesh": "ball", "size": [0.045, 0.045, 0.045], "colour": "dark", "at": [0.05, 0.27, 0.09]},
-				{"mesh": "ball", "size": [0.045, 0.045, 0.045], "colour": "dark", "at": [-0.05, 0.27, 0.09]}
-			],
-			"scale": 1.5
+			"models": ["res://assets/models/drafts/animals/crab.glb"],
+			"rig": true,
+			"turn": 180,
+			"scale": 1.3,
+			"idle": [
+				{"nodes": ["PART_ARM_L"], "move": "burst", "axis": "x", "deg": 30, "every": 5.0},
+				{"nodes": ["PART_ARM_R"], "move": "burst", "axis": "x", "deg": 30, "every": 6.7},
+				{"nodes": ["PART_PINCER_L", "PART_PINCER_R"], "move": "beat", "axis": "x", "deg": 30, "every": 2.4},
+				{"nodes": ["PART_STALK_L", "PART_STALK_R"], "move": "look", "axis": "z", "deg": 18, "every": 4.0},
+				{"nodes": ["PART_LID_L", "PART_LID_R"], "move": "blink", "every": 4.6}
+			]
 		},
 		"gull": {
-			"shape": [
-				{"mesh": "ball", "size": [0.26, 0.22, 0.42], "colour": "white", "at": [0, 0.12, 0]},
-				{"mesh": "ball", "size": [0.17, 0.17, 0.17], "colour": "white", "at": [0, 0.3, 0.18]},
-				{"mesh": "cone", "size": [0.05, 0.14, 0.05], "colour": "orange", "at": [0, 0.37, 0.24], "turn": [95, 0, 0]},
-				{"mesh": "box", "size": [0.05, 0.13, 0.36], "colour": "stone", "at": [0.13, 0.17, -0.05]},
-				{"mesh": "box", "size": [0.05, 0.13, 0.36], "colour": "stone", "at": [-0.13, 0.17, -0.05]},
-				{"mesh": "post", "size": [0.03, 0.13, 0.03], "colour": "orange", "at": [0.05, 0, 0]},
-				{"mesh": "post", "size": [0.03, 0.13, 0.03], "colour": "orange", "at": [-0.05, 0, 0]}
+			"models": ["res://assets/models/drafts/animals/gull.glb"],
+			"rig": true,
+			"turn": 180,
+			"scale": 1.3,
+			"hide": ["PART_WING_OPEN_L", "PART_WING_OPEN_R"],
+			"idle": [
+				{"nodes": ["PART_HEAD"], "move": "look", "axis": "y", "deg": 40, "every": 4.3},
+				{"nodes": ["PART_HEAD"], "move": "look", "axis": "x", "deg": 14, "every": 6.1},
+				{"nodes": ["PART_TAIL"], "move": "beat", "axis": "x", "deg": 14, "every": 3.1},
+				{"nodes": ["PART_LID_L", "PART_LID_R"], "move": "blink", "every": 3.7}
 			]
 		},
 		"gerald": {
-			"shape": [
-				{"mesh": "ball", "size": [0.26, 0.22, 0.42], "colour": "cream", "at": [0, 0.12, 0]},
-				{"mesh": "ball", "size": [0.17, 0.17, 0.17], "colour": "cream", "at": [0, 0.3, 0.18]},
-				{"mesh": "cone", "size": [0.05, 0.14, 0.05], "colour": "orange", "at": [0, 0.37, 0.24], "turn": [95, 0, 0]},
-				{"mesh": "box", "size": [0.05, 0.13, 0.36], "colour": "stone", "at": [0.13, 0.17, -0.05]},
-				{"mesh": "box", "size": [0.05, 0.13, 0.36], "colour": "stone", "at": [-0.13, 0.17, -0.05]},
-				{"mesh": "post", "size": [0.03, 0.13, 0.03], "colour": "orange", "at": [0.05, 0, 0]},
-				{"mesh": "post", "size": [0.03, 0.13, 0.03], "colour": "orange", "at": [-0.05, 0, 0]}
+			"models": ["res://assets/models/drafts/animals/gerald.glb"],
+			"rig": true,
+			"turn": 180,
+			"scale": 1.35,
+			"hide": ["PART_WING_OPEN_L", "PART_WING_OPEN_R"],
+			"idle": [
+				{"nodes": ["PART_HEAD"], "move": "look", "axis": "y", "deg": 40, "every": 4.3},
+				{"nodes": ["PART_HEAD"], "move": "look", "axis": "x", "deg": 14, "every": 6.1},
+				{"nodes": ["PART_TAIL"], "move": "beat", "axis": "x", "deg": 14, "every": 3.1},
+				{"nodes": ["PART_LID_L", "PART_LID_R"], "move": "blink", "every": 3.7},
+				{"nodes": ["PART_CREST"], "move": "burst", "axis": "x", "deg": 35, "every": 7.0},
+				{"nodes": ["PART_BEAK_LOWER"], "move": "burst", "axis": "x", "deg": 22, "every": 9.0}
 			]
 		}
 	}

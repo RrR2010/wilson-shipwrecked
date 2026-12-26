@@ -7,6 +7,7 @@ extends Node3D
 
 const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.gd")
 const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look.gd")
+const Rig = preload("res://src/infrastructure/presentation/diorama/diorama_rig.gd")
 ## A thing that moved farther than this in one step was put there, not walking.
 const WALKED := 3.0
 const STEP := preload("res://src/infrastructure/runtime/autonomous_run.gd").STEP_SECONDS
@@ -19,6 +20,8 @@ var _plan
 var _hands: Array[Node3D]
 ## thing -> what is happening to it (RunView), as the view shown has it.
 var _happenings: Dictionary = {}
+## Seconds seen, for what moves on its own; still while time is.
+var _time := 0.0
 ## id -> {"node", "kind", "from", "to", "shows"}
 var _held: Dictionary = {}
 
@@ -72,8 +75,11 @@ func show_view(view: Dictionary, next: Dictionary) -> void:
 
 ## `share` of the way from the view before to this one.
 func show_between(share: float, delta: float) -> void:
+	_time += delta
 	for id in _held:
 		var held: Dictionary = _held[id]
+		if held.node.has_meta("joints"):
+			Rig.pose(held.node.get_meta("joints"), _look.of(held.kind).get("idle", []), _time + _variant(id) % 97 * 0.31)
 		if held.shows == RunView.GROUND:
 			var at: Vector2 = held.from.lerp(held.to, share)
 			var moved: Vector2 = held.to - held.from
