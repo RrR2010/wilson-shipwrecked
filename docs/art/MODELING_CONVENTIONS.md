@@ -153,3 +153,21 @@ Cada pasta tem o `.png` e um `.md` com as correções; "written contracts win" e
 | R14 | `14/REFERENCE_14_COCONUT_PALM_KIT.png` | troncos, folhas, 5–7 folhas | alturas escritas (a decidida é 4,5 m); 5 cocos por palmeira (o conteúdo admite 3); cocos quase escondidos pela copa |
 | R15 | `15/REFERENCE_15_BOTTLE_AND_CRATE.png` | garrafa, tampa solta do caixote, cadeado | água no caixote; vista explodida (lista de peças inconsistente) |
 | R16 | `16/REFERENCE_16_MATERIALS_AND_STATES.png` | cor | formas de gasto/rachado/quebrado (confundem-se); úmido ≈ seco; água em material que não absorve |
+
+## 9. Regras gerais de modelagem (todo asset, todo lote)
+
+Valem para qualquer asset funcional, com ou sem brief de lote. Um brief só acrescenta o que é específico do lote; em conflito, **o brief vale** no que ele diz de forma explícita.
+
+1. **Função antes da forma.** Antes de modelar, pense no que o objeto faz no jogo: onde Wilson o pega, abre, enche, bebe, quebra, guarda e em que se encaixa. Essas funções definem partes, pivôs, anchors e sockets. Se a função não estiver clara, pergunte antes.
+2. **Origem** no centro do contato com o chão, com o ponto mais baixo em Z = 0. Confira por número (seção 2 do brief do coco é o modelo: contato com Z ≤ 0,002 m e centro XY a no máximo 0,005 m da origem). Transforms aplicados, escala 1, rotação zero na raiz.
+3. **Anchors e sockets** para: como é segurado (`ANCHOR_GRIP`, com `_02` só se houver pegada de duas mãos, simétrica em torno do centro de contato, conferida por número), onde se bate (`ANCHOR_HIT`), onde se apoia ou para (`ANCHOR_APPROACH`, `ANCHOR_SIT`), o que vai dentro (`SOCKET_CONTENT`, `SOCKET_CONTENT_FULL`) e onde se prende (`SOCKET_ATTACHMENT_NN`).
+4. **Peças móveis e removíveis** (tampa, rolha, folha, dobradiça) são **nós separados**, com pivô no socket, sem animação assada. Esconder ou remover a peça **não deixa buraco**: o corpo continua fechado onde deveria ser fechado, sem frestas nas paredes ou no fundo.
+5. **Faces que se encaixam** (tampa e caixa, rolha e gargalo, metades de um todo, peças de algo quebrado): a face de encaixe é **idêntica** nos dois lados e comparada **numericamente entre os dois assets diferentes** (ou entre os dois nós, quando forem do mesmo asset, lendo a geometria de cada um). Nunca medir uma peça contra ela mesma.
+6. **Estados feitos por shader não são modelados**: úmido, encharcado, podre, passado, sujo, ferrugem, gasto, rachado (seção 2 de `VISUAL_STATES.md`). Modela-se só o que muda a silhueta ou a função: quebrado, aberto/fechado, com/sem conteúdo, colhido, rasgado (seção 5 de `VISUAL_STATES.md`).
+7. **Interior visível** quando o objeto é recipiente: parede com espessura e fundo, como a câmera de jogo (32–38°) o veria.
+8. **Nomes**: `snake_case` inglês; nome nunca diz estado; nada de `.001`; nenhum sufixo proibido (seção 1 deste documento). Um `.blend` e um `.glb` por asset, só com o asset.
+9. **Previews**: só imagens de lineup (a lineup do lote, em cor e em cinza), renderizadas de verdade e olhadas antes de entregar. Não entregar preview por asset.
+10. **Plano antes de modelar.** Envie um plano curto (o que entendeu de cada tipo, dúvidas, o que pretende mudar) e **espere o OK do operador**.
+11. **Checklist no relatório**: cada item do checklist do lote tem resultado e **como** foi verificado (script, medida, olho na imagem). Item não verificado fica marcado como não verificado.
+
+Estas regras são o padrão para qualquer modelador; o brief de cada lote só traz o que é específico dele.

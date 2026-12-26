@@ -81,6 +81,8 @@ For purely decorative rocks/grass, the interaction brief can be one line, but st
 
 References: [Godot stable available 3D formats](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/available_formats.html), [Godot import configuration](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/import_configuration.html), [Godot import hints](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html). Godot recommends glTF 2.0/GLB and supports scene hierarchies, animations and imported materials; custom Blender node graphs should not be assumed portable. Always verify against the engine version pinned for a given task.
 
+Standing modelling rules for every asset (function before shape, origin, anchors and sockets, removable parts, faces that fit, shader states not modelled, names, previews, plan before modelling, checklist): [MODELING_CONVENTIONS.md](MODELING_CONVENTIONS.md), section 9. A batch brief adds only its specifics and wins where it is explicit.
+
 ## Per-asset acceptance and handoff
 
 - [ ] Catalog ID/reference, intended roles and states identified, micro-consultation approved
