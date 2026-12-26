@@ -546,6 +546,7 @@ What a thing can do follows from what it is made of and how it is shaped. No cod
 | `stimuli` | what can reach a thing: by contact or exposure, once or for as long as it lasts, in which weather, what protects from it, and the share that reaches what is in a closed thing; an area has a `reach` in metres | channel and unit |
 | `qualities` | what a lasting stimulus is like, by one sense (`rotten` and `food`, by smell); believed of a thing as `smell_rotten` | sense |
 | `effects` | one operation with bounded parameters, the event it shows as, and the stimuli it sends on | operation |
+| `looks` | a word for how a thing looks as a whole, by its form and material (`round`, `shiny`); used to find things alike | a condition |
 | `rules` | stimulus + receiver (and its state) → effects | all three |
 
 - **Derived once.** Weight, capabilities and their quality, states and which rules apply are worked out per definition at load and never saved. Each object has one value per state; parts are embedded until something takes the object apart.

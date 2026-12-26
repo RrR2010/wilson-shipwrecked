@@ -766,6 +766,8 @@ attachment: UnitInterval
 
 Persist selected meaningful Wilson-accessible history only, with subject/event/context/importance and provenance sufficient for resurrection rules.
 
+An episode of a strong emotion also has a memory: `emotion`, `happening`, `felt`, `harm`, strength, level of detail, what is still recalled of the thing, and when it was lived and last recalled. The store also keeps its own clock, what caught his eye and is not compared yet, and which look-alikes reminded him or proved harmless; without these a loaded run would not go on the same. Contract: `DOMAIN_OPERATIONS.md` §13.
+
 ## Habits
 
 Bounded cue → semantic-intention bias. Habits are not commands. Lessons derive the cue `need:<need>` from the need that pressed him; authored context cues (the living scene) stay as they are.
