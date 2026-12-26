@@ -66,15 +66,6 @@ static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 	return view
 
 
-## emotion -> the strongest intensity of it now.
-static func _affect(emotions) -> Dictionary:
-	var result := {}
-	for state in [] if emotions == null else emotions.active():
-		var name := String(state.emotion)
-		result[name] = maxf(result.get(name, 0.0), state.intensity())
-	return result
-
-
 ## place id -> true for the places he believes he has been to. Only of these may
 ## the picture give the name.
 static func _known(run) -> Dictionary:
@@ -149,6 +140,15 @@ static func _doing(run, wilson) -> Dictionary:
 			"commit": state.resolution_definition.commit_fraction,
 		}
 	return {}
+
+
+## emotion -> the strongest intensity of it now.
+static func _affect(emotions) -> Dictionary:
+	var result := {}
+	for state in [] if emotions == null else emotions.active():
+		var name := String(state.emotion)
+		result[name] = maxf(result.get(name, 0.0), state.intensity())
+	return result
 
 
 ## What he is giving a moment to: {kind, target}, or an empty one.
