@@ -69,7 +69,9 @@ func collect(subjects: Array, accessible_routes: Array) -> Array:
 ## its state takes away, or a state back at rest.
 func hidden_now(subject, accessible_routes: Array) -> Array:
 	var hidden: Array = []
-	var entity = _entities.get_entity(subject.id)
+	var entity = _entities.get_entity(subject.id) if subject.kind == RuntimeWorldRef.Kind.ENTITY else null
+	if entity == null:
+		return hidden
 	var definition = _content.get_entity_definition(entity.type_id)
 	if definition.composition == null:
 		return hidden

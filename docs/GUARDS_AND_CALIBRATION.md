@@ -756,16 +756,16 @@ Contract: `DOMAIN_OPERATIONS.md` §13.
 | `FORGOTTEN_BELOW` 0.1 | a weaker memory goes |
 | `LASTING_FROM` 0.85, `MAX_LASTING` 6, `LASTING_FLOOR` 0.5 | the few that stay for good, and the strength they keep |
 | `LEAST_LIKENESS` 0.3, `LEAST_REACTION` 0.1 | below these nothing is recalled |
-| `RELIVED_FROM` 0.4 | living something this alike brings the older memory back in full |
+| `RELIVED_FROM` 0.4 | living something this like the original brings the older memory back in full |
 | `FRESH_SECONDS` 60 | a new memory is not recalled at once |
 | `MEMORY_WAIT` 300 s, `THING_WAIT` 120 s | rests between recalls of one memory and by one thing |
 | `CALMED` 0.5 | what each harmless closer look leaves of that thing's reaction |
 | `REINFORCED` 0.3 | the share of lost strength a recall can give back |
-| `COMPARED_PER_STEP` 4, `MAX_NOTICED` 32, `MAX_REMINDERS` 32, `RARITY_SAMPLE` 32 | bounds on work and on what is held |
+| `COMPARED_PER_STEP` 4, `MAX_NOTICED` 32, `MAX_REMINDERS` 32, `RARITY_SAMPLE` 12 | bounds on work and on what is held |
 
 What hurt him answers before what did not, whatever the strengths: with the birth memory of something round, a red buoy would otherwise only wake longing in a Wilson once hurt by something red.
 
-Cost, measured with `tools/step_cost/measure_recall_cost.gd` on a development machine in the study island, with a full store (64 memories) and four things to compare: median about 0.1 ms, 95% 0.2 to 0.3 ms, worst 0.4 to 0.7 ms, against a budget of 0.5 ms. With nothing new in sight 0.01 to 0.02 ms, and the thought 0.04 to 0.06 ms. Settling one memory at its last level takes about 3 ms (up to 9 ms seen) and happens once in a memory's life, one memory at a time.
+Cost, measured with `tools/step_cost/measure_recall_cost.gd` on a development machine in the study island, with a full store (64 memories) and four things to compare, over several runs under varying load: median 0.1 to 0.3 ms, 95% 0.15 to 0.6 ms, worst 0.25 to 1.6 ms, against a budget of 0.5 ms. With nothing new in sight about 0.01 ms, and the thought 0.02 to 0.05 ms. Looking a full store over, every 10 s, with one memory settling to its last detail: median 0.3 to 0.7 ms, worst 0.5 to 1.1 ms.
 
 # 12. Memory growth guards
 

@@ -332,7 +332,7 @@ func _part_in_view(instance, believed) -> bool:
 		.map(func(slot_id): return assembly.get_slot(slot_id))
 	if empty.is_empty():
 		return false
-	var evaluator = Evaluator.new(believed, _self_state)
+	var evaluator = Evaluator.new(believed, _self_state, &"actor", _content.composition)
 	return believed.known_subjects().any(func(subject):
 		return _world.are_co_located(wilson, subject) and not _concealed(subject) \
 			and empty.any(func(slot): return serves_slot(

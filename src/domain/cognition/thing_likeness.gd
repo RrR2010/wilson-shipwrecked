@@ -16,6 +16,7 @@ const CoreMind = preload("res://src/domain/content/core_mind.gd")
 const INDIVIDUAL: StringName = &"individual"
 const KIND: StringName = &"kind"
 const CATEGORY: StringName = &"category"
+static var ANY_THING: String = String(CoreMind.any_thing())
 const LOOK := "look:"
 const QUALITY := "quality:"
 const FEATURE := "feature:"
@@ -33,6 +34,8 @@ const FAMILIES := {&"form": &"form_family", &"material": &"material_family"}
 var _content
 ## kind -> its authored part of the signature. Derived from sealed content.
 var _by_kind: Dictionary = {}
+## believed feature -> the state axis it is, "quality:x", "feature:x", or null. Likewise.
+var _meaning: Dictionary = {}
 
 
 func _init(content) -> void:
@@ -51,22 +54,28 @@ func signature(subject, believed) -> Dictionary:
 	var features: Dictionary = believed.features_of(subject)
 	for name in features:
 		var value = features[name]
+		if value is bool and value:
+			can[name] = true
+		var meaning = _meaning_of(name)
 		if value is bool:
-			if value:
-				can[name] = true
-				if _is_quality(name):
-					result[StringName(QUALITY + String(name))] = PRESENT
-			continue
-		var property_id = DomainId.property(name)
-		var axis = null if _content.composition == null else _content.composition.axis_of_property(property_id)
-		if axis != null:
-			result[StringName(BAND + String(axis.id))] = String(axis.number_definition.band_of(float(value)))
-			continue
-		var definition = _content.get_property_definition(property_id)
-		if definition != null and definition.value_family == PropertyDefinition.ValueFamily.SYMBOL:
-			result[StringName(FEATURE + String(name))] = String(value)
+			if value and meaning is StringName and String(meaning).begins_with(QUALITY):
+				result[meaning] = PRESENT
+		elif meaning is StringName and String(meaning).begins_with(FEATURE):
+			result[meaning] = String(value)
+		elif meaning != null and not meaning is StringName:
+			result[StringName(BAND + String(meaning.id))] = String(meaning.number_definition.band_of(float(value)))
 	result[CATEGORY] = String(CoreMind.category_of(_kind_definition(kind), can))
 	return result
+
+
+## Whether a thing has one characteristic that belongs to its kind, or is a feature or
+## quality, without working out the rest.
+func has(subject, believed, name: StringName, value: String) -> bool:
+	var family := String(name).get_slice(":", 0) + ":"
+	if family == FEATURE or family == QUALITY:
+		var held = believed.property_value(subject, StringName(String(name).trim_prefix(family)))
+		return held == true if family == QUALITY else held != null and String(held) == value
+	return _authored(believed.kind_of(subject)).get(name) == value
 
 
 ## How much of what is recalled the thing has, within [0,1].
@@ -76,6 +85,9 @@ static func likeness(recalled: Dictionary, thing: Dictionary) -> float:
 	for name in recalled:
 		# With the thing itself in mind, its family adds nothing.
 		if (name == &"form_family" and recalled.has(&"form")) or (name == &"material_family" and recalled.has(&"material")):
+			continue
+		# Being a thing like any other is nothing to have in common.
+		if name == CATEGORY and recalled[name] == ANY_THING:
 			continue
 		var weight := weight_of(name)
 		total += weight
@@ -116,5 +128,14 @@ func _kind_definition(kind: StringName):
 	return _content.get_entity_definition(DomainId.entity_type(kind))
 
 
-func _is_quality(name: StringName) -> bool:
-	return _content.composition != null and _content.composition.qualities().any(func(quality): return quality.property_id.value == name)
+func _meaning_of(name: StringName):
+	if not _meaning.has(name):
+		var property_id = DomainId.property(name)
+		var composition = _content.composition
+		var definition = _content.get_property_definition(property_id)
+		_meaning[name] = null if composition == null else composition.axis_of_property(property_id)
+		if composition != null and composition.qualities().any(func(quality): return quality.property_id.value == name):
+			_meaning[name] = StringName(QUALITY + String(name))
+		elif _meaning[name] == null and definition != null and definition.value_family == PropertyDefinition.ValueFamily.SYMBOL:
+			_meaning[name] = StringName(FEATURE + String(name))
+	return _meaning[name]

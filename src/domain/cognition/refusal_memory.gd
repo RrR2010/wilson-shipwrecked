@@ -46,6 +46,12 @@ static func claim(beliefs, action_id: StringName, bindings, actor_role: StringNa
 	return result
 
 
+## Whether a refusal `claim` was about this subject, among others.
+static func is_about(refusal, subject) -> bool:
+	var named: PackedStringArray = String(refusal.semantic_id.value).trim_prefix(BelievedWorld.REFUSAL_PREFIX).split(":", true, 1)
+	return named.size() == 2 and named[1].split("+").has(String(subject.key()))
+
+
 ## Whether he still holds this act refused on these things as they stand.
 static func holds(beliefs, action_id: StringName, bindings, actor_role: StringName) -> bool:
 	var found = claim(beliefs, action_id, bindings, actor_role)

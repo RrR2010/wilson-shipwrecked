@@ -22,7 +22,8 @@ const TARGET: StringName = &"target"
 const COMPARED_PER_STEP := 4
 const LEAST_LIKENESS := 0.3
 const LEAST_REACTION := 0.1
-## Living something this alike brings an older memory back in full.
+## Living something this like what it was brings an older memory back in full; the
+## little that is left of it would say too much.
 const RELIVED_FROM := 0.4
 const FRESH_SECONDS := 60.0
 const MEMORY_WAIT := 300.0
@@ -31,7 +32,7 @@ const THING_WAIT := 120.0
 const CALMED := 0.5
 const REINFORCED := 0.3
 ## How many of the things he knows tell what is rare.
-const RARITY_SAMPLE := 32
+const RARITY_SAMPLE := 12
 
 var _episodes
 var _emotions
@@ -93,7 +94,7 @@ func _keep(moment: Dictionary, traits: Dictionary) -> void:
 		if memory.happening == happening and entry["claim"].subject.equals(moment["subject"]):
 			memory.relive(_episodes.clock, moment["intensity"], moment["harm"])
 			kept = true
-		elif ThingLikeness.likeness(memory.recalled(), traits) * EpisodeMemory.CLARITY[memory.level] >= RELIVED_FROM:
+		elif ThingLikeness.likeness(memory.traits, traits) >= RELIVED_FROM:
 			memory.relive(_episodes.clock, memory.felt, memory.harm)
 	_episodes.alarm(moment["subject"], moment["emotion"])
 	if kept:
@@ -124,9 +125,11 @@ func _rarity(believed) -> Callable:
 	return func(name: StringName, value: String) -> int:
 		if known.is_empty():
 			var things: Array = believed.known_subjects()
-			for index in mini(RARITY_SAMPLE, things.size()):
-				known.append(_likeness.signature(things[index * things.size() / mini(RARITY_SAMPLE, things.size())], believed))
-		return known.filter(func(traits): return traits.get(name) == value).size()
+			var count := mini(RARITY_SAMPLE, things.size())
+			WorkMeter.add(&"rarity_things", count)
+			for index in count:
+				known.append(things[index * things.size() / count])
+		return known.filter(func(subject): return _likeness.has(subject, believed, name, value)).size()
 
 
 func _notice(perception_result, believed) -> void:

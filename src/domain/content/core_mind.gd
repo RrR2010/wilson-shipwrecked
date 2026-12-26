@@ -21,8 +21,13 @@ static func category_of(definition, can: Dictionary) -> StringName:
 		if can.has(StringName(record.get("capability", ""))) \
 				or (record.has("tag") and definition != null and definition.has_category(DomainId.category(StringName(record["tag"])))):
 			return StringName(record["id"])
+	return any_thing()
+
+
+## The category of what fits no other.
+static func any_thing() -> StringName:
 	return StringName(CORE_DATA.data["any_thing"])
 
 
 static func category_ids() -> Array:
-	return CORE_DATA.data["categories"].map(func(record): return StringName(record["id"])) + [StringName(CORE_DATA.data["any_thing"])]
+	return CORE_DATA.data["categories"].map(func(record): return StringName(record["id"])) + [any_thing()]

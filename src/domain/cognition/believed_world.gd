@@ -81,6 +81,21 @@ func property_value(subject, property_name: StringName):
 	return null if held == null or _is_gone(held["value"]) else held["value"]
 
 
+## {"axis", "band"} of a state he believes the thing to be in that keeps it from
+## doing this now, or empty.
+func blocking_state(subject, capability_name: StringName, composition) -> Dictionary:
+	var affordance = null if composition == null else composition.affordance(capability_name)
+	if affordance == null:
+		return {}
+	for axis_id in affordance.blocked_by:
+		var axis = composition.axis(axis_id)
+		var value = property_value(subject, axis.property_id.value)
+		var band: StringName = &"" if value == null else axis.number_definition.band_of(float(value))
+		if affordance.blocked_by[axis_id].has(band):
+			return {"axis": String(axis_id), "band": String(band)}
+	return {}
+
+
 static func slot_property(slot_id: StringName):
 	return DomainId.property(StringName(SLOT_PREFIX + String(slot_id)))
 

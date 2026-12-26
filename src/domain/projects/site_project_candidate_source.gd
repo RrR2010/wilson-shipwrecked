@@ -98,7 +98,7 @@ func _work(definition, site, interest: float, share: float, believed) -> Array:
 	var liking := Rules.project_value(interest, float(filled) / stage.size()) * share
 	var missing: Array = assembly.slots.filter(func(slot): return not slot.optional and not _filled(site, slot.id, believed))
 	var form := "found" if site == null else "add"
-	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
+	var evaluator = Evaluator.new(believed, _self_state, _actor_role, _content.composition)
 	var result: Array = []
 	var offered := {}  # action id -> true: two slots of one act are one offer
 	for slot_id in stage:

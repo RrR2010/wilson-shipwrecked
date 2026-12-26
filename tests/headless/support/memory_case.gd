@@ -32,7 +32,7 @@ func memory_pack(kinds: Array = []) -> Dictionary:
 		return {"id": id, "perceptible_roles": TWO, "modalities": ["vision"]})
 	pack["actions"] = [
 		act("pat"), act("drink", {"requirements": {"kind": "has_capability", "role": "target", "capability": "drinkable"}}),
-		act("look_closer", {"responses": ["examine"]}), act("keep_away", {"responses": ["avoid"], "at_range": true}),
+		act("look_closer", {"responses": ["examine"], "expressive": true, "pose": "lean_in"}), act("keep_away", {"responses": ["avoid"], "at_range": true}),
 		act("linger", {"responses": ["dwell"], "at_range": true}), act("dance", {"responses": ["celebrate"], "at_range": true})]
 	pack["resolutions"] = [done("drink", "drank"), done("look_closer", "looked_closer"), done("keep_away", "kept_away"), done("linger", "lingered"), done("dance", "danced"), {
 		"id": "pat_default", "action": "pat", "duration": 1.0, "commit_fraction": 0.5, "outcomes": [

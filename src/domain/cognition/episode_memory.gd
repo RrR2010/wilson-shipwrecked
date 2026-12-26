@@ -12,6 +12,8 @@ const ThingLikeness = preload("res://src/domain/cognition/thing_likeness.gd")
 ## Seconds since he last lived it after which each level of detail goes.
 const DETAIL_SECONDS: Array[float] = [600.0, 1800.0, 3600.0]
 const VAGUEST := 3
+## What goes at the second loss: he no longer knows just what it was.
+const CLOSE_DETAIL: Array[StringName] = [ThingLikeness.KIND, &"size", &"form", &"material"]
 const HALF_LIFE := 5400.0
 ## A memory that will never go keeps at least this share of what it was.
 const LASTING_FLOOR := 0.5
@@ -82,7 +84,12 @@ func _is_left(name: StringName) -> bool:
 		return name == kept
 	if level >= 1 and (name == ThingLikeness.INDIVIDUAL or String(name).begins_with(ThingLikeness.BAND)):
 		return false
-	return level < 2 or not [ThingLikeness.KIND, &"size", &"form", &"material"].has(name)
+	if level < 2 or not CLOSE_DETAIL.has(name):
+		return true
+	# What it was stays when nothing else would tell it from any other thing.
+	return name == ThingLikeness.KIND and not traits.keys().any(func(other):
+		return not CLOSE_DETAIL.has(other) and other != ThingLikeness.CATEGORY \
+				and other != ThingLikeness.INDIVIDUAL and not String(other).begins_with(ThingLikeness.BAND))
 
 
 func is_due_to_blur(now: float) -> bool:

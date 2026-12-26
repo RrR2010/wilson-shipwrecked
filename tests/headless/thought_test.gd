@@ -13,6 +13,7 @@ const KEEPS := {"id": "keeps_things", "perceived_by": "look", "when": {"form": {
 func _run() -> void:
 	_the_lamp_and_the_locked("cupboard", "lamp_and_cupboard")
 	_the_lamp_and_the_locked("sea_chest", "lamp_and_chest")
+	_what_he_found_locked_he_leaves_until_it_is_not()
 	_a_thing_without_art_is_still_said()
 	_what_he_did_not_find_is_not_in_it()
 	_he_does_not_know_what_he_did_not_find_out()
@@ -59,6 +60,38 @@ func _the_lamp_and_the_locked(kind: String, story: String) -> void:
 	for index in 2:
 		expect_told(thoughts[index], story, index)
 	expect(thoughts[0].thought_id == thoughts[1].thought_id, "it is still the same thought")
+
+
+## He believes it locked: nothing is put in it, neither the lamp nor another thing.
+func _what_he_found_locked_he_leaves_until_it_is_not() -> void:
+	var rig = _rig("cupboard", true)
+	if rig == null:
+		return
+	washes_up(rig, "lamp_2", "lantern")
+	quiet_steps(rig, 1)
+	expect(_stores(rig).size() == 2, "both lamps could go in it: %s" % [_stores(rig)])
+	_store(rig)
+	quiet_steps(rig, 1)
+	expect_equal(_stores(rig), [], "found locked, neither")
+	set_amount({"owners": rig.owners, "content": rig.content}, "keeper_1", 0.0, "closure")
+	quiet_steps(rig, 1)
+	expect_equal(_stores(rig), [], "unlocked behind his back, he does not know")
+	does(rig, "pat keeper_1")
+	quiet_steps(rig, 1)
+	expect_equal(rig.believed().property_value(ref("keeper_1"), &"closure"), null, "with his hands on it he finds it is not")
+	expect(_stores(rig).size() == 2, "so he can try again: %s" % [_stores(rig)])
+	set_amount({"owners": rig.owners, "content": rig.content}, "keeper_1", 1.0, "closure")
+	# Whatever he took up of his own accord comes to its end.
+	quiet_steps(rig, 10)
+	_store(rig)
+	quiet_steps(rig, 1)
+	expect_equal(_stores(rig), [], "locked once more")
+	quiet_steps(rig, int(200.0 / STEP_SECONDS))
+	expect(not _stores(rig).is_empty(), "no ban: in time he would try again")
+
+
+func _stores(rig) -> Array:
+	return offered(rig).keys().filter(func(name): return name.begins_with("store ") and name.contains("keeper_1"))
 
 
 func _a_thing_without_art_is_still_said() -> void:

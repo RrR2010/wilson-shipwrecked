@@ -117,17 +117,10 @@ func _obstacle(action_name: StringName, bindings, believed) -> Dictionary:
 	asked.sort()
 	for label in asked:
 		var role := StringName(label.get_slice(".", 0))
-		var affordance = _content.composition.affordance(StringName(label.get_slice(".", 1)))
-		if affordance == null or not bindings.has(role):
-			continue
-		for axis_id in affordance.blocked_by:
-			var axis = _content.composition.axis(axis_id)
-			var value = believed.property_value(bindings.get_subject(role), axis.property_id.value)
-			if value == null:
-				continue
-			var band: StringName = axis.number_definition.band_of(float(value))
-			if affordance.blocked_by[axis_id].has(band):
-				return {"axis": String(axis_id), "band": String(band)}
+		if bindings.has(role):
+			var found: Dictionary = believed.blocking_state(bindings.get_subject(role), StringName(label.get_slice(".", 1)), _content.composition)
+			if not found.is_empty():
+				return found
 	return {}
 
 
@@ -141,7 +134,7 @@ func _remembered(recall: Dictionary):
 		thought.happened = Thought.HURT
 	var left: Dictionary = memory.recalled()
 	if left.has(ThingLikeness.KIND):
-		thought.target = {"object": left[ThingLikeness.KIND], "category": left[ThingLikeness.CATEGORY]}
+		thought.target = {"object": left[ThingLikeness.KIND], "category": memory.traits[ThingLikeness.CATEGORY]}
 	elif left.has(ThingLikeness.CATEGORY):
 		thought.target = {"category": left[ThingLikeness.CATEGORY]}
 	else:

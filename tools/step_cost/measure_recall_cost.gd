@@ -64,8 +64,14 @@ func _init() -> void:
 	for index in ROUNDS:
 		rig.composition.thoughts.update(nothing, null, [], null, 0.0)
 	print("the thought: %.4f ms" % ((Time.get_ticks_usec() - started) / 1000.0 / ROUNDS))
+	# The first round after so long blurs them all; the others settle one each.
 	episodes.advance(4000.0)
-	started = Time.get_ticks_usec()
 	rig.composition.memory.settle(nothing, [], [], 10.0)
-	print("looking over memories where one settles to its last detail: %.3f ms" % ((Time.get_ticks_usec() - started) / 1000.0))
+	took = []
+	for index in MEMORIES / 2:
+		started = Time.get_ticks_usec()
+		rig.composition.memory.settle(nothing, [], [], 10.0)
+		took.append((Time.get_ticks_usec() - started) / 1000.0)
+	took.sort()
+	print("looking memories over, one settling to its last detail: median %.3f ms, worst %.3f ms" % [took[took.size() / 2], took.back()])
 	quit(0)

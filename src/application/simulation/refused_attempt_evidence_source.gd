@@ -1,14 +1,16 @@
 class_name RefusedAttemptEvidenceSource
 extends RefCounted
 
-## Read-only World -> perception boundary for an attempt of his that came to nothing:
-## with his hands on the things, he finds the state they are in when handling or
-## opening one shows it, such as a lid that will not lift. It says nothing of why the
-## act was refused.
+## Read-only World -> perception boundary for the states his own hands find. An attempt
+## of his that came to nothing shows him the state of the things when handling or
+## opening one would, such as a lid that will not lift. An act he did carry out with
+## his hands on them tells him whether a state he already believes still holds. It
+## says nothing of why an act was refused.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
-const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
@@ -35,12 +37,37 @@ func collect(perception_result):
 		return PerceptionResult.new([], evidence)
 	for observed in perception_result.observed_events:
 		var actor = observed.perceived_bindings.get(_actor_role)
-		if observed.event_type.value != ContentRegistry.ATTEMPT_REJECTED_EVENT or actor == null or not actor.equals(RuntimeWorldRef.wilson()):
+		if actor == null or not actor.equals(RuntimeWorldRef.wilson()):
+			continue
+		var refused: bool = observed.event_type.value == ContentRegistry.ATTEMPT_REJECTED_EVENT
+		if not refused and not _hands_on(observed.action_id):
 			continue
 		var roles: Array = observed.perceived_bindings.keys()
 		roles.sort_custom(func(a, b): return String(a) < String(b))
-		var touched: Array = roles.filter(func(role): return role != _actor_role).map(func(role): return observed.perceived_bindings[role])
-		for claim in _claims.collect(touched, ROUTES):
-			if _content.composition.axis_of_property(claim.semantic_id) != null and _beliefs.get_entry(BeliefProposition.new(claim)) == null:
-				evidence.append(PerceptualEvidence.new(claim, 1.0, observed.execution_id, &"touch"))
+		for role in roles:
+			if role != _actor_role:
+				for claim in _states_of(observed.perceived_bindings[role], refused):
+					evidence.append(PerceptualEvidence.new(claim, 1.0, observed.execution_id, &"touch"))
 	return PerceptionResult.new([], evidence)
+
+
+func _hands_on(action_id) -> bool:
+	var action = null if action_id == null else _content.get_action_definition(action_id)
+	return action != null and not action.at_range
+
+
+## The states of the thing now: all of them, or only those he holds a belief of. One
+## he believes and that is over is withdrawn.
+func _states_of(subject, all: bool) -> Array:
+	var result: Array = []
+	var believed = BelievedWorld.of(_beliefs)
+	for claim in _claims.collect([subject], ROUTES):
+		if _content.composition.axis_of_property(claim.semantic_id) != null \
+				and (all or believed.property_value(subject, claim.semantic_id.value) != null):
+			result.append(claim)
+	for tag in _claims.hidden_now(subject, ROUTES):
+		if not tag.is_capability() and _content.composition.axis_of_property(tag.target) != null \
+				and believed.property_value(subject, tag.claim_property_id().value) != null:
+			result.append(EpistemicClaim.property_claim(subject, tag.claim_property_id(), ""))
+			result.back().exclusive = true
+	return result

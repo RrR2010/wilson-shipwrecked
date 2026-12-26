@@ -237,7 +237,7 @@
 		{"id": "shout_at", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "expressive": true, "pose": "arms_out", "at_range": true},
 		{"id": "shout_at_sky", "roles": ["actor"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "bodiless_causes": ["unseen_presence", "nature"], "expressive": true, "pose": "arms_out", "at_range": true},
 		{"id": "dance_at", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["celebrate"], "expressive": true, "pose": "arms_out", "at_range": true},
-		{"id": "look_closer", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["examine"]},
+		{"id": "look_closer", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["examine"], "expressive": true, "pose": "lean_in"},
 		{"id": "gaze_at", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["dwell"], "expressive": true, "pose": "lean_in", "at_range": true},
 		{"id": "snatch", "roles": ["actor", "target"], "requirements": {"kind": "has_category", "role": "actor", "category": "animal"}},
 		{"id": "nibble", "roles": ["actor", "target"], "requirements": {"kind": "has_category", "role": "actor", "category": "animal"}},

@@ -275,6 +275,9 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.suspicion = suspicion
 	parts.lesson_consequences = LessonConsequenceCoordinator.new(owners.associations, owners.habits, owners.episodes, owners.beliefs)
 	parts.own_act_evidence = OwnInstallEvidenceSource.new(runtime.world_query, owners.entities, content)
+	for axis in [] if content.composition == null else content.composition.axes():
+		if not axis.perceived_by.has(&"look"):
+			owners.beliefs.unseen_states[axis.property_id.value] = true
 	parts.refused_attempt_evidence = RefusedAttemptEvidenceSource.new(tag_claims, content, owners.beliefs)
 	parts.episodic_memory = memory
 	parts.thoughts = thoughts

@@ -5,6 +5,7 @@ const BeliefEntry = preload("res://src/domain/cognition/belief_entry.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const RefusalMemory = preload("res://src/domain/cognition/refusal_memory.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 
 ## Wilson cognition authority for proposition confidence.
@@ -42,6 +43,12 @@ var _revisions: Dictionary = {}
 var _revision := 0
 ## [revision, value] of the last projection() built; reconstructible.
 var _projected: Array = []
+## Keys of the refused attempts held.
+var _refusals: Dictionary = {}
+## property name -> true: states that no look shows. What he found out about one is
+## let go like a refusal, for nothing but trying would ever tell him otherwise.
+## From the content, given by whoever composes the run.
+var unseen_states: Dictionary = {}
 
 
 class Ordered:
@@ -76,6 +83,7 @@ func apply_evidence(evidence, protected_keys: Dictionary = {}):
 			var held = other.proposition.claim
 			if other != entry and held.kind == claim.kind and held.semantic_id.equals(claim.semantic_id):
 				_forget(other.proposition.key())
+				_reconsider_refusals(claim)
 	if entry == null:
 		entry = BeliefEntry.new(evidence.proposition)
 		_admit(key, entry)
@@ -130,7 +138,7 @@ func advance(elapsed: float, in_view_keys: Dictionary) -> bool:
 	var stale_before := _stale_subject_keys()
 	for entry in _entries.values():
 		var claim = entry.proposition.claim
-		if claim != null and _is_refusal(claim):
+		if claim != null and (_is_refusal(claim) or _is_unseen_state(claim)):
 			entry.observed_age += elapsed
 			if entry.observed_age >= REFUSAL_STALE_SECONDS:
 				_forget(entry.proposition.key())
@@ -151,6 +159,19 @@ func advance(elapsed: float, in_view_keys: Dictionary) -> bool:
 ## Whether the claim says he has been somewhere.
 static func _is_visit(claim) -> bool:
 	return claim.kind == EpistemicClaim.Kind.PROPERTY and claim.semantic_id.value == VISITED_PROPERTY
+
+
+func _is_unseen_state(claim) -> bool:
+	return claim.kind == EpistemicClaim.Kind.PROPERTY and unseen_states.has(claim.semantic_id.value)
+
+
+## A thing is no longer as it was when an act was refused on it.
+func _reconsider_refusals(changed) -> void:
+	if _is_refusal(changed):
+		return
+	for key in _refusals.keys():
+		if RefusalMemory.is_about(_entries[key].proposition.claim, changed.subject):
+			_forget(key)
 
 
 static func _is_refusal(claim) -> bool:
@@ -235,6 +256,8 @@ func _admit(key: StringName, entry) -> void:
 	var subject_key: StringName = entry.proposition.claim.subject.key()
 	_changed(subject_key)
 	_ordered.add(String(key), entry)
+	if _is_refusal(entry.proposition.claim):
+		_refusals[key] = true
 	if not _by_subject.has(subject_key):
 		_by_subject[subject_key] = Ordered.new()
 	_by_subject[subject_key].add(String(key), entry)
@@ -246,6 +269,7 @@ func _forget(key: StringName) -> void:
 	var entry = _entries[key]
 	var subject_key: StringName = entry.proposition.claim.subject.key()
 	_entries.erase(key)
+	_refusals.erase(key)
 	_changed(subject_key)
 	_ordered.remove(String(key))
 	_by_subject[subject_key].remove(String(key))
