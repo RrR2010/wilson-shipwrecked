@@ -73,7 +73,7 @@ func _covers(target, exposure_kind: StringName) -> Array:
 			for relation in _world_query.find_relations(DomainId.relation_type(name), under):
 				holder = relation.object
 		under = holder
-	var sheltered: float = _world_query.place_shelter(target, exposure_kind)
+	var sheltered: float = _world_query.roof_share(target, exposure_kind)
 	if sheltered > 0.0:
 		result.append(ProtectionProjection.new(
 			RuntimeWorldRef.place(_world_query.get_runtime_place(target)), target, exposure_kind, 1.0, sheltered, {}))

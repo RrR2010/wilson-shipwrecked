@@ -276,7 +276,7 @@ func get_runtime_place(subject):
 
 ## How much the place a subject is in keeps off of what falls, by the name of the
 ## weather condition or of the protection; 0 in the open.
-func place_shelter(subject, kind: StringName) -> float:
+func roof_share(subject, kind: StringName) -> float:
 	var place_id = get_runtime_place(subject)
 	var place = null if place_id == null else _content.get_place_definition(place_id)
 	return 0.0 if place == null else place.shelters.get(kind, 0.0)
