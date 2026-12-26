@@ -18,6 +18,9 @@ const PAPER := {"thinking": Color("#FFFDF7"), "remembering": Color("#F4E6C8"), "
 
 var _library
 var _studio
+## The signs of the points of interest (the "markers" of a look), or empty: then a
+## place is not shown and a landmark is pictured like any thing.
+var markers: Dictionary = {}
 var _thought_id := ""
 var _mode := "thinking"
 ## [{name, picture or null, spot: Color or null, ring, age}]
@@ -48,11 +51,16 @@ func show_thought(record: Dictionary) -> void:
 		held[place.name] = place
 	var places: Array = []
 	for item in Row.of(record):
-		var name := "%s|%s|%s" % [item.place, item.family, item.key]
+		var sign := _sign_of(item)
+		if item.family == "place" and sign == "":
+			continue
+		var name := "%s|%s|%s|%s" % [item.place, item.family, item.key, sign]
 		var place = held.get(name)
 		if place == null:
 			place = {"name": name, "picture": null, "spot": null, "ring": false, "age": 0.0 if same else TREMBLE_SECONDS}
-			if item.family == "object" and not _studio.can_picture(item.key) and _library.has_drawing("category", item.category):
+			if sign != "":
+				place.picture = load("%s%s.svg" % [markers["folder"], sign])
+			elif item.family == "object" and not _studio.can_picture(item.key) and _library.has_drawing("category", item.category):
 				place.picture = _library.drawn("category", item.category)
 			elif item.family == "object":
 				place.picture = await _studio.picture_of(item.key)
@@ -75,6 +83,27 @@ func show_thought(record: Dictionary) -> void:
 	size = custom_minimum_size
 	visible = not places.is_empty()
 	queue_redraw()
+
+
+## The sign that stands for this item, as it does on the map, or "".
+func _sign_of(item: Dictionary) -> String:
+	if markers.is_empty():
+		return ""
+	var sign := ""
+	if item.family == "place":
+		var places: Dictionary = markers.get("places", {})
+		sign = String(places.get(item.key, {}).get("icon", "")) if item.known else String(markers["unknown"])
+	elif item.family == "object":
+		sign = String(markers.get("things", {}).get(item.key, {}).get("icon", ""))
+		for held in markers.get("places", {}).values():
+			if held.get("at", "") == item.key:
+				sign = String(held["icon"])
+	return sign if sign != "" and ResourceLoader.exists("%s%s.svg" % [markers["folder"], sign]) else ""
+
+
+## What is in the balloon now, for tests: {name, picture}.
+func shown() -> Array:
+	return _places
 
 
 func _process(delta: float) -> void:

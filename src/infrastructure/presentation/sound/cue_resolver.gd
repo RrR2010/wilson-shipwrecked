@@ -4,6 +4,16 @@ extends RefCounted
 ## What should be heard when a view comes to be shown, from the look of the sounds.
 ## Plain data in and out: {groups, at (Vector2 or null), delay (seconds of the
 ## simulation), voice, chance, db}. It decides nothing about what happens.
+##
+## His voice follows what the picture shows. A voice cue has a "kind": REACTION (the
+## feeling shown by his balloon and pose), ACT (an act that is itself a sound, such as
+## shouting; its "fits" are the feelings it can carry), QUIET (looking at something)
+## or PLAIN (a grunt or a sigh), and a "tone": the feeling it sounds like, or "".
+
+const REACTION: StringName = &"reaction"
+const ACT: StringName = &"act"
+const QUIET: StringName = &"quiet"
+const PLAIN: StringName = &"plain"
 
 var _look: Dictionary
 
@@ -25,15 +35,82 @@ func cues(before: Dictionary, view: Dictionary, surface_at: Callable) -> Array:
 			var delay = recipe.get("delay", 0.0)
 			if delay is String:
 				delay = _fall_left(view, event.thing)
-			result.append(_cue(_filled(recipe["groups"], event, surface), null if recipe.get("voice", false) else at, float(delay), recipe))
+			var cue := _cue(_filled(recipe["groups"], event, surface), null if recipe.get("voice", false) else at, float(delay), recipe)
+			if recipe.has("long"):
+				cue["long"] = recipe["long"]
+				cue["about"] = "%s|%s" % [event.event, view.get("things", {}).get(event.thing, {}).get("kind", "")]
+			if cue.voice and recipe.has("fits"):
+				cue.kind = ACT
+				cue["fits"] = recipe["fits"]
+				cue.tone = recipe["fits"][0]
+			result.append(cue)
+	_voiced(result, before, view)
+	return result
+
+
+## The feeling his balloon and pose show in `view`, or "".
+func shown_reaction(view: Dictionary) -> String:
+	var reactions: Dictionary = _look.get("reactions", {})
+	var moment := String(view.get("moment", {}).get("kind", ""))
+	# A moment holds his body, so it comes first.
+	if reactions.has(moment):
+		return moment
+	var felt := String(view.get("thought", {}).get("emotion", ""))
+	return felt if reactions.has(felt) else ""
+
+
+## Adds the voice of what comes to be shown, and leaves one voice where two would be.
+func _voiced(cues: Array, before: Dictionary, view: Dictionary) -> void:
+	var felt := shown_reaction(view)
 	var moment: Dictionary = view.get("moment", {})
-	if not moment.is_empty() and moment != before.get("moment", {}):
-		var recipe: Dictionary = _look.get("moments", {}).get(moment.kind, {})
-		if not recipe.is_empty():
+	var another: bool = not moment.is_empty() and String(moment.kind) == felt and moment != before.get("moment", {})
+	if felt != "":
+		var acts := cues.filter(func(cue): return cue.kind == ACT)
+		for cue in acts:
+			cue["strength"] = _strength(view, felt)
+			# What he is seen doing is heard when it can carry what he is seen to feel.
+			if cue.fits.has(felt):
+				cue.tone = felt
+			else:
+				cues.erase(cue)
+		if (felt != shown_reaction(before) or another) and not acts.any(func(cue): return cue.fits.has(felt)):
+			var recipe: Dictionary = _look["reactions"][felt]
+			var remembered: bool = view.get("thought", {}).get("mode", "") == "remembering" and moment.is_empty()
 			var cue := _cue(recipe["groups"], null, 0.0, recipe)
 			cue.voice = true
-			result.append(cue)
-	return result
+			cue.kind = REACTION
+			cue.tone = felt
+			if recipe.has("long") and not remembered:
+				cue["long"] = recipe["long"]
+				cue["about"] = "%s|%s" % [felt, view.get("feelings", {}).get(felt, {}).get("about", "")]
+				cue["strength"] = _strength(view, felt)
+			if remembered:
+				cue.db += float(_look.get("remembered_db", 0.0))
+			cues.append(cue)
+		return
+	var quiet: Dictionary = _look.get("quiet", {})
+	var looks := _looking(view, quiet)
+	if looks != "" and looks != _looking(before, quiet) and not cues.any(func(cue): return cue.voice):
+		var cue := _cue(quiet["groups"], null, 0.0, quiet)
+		cue.voice = true
+		cue.kind = QUIET
+		cues.append(cue)
+
+
+## How strongly the feeling was raised, or 0 when only the balloon tells of it.
+static func _strength(view: Dictionary, felt: String) -> float:
+	return float(view.get("feelings", {}).get(felt, {}).get("strength", 0.0))
+
+
+## What he is quietly looking at or about, or "".
+static func _looking(view: Dictionary, quiet: Dictionary) -> String:
+	var doing: Dictionary = view.get("doing", {})
+	if quiet.get("acts", []).has(doing.get("act", "")):
+		return "%s|%s" % [doing.act, doing.get("target", "")]
+	var moment: Dictionary = view.get("moment", {})
+	if quiet.get("moments", []).has(String(moment.get("kind", ""))):
+		return "%s|%s" % [moment.kind, moment.get("target", "")]
+	return ""
 
 
 ## The groups a footfall takes on a surface.
@@ -52,7 +129,7 @@ static func fits(rule: Dictionary, view: Dictionary) -> bool:
 
 
 static func _cue(groups: Array, at, delay: float, recipe: Dictionary) -> Dictionary:
-	return {"groups": groups, "at": at, "delay": delay, "voice": recipe.get("voice", false), "chance": float(recipe.get("chance", 1.0)), "db": float(recipe.get("db", 0.0))}
+	return {"groups": groups, "at": at, "delay": delay, "voice": recipe.get("voice", false), "chance": float(recipe.get("chance", 1.0)), "db": float(recipe.get("db", 0.0)), "kind": PLAIN, "tone": ""}
 
 
 func _filled(groups: Array, event: Dictionary, surface: String) -> Array:

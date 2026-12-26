@@ -16,10 +16,10 @@ const PAPER := Color(1.0, 0.99, 0.96, 0.9)
 const INK := Color("#2B2320")
 const FOR := Color("#5E8A4A")
 const AGAINST := Color("#B4573C")
-const BALLOON_SCALE := 0.62
 const NEED_WIDTH := 92.0
 
 var balloon
+var balloon_scale := 0.62
 var _words
 var _why := PanelContainer.new()
 var _lines := VBoxContainer.new()
@@ -30,10 +30,11 @@ var _buttons: Array[Button] = []
 var _shown := ""
 
 
-func build(words, library, studio, needs: Array) -> void:
+func build(words, library, studio, needs: Array, markers: Dictionary = {}) -> void:
 	_words = words
 	balloon = Balloon.new(library, studio)
-	balloon.scale = Vector2.ONE * BALLOON_SCALE
+	balloon.markers = markers
+	balloon.scale = Vector2.ONE * balloon_scale
 	balloon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(balloon)
 	var theme := Theme.new()
@@ -113,7 +114,8 @@ func show_view(view: Dictionary, names: Callable) -> void:
 
 ## The thought goes with his head, inside the picture.
 func place_balloon(head: Vector2, seen: Vector2) -> void:
-	var extent: Vector2 = balloon.size * BALLOON_SCALE
+	balloon.scale = Vector2.ONE * balloon_scale
+	var extent: Vector2 = balloon.size * balloon_scale
 	balloon.position = (head - Vector2(extent.x * 0.5, extent.y)).clamp(Vector2(8, 8), (seen - extent - Vector2(8, 8)).max(Vector2(8, 8)))
 
 

@@ -10,7 +10,7 @@ extends Node3D
 ## picture; no node here is ever read back into it.
 ##
 ## Keys of the scene itself: Space pauses, 1 2 4 speed, H the why panel, N mutes,
-## 9 and 0 lower and raise the volume.
+## 9 and 0 lower and raise the volume, T opens the developer's tuning panel.
 
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
 const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
@@ -28,6 +28,8 @@ const Words = preload("res://src/infrastructure/presentation/diorama/diorama_wor
 const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
 const Sound = preload("res://src/infrastructure/presentation/sound/sound_stage.gd")
 const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
+const Tunables = preload("res://src/infrastructure/presentation/tuning/tunables.gd")
+const Tuning = preload("res://src/infrastructure/presentation/tuning/tuning_panel.gd")
 
 const STEP := AutonomousRun.STEP_SECONDS
 ## Metres around him that stay clear of what stands before the camera.
@@ -51,6 +53,8 @@ var ground := Ground.new()
 var panel := Overlay.new()
 var markers := Markers.new()
 var sound := Sound.new()
+var tunables := Tunables.new()
+var tuning := Tuning.new()
 var words
 var look
 var plan
@@ -114,14 +118,14 @@ func _start() -> String:
 	ground.build(plan, look)
 	add_child(figure)
 	add_child(things)
-	things.build(look, plan, figure.hands)
+	things.build(look, plan, figure.hands, figure.head_top)
 	add_child(markers)
 	var places := {}
 	for definition in content.value.place_definitions():
 		places[String(definition.id.value)] = definition.point
 	markers.build(look.data.get("markers", {}), words, places)
 	add_child(panel)
-	panel.build(words, library, studio, run.owners.drives.need_ids())
+	panel.build(words, library, studio, run.owners.drives.need_ids(), look.data.get("markers", {}))
 	panel.speed_asked.connect(set_speed)
 	panel.follow_asked.connect(func(): eye.follow())
 	panel.everything_asked.connect(func(): eye.show_everything())
@@ -141,8 +145,29 @@ func _start() -> String:
 	eye.watched = _on_ground(view.at)
 	add_child(eye)
 	eye.current = true
+	_tune(heard)
 	set_speed(1.0)
 	return ""
+
+
+## The developer's panel over the data of the picture and of the sounds. What was saved
+## from it applies here, except without a screen, where no one tuned anything.
+func _tune(heard: Dictionary) -> void:
+	var definitions := Tunables.read_definitions()
+	tunables.add_file(sound_path.trim_prefix("res://"), heard, definitions, sound.retune)
+	tunables.add_file(look_path.trim_prefix("res://"), look.data, definitions, _show_tuning)
+	if DisplayServer.get_name() != "headless":
+		tunables.load_saved()
+	_show_tuning()
+	eye.place_now()
+	add_child(tuning)
+	tuning.build(tunables)
+
+
+func _show_tuning() -> void:
+	var view_look: Dictionary = look.data["view"]
+	eye.set_home(view_look["height"], view_look["tilt"], view_look["lens"])
+	panel.balloon_scale = float(look.data["balloon"]["scale"])
 
 
 func set_speed(value: float) -> void:
@@ -345,6 +370,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				set_speed(2.0)
 			KEY_4:
 				set_speed(4.0)
+			KEY_T:
+				tuning.toggle()
 			KEY_H:
 				panel.toggle_why()
 			KEY_N:

@@ -16,11 +16,15 @@ const LENS_RANGE := Vector2(4, 55)
 const HEIGHT := 17.0
 const TILT := 38.0
 const TURN := 0.0
-const LENS := 26.0
+## The strongest perspective, which the operator liked best at this zoom.
+const LENS := 55.0
 const EASE := 6.0
 const TURN_SPEED := 90.0
 const MOVE_SPEED := 0.8
 
+## Where following him starts and returns to; a look or the developer's panel sets it.
+var home_height := HEIGHT
+var home_tilt := TILT
 var height := HEIGHT
 var tilt := TILT
 var turn := TURN
@@ -46,10 +50,19 @@ func _ready() -> void:
 
 func follow() -> void:
 	if wide:
-		height = HEIGHT
-		tilt = TILT
+		height = home_height
+		tilt = home_tilt
 	wide = false
 	following = true
+
+
+func set_home(new_height: float, new_tilt: float, new_lens: float) -> void:
+	lens = clampf(new_lens, LENS_RANGE.x, LENS_RANGE.y)
+	home_height = clampf(new_height, HEIGHT_RANGE.x, HEIGHT_RANGE.y)
+	home_tilt = clampf(new_tilt, TILT_RANGE.x, TILT_RANGE.y)
+	if not wide:
+		height = home_height
+		tilt = home_tilt
 
 
 func show_everything() -> void:
