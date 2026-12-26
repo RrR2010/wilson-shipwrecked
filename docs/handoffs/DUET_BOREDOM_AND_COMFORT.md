@@ -2,8 +2,11 @@
 
 Read AGENTS.md, docs/PROJECT_CONTROL.md and docs/WORKFLOW.md. Branch `runtime/boredom-comfort` from `main`, draft PR, no merge. One commit per step. Code and docs in English. Audio never goes into this repository.
 
-## Step 0: check main
-Three blocks were merged without running together (world answers, sound polish, animated Wilson). Run `tests/run_headless_tests.ps1` on `main` first and report; fix what they broke in its own commit.
+## Step 0: faster tests (its own branch and PR, `tooling/faster-tests`)
+The suite takes 35 to 40 minutes and slows everything down. Follow the new gate in AGENTS.md, and:
+1. Add a GitHub Actions workflow that runs the full suite on each push to `main` (Godot 4.7.2, parallel jobs). Without the private audio repository the tests must still pass.
+2. Run it once, report what the three blocks merged without running together broke (world answers, sound polish, animated Wilson), and fix it.
+3. Measure the slowest and redundant tests and cut them, aiming under 10 minutes. List every test removed or weakened and why.
 
 ## What the operator sees
 Wilson's boredom is always full. He spends ten minutes or more around the spring and may never visit the tide pool or the cave. Rain raises discomfort and nothing he does eases it.
@@ -25,4 +28,4 @@ Shelter comes from traits, not ids: cave, dense canopy, construction, a leaf on 
 Generic systems and content data; no behaviour written for one object, place or moment (architecture guard). Keep determinism and exact restore. Values go in content files, and those worth tuning by hand go in content/tunables.json (the in-game panel, key T).
 
 ## Report
-Measure before and after with tools/experience_trace/measure_behaviour.gd (several profiles and seeds, 15 minutes): boredom over time, places visited and time to first visit each, share of never-tried acts, time wet and discomfort, travel time, health and hunger (both already got a little worse with world answers). Say what the player will notice, what was not verified, and what needs the operator's decision. Full suite before reporting.
+Measure before and after with tools/experience_trace/measure_behaviour.gd (several profiles and seeds, 15 minutes): boredom over time, places visited and time to first visit each, share of never-tried acts, time wet and discomfort, travel time, health and hunger (both already got a little worse with world answers). Say what the player will notice, what was not verified, and what needs the operator's decision. Run the tests of what changed before reporting, not the full suite.
