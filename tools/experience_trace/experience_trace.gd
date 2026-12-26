@@ -154,6 +154,9 @@ func _print_consequence(at: String, record, key: String) -> void:
 		if reason.source != &"consequence":
 			continue
 		var d: Dictionary = reason.detail
+		if d.has("makes"):
+			print("%s     %s %.3f = makes %s, by %s did %s (chance %.2f)" % [at, reason.key, reason.value, d.makes, d.via, d.did, d.chance])
+			continue
 		print("%s     %s %.3f = gives %s %.2f x %s by %s %.3f (chance %.2f, share %.2f) x %.1f" % [
 			at, reason.key, reason.value, d.gives, d.gives_chance, reason.key, d.via, d.value, d.chance, d.share, Rules.INDIRECT_DISCOUNT,
 		])
