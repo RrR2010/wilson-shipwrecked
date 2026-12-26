@@ -48,6 +48,10 @@ func _run() -> void:
 	if not content.ok:
 		return
 
+	# What is set out to catch the rain is carried there: a spring or a puddle is not.
+	var set_out = content.value.get_action_definition_by_name(&"set_out").requirements
+	_expect(set_out.children.any(func(child): return child.semantic_id != null and child.semantic_id.value == &"graspable"), "only a thing he can carry is set out")
+
 	for record in profiles["profiles"]:
 		if _start(content.value, text, StringName(record["id"])) == null:
 			return

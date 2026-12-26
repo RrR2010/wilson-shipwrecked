@@ -206,7 +206,7 @@
 		{"id": "drive_in", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "structural_member"}},
 		{"id": "spread", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "covering"}},
 		{"id": "lash", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "binding_component"}},
-		{"id": "set_out", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "container"}},
+		{"id": "set_out", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "target", "capability": "container"}, {"kind": "has_capability", "role": "target", "capability": "graspable"}]}},
 
 		{"id": "raise", "roles": ["actor", "component"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
 		{"id": "fix", "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
