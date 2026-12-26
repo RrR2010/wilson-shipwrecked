@@ -55,7 +55,7 @@ The goal is situations that emerge from interacting systems and authored tags/pr
 2. Change the smallest canonical spec first if semantics change; otherwise the Issue acceptance criteria are the operative slice spec.
 3. Write a focused failing regression first where runnable, or author a test with an explicitly **NOT EXECUTED** label if local tooling is absent.
 4. Implement the smallest valid change through the existing owners/ports and run focused checks available in that environment.
-5. Run full strict tests **at integration checkpoint** where available. Preserve the operator's preference against manual smoke-testing every internal slice.
+5. Run the tests of what changed. The full suite runs on GitHub after merge. Preserve the operator's preference against manual smoke-testing every internal slice.
 6. Record evidence, limitations and follow-ups in the PR. Do not state a check passed when it was not executed.
 
 ## Verification ladder
@@ -80,7 +80,7 @@ Operator handoff must be short: exact ref/SHA, command/scene to open, 2–5 obse
 Run from the repository root with `.\tests\run_headless_tests.ps1 -Tier <tier>`:
 
 - `fast` (`tests/fast_tier.txt`): iteration while developing. Agents use it for every change.
-- `full` (default): the normal suite and integration gate. Run it once at the end of a task, and at integration checkpoints. It excludes the frozen old-path tests.
+- `full` (default): the whole suite. It runs on GitHub after each merge to `main`, not as a step every task waits for (see `AGENTS.md`, Standard test gate). It excludes the frozen old-path tests.
 - `frozen` (`tests/frozen_path_tests.txt`): opt-in tests for the frozen old living scene and `DecisionRouter`. Run them when a change touches `tools/living_simulation/`, `DecisionRouter` or the `PROTOTYPE(#156)` sources. Remove them with that path after build step 19.
 
 Before/after behaviour comparisons are needed only when a build step changes behaviour. Pure refactors and tooling changes need the normal gate, not a comparison.

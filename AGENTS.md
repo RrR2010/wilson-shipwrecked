@@ -270,7 +270,7 @@ PRs should record:
 - validation performed;
 - known deferred work.
 
-Runtime/domain PRs must satisfy the strict test gate before merge. Asset PRs satisfy applicable pipeline and visual validation.
+Runtime/domain PRs must satisfy the test gate below before merge. Asset PRs satisfy applicable pipeline and visual validation.
 
 Use squash merge for normal task PRs.
 
@@ -508,7 +508,7 @@ For each candidate feature:
 5. implement the smallest reusable primitive;
 6. add focused regression;
 7. add an integrated scenario when multiple systems interact;
-8. run the strict suite;
+8. run the tests of what changed;
 9. observe the living scene when the change affects player-visible behavior;
 10. update canonical docs only if a durable contract actually changed.
 
@@ -562,10 +562,14 @@ Do not optimize for raw subsystem count.
 
 # Standard test gate
 
-For runtime/domain changes:
+Decided by the operator (2026-12-26), replacing every "strict suite before merge" rule in this file:
+
+- Before a PR, run only the tests of what changed (`-Filter`), and see them pass. Art, documentation and presentation-only changes never require the full suite.
+- The full suite runs on GitHub after each merge to `main`; nobody waits for it. A red `main` is fixed next.
+- Run the full suite locally only when asked, or for a risky change across many systems.
 
 ```powershell
-.\tests\run_headless_tests.ps1
+.\tests\run_headless_tests.ps1 -Filter <name>
 ```
 
 The runner rejects:
@@ -579,7 +583,7 @@ explicit FAIL
 missing expected PASS marker
 ```
 
-Do not claim a runtime slice green until the strict suite passes locally. `DISCOVERY_STATUS.md` records the current validated count.
+Report exactly which tests ran; never call the full suite green unless it ran on that commit. `DISCOVERY_STATUS.md` records the current validated count.
 
 ## Abstract roots, composition and engine independence
 
@@ -708,7 +712,7 @@ Animation assets should map onto semantic action/reaction phases. Do not bake ga
 ## Code/domain change
 
 - matches product/domain/architecture intent;
-- relevant focused and strict regressions pass;
+- relevant focused regressions pass;
 - no hidden simulation/presentation coupling;
 - deterministic behavior remains reproducible;
 - important decisions/derivations remain explainable;
