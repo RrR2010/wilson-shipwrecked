@@ -32,3 +32,5 @@ Pending:
 - Engine (Godot) import was not tested.
 - `SOCKET_HANDLE` on the flake butt suits a knife or spear; a hatchet mount would need the handle across the flake.
 - `ANCHOR_APPROACH` keeps rotation 0 as in the brief; the conventions say Wilson faces the asset root.
+
+Only the `lineup*` previews are kept in the repository; `generate_rocks.py` renders the per-asset ones again.
