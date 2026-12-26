@@ -23,9 +23,11 @@ const UNEXPECTED_CHANGE: StringName = &"unexpected_change"
 const DISCOVERED: StringName = &"discovered"
 ## He took the time to look, and it did him good.
 const SAVOURED: StringName = &"savoured"
-const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED, UNEXPECTED_CHANGE, DISCOVERED, SAVOURED]
+## Something struck him or did him harm: he feels it now, whatever he expects next.
+const HURT: StringName = &"hurt"
+const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED, UNEXPECTED_CHANGE, DISCOVERED, SAVOURED, HURT]
 ## Appraisals that only perceived events with authored ids can raise.
-const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, SAVOURED]
+const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, SAVOURED, HURT]
 
 const AVOID: StringName = &"avoid"
 const CONFRONT: StringName = &"confront"

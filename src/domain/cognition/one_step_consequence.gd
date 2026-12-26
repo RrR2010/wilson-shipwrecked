@@ -98,6 +98,33 @@ func motives(action: StringName, kinds: Dictionary, cues: Array, bindings, belie
 ## enough, and without anything of the kind he used it on it gives nothing.
 ## `present_kinds` holds the kinds at hand.
 func tool_motives(made: StringName, present_kinds: Dictionary) -> Array:
+	# Making it is one more step before what it does.
+	return _from_tries(func(entry):
+		return entry.kinds.keys().any(func(role): return role != Responses.TARGET and role != _actor_role and entry.kinds[role] == made) \
+			and (not entry.kinds.has(Responses.TARGET) or present_kinds.has(entry.kinds[Responses.TARGET])),
+		Rules.INDIRECT_DISCOUNT, {"makes": String(made)})
+
+
+## Things of these kinds hang out of reach from a participant: worth what using one
+## did in his own tries, times the chance that the act brings one down.
+func bringing_down_motives(action: StringName, kinds: Dictionary, down_chance: float, cues: Array, hanging: Dictionary) -> Array:
+	var best := {}
+	for kind in hanging:
+		var chance := down_chance
+		for capability in hanging[kind]:
+			chance = maxf(chance, _ledger.chance(action, kinds, ExperienceLedger.GIVES + String(capability), cues))
+		if chance <= 0.0:
+			continue
+		for motive in _from_tries(func(entry): return entry.kinds.get(Responses.TARGET) == kind,
+				Rules.INDIRECT_DISCOUNT * chance, {"brings_down": String(kind)}):
+			if not best.has(motive.need) or motive.value > best[motive.need].value:
+				best[motive.need] = motive
+	return _drives.need_ids().filter(func(need_id): return best.has(need_id)).map(func(need_id): return best[need_id])
+
+
+## Per pressing bodily need the best his own tries that `fits` admits did for it,
+## times `factor`.
+func _from_tries(fits: Callable, factor: float, about: Dictionary) -> Array:
 	var boredom: Array = _content.need_set().boredom_ids()
 	var pressing: Array = _drives.need_ids().filter(func(need_id):
 		return not boredom.has(need_id) and _drives.pressure(need_id) > 0.0)
@@ -105,10 +132,7 @@ func tool_motives(made: StringName, present_kinds: Dictionary) -> Array:
 	if pressing.is_empty():
 		return []
 	for entry in _ledger.entries():
-		if entry.tries == 0 or not entry.kinds.keys().any(func(role):
-				return role != Responses.TARGET and role != _actor_role and entry.kinds[role] == made):
-			continue
-		if entry.kinds.has(Responses.TARGET) and not present_kinds.has(entry.kinds[Responses.TARGET]):
+		if entry.tries == 0 or not fits.call(entry):
 			continue
 		var effects: Array = entry.occurred.keys()
 		effects.sort()
@@ -123,12 +147,11 @@ func tool_motives(made: StringName, present_kinds: Dictionary) -> Array:
 				elif effect == ExperienceLedger.FEELS + String(need_id):
 					var share := Rules.deficit_share(_drives.value(need_id), entry.expected_drop(need_id, 0.0))
 					value = Rules.need_relief(_drives.pressure(need_id), share, chance)
-				# Making it is one more step before what it does.
-				value *= Rules.INDIRECT_DISCOUNT
+				value *= factor
 				if value > 0.0 and (not best.has(need_id) or value > best[need_id].value):
-					best[need_id] = {"need": need_id, "value": value, "detail": {
-						"makes": String(made), "did": effect, "via": String(entry.action), "chance": chance,
-					}}
+					var detail := {"did": effect, "via": String(entry.action), "chance": chance}
+					detail.merge(about)
+					best[need_id] = {"need": need_id, "value": value, "detail": detail}
 	return pressing.filter(func(need_id): return best.has(need_id)).map(func(need_id): return best[need_id])
 
 

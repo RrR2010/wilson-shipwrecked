@@ -5,6 +5,7 @@ extends RefCounted
 ## needs left at their worst. Weakening is bounded by a floor, so it never kills:
 ## death needs another grounded cause. The body owner does the mutation.
 
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 
@@ -15,10 +16,13 @@ const WEAK_VITALITY := 0.5
 var _body
 var _drives
 var _definitions: Array
+## KnockDefinition, or null where nothing hits him.
+var _knocks
 var _applied_execution_ids: Dictionary = {}
 
 
-func _init(body_state, drive_state, definitions: Array) -> void:
+func _init(body_state, drive_state, definitions: Array, knocks = null) -> void:
+	_knocks = knocks
 	assert(body_state != null and drive_state != null, "BodyWeakeningService requires body and needs")
 	_body = body_state
 	_drives = drive_state
@@ -35,6 +39,19 @@ func apply_grounded(outcome, world_commit_result) -> float:
 			_body.weaken(definition.amount, VITALITY_FLOOR)
 	_applied_execution_ids[outcome.execution_id] = true
 	return before - _body.vitality
+
+
+## Blows that reached him, by their force (KnockDefinition). Returns occurrence id ->
+## the vitality each took.
+func apply_blows(events: Array) -> Dictionary:
+	var result := {}
+	for event in events:
+		if _knocks == null or event.event_type.value != _knocks.event or not event.bindings.get_subject(&"target").equals(RuntimeWorldRef.wilson()):
+			continue
+		var before: float = _body.vitality
+		_body.weaken(minf(_knocks.most, _knocks.harm * float(event.details.get("force", 0.0))), VITALITY_FLOOR)
+		result[event.execution_id] = before - _body.vitality
+	return result
 
 
 func advance(elapsed: float) -> void:

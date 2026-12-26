@@ -46,6 +46,7 @@ const GrowthDefinition = preload("res://src/domain/world/growth_definition.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
+const KnockDefinition = preload("res://src/domain/content/knock_definition.gd")
 const AttentionDefinition = preload("res://src/domain/content/attention_definition.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
@@ -86,7 +87,7 @@ const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
 	"actions", "actors", "assemblies", "attention", "composition", "dynamic_processes", "emotions",
-	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "materials",
+	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "knocks", "materials",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
 	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
@@ -196,6 +197,15 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 		if problem != "":
 			return _shape_failure(problem)
 		registry.attention = AttentionDefinition.new(pack["attention"])
+	if pack.has("knocks"):
+		var problem: String = KnockDefinition.problem(pack["knocks"])
+		if problem != "":
+			return _shape_failure(problem)
+		var knocks = KnockDefinition.new(pack["knocks"])
+		var hit = registry.get_event_definition(DomainId.event_definition(knocks.event))
+		if hit == null or not hit.perceptible_roles.has(&"target") or not hit.perceptible_roles.has(&"source"):
+			return _shape_failure("knocks needs a known event that shows target and source")
+		registry.knocks = knocks
 	result = _load_wilson_profiles(pack.get("profiles", []), registry)
 	if not result.ok: return result
 	result = _load_emotions(CoreMind.emotions(), registry)
@@ -937,10 +947,11 @@ func _load_growth(records, registry) -> MutationResult:
 		if record.has("cycle_property"):
 			cycle_property = DomainId.property(StringName(record["cycle_property"]))
 		var falls = record.get("falls")
-		if falls != null and (not (falls is Dictionary) or falls.size() != 2 or not _is_name(falls.get("event")) \
-				or not _positive(falls.get("within")) \
+		if falls != null and (not (falls is Dictionary) or falls.keys().any(func(key): return not ["event", "within", "hangs"].has(String(key))) \
+				or not _is_name(falls.get("event")) or not _positive(falls.get("within")) \
+				or not _is_number(falls.get("hangs", 0)) or float(falls.get("hangs", 0)) < 0.0 or float(falls.get("hangs", 0)) > GrowthDefinition.MAX_CAP \
 				or registry.get_event_definition(DomainId.event_definition(StringName(falls["event"]))) == null):
-			return _shape_failure("growth falls takes a known event and the metres within which it lands")
+			return _shape_failure("growth falls takes a known event, the metres within which it lands and how many hang first")
 		var definition = GrowthDefinition.new(
 			StringName(record["id"]), DomainId.entity_type(StringName(record["product"])),
 			DomainId.capability(StringName(record["required_capability"])),
@@ -949,7 +960,7 @@ func _load_growth(records, registry) -> MutationResult:
 			conditions_result.value, requirement, float(chance), cycle_property
 		)
 		if falls != null:
-			definition.falls = {"event": StringName(falls["event"]), "within": float(falls["within"])}
+			definition.falls = {"event": StringName(falls["event"]), "within": float(falls["within"]), "hangs": int(falls.get("hangs", 0))}
 		var result = registry.register_growth_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_growth_loaded")
@@ -1192,8 +1203,8 @@ func _load_actors(records, registry) -> MutationResult:
 		var acts: Array = []
 		for act in record["acts"]:
 			if not (act is Dictionary) or not act.has_all(["id", "resolution", "every"]) or not (act.has("wants") or act.has("drawn_by")) \
-					or act.keys().any(func(key): return not ["id", "resolution", "wants", "every", "carry_to", "takes_attached", "drawn_by", "least_smell"].has(String(key))):
-				return _shape_failure("actor act requires id, resolution, every, wants or drawn_by, and optionally carry_to, takes_attached, least_smell")
+					or act.keys().any(func(key): return not ["id", "resolution", "wants", "every", "carry_to", "takes_attached", "drawn_by", "least_smell", "but_not", "unseen_within", "hides"].has(String(key))):
+				return _shape_failure("actor act requires id, resolution, every, wants or drawn_by, and optionally carry_to, takes_attached, least_smell, but_not, unseen_within, hides")
 			if act["id"] == String(ActorActDefinition.FLEEING):
 				return _shape_failure("actor act cannot be called %s" % act["id"])
 			var wants = _string_name_array(act.get("wants", []), "actor act wants")
@@ -1222,11 +1233,25 @@ func _load_actors(records, registry) -> MutationResult:
 			acts.append(ActorActDefinition.new(StringName(act["id"]), resolution_id, typed, float(act["every"]), StringName(act.get("carry_to", "")), attached.value))
 			acts.back().drawn_by.assign(drawn.value)
 			acts.back().least_smell = float(least)
+			var avoided = _string_name_array(act.get("but_not", []), "actor act but_not")
+			if not avoided.ok: return avoided
+			if avoided.value.any(func(tag): return not registry.knows_capability(tag)):
+				return _shape_failure("actor act but_not names known capabilities: %s" % String(act["id"]))
+			acts.back().but_not.assign(avoided.value)
+			if act.has("unseen_within") and not _positive(act["unseen_within"]):
+				return _shape_failure("actor act unseen_within must be a positive number")
+			acts.back().unseen_within = float(act.get("unseen_within", 0.0))
+			if act.has("hides"):
+				var leaving = registry.get_action_resolution_definition(StringName(act["hides"]))
+				var left = null if leaving == null else registry.get_action_definition(leaving.action_id)
+				if left == null or left.roles.size() != 2 or not left.roles.has(&"actor") or not left.roles.has(&"target"):
+					return MutationResult.failure(&"actor_act_resolution", ["Hiding needs a resolution with actor and target: %s" % act["hides"]])
+				acts.back().hides = StringName(act["hides"])
 		var walk_speed = record.get("walk_speed", 3.0)
 		if not _positive(walk_speed):
 			return _shape_failure("actor walk_speed must be a positive number")
 		for key in record:
-			if not ["id", "default_mode", "acts", "decision_interval", "walk_speed", "size", "wary_within", "home"].has(String(key)):
+			if not ["id", "default_mode", "acts", "decision_interval", "walk_speed", "size", "wary_within", "home", "roams"].has(String(key)):
 				return _shape_failure("actor %s: unknown field %s" % [record["id"], key])
 		var wary = record.get("wary_within", 0.0)
 		if record.has("wary_within") and not _positive(wary):
@@ -1242,6 +1267,9 @@ func _load_actors(records, registry) -> MutationResult:
 		profile.size = StringName(record.get("size", "M"))
 		profile.wary_within = float(wary)
 		profile.home = StringName(record.get("home", ""))
+		if record.has("roams") and not _positive(record["roams"]):
+			return _shape_failure("actor roams must be a positive number of seconds")
+		profile.roams = float(record.get("roams", 0.0))
 		var result = registry.register_actor_profile_definition(profile)
 		if not result.ok: return result
 	return MutationResult.success(&"content_actors_loaded")

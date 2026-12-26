@@ -36,6 +36,8 @@ const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const ExperienceRecorder = preload("res://src/application/simulation/experience_recorder.gd")
 
+const SOURCE_ROLE: StringName = &"source"
+
 var _emotions
 var _content
 var _beliefs
@@ -87,6 +89,12 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 			_appraise_own(record, raised, changed)
 	var believed = null
 	for observed in perception_result.observed_events:
+		var struck = observed.perceived_bindings.get(Responses.TARGET)
+		if struck != null and struck.equals(RuntimeWorldRef.wilson()):
+			_source = {"event": observed.event_type, "id": observed.execution_id, "modality": &"vision" if observed.modalities.is_empty() else observed.modalities[0]}
+			var cause = observed.perceived_bindings.get(SOURCE_ROLE)
+			_raise_on_event(Emotion.HURT, observed.event_type.value, -1, func(_rule): return 1.0, cause, raised,
+				[cause, &"" if cause == null else BelievedWorld.of(_beliefs).kind_of(cause), &"", 0.0])
 		var actor = observed.perceived_bindings.get(_actor_role)
 		if actor == null or actor.equals(RuntimeWorldRef.wilson()):
 			continue
@@ -147,7 +155,13 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 	# What he savours needs no thing: it is then about what he did.
 	var about: Array = [null, record["action"], record["action"], 0.0] if alone \
 			else [record["bindings"].get_subject(Responses.TARGET), record["kinds"].get(Responses.TARGET, &""), record["action"], 0.0]
-	_raise_on_event(Emotion.SAVOURED, record["outcome"], -1, func(_rule): return 1.0, about[0], raised, about)
+	# What relieves a need is savoured as much as it relieves it.
+	var enjoyed := 0.0
+	for need_id in record["relief"]:
+		enjoyed += float(record["relief"][need_id])
+	var savour := 1.0 if record["relief"].is_empty() else minf(1.0, enjoyed / FULL_RELIEF)
+	_raise_on_event(Emotion.SAVOURED, record["outcome"], -1, func(_rule): return savour, about[0], raised, about)
+	_raise_on_event(Emotion.HURT, record["outcome"], -1, func(_rule): return minf(1.0, float(record["harm"]) / FULL_HARM), about[0], raised, about)
 	if alone:
 		return
 	var target = record["bindings"].get_subject(Responses.TARGET)
@@ -206,10 +220,20 @@ func _appraise_changes(perception_result, raised: Array) -> Dictionary:
 		var subject = observed.perceived_bindings.get(Responses.TARGET)
 		if definition == null or not definition.sudden or subject == null:
 			continue
+		var source = observed.perceived_bindings.get(SOURCE_ROLE)
+		if subject.equals(RuntimeWorldRef.wilson()):
+			# What happened to him startles him about its cause.
+			if source == null:
+				continue
+			subject = source
+			source = null
 		var kind: StringName = believed.kind_of(subject)
 		var before: int = _attention.see("%s|%s" % [observed.event_type.value, kind])
 		result[subject.key()] = subject
 		_first[subject.key()] = before == 0
+		if source != null:
+			result[source.key()] = source
+			_first[source.key()] = before == 0
 		_source = {"event": observed.event_type, "id": observed.execution_id, "modality": &"vision" if observed.modalities.is_empty() else observed.modalities[0]}
 		if before < SURPRISES:
 			_raise(Emotion.UNEXPECTED_CHANGE, 1.0 / (1.0 + before), subject, raised, [subject, kind, &"", 0.0])

@@ -24,6 +24,7 @@ const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const RecomputeShortcuts = preload("res://src/domain/core/recompute_shortcuts.gd")
 const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 
+const ACTOR: StringName = &"actor"
 ## Most blows delivered in one step; the rest wait their turn.
 const STIMULI_PER_STEP := 32
 ## A blow this much above what a thing bears always tells, and this much below never
@@ -40,6 +41,8 @@ var _commands
 var _run_seed: int
 ## ExposureResolver, or null where nothing protects.
 var _exposure
+## ComingDown.
+var _down
 ## Exposure stimuli some rule reads, in id order.
 var _exposures: Array = []
 ## Contact stimuli that last and some rule reads, in id order.
@@ -61,7 +64,7 @@ var _things: Dictionary = {}
 var _groups: Array = []
 
 
-func _init(entities, relations, content, store, commands, run_random, exposure_resolver = null) -> void:
+func _init(entities, relations, content, store, commands, run_random, exposure_resolver = null, coming_down = null) -> void:
 	assert(content.composition != null, "InteractionReactor requires composition content")
 	_entities = entities
 	_relations = relations
@@ -70,6 +73,7 @@ func _init(entities, relations, content, store, commands, run_random, exposure_r
 	_commands = commands
 	_run_seed = run_random.run_seed
 	_exposure = exposure_resolver
+	_down = coming_down
 	var read := {}
 	for rule in content.composition.rules():
 		read[rule.stimulus] = true
@@ -115,7 +119,8 @@ func react(events: Array) -> Dictionary:
 		for emission in definition.emissions:
 			if not event.bindings.has(emission.to):
 				continue
-			var stimulus := {"stimulus": emission.stimulus, "strength": emission.strength, "source": null, "target": event.bindings.get_subject(emission.to)}
+			var stimulus := {"stimulus": emission.stimulus, "strength": emission.strength, "source": null, "target": event.bindings.get_subject(emission.to),
+				"doer": event.bindings.get_subject(ACTOR) if event.bindings.has(ACTOR) else null}
 			if _budget > 0:
 				_budget -= 1
 				_deliver(stimulus)
@@ -232,6 +237,19 @@ func _apply(use: Dictionary, stimulus: Dictionary, rule_id: StringName) -> void:
 		EffectDefinition.BECOME:
 			if not _commands.become_subject(target, use.results, _changes):
 				return
+		EffectDefinition.LET_FALL:
+			_let_fall(effect, use, stimulus)
+			return
+		EffectDefinition.MOVE:
+			var doer = stimulus.get("doer")
+			var from = null if doer == null else _down.point_of(doer)
+			_events.append_array(_down.send(target, from, float(use.values[&"distance"]) * stimulus.strength, effect.event, _store.turn, _changes))
+			return
+		EffectDefinition.STRIKE_BACK:
+			var struck = null if stimulus.get("doer") == null else _down.blow(stimulus.doer, target, stimulus.strength, _store.turn)
+			if struck != null:
+				_events.append(struck)
+			return
 	for emission in effect.emits:
 		for thing in near:
 			if thing.composition.reactions.has(emission.stimulus):
@@ -241,6 +259,17 @@ func _apply(use: Dictionary, stimulus: Dictionary, rule_id: StringName) -> void:
 		bindings.bind(&"target", target)
 		_events.append(WorldEvent.new(DomainId.event_definition(effect.event), null, bindings,
 			StringName("%s:%s:%d" % [effect.event, target.sort_key(), _store.turn])))
+
+
+## What it sends goes to each thing that came down, a step later.
+func _let_fall(effect, use: Dictionary, stimulus: Dictionary) -> void:
+	for thing in _down.loose_on(stimulus.target):
+		var share: float = float(use.values[&"share"]) * stimulus.strength * _down.looseness(thing)
+		if RunRandomState.keyed_unit(_run_seed, _store.turn, "let_go|%s" % thing.sort_key()) >= share:
+			continue
+		_events.append_array(_down.let_down(thing, stimulus.target, float(use.values[&"reach"]), effect.event, _store.turn, _changes))
+		for emission in effect.emits:
+			_store.wait({"stimulus": emission.stimulus, "strength": emission.strength, "source": stimulus.target, "target": thing})
 
 
 func _change(subject, axis, value: float) -> void:

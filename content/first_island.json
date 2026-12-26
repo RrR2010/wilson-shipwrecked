@@ -12,7 +12,7 @@
 		{"id": "sat_down", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
 	],
 	"entities": [
-		{"id": "big_palm", "landmark": true, "capabilities": ["growth_substrate"], "base_properties": {"grows": "coconut", "colour": "green"}, "perceivable": [{"property": "colour", "how": "look"}]},
+		{"id": "big_palm", "landmark": true, "parts": [{"role": "trunk", "form": "trunk", "material": "wood", "size": "L"}, {"role": "crown", "form": "crown", "material": "leaf", "size": "L", "joined_to": "trunk"}], "capabilities": ["growth_substrate"], "base_properties": {"grows": "coconut", "colour": "green"}, "perceivable": [{"property": "colour", "how": "look"}]},
 		{"id": "wreck_hull", "landmark": true, "base_properties": {"colour": "brown"}, "perceivable": [{"property": "colour", "how": "look"}]},
 		{"id": "cave_mouth", "landmark": true, "base_properties": {"colour": "black"}, "perceivable": [{"property": "colour", "how": "look"}]},
 		{"id": "tide_pool", "base_properties": {"colour": "blue"}, "perceivable": [{"property": "colour", "how": "look"}]},
@@ -37,7 +37,8 @@
 			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.4},
 			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
 			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3},
-			{"action": "eat", "role": "target", "quality": "rotten", "confidence": 0.8, "harm": 0.5}
+			{"action": "eat", "role": "target", "quality": "rotten", "confidence": 0.8, "harm": 0.5},
+			{"action": "shake", "confidence": 0.7, "brings_down": true}
 		],
 		"placements": [
 			{"id": "wreck_1", "type": "wreck_hull", "place": "beach", "point": [-23, 23]},
@@ -64,6 +65,12 @@
 			{"id": "coconut_2", "type": "green_coconut", "place": "grove", "point": [-5.5, 2]},
 			{"id": "coconut_3", "type": "green_coconut", "place": "grove", "point": [-8.6, 9.3]},
 			{"id": "coconut_4", "type": "dry_coconut", "place": "grove", "point": [4.4, 0.4]},
+			{"id": "hanging_1", "type": "green_coconut", "place": "grove", "point": [-10, 8], "related": {"relation": "hangs_from", "to": "palm_1"}},
+			{"id": "hanging_2", "type": "green_coconut", "place": "grove", "point": [-10, 8], "related": {"relation": "hangs_from", "to": "palm_1"}},
+			{"id": "hanging_3", "type": "green_coconut", "place": "grove", "point": [1, 1], "related": {"relation": "hangs_from", "to": "big_palm_1"}},
+			{"id": "hanging_4", "type": "green_coconut", "place": "grove", "point": [1, 1], "related": {"relation": "hangs_from", "to": "big_palm_1"}},
+			{"id": "hanging_5", "type": "palm_frond", "place": "grove", "point": [6, 9], "related": {"relation": "hangs_from", "to": "palm_2"}},
+			{"id": "gerald_1", "type": "gerald", "place": "cave_mouth", "point": [10, -21], "actor": "gerald_trickster", "mode": "idle"},
 			{"id": "frond_1", "type": "palm_frond", "place": "grove", "point": [4, 7.6]},
 			{"id": "thatch_1", "type": "thatch_bundle", "place": "grove", "point": [7.8, 7]},
 			{"id": "sapling_1", "type": "young_palm", "place": "grove", "point": [-8, -1.5]},

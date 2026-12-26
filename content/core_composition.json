@@ -21,7 +21,9 @@
 		{"id": "flask", "family": "hollow", "traits": {"axis": "compact", "thinness": 0.4, "flatness": 0.0, "roll": 0.6, "cavity": 0.8, "mouth": "narrow", "edge": 0.0, "point": 0.0, "gaps": 0.0}, "requires_material": {"granular": false}},
 		{"id": "box", "family": "hollow", "traits": {"axis": "compact", "thinness": 0.4, "flatness": 1.0, "roll": 0.0, "cavity": 0.8, "mouth": "wide", "edge": 0.0, "point": 0.0, "gaps": 0.0}, "requires_material": {"granular": false, "flexibility": {"max": 0.45}, "toughness": {"min": 0.1}, "hardness": {"min": 0.1}}},
 		{"id": "sack", "family": "hollow", "traits": {"axis": "compact", "thinness": 0.95, "flatness": 0.0, "roll": 0.0, "cavity": 0.8, "mouth": "wide", "edge": 0.0, "point": 0.0, "gaps": 0.0}, "requires_material": {"granular": false, "flexibility": {"min": 0.55}, "toughness": {"min": 0.1}}},
-		{"id": "tube", "family": "hollow", "traits": {"axis": "long", "thinness": 0.4, "flatness": 0.1, "roll": 0.8, "cavity": 0.6, "mouth": "both", "edge": 0.0, "point": 0.0, "gaps": 0.0}, "requires_material": {"granular": false, "flexibility": {"max": 0.45}, "toughness": {"min": 0.1}, "hardness": {"min": 0.1}}}
+		{"id": "tube", "family": "hollow", "traits": {"axis": "long", "thinness": 0.4, "flatness": 0.1, "roll": 0.8, "cavity": 0.6, "mouth": "both", "edge": 0.0, "point": 0.0, "gaps": 0.0}, "requires_material": {"granular": false, "flexibility": {"max": 0.45}, "toughness": {"min": 0.1}, "hardness": {"min": 0.1}}},
+		{"id": "trunk", "family": "standing", "traits": {"axis": "standing", "thinness": 0.1, "flatness": 0.0, "roll": 0.0, "cavity": 0.0, "mouth": "none", "edge": 0.0, "point": 0.0, "gaps": 0.0}, "requires_material": {"granular": false, "toughness": {"min": 0.3}}},
+		{"id": "crown", "family": "standing", "traits": {"axis": "standing", "thinness": 0.9, "flatness": 0.0, "roll": 0.0, "cavity": 0.0, "mouth": "none", "edge": 0.0, "point": 0.0, "gaps": 0.6}, "requires_material": {"granular": false, "flexibility": {"min": 0.5}}}
 	],
 	"materials": [
 		{"id": "wood", "family": "plant", "traits": {"density": 0.4, "hardness": 0.5, "toughness": 0.6, "flexibility": 0.2, "absorbency": 0.3, "watertight": 0.7, "breaks": "cracks", "shine": 0.0}},
@@ -83,7 +85,9 @@
 		{"id": "rolls", "when": [{"form": {"roll": {"min": 0.6}}, "derived": {"rigid": true}}, {"form": {"roll": {"min": 0.6}}, "material": {"toughness": {"min": 0.8}}}]},
 		{"id": "brittle", "when": {"material": {"breaks": "shatters", "toughness": {"max": 0.4}}, "form": {"axis": ["compact", "flat", "long"]}}},
 		{"id": "floats", "when": [{"material": {"density": {"max": 0.4}}}, {"form": {"cavity": {"min": 0.4}, "mouth": ["none", "wide", "narrow"], "gaps": {"max": 0.1}}, "material": {"watertight": {"min": 0.8}}}]},
-		{"id": "wearable", "when": {"form": {"cavity": {"min": 0.4}}, "size": "S", "derived": {"bend": {"min": 0.35}}}}
+		{"id": "wearable", "when": {"form": {"cavity": {"min": 0.4}}, "size": "S", "derived": {"bend": {"min": 0.35}}}},
+		{"id": "shakeable", "perceived_by": "look", "when": [{"form": {"id": "trunk"}}, {"form": {"cavity": {"min": 0.4}}, "size": {"max": "M"}}, {"form": {"axis": "compact", "roll": {"min": 0.6}}, "size": {"max": "M"}}]},
+		{"id": "kickable", "perceived_by": "look", "when": [{"form": {"axis": "compact", "roll": {"min": 0.6}}, "derived": {"weight": {"max": 1.5}}}, {"form": {"axis": "compact"}, "material": {"hardness": {"min": 0.5}}, "size": "S"}, {"form": {"id": "trunk"}, "size": {"min": "M"}}, {"form": {"axis": ["compact", "long"]}, "material": {"hardness": {"min": 0.5}}, "size": "L"}]}
 	],
 	"qualities": [
 		{"id": "food", "sense": "smell"},
@@ -95,6 +99,7 @@
 		{"id": "dry_air", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 1, "with": 0}, {"condition": "dry", "without": 1, "with": 2}], "into_closed": 0.25},
 		{"id": "seeping", "channel": "contact", "unit": "per_second"},
 		{"id": "shaking_out", "channel": "contact", "unit": "once"},
+		{"id": "kicked", "channel": "contact", "unit": "once"},
 		{"id": "soaked_through", "channel": "contact", "unit": "once"},
 		{"id": "impact", "channel": "contact", "unit": "once"},
 		{"id": "fall", "channel": "contact", "unit": "once"},
@@ -122,7 +127,10 @@
 		{"id": "rot", "operation": "change_state", "parameters": {"axis": {"default": "decay"}, "amount": {"default": 0.0008, "min": 0, "max": 0.1}}},
 		{"id": "ripen", "operation": "change_state", "parameters": {"axis": {"default": "ripeness"}, "amount": {"default": 0.0008, "min": 0, "max": 0.1}}},
 		{"id": "rot_away", "operation": "remove", "parameters": {}, "event": "rotted_away", "event_traits": ["gradual", "destroys"], "perceived_by": ["look"]},
-		{"id": "dry_brown", "operation": "become", "parameters": {"form": {"default": "same"}, "material": {"default": "husk"}}, "event": "ripened_through", "event_traits": ["gradual"], "perceived_by": ["look"]}
+		{"id": "dry_brown", "operation": "become", "parameters": {"form": {"default": "same"}, "material": {"default": "husk"}}, "event": "ripened_through", "event_traits": ["gradual"], "perceived_by": ["look"]},
+		{"id": "let_fall", "operation": "let_fall", "parameters": {"share": {"default": 0.5, "min": 0, "max": 1}, "reach": {"default": 1.5, "min": 0.1, "max": 5}}, "event": "shaken_down", "unfolds": 1.5, "event_traits": ["sudden"], "perceived_by": ["look", "hear"], "emits": [{"stimulus": "fall", "strength": 0.4}]},
+		{"id": "roll_off", "operation": "move", "parameters": {"distance": {"default": 2.8, "min": 0, "max": 2.9}}, "event": "rolled_off", "unfolds": 1.0, "event_traits": ["sudden"], "perceived_by": ["look"]},
+		{"id": "hit_back", "operation": "strike_back", "parameters": {}}
 	],
 	"rules": [
 		{"id": "rain_wets", "stimulus": "rain_water", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "soak", "scaled_by": "receiver.absorbency"}]},
@@ -146,6 +154,10 @@
 		{"id": "damp_food_rots_sooner", "stimulus": "passing_time", "receiver": {"material": {"food": true}, "state": {"moisture": ["damp", "soaked"]}}, "group": "rotting", "effects": [{"effect": "rot", "amount": 0.0016}]},
 		{"id": "rotten_food_goes", "stimulus": "rotted_through", "receiver": {"material": {"food": true}}, "effects": [{"effect": "rot_away"}]},
 		{"id": "green_things_ripen", "stimulus": "passing_time", "receiver": {"material": {"ripens": true}}, "effects": [{"effect": "ripen"}]},
-		{"id": "ripe_husk_dries", "stimulus": "ripened", "receiver": {"material": {"id": "green_husk"}}, "effects": [{"effect": "dry_brown"}]}
+		{"id": "ripe_husk_dries", "stimulus": "ripened", "receiver": {"material": {"id": "green_husk"}}, "effects": [{"effect": "dry_brown"}]},
+		{"id": "shaking_brings_down", "stimulus": "shaking_out", "receiver": {"size": {"min": "S"}}, "effects": [{"effect": "let_fall"}]},
+		{"id": "kick_brings_down", "stimulus": "kicked", "receiver": {"size": {"min": "S"}}, "effects": [{"effect": "let_fall", "share": 0.35}]},
+		{"id": "light_things_go_flying", "stimulus": "kicked", "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "derived": {"weight": {"max": 1.5}}}, "effects": [{"effect": "roll_off"}]},
+		{"id": "heavy_things_hit_back", "stimulus": "kicked", "receiver": {"material": {"hardness": {"min": 0.5}}, "derived": {"weight": {"min": 1.6}}}, "effects": [{"effect": "hit_back"}]}
 	]
 }

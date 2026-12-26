@@ -61,6 +61,7 @@
 		"look_closer": "look",
 		"linger": "look",
 		"shake": "look",
+		"kick": "tap",
 		"go_look": "stroll",
 		"search": "search",
 		"search_place": "search",
@@ -115,7 +116,11 @@
 		"frustration": "frustration",
 		"surprise": "surprise",
 		"wonder": "wonder",
-		"serenity": "serenity"
+		"serenity": "serenity",
+		"delight": "joy",
+		"pride": "joy",
+		"pain": "hurt",
+		"sickness": "hurt"
 	},
 	"happened": {
 		"hurt": "hurt"

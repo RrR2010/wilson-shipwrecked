@@ -33,6 +33,9 @@ const HARM_RATE := 0.40
 const FEELS := "feels:"
 const HURTS := "hurts"
 const GIVES := "gives:"
+## What hung from a thing out of reach came down. It is a thing given, of whatever kind.
+const HANGING: StringName = &"what_hangs"
+const BRINGS_DOWN := "gives:what_hangs"
 
 
 class Entry:

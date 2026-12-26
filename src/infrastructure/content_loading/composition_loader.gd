@@ -156,6 +156,8 @@ func finish(registry) -> MutationResult:
 		if effect.event == &"" or registry.get_event_definition(DomainId.event_definition(effect.event)) != null:
 			continue
 		var roles: Array[StringName] = [&"target"]
+		if effect.operation == EffectDefinition.LET_FALL:
+			roles.append(&"source")
 		var modalities: Array[StringName] = []
 		for sense in effect.perceived_by:
 			if not modalities.has(MODALITIES[sense]):

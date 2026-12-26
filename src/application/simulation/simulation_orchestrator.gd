@@ -210,6 +210,10 @@ func advance(step):
 		trace.record_result(&"world_derived_invalidation", world_invalidation_result)
 		_notify_passive_semantic_changes(world_advance_result.change_set)
 
+	var felt_harm: Dictionary = world_advance_result.felt_harm.duplicate()
+	if _body_weakening != null and _body_weakening.has_method("apply_blows"):
+		felt_harm.merge(_body_weakening.apply_blows(world_advance_result.events))
+
 	var action_progress = null
 	var commit_result = null
 	var drive_consequence_result = null
@@ -249,6 +253,10 @@ func advance(step):
 		if not reaction.change_set.is_empty():
 			trace.record_result(&"reaction_invalidation", _derived_invalidator.apply(reaction.change_set))
 			_notify_passive_semantic_changes(reaction.change_set)
+		# A blow his own act brought on him is what that act did to him.
+		if _body_weakening != null and _body_weakening.has_method("apply_blows"):
+			for harm in _body_weakening.apply_blows(reaction.events).values():
+				body_harm += harm
 
 	# While something holds him he does not go on with his walk.
 	var busy_with = _activity_query.current_intention()
@@ -307,7 +315,7 @@ func advance(step):
 		if action_progress != null and action_progress.new_outcome != null:
 			outcome_id = action_progress.new_outcome.execution_id
 		recorded = _experience_recorder.record(
-			perception_result, outcome_id, drive_consequence_result, step.elapsed, body_harm, world_advance_result.felt_harm
+			perception_result, outcome_id, drive_consequence_result, step.elapsed, body_harm, felt_harm
 		)
 		trace.record_result(&"experience", recorded)
 

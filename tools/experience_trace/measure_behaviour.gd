@@ -19,6 +19,9 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 ## Metres within which two activities are in one spot.
 const NEAR := 10.0
 
+## His own acts worth counting as something that happened.
+const COUNTED := ["shaken", "kicked", "felt_sick", "ate", "drank", "split_open"]
+
 var _list := false
 
 
@@ -69,10 +72,14 @@ func _measure(rig, seconds: float) -> Dictionary:
 	var parched := 0
 	var took: Array = []
 	var weakest := 1.0
+	# What the World did, and what he felt of it: name -> times.
+	var happened := {}
+	var felt := {"was": {}}
 	var steps := int(seconds / ExperienceRig.STEP_SECONDS)
 	for index in steps:
 		var started := Time.get_ticks_usec()
-		rig.step()
+		var trace = rig.step()
+		_count(rig, trace, happened, felt)
 		took.append((Time.get_ticks_usec() - started) / 1000.0)
 		var now: float = rig.clock * ExperienceRig.STEP_SECONDS
 		var at: Vector2 = rig.owners.wilson_world_state.point
@@ -130,8 +137,29 @@ func _measure(rig, seconds: float) -> Dictionary:
 		"at_once": pairs.instant / of, "held_mean": held_total / float(steps), "held_most": float(held_most), "idle": idle / float(steps),
 		"thirst_most": highest[&"thirst"], "hunger_most": highest[&"hunger"], "parched": parched / float(steps), "body_least": weakest,
 		"longest_repeat": float(longest), "ms": took.reduce(func(total, each): return total + each, 0.0) / took.size(),
-		"ms95": took[int(took.size() * 0.95)], "acts": acts,
+		"ms95": took[int(took.size() * 0.95)], "acts": acts, "happened": happened, "felt": felt.count,
 	}
+
+
+## Events by name, those of others apart, and blows by who got them; and each emotion
+## that began or grew.
+func _count(rig, trace, happened: Dictionary, felt: Dictionary) -> void:
+	for event in trace.stage_results.get(&"committed_events", []):
+		var name := String(event.event_type.value)
+		var actor = event.bindings.get_subject(&"actor") if event.bindings.has(&"actor") else null
+		if actor != null and not actor.equals(RuntimeWorldRef.wilson()):
+			name = "other:" + name
+		elif actor != null and not COUNTED.has(name):
+			continue
+		happened[name] = int(happened.get(name, 0)) + 1
+	var now := {}
+	var count: Dictionary = felt.get_or_add("count", {})
+	for state in rig.owners.emotions.active():
+		var key: String = state.key()
+		now[key] = state.intensity()
+		if now[key] > float(felt.was.get(key, 0.0)) + 0.01:
+			count[String(state.emotion)] = int(count.get(String(state.emotion), 0)) + 1
+	felt.was = now
 
 
 ## [[thing, kind]] of what he uses.

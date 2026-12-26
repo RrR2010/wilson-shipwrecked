@@ -643,6 +643,7 @@ static func _capture_stimuli(store, codec) -> Dictionary:
 		"waiting": held["waiting"].map(func(entry): return {
 			"stimulus": String(entry.stimulus), "strength": entry.strength,
 			"source": null if entry.source == null else codec.encode(entry.source), "target": codec.encode(entry.target),
+			"doer": null if entry.get("doer") == null else codec.encode(entry.doer),
 		}),
 		"owed": held["owed"].map(func(group):
 			var doses := {}
@@ -660,6 +661,7 @@ static func _decode_stimuli(snapshot: Dictionary, definition, codec, _context: D
 		"waiting": held["waiting"].map(func(entry): return {
 			"stimulus": StringName(entry["stimulus"]), "strength": float(entry["strength"]),
 			"source": null if entry["source"] == null else codec.decode(entry["source"]), "target": codec.decode(entry["target"]),
+			"doer": null if entry.get("doer") == null else codec.decode(entry["doer"]),
 		}),
 		"owed": held["owed"].map(func(group):
 			var doses := {}

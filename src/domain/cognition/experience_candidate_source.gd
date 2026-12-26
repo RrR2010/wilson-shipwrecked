@@ -16,6 +16,7 @@ const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
 const Relevance = preload("res://src/domain/cognition/subject_relevance.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
+const HunchTable = preload("res://src/domain/cognition/hunch_table.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
@@ -74,6 +75,8 @@ var _attention
 var _makings = null
 ## kind -> true of the things at hand at the decision under way
 var _present_kinds: Dictionary = {}
+## subject key -> what he last saw hanging from it (ActivityPlanner.hanging)
+var _hanging: Dictionary = {}
 ## subject key -> why the last decision considered it (SubjectRelevance).
 var last_selection: Dictionary = {}
 ## Null in the game. An offline evaluator that asks about many states may set a
@@ -130,6 +133,7 @@ func generate(_perception_result = null) -> Array:
 	_present_kinds = {}
 	for subject in present:
 		_present_kinds[believed.kind_of(subject)] = true
+	_hanging = _planner.hanging(believed)
 	# action id -> {subject key -> true}: what relieves a pressing need by that act
 	var serving := {}
 	var subjects: Array = _considered(present, believed, evaluator, serving)
@@ -211,7 +215,7 @@ func _considered(present: Array, believed, evaluator, serving: Dictionary) -> Ar
 				subjects.append(found[3])
 		by_need.append([need_id, subjects])
 	var groups: Array = _goal_groups(by_need, acts, present, believed, evaluator) \
-			+ _making_groups(present, believed, evaluator)
+			+ _making_groups(present, believed, evaluator) + _hanging_groups(present)
 	last_selection = Relevance.choose(
 		present, by_need, _on_his_mind(present, believed), _untried(present, believed), _random.decision_number, groups,
 		_nearest(present))
@@ -300,6 +304,20 @@ func _group_for(action, goal, present: Array, believed, evaluator):
 			# The goal's act waits for the thing, so what is kept together is for the making.
 			return [goal, members + parts, making[1].id.value]
 	return null
+
+
+## [thing, [], action id] for each act he believes brings down what hangs from it.
+func _hanging_groups(present: Array) -> Array:
+	var result: Array = []
+	if _hanging.is_empty():
+		return result
+	for action in _content.action_definitions():
+		if _ledger.predict(action.id.value, ExperienceLedger.BRINGS_DOWN, [HunchTable.BASE]) < FAMILIAR_HUNCH:
+			continue
+		for subject in present:
+			if _hanging.has(subject.key()):
+				result.append([subject, [], action.id.value])
+	return result
 
 
 ## [null, parts, action id] for each thing he could put together and has none of;
@@ -665,6 +683,9 @@ func _never_true(predicate, bindings, evaluator, assumed: Dictionary) -> bool:
 			return predicate.children.any(fails)
 		RequirementPredicate.Kind.ANY_OF:
 			return predicate.children.all(fails)
+		RequirementPredicate.Kind.NOT:
+			# Taking a thing up never makes true what asks that he does not hold it.
+			return _is_settled(predicate.children[0], bindings) and evaluator.evaluate(predicate, bindings) != Evaluator.Truth.TRUE
 	return _is_settled(predicate, bindings) and evaluator.evaluate(predicate, bindings, assumed) != Evaluator.Truth.TRUE
 
 
@@ -695,8 +716,18 @@ func _candidate(action, bindings, steps: Array, believed):
 		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"consequence", motive.need, motive.detail)
 	for motive in _tool_motives(action):
 		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"tool", motive.need, motive.detail)
+	# What hangs there tempts him for as long as he thinks this brings it down.
+	var tempting := 0.0
+	for role in bindings.role_names():
+		if _hanging.has(bindings.get_subject(role).key()):
+			tempting = _ledger.chance(action.id.value, kinds, ExperienceLedger.BRINGS_DOWN, cues)
+			for motive in _consequence.bringing_down_motives(action.id.value, kinds, tempting, cues, _hanging[bindings.get_subject(role).key()]):
+				_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"bringing_down", motive.need, motive.detail)
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
-	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
+	if tempting > unknown:
+		_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, tempting), &"curiosity", &"hanging", {"chance": tempting})
+	else:
+		_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
 	var tiredness := Planner.tiredness(_drives, _body)
 	var metres: float = _planner.walk_distance(bindings, steps)

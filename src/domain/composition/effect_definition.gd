@@ -14,6 +14,12 @@ const REMOVE: StringName = &"remove"
 const SPLIT: StringName = &"split"
 const BECOME: StringName = &"become"
 const UNRELATE: StringName = &"unrelate"
+## What lies loose on the thing or hangs from it comes down, each by chance.
+const LET_FALL: StringName = &"let_fall"
+## The thing itself goes some way, away from whoever set it off.
+const MOVE: StringName = &"move"
+## Whoever struck the thing gets the blow back.
+const STRIKE_BACK: StringName = &"strike_back"
 ## What joins the parts of one thing: the only relation an effect undoes so far.
 const PARTS: StringName = &"parts"
 ## In place of a form or a material: that of the part itself.
@@ -31,12 +37,14 @@ const OPERATIONS := {
 	BECOME: {&"form": TYPE_STRING_NAME, &"material": TYPE_STRING_NAME},
 	&"create": {&"object": TYPE_STRING_NAME, &"count": TYPE_FLOAT},
 	REMOVE: {},
-	&"move": {&"distance": TYPE_FLOAT},
+	MOVE: {&"distance": TYPE_FLOAT},
+	LET_FALL: {&"share": TYPE_FLOAT, &"reach": TYPE_FLOAT},
+	STRIKE_BACK: {},
 	EMIT: {},
 	&"change_body": {&"need": TYPE_STRING_NAME, &"amount": TYPE_FLOAT},
 }
 ## Those the World carries out so far. A rule may not use another.
-const CARRIED_OUT: Array[StringName] = [CHANGE_STATE, TRANSFER, EMIT, REMOVE, SPLIT, BECOME, UNRELATE]
+const CARRIED_OUT: Array[StringName] = [CHANGE_STATE, TRANSFER, EMIT, REMOVE, SPLIT, BECOME, UNRELATE, LET_FALL, MOVE, STRIKE_BACK]
 ## Those that use up the thing they happen to, so a chain through them must end.
 const CONSUMING: Array[StringName] = [REMOVE, SPLIT, UNRELATE]
 ## After these the thing is not what it was.

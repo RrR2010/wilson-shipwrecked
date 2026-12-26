@@ -8,7 +8,8 @@ extends RefCounted
 ## A list gives the allowed names; UNIT is a number from 0 to 1.
 const UNIT := "unit"
 const FORM := {
-	&"axis": [&"compact", &"flat", &"long", &"loose"],
+	# What is standing is rooted: nothing about it can be picked up, laid or built with.
+	&"axis": [&"compact", &"flat", &"long", &"loose", &"standing"],
 	&"thinness": UNIT, &"flatness": UNIT, &"roll": UNIT, &"cavity": UNIT,
 	&"mouth": [&"none", &"wide", &"narrow", &"both"],
 	&"edge": UNIT, &"point": UNIT, &"gaps": UNIT,
