@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **217 PASS / 217 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/content-cleanup` from main b289ff4 (run locally on 2026-12-25, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v26.
+Latest recorded strict local validation: **221 PASS / 221 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/composition-base` from main d1f68fe (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v27.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
