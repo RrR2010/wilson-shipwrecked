@@ -287,7 +287,7 @@ func _terms(reasons: Array, mind) -> Dictionary:
 			if term == Rules.Term.BODILY_NEED:
 				weight = mind.need_factor(fact)
 			elif term == Rules.Term.DANGER:
-				weight = mind.danger_factor()
+				weight = mind.danger_factor(fact)
 			total += facts[term][fact] * weight
 		terms[term] = clampf(total, Rules.TERM_MIN[term], Rules.TERM_MAX[term])
 	return terms

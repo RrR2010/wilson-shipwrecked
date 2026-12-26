@@ -190,7 +190,7 @@ func _cost(point: Vector2, distance: float, tiredness: float) -> Array:
 		var harm := EXPOSED_HARM * bad * _from_cover(point)
 		var danger := Rules.danger_value(harm, _risk_tolerance, 0.0)
 		if danger > 0.0:
-			result.append(WorthReason.new(Rules.Term.DANGER, danger, &"explore", &"exposure", {"bad": bad}))
+			result.append(WorthReason.new(Rules.Term.DANGER, danger, &"explore", Rules.OUTING_DANGER, {"bad": bad}))
 	return result
 
 

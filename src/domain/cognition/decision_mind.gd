@@ -91,8 +91,10 @@ func need_factor(need_id: StringName) -> float:
 	return Rules.level_factor(_levels.get(need_id, 1), body_pressure)
 
 
-func danger_factor() -> float:
-	return Rules.level_factor(NeedSet.term_level("danger"), body_pressure)
+func danger_factor(danger: StringName) -> float:
+	if danger == Rules.OUTING_DANGER:
+		return Rules.level_factor(NeedSet.term_level("danger"), body_pressure)
+	return 1.0 - Rules.HARM_DAMPING * body_pressure
 
 
 func to_dictionary() -> Dictionary:

@@ -736,10 +736,11 @@ Contract: `DOMAIN_OPERATIONS.md` §13. Data: `content/core_needs.json` (`pressur
 | hunger, sleep, comfort, stimulation exponent 1.5 | the former single curve |
 | thirst exponent 1.2 | thirst is more urgent: at 0.9 pressure 0.79 against hunger's 0.74 |
 | exponent bounds 0.5 to 4 | what a need or a trait may declare |
-| `SAFETY_DAMPING` 0.9 | at full body pressure, danger and safety needs keep a tenth of their weight |
+| `SAFETY_DAMPING` 0.9 | at full body pressure, safety needs and the danger of an outing keep a tenth of their weight |
+| `HARM_DAMPING` 0.4 | at full body pressure, the harm an act may do him keeps 0.6 of its weight (operator decision, 2026-12-25) |
 | level 3 and 4 damping | the existing `FOCUS_SHRINK` 0.7 |
 
-No existing weight was tuned. A parched Wilson also takes risks he would refuse fed, whatever the risk: eating what may harm him included. In the starving worked case (hunger 0.9, risk tolerance 0.5) the unknown taste with believed harm 0.62 goes from 13% to 67% of the draws and the safe search from 18% to 0.
+No existing weight was tuned. A parched Wilson also takes some risks he would refuse fed. In the starving worked case (hunger 0.9, believed harm 0.62) the unknown taste goes from 13% (before need levels) to 38% of the draws at risk tolerance 0.5 and the safe search from 18% to 11%. At risk tolerance 0.8 the search falls under the relative floor and is no longer drawn: a bold starving Wilson does not search safely (accepted). In the study decision map, after being harmed by a red mushroom, the chance of eating it at hunger 0.8 or more is at most 0.10 (mean 0.03) with other food at hand; before need levels it was at most 0.04, and with one damping of 0.9 for all danger 0.17.
 
 # 12. Memory growth guards
 

@@ -22,8 +22,13 @@ const OPTIONAL_TERMS: Array[int] = [
 ]
 const OPTIONAL_CAP := 0.75
 const FOCUS_SHRINK := 0.7
-## How much a pressing body mutes danger and the needs of safety.
+## How much a pressing body mutes the needs of safety and the danger of an outing.
 const SAFETY_DAMPING := 0.9
+## How much it mutes the harm an act itself may do him: less, so that a starving
+## Wilson still weighs what he puts in his mouth.
+const HARM_DAMPING := 0.4
+## The fact of a danger reason that is about being out, not about the act's harm.
+const OUTING_DANGER: StringName = &"exposure"
 
 enum Rung { ROUTINE, FAMILIAR, SIMILAR, NEW, WHIM }
 const RUNG_NAMES: Array[String] = ["routine", "familiar", "similar", "new", "whim"]

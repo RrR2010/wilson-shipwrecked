@@ -673,7 +673,7 @@ Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks
 
 **Not done: the far world at a slower cadence.** Renewal and growth do not give the same result when batched: something eaten half way through a 5 s interval gives 0.0125 of refill progress stepped and 0.025 batched, and even with nothing changing the float sums differ in the last digits. Exact catch-up needs a next-due scheduler invalidated by every input (quantity, pool scarcity, weather, conditions, requirements).
 
-**Need curves and levels.** Each need has its own pressure curve, bendable by a profile, and a pressing body mutes danger and safety needs, so a very thirsty Wilson goes to look for water in rain or at night while a mildly thirsty one stays under cover (`DOMAIN_OPERATIONS.md` §13, `GUARDS_AND_CALIBRATION.md` §11.17). Proof: `tests/headless/need_curve_test.gd`.
+**Need curves and levels.** Each need has its own pressure curve, bendable by a profile, and a pressing body mutes safety needs and the danger of going out strongly, and the harm of an act less, so a very thirsty Wilson goes to look for water in rain or at night while a mildly thirsty one stays under cover (`DOMAIN_OPERATIONS.md` §13, `GUARDS_AND_CALIBRATION.md` §11.17). Proof: `tests/headless/need_curve_test.gd`.
 
 The living scene declares no place points, so it is unchanged.
 

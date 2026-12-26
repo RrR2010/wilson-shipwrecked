@@ -84,12 +84,14 @@ func _loads_with_curves(curves: Dictionary) -> bool:
 func _test_a_pressing_body_outweighs_safety() -> void:
 	var calm = _mind({&"thirst": 0.0, &"comfort": 0.8})
 	var parched = _mind({&"thirst": 0.9, &"comfort": 0.8})
-	var outing := [WorthReason.new(Rules.Term.DANGER, 0.3, &"test", &"d"), WorthReason.new(Rules.Term.BODILY_NEED, 0.3, &"test", &"comfort")]
+	var outing := [WorthReason.new(Rules.Term.DANGER, 0.3, &"test", &"exposure"), WorthReason.new(Rules.Term.BODILY_NEED, 0.3, &"test", &"comfort")]
 	var before: Dictionary = _terms(outing, calm)
 	var after: Dictionary = _terms(outing, parched)
 	_check(is_equal_approx(before[Rules.Term.DANGER], 0.3) and is_equal_approx(before[Rules.Term.BODILY_NEED], 0.3), "calm, safety weighs in full")
 	_check(after[Rules.Term.DANGER] < 0.15 and after[Rules.Term.DANGER] > 0.0, "parched, danger weighs less but never nothing")
 	_check(after[Rules.Term.BODILY_NEED] < 0.15, "and so does comfort")
+	var harm: float = _terms([WorthReason.new(Rules.Term.DANGER, 0.3, &"test", &"harm")], parched)[Rules.Term.DANGER]
+	_check(harm > after[Rules.Term.DANGER] and harm < 0.3, "what an act may do to him is muted less than an outing")
 	var thirst := [WorthReason.new(Rules.Term.BODILY_NEED, 0.3, &"test", &"thirst")]
 	_check(is_equal_approx(_terms(thirst, parched)[Rules.Term.BODILY_NEED], 0.3), "the body's own need is never muted")
 
