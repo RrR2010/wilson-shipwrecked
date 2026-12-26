@@ -92,8 +92,8 @@ func _look(entity, subject, sight: int, believed, step) -> Array:
 		return []
 	# A part is seen as the thing it belongs to.
 	if _claims.is_part(subject):
-		# Of a site's part it still shows that it is in place, to one who knew it.
-		if believed.kind_of(subject) != &"" and _claims.is_site_part(subject):
+		# Of a part it still shows that it is in place, to one who knew it.
+		if believed.kind_of(subject) != &"":
 			return _unsettled([EpistemicClaim.property_claim(subject, BelievedWorld.bound_property(), true)], step)
 		return []
 	var kind = EpistemicClaim.property_claim(subject, DomainId.property(BelievedWorld.KIND_PROPERTY), String(entity.type_id.value))

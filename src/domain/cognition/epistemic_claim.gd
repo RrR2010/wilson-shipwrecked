@@ -30,6 +30,9 @@ var object = null
 var role_name: StringName = &""
 ## A claim is immutable: its identity is derived once.
 var _key: StringName = &""
+## A property that has one value at a time: a new claim of it replaces the one held
+## instead of standing beside it. Not part of the identity and not saved.
+var exclusive := false
 
 
 func _init(

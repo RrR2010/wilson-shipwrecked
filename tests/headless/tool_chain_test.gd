@@ -133,6 +133,10 @@ func _he_makes_the_hatchet_and_fells_a_palm_with_it() -> void:
 	rig.clock = 1
 	rig.step()
 	_expect_equal(rig.believed().kind_of(hatchet), &"hatchet", "he sees it")
+	for role in hafting[0].bindings.role_names():
+		var part = hafting[0].bindings.get_subject(role)
+		if part.kind == RuntimeWorldRef.Kind.ENTITY and rig.runtime.world_query.find_relations(DomainId.relation_type(&"attached_to"), part).size() > 0:
+			_expect(rig.believed().is_bound(part), "he sees that %s is part of it now" % part.key())
 	rig.owners.drives.set_value(&"stimulation", 0.9)
 	var felling: Array = _of(rig.source.generate(), &"chop").filter(
 		func(candidate): return candidate.bindings.get_subject(&"tool").equals(hatchet))

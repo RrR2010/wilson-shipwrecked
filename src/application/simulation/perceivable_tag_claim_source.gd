@@ -32,13 +32,6 @@ func is_part(subject) -> bool:
 		func(relation): return is_whole(relation.object))
 
 
-## Whether the subject is bound into a site, a whole that keeps its host.
-func is_site_part(subject) -> bool:
-	return _world.find_relations(DomainId.relation_type(AssemblyDefinition.BINDING_RELATION), subject).any(
-		func(relation): return is_whole(relation.object) \
-			and _content.hosted_assembly(_entities.get_entity(relation.object.id).type_id).keeps_host)
-
-
 func is_whole(subject) -> bool:
 	var entity = _entities.get_entity(subject.id) if subject.kind == RuntimeWorldRef.Kind.ENTITY else null
 	return entity != null and _content.hosted_assembly(entity.type_id) != null

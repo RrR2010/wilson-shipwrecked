@@ -552,6 +552,8 @@ Chance(action, kinds, effect, cues)= (prediction x 1 + own successes) / (1 + own
 - Believed worth: chance as above per need; size is the mean whole drop felt with these kinds, else the hunch's, never below the largest cut drop. Believed harm: chance of `hurts` x how much it hurt.
 - `unknown` (curiosity) comes only from cases.
 
+**Refused attempts.** A refusal (at the start or at the commit) teaches a belief: this act came to nothing on these things as he then believed them to be (kind, location and whether it is a part; `RefusalMemory`). While it stands, no plan takes that act, or that fetch, on them. It stops applying when he believes one of them to be elsewhere, held, bound or of another kind, and is forgotten after `REFUSAL_STALE_SECONDS` (`GUARDS_AND_CALIBRATION.md` §11.1), so it is never a ban. A plan that first takes something up is not stopped by a refusal of the bare act. Separately, sight shows that a known thing is a part of a whole (of a tool as of a site), and no plan takes up a believed part.
+
 ## One step of consequence (implemented headless)
 
 What an act may make a thing show is a motive for the act:

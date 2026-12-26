@@ -18,6 +18,7 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
 const WorkMeter = preload("res://src/domain/core/work_meter.gd")
+const RefusalMemory = preload("res://src/domain/cognition/refusal_memory.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_FETCHES := 3
@@ -65,6 +66,10 @@ func steps_for(action, resolution, bindings, evaluator):
 			steps.append(ActivityStep.fetch(role, fetch.definition_id))
 		if steps.size() > MAX_FETCHES or evaluator.evaluate(action.requirements, bindings, assumed) != Evaluator.Truth.TRUE:
 			return null
+	# What was refused as things stand is let be; a plan that first takes something
+	# up changes how they stand.
+	if fetched.is_empty() and RefusalMemory.holds(_beliefs, action.id.value, bindings, _actor_role):
+		return null
 	var destination: StringName = &""
 	for role in bindings.role_names():
 		if not fetched.has(role) and (destination == &"" or role == &"target"):
@@ -171,10 +176,14 @@ static func tiredness(drives, body) -> float:
 
 ## An authored resolution whose effect makes him hold its single participant.
 func _fetch_for(relation: StringName, subject, evaluator):
+	# A part stays in its whole.
+	if RelationTypes.has_trait(relation, RelationType.EXCLUSIVE_INVENTORY) and evaluator.believed().is_bound(subject):
+		return null
 	for offered in _fetching(relation):
 		var bindings = RoleBinding.new()
 		bindings.bind(offered[2], subject)
-		if evaluator.evaluate(offered[1].requirements, bindings) == Evaluator.Truth.TRUE:
+		if evaluator.evaluate(offered[1].requirements, bindings) == Evaluator.Truth.TRUE \
+				and not RefusalMemory.holds(_beliefs, offered[1].id.value, bindings, _actor_role):
 			return offered[0]
 	return null
 

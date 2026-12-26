@@ -17,6 +17,9 @@ const KIND_PROPERTY: StringName = &"perceived_kind"
 const SLOT_PREFIX := "slot:"
 ## Whether he holds a thing is a part of a site. No slot id can spell it.
 const BOUND_PROPERTY: StringName = &"slot:#bound"
+## Prefix of the property under which RefusalMemory keeps a refused attempt. It
+## says nothing of what the thing is like, so this projection leaves it out.
+const REFUSAL_PREFIX := "refused:"
 
 ## subject key -> subject ref
 var _subjects: Dictionary = {}
@@ -35,6 +38,8 @@ func _init(belief_store) -> void:
 			continue
 		WorkMeter.add(&"believed_entries")
 		var claim = entry.proposition.claim
+		if claim.kind == EpistemicClaim.Kind.PROPERTY and String(claim.semantic_id.value).begins_with(REFUSAL_PREFIX):
+			continue
 		var key: StringName = claim.subject.key()
 		match claim.kind:
 			EpistemicClaim.Kind.PROPERTY:
