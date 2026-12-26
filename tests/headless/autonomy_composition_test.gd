@@ -12,7 +12,7 @@ const AutonomyComposition = preload("res://src/application/simulation/autonomy_c
 const SimulationSnapshotService = preload("res://src/infrastructure/persistence/simulation_snapshot_service.gd")
 const ExperienceRig = preload("res://tools/experience_trace/experience_rig.gd")
 const HeadlessMotion = preload("res://tools/experience_trace/headless_motion.gd")
-const CoarseLocation = preload("res://tools/experience_trace/coarse_location.gd")
+const CoarseView = preload("res://src/application/simulation/coarse_view.gd")
 
 ## Has other actors, so location perception is composed too.
 const PACK := "res://tests/headless/fixtures/theft_island.json"
@@ -40,7 +40,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	var pack: Dictionary = ContentPackLoader.read(PACK)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	var text := JSON.stringify(pack)
 	var content = ContentPackLoader.new().load_dictionary(pack)
@@ -67,7 +67,7 @@ func _run() -> void:
 		return
 	var motion = HeadlessMotion.new()
 	var composition = AutonomyComposition.new(
-		content.value, boot.owners, boot.runtime, motion, CoarseLocation.View.new(boot.runtime.world_query, boot.owners.entities)
+		content.value, boot.owners, boot.runtime, motion, CoarseView.new(boot.runtime.world_query, boot.owners.entities)
 	)
 
 	var chosen := 0

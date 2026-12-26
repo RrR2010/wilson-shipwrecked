@@ -15,7 +15,7 @@ const DRIVES := {&"hunger": 0.6, &"thirst": 0.7, &"stimulation": 0.6}
 ## `conditions`, when given, hold in every weather of the pack.
 ## {counts, msec_per_step, beliefs, entities}; empty when the pack does not load.
 static func measure(pack_path: String, run_seed: int, steps: int, conditions: Dictionary = {}) -> Dictionary:
-	var pack = JSON.parse_string(FileAccess.get_file_as_string(pack_path))
+	var pack = ContentPackLoader.read(pack_path)
 	if not pack is Dictionary:
 		return {}
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES_PATH))["profiles"]

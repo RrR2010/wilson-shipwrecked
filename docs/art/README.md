@@ -18,7 +18,7 @@ reference/<NN>/                     family-specific written references and visua
 
 ## Locked baseline
 
-A colorful tropical miniature diorama with an orthographic 3/4 gameplay camera, intentionally aggressive low-poly environment geometry, broad readable silhouettes, restrained surface detail, and a softer caricatured Wilson.
+A colorful tropical miniature diorama with a 3/4 gameplay camera of mild perspective, intentionally aggressive low-poly environment geometry, broad readable silhouettes, restrained surface detail, and a softer caricatured Wilson.
 
 Common assets default to shared flat-color materials with no unique texture maps. Complexity should come from form, composition, state, lighting and persistent history rather than surface detail.
 
@@ -63,6 +63,7 @@ Current sequence:
 14. Coconut Palm Kit
 15. Bottle and Crate
 16. Shared Materials and States
+17. Camera and Feel of the Island (camera only, not a style or modelling reference)
 
 Use only the references relevant to the current asset. Visual sheets communicate shape intent; textual contracts win when generated imagery contains accidental details.
 

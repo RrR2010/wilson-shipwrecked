@@ -37,6 +37,8 @@ var _ordered := Ordered.new()
 var _by_subject: Dictionary = {}
 ## subject key -> its location entries in the order they were admitted
 var _locations: Dictionary = {}
+## key -> every location entry, in the order they were admitted
+var _all_locations: Dictionary = {}
 ## subject key -> changes to the propositions and confidence held about it. Not
 ## saved: it only tells a cache of this run that it is stale.
 var _revisions: Dictionary = {}
@@ -195,7 +197,7 @@ func location_entry(subject):
 
 ## Every current location claim entry, unordered.
 func location_entries() -> Array:
-	return _entries.values().filter(func(entry): return entry.proposition.claim.is_location())
+	return _all_locations.values()
 
 func get_entry(proposition):
 	assert(proposition != null, "get_entry requires proposition")
@@ -235,7 +237,7 @@ func _changed(subject_key: StringName) -> void:
 
 ## Oldest unprotected first; protected ones only when nothing else is left.
 func _trim_locations(protected_keys: Dictionary) -> void:
-	var locations: Array = _entries.values().filter(func(entry): return entry.proposition.claim.is_location())
+	var locations: Array = location_entries()
 	if locations.size() <= MAX_REMEMBERED_LOCATIONS:
 		return
 	locations.sort_custom(func(a, b):
@@ -263,6 +265,7 @@ func _admit(key: StringName, entry) -> void:
 	_by_subject[subject_key].add(String(key), entry)
 	if entry.proposition.claim.is_location():
 		_locations.get_or_add(subject_key, []).append(entry)
+		_all_locations[key] = entry
 
 
 func _forget(key: StringName) -> void:
@@ -275,6 +278,7 @@ func _forget(key: StringName) -> void:
 	_by_subject[subject_key].remove(String(key))
 	if entry.proposition.claim.is_location():
 		_locations[subject_key].erase(entry)
+		_all_locations.erase(key)
 
 
 func _expectation_of(entry) -> int:

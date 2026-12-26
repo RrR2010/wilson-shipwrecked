@@ -118,7 +118,7 @@ func _difference(a: String, b: String) -> String:
 
 
 func _start(path: String, run_seed: int, profile: StringName):
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var pack: Dictionary = ContentPackLoader.read(path)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	var layout = ScenarioLayoutLoader.new().load_json(JSON.stringify(pack))

@@ -29,7 +29,7 @@ func _init() -> void:
 		quit(2)
 		return
 	var text := FileAccess.get_file_as_string(options.pack)
-	var pack = JSON.parse_string(text)
+	var pack = ContentPackLoader.read(options.pack)
 	var profiles = JSON.parse_string(FileAccess.get_file_as_string(PROFILES_PATH))
 	if not (pack is Dictionary) or not (profiles is Dictionary):
 		print("ERROR cannot read the pack or the profiles")

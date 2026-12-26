@@ -261,7 +261,7 @@ func _unanswered_needs() -> Array:
 		return not boredom.has(need_id) and _drives.pressure(need_id) > 0.0)
 	if pressing.is_empty():
 		return []
-	var known: Dictionary = _answers.known_answers()
+	var known: Dictionary = _answers.known_answers(HOPE)
 	var result: Array = []
 	for need_id in pressing:
 		if not _answers.answered_by_an_act_on_something(need_id):

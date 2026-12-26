@@ -1,0 +1,128 @@
+extends SceneTree
+
+## The first scene without a renderer: it starts, its run goes exactly as one without
+## a scene, pause stops it, the camera answers, and everything the content may show
+## has a look and words.
+
+const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
+const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
+const ExperienceRig = preload("res://tools/experience_trace/experience_rig.gd")
+const SimulationSnapshotService = preload("res://src/infrastructure/persistence/simulation_snapshot_service.gd")
+const SCENE := "res://scenes/first_island.tscn"
+const STEPS := 160
+
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	await _run()
+	if _failures.is_empty():
+		print("PASS diorama_scene_test")
+		quit(0)
+		return
+	for failure in _failures:
+		push_error(failure)
+	print("FAIL diorama_scene_test: %d failure(s)" % _failures.size())
+	quit(1)
+
+
+func _run() -> void:
+	var scene = load(SCENE).instantiate()
+	root.add_child(scene)
+	await process_frame
+	scene.set_process(false)
+	_expect(not scene.view.is_empty(), "the scene starts its run")
+	if scene.view.is_empty():
+		return
+	_everything_has_a_look_and_words(scene)
+	_goes_as_without_a_scene(scene)
+	_the_camera_answers(scene)
+	await _time_obeys(scene)
+	scene.free()
+
+
+func _everything_has_a_look_and_words(scene) -> void:
+	var pack: Dictionary = ContentPackLoader.read(scene.pack_path)
+	for entity in pack.entities:
+		_expect(scene.look.knows(entity.id), "%s has a look" % entity.id)
+		_expect(not scene.look.pieces(entity.id, 0).is_empty(), "%s shows something" % entity.id)
+		scene.words.of("things", entity.id)
+	for kind in scene.look.data.kinds:
+		for path in scene.look.data.kinds[kind].get("models", []):
+			_expect(ResourceLoader.exists(path), "%s: the model %s is there" % [kind, path])
+	for item in scene.plan.scenery:
+		_expect(scene.look.knows(item.kind), "the scenery %s has a look" % item.kind)
+	for patch in scene.plan.patches:
+		_expect(scene.look.data.ground.has(patch.ground), "the ground %s has a colour" % patch.ground)
+	for record in [["acts", pack.actions], ["places", pack.places], ["weather", pack.weather], ["emotions", pack.emotions]]:
+		for item in record[1]:
+			scene.words.of(record[0], item.id)
+	for id in ["go_look", "search_place", "keep_away", "idle"]:
+		scene.words.of("acts", id)
+	for need in scene.run.owners.drives.need_ids():
+		scene.words.of("needs", String(need))
+	_expect(scene.words.missing.is_empty(), "words for everything, without: %s" % [scene.words.missing.keys()])
+
+
+## The drawing changes nothing: the same seed without a scene ends in the same state.
+func _goes_as_without_a_scene(scene) -> void:
+	scene.settle()
+	scene.step_now()
+	var pack: Dictionary = ContentPackLoader.read(scene.pack_path)
+	var content = ContentPackLoader.new().load_dictionary(pack).value
+	var rig = ExperienceRig.new(scene.plan.motion_maker())
+	rig.start(content, ScenarioLayoutLoader.new().load_dictionary(pack).value, scene.run_seed, content.get_wilson_profile_definition(scene.profile), {})
+	while scene.view.seconds < STEPS * ExperienceRig.STEP_SECONDS:
+		scene.step_now()
+		_expect(scene.view.at == scene.run.motion.body_point() or scene.run.motion.body_point() == null, "he is drawn where the walk has him")
+	for index in scene.run.composition.clock:
+		rig.step()
+	_expect(_state(scene.run) == _state(rig), "the run in the scene goes as the one without")
+	var shown: Vector3 = scene.figure.position
+	_expect(Vector2(shown.x, shown.z).distance_to(scene.view.at) < 3.0, "the figure stands near his point: %s and %s" % [shown, scene.view.at])
+
+
+func _the_camera_answers(scene) -> void:
+	var eye = scene.eye
+	eye.place_now()
+	var seen: float = _height_seen(eye)
+	eye.change_lens(-100.0)
+	eye.place_now()
+	_expect(absf(_height_seen(eye) - seen) < 0.01, "another lens shows as much")
+	eye.move(Vector2(5, 0))
+	_expect(not eye.following, "moving it by hand lets him go")
+	eye.show_everything()
+	eye.place_now()
+	_expect(_height_seen(eye) > scene.eye.everything.size.y * 0.8, "the wide view shows the whole map")
+	eye.follow()
+	eye.place_now()
+	_expect(eye.following and eye.distance() > 0.0 and eye.height == eye.HEIGHT, "one key brings it back")
+
+
+func _height_seen(eye) -> float:
+	return 2.0 * eye.distance() * tan(deg_to_rad(eye.fov * 0.5))
+
+
+func _time_obeys(scene) -> void:
+	scene.set_speed(0.0)
+	var clock: float = scene.view.seconds
+	for frame in 30:
+		scene._process(0.1)
+		await process_frame
+	_expect(scene.view.seconds - clock <= ExperienceRig.STEP_SECONDS, "nothing goes on in a pause")
+	clock = scene.view.seconds
+	scene.set_speed(4.0)
+	for frame in 40:
+		scene._process(0.05)
+		scene.settle()
+	_expect(scene.view.seconds - clock > 5.0, "at 4x time runs: %.1f s" % (scene.view.seconds - clock))
+	scene.settle()
+
+
+func _state(run) -> String:
+	return JSON.stringify(SimulationSnapshotService.new().capture_owners(run.owners))
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition and not _failures.has(message):
+		_failures.append(message)

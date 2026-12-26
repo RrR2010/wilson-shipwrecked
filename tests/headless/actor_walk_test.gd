@@ -131,7 +131,7 @@ func _held(rig) -> Array:
 
 ## The theft pack with points: the things lie 12 m from the actor, its den 30 m.
 func _rig():
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	var pack: Dictionary = ContentPackLoader.read(PACK)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	pack["places"] = [
 		{"id": "beach", "point": [0.0, 0.0], "neighbours": ["den"]}, {"id": "den", "point": [30.0, 0.0]},

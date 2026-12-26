@@ -1,0 +1,139 @@
+class_name RunView
+extends RefCounted
+
+## What a scene draws of a run after one step, as plain data: read from the owners,
+## it changes nothing. A scene keeps two of these and shows what lies between them,
+## so it never reads a run while a step is being worked out.
+
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
+
+## How a thing shows: on the ground, in his hand, on or fitted to another, or not at all.
+const GROUND: StringName = &"ground"
+const HAND: StringName = &"hand"
+const PERCHED: StringName = &"perched"
+const HIDDEN: StringName = &"hidden"
+
+const REASONS := 4
+const OTHERS := 2
+
+
+## `before` is the view of the step before, or an empty one. What he is doing keeps
+## the reasons of the decision that took it up.
+static func of(run, before: Dictionary) -> Dictionary:
+	var composition = run.composition
+	var owners = run.owners
+	var wilson = RuntimeWorldRef.wilson()
+	var things := {}
+	for entity in owners.entities.entities():
+		if entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.point != null:
+			things[String(entity.id.value)] = _thing(entity, run.runtime.world_query)
+	var needs := {}
+	for need in owners.drives.need_ids():
+		needs[need] = owners.drives.value(need)
+	var way: PackedVector2Array = run.motion.walked()
+	var stands = run.motion.body_point()
+	var current = owners.current_intention.current()
+	var thought = composition.thoughts.current
+	var view := {
+		"seconds": composition.clock * run.STEP_SECONDS,
+		"weather": &"" if owners.environment == null else owners.environment.weather,
+		"things": things,
+		"way": way,
+		"at": owners.wilson_world_state.point if stands == null else stands,
+		"doing": _doing(run, wilson),
+		"needs": needs,
+		"vitality": owners.wilson_body_state.vitality,
+		"thought": {} if thought == null else thought.to_record(),
+		"why": _why(composition.router.last_record, current, before.get("why", {})),
+	}
+	return view
+
+
+static func _thing(entity, world) -> Dictionary:
+	var result := {"kind": String(entity.type_id.value), "at": entity.point, "quantity": entity.quantity, "shows": GROUND, "host": ""}
+	var subject = RuntimeWorldRef.entity(entity.id)
+	for relation_type in RelationTypes.ids_with_trait(RelationType.STORED):
+		for relation in world.find_relations(relation_type, subject):
+			if RelationTypes.has_trait(relation_type.value, RelationType.CONCEALS):
+				result.shows = HIDDEN
+			elif relation.object.kind == RuntimeWorldRef.Kind.WILSON:
+				result.shows = HAND
+			elif relation.object.kind == RuntimeWorldRef.Kind.ENTITY:
+				result.shows = PERCHED
+				result.host = String(relation.object.id.value)
+			return result
+	return result
+
+
+## The act under way with what it is aimed at, or an empty one while he walks or idles.
+static func _doing(run, wilson) -> Dictionary:
+	for state in run.runtime.action_execution.active_states():
+		if not state.bindings.has(&"actor") or not state.bindings.get_subject(&"actor").equals(wilson):
+			continue
+		var target = state.bindings.get_subject(Responses.TARGET) if state.bindings.has(Responses.TARGET) else null
+		return {
+			"act": String(state.action_definition.id.value),
+			"target": String(target.id.value) if target != null and target.kind == RuntimeWorldRef.Kind.ENTITY else "",
+		}
+	return {}
+
+
+## {act, about: [names of kinds or places], reasons: [{term, key, source, value}],
+## others: [{act, about}], key}: why he does what he does, as the decision saw it.
+static func _why(record, current, before: Dictionary) -> Dictionary:
+	if record != null and record.winner != null:
+		var entry = record.entry(record.winner.stable_key())
+		if entry != null:
+			var ranked: Array = record.entries.filter(func(other): return other.exclusion == &"" and other != entry and other.worth > 0.0 \
+					and not other.candidate.is_idle())
+			ranked.sort_custom(func(a, b): return a.key < b.key if a.worth == b.worth else a.worth > b.worth)
+			var why := _named(record.winner)
+			why["key"] = record.winner.stable_key()
+			why["idle"] = record.winner.is_idle()
+			why["reasons"] = _reasons(entry)
+			why["others"] = ranked.slice(0, OTHERS).map(func(other): return _named(other.candidate))
+			before = why
+	if current == null:
+		return {} if not before.get("idle", false) else before
+	if before.get("act", "") == String(current.intention_id.value) and before.get("about") == _about(current.bindings):
+		return before
+	# Taken up again, or from a loaded run: the reasons are not at hand.
+	return {"act": String(current.intention_id.value), "about": _about(current.bindings), "reasons": [], "others": [], "key": "", "idle": false}
+
+
+static func _named(candidate) -> Dictionary:
+	return {"act": String(candidate.intention_id.value), "about": _about(candidate.bindings)}
+
+
+## [{"thing" or "place": id}] of what an intention involves, by role.
+static func _about(bindings) -> Array:
+	var result: Array = []
+	if bindings == null:
+		return result
+	var roles: Array = bindings.role_names().filter(func(role): return role != &"actor")
+	roles.sort_custom(func(a, b): return a == Responses.TARGET if (a == Responses.TARGET) != (b == Responses.TARGET) else String(a) < String(b))
+	for role in roles:
+		var subject = bindings.get_subject(role)
+		if subject.kind == RuntimeWorldRef.Kind.ENTITY:
+			result.append({"thing": String(subject.id.value)})
+		elif subject.kind == RuntimeWorldRef.Kind.PLACE:
+			result.append({"place": String(subject.id.value)})
+	return result
+
+
+## The weightiest reasons, for and against, one per term and key.
+static func _reasons(entry) -> Array:
+	var held := {}
+	for reason in entry.reasons:
+		var name := "%d|%s" % [reason.term, reason.key]
+		if not held.has(name):
+			held[name] = {"term": Rules.TERM_NAMES[reason.term], "key": String(reason.key), "source": String(reason.source), "value": 0.0}
+		held[name].value += reason.value
+	var result: Array = held.values().filter(func(reason): return absf(reason.value) >= 0.01)
+	result.sort_custom(func(a, b): return a.term < b.term if absf(a.value) == absf(b.value) else absf(a.value) > absf(b.value))
+	return result.slice(0, REASONS)

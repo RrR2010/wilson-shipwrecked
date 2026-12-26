@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **231 PASS / 231 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/exact-restore` from main d7f0f5f (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v28.
+Latest recorded local validation: full tier **232 PASS / 233 TOTAL** and frozen tier **27 PASS / 27 TOTAL** on branch `runtime/island-scene` (2026-12-26, `-Jobs 3`). The one failure, `long_way_around_scenario_test`, did not come back in 25 runs of that test alone or six at a time; its cause is not known and the full tier was not run again. Before it: **231 PASS / 231 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/exact-restore` from main d7f0f5f (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v28.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -492,7 +492,7 @@ Not implemented: WORLD threshold transformations (burning from heat rather than 
 
 Around it: `CoarseSightPerceptionSource` (kind and look tags of co-located things not inside something; handle tags of held things), `ExperienceRecorder` (writes only acts whose participants he all perceived), `DecisionCoreRouter`, and execution ids taken from the persisted decision counter so they stay unique after a load.
 
-`src/application/simulation/autonomy_composition.gd` composes the real services (`decision_parts.gd` for the deciding side, `orchestrator_parts.gd` for the named orchestrator dependencies). Its hosts are `tools/experience_trace/experience_rig.gd` and, for the deciding side, the decision map; no scene uses it. Trace:
+`src/application/simulation/autonomy_composition.gd` composes the real services (`decision_parts.gd` for the deciding side, `orchestrator_parts.gd` for the named orchestrator dependencies). Its host is `AutonomousRun` (`src/infrastructure/runtime/`), which the first island scene runs and `tools/experience_trace/experience_rig.gd` extends; the decision map uses the deciding side. Trace:
 
 ```text
 godot --headless --path . --script tools/experience_trace/experience_trace.gd -- --pack=res://tests/headless/fixtures/experience_island.json --seed=1 --profile=explorer
@@ -504,7 +504,21 @@ Not included: quantity consumption by eating or drinking in the fixture, sleep, 
 
 ## Space: region plus point (headless only)
 
-Content may declare `places` (point, neighbours), `landmark` entities, and scenario points for Wilson and every placement; contract: `DOMAIN_OPERATIONS.md`, spatial queries. The headless motion walks 3 m/s. Snapshot schema v26 stores the points (World and remembered); older snapshots are not migrated. Content without points behaves as before: its reference traces differ only in the saved-state hash. Proofs: `tests/headless/space_test.gd`, the `distance_island` reference trace. Not built: exploring unknown places, routes and obstacles, the island's content, a scene.
+Content may declare `places` (point, neighbours), `landmark` entities, and scenario points for Wilson and every placement; contract: `DOMAIN_OPERATIONS.md`, spatial queries. The headless motion walks 3 m/s. Snapshot schema v26 stores the points (World and remembered); older snapshots are not migrated. Content without points behaves as before: its reference traces differ only in the saved-state hash. Proofs: `tests/headless/space_test.gd`, the `distance_island` reference trace. Exploring, the island's content, routes around obstacles and a scene came later (below and next section).
+
+---
+
+## The first island on screen
+
+`scenes/first_island.tscn` shows Wilson living alone on the first island: no player intervention, no Director, no death. Camera and time controls, his thought and the reasons of his last decision are on screen.
+
+- **Content.** `content/catalogue.json` holds the kinds, actions and rules; packs build on it with `"base"` (`ContentPackLoader.read`). `content/first_island.json` adds five places with neighbours, four landmarks, a tide pool and 64 placed things, two of them crabs. `content/first_island_ground.json` holds edge, patches, trails, scenery and how solid each kind is; `tools/scenery/scatter.py` writes it. Scenery is for the eye and the way around it; the simulation knows none of it.
+- **Walking.** `GodotRouteMotion` walks whole simulation steps over a navigation map that `GodotWalkGround` bakes from data, so a run is the same with or without a picture and at any speed. Its route is part of an exact save. Other actors still walk in straight lines, through solid things.
+- **Drawing.** `Diorama` (`src/infrastructure/presentation/diorama/`) works out each step on a worker thread, reads it as plain data (`RunView`) and draws between two of them. Looks and words are data: `content/diorama_look.json`, `content/words_pt.json`. All heights come from `GroundPlan.height_at()`.
+- **Models.** `assets/models/drafts/` holds copies of the drafts of `assets/_inbox/` that the scene uses; kinds without one, Wilson included, are simple shapes.
+- **Rule change.** A known answer to a need counts only for as much as it promises beside what a look elsewhere may give (`GUARDS_AND_CALIBRATION.md` §11.14): a shrinking puddle kept him from ever looking for the spring.
+
+Proofs: `tests/headless/first_island_test.gd` (every thing can be reached; he finds food and water in runs of three characters; a run saved in the middle of a walk goes on the same) and `diorama_scene_test.gd` (the scene goes as a run without one). Pictures: `docs/design-reviews/island-scene/`.
 
 ---
 

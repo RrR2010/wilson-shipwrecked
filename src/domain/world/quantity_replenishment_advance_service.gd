@@ -26,6 +26,8 @@ var _random
 ## rule id -> {entity key -> the entity's revision when the rule did not select
 ## it}. Never saved.
 var _outside: Dictionary = {}
+## rule id -> [revisions, the things of a kind the rule could ever select]. Never saved.
+var _within: Dictionary = {}
 
 
 ## `definitions` is one QuantityReplenishmentDefinition or an Array of them.
@@ -98,7 +100,7 @@ func _advance_pool(definition, patches: Array, elapsed: float, conditions: Dicti
 
 func _patches(definition, claimed: Dictionary, diagnostics: Array[String]) -> Array:
 	var result: Array = []
-	for entity in _entities.entities():
+	for entity in _selectable(definition):
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			continue
 		if _known_outside(definition, entity):
@@ -149,6 +151,19 @@ func _patches(definition, claimed: Dictionary, diagnostics: Array[String]) -> Ar
 			"rate": 0.0,
 		})
 	return result
+
+
+## The things that can ever show what the rule asks, in the store's order; which they
+## are changes only with what things there are and which properties they override.
+func _selectable(definition) -> Array:
+	if not RecomputeShortcuts.enabled or not _query.has_method("may_show_property"):
+		return _entities.entities()
+	var state := [_entities.kind_revision(), _entities.overrides_revision()]
+	if not _within.has(definition.id) or _within[definition.id][0] != state:
+		_within[definition.id] = [state, _entities.entities().filter(func(entity):
+			return _query.may_show_property(entity, definition.capacity_property) \
+				and (definition.required_capability == null or _query.may_show_capability(entity, definition.required_capability)))]
+	return _within[definition.id][1]
 
 
 ## Whether this rule did not select the entity and nothing about it changed since.

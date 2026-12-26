@@ -37,7 +37,9 @@ func get_target(_actor_ref: RuntimeWorldRef) -> RuntimeWorldRef:
 	return null
 
 ## The walk under way, for a save: {status, target (RuntimeWorldRef or null),
-## point (Vector2 or null)}. A port that a saved run goes through implements both.
+## point (Vector2 or null)}, and for one that walks around things also {route
+## (PackedVector2Array still ahead), goal (Vector2 or null)}. A port that a saved run
+## goes through implements both.
 func saved_state() -> Dictionary:
 	push_error("MotionPort.saved_state() is abstract")
 	return {"status": MotionStatus.IDLE, "target": null, "point": null}

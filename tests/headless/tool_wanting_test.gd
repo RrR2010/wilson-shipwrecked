@@ -71,7 +71,7 @@ func _wanted(rig) -> float:
 
 
 func _rig(extra: Array = [], without: Array = []):
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	var pack: Dictionary = ContentPackLoader.read(PACK)
 	pack.scenario.placements = pack.scenario.placements.filter(
 		func(placed): return not (FOOD + without).has(placed.type))
 	pack.scenario.placements.append_array(extra)

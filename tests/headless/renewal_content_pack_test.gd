@@ -115,7 +115,7 @@ func _test_loader_rejects_bad_renewal_records() -> void:
 # --- helpers ------------------------------------------------------------------
 
 func _pack() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(PACK_PATH))
+	return ContentPackLoader.read(PACK_PATH)
 
 
 ## rows: [entity, type, quantity]; relations: [subject, object]

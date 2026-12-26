@@ -28,8 +28,12 @@ func write(owners, action_execution, composition, run_profile_snapshot: Dictiona
 	session["motion"] = {
 		"status": motion["status"],
 		"target": null if motion["target"] == null else _codec.encode(motion["target"]),
-		"point": null if motion["point"] == null else [motion["point"].x, motion["point"].y],
+		"point": _pair(motion["point"]),
 	}
+	# Only a port that walks around things has a route.
+	if motion.has("route"):
+		session["motion"]["route"] = Array(motion["route"]).map(_pair)
+		session["motion"]["goal"] = _pair(motion["goal"])
 	return SaveTextCodec.encode({
 		"version": VERSION,
 		"simulation": SimulationSnapshotService.new().capture_owners(owners),
@@ -58,6 +62,17 @@ func resume(composition, session: Dictionary) -> void:
 	state["motion"] = {
 		"status": motion["status"],
 		"target": null if motion["target"] == null else _codec.decode(motion["target"]),
-		"point": null if motion["point"] == null else Vector2(motion["point"][0], motion["point"][1]),
+		"point": _vector(motion["point"]),
 	}
+	if motion.has("route"):
+		state["motion"]["route"] = PackedVector2Array(motion["route"].map(_vector))
+		state["motion"]["goal"] = _vector(motion["goal"])
 	composition.restore_session_state(state)
+
+
+static func _pair(point):
+	return null if point == null else [point.x, point.y]
+
+
+static func _vector(pair):
+	return null if pair == null else Vector2(pair[0], pair[1])

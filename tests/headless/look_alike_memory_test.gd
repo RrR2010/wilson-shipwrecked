@@ -227,7 +227,7 @@ func _a_faded_memory_is_never_of_just_anything() -> void:
 
 ## In the crowded pack he looks closer at what gives him pause, not at everything.
 func _a_closer_look_follows_a_feeling() -> void:
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/decision_study/content/study_island.json"))
+	var pack: Dictionary = ContentPackLoader.read("res://tools/decision_study/content/study_island.json")
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string("res://content/wilson_profiles.json"))["profiles"]
 	var content = load_pack(pack).value
 	var rig = ExperienceRig.new()

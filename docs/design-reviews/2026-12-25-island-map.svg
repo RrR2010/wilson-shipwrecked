@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="1240" height="900" font-family="Segoe UI, Arial, sans-serif" fill="#23343a">
 <rect width="1240" height="900" fill="#f7f3e8"/>
-<text x="30" y="36" font-size="26" font-weight="bold">Ilha inicial do passo 19 (esboço)</text>
-<text x="30" y="60" font-size="15">Vista de cima, norte no alto, cerca de 80 × 62 m. Proposta: nada aqui existe no jogo ainda.</text>
+<text x="30" y="36" font-size="26" font-weight="bold">Primeira ilha</text>
+<text x="30" y="60" font-size="15">Vista de cima, norte no alto, cerca de 80 × 62 m. Trilhas e coisas como estão em content/first_island.json (2026-12-26).</text>
 <rect x="30.0" y="80.0" width="880.0" height="726.0" rx="14" fill="#a9d8e0"/>
 <path d="M68.5,278.0 Q85.0,212.0 145.5,162.5 Q206.0,113.0 305.0,124.0 Q404.0,135.0 481.0,113.0 Q558.0,91.0 657.0,102.0 Q756.0,113.0 805.5,162.5 Q855.0,212.0 871.5,311.0 Q888.0,410.0 877.0,509.0 Q866.0,608.0 822.0,668.5 Q778.0,729.0 657.0,751.0 Q536.0,773.0 415.0,767.5 Q294.0,762.0 206.0,729.0 Q118.0,696.0 90.5,608.0 Q63.0,520.0 57.5,432.0 Q52.0,344.0 68.5,278.0Z" fill="#f3dfa2" stroke="#d9bd73" stroke-width="3"/>
 <path d="M96.0,267.0 Q107.0,223.0 162.0,184.5 Q217.0,146.0 305.0,157.0 Q393.0,168.0 409.5,223.0 Q426.0,278.0 404.0,344.0 Q382.0,410.0 316.0,432.0 Q250.0,454.0 184.0,432.0 Q118.0,410.0 101.5,360.5 Q85.0,311.0 96.0,267.0Z" fill="#7fb069" />
 <path d="M277.5,432.0 Q294.0,399.0 360.0,366.0 Q426.0,333.0 503.0,349.5 Q580.0,366.0 602.0,421.0 Q624.0,476.0 602.0,525.5 Q580.0,575.0 503.0,586.0 Q426.0,597.0 365.5,569.5 Q305.0,542.0 283.0,503.5 Q261.0,465.0 277.5,432.0Z" fill="#b9d587" />
 <path d="M651.5,371.5 Q668.0,322.0 734.0,311.0 Q800.0,300.0 833.0,355.0 Q866.0,410.0 855.0,498.0 Q844.0,586.0 789.0,608.0 Q734.0,630.0 695.5,586.0 Q657.0,542.0 646.0,481.5 Q635.0,421.0 651.5,371.5Z" fill="#c4bcb0" />
 <path d="M475.5,168.0 Q481.0,124.0 552.5,113.0 Q624.0,102.0 701.0,118.5 Q778.0,135.0 800.0,184.5 Q822.0,234.0 767.0,267.0 Q712.0,300.0 635.0,289.0 Q558.0,278.0 514.0,245.0 Q470.0,212.0 475.5,168.0Z" fill="#9d948a" />
-<path d="M426.0,674.0 L437.0,597.0 L448.0,498.0" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
-<path d="M448.0,498.0 L360.0,410.0 L272.0,322.0 L217.0,256.0" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
-<path d="M448.0,498.0 L580.0,487.0 L701.0,465.0" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
-<path d="M217.0,256.0 L338.0,201.0 L492.0,212.0 L613.0,212.0" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
-<path d="M701.0,465.0 L701.0,344.0 L646.0,245.0 L613.0,212.0" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
-<path d="M426.0,674.0 L624.0,685.0 L734.0,597.0 L701.0,465.0" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
+<path d="M426.0,674.0 L431.5,619.0 L441.4,564.0 L448.0,498.0" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
+<path d="M448.0,498.0 L404.0,448.5 L354.5,393.5 L294.0,327.5 L222.5,261.5" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
+<path d="M448.0,498.0 L525.0,498.0 L591.0,478.2 L651.5,465.0 L712.0,459.5" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
+<path d="M712.0,459.5 L717.5,388.0 L695.5,311.0 L657.0,264.8 L618.5,239.5" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
+<path d="M426.0,674.0 L525.0,690.5 L624.0,685.0 L701.0,641.0 L734.0,586.0 L728.5,520.0 L712.0,459.5" fill="none" stroke="#8a6436" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
 <g transform="translate(217.0,696.0) rotate(-16)"><path d="M-44,-10 L34,-13 L48,0 L30,14 L-38,12 Z" fill="#8b5e3c" stroke="#5a3b22" stroke-width="2"/><path d="M-20,-10 V12 M2,-11 V13 M22,-12 V13" stroke="#5a3b22" stroke-width="2"/><path d="M0,0 L-14,-34" stroke="#5a3b22" stroke-width="4"/></g>
 <ellipse cx="195.0" cy="234.0" rx="24" ry="16" fill="#4ea8c4" stroke="#7e776f" stroke-width="5"/>
 <ellipse cx="800.0" cy="542.0" rx="26" ry="18" fill="#6fbfd0" stroke="#7e776f" stroke-width="4"/>
-<polygon points="763.6,359.8 769.6,344.2 784.0,341.8 793.6,353.8 787.6,365.8 773.2,367.0" fill="#7e776f" stroke="#5b554f" stroke-width="1.5"/>
+<polygon points="807.0,415.4 813.0,399.8 827.4,397.4 837.0,409.4 831.0,421.4 816.6,422.6" fill="#7e776f" stroke="#5b554f" stroke-width="1.5"/>
+<text x="822.0" y="438.0" font-size="12" text-anchor="middle" stroke="#fffdf4" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">pedra do mar</text>
 <polygon points="818.6,414.8 824.6,399.2 839.0,396.8 848.6,408.8 842.6,420.8 828.2,422.0" fill="#7e776f" stroke="#5b554f" stroke-width="1.5"/>
 <polygon points="653.6,568.8 659.6,553.2 674.0,550.8 683.6,562.8 677.6,574.8 663.2,576.0" fill="#7e776f" stroke="#5b554f" stroke-width="1.5"/>
 <polygon points="741.6,425.8 747.6,410.2 762.0,407.8 771.6,419.8 765.6,431.8 751.2,433.0" fill="#7e776f" stroke="#5b554f" stroke-width="1.5"/>
@@ -113,44 +113,64 @@
 <circle cx="481.0" cy="454.0" r="7.6" fill="#8a6436"/>
 <rect x="241.0" y="283.0" width="40" height="12" rx="6" fill="#7a5232" transform="rotate(25 261.0 289.0)"/>
 <rect x="516.0" y="547.0" width="40" height="12" rx="6" fill="#7a5232" transform="rotate(-10 536.0 553.0)"/>
-<circle cx="327.0" cy="674.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="327.0" y="678.0" font-size="11" text-anchor="middle" font-weight="bold">T</text>
-<circle cx="514.0" cy="707.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="514.0" y="711.0" font-size="11" text-anchor="middle" font-weight="bold">T</text>
-<circle cx="602.0" cy="652.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="602.0" y="656.0" font-size="11" text-anchor="middle" font-weight="bold">T</text>
-<circle cx="712.0" cy="674.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="712.0" y="678.0" font-size="11" text-anchor="middle" font-weight="bold">T</text>
-<circle cx="371.0" cy="729.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="371.0" y="733.0" font-size="11" text-anchor="middle" font-weight="bold">?</text>
-<circle cx="558.0" cy="630.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="558.0" y="634.0" font-size="11" text-anchor="middle" font-weight="bold">?</text>
-<circle cx="162.0" cy="619.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="162.0" y="623.0" font-size="11" text-anchor="middle" font-weight="bold">?</text>
-<circle cx="393.0" cy="476.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="393.0" y="480.0" font-size="11" text-anchor="middle" font-weight="bold">C</text>
-<circle cx="536.0" cy="443.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="536.0" y="447.0" font-size="11" text-anchor="middle" font-weight="bold">C</text>
-<circle cx="338.0" cy="498.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="338.0" y="502.0" font-size="11" text-anchor="middle" font-weight="bold">C</text>
-<circle cx="470.0" cy="564.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="470.0" y="568.0" font-size="11" text-anchor="middle" font-weight="bold">C</text>
-<circle cx="239.0" cy="344.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="239.0" y="348.0" font-size="11" text-anchor="middle" font-weight="bold">M</text>
-<circle cx="294.0" cy="256.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="294.0" y="260.0" font-size="11" text-anchor="middle" font-weight="bold">M</text>
-<circle cx="162.0" cy="333.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="162.0" y="337.0" font-size="11" text-anchor="middle" font-weight="bold">M</text>
-<circle cx="745.0" cy="498.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="745.0" y="502.0" font-size="11" text-anchor="middle" font-weight="bold">P</text>
-<circle cx="822.0" cy="465.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="822.0" y="469.0" font-size="11" text-anchor="middle" font-weight="bold">P</text>
-<circle cx="712.0" cy="597.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="712.0" y="601.0" font-size="11" text-anchor="middle" font-weight="bold">P</text>
-<circle cx="723.0" cy="366.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="723.0" y="370.0" font-size="11" text-anchor="middle" font-weight="bold">?</text>
-<circle cx="294.0" cy="619.0" r="9" fill="#ffffff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="294.0" y="623.0" font-size="11" text-anchor="middle" font-weight="bold">?</text>
+<circle cx="288.5" cy="685.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>crate_1</title></circle>
+<circle cx="591.0" cy="674.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>crate_2</title></circle>
+<circle cx="371.0" cy="712.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>bottle_1</title></circle>
+<circle cx="327.0" cy="663.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>map_1</title></circle>
+<circle cx="508.5" cy="718.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>driftwood_1</title></circle>
+<circle cx="266.5" cy="652.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>plank_1</title></circle>
+<circle cx="563.5" cy="712.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>plank_2</title></circle>
+<circle cx="343.5" cy="729.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>stake_1</title></circle>
+<circle cx="250.0" cy="647.6" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>rope_1</title></circle>
+<circle cx="299.5" cy="726.8" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>sail_1</title></circle>
+<circle cx="481.0" cy="685.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>boot_1</title></circle>
+<circle cx="184.0" cy="646.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>bell_1</title></circle>
+<circle cx="613.0" cy="729.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>buoy_1</title></circle>
+<circle cx="470.0" cy="743.3" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>tideline_1</title></circle>
+<circle cx="536.0" cy="745.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>conch_1</title></circle>
+<circle cx="393.0" cy="624.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>hat_1</title></circle>
+<circle cx="360.0" cy="531.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>palm_1</title></circle>
+<circle cx="536.0" cy="542.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>palm_2</title></circle>
+<circle cx="500.8" cy="471.6" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>coconut_1</title></circle>
+<circle cx="409.5" cy="465.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>coconut_2</title></circle>
+<circle cx="375.4" cy="545.3" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>coconut_3</title></circle>
+<circle cx="518.4" cy="447.4" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>coconut_4</title></circle>
+<circle cx="514.0" cy="526.6" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>frond_1</title></circle>
+<circle cx="555.8" cy="520.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>thatch_1</title></circle>
+<circle cx="382.0" cy="426.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>sapling_1</title></circle>
+<circle cx="519.5" cy="388.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>sapling_2</title></circle>
+<circle cx="475.5" cy="536.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>flat_stone_1</title></circle>
+<circle cx="343.5" cy="470.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>bush_1</title></circle>
+<circle cx="563.5" cy="421.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>bush_2</title></circle>
+<circle cx="431.5" cy="547.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>husk_cup_1</title></circle>
+<circle cx="453.5" cy="533.2" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>stone_1</title></circle>
+<circle cx="283.0" cy="223.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>bush_3</title></circle>
+<circle cx="277.5" cy="294.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>log_1</title></circle>
+<circle cx="263.2" cy="278.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>mushroom_1</title></circle>
+<circle cx="173.0" cy="329.7" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>red_mushroom_1</title></circle>
+<circle cx="159.8" cy="333.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>stump_1</title></circle>
+<circle cx="244.5" cy="203.2" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>vine_1</title></circle>
+<circle cx="311.6" cy="291.2" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>vine_2</title></circle>
+<circle cx="156.5" cy="278.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>pole_1</title></circle>
+<circle cx="244.5" cy="333.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>pole_2</title></circle>
+<circle cx="217.0" cy="190.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>roots_1</title></circle>
+<circle cx="327.0" cy="217.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>nest_1</title></circle>
+<circle cx="145.5" cy="228.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>dew_1</title></circle>
+<circle cx="759.3" cy="558.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>mussels_1</title></circle>
+<circle cx="828.6" cy="482.6" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>mussels_2</title></circle>
+<circle cx="739.5" cy="388.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>flint_1</title></circle>
+<circle cx="712.0" cy="509.0" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>stone_2</title></circle>
+<circle cx="772.5" cy="448.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>stone_3</title></circle>
+<circle cx="662.5" cy="492.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>flat_stone_2</title></circle>
+<circle cx="768.1" cy="535.4" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>crab_1</title></circle>
+<circle cx="806.6" cy="577.2" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>crab_2</title></circle>
+<circle cx="745.0" cy="602.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>shell_bowl_1</title></circle>
+<circle cx="684.5" cy="404.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>puddle_1</title></circle>
+<circle cx="723.0" cy="558.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>coin_1</title></circle>
+<circle cx="712.0" cy="602.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>driftwood_2</title></circle>
+<circle cx="657.0" cy="228.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>mirror_1</title></circle>
+<circle cx="585.5" cy="239.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>stone_4</title></circle>
+<circle cx="651.5" cy="261.5" r="4.5" fill="#ffffff" stroke="#c2452d" stroke-width="2"><title>pipe_1</title></circle>
 <rect x="312.7" y="518.9" width="226.60000000000002" height="222.2" fill="#ffffff" fill-opacity="0.10" stroke="#c2452d" stroke-width="3" stroke-dasharray="12 7" transform="rotate(-40 426.0 630.0)"/>
 <circle cx="426.0" cy="652.0" r="8" fill="#d9533b" stroke="#fff" stroke-width="2.5"/>
 <text x="426.0" y="682.8" font-size="13" text-anchor="middle" stroke="#fffdf4" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">Wilson chega aqui</text>
@@ -171,36 +191,19 @@
 <polygon points="930,132 935,118 948,116 954,128 944,138" fill="#7e776f"/>
 <text x="964" y="128" font-size="14">Lugar ou marco fixo</text>
 <text x="964" y="146" font-size="12">(sempre no mesmo ponto)</text>
-<circle cx="942" cy="176" r="9" fill="#fff" stroke="#c2452d" stroke-width="2" stroke-dasharray="3 2.4"/>
-<text x="964" y="176" font-size="14">Objeto sorteado na região</text>
-<text x="964" y="194" font-size="12">(no 1º passo, posição fixa)</text>
-<text x="942" y="224" font-size="14" text-anchor="middle" font-weight="bold">T</text>
-<text x="964" y="224" font-size="13">tábuas e madeira do mar</text>
-<text x="942" y="248" font-size="14" text-anchor="middle" font-weight="bold">C</text>
-<text x="964" y="248" font-size="13">cocos e folhas caídas</text>
-<text x="942" y="272" font-size="14" text-anchor="middle" font-weight="bold">M</text>
-<text x="964" y="272" font-size="13">cogumelos e cipó</text>
-<text x="942" y="296" font-size="14" text-anchor="middle" font-weight="bold">P</text>
-<text x="964" y="296" font-size="13">pedras soltas e mariscos</text>
-<text x="942" y="320" font-size="14" text-anchor="middle" font-weight="bold">?</text>
-<text x="964" y="320" font-size="13">achado curioso (sino, mapa...)</text>
+<circle cx="942" cy="176" r="4.5" fill="#fff" stroke="#c2452d" stroke-width="2"/>
+<text x="964" y="176" font-size="14">Coisa solta, bicho ou planta</text>
+<text x="964" y="194" font-size="12">(posição inicial, fixa)</text>
 <path d="M930,350 H954" stroke="#8a6436" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
 <text x="964" y="355" font-size="14">Trilha (regiões vizinhas)</text>
 <rect x="930" y="374" width="24" height="20" fill="none" stroke="#c2452d" stroke-width="3" stroke-dasharray="7 4"/>
-<text x="964" y="382" font-size="14">Uma tela da câmera</text>
+<text x="964" y="382" font-size="14">Uma tela da câmera (esboço)</text>
 <text x="964" y="400" font-size="12">cerca de 21 × 20 m</text>
 <text x="930" y="440" font-size="17" font-weight="bold">Escala</text>
 <rect x="930" y="456" width="110.0" height="9" fill="#23343a"/><rect x="1040.0" y="456" width="110.0" height="9" fill="#fff" stroke="#23343a"/>
 <text x="930.0" y="482" font-size="12" text-anchor="middle">0 m</text>
 <text x="1040.0" y="482" font-size="12" text-anchor="middle">10 m</text>
 <text x="1150.0" y="482" font-size="12" text-anchor="middle">20 m</text>
-<text x="930" y="508" font-size="13">Wilson anda 2,4 m/s:</text>
-<text x="930" y="528" font-size="13">20 m = 8 s de jogo (2 s em 4x)</text>
-<text x="930" y="570" font-size="17" font-weight="bold">Caminhadas aproximadas</text>
-<text x="930" y="596" font-size="13">praia → coqueiral: 7 s</text>
-<text x="930" y="618" font-size="13">coqueiral → nascente: 13 s</text>
-<text x="930" y="640" font-size="13">coqueiral → costão: 10 s</text>
-<text x="930" y="662" font-size="13">praia → nascente: 20 s</text>
-<text x="930" y="684" font-size="13">praia → gruta, pelo costão: 30 s</text>
-<text x="930" y="714" font-size="12">(tempo de jogo, em 1x)</text>
+<text x="930" y="508" font-size="13">Wilson anda 3 m/s:</text>
+<text x="930" y="528" font-size="13">20 m = 7 s de jogo (2 s em 4x)</text>
 </svg>

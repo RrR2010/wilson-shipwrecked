@@ -65,7 +65,7 @@ var _bases := {}  # fields outside VARIED -> the shared run
 ## Returns "" or why the pack cannot be loaded.
 func load_pack(p_config: Dictionary) -> String:
 	config = p_config
-	var pack = JSON.parse_string(FileAccess.get_file_as_string(config["pack"]))
+	var pack = ContentPackLoader.read(config["pack"])
 	var profiles = JSON.parse_string(FileAccess.get_file_as_string(config["profiles_path"]))
 	if not (pack is Dictionary) or not (profiles is Dictionary):
 		return "cannot read the pack or the profiles"

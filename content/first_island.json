@@ -1,0 +1,109 @@
+{
+	"schema_version": 1,
+	"base": ["res://content/catalogue.json", "res://content/wilson_profiles.json"],
+	"places": [
+		{"id": "beach", "point": [-4, 21], "neighbours": ["grove", "rocky_coast"]},
+		{"id": "grove", "point": [-2, 5], "neighbours": ["spring_wood", "rocky_coast"]},
+		{"id": "spring_wood", "point": [-22.5, -16.5]},
+		{"id": "rocky_coast", "point": [22, 1.5], "neighbours": ["cave_mouth"]},
+		{"id": "cave_mouth", "point": [13.5, -18.5]}
+	],
+	"events": [
+		{"id": "sat_down", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
+	],
+	"entities": [
+		{"id": "big_palm", "landmark": true, "capabilities": ["growth_substrate"], "base_properties": {"grows": "coconut", "colour": "green"}, "perceivable": [{"property": "colour", "how": "look"}]},
+		{"id": "wreck_hull", "landmark": true, "base_properties": {"colour": "brown"}, "perceivable": [{"property": "colour", "how": "look"}]},
+		{"id": "cave_mouth", "landmark": true, "base_properties": {"colour": "black"}, "perceivable": [{"property": "colour", "how": "look"}]},
+		{"id": "tide_pool", "base_properties": {"colour": "blue"}, "perceivable": [{"property": "colour", "how": "look"}]},
+		{"id": "sea_rock", "landmark": true, "parts": [{"role": "body", "form": "block", "material": "stone", "size": "L"}], "perceivable": [{"capability": "sittable", "how": "look"}]}
+	],
+	"actions": [
+		{"id": "sit", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "sittable"}}
+	],
+	"resolutions": [
+		{"id": "sit_default", "action": "sit", "duration": 8.0, "commit_fraction": 0.4, "event": "sat_down", "effects": []}
+	],
+	"need_reliefs": [
+		{"need": "stimulation", "action": "sit", "event": "sat_down", "amount": 0.25},
+		{"need": "energy", "action": "sit", "event": "sat_down", "amount": 0.1}
+	],
+	"scenario": {
+		"name": "first_island",
+		"gameplay_seed": 1,
+		"wilson_place": "beach",
+		"wilson_point": [-4, 19],
+		"knowledge": [
+			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.4},
+			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "eat", "role": "target", "quality": "rotten", "confidence": 0.8, "harm": 0.5}
+		],
+		"placements": [
+			{"id": "wreck_1", "type": "wreck_hull", "place": "beach", "point": [-23, 23]},
+			{"id": "crate_1", "type": "crate", "place": "beach", "point": [-16.5, 22], "quantity": 1},
+			{"id": "crate_2", "type": "crate", "place": "beach", "point": [11, 21], "quantity": 1},
+			{"id": "bottle_1", "type": "bottle", "place": "beach", "point": [-9, 24.5], "quantity": 0},
+			{"id": "map_1", "type": "torn_map", "place": "beach", "point": [-13, 20]},
+			{"id": "driftwood_1", "type": "driftwood", "place": "beach", "point": [3.5, 25]},
+			{"id": "plank_1", "type": "plank", "place": "beach", "point": [-18.5, 19]},
+			{"id": "plank_2", "type": "plank", "place": "beach", "point": [8.5, 24.5]},
+			{"id": "stake_1", "type": "stake", "place": "beach", "point": [-11.5, 26]},
+			{"id": "rope_1", "type": "rope", "place": "beach", "point": [-20, 18.6]},
+			{"id": "sail_1", "type": "sailcloth", "place": "beach", "point": [-15.5, 25.8]},
+			{"id": "boot_1", "type": "old_boot", "place": "beach", "point": [1, 22]},
+			{"id": "bell_1", "type": "ship_bell", "place": "beach", "point": [-26, 18.5]},
+			{"id": "buoy_1", "type": "buoy", "place": "beach", "point": [13, 26]},
+			{"id": "tideline_1", "type": "tideline", "place": "beach", "point": [0, 27.3]},
+			{"id": "conch_1", "type": "conch", "place": "beach", "point": [6, 27.5]},
+			{"id": "hat_1", "type": "old_hat", "place": "beach", "point": [-7, 16.5]},
+			{"id": "big_palm_1", "type": "big_palm", "place": "grove", "point": [1, 1]},
+			{"id": "palm_1", "type": "coconut_palm", "place": "grove", "point": [-10, 8]},
+			{"id": "palm_2", "type": "frond_palm", "place": "grove", "point": [6, 9]},
+			{"id": "coconut_1", "type": "green_coconut", "place": "grove", "point": [2.8, 2.6]},
+			{"id": "coconut_2", "type": "green_coconut", "place": "grove", "point": [-5.5, 2]},
+			{"id": "coconut_3", "type": "green_coconut", "place": "grove", "point": [-8.6, 9.3]},
+			{"id": "coconut_4", "type": "dry_coconut", "place": "grove", "point": [4.4, 0.4]},
+			{"id": "frond_1", "type": "palm_frond", "place": "grove", "point": [4, 7.6]},
+			{"id": "thatch_1", "type": "thatch_bundle", "place": "grove", "point": [7.8, 7]},
+			{"id": "sapling_1", "type": "young_palm", "place": "grove", "point": [-8, -1.5]},
+			{"id": "sapling_2", "type": "young_palm", "place": "grove", "point": [4.5, -5]},
+			{"id": "flat_stone_1", "type": "flat_stone", "place": "grove", "point": [0.5, 8.5]},
+			{"id": "bush_1", "type": "berry_bush", "place": "grove", "point": [-11.5, 2.5], "quantity": 6},
+			{"id": "bush_2", "type": "berry_bush", "place": "grove", "point": [8.5, -2], "quantity": 4},
+			{"id": "husk_cup_1", "type": "husk_cup", "place": "grove", "point": [-3.5, 9.5], "quantity": 0},
+			{"id": "stone_1", "type": "round_stone", "place": "grove", "point": [-1.5, 8.2]},
+			{"id": "spring_1", "type": "spring", "place": "spring_wood", "point": [-25.5, -19.5], "quantity": 5},
+			{"id": "bush_3", "type": "berry_bush", "place": "spring_wood", "point": [-17, -20], "quantity": 6},
+			{"id": "log_1", "type": "rotten_log", "place": "spring_wood", "point": [-17.5, -13.5]},
+			{"id": "mushroom_1", "type": "mushroom", "place": "spring_wood", "point": [-18.8, -15]},
+			{"id": "red_mushroom_1", "type": "red_mushroom", "place": "spring_wood", "point": [-27, -10.3]},
+			{"id": "stump_1", "type": "old_stump", "place": "spring_wood", "point": [-28.2, -10]},
+			{"id": "vine_1", "type": "fiber_vine", "place": "spring_wood", "point": [-20.5, -21.8]},
+			{"id": "vine_2", "type": "fiber_vine", "place": "spring_wood", "point": [-14.4, -13.8]},
+			{"id": "pole_1", "type": "pole", "place": "spring_wood", "point": [-28.5, -15]},
+			{"id": "pole_2", "type": "pole", "place": "spring_wood", "point": [-20.5, -10]},
+			{"id": "roots_1", "type": "root_patch", "place": "spring_wood", "point": [-23, -23], "quantity": 3},
+			{"id": "nest_1", "type": "egg_nest", "place": "spring_wood", "point": [-13, -20.5], "quantity": 2},
+			{"id": "dew_1", "type": "dew_leaf", "place": "spring_wood", "point": [-29.5, -19.5], "quantity": 1},
+			{"id": "sea_rock_1", "type": "sea_rock", "place": "rocky_coast", "point": [32, -3]},
+			{"id": "tide_pool_1", "type": "tide_pool", "place": "rocky_coast", "point": [30, 9]},
+			{"id": "mussels_1", "type": "mussel_rock", "place": "rocky_coast", "point": [26.3, 10.5], "quantity": 4},
+			{"id": "mussels_2", "type": "mussel_rock", "place": "rocky_coast", "point": [32.6, 3.6], "quantity": 5},
+			{"id": "flint_1", "type": "sharp_flint", "place": "rocky_coast", "point": [24.5, -5]},
+			{"id": "stone_2", "type": "round_stone", "place": "rocky_coast", "point": [22, 6]},
+			{"id": "stone_3", "type": "round_stone", "place": "rocky_coast", "point": [27.5, 0.5]},
+			{"id": "flat_stone_2", "type": "flat_stone", "place": "rocky_coast", "point": [17.5, 4.5]},
+			{"id": "crab_1", "type": "crab", "place": "rocky_coast", "point": [27.1, 8.4], "actor": "crab_scavenger", "mode": "idle"},
+			{"id": "crab_2", "type": "crab", "place": "rocky_coast", "point": [30.6, 12.2], "actor": "crab_scavenger", "mode": "idle"},
+			{"id": "shell_bowl_1", "type": "shell_bowl", "place": "rocky_coast", "point": [25, 14.5], "quantity": 0},
+			{"id": "puddle_1", "type": "rain_puddle", "place": "rocky_coast", "point": [19.5, -3.5], "quantity": 2},
+			{"id": "coin_1", "type": "old_coin", "place": "rocky_coast", "point": [23, 10.5]},
+			{"id": "driftwood_2", "type": "driftwood", "place": "rocky_coast", "point": [22, 14.5]},
+			{"id": "cave_mouth_1", "type": "cave_mouth", "place": "cave_mouth", "point": [13.5, -23.5]},
+			{"id": "mirror_1", "type": "broken_mirror", "place": "cave_mouth", "point": [17, -19.5]},
+			{"id": "stone_4", "type": "round_stone", "place": "cave_mouth", "point": [10.5, -18.5]},
+			{"id": "pipe_1", "type": "pipe_salvage", "place": "cave_mouth", "point": [16.5, -16.5]}
+		]
+	}
+}

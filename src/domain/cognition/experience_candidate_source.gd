@@ -396,12 +396,15 @@ func _all_in(bindings, kept: Dictionary) -> bool:
 
 
 ## need id -> how sure he is of where to answer it: 1 with a thing at hand that
-## relieves it, at once or one step later.
-func known_answers() -> Dictionary:
+## relieves it, at once or one step later. One that promises less than `hoped`, the
+## share of a need that a look elsewhere may relieve, counts only for that much of an
+## answer: a last sip does not end the search for water.
+func known_answers(hoped: float) -> Dictionary:
 	var believed = _believed()
 	var result := {}
 	for found in _relievers(_planner.at_hand(believed), believed, Evaluator.new(believed, _self_state, _actor_role, _content.composition)):
-		result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]))
+		var enough := minf(1.0, found[1] / maxf(hoped * _drives.pressure(found[0]), 0.0001))
+		result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]) * enough)
 	return result
 
 

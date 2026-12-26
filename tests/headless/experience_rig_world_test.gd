@@ -33,7 +33,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	var pack: Dictionary = ContentPackLoader.read(PACK)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	pack.scenario.placements = pack.scenario.placements.filter(func(placed): return KEPT.has(placed.id))
 	for placed in pack.scenario.placements:

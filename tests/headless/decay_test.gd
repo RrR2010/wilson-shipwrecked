@@ -79,7 +79,7 @@ func _only_the_food_goes() -> void:
 	advance(run, 20)
 	advance(copy, 20)
 	expect(JSON.stringify(saved(run)) == JSON.stringify(saved(copy)), "and a load goes on the same")
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ISLAND))
+	var pack: Dictionary = ContentPackLoader.read(ISLAND)
 	for type in ["coconut_half", "drained_half", "dry_coconut_half"]:
 		var island = start(pack.duplicate(true), {"c": type})
 		if island == null:
@@ -178,7 +178,7 @@ func _what_it_becomes_keeps_what_it_can() -> void:
 
 
 func _the_island_coconut_dries() -> void:
-	var pack = JSON.parse_string(FileAccess.get_file_as_string(ISLAND))
+	var pack = ContentPackLoader.read(ISLAND)
 	var content = load_pack(pack)
 	expect(content.ok, "the island loads: %s" % [content.diagnostics])
 	if not content.ok:

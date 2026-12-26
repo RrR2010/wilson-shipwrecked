@@ -53,7 +53,7 @@ func _run() -> void:
 	var stale: float = _worth(rig, coconut)
 	_check(stale > 0.0 and stale < fresh, "what he half remembers draws him less, and still does: %s / %s" % [stale, fresh])
 	_check(rig.composition.source.firmness_of(_thing(&"palm_1")) == 1.0, "a landmark stays")
-	_check(rig.composition.source.known_answers().get(&"hunger", 0.0) < 1.0, "so he doubts where to eat")
+	_check(rig.composition.source.known_answers(ExploreCandidateSource.HOPE).get(&"hunger", 0.0) < 1.0, "so he doubts where to eat")
 
 	# What is in view does not age.
 	var near = _rig()

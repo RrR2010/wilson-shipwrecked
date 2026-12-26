@@ -27,7 +27,7 @@ func _init() -> void:
 		push_error("Usage: -- <content pack path>")
 		quit(1)
 		return
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0]))
+	var pack: Dictionary = ContentPackLoader.read(args[0])
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	var layout = ScenarioLayoutLoader.new().load_json(JSON.stringify(pack))

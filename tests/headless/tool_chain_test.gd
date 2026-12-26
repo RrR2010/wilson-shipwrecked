@@ -175,7 +175,7 @@ func _source(rig, turn):
 
 ## The study island after one look around.
 func _rig(without: Array = []):
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	var pack: Dictionary = ContentPackLoader.read(PACK)
 	pack.scenario.placements = pack.scenario.placements.filter(func(placed): return not without.has(placed.type))
 	var text := JSON.stringify(pack)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]

@@ -1,7 +1,28 @@
 {
 	"object_models": {
-		"crate": "res://assets/models/props/wreck_crate.glb",
-		"sea_chest": "res://assets/models/props/salvage_chest.glb"
+		"crate": "res://assets/models/drafts/crate/crate.glb",
+		"sea_chest": "res://assets/models/props/salvage_chest.glb",
+		"green_coconut": "res://assets/models/drafts/coconut/green_coconut_a.glb",
+		"dry_coconut": "res://assets/models/drafts/coconut/dry_coconut_a.glb",
+		"coconut_half": "res://assets/models/drafts/coconut/coconut_half_a.glb",
+		"dry_coconut_half": "res://assets/models/drafts/coconut/dry_coconut_half_a.glb",
+		"husk_cup": "res://assets/models/drafts/coconut/husk_cup_a.glb",
+		"coconut_palm": "res://assets/models/drafts/coconut/coconut_palm_a.glb",
+		"big_palm": "res://assets/models/drafts/coconut/coconut_palm_c.glb",
+		"frond_palm": "res://assets/models/drafts/coconut/frond_palm_a.glb",
+		"young_palm": "res://assets/models/drafts/coconut/young_palm_a.glb",
+		"palm_frond": "res://assets/models/drafts/coconut/palm_frond_a.glb",
+		"palm_heart": "res://assets/models/drafts/coconut/palm_heart_a.glb",
+		"thatch_bundle": "res://assets/models/drafts/coconut/thatch_bundle_a.glb",
+		"mussel_rock": "res://assets/models/drafts/rocks/mussel_rock_a.glb",
+		"flat_stone": "res://assets/models/drafts/rocks/flat_stone_a.glb",
+		"round_stone": "res://assets/models/drafts/rocks/pebble_a.glb",
+		"sharp_flint": "res://assets/models/drafts/rocks/flint_flake_a.glb",
+		"bottle": "res://assets/models/drafts/crate/bottle.glb",
+		"plank": "res://assets/models/drafts/crate/plank.glb",
+		"stake": "res://assets/models/drafts/crate/stake.glb",
+		"torn_map": "res://assets/models/drafts/crate/torn_map.glb",
+		"hatchet": "res://assets/models/drafts/wood_tools/hatchet.glb"
 	},
 	"intent": {
 		"store": "store",

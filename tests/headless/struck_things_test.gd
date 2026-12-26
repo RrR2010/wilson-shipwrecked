@@ -18,7 +18,7 @@ func _run() -> void:
 
 
 func _struck(objects: Array, target: String, others: Dictionary = {}, inside: String = ""):
-	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ISLAND))
+	var pack: Dictionary = ContentPackLoader.read(ISLAND)
 	pack["entities"].append_array(objects)
 	for record in pack["entities"]:
 		if record["id"] == "bottle":

@@ -1,0 +1,47 @@
+{
+	"panel": {
+		"pause": "Pausa", "follow": "Seguir", "everything": "Ilha toda", "why": "Por quê?", "idle": "À toa",
+		"others": "Também pensou em:", "condition": "Saúde {value}%"
+	},
+	"weather": {"clear": "Tempo aberto", "rain": "Chuva", "storm": "Tempestade", "drought": "Seca"},
+	"needs": {"hunger": "fome", "thirst": "sede", "energy": "cansaço", "comfort": "desconforto", "stimulation": "tédio"},
+	"emotions": {"fear": "medo", "anger": "raiva", "frustration": "frustração", "joy": "alegria", "sadness": "tristeza", "longing": "saudade", "confusion": "confusão"},
+	"places": {"beach": "Praia da Chegada", "grove": "Coqueiral", "spring_wood": "Mata da Nascente", "rocky_coast": "Costa das Pedras", "cave_mouth": "Boca da Gruta"},
+	"reasons": {
+		"bodily_need": "alivia o que o corpo pede",
+		"bodily_need:*": "alivia: {need}",
+		"boredom_relief": "espanta o tédio",
+		"curiosity": "curiosidade",
+		"curiosity:unknown": "quer saber o que acontece",
+		"liking": "gosta disso",
+		"liking:habit": "já é costume",
+		"liking:wanted": "estava com isso na cabeça",
+		"emotion": "por causa do que sente",
+		"emotion:*": "por causa do que sente: {emotion}",
+		"suggestion": "uma ideia que lhe veio",
+		"window": "é agora ou nunca",
+		"effort": "dá trabalho",
+		"danger": "pode dar errado"
+	},
+	"acts": {
+		"rest": "Descansar", "take": "Pegar", "drink": "Beber", "eat": "Comer", "strike": "Golpear", "tap": "Bater de leve", "talk_to": "Conversar",
+		"lick": "Lamber", "balance_on_head": "Equilibrar na cabeça", "shake": "Sacudir", "look_into": "Olhar dentro", "drape_on_head": "Pôr na cabeça",
+		"drive_in": "Fincar", "spread": "Estender", "lash": "Amarrar", "set_out": "Arrumar", "raise": "Erguer", "fix": "Firmar", "lay_first": "Forrar",
+		"lay_over": "Cobrir", "knot_first": "Dar o primeiro nó", "knot_on": "Dar um nó", "set_down": "Pôr no chão", "set_in": "Encaixar", "hang_first": "Pendurar",
+		"hang_on": "Pendurar", "chase": "Correr atrás", "shout_at": "Gritar", "shout_at_sky": "Gritar para o céu", "dance_at": "Dançar", "look_closer": "Olhar de perto",
+		"gaze_at": "Contemplar", "snatch": "Roubar", "nibble": "Mordiscar", "haft": "Encabar", "chop": "Cortar", "sit": "Sentar",
+		"go_look": "Explorar", "search_place": "Procurar", "idle": "À toa", "keep_away": "Manter distância", "work_on": "Trabalhar"
+	},
+	"things": {
+		"berry_bush": "arbusto de frutinhas", "mussel_rock": "pedra de mexilhões", "egg_nest": "ninho com ovos", "root_patch": "raízes", "mushroom": "cogumelo", "red_mushroom": "cogumelo vermelho",
+		"green_coconut": "coco verde", "dry_coconut": "coco seco", "coconut_half": "metade de coco", "drained_half": "metade de coco sem água", "dry_coconut_half": "metade de coco seco",
+		"spring": "nascente", "rain_puddle": "poça de chuva", "dew_leaf": "folha com orvalho", "shell_bowl": "concha funda", "husk_cup": "cuia de casca", "gourd": "cabaça", "bottle": "garrafa",
+		"crate": "caixote", "driftwood": "madeira de deriva", "plank": "tábua", "stake": "estaca", "pole": "vara", "fiber_vine": "cipó", "rope": "corda", "palm_frond": "folha de palmeira",
+		"thatch_bundle": "feixe de palha", "sailcloth": "pano de vela", "blanket_scrap": "trapo de cobertor", "flat_stone": "pedra chata", "round_stone": "pedra redonda", "buoy": "boia",
+		"ship_bell": "sino do navio", "broken_mirror": "espelho quebrado", "old_boot": "bota velha", "torn_map": "mapa rasgado", "old_hat": "chapéu velho", "pipe_salvage": "cano",
+		"old_coin": "moeda antiga", "leather_ball": "bola de couro", "conch": "búzio", "feather": "pena", "coconut_palm": "coqueiro", "frond_palm": "palmeira", "rotten_log": "tronco podre",
+		"old_stump": "toco velho", "tideline": "linha da maré", "shelter_site": "lugar do abrigo", "collector_site": "lugar do coletor de chuva", "bed_site": "lugar da cama", "rack_site": "lugar do varal",
+		"scarecrow_site": "lugar do espantalho", "ornament_site": "lugar do enfeite", "gull": "gaivota", "gerald": "Gerald", "crab": "caranguejo", "sharp_flint": "lasca de sílex", "hatchet": "machadinha",
+		"young_palm": "palmeira nova", "palm_heart": "palmito", "big_palm": "palmeira grande", "wreck_hull": "casco do navio", "cave_mouth": "boca da gruta", "tide_pool": "poça de maré", "sea_rock": "pedra do mar"
+	}
+}
