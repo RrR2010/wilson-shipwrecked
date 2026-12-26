@@ -37,7 +37,7 @@ Blender 5.2.1 LTS, run through the `bpy` module (Python). The `blender --backgro
 | Required anchors and sockets present | script | OK |
 | Hiding any PART_* leaves no hole | every mesh is closed on its own (same edge test) | OK |
 | No forbidden suffix or .001, nothing extra in the GLB | script on GLB JSON | OK |
-| Two halves of one colour remake the contour | script: flip 180 deg and compare rim vertices, max gap 0.0000 mm | OK |
+| Two halves of one colour remake the contour | script: rim of husk and pulp, _a vs _b vertex by vertex (green and dry), and husk rim flipped 180 deg; max gap 0.0000 mm; PART_PULP identical in _a and _b | OK |
 | 2 of 3 coconuts more than half visible from +Y | script, ray grid per coconut: coconut_palm_a 32 deg: 100%, 100%, 100%; coconut_palm_a 38 deg: 100%, 100%, 100%; coconut_palm_b 32 deg: 100%, 100%, 100%; coconut_palm_b 38 deg: 100%, 100%, 100%; coconut_palm_c 32 deg: 100%, 100%, 100%; coconut_palm_c 38 deg: 100%, 93%, 100% | OK |
 | Hung coconuts do not cross the trunk | script: mesh overlap, 0 crossing triangle pairs | OK |
 | Running the script twice gives the same geometry | two runs, GLB files compared byte by byte | OK |
@@ -49,6 +49,7 @@ Blender 5.2.1 LTS, run through the `bpy` module (Python). The `blender --backgro
 ## Choices
 - Dry coconuts reuse the green mesh of the same letter; dry halves reuse the half shell, with 36 mm pulp instead of 24 mm.
 - The cut is an 8 sided contour, tilted 7 degrees, identical on all four halves.
+- PART_PULP and PART_FILL_WATER have the same shape in _a and _b (0.229 m wide); only the husk below the rim varies.
 - Young palms use mat_wood, mat_leaf and mat_flesh (no second leaf tone, to stay at 3 materials).
 - The coconut ANCHOR_HIT is the highest point of the tilted cut line, on the +Y face.
 - Previews use EEVEE, Standard view transform; gray images are Rec.709 luminance.

@@ -262,19 +262,22 @@ def half(letter: str, dry: bool) -> list[Node]:
     pulp = 0.036 if dry else 0.024
     mid = ring(8, belly, belly_z, 0, rng=rng, jitter=0.02)
 
-    def inner(off: float, lift: float, bottom: float) -> list[list[Vector]]:
-        """Inner surface rings from rim to bottom, ``off`` metres inside the outer one."""
+    def inner(off: float, lift: float, bottom: float, shape: tuple[float, float, float] = HALF[letter]) -> list[list[Vector]]:
+        """Inner surface rings from rim to bottom, ``off`` metres inside the outer shell of ``shape``."""
+        base, belly, belly_z = shape
         return [ring(8, RIM_R - off, RIM_Z, 22.5, TILT), ring(8, belly - off, belly_z + lift, 45),
                 ring(8, max(base - off * 0.35, 0.03), bottom, 67.5)]
 
     husk = loft([ring(8, base, 0, -22.5), mid, ring(8, RIM_R, RIM_Z, 22.5, TILT), *inner(SHELL, 0.008, SHELL)],
                 ["mat_husk", "mat_husk", "mat_husk", "mat_husk_rim", "mat_husk_rim", "mat_husk_rim", "mat_husk_rim"])
-    # Pulp: outer face 1 mm inside the husk (no z-fighting), flat rim in the cut plane, inner face.
-    outer = inner(SHELL + 0.001, 0.009, SHELL + 0.001)
+    # Pulp: one shape for every letter (taken from the smaller husk "a", so it fits inside both), which makes
+    # the whole cut face and cavity identical between variants; only the husk below the rim differs.
+    core = HALF["a"]
+    outer = inner(SHELL + 0.001, 0.009, SHELL + 0.001, core)
     outer[0] = ring(8, RIM_R - SHELL, RIM_Z, 22.5, TILT)
     # Outer rings run bottom to rim, so each is rotated to keep the +22.5 degree twist of the inner ones.
     meat = loft([outer[2][-2:] + outer[2][:-2], outer[1][-1:] + outer[1][:-1], outer[0],
-                 *inner(SHELL + pulp, 0.008 + pulp * 0.6, SHELL + pulp)], ["mat_flesh"] * 7)
+                 *inner(SHELL + pulp, 0.008 + pulp * 0.6, SHELL + pulp, core)], ["mat_flesh"] * 7)
     nodes = [Node("body", husk), Node("PART_PULP", meat)]
     level = RIM_Z - 0.019
     if not dry:
@@ -753,18 +756,24 @@ def glb_report(path: Path) -> tuple[list[str], list[str], bool]:
 
 
 def mates() -> float:
-    """Largest gap between rim contours when any half is flipped 180 degrees onto another."""
-    rims = []
-    for name in (n for n in ASSETS if "coconut_half" in n):
-        husk = ASSETS[name]()[0].mesh
-        rims.append([p for p in husk.v if abs(p.z - RIM_Z - p.y * tan(radians(TILT))) < 1e-5
-                     and abs(Vector((p.x, p.y)).length - RIM_R) < 1e-5])
-    worst = 0.0
-    for a in rims:
-        for b in rims:
-            flipped = [Vector((p.x, -p.y, 2 * RIM_Z - p.z)) for p in b]
-            worst = max(worst, max(min((p - q).length for q in a) for p in flipped))
-            assert len(a) == len(b) == 8
+    """Largest rim mismatch in metres: _a against _b vertex by vertex, and any husk rim flipped onto another."""
+    worst, outer_rims = 0.0, []
+    cut = lambda mesh: sorted((p for p in mesh.v if abs(p.z - RIM_Z - p.y * tan(radians(TILT))) < 1e-5),
+                              key=lambda p: (round(p.x, 5), round(p.y, 5)))
+    for kind in ("coconut_half", "dry_coconut_half"):
+        first, second = ASSETS[f"{kind}_a"](), ASSETS[f"{kind}_b"]()
+        # Nodes 0 and 1 are the husk and the pulp: 8 outer + 8 inner rim vertices each.
+        for one, two in zip(first[:2], second[:2]):
+            ra, rb = cut(one.mesh), cut(two.mesh)
+            assert len(ra) == len(rb) == 16
+            worst = max(worst, max((p - q).length for p, q in zip(ra, rb)))
+        # The pulp as a whole must be the same mesh in both letters.
+        assert first[1].mesh.v == second[1].mesh.v and first[1].mesh.t == second[1].mesh.t
+        outer_rims += [[p for p in cut(n[0].mesh) if abs(Vector((p.x, p.y)).length - RIM_R) < 1e-5] for n in (first, second)]
+    for one in outer_rims:
+        for two in outer_rims:
+            flipped = [Vector((p.x, -p.y, 2 * RIM_Z - p.z)) for p in two]
+            worst = max(worst, max(min((p - q).length for q in one) for p in flipped))
     return worst
 
 
@@ -871,7 +880,7 @@ Blender {version}, run through the `bpy` module (Python). The `blender --backgro
 | Required anchors and sockets present | script | {anchors} |
 | Hiding any PART_* leaves no hole | every mesh is closed on its own (same edge test) | {closed_outward} |
 | No forbidden suffix or .001, nothing extra in the GLB | script on GLB JSON | {names_and_glb} |
-| Two halves of one colour remake the contour | script: flip 180 deg and compare rim vertices, max gap {gap:.4f} mm | OK |
+| Two halves of one colour remake the contour | script: rim of husk and pulp, _a vs _b vertex by vertex (green and dry), and husk rim flipped 180 deg; max gap {gap:.4f} mm; PART_PULP identical in _a and _b | OK |
 | 2 of 3 coconuts more than half visible from +Y | script, ray grid per coconut: {vis} | {vis_ok} |
 | Hung coconuts do not cross the trunk | script: mesh overlap, {hits} crossing triangle pairs | OK |
 | Running the script twice gives the same geometry | two runs, GLB files compared byte by byte | OK |
@@ -883,6 +892,7 @@ Blender {version}, run through the `bpy` module (Python). The `blender --backgro
 ## Choices
 - Dry coconuts reuse the green mesh of the same letter; dry halves reuse the half shell, with 36 mm pulp instead of 24 mm.
 - The cut is an 8 sided contour, tilted 7 degrees, identical on all four halves.
+- PART_PULP and PART_FILL_WATER have the same shape in _a and _b (0.229 m wide); only the husk below the rim varies.
 - Young palms use mat_wood, mat_leaf and mat_flesh (no second leaf tone, to stay at 3 materials).
 - The coconut ANCHOR_HIT is the highest point of the tilted cut line, on the +Y face.
 - Previews use EEVEE, Standard view transform; gray images are Rec.709 luminance.
