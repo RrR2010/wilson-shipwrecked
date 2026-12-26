@@ -49,7 +49,7 @@ def linear(code: str) -> tuple[float, float, float]:
 land.MATERIALS.update({key: (linear(code), rough) for key, code, rough in (
     ("mat_feather", "#E8553F", 0.8), ("mat_feather_blue", "#2468C8", 0.75), ("mat_feather_yellow", "#F7C22E", 0.7),
     ("mat_dark", "#211A18", 0.55), ("mat_eye", "#F7F3E6", 0.45), ("mat_feather:white", "#EEF0EA", 0.8),
-    ("mat_feather_gray", "#7F8E99", 0.8), ("mat_beak", "#EC9A14", 0.6), ("mat_shell:crab", "#D9482B", 0.6),
+    ("mat_feather_gray", "#7F8E99", 0.8), ("mat_beak", "#F2AE1F", 0.6), ("mat_shell:crab", "#D9482B", 0.6),
     ("mat_shell_light", "#F4A15D", 0.6))})
 
 
