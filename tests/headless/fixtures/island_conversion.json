@@ -48,7 +48,7 @@
 		{"object": "coconut_half", "capability": "floats", "kept": false, "reason": "new capability: light, or hollow and tight"},
 		{"object": "coconut_half", "capability": "liquid_container", "kept": false, "reason": "new capability: a hollow that keeps water in"},
 		{"object": "coconut_half", "capability": "receives_impact", "kept": true, "reason": "stiff and hollow or brittle, so it can be struck; never written"},
-		{"object": "drained_half", "capability": "edible", "kept": true, "reason": "the pulp inside is eaten; contents are not derived yet"},
+		{"object": "coconut_half", "capability": "edible", "kept": true, "reason": "its pulp is eaten once the water is drunk"},
 		{"object": "drained_half", "capability": "floats", "kept": false, "reason": "new capability: light, or hollow and tight"},
 		{"object": "drained_half", "capability": "liquid_container", "kept": false, "reason": "new capability: a hollow that keeps water in"},
 		{"object": "drained_half", "capability": "receives_impact", "kept": true, "reason": "stiff and hollow or brittle, so it can be struck; never written"},

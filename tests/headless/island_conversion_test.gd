@@ -41,8 +41,11 @@ func _run() -> void:
 	for definition in loaded.value.entity_definitions():
 		if definition.composition == null or definition.generated:
 			continue
-		converted += 1
 		var id := String(definition.id.value)
+		# An object added since was never converted.
+		if not fixture.before.has(id):
+			continue
+		converted += 1
 		var before: Array = fixture.before.get(id, [])
 		var derived: Array = definition.composition.capability_names().map(func(name): return String(name))
 		var now: Array = definition.describe().capabilities.map(func(key): return key.get_slice(":", 1))

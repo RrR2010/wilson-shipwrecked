@@ -171,3 +171,4 @@ refused_attempt_test
 perceived_bands_test
 island_conversion_test
 breaking_test
+decay_test

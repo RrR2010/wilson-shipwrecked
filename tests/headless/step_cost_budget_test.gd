@@ -18,6 +18,7 @@ const BUDGET := {
 	&"renewal_checks": 110,
 	&"sight_things": 18,
 	&"state_checks": 3,
+	&"state_updates": 3,
 }
 ## The same where it always rains, for what a dry run does not do.
 const RAIN := {"rain": 1.0}
