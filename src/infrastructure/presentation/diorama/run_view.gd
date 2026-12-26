@@ -47,6 +47,7 @@ static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 	var thought = composition.thoughts.current
 	var view := {
 		"seconds": composition.clock * run.STEP_SECONDS,
+		"affect": _affect(owners.emotions),
 		"weather": &"" if owners.environment == null else owners.environment.weather,
 		"things": things,
 		"way": way,
@@ -63,6 +64,15 @@ static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 		"events": _events(run, committed),
 	}
 	return view
+
+
+## emotion -> the strongest intensity of it now.
+static func _affect(emotions) -> Dictionary:
+	var result := {}
+	for state in [] if emotions == null else emotions.active():
+		var name := String(state.emotion)
+		result[name] = maxf(result.get(name, 0.0), state.intensity())
+	return result
 
 
 ## place id -> true for the places he believes he has been to. Only of these may
@@ -134,6 +144,9 @@ static func _doing(run, wilson) -> Dictionary:
 		return {
 			"act": String(state.action_definition.id.value),
 			"target": String(target.id.value) if target != null and target.kind == RuntimeWorldRef.Kind.ENTITY else "",
+			"elapsed": state.elapsed,
+			"duration": state.resolution_definition.duration,
+			"commit": state.resolution_definition.commit_fraction,
 		}
 	return {}
 

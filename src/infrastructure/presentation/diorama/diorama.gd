@@ -23,6 +23,7 @@ const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look
 const Ground = preload("res://src/infrastructure/presentation/diorama/diorama_ground.gd")
 const Things = preload("res://src/infrastructure/presentation/diorama/diorama_things.gd")
 const Figure = preload("res://src/infrastructure/presentation/diorama/diorama_figure.gd")
+const Wilson = preload("res://src/infrastructure/presentation/wilson/wilson_figure.gd")
 const Eye = preload("res://src/infrastructure/presentation/diorama/diorama_camera.gd")
 const Words = preload("res://src/infrastructure/presentation/diorama/diorama_words.gd")
 const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
@@ -39,6 +40,8 @@ const HEAD := Vector3(0, 1.95, 0)
 @export_file("*.json") var look_path: String
 @export_file("*.json") var words_path: String
 @export_file("*.json") var sound_path: String = "res://content/sound_look.json"
+## The model of him; empty, or a missing model, gives the figure of plain solids.
+@export_file("*.json") var figure_path: String = "res://content/wilson_look.json"
 @export var profile: StringName = &"explorer"
 @export var run_seed := 1
 
@@ -46,7 +49,10 @@ var run
 var eye := Eye.new()
 var speed := 1.0
 var things := Things.new()
-var figure := Figure.new()
+## A WilsonFigure, or a DioramaFigure without a model.
+var figure: Node3D
+## How far below a seat the figure stands to sit on it.
+var _seat_height := 0.36
 var ground := Ground.new()
 var panel := Overlay.new()
 var markers := Markers.new()
@@ -77,6 +83,8 @@ func _ready() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--seed="):
 			run_seed = int(argument.trim_prefix("--seed="))
+		elif argument == "--figure=solids":
+			figure_path = ""
 		elif argument.begins_with("--profile="):
 			profile = StringName(argument.trim_prefix("--profile="))
 	var failure := _start()
@@ -112,6 +120,11 @@ func _start() -> String:
 	_light()
 	add_child(ground)
 	ground.build(plan, look)
+	figure = Wilson.make(figure_path) if figure_path != "" else null
+	if figure == null:
+		figure = Figure.new()
+	else:
+		_seat_height = float(figure.cues.look["seat_height"])
 	add_child(figure)
 	add_child(things)
 	things.build(look, plan, figure.hands)
@@ -240,10 +253,13 @@ func _draw_between(share: float, delta: float) -> void:
 			heading = target - at
 		var seat = things.seat_of(busy.target) if pose == &"sit" else null
 		if seat != null:
-			stands = seat - Vector3(0, 0.36, 0)
+			stands = seat - Vector3(0, _seat_height, 0)
 			heading = Vector2.from_angle(PI * 0.5 - things.facing_of(busy.target))
 	var jump := figure.position.distance_to(stands)
 	figure.position = stands if jump > 4.0 or pace > 0.0 else figure.position.lerp(stands, 1.0 - exp(-9.0 * delta))
+	if figure.has_method(&"cue"):
+		var acted: String = busy.get("target", "") if busy.has("act") else view.doing.get("target", "")
+		figure.cue(_standing, view, _shown, _middle_of(acted))
 	figure.show_as(pose, heading, pace, delta * maxf(speed, 0.0))
 	eye.watched = figure.position + Vector3(0, 0.8, 0)
 	look.clear_view(eye.global_position if eye.is_inside_tree() else Vector3.UP, figure.position + Vector3(0, 0.9, 0), 0.0 if eye.wide else CLEARING)
@@ -258,6 +274,14 @@ func _draw_between(share: float, delta: float) -> void:
 		_footfalls = figure.footfalls
 		sound.footfall(Vector2(figure.position.x, figure.position.z))
 	sound.advance(delta, speed, eye.focus(), eye.height, eye.shown_turn())
+
+
+## Half way up what stands on the ground at `id`, or null.
+func _middle_of(id: String):
+	var thing = _standing.things.get(id)
+	if thing == null or thing.shows != RunView.GROUND:
+		return null
+	return _on_ground(thing.at) + Vector3(0, look.top_of(thing.kind, id.hash()) * 0.5, 0)
 
 
 ## [where, heading, speed] after `share` of a way.
