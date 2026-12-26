@@ -17,7 +17,10 @@ const ROUTES: Array[StringName] = [&"look", &"handle", &"open"]
 ## What becomes of the state when the thing becomes something else, or several.
 const COPY: StringName = &"copy"
 const RESET: StringName = &"reset"
-const ON_SPLIT: Array[StringName] = [COPY, RESET]
+## Pieces are as full as the whole was for what they can hold together: what one is
+## too small for is lost. Only for a state with a capacity.
+const SHARE: StringName = &"share"
+const ON_SPLIT: Array[StringName] = [COPY, RESET, SHARE]
 ## A number must fall this far below a band to leave it, so that it does not flicker.
 const BAND_SLACK := 0.03
 ## The number is kept to this step, so that a saved one reads back the same.
@@ -75,6 +78,8 @@ static func problem(record: Dictionary) -> String:
 		return "perceived_by must name at least one of %s" % [ROUTES]
 	if not (record["on_split"] is String) or not ON_SPLIT.has(StringName(record["on_split"])):
 		return "on_split must be one of %s" % [ON_SPLIT]
+	if StringName(record["on_split"]) == SHARE and (not record.has("capacity") or float(record["initial"]) != float(record["min"])):
+		return "on_split %s needs a capacity and an initial value of min" % SHARE
 	if not (record["changes_over_time"] is bool):
 		return "changes_over_time must be true or false"
 	if record.has("capacity") and not (record["capacity"] is String and TraitSchema.MATERIAL.get(StringName(record["capacity"])) is String):
@@ -113,6 +118,10 @@ func _init(record: Dictionary) -> void:
 
 func applies_to(facts: Dictionary) -> bool:
 	return _applies_when.holds(facts)
+
+
+func applies_when() -> TraitCondition:
+	return _applies_when
 
 
 func band_ids() -> Array:

@@ -93,6 +93,11 @@ func fits(facts: Dictionary) -> bool:
 	return _condition == null or _condition.holds(facts)
 
 
+## The checks that never change, or null when it asks only for a state.
+func condition():
+	return _condition
+
+
 ## Whether both could apply to one thing at one time, going by their states.
 func may_meet(other) -> bool:
 	for axis_id in state:

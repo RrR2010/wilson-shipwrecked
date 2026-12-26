@@ -77,6 +77,14 @@ const FERVOUR_KEYS: Array[String] = ["presence_belief", "presence_growth"]
 const TRAIT_KEYS: Array[String] = ["curiosity", "risk_tolerance", "independence"]
 
 const SCHEMA_VERSION := 1
+## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
+const SECTIONS: Array[String] = [
+	"actions", "actors", "assemblies", "composition", "dynamic_processes", "emotions",
+	"entities", "environmental_responses", "events", "exposures", "growth", "materials",
+	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
+	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
+	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
+]
 
 
 func load_json(json_text: String) -> MutationResult:
@@ -89,6 +97,9 @@ func load_json(json_text: String) -> MutationResult:
 func load_dictionary(pack: Dictionary) -> MutationResult:
 	if int(pack.get("schema_version", -1)) != SCHEMA_VERSION:
 		return MutationResult.failure(&"unsupported_content_schema", ["Expected content schema version %d" % SCHEMA_VERSION])
+	for key in pack:
+		if not SECTIONS.has(String(key)):
+			return _shape_failure("unknown section %s" % key)
 	var registry = ContentRegistry.new()
 	var result = _load_properties(pack.get("properties", []), registry)
 	if not result.ok: return result

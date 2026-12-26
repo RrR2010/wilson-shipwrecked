@@ -69,6 +69,8 @@ static func _check_problem(section: StringName, name: StringName, check: Variant
 			return "%s takes a min and a max" % label
 		if float(check.get("min", -INF)) > float(check.get("max", INF)):
 			return "%s has its min above its max" % label
+		if kind is String and (float(check.get("min", 0.0)) > 1.0 or float(check.get("max", 1.0)) < 0.0):
+			return "%s goes from 0 to 1" % label
 		return ""
 	for value in check if check is Array else [check]:
 		var fits := false
@@ -127,6 +129,32 @@ func holds(facts: Dictionary) -> bool:
 		elif value < check.min or value > check.max:
 			return false
 	return true
+
+
+## A form or material it names that the catalogue has not, or "".
+func unknown_name(catalogue) -> String:
+	for check in _checks:
+		if check.name != &"id" and check.name != &"family":
+			continue
+		var items: Array = catalogue.forms() if check.section == &"form" else catalogue.materials()
+		var names: Array = items.map(func(item):
+			if check.name == &"family":
+				return item.family
+			return item.id if check.section == &"form" else item.id.value)
+		for wanted in check.any:
+			if not names.has(wanted):
+				return "unknown %s %s %s" % [check.section, check.name, wanted]
+	return ""
+
+
+## Whether a part like this could be in some object where it holds. The object may
+## weigh more than the part alone.
+func could_hold(facts: Dictionary) -> bool:
+	var heaviest: Dictionary = facts.duplicate()
+	for check in _checks:
+		if check.name == &"weight" and check.any == null and facts[&"derived"][&"weight"] < check.min:
+			heaviest[&"derived"] = facts[&"derived"].merged({&"weight": check.min}, true)
+	return holds(heaviest)
 
 
 ## How many things it asks: the more, the more specific.

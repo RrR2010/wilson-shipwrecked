@@ -19,6 +19,19 @@ static func validate(registry) -> MutationResult:
 				return _failure("event %s: %s" % [event.id.value, problem])
 	if catalogue == null:
 		return MutationResult.success(&"composition_valid")
+	var weather: Dictionary = catalogue.weather_conditions.duplicate()
+	for definition in registry.weather_definitions():
+		for condition in definition.conditions:
+			weather[StringName(condition)] = true
+	var protections: Dictionary = catalogue.protections.duplicate()
+	for rule in registry.protection_rule_definitions():
+		protections[rule.exposure_kind] = true
+	for stimulus in catalogue.stimuli():
+		for condition in stimulus.conditions:
+			if not weather.has(condition.condition_id):
+				return _failure("stimulus %s: unknown weather condition %s" % [stimulus.id, condition.condition_id])
+		if stimulus.protection != &"" and not protections.has(stimulus.protection):
+			return _failure("stimulus %s: unknown protection %s" % [stimulus.id, stimulus.protection])
 	for affordance in catalogue.affordances():
 		if registry.get_property_definition(DomainId.property(affordance.id)) != null:
 			return _failure("affordance %s has the name of a property" % affordance.id)

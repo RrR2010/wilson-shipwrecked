@@ -25,6 +25,14 @@ const EventDefinition = preload("res://src/domain/content/event_definition.gd")
 const CORE_PATH := "res://content/core_composition.json"
 const MATERIALS := "materials"
 const USES_CORE := "uses_core"
+## Lists of names the stimuli may use though the pack itself has no such weather or
+## protection rule.
+const NAMES: Array[String] = ["weather_conditions", "protections"]
+## The fields of an object of parts.
+const OBJECT_KEYS: Array[String] = [
+	"id", "parts", "landmark", "categories", "remove_categories", "replace_categories", "capabilities", "remove_capabilities",
+	"replace_capabilities", "perceivable", "remove_perceivable", "replace_perceivable", "base_properties", "add_properties", "subtract_properties",
+]
 const DEFINITIONS := {
 	Catalogue.FORMS: FormDefinition, Catalogue.STIMULI: StimulusDefinition, Catalogue.AXES: StateAxisDefinition,
 	Catalogue.AFFORDANCES: AffordanceDefinition, Catalogue.EFFECTS: EffectDefinition, Catalogue.RULES: RuleDefinition,
@@ -42,10 +50,14 @@ func load_vocabulary(section, registry) -> MutationResult:
 	if not (section is Dictionary):
 		return _failure("composition must be a Dictionary")
 	for key in section:
-		if String(key) != USES_CORE and String(key) != MATERIALS and not Catalogue.FAMILIES.has(StringName(key)):
+		if String(key) != USES_CORE and String(key) != MATERIALS and not NAMES.has(String(key)) and not Catalogue.FAMILIES.has(StringName(key)):
 			return _failure("composition has unknown section %s" % key)
 		if String(key) == USES_CORE and not (section[key] is bool):
 			return _failure("uses_core must be true or false")
+		if NAMES.has(String(key)):
+			if not (section[key] is Array and section[key].all(func(name): return TraitSchema.is_name(name))):
+				return _failure("composition %s must be a list of names" % key)
+			continue
 		if String(key) != USES_CORE and not (section[key] is Array and section[key].all(func(record): return record is Dictionary)):
 			return _failure("composition %s must be a list of records" % key)
 	var core := {}
@@ -55,6 +67,9 @@ func load_vocabulary(section, registry) -> MutationResult:
 	for family in Catalogue.FAMILIES + [StringName(MATERIALS)]:
 		_section[family] = core.get(String(family), []) + section.get(String(family), [])
 	var catalogue = Catalogue.new()
+	for key in NAMES:
+		for name in core.get(key, []) + section.get(key, []):
+			catalogue.get(key)[StringName(name)] = true
 	for family in Catalogue.FAMILIES:
 		for record in _section[family]:
 			var label := "%s %s" % [family, record.get("id")]
@@ -151,6 +166,9 @@ static func compose(entity_id, record: Dictionary, adjustment, registry) -> Muta
 	var label := "object %s" % entity_id.value
 	if registry.composition == null:
 		return _failure("%s has parts and the pack has no composition" % label)
+	for key in record:
+		if not OBJECT_KEYS.has(String(key)) and String(key) != "material":
+			return _failure("%s: unknown field %s" % [label, key])
 	if record.has("material"):
 		return _failure("%s: its parts say what it is made of, so it has no material of its own" % label)
 	var parts: Array = []
@@ -215,6 +233,8 @@ static func _read_parts(records, catalogue, parts: Array) -> String:
 			return "unknown size %s" % record["size"]
 		if record.has("function") and not ObjectPart.FUNCTIONS.has(StringName(str(record["function"]))):
 			return "unknown function %s" % record["function"]
+		if record.has("closed") and (not (record["closed"] is bool) or not form.is_hollow()):
+			return "part %s: closed is true or false, and only for a hollow form" % record["role"]
 		if not form.admits(ObjectComposition.material_facts(material)):
 			return "%s cannot take the form %s" % [record["material"], record["form"]]
 		parts.append(ObjectPart.new(record, form, material))

@@ -541,9 +541,9 @@ What a thing can do follows from what it is made of and how it is shaped. No cod
 |---|---|---|
 | `forms` | the shape: numbers and marks of `TraitSchema.FORM`, and the materials it can be made of | every form trait |
 | `materials` | the substance: numbers and marks of `TraitSchema.MATERIAL`, and its family | every material trait |
-| `axes` | a state as a number with named bands, which things have it, what a band sets off, whether halves copy or reset it | bounds, first value, at least two bands |
+| `axes` | a state as a number with named bands, which things have it, what a band sets off, whether pieces `share`, `copy` or `reset` it | bounds, first value, at least two bands |
 | `affordances` | a capability by the traits that give it, how good at it a thing is, how it is perceived, and which bands take it away | a condition |
-| `stimuli` | what can reach a thing: by contact or exposure, once or for as long as it lasts, in which weather, and what protects from it | channel and unit |
+| `stimuli` | what can reach a thing: by contact or exposure, once or for as long as it lasts, in which weather, what protects from it, and the share that reaches what is in a closed thing | channel and unit |
 | `effects` | one operation with bounded parameters, the event it shows as, and the stimuli it sends on | operation |
 | `rules` | stimulus + receiver (and its state) → effects | all three |
 
@@ -552,7 +552,10 @@ What a thing can do follows from what it is made of and how it is shaped. No cod
 - **Strength against toughness.** A blow tells for certain when it is 0.1 or more above what the receiver bears (`InteractionReactor.CHANCE_MARGIN`), never when it is 0.1 or more below, and is a keyed draw in between.
 - **Bands.** A band is entered at its lower edge and left 0.03 below it (`StateAxisDefinition.BAND_SLACK`), so a value on the edge does not flicker. Only a new band is a change of the thing: it is perceived, remembered and invalidates what depends on it; the number alone is not.
 - **Seen, not known.** Wilson believes the band he perceives, as the middle of it. A state at rest is not claimed; a claim is withdrawn when he sees the thing at rest again.
-- **Refused at load, with the record and the reason:** unknown fields and names, missing traits, values out of bounds, a form in a material it cannot have, chains of effects that feed themselves, a second writer of a state (weather response, process, growth), and operations nothing carries out yet.
+- **Amounts.** What a thing holds of a state with a `capacity` is how full it is times that capacity (its trait times its volume). With `on_split: share`, pieces of a transformed thing are equally full and together hold what the whole held; what they are too small for is lost.
+- **Open and closed.** A hollow part is open unless the object says `"closed": true`, which reads as having no mouth: it holds no liquid to pour and shuts in what is in it. Closing as a state is not built.
+- **Weather conditions and protections** a stimulus names must be listed in `weather_conditions` or `protections`, or come from the pack's own weather or protection rules.
+- **Refused at load, with the record and the reason:** unknown sections, fields and names (also of a form or material in a condition), a rule whose receiver nothing can be, missing traits, values out of bounds, a form in a material it cannot have, chains of effects that feed themselves, a second writer of a state (weather response, process, growth), and operations nothing carries out yet.
 
 Operations carried out: `change_state`, `transfer`, `emit`, `remove`. Declared and refused in rules until they are built: `relate`, `unrelate`, `split`, `become`, `create`, `move` (`EffectDefinition.OPERATIONS`). Stimuli by area (smell, sound) load but nothing delivers them yet.
 

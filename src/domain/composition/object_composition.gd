@@ -39,7 +39,7 @@ func _init(p_parts: Array, catalogue) -> void:
 		var best := 0.0
 		for part in parts:
 			if part.is_free():
-				best = maxf(best, affordance.quality_for(facts_of(part.form, part.material, part.size, weight), part.size))
+				best = maxf(best, affordance.quality_for(facts_of(part.form, part.material, part.size, weight, part.closed), part.size))
 		if best > 0.0:
 			_qualities[affordance.id] = best
 	var exposed: Array = parts.filter(func(part): return part.is_exposed())
@@ -47,7 +47,7 @@ func _init(p_parts: Array, catalogue) -> void:
 		var held := 0.0
 		var applies := false
 		for part in exposed:
-			if axis.applies_to(facts_of(part.form, part.material, part.size, weight)):
+			if axis.applies_to(facts_of(part.form, part.material, part.size, weight, part.closed)):
 				applies = true
 				held += part.volume() * (1.0 if axis.capacity_trait == &"" else part.material.traits[axis.capacity_trait])
 		if applies:
@@ -58,7 +58,7 @@ func _init(p_parts: Array, catalogue) -> void:
 			if affordance.blocked_by.has(axis.id):
 				_blocks.get_or_add(affordance.id, {})[axis] = affordance.blocked_by[axis.id]
 	for rule in catalogue.rules():
-		_react(rule, exposed.filter(func(part): return rule.fits(facts_of(part.form, part.material, part.size, weight))), catalogue)
+		_react(rule, exposed.filter(func(part): return rule.fits(facts_of(part.form, part.material, part.size, weight, part.closed))), catalogue)
 	for stimulus_id in reactions:
 		reactions[stimulus_id].sort_custom(func(a, b):
 			return a.rule.specificity > b.rule.specificity if a.rule.specificity != b.rule.specificity else String(a.rule.id) < String(b.rule.id))
@@ -66,11 +66,11 @@ func _init(p_parts: Array, catalogue) -> void:
 
 ## What a condition can ask of a part. `whole_weight` is that of the object it is in:
 ## a blade is lifted with its handle.
-static func facts_of(form, material, size: StringName, whole_weight: float) -> Dictionary:
+static func facts_of(form, material, size: StringName, whole_weight: float, closed := false) -> Dictionary:
 	var volume: float = TraitSchema.VOLUMES[size]
 	var bend: float = material.traits[&"flexibility"] * (THICK_BEND + (1.0 - THICK_BEND) * form.traits[&"thinness"])
 	return {
-		&"form": form.traits.merged({&"id": form.id, &"family": form.family}),
+		&"form": form.traits.merged({&"id": form.id, &"family": form.family}).merged({&"mouth": &"none"} if closed else {}, true),
 		&"material": material_facts(material),
 		&"size": {&"rank": float(TraitSchema.SIZES.find(size))},
 		&"derived": {
@@ -106,6 +106,11 @@ func quality_of(capability_name: StringName) -> float:
 
 func has_axis(axis) -> bool:
 	return _capacities.has(axis.id)
+
+
+## Whether what is in it is shut in.
+func is_closed() -> bool:
+	return parts.any(func(part): return part.is_exposed() and part.closed)
 
 
 ## How much the thing holds when the state is full.

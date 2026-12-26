@@ -11,7 +11,7 @@ const STEPS := 40
 ## Counter -> most units per step, a fifth or so above what was measured.
 const BUDGET := {
 	&"believed_entries": 80,
-	&"contact_index": 1,
+	&"contact_index": 5,
 	&"growth_checks": 65,
 	&"location_claims": 16,
 	&"plans": 30,

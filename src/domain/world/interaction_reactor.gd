@@ -52,7 +52,7 @@ var _changes = null
 var _known_kinds := -1
 var _known_relations := -1
 ## subject key -> each composed active thing: {entity, subject, composition, order: its
-## place among all, covered: out of the weather, touching: keys of what it is in contact with, in order,
+## place among all, closed_in: shut in something, touching: keys of what it is in contact with, in order,
 ## partners: of those, the later ones that may share a state with it}.
 var _things: Dictionary = {}
 ## Group -> its things that have a state, in order.
@@ -236,33 +236,33 @@ func _advance_group(index: int) -> void:
 		return
 	for thing in _groups[index]:
 		WorkMeter.add(&"state_checks")
-		if not thing.covered:
-			_expose(thing.entity, thing.subject, thing.composition, owed.doses)
+		_expose(thing, owed.doses)
 		for other in thing.partners:
 			_even_out(thing, other, owed.elapsed)
 
 
-func _expose(entity, subject, composition, doses: Dictionary) -> void:
+func _expose(thing: Dictionary, doses: Dictionary) -> void:
 	var by_axis := {}
 	for stimulus in _exposures:
-		if not doses.has(stimulus.id):
+		var share: float = stimulus.into_closed if thing.closed_in else 1.0
+		if not doses.has(stimulus.id) or share == 0.0:
 			continue
-		for reaction in _applying(composition, stimulus.id, entity):
+		for reaction in _applying(thing.composition, stimulus.id, thing.entity):
 			for use in reaction.effects:
-				var amount: float = float(use.values[&"amount"]) * doses[stimulus.id]
+				var amount: float = float(use.values[&"amount"]) * doses[stimulus.id] * share
 				if by_axis.has(use.axis):
 					by_axis[use.axis].append([amount, stimulus])
 				else:
 					by_axis[use.axis] = [[amount, stimulus]]
 	for axis in by_axis:
-		var now: float = axis.number_in(entity)
+		var now: float = axis.number_in(thing.entity)
 		if RecomputeShortcuts.enabled and _is_at_its_end(axis, now, by_axis[axis]):
 			continue
 		WorkMeter.add(&"state_updates")
 		var total := 0.0
 		for push in by_axis[axis]:
-			total += push[0] * _reaching(subject, push[1])
-		_change(subject, axis, now + total)
+			total += push[0] * _reaching(thing.subject, push[1])
+		_change(thing.subject, axis, now + total)
 
 
 ## At the end of its range and pushed further, nothing can come of it.
@@ -327,6 +327,7 @@ func _refresh_index() -> void:
 
 
 func _index_things() -> void:
+	WorkMeter.add(&"contact_index", _entities.entities().size())
 	_things = {}
 	_groups = []
 	for index in StimulusStore.SLOW_GROUPS:
@@ -336,21 +337,35 @@ func _index_things() -> void:
 		if composition == null or entity.lifecycle != entity.Lifecycle.ACTIVE:
 			continue
 		var subject = RuntimeWorldRef.entity(entity.id)
-		var thing := {"entity": entity, "subject": subject, "composition": composition, "order": subject.sort_key(), "covered": false, "touching": [], "partners": []}
+		var thing := {"entity": entity, "subject": subject, "composition": composition, "order": subject.sort_key(), "closed_in": false, "touching": [], "partners": []}
 		_things[subject.key()] = thing
 		if not composition.axes.is_empty():
 			_groups[String(entity.id.value).hash() % StimulusStore.SLOW_GROUPS].append(thing)
 
 
+## An open thing keeps nothing off; what holds that one may. What is not described by
+## parts says nothing of its mouth, and counts as closed as it always did.
+func _is_closed_in(key: StringName, holders: Dictionary) -> bool:
+	var passed := {}
+	while holders.has(key) and not passed.has(key):
+		passed[key] = true
+		key = holders[key]
+		if not _things.has(key) or _things[key].composition.is_closed():
+			return true
+	return false
+
+
 func _index_contacts() -> void:
+	WorkMeter.add(&"contact_index", _things.size())
 	for thing in _things.values():
-		thing.covered = false
 		thing.touching = []
 		thing.partners = []
+	var holders := {}
 	for name in RelationTypes.with_trait(RelationType.CONCEALS):
 		for relation in _relations.find_relations(DomainId.relation_type(name)):
-			if _things.has(relation.subject.key()):
-				_things[relation.subject.key()].covered = true
+			holders[relation.subject.key()] = relation.object.key()
+	for key in _things:
+		_things[key].closed_in = _is_closed_in(key, holders)
 	for name in RelationTypes.with_trait(RelationType.TOUCHES):
 		for relation in _relations.find_relations(DomainId.relation_type(name)):
 			var one = _things.get(relation.subject.key())

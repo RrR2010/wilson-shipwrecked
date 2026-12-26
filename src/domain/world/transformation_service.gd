@@ -46,9 +46,10 @@ func find(subject, trigger: StringName):
 func apply(subject, definition, change_set):
 	var entity = _entities.get_entity(subject.id)
 	var held: Dictionary = entity.state_overrides()
+	var shares := _shares(entity, [definition.result_type] + definition.by_products.map(func(by_product): return by_product["result_type"]))
 	var stock: Variant = entity.quantity
 	var kept: Variant = _quantity(stock, definition.quantity_policy)
-	var result = _entities.transform(subject.id, definition.result_type, _overrides(held, definition.property_policies, definition.result_type), kept)
+	var result = _entities.transform(subject.id, definition.result_type, _overrides(held, definition.property_policies, definition.result_type, shares), kept)
 	if not result.ok:
 		return result
 	change_set.add(SemanticChange.type_change(subject))
@@ -56,7 +57,7 @@ func apply(subject, definition, change_set):
 	for by_product in definition.by_products:
 		var born = EntityInstance.new(
 			_entities.next_derived_id(subject.id, definition.id), by_product["result_type"], entity.place_id,
-			_overrides(held, by_product["property_policies"], by_product["result_type"]), _quantity(stock, by_product["quantity_policy"], kept)
+			_overrides(held, by_product["property_policies"], by_product["result_type"], shares), _quantity(stock, by_product["quantity_policy"], kept)
 		)
 		born.point = entity.point
 		var added = _entities.add_entity(born)
@@ -66,11 +67,37 @@ func apply(subject, definition, change_set):
 	return result
 
 
+## Axis -> {number, band} of every piece: what the whole held, shared by what each
+## can hold, so that all are equally full. What they cannot hold is lost.
+func _shares(entity, result_types: Array) -> Dictionary:
+	var result := {}
+	var whole = _content.get_entity_definition(entity.type_id).composition
+	for axis in [] if whole == null else whole.axes:
+		if axis.on_split != StateAxisDefinition.SHARE:
+			continue
+		var room := 0.0
+		for type_id in result_types:
+			var piece = _content.get_entity_definition(type_id).composition
+			if piece != null and piece.has_axis(axis):
+				room += piece.capacity_of(axis)
+		if room <= 0.0:
+			continue
+		var number: float = axis.kept(axis.min_value + (axis.number_in(entity) - axis.min_value) * whole.capacity_of(axis) / room)
+		result[axis] = {"number": number, "band": axis.band_after(axis.band_in(entity), number)}
+	return result
+
+
 ## State with no declared policy is not carried over. A state axis declares its own.
-func _overrides(held: Dictionary, policies: Dictionary, result_type) -> Dictionary:
+func _overrides(held: Dictionary, policies: Dictionary, result_type, shares: Dictionary) -> Dictionary:
 	var overrides: Dictionary = {}
 	var composition = _content.get_entity_definition(result_type).composition
 	for axis in [] if composition == null else composition.axes:
+		if shares.has(axis):
+			if shares[axis].number != axis.initial:
+				overrides[axis.property_id.key()] = shares[axis].number
+			if shares[axis].band != axis.resting_band():
+				overrides[axis.band_property_id.key()] = String(shares[axis].band)
+			continue
 		for property_id in [axis.property_id, axis.band_property_id]:
 			if axis.on_split == StateAxisDefinition.COPY and held.has(property_id.key()):
 				overrides[property_id.key()] = held[property_id.key()]

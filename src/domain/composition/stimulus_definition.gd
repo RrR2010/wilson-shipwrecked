@@ -7,7 +7,7 @@ extends "res://src/domain/content/content_definition.gd"
 const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
 const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
 
-const KEYS: Array[String] = ["id", "channel", "unit", "conditions", "protection"]
+const KEYS: Array[String] = ["id", "channel", "unit", "conditions", "protection", "into_closed"]
 ## Between things that touch; to whoever is in reach; to all that lies open.
 const CONTACT: StringName = &"contact"
 const AREA: StringName = &"area"
@@ -25,6 +25,8 @@ var unit: StringName
 var conditions: Array = []
 ## Of an exposure: the kind of protection that keeps it off (DOMAIN_ENVIRONMENTAL_PROTECTION.md).
 var protection: StringName
+## Of an exposure: the share of it, 0 to 1, that reaches what is in a closed thing.
+var into_closed := 0.0
 
 
 ## Why the record is no stimulus, or "".
@@ -36,6 +38,10 @@ static func problem(record: Dictionary) -> String:
 	var exposure: bool = StringName(record["channel"]) == EXPOSURE
 	if exposure != record.has("conditions") or (record.has("protection") and not exposure):
 		return "an exposure, and only one, has conditions and may have protection"
+	if exposure != record.has("into_closed"):
+		return "into_closed is missing" if exposure else "into_closed is only for an exposure"
+	if exposure and (not TraitSchema.is_number(record["into_closed"]) or float(record["into_closed"]) < 0.0 or float(record["into_closed"]) > 1.0):
+		return "into_closed must be a number from 0 to 1"
 	if exposure and StringName(record["unit"]) != PER_SECOND:
 		return "an exposure is %s" % PER_SECOND
 	if record.has("protection") and not TraitSchema.is_name(record["protection"]):
@@ -56,6 +62,7 @@ func _init(record: Dictionary) -> void:
 	channel = StringName(record["channel"])
 	unit = StringName(record["unit"])
 	protection = StringName(record.get("protection", ""))
+	into_closed = float(record.get("into_closed", 0.0))
 	for condition in record.get("conditions", []):
 		conditions.append(RenewalCondition.new(StringName(condition["condition"]), float(condition["without"]), float(condition["with"])))
 

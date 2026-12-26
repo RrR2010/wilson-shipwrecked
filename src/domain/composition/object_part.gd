@@ -6,7 +6,7 @@ extends RefCounted
 
 const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
 
-const KEYS: Array[String] = ["role", "form", "material", "size", "joined_to", "joins", "within", "function"]
+const KEYS: Array[String] = ["role", "form", "material", "size", "joined_to", "joins", "within", "function", "closed"]
 ## What a part may be for beyond its shape. Kept, and read by nothing yet.
 const FUNCTIONS: Array[StringName] = [&"inscription", &"mechanism"]
 
@@ -20,6 +20,9 @@ var joins: Array[StringName] = []
 ## The role it is enclosed by, out of reach of anything outside.
 var within: StringName
 var function: StringName
+## Its mouth is shut: nothing falls in and nothing can be poured in or out. Fixed by
+## the object until closing is a state.
+var closed := false
 
 
 func _init(record: Dictionary, p_form, p_material) -> void:
@@ -32,6 +35,7 @@ func _init(record: Dictionary, p_form, p_material) -> void:
 		joins.append(StringName(name))
 	within = StringName(record.get("within", ""))
 	function = StringName(record.get("function", ""))
+	closed = record.get("closed", false)
 
 
 func is_exposed() -> bool:

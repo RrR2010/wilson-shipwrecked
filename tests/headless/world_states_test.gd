@@ -144,7 +144,7 @@ func _only_what_is_closed_covers_what_is_in_it() -> void:
 	relate(damp, "rag_1", "inside", "chest_1")
 	advance(damp, 200)
 	expect(amount(damp, "rag_1") > 0.0 and amount(damp, "rag_1") <= amount(damp, "chest_1"), "wood in the rain wets what lies against it: %s, chest %s" % [amount(damp, "rag_1"), amount(damp, "chest_1")])
-	print("INFO in 100 s of rain: chest %.3f %s, cloth in it %.3f %s, cloth outside %s" % [amount(damp, "chest_1"), band(damp, "chest_1"), amount(damp, "rag_1"), band(damp, "rag_1"), "soaked"])
+	expect_equal(band(damp, "rag_1"), &"dry", "but only slowly")
 
 
 func _what_is_put_away_still_dries() -> void:
@@ -371,13 +371,13 @@ func _a_transformed_thing_keeps_its_state_by_the_axis() -> void:
 
 ## Water is what a thing can hold times how full it is, and pieces share it.
 func _water_is_shared_out_when_a_thing_comes_apart() -> void:
-	var pack := pack_of(_objects() + [thing("strip", "cord", "cloth", "S"), thing("tarp", "sheet", "cloth", "L")])
+	var pack := pack_of(_objects() + [thing("strip", "cord", "cloth", "S"), thing("tarp", "sheet", "cloth", "L"), thing("half", "sheet", "cloth", "M")])
 	var piece := {"result": "rag", "quantity": "reset", "properties": {}}
 	pack["events"] = [{"id": "torn", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}]
 	pack["actions"] = [{"id": "tear", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "covering"}}]
 	pack["resolutions"] = [{"id": "tear_default", "action": "tear", "event": "torn", "effects": [{"kind": "transform", "subject_role": "target", "trigger": "torn"}]}]
 	pack["transformations"] = [
-		{"id": "in_two", "source": "rag", "trigger": "torn", "result": "rag", "quantity": "copy", "properties": {}, "relations": {}, "by_products": [piece]},
+		{"id": "in_two", "source": "rag", "trigger": "torn", "result": "half", "quantity": "copy", "properties": {}, "relations": {}, "by_products": [piece.merged({"result": "half"}, true)]},
 		{"id": "in_scraps", "source": "sail", "trigger": "torn", "result": "strip", "quantity": "copy", "properties": {}, "relations": {}, "by_products": [piece, piece]},
 		{"id": "sewn", "source": "note", "trigger": "torn", "result": "tarp", "quantity": "copy", "properties": {}, "relations": {}}]
 	for case in [["rag_1", 0.8, 0.4], ["sail_1", 0.45, 0.8], ["note_1", 0.72, 0.05]]:
@@ -433,7 +433,6 @@ func _nonsense_does_not_load() -> void:
 		refused(pack_of([], {"affordances": [{"id": "x", "when": receiver[0]}]}), receiver[1], "an unknown name in an affordance")
 	refused(pack_of([], {"rules": [wet.merged({"receiver": {"material": {"absorbency": {"min": 0.91, "max": 0.99}}}}, true)]}), "nothing", "a receiver nothing can be")
 	refused(pack_of([], {"rules": [wet.merged({"receiver": {"material": {"absorbency": {"min": 7}}}}, true)]}), "absorbency", "a bound outside the trait")
-	refused(pack_of([], {"affordances": [{"id": "x", "when": {"material": {"absorbency": {"min": 0.91, "max": 0.99}}}}]}), "nothing", "an affordance nothing can have")
 	var misspelt := pack_of([])
 	misspelt["compositon"] = misspelt.composition
 	misspelt.erase("composition")

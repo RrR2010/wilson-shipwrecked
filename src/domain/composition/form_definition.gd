@@ -51,5 +51,9 @@ func admits(material_facts: Dictionary) -> bool:
 	return requires_material.is_empty() or requires_material.any(func(need): return need.holds({&"material": material_facts}))
 
 
+func is_hollow() -> bool:
+	return traits[&"cavity"] > HOLLOW
+
+
 func stable_key() -> String:
 	return String(id)

@@ -1,5 +1,7 @@
 {
 	"schema_version": 1,
+	"weather_conditions": ["rain", "dry"],
+	"protections": ["rain"],
 	"forms": [
 		{"id": "chunk", "family": "solid", "traits": {"axis": "compact", "thinness": 0.0, "flatness": 0.2, "roll": 0.2, "cavity": 0.0, "mouth": "none", "edge": 0.1, "point": 0.1, "gaps": 0.0}, "requires_material": {"granular": false}},
 		{"id": "block", "family": "solid", "traits": {"axis": "compact", "thinness": 0.0, "flatness": 1.0, "roll": 0.0, "cavity": 0.0, "mouth": "none", "edge": 0.0, "point": 0.0, "gaps": 0.0}, "requires_material": {"granular": false}},
@@ -51,7 +53,7 @@
 		{"id": "wax", "family": "other", "traits": {"density": 0.4, "hardness": 0.15, "toughness": 0.3, "flexibility": 0.3, "absorbency": 0.0, "watertight": 1.0, "breaks": "crumbles", "shine": 0.0}}
 	],
 	"state_axes": [
-		{"id": "moisture", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"absorbency": {"min": 0.05}}}, "capacity": "absorbency", "bands": [{"id": "dry", "from": 0}, {"id": "damp", "from": 0.3}, {"id": "soaked", "from": 0.8, "emits": [{"stimulus": "soaked_through", "strength": 1.0}]}], "perceived_by": ["look", "handle"], "on_split": "copy", "changes_over_time": true}
+		{"id": "moisture", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"absorbency": {"min": 0.05}}}, "capacity": "absorbency", "bands": [{"id": "dry", "from": 0}, {"id": "damp", "from": 0.3}, {"id": "soaked", "from": 0.8, "emits": [{"stimulus": "soaked_through", "strength": 1.0}]}], "perceived_by": ["look", "handle"], "on_split": "share", "changes_over_time": true}
 	],
 	"affordances": [
 		{"id": "graspable", "perceived_by": "look", "when": [{"form": {"axis": ["compact", "flat", "long"]}, "derived": {"weight": {"max": 4}}, "size": {"max": "M"}}, {"form": {"axis": ["compact", "flat", "long"], "thinness": {"min": 0.95}}, "derived": {"weight": {"max": 4}}}]},
@@ -70,12 +72,12 @@
 		{"id": "work_surface", "when": {"form": {"flatness": {"min": 0.8}}, "size": {"min": "M"}, "derived": {"rigid": true}}},
 		{"id": "stackable", "when": {"form": {"axis": ["compact", "flat"], "flatness": {"min": 0.8}}, "derived": {"rigid": true}}},
 		{"id": "rolls", "when": [{"form": {"roll": {"min": 0.6}}, "derived": {"rigid": true}}, {"form": {"roll": {"min": 0.6}}, "material": {"toughness": {"min": 0.8}}}]},
-		{"id": "floats", "when": [{"material": {"density": {"max": 0.4}}}, {"form": {"cavity": {"min": 0.4}, "mouth": ["wide", "narrow"], "gaps": {"max": 0.1}}, "material": {"watertight": {"min": 0.8}}}]},
+		{"id": "floats", "when": [{"material": {"density": {"max": 0.4}}}, {"form": {"cavity": {"min": 0.4}, "mouth": ["none", "wide", "narrow"], "gaps": {"max": 0.1}}, "material": {"watertight": {"min": 0.8}}}]},
 		{"id": "wearable", "when": {"form": {"cavity": {"min": 0.4}}, "size": "S", "derived": {"bend": {"min": 0.35}}}}
 	],
 	"stimuli": [
-		{"id": "rain_water", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 0, "with": 1}], "protection": "rain"},
-		{"id": "dry_air", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 1, "with": 0}, {"condition": "dry", "without": 1, "with": 2}]},
+		{"id": "rain_water", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 0, "with": 1}], "protection": "rain", "into_closed": 0},
+		{"id": "dry_air", "channel": "exposure", "unit": "per_second", "conditions": [{"condition": "rain", "without": 1, "with": 0}, {"condition": "dry", "without": 1, "with": 2}], "into_closed": 0.25},
 		{"id": "seeping", "channel": "contact", "unit": "per_second"},
 		{"id": "shaking_out", "channel": "contact", "unit": "once"},
 		{"id": "soaked_through", "channel": "contact", "unit": "once"}

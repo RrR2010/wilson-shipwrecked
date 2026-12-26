@@ -23,6 +23,10 @@ const FAMILIES: Array[StringName] = [FORMS, STIMULI, AXES, AFFORDANCES, EFFECTS,
 var _items: Dictionary = {}
 ## family -> definitions in id order
 var _sorted: Dictionary = {}
+## Names the weather and the protection rules of a pack may use for these stimuli,
+## whether or not this pack has them: {name: true}.
+var weather_conditions: Dictionary = {}
+var protections: Dictionary = {}
 ## MaterialDefinition with traits, by id name.
 var _materials: Dictionary = {}
 
@@ -115,7 +119,7 @@ func axis_of_property(property_id):
 	return null
 
 
-## Every form, material and size that can be one part, as facts.
+## Every form, material and size that can be one part, open and closed, as facts.
 func possible_parts() -> Array:
 	var result: Array = []
 	for form_definition in forms():
@@ -123,13 +127,17 @@ func possible_parts() -> Array:
 			if not form_definition.admits(ObjectComposition.material_facts(material_definition)):
 				continue
 			for size in TraitSchema.SIZES:
-				result.append({"form": form_definition, "material": material_definition, "size": size, "facts": ObjectComposition.facts_of(
-					form_definition, material_definition, size, ObjectComposition.lone_weight(form_definition, material_definition, size))})
+				for closed in ([false, true] if form_definition.is_hollow() else [false]):
+					result.append({"form": form_definition, "material": material_definition, "size": size, "facts": ObjectComposition.facts_of(
+						form_definition, material_definition, size, ObjectComposition.lone_weight(form_definition, material_definition, size), closed)})
 	return result
 
 
 ## What is wrong between the items, or "". Each item alone was checked before.
 func problem() -> String:
+	var unmet := _condition_problem()
+	if unmet != "":
+		return unmet
 	for affordance_definition in affordances():
 		var found := _band_problem(affordance_definition.blocked_by)
 		if found != "":
@@ -151,6 +159,32 @@ func problem() -> String:
 			return "rule %s: %s" % [rule.id, found]
 	var tie := _tie_problem()
 	return tie if tie != "" else _loop_problem()
+
+
+## A condition must name what there is, and something must be able to meet that of a
+## rule. An affordance or a state nothing has yet is only noticed (CompositionReport).
+func _condition_problem() -> String:
+	var asked: Array = []
+	for form_definition in forms():
+		for need in form_definition.requires_material:
+			asked.append(["form %s: requires_material" % form_definition.id, need, false])
+	for axis_definition in axes():
+		asked.append(["state %s: applies_when" % axis_definition.id, axis_definition.applies_when(), false])
+	for affordance_definition in affordances():
+		for way in affordance_definition.when:
+			asked.append(["affordance %s: when" % affordance_definition.id, way, false])
+	for rule in rules():
+		if rule.condition() != null:
+			asked.append(["rule %s: receiver" % rule.id, rule.condition(), true])
+	for item in asked:
+		var unknown: String = item[1].unknown_name(self)
+		if unknown != "":
+			return "%s: %s" % [item[0], unknown]
+	var possible := possible_parts()
+	for item in asked:
+		if item[2] and not possible.any(func(part): return item[1].could_hold(part.facts)):
+			return "%s: nothing can meet it, in any form, material and size" % item[0]
+	return ""
 
 
 func _band_problem(states: Dictionary) -> String:
