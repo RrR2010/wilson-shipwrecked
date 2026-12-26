@@ -66,6 +66,9 @@ func _the_file_names_clips_the_model_has(figure) -> void:
 		var timed: bool = pack.resolutions.any(func(resolution): return resolution.action == action.id)
 		if timed and action.id not in ["chase", "set_out", "snatch"]:
 			_expect(look["acts"].has(action.id), "the act %s has a clip of its own" % action.id)
+	for emotion in pack.emotions:
+		_expect(look["moments"].has(emotion.id), "%s shows as a moment" % emotion.id)
+		_expect(look["faces"].has(emotion.id), "%s has a face" % emotion.id)
 
 
 func _loops_are_set_on_import(figure) -> void:

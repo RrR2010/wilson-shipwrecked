@@ -41,6 +41,7 @@
 		"chop": {"clip": "strike", "contact": 1.0, "reach": true},
 		"drive_in": {"clip": "strike", "contact": 1.0, "reach": true},
 		"shake": {"clip": "shake", "contact": 0.75, "reach": true},
+		"kick": {"clip": "kick", "contact": 0.85},
 		"eat": {"clip": "eat", "contact": 1.0, "mouth_open": 0.7},
 		"nibble": {"clip": "eat", "contact": 1.0, "mouth_open": 0.45},
 		"lick": {"clip": "eat", "contact": 1.0, "mouth_open": 0.45},
@@ -71,6 +72,11 @@
 		"sadness": {"clip": "idle_low", "cycle": true},
 		"longing": {"clip": "idle_low", "cycle": true},
 		"serenity": {"clip": "idle_happy", "cycle": true},
+		"delight": {"clip": "cheer"},
+		"pride": {"clip": "cheer"},
+		"pain": {"clip": "frustrated"},
+		"sickness": {"clip": "nauseous"},
+		"embarrassment": {"clip": "idle_low", "cycle": true},
 		"look": {"clip": "look_closer"}
 	},
 	"events": {"felt_sick": {"clip": "nauseous", "mouth_o": 0.3}},
@@ -110,7 +116,12 @@
 		"anger": {"mouth_frown": 0.8, "brow_lift": -0.008, "brow_tilt": -20},
 		"frustration": {"mouth_frown": 0.7, "brow_lift": -0.006, "brow_tilt": -12},
 		"sadness": {"mouth_frown": 0.9, "brow_tilt": 20},
-		"longing": {"mouth_frown": 0.4, "brow_tilt": 16}
+		"longing": {"mouth_frown": 0.4, "brow_tilt": 16},
+		"delight": {"mouth_smile": 0.85, "mouth_open": 0.2, "brow_lift": 0.01},
+		"pride": {"mouth_smile": 0.8, "brow_lift": 0.008},
+		"pain": {"mouth_o": 0.4, "mouth_frown": 0.6, "brow_lift": -0.006, "brow_tilt": 14},
+		"sickness": {"mouth_frown": 0.7, "mouth_o": 0.3, "brow_tilt": 16},
+		"embarrassment": {"mouth_smile": 0.2, "mouth_frown": 0.3, "brow_tilt": 14}
 	},
 	"face_from": 0.2
 }
