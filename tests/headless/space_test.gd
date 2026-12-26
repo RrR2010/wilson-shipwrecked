@@ -92,8 +92,9 @@ func _test_effort_from_distance() -> void:
 	var rig = _rig()
 	var near := _effort(rig, &"coconut_1")
 	var far := _effort(rig, &"palm_1")
-	_check(is_equal_approx(near, 0.25 * 9.0 / 30.0), "9 m cost 9/30 of the effort term, got %f" % near)
-	_check(is_equal_approx(far, 0.25), "beyond 30 m costs the whole term, got %f" % far)
+	# The full walk is this island's 56 m.
+	_check(is_equal_approx(near, 0.25 * 9.0 / 56.0), "9 m cost 9/56 of the effort term, got %f" % near)
+	_check(is_equal_approx(far, 0.25 * Vector2(30, -3).length() / 56.0), "a farther walk still costs more, got %f" % far)
 
 
 func _effort(rig, id: StringName) -> float:

@@ -19,6 +19,9 @@ const MAX_PLACE_DEPTH := 8
 ## A believed capability that makes a thing worth looking into.
 const CONTAINER_TAG := &"container"
 const BELIEVED := 0.5
+## GUARDS_AND_CALIBRATION.md §11.15: how sure he stays of where he saw a thing.
+const HALF_AGE_SECONDS := 600.0
+const FIRMNESS_FLOOR := 0.4
 
 var _beliefs
 
@@ -38,6 +41,15 @@ func query_last_seen(subject) -> Dictionary:
 		"age": entry.observed_age,
 		"searched": entry.searched.duplicate(),
 	}
+
+
+## 1 for a thing in view, falling with the time since he saw it toward
+## FIRMNESS_FLOOR: it weighs less, it is never forgotten by time.
+func firmness(subject) -> float:
+	var entry = _beliefs.location_entry(subject)
+	if entry == null:
+		return 1.0
+	return FIRMNESS_FLOOR + (1.0 - FIRMNESS_FLOOR) * HALF_AGE_SECONDS / (HALF_AGE_SECONDS + entry.observed_age)
 
 
 ## KNOWN -> MISSING when the remembered location was covered and the subject was not

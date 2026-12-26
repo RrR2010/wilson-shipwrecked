@@ -1114,7 +1114,7 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("profiles must be an Array")
 	for record in records:
 		if not (record is Dictionary) or not record.has_all(PROFILE_KEYS) \
-				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key)) and String(key) != "knowledge"):
+				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key)) and String(key) != "knowledge" and String(key) != "need_curves"):
 			return _shape_failure("profile requires exactly: %s" % ", ".join(PROFILE_KEYS))
 		for trait_name in TRAIT_KEYS:
 			var value = record[trait_name]
@@ -1135,10 +1135,13 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 		var knowledge = KnowledgeRecordLoader.load_records(record.get("knowledge", []))
 		if not knowledge.ok:
 			return _shape_failure("profile %s" % knowledge.diagnostics[0])
+		var curves = record.get("need_curves", {})
+		if not (curves is Dictionary) or not curves.values().all(func(value): return NeedDefinition.valid_exponent(value)):
+			return _shape_failure("profile need_curves must map needs to exponents from 0.5 to 4")
 		var result = registry.register_wilson_profile_definition(WilsonProfileDefinition.new(
 			StringName(record["id"]), float(record["curiosity"]), float(record["risk_tolerance"]),
 			float(record["independence"]), _strings(pros.value), _strings(cons.value),
-			float(start), float(growth), knowledge.value
+			float(start), float(growth), knowledge.value, curves
 		))
 		if not result.ok: return result
 	return MutationResult.success(&"content_profiles_loaded")

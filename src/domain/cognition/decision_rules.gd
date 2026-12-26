@@ -7,6 +7,8 @@ extends RefCounted
 ## (terms, rungs) is a code change; content only supplies inputs.
 
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const NeedSet = preload("res://src/domain/content/need_set.gd")
+const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 
 enum Term { BODILY_NEED, BOREDOM_RELIEF, CURIOSITY, LIKING, EMOTION, SUGGESTION, WINDOW, EFFORT, DANGER }
 const TERM_NAMES: Array[String] = [
@@ -20,6 +22,13 @@ const OPTIONAL_TERMS: Array[int] = [
 ]
 const OPTIONAL_CAP := 0.75
 const FOCUS_SHRINK := 0.7
+## How much a pressing body mutes the needs of safety and the danger of an outing.
+const SAFETY_DAMPING := 0.9
+## How much it mutes the harm an act itself may do him: less, so that a starving
+## Wilson still weighs what he puts in his mouth.
+const HARM_DAMPING := 0.4
+## The fact of a danger reason that is about being out, not about the act's harm.
+const OUTING_DANGER: StringName = &"exposure"
 
 enum Rung { ROUTINE, FAMILIAR, SIMILAR, NEW, WHIM }
 const RUNG_NAMES: Array[String] = ["routine", "familiar", "similar", "new", "whim"]
@@ -51,7 +60,8 @@ const JOY_SHIFT_CAP := 0.15
 const COMPARISON_EPSILON := 0.000001
 ## Reason source that may open one rung; other suggesters (Director) do not.
 const PLAYER_SUGGESTION_SOURCE: StringName = &"player_suggestion"
-## Believed distance at which effort reaches its maximum.
+## Believed distance at which effort reaches its maximum, on a small island; a
+## larger one is its own span (ActivityPlanner.full_distance).
 const EFFORT_FULL_DISTANCE := 30.0
 ## A project's offer: its interest plus how much of the stage stands
 ## (GUARDS_AND_CALIBRATION.md §11.10); a shelved one is offered at this share.
@@ -63,8 +73,17 @@ const EFFORT_PER_FETCH := 0.05
 const EFFORT_TIRED := 0.10
 
 
+## The default curve. A run's own needs are read through DriveState.pressure.
 static func pressure(urgency: float) -> float:
-	return pow(_unit(urgency), 1.5)
+	return pow(_unit(urgency), NeedDefinition.DEFAULT_EXPONENT)
+
+
+## What a level weighs under `below`, the strongest pressure of the levels under it.
+## Bounded: nothing is ever muted entirely.
+static func level_factor(level: int, below: float) -> float:
+	if level <= 1:
+		return 1.0
+	return 1.0 - (SAFETY_DAMPING if level == 2 else FOCUS_SHRINK) * _unit(below)
 
 
 ## Share of the deficit above the calm band that an expected drop removes.
@@ -108,10 +127,10 @@ static func suggestion_value(independence: float, trust_factor: float) -> float:
 
 ## The one effort formula: the walk over the believed distance, plus each fetch,
 ## plus acting while tired. An unknown distance (INF) is a full walk.
-static func effort_value(distance: float, fetches: int, tiredness: float) -> float:
+static func effort_value(distance: float, fetches: int, tiredness: float, full_distance: float = EFFORT_FULL_DISTANCE) -> float:
 	assert(not is_nan(distance) and distance >= 0.0, "Distance must be non-negative")
 	assert(fetches >= 0, "Fetches cannot be negative")
-	var walk := TERM_MAX[Term.EFFORT] * minf(1.0, distance / EFFORT_FULL_DISTANCE)
+	var walk := TERM_MAX[Term.EFFORT] * minf(1.0, distance / full_distance)
 	return minf(TERM_MAX[Term.EFFORT], walk + EFFORT_PER_FETCH * fetches + EFFORT_TIRED * _unit(tiredness))
 
 
@@ -123,7 +142,7 @@ static func danger_value(believed_harm: float, risk_tolerance: float, fear: floa
 ## worth = N + min(cap, optional) x (1 - 0.7 x focus) - E - D
 ## With `desperate`, focus leaves the curiosity of an option he sees no danger in
 ## whole; the other optional reasons still shrink.
-static func worth(terms: Dictionary, focus: float, desperate: bool = false) -> float:
+static func worth(terms: Dictionary, focus: float, desperate: bool = false, distress: float = 0.0) -> float:
 	var optional := 0.0
 	for term in OPTIONAL_TERMS:
 		optional += float(terms.get(term, 0.0))
@@ -131,10 +150,19 @@ static func worth(terms: Dictionary, focus: float, desperate: bool = false) -> f
 	var whole := 0.0
 	if desperate and float(terms.get(Term.DANGER, 0.0)) <= 0.0:
 		whole = minf(capped, float(terms.get(Term.CURIOSITY, 0.0)))
+	var shrunk := (capped - whole) * level_factor(3, focus)
+	if distress > focus:
+		# Distress mutes only what is above the level of the emotions.
+		var felt := 0.0
+		for term in OPTIONAL_TERMS:
+			if NeedSet.term_level(TERM_NAMES[term]) <= 3:
+				felt += float(terms.get(term, 0.0))
+		felt = minf(felt, capped - whole)
+		shrunk = felt * level_factor(3, focus) + (capped - whole - felt) * level_factor(4, distress)
 	return (
 		float(terms.get(Term.BODILY_NEED, 0.0))
 		+ whole
-		+ (capped - whole) * (1.0 - FOCUS_SHRINK * _unit(focus))
+		+ shrunk
 		- float(terms.get(Term.EFFORT, 0.0))
 		- float(terms.get(Term.DANGER, 0.0))
 	)

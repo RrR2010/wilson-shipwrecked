@@ -41,8 +41,11 @@ func _init() -> void:
 func _run_test() -> void:
 	_check_bored_nothing_pressing()
 	_check_hunger_interrupts_long_work()
-	_check_starving_without_known_food(0.5, [0.27, 0.16, 0.17], [0.69, 0.18, 0.13])
-	_check_starving_without_known_food(0.8, [0.29, 0.16, 0.30], [0.50, 0.10, 0.40])
+	# Starving, the harm the act itself may do weighs about 0.7 of it (need
+	# levels): the risky taste and the safe search both stay at a cautious risk
+	# tolerance; a bold one no longer searches safely (operator, 2026-12-25).
+	_check_starving_without_known_food(0.5, [0.29, 0.16, 0.29], [0.51, 0.11, 0.38])
+	_check_starving_without_known_food(0.8, [0.30, 0.16, 0.38], [0.40, 0.00, 0.60])
 	_check_actor_takes_tool_during_work()
 	_completed = true
 

@@ -12,6 +12,7 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const Planner = preload("res://src/domain/cognition/activity_planner.gd")
+const LocationMemory = preload("res://src/domain/cognition/location_memory.gd")
 const Relevance = preload("res://src/domain/cognition/subject_relevance.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
@@ -59,12 +60,15 @@ var _consequence
 var _associations
 var _habits
 var _planner
+var _memory
 ## CurrentIntentionStore and ProjectStore, read only; null runs without them.
 var _agenda
 var _projects
 ## [resolution, action, assembly, slot name -> action roles] of the authored acts
 ## that put a thing together, from the sealed content, derived on first use.
 var _makings = null
+## kind -> true of the things at hand at the decision under way
+var _present_kinds: Dictionary = {}
 ## subject key -> why the last decision considered it (SubjectRelevance).
 var last_selection: Dictionary = {}
 ## Null in the game. An offline evaluator that asks about many states may set a
@@ -103,6 +107,7 @@ func _init(beliefs, ledger, drives, content, self_state, random, curiosity: floa
 	_agenda = agenda
 	_projects = projects
 	_planner = Planner.new(content, beliefs, self_state, actor_role)
+	_memory = LocationMemory.new(beliefs)
 
 
 func generate(_perception_result = null) -> Array:
@@ -116,6 +121,9 @@ func generate(_perception_result = null) -> Array:
 		present = _planner.at_hand(believed)
 		if memo != null:
 			memo["present"] = present
+	_present_kinds = {}
+	for subject in present:
+		_present_kinds[believed.kind_of(subject)] = true
 	# action id -> {subject key -> true}: what relieves a pressing need by that act
 	var serving := {}
 	var subjects: Array = _considered(present, believed, evaluator, serving)
@@ -373,8 +381,70 @@ func _making_acts() -> Array:
 	return _makings
 
 
+## What makes him want to put this thing together: it is not at hand, and using
+## one did something for a need that presses.
+func _tool_motives(action) -> Array:
+	for making in _making_acts():
+		var made: StringName = making[2].host.value
+		if making[1].id.equals(action.id) and not _present_kinds.has(made):
+			return _consequence.tool_motives(made, _present_kinds)
+	return []
+
+
 func _all_in(bindings, kept: Dictionary) -> bool:
 	return bindings.role_names().all(func(role): return kept.has(bindings.get_subject(role).key()))
+
+
+## need id -> how sure he is of where to answer it: 1 with a thing at hand that
+## relieves it, at once or one step later.
+func known_answers() -> Dictionary:
+	var believed = _believed()
+	var result := {}
+	for found in _relievers(_planner.at_hand(believed), believed, Evaluator.new(believed, _self_state, _actor_role)):
+		result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]))
+	return result
+
+
+## How firmly he holds where a thing is. A landmark stays where it is; where
+## content has no points he has no walk to misremember.
+func firmness_of(subject) -> float:
+	if _planner.own_point() == null:
+		return 1.0
+	var kind: StringName = _believed().kind_of(subject)
+	var definition = null if kind == &"" else _content.get_entity_definition(DomainId.entity_type(kind))
+	return 1.0 if definition != null and definition.landmark else _memory.firmness(subject)
+
+
+## True when an act on something is one he believes relieves this need, and no act
+## that needs nothing does: what there is to go and look for.
+func answered_by_an_act_on_something(need_id: StringName) -> bool:
+	var effect := ExperienceLedger.FEELS + String(need_id)
+	var on_things := false
+	for action in _content.action_definitions():
+		if _ledger.hunches_of(action.id.value).any(func(line): return line.effect == effect):
+			if action.roles.size() == 1:
+				return false
+			on_things = true
+	return on_things
+
+
+## [need id, worth] of what a thing he cannot see would do for his needs.
+func wanted_for(subject) -> Array:
+	var believed = _believed()
+	var evaluator = Evaluator.new(believed, _self_state, _actor_role)
+	var best := {}
+	for action in _content.action_definitions():
+		if not action.roles.has(Responses.TARGET) or _resolution_of(action.id) == null or not action.bodiless_causes.is_empty():
+			continue
+		var bindings = RoleBinding.new()
+		bindings.bind(Responses.TARGET, subject)
+		if _rules_out(action.requirements, bindings, evaluator):
+			continue
+		for found in _need_worth(action, bindings, believed, action.roles.size() == 2):
+			best[found[0]] = maxf(found[1], best.get(found[0], 0.0))
+	var needs: Array = best.keys()
+	needs.sort_custom(func(a, b): return String(a) < String(b))
+	return needs.map(func(need_id): return [need_id, best[need_id]])
 
 
 ## [need id, worth, turn, subject, action id] per bodily need that presses, for
@@ -382,7 +452,7 @@ func _all_in(bindings, kept: Dictionary) -> bool:
 func _relievers(present: Array, believed, evaluator) -> Array:
 	var boredom: Array = _content.need_set().boredom_ids()
 	var pressing: Array = _drives.need_ids().filter(func(need_id):
-		return not boredom.has(need_id) and Rules.pressure(_drives.urgency(need_id)) > 0.0)
+		return not boredom.has(need_id) and _drives.pressure(need_id) > 0.0)
 	if pressing.is_empty():
 		return []
 	var felt: Array = pressing.map(func(need_id): return ExperienceLedger.FEELS + String(need_id))
@@ -602,11 +672,13 @@ func _candidate(action, bindings, steps: Array, believed):
 	# Beside a direct relief of the same need only the stronger counts.
 	for motive in _consequence.motives(action.id.value, kinds, cues, bindings, believed, known.gives):
 		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"consequence", motive.need, motive.detail)
+	for motive in _tool_motives(action):
+		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"tool", motive.need, motive.detail)
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
 	var tiredness := Planner.tiredness(_drives, _body)
-	var effort := Rules.effort_value(_planner.walk_distance(bindings, steps), fetches, tiredness)
+	var effort := Rules.effort_value(_planner.walk_distance(bindings, steps), fetches, tiredness, _planner.full_distance())
 	# Going after someone costs a tired body more than shouting from where he is.
 	if not action.at_range and action.responses.has(EmotionDefinition.CONFRONT):
 		effort = minf(Rules.TERM_MAX[Rules.Term.EFFORT], effort + Rules.EFFORT_TIRED * tiredness)
@@ -637,6 +709,7 @@ func _candidate(action, bindings, steps: Array, believed):
 			if called[1] != EmotionDefinition.REPEAT:
 				rung = Rules.Rung.ROUTINE
 
+	_weigh_by_memory(reasons, bindings)
 	var candidate = WorthCandidate.new(
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
 	)
@@ -644,6 +717,22 @@ func _candidate(action, bindings, steps: Array, believed):
 	if memo != null:
 		_built[key] = candidate
 	return candidate
+
+
+## What an act would do for him counts for as much as he trusts that the things
+## are still where he saw them.
+func _weigh_by_memory(reasons: Array, bindings) -> void:
+	var firmness := 1.0
+	for role in bindings.role_names():
+		firmness = minf(firmness, firmness_of(bindings.get_subject(role)))
+	if firmness >= 1.0:
+		return
+	for index in range(reasons.size()):
+		var reason = reasons[index]
+		if reason.term in [Rules.Term.BODILY_NEED, Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
+			var detail: Dictionary = reason.detail.duplicate()
+			detail["firmness"] = firmness
+			reasons[index] = WorthReason.new(reason.term, reason.value * firmness, reason.source, reason.key, detail)
 
 
 ## What he holds about one act with these participants; no need, body, trait or
@@ -690,7 +779,7 @@ func _add_need_reasons(reasons: Array, action: StringName, known: Dictionary) ->
 	var own = known.own
 	var boredom: Array = _content.need_set().boredom_ids()
 	for need_id in _drives.need_ids():
-		var need_pressure := Rules.pressure(_drives.urgency(need_id))
+		var need_pressure: float = _drives.pressure(need_id)
 		if need_pressure <= 0.0:
 			continue
 		var effect := ExperienceLedger.FEELS + String(need_id)

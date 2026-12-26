@@ -257,9 +257,9 @@ func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool =
 		entry.candidate = candidate
 		entry.rung = candidate.rung
 		entry.reasons = candidate.reasons
-		entry.terms = _terms(candidate.reasons)
-		entry.worth = Rules.worth(entry.terms, mind.focus, desperate)
-		entry.curiosity_unshrunk = entry.worth > Rules.worth(entry.terms, mind.focus)
+		entry.terms = _terms(candidate.reasons, mind)
+		entry.worth = Rules.worth(entry.terms, mind.focus, desperate, mind.distress)
+		entry.curiosity_unshrunk = entry.worth > Rules.worth(entry.terms, mind.focus, false, mind.distress)
 		if recently_left.has(entry.key):
 			var age := maxf(0.0, float(recently_left[entry.key]))
 			entry.just_left_penalty = Rules.JUST_LEFT_PENALTY * clampf(1.0 - age / Rules.JUST_LEFT_SECONDS, 0.0, 1.0)
@@ -269,8 +269,8 @@ func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool =
 
 
 ## Per term: one value per fact (the strongest report of it), facts added, then
-## bounded to the term's range.
-func _terms(reasons: Array) -> Dictionary:
+## bounded to the term's range. A pressing body mutes danger and the needs of safety.
+func _terms(reasons: Array, mind) -> Dictionary:
 	var facts := {}
 	for reason in reasons:
 		if not facts.has(reason.term):
@@ -283,7 +283,12 @@ func _terms(reasons: Array) -> Dictionary:
 		var total := 0.0
 		# Reasons are sorted, so facts add in the same order every time.
 		for fact in facts[term]:
-			total += facts[term][fact]
+			var weight := 1.0
+			if term == Rules.Term.BODILY_NEED:
+				weight = mind.need_factor(fact)
+			elif term == Rules.Term.DANGER:
+				weight = mind.danger_factor(fact)
+			total += facts[term][fact] * weight
 		terms[term] = clampf(total, Rules.TERM_MIN[term], Rules.TERM_MAX[term])
 	return terms
 

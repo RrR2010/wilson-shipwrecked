@@ -703,6 +703,45 @@ The rate is calibrated in the decision study before step 19 (target: about one i
 
 ---
 
+## 11.14 Exploring (implemented headless; calibration starts)
+
+"Go look" (`ExploreCandidateSource`) is one more option in the same draw; at most one destination per motive is offered. No existing weight changed.
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `HOPE` | 0.5 | chance an unlooked place holds what a need asks for: need motive = pressure × `HOPE` × doubt × unknown |
+| `NOVELTY` | 0.35 | boredom relief of a way never followed, at full boredom pressure |
+| `REVISIT_SECONDS` | 600 | a place left this long is half unknown again: unknown = age / (age + 600) |
+| `EXPOSED_HARM` | 0.5 | believed harm of an outing in rain or night with no known shelter near; scaled by distance from shelter / full walk, then by the ordinary danger term (so risk tolerance decides how much it weighs) |
+| `VISIT_RADIUS` | 8 m | this close to a place's point he has been there |
+| `REFRESH_SECONDS` | 20 | how often a visit is perceived again while he stays |
+| `WANTED_LIKING` | 0.15 | liking reason to search for a missing thing that is only on his mind or liked |
+
+**The full walk** (the distance at which the effort term saturates) is now the island's span: the largest distance between two place points, never under the former 30 m.
+
+## 11.15 Fading memory of places (implemented headless; calibration starts)
+
+Only where content gives places points. `firmness = 0.4 + 0.6 × 600 / (600 + age)`, age = seconds since the thing was last in view (`LocationMemory.FIRMNESS_FLOOR`, `HALF_AGE_SECONDS`). The bodily-need, boredom and curiosity reasons of an act are multiplied by the least firm participant; landmarks (content flag) and things in view stay at 1. It never forgets by time and nothing expires. A need whose known answers are not firm leaves doubt, which is what makes "go look" worth something again. Things in view no longer age: location perception now tells learning what is in view (this also keeps remembered quantities of things in view current).
+
+## 11.16 Wanting a tool (implemented headless; calibration starts)
+
+A making act whose product is not at hand takes a bodily-need reason (source `tool`) from his own tries with such a thing: the chance it came in those tries × the worth of what it gave or relieved, × `INDIRECT_DISCOUNT` once more for the making. It needs a try of his own (a seeded hunch is not enough) and, when that try had a target, a thing of the target's kind at hand. No new constant.
+
+## 11.17 Need curves and levels (implemented headless; calibration starts)
+
+Contract: `DOMAIN_OPERATIONS.md` §13. Data: `content/core_needs.json` (`pressure_exponent`, `level`, `term_levels`); a profile's `need_curves`.
+
+| Value | Meaning |
+|---|---|
+| hunger, sleep, comfort, stimulation exponent 1.5 | the former single curve |
+| thirst exponent 1.2 | thirst is more urgent: at 0.9 pressure 0.79 against hunger's 0.74 |
+| exponent bounds 0.5 to 4 | what a need or a trait may declare |
+| `SAFETY_DAMPING` 0.9 | at full body pressure, safety needs and the danger of an outing keep a tenth of their weight |
+| `HARM_DAMPING` 0.4 | at full body pressure, the harm an act may do him keeps 0.6 of its weight (operator decision, 2026-12-25) |
+| level 3 and 4 damping | the existing `FOCUS_SHRINK` 0.7 |
+
+No existing weight was tuned. A parched Wilson also takes some risks he would refuse fed. In the starving worked case (hunger 0.9, believed harm 0.62) the unknown taste goes from 13% (before need levels) to 38% of the draws at risk tolerance 0.5 and the safe search from 18% to 11%. At risk tolerance 0.8 the search falls under the relative floor and is no longer drawn: a bold starving Wilson does not search safely (accepted). In the study decision map, after being harmed by a red mushroom, the chance of eating it at hunger 0.8 or more is at most 0.10 (mean 0.03) with other food at hand; before need levels it was at most 0.04, and with one damping of 0.9 for all danger 0.17.
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.

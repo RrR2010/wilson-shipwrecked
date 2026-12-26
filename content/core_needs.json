@@ -1,9 +1,13 @@
 {
+	"term_levels": {
+		"danger": 2, "emotion": 3,
+		"boredom_relief": 4, "curiosity": 4, "liking": 4, "suggestion": 4, "window": 4
+	},
 	"needs": [
-		{"id": "hunger", "kind": "bodily", "rate_per_second": 0.006},
-		{"id": "thirst", "kind": "bodily", "rate_per_second": 0.006},
-		{"id": "energy", "kind": "bodily", "rate_per_second": 0.006},
-		{"id": "comfort", "kind": "bodily", "rate_per_second": 0.0},
-		{"id": "stimulation", "kind": "boredom", "rate_per_second": 0.005}
+		{"id": "hunger", "kind": "bodily", "rate_per_second": 0.006, "level": 1, "pressure_exponent": 1.5},
+		{"id": "thirst", "kind": "bodily", "rate_per_second": 0.006, "level": 1, "pressure_exponent": 1.2},
+		{"id": "energy", "kind": "bodily", "rate_per_second": 0.006, "level": 1, "pressure_exponent": 1.5},
+		{"id": "comfort", "kind": "bodily", "rate_per_second": 0.0, "level": 2, "pressure_exponent": 1.5},
+		{"id": "stimulation", "kind": "boredom", "rate_per_second": 0.005, "level": 4, "pressure_exponent": 1.5}
 	]
 }

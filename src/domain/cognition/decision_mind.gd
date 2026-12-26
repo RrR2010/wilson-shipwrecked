@@ -8,9 +8,14 @@ extends RefCounted
 
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const NeedSet = preload("res://src/domain/content/need_set.gd")
+const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 
 var focus: float
 var reach: float
+## The strongest pressure of the body alone, and of distressing emotions.
+var body_pressure: float
+var distress: float
+var _levels: Dictionary = {}
 ## The bodily needs that set focus and that he has never felt relieved.
 var pressing_unsolved: Array = []
 var inputs: Dictionary
@@ -22,15 +27,25 @@ static func derive(
 	monotony: float,
 	unsolved_needs: Array,
 	joy_shift: float = 0.0,
-	boredom_needs = null
+	boredom_needs = null,
+	curves: Dictionary = {},
+	p_distress: float = 0.0
 ):
 	assert(is_finite(curiosity) and is_finite(monotony) and is_finite(joy_shift), "Mind inputs must be finite")
 	var boredom: Array = boredom_needs if boredom_needs != null else NeedSet.core().boredom_ids()
+	var shaped: Dictionary = curves if not curves.is_empty() else NeedSet.core().curves()
+	var pressures := {}
+	var body := 0.0
+	for need_id in need_urgencies:
+		var curve: Dictionary = shaped.get(need_id, {"exponent": NeedDefinition.DEFAULT_EXPONENT, "level": 1})
+		pressures[need_id] = pow(clampf(float(need_urgencies[need_id]), 0.0, 1.0), curve["exponent"])
+		if curve["level"] == 1 and not boredom.has(need_id):
+			body = maxf(body, pressures[need_id])
 	var highest := 0.0
 	var desperation := 0.0
 	var boredom_urgency := 0.0
 	for need_id in need_urgencies:
-		var need_pressure := Rules.pressure(float(need_urgencies[need_id]))
+		var need_pressure: float = pressures[need_id]
 		if boredom.has(need_id):
 			boredom_urgency = maxf(boredom_urgency, float(need_urgencies[need_id]))
 		else:
@@ -43,9 +58,13 @@ static func derive(
 	)
 	var mind = new()
 	mind.focus = highest
+	mind.body_pressure = body
+	mind.distress = clampf(p_distress, 0.0, 1.0)
+	for need_id in shaped:
+		mind._levels[need_id] = shaped[need_id]["level"]
 	for need_id in unsolved_needs:
 		if highest > 0.0 and not boredom.has(need_id) and need_urgencies.has(need_id) \
-				and Rules.pressure(float(need_urgencies[need_id])) >= highest:
+				and pressures[need_id] >= highest:
 			mind.pressing_unsolved.append(need_id)
 	mind.reach = clampf(
 		maxf(
@@ -61,8 +80,21 @@ static func derive(
 		"monotony": monotony,
 		"unsolved_needs": unsolved_needs.duplicate(),
 		"joy_shift": joy_shift,
+		"curves": shaped.duplicate(true),
+		"distress": mind.distress,
 	}
 	return mind
+
+
+## How much relieving this need weighs, the body pressing as it does.
+func need_factor(need_id: StringName) -> float:
+	return Rules.level_factor(_levels.get(need_id, 1), body_pressure)
+
+
+func danger_factor(danger: StringName) -> float:
+	if danger == Rules.OUTING_DANGER:
+		return Rules.level_factor(NeedSet.term_level("danger"), body_pressure)
+	return 1.0 - Rules.HARM_DAMPING * body_pressure
 
 
 func to_dictionary() -> Dictionary:

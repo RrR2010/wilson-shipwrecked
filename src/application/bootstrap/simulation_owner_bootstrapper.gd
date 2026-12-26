@@ -221,6 +221,8 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 static func drives_from(definition, needs):
 	var drives = DriveState.new(definition.drive_values, needs)
 	drives.restore_felt(definition.felt_needs)
+	if definition.traits != null:
+		drives.set_curves(definition.traits.need_curves)
 	return drives
 
 

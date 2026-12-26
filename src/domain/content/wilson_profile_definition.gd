@@ -19,6 +19,8 @@ var presence_growth: float
 ## Records of what this Wilson is born believing, beside the scenario's
 ## (KnowledgeRecordLoader shape).
 var knowledge: Array
+## need id -> pressure exponent over the need's own.
+var need_curves: Dictionary
 
 
 func _init(
@@ -30,7 +32,8 @@ func _init(
 	p_cons: Array[String],
 	p_presence_belief: float = 0.0,
 	p_presence_growth: float = 1.0,
-	p_knowledge: Array = []
+	p_knowledge: Array = [],
+	p_need_curves: Dictionary = {}
 ) -> void:
 	assert(p_id != &"", "WilsonProfileDefinition requires id")
 	id = p_id
@@ -42,10 +45,11 @@ func _init(
 	presence_belief = p_presence_belief
 	presence_growth = p_presence_growth
 	knowledge = p_knowledge.duplicate(true)
+	need_curves = p_need_curves.duplicate()
 
 
 func create_traits():
-	return TraitProfile.new(id, curiosity, risk_tolerance, independence, presence_belief, presence_growth)
+	return TraitProfile.new(id, curiosity, risk_tolerance, independence, presence_belief, presence_growth, need_curves)
 
 
 func stable_key() -> String:

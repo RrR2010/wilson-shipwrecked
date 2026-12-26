@@ -48,7 +48,7 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 	var mind = _mind()
 	var change = AgendaChange.new()
 	var wants: Array = [] if _agenda == null else _agenda.wants()
-	var overwhelming := AgendaPolicy.overwhelming_needs(mind.inputs["need_urgencies"], _need_set.boredom_ids())
+	var overwhelming := AgendaPolicy.overwhelming_needs(mind.inputs["need_urgencies"], _need_set.boredom_ids(), mind.inputs["curves"])
 	var offered := AgendaPolicy.by_key(candidates)
 	var kept: Array = []
 	var overcome: bool = _emotions != null and _emotions.strongest() >= Rules.OVERWHELMING - Rules.COMPARISON_EPSILON
@@ -113,4 +113,5 @@ func _mind():
 		if urgencies[need_id] > 0.0 and not _ledger.entries().any(func(entry): return entry.relief.has(need_id)):
 			unsolved.append(need_id)
 	var joy: float = 0.0 if _emotions == null else _emotions.reach_shift(_content)
-	return DecisionMind.derive(urgencies, _curiosity, _ledger.monotony(), unsolved, joy, _need_set.boredom_ids())
+	var distress: float = 0.0 if _emotions == null else _emotions.distress(_content)
+	return DecisionMind.derive(urgencies, _curiosity, _ledger.monotony(), unsolved, joy, _need_set.boredom_ids(), _drives.curves(), distress)

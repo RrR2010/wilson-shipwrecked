@@ -22,6 +22,7 @@ const WorkMeter = preload("res://src/domain/core/work_meter.gd")
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_FETCHES := 3
 
+var _full_distance := 0.0
 var _content
 var _beliefs
 var _self_state
@@ -72,6 +73,18 @@ func steps_for(action, resolution, bindings, evaluator):
 		return null
 	steps.append(ActivityStep.act(resolution.definition_id, destination))
 	return steps
+
+
+## The distance that counts as a full walk: the island's span, so effort does not
+## stop growing halfway across it.
+func full_distance() -> float:
+	if _full_distance <= 0.0:
+		_full_distance = Rules.EFFORT_FULL_DISTANCE
+		var places: Array = _content.place_definitions()
+		for first in places:
+			for second in places:
+				_full_distance = maxf(_full_distance, first.point.distance_to(second.point))
+	return _full_distance
 
 
 ## Where his own body is; null where content gives no points.
@@ -150,7 +163,7 @@ static func rotate(items: Array, count: int, decision_number: int) -> Array:
 
 ## How tired acting finds him; a weakened body finds everything more tiring.
 static func tiredness(drives, body) -> float:
-	var result := Rules.pressure(drives.urgency(DriveState.ENERGY)) if drives.has_need(DriveState.ENERGY) else 0.0
+	var result: float = drives.pressure(DriveState.ENERGY) if drives.has_need(DriveState.ENERGY) else 0.0
 	if body != null:
 		result = maxf(result, 1.0 - body.vitality)
 	return result

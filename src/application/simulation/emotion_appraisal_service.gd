@@ -238,5 +238,5 @@ func _bodily_pressure() -> float:
 	var result := 0.0
 	for need_id in _drives.need_ids():
 		if not boredom.has(need_id):
-			result = maxf(result, Rules.pressure(_drives.urgency(need_id)))
+			result = maxf(result, _drives.pressure(need_id))
 	return result

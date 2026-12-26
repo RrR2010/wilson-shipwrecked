@@ -6,6 +6,7 @@ extends RefCounted
 ## clears. It reads candidates and wants and mutates nothing.
 
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
@@ -15,10 +16,10 @@ const WANT_SOURCE: StringName = &"want"
 
 
 ## Needs so pressing that other interests are dropped. Boredom never is.
-static func overwhelming_needs(need_urgencies: Dictionary, boredom_needs: Array) -> Array:
+static func overwhelming_needs(need_urgencies: Dictionary, boredom_needs: Array, curves: Dictionary = {}) -> Array:
 	var result: Array = []
 	for need_id in need_urgencies:
-		if not boredom_needs.has(need_id) and Rules.pressure(float(need_urgencies[need_id])) >= Rules.OVERWHELMING - Rules.COMPARISON_EPSILON:
+		if not boredom_needs.has(need_id) and pow(float(need_urgencies[need_id]), curves.get(need_id, {}).get("exponent", NeedDefinition.DEFAULT_EXPONENT)) >= Rules.OVERWHELMING - Rules.COMPARISON_EPSILON:
 			result.append(need_id)
 	return result
 

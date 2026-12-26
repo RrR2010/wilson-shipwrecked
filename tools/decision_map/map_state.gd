@@ -33,6 +33,7 @@ const PerceivableTagClaimSource = preload("res://src/application/simulation/perc
 const SimulationStepContext = preload("res://src/application/simulation/simulation_step_context.gd")
 const PerceptualEvidence = preload("res://src/domain/cognition/perceptual_evidence.gd")
 const PerceptionResult = preload("res://src/domain/cognition/perception_result.gd")
+const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 const ExperienceCandidateSource = preload("res://src/domain/cognition/experience_candidate_source.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
@@ -257,15 +258,20 @@ func _look(history: Dictionary, world_of: Array) -> Array:
 	var learning = AutonomyComposition.learning_for(owners.beliefs)
 	learning.process(CoarseSightPerceptionSource.new(world, owners.entities, claims, owners.beliefs).collect(
 		SimulationStepContext.new(&"map_look", 0.5, 0.5, null, [], [])))
+	learning.process(PlaceVisitPerceptionSource.new(world, owners.beliefs).collect(
+		SimulationStepContext.new(&"map_look", 0.5, 0.5, null, [], [])))
 	var routes: Array = history.get("routes", ["look"])
 	if routes.has("handle"):
 		var subjects: Array = BelievedWorld.new(owners.beliefs).known_subjects()
 		var handled: Array = claims.collect(subjects, routes.map(func(route): return StringName(route)))
 		learning.process(PerceptionResult.new([], handled.map(
 			func(claim): return PerceptualEvidence.new(claim, 1.0, &"map_handled", &"vision")), []))
-	_looks[key] = owners.beliefs.entries().map(func(entry): return BeliefBootstrapSeed.new(
-		entry.proposition, entry.confidence, entry.evidence_count, entry.last_source_execution_id,
-		entry.last_modality, entry.observed_age, entry.missing, entry.searched))
+	_looks[key] = owners.beliefs.entries().map(func(entry):
+		var seed = BeliefBootstrapSeed.new(
+			entry.proposition, entry.confidence, entry.evidence_count, entry.last_source_execution_id,
+			entry.last_modality, entry.observed_age, entry.missing, entry.searched)
+		seed.point = entry.point
+		return seed)
 	return _looks[key]
 
 

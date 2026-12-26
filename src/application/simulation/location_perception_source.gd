@@ -57,6 +57,11 @@ func _init(
 	_confidence = confidence
 
 
+## subject key -> what was in view at the last look: what learning does not age.
+func accessible_keys() -> Dictionary:
+	return _claim_by_key
+
+
 func collect(_step_context = null):
 	var subjects: Array = _accessible_source.accessible_subjects()
 	var perceived := {}

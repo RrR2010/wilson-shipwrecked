@@ -16,6 +16,9 @@ const EMPTY_STALE_SECONDS := 180.0
 ## Bound on subjects with a remembered location (GUARDS_AND_CALIBRATION.md §11.1).
 const MAX_REMEMBERED_LOCATIONS := 64
 
+## The property a place he has been to holds; it ages like a remembered location.
+const VISITED_PROPERTY: StringName = &"visited"
+
 ## Wilson's expectation for a subject's quantity, derived only from his own beliefs.
 enum Expectation { STOCKED_OR_UNKNOWN, EMPTY, STALE_EMPTY }
 
@@ -100,7 +103,7 @@ func restore_entry(
 	entry.evidence_count = evidence_count
 	entry.last_source_execution_id = last_source_execution_id
 	entry.last_modality = last_modality
-	entry.observed_age = observed_age if is_location else minf(observed_age, EMPTY_STALE_SECONDS)
+	entry.observed_age = observed_age if is_location or _is_visit(proposition.claim) else minf(observed_age, EMPTY_STALE_SECONDS)
 	entry.missing = missing
 	entry.searched.assign(searched)
 	entry.point = point
@@ -116,11 +119,11 @@ func advance(elapsed: float, in_view_keys: Dictionary) -> bool:
 	var stale_before := _stale_subject_keys()
 	for entry in _entries.values():
 		var claim = entry.proposition.claim
-		if claim == null or not (claim.kind == EpistemicClaim.Kind.QUANTITY or claim.is_location()):
+		if claim == null or not (claim.kind == EpistemicClaim.Kind.QUANTITY or claim.is_location() or _is_visit(claim)):
 			continue
 		if in_view_keys.has(claim.subject.key()):
 			entry.observed_age = 0.0
-		elif claim.is_location():
+		elif claim.is_location() or _is_visit(claim):
 			entry.observed_age += elapsed
 		else:
 			entry.observed_age = minf(entry.observed_age + elapsed, EMPTY_STALE_SECONDS)
@@ -128,6 +131,11 @@ func advance(elapsed: float, in_view_keys: Dictionary) -> bool:
 		if not stale_before.has(key):
 			return true
 	return false
+
+## Whether the claim says he has been somewhere.
+static func _is_visit(claim) -> bool:
+	return claim.kind == EpistemicClaim.Kind.PROPERTY and claim.semantic_id.value == VISITED_PROPERTY
+
 
 ## Strongest (highest-confidence) quantity belief decides the expectation.
 ## A newer contradictory observation lowers prior quantity confidence.

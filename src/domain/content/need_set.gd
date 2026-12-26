@@ -51,6 +51,19 @@ func boredom_ids() -> Array[StringName]:
 	return result
 
 
+## The level of a worth term above the body, authored with the core needs.
+static func term_level(term_name: String) -> int:
+	return int(CORE_DATA.data["term_levels"].get(term_name, 1))
+
+
+## need id -> {"exponent", "level"}.
+func curves() -> Dictionary:
+	var result: Dictionary = {}
+	for definition in _definitions:
+		result[definition.id] = {"exponent": definition.pressure_exponent, "level": definition.level}
+	return result
+
+
 func rates() -> Dictionary:
 	var result: Dictionary = {}
 	for definition in _definitions:
