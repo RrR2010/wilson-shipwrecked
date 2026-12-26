@@ -52,6 +52,8 @@ var _now: Array = POSES[&"stand"].duplicate()
 var _pose: StringName = &"stand"
 var _facing := 0.0
 var _gait := 0.0
+## Times a foot has come down since it was made; for the ear.
+var footfalls := 0
 var _time := 0.0
 var _walking := 0.0
 
@@ -96,6 +98,8 @@ func show_as(pose: StringName, heading: Vector2, speed: float, delta: float) -> 
 	rotation.y = _facing
 	_walking = move_toward(_walking, clampf(speed / 3.0, 0.0, 1.4), delta * 6.0)
 	_gait += speed * delta * STRIDE
+	if speed > 0.0 and delta > 0.0 and int(_gait / PI) != int((_gait - speed * delta * STRIDE) / PI):
+		footfalls += 1
 	var eased := 1.0 - exp(-POSE_EASE * delta)
 	for index in _now.size():
 		_now[index] = lerpf(_now[index], POSES[_pose][index], eased)

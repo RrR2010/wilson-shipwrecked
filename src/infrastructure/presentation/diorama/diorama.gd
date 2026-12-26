@@ -8,6 +8,9 @@ extends Node3D
 ## shows the way from one RunView to the next, a step behind. Speed and pause change
 ## only how fast steps are taken, so what happens is the same as in a run without a
 ## picture; no node here is ever read back into it.
+##
+## Keys of the scene itself: Space pauses, 1 2 4 speed, H the why panel, N mutes,
+## 9 and 0 lower and raise the volume.
 
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
 const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
@@ -23,6 +26,7 @@ const Figure = preload("res://src/infrastructure/presentation/diorama/diorama_fi
 const Eye = preload("res://src/infrastructure/presentation/diorama/diorama_camera.gd")
 const Words = preload("res://src/infrastructure/presentation/diorama/diorama_words.gd")
 const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
+const Sound = preload("res://src/infrastructure/presentation/sound/sound_stage.gd")
 const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
 
 const STEP := AutonomousRun.STEP_SECONDS
@@ -34,6 +38,7 @@ const HEAD := Vector3(0, 1.95, 0)
 @export_file("*.json") var ground_path: String
 @export_file("*.json") var look_path: String
 @export_file("*.json") var words_path: String
+@export_file("*.json") var sound_path: String = "res://content/sound_look.json"
 @export var profile: StringName = &"explorer"
 @export var run_seed := 1
 
@@ -45,6 +50,7 @@ var figure := Figure.new()
 var ground := Ground.new()
 var panel := Overlay.new()
 var markers := Markers.new()
+var sound := Sound.new()
 var words
 var look
 var plan
@@ -57,6 +63,9 @@ var _standing: Dictionary = {}
 ## Seconds of the simulation shown of the way between them.
 var _shown := 0.0
 var _task := -1
+## The view last given to the ear, and the footfalls it has had.
+var _heard: Dictionary = {}
+var _footfalls := 0
 var _next: Dictionary = {}
 var _sun := DirectionalLight3D.new()
 var _sky := Environment.new()
@@ -116,6 +125,12 @@ func _start() -> String:
 	panel.speed_asked.connect(set_speed)
 	panel.follow_asked.connect(func(): eye.follow())
 	panel.everything_asked.connect(func(): eye.show_everything())
+	var heard: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(sound_path))
+	add_child(sound)
+	heard["falling"] = Things.FALLING
+	sound.build(heard, sound.Bank.find_folder(heard["audio_folder"]), plan, ground.surface_at)
+	panel.mute_asked.connect(func(): _mute(not sound.muted))
+	panel.show_muted(sound.muted)
 	view = RunView.of(run, {})
 	before = view
 	_stand(view)
@@ -167,8 +182,8 @@ func _exit_tree() -> void:
 
 
 func _work() -> void:
-	run.step()
-	_next = RunView.of(run, view)
+	var trace = run.step()
+	_next = RunView.of(run, view, trace.stage_results.get(&"committed_events", []))
 
 
 func _take_next(wait := false) -> bool:
@@ -189,6 +204,9 @@ func _stand(state: Dictionary) -> void:
 	things.show_view(state, view)
 	panel.show_view(state, _name)
 	markers.show_view(state)
+	if not is_same(state, _heard):
+		sound.hear(_heard, state)
+		_heard = state
 
 
 ## The words for {"thing" or "place": id} of the view.
@@ -236,6 +254,10 @@ func _draw_between(share: float, delta: float) -> void:
 		markers.place(eye, plan, eye.wide)
 		panel.place_balloon(eye.unproject_position(figure.position + HEAD), seen)
 	_show_weather(delta)
+	if figure.footfalls != _footfalls:
+		_footfalls = figure.footfalls
+		sound.footfall(Vector2(figure.position.x, figure.position.z))
+	sound.advance(delta, speed, eye.focus(), eye.height, eye.shown_turn())
 
 
 ## [where, heading, speed] after `share` of a way.
@@ -253,6 +275,11 @@ func _along(way: PackedVector2Array, share: float) -> Array:
 			return [way[index - 1].lerp(way[index], left / stretch), heading, length / STEP]
 		left -= stretch
 	return [way[-1], heading, length / STEP]
+
+
+func _mute(value: bool) -> void:
+	sound.set_muted(value)
+	panel.show_muted(value)
 
 
 func _on_ground(at: Vector2) -> Vector3:
@@ -320,3 +347,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				set_speed(4.0)
 			KEY_H:
 				panel.toggle_why()
+			KEY_N:
+				_mute(not sound.muted)
+			KEY_9:
+				sound.set_volume(sound.volume - 0.1)
+			KEY_0:
+				_mute(false)
+				sound.set_volume(sound.volume + 0.1)

@@ -29,7 +29,8 @@ const OTHERS := 2
 
 ## `before` is the view of the step before, or an empty one. What he is doing keeps
 ## the reasons of the decision that took it up.
-static func of(run, before: Dictionary) -> Dictionary:
+## `committed` are the World events of the step, for what may be heard of it.
+static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 	var composition = run.composition
 	var owners = run.owners
 	var wilson = RuntimeWorldRef.wilson()
@@ -58,6 +59,8 @@ static func of(run, before: Dictionary) -> Dictionary:
 		"thought": {} if thought == null else thought.to_record(),
 		"why": _why(composition.router.last_record, current, before.get("why", {})),
 		"known": _known(run),
+		"daylight": &"" if owners.environment == null else owners.environment.daylight_phase,
+		"events": _events(run, committed),
 	}
 	return view
 
@@ -72,6 +75,37 @@ static func _known(run) -> Dictionary:
 		)
 		if run.owners.beliefs.get_entry(BeliefProposition.new(claim)) != null:
 			result[String(definition.id.value)] = true
+	return result
+
+
+## {event, thing, point (or null), material, family, own (his doing)} per event. The
+## thing is what was aimed at, else the tool.
+static func _events(run, committed: Array) -> Array:
+	var result: Array = []
+	var wilson = RuntimeWorldRef.wilson()
+	for event in committed:
+		var held := {
+			"event": String(event.event_type.value), "thing": "", "point": null, "material": "", "family": "",
+			"own": event.bindings.has(&"actor") and event.bindings.get_subject(&"actor").equals(wilson),
+		}
+		for role in [Responses.TARGET, &"tool"]:
+			if not event.bindings.has(role):
+				continue
+			var subject = event.bindings.get_subject(role)
+			if subject.kind != RuntimeWorldRef.Kind.ENTITY:
+				continue
+			var entity = run.owners.entities.get_entity(subject.id)
+			if entity == null:
+				continue
+			held.thing = String(subject.id.value)
+			held.point = entity.point
+			var definition = run.content.get_entity_definition(entity.type_id)
+			if definition != null and definition.composition != null and not definition.composition.parts.is_empty():
+				var material = definition.composition.parts[0].material
+				held.material = String(material.id.value)
+				held.family = String(material.family)
+			break
+		result.append(held)
 	return result
 
 
