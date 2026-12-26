@@ -48,7 +48,7 @@ Medidas em metros: **X × Y × Z** (largura × profundidade × altura). **Todas 
 
 ### Fatos do jogo que valem para a geometria
 
-**`crate`** (`content/study_island.json`: `crate`, parte `body`, forma `box`, material `wood`, tamanho M, `closed: true`; `breaks: true`):
+**`crate`** (`tools/decision_study/content/study_island.json`: `crate`, parte `body`, forma `box`, material `wood`, tamanho M, `closed: true`; `breaks: true`):
 - é **caixa fechada** no estado de partida: a tampa é uma peça separada que sai e entra. Fechado = tampa no lugar; aberto = tampa fora.
 - **não guarda água**: não modele `PART_FILL_WATER`. O desenho da prancha 15 mostra água no caixote; isso está errado para o jogo, e a derivação de vasilha do caixote também é um erro do conteúdo (`liquid_container`, não corrigido aqui).
 - quando quebra, **não vira um asset de caixote quebrado**: vira `plank` e `stake` (transformação `break_crate`); o dano de madeira do próprio caixote é de cor e de rachadura, por shader.

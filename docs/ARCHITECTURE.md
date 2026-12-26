@@ -566,6 +566,15 @@ most transient reactions
 
 Persistence schema versions are implementation contracts and may evolve during development; incompatible development schemas fail explicitly rather than silently reinterpret meaning.
 
+## Exact restore: a loaded run goes on as the saved one
+
+A run saved at any step and loaded must continue with the same state, to the bit, and the same choices. Two things make that true, both owned by the persistence boundary:
+
+- **The text.** `SaveTextCodec` is the one encode/decode pair for saved state; a save writer never calls `JSON.stringify` on a snapshot. Godot's JSON parser (4.7.2) is not correctly rounded (even 17 digits do not return the same double) and gives ints back as floats, so the codec writes non-whole floats as their bits and tags ints and StringNames, and keeps dictionary key order.
+- **The session.** Some causes live in the running composition and not in an owner: the step counter (periodic review, step ids), what location perception saw at its last look (it gives evidence only on a change) and the walk under way in the motion port. `AutonomyComposition.session_state()` holds them and `RunSaveService` saves them beside the owners. Anything a step leaves behind for a later step belongs to an owner or to this record. A motion port that a saved run goes through implements `saved_state()`/`restore_state()`.
+
+An owner's restore also keeps the order the live store holds, where sums run over it. The thought on show is not saved; it is worked out again. Proof: `tests/headless/exact_restore_test.gd`.
+
 ## One authoritative bootstrap path
 
 Fresh runs, restore, development scenarios, tests and debugging must not gain competing mutation architectures. The intended shape is:

@@ -187,9 +187,7 @@ func _a_saved_mind_goes_on_the_same() -> void:
 	var went_on: Dictionary = SimulationSnapshotService.new().capture_owners(rig.owners)
 	var loaded: Dictionary = SimulationSnapshotService.new().capture_owners(copy.owners)
 	for section in went_on:
-		# The ledger's repetition is rounded in its last digit by the text of a save.
-		if section != "experience":
-			expect(JSON.stringify(went_on[section]) == JSON.stringify(loaded[section]), "%s is the same in the loaded run" % section)
+		expect(var_to_bytes(went_on[section]) == var_to_bytes(loaded[section]), "%s is the same in the loaded run" % section)
 
 
 func _the_same_moment_is_kept_once() -> void:

@@ -36,7 +36,7 @@ Previous checkpoint after PR #74:
 e9cf01aab57a18520a4a2d0a52fa7f3a91a839dd
 ```
 
-Latest recorded strict local validation: **230 PASS / 230 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/memory-and-thoughts` with main b14ef36 merged (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v28.
+Latest recorded strict local validation: **231 PASS / 231 TOTAL** (full tier) and **27 PASS / 27 TOTAL** (frozen tier) on branch `runtime/exact-restore` from main d7f0f5f (run locally on 2026-12-26, `pwsh tests/run_headless_tests.ps1 -Jobs 3`). Snapshot schema: `SimulationSnapshotService` v28.
 
 Earlier, PR #108's final comment on branch head `7b3aed2` before squash merge reported:
 
@@ -325,7 +325,10 @@ DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
 ContentPackLoader schema:              v1
+RunSaveService (run save document):    v1
 ```
+
+Exact restore (`ARCHITECTURE.md` §15): a run saved as text and loaded goes on to the bit, for the headless autonomous composition. Before this, a loaded run went another way through lost float bits and ints in the JSON text, the step counter, location perception's last look, the walk under way and the order of hunch weights. Not covered: the living scene's host state and a Godot motion adapter's walk.
 
 Historical development-snapshot migration remains requirement-driven.
 
