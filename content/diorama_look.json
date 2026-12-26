@@ -44,6 +44,7 @@
 			"falls": true
 		}
 	},
+	"on_head": ["balance_on_head", "drape_on_head"],
 	"poses": {
 		"rest": "lie",
 		"sit": "sit",
@@ -65,8 +66,8 @@
 		"shout_at": "arms_out",
 		"shout_at_sky": "arms_out",
 		"dance_at": "arms_out",
-		"balance_on_head": "arms_out",
-		"drape_on_head": "arms_out",
+		"balance_on_head": "balance",
+		"drape_on_head": "drape",
 		"chase": "run",
 		"spread": "low",
 		"lash": "low",

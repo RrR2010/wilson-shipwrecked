@@ -57,7 +57,7 @@ func _take(options: Dictionary) -> void:
 	eye.tilt = 38.0
 	eye.lens = 4.0
 	await _shot(options.out, "near_orthographic")
-	eye.lens = 26.0
+	eye.lens = eye.LENS
 	eye.height = 9.0
 	await _shot(options.out, "balloon_and_why")
 	eye.show_everything()
@@ -68,7 +68,7 @@ func _take(options: Dictionary) -> void:
 ## One near picture of each kind of moment and purpose met until `--moments` seconds.
 func _moments(options: Dictionary) -> void:
 	var seen := {}
-	_scene.eye.lens = 26.0
+	_scene.eye.lens = eye.LENS
 	_scene.eye.height = 9.0
 	while _scene.view.seconds < float(options.moments):
 		_scene.step_now()

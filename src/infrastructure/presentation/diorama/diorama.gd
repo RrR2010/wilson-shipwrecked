@@ -114,14 +114,14 @@ func _start() -> String:
 	ground.build(plan, look)
 	add_child(figure)
 	add_child(things)
-	things.build(look, plan, figure.hands)
+	things.build(look, plan, figure.hands, figure.head_top)
 	add_child(markers)
 	var places := {}
 	for definition in content.value.place_definitions():
 		places[String(definition.id.value)] = definition.point
 	markers.build(look.data.get("markers", {}), words, places)
 	add_child(panel)
-	panel.build(words, library, studio, run.owners.drives.need_ids())
+	panel.build(words, library, studio, run.owners.drives.need_ids(), look.data.get("markers", {}))
 	panel.speed_asked.connect(set_speed)
 	panel.follow_asked.connect(func(): eye.follow())
 	panel.everything_asked.connect(func(): eye.show_everything())

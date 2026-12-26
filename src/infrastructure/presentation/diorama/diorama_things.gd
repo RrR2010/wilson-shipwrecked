@@ -10,6 +10,8 @@ const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look
 const Rig = preload("res://src/infrastructure/presentation/diorama/diorama_rig.gd")
 ## A thing that moved farther than this in one step was put there, not walking.
 const WALKED := 3.0
+## Shown on his head; only this picture knows of it.
+const WORN: StringName = &"worn"
 const STEP := preload("res://src/infrastructure/runtime/autonomous_run.gd").STEP_SECONDS
 ## A fall takes this share of its time, from this many metres up; the rest is rolling.
 const FALLING := 0.35
@@ -18,6 +20,7 @@ const FALL_HEIGHT := 3.4
 var _look
 var _plan
 var _hands: Array[Node3D]
+var _head: Node3D
 ## thing -> what is happening to it (RunView), as the view shown has it.
 var _happenings: Dictionary = {}
 ## Seconds seen, for what moves on its own; still while time is.
@@ -26,10 +29,11 @@ var _time := 0.0
 var _held: Dictionary = {}
 
 
-func build(look, plan, hands: Array[Node3D]) -> void:
+func build(look, plan, hands: Array[Node3D], head: Node3D = null) -> void:
 	_look = look
 	_plan = plan
 	_hands = hands
+	_head = head
 
 
 ## Shows `view` as it stands; what goes on moving moves towards where `next` has it.
@@ -58,14 +62,21 @@ func show_view(view: Dictionary, next: Dictionary) -> void:
 		held.shows = thing.shows
 		held.node.visible = thing.shows != RunView.HIDDEN
 		Look.show_quantity(held.node, thing.quantity)
-		var parent: Node3D = _hands[in_hand % _hands.size()] if thing.shows == RunView.HAND else self
+		# Some acts have what they are aimed at on his head, while they last.
+		var worn: bool = _head != null and view.get("doing", {}).get("target", "") == id \
+				and _look.data.get("on_head", []).has(view.doing.act) and thing.shows != RunView.HIDDEN
+		if worn:
+			held.shows = WORN
+		var parent: Node3D = _head if worn else (_hands[in_hand % _hands.size()] if thing.shows == RunView.HAND else self)
 		if held.node.get_parent() != parent:
 			held.node.reparent(parent, false)
-		match thing.shows:
+		match held.shows:
 			RunView.HAND:
 				var extent: float = _look.top_of(thing.kind, _variant(id))
 				held.node.transform = Transform3D(Basis.IDENTITY, Vector3(0, -extent * 0.3, 0.05))
 				in_hand += 1
+			WORN:
+				held.node.transform = Transform3D.IDENTITY
 			RunView.PERCHED:
 				var index: int = perched.get(thing.host, 0)
 				perched[thing.host] = index + 1
@@ -80,7 +91,10 @@ func show_between(share: float, delta: float) -> void:
 		var held: Dictionary = _held[id]
 		if held.node.has_meta("joints"):
 			Rig.pose(held.node.get_meta("joints"), _look.of(held.kind).get("idle", []), _time + _variant(id) % 97 * 0.31)
-		if held.shows == RunView.GROUND:
+		if held.shows == WORN:
+			# It teeters but stays on.
+			held.node.rotation = Vector3(sin(_time * 3.1) * 0.08, 0, sin(_time * 4.4 + 1.0) * 0.14)
+		elif held.shows == RunView.GROUND:
 			var at: Vector2 = held.from.lerp(held.to, share)
 			var moved: Vector2 = held.to - held.from
 			if moved.length_squared() > 0.0001:

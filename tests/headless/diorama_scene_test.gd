@@ -41,6 +41,8 @@ func _run() -> void:
 	_water_moves(scene)
 	_places_are_named_only_once_visited(scene)
 	_creatures_move_their_joints(scene)
+	await _the_balloon_shows_points_of_interest(scene)
+	_what_is_balanced_is_on_his_head(scene)
 	await _time_obeys(scene)
 	scene.free()
 
@@ -167,6 +169,35 @@ func _creatures_move_their_joints(scene) -> void:
 			_expect(not lid.node.basis.is_equal_approx(lid.rest), "%s blinks" % kind)
 		node.free()
 	_expect(rigged >= 3, "the creatures are rigged")
+
+
+## Where he means to go shows in the balloon as on the map.
+func _the_balloon_shows_points_of_interest(scene) -> void:
+	var balloon = scene.panel.balloon
+	for record in [[{"place": {"id": "cave_mouth", "known": true}}, "cave"], [{"place": {"id": "cave_mouth", "known": false}}, "unknown"],
+			[{"target": {"object": "spring", "category": "thing"}}, "spring"]]:
+		var thought: Dictionary = {"mode": "thinking", "thought_id": "t%s" % record[1], "intent": "go_look"}.merged(record[0])
+		await balloon.show_thought(thought)
+		var paths: Array = balloon.shown().map(func(place): return "" if place.picture == null else place.picture.resource_path)
+		_expect(paths.has("%s%s.svg" % [scene.look.data.markers.folder, record[1]]), "the balloon shows the %s sign: %s" % [record[1], paths])
+	await balloon.show_thought({})
+
+
+func _what_is_balanced_is_on_his_head(scene) -> void:
+	var id: String = scene.view.things.keys()[0]
+	var thing: Dictionary = scene.view.things[id].duplicate()
+	thing.shows = scene.Things.RunView.HAND
+	for act in scene.look.data.on_head:
+		var view: Dictionary = scene.view.duplicate()
+		view.things = scene.view.things.merged({id: thing}, true)
+		view.doing = {"act": act, "target": id}
+		scene.things.show_view(view, view)
+		_expect(scene.things.node_of(id).get_parent() == scene.figure.head_top, "%s: it is on his head" % act)
+		_expect(scene.look.data.poses[act] != "arms_out", "%s: with a pose of its own" % act)
+		view.doing = {}
+		scene.things.show_view(view, view)
+		_expect(scene.things.node_of(id).get_parent() != scene.figure.head_top, "%s: and back in his hand after" % act)
+	scene.things.show_view(scene.view, scene.view)
 
 
 func _height_seen(eye) -> float:

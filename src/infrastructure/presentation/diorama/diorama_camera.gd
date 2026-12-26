@@ -16,7 +16,8 @@ const LENS_RANGE := Vector2(4, 55)
 const HEIGHT := 17.0
 const TILT := 38.0
 const TURN := 0.0
-const LENS := 26.0
+## The strongest perspective, which the operator liked best at this zoom.
+const LENS := 55.0
 const EASE := 6.0
 const TURN_SPEED := 90.0
 const MOVE_SPEED := 0.8
