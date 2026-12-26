@@ -30,9 +30,10 @@ var _buttons: Array[Button] = []
 var _shown := ""
 
 
-func build(words, library, studio, needs: Array) -> void:
+func build(words, library, studio, needs: Array, markers: Dictionary = {}) -> void:
 	_words = words
 	balloon = Balloon.new(library, studio)
+	balloon.markers = markers
 	balloon.scale = Vector2.ONE * BALLOON_SCALE
 	balloon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(balloon)
