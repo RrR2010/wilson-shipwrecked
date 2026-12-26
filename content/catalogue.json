@@ -6,6 +6,7 @@
 		{"id": "toxicity", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "integrity", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "unsteadiness", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "colour", "family": "symbol"},
 		{"id": "texture", "family": "symbol"},
 		{"id": "sound", "family": "symbol"},
@@ -51,6 +52,7 @@
 		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "licked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "balanced", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "slipped_off", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "sudden": true, "mishap": true, "emits": [{"stimulus": "dropped", "strength": 1.0, "to": "target"}, {"stimulus": "fall", "strength": 0.4, "to": "target"}]},
 		{"id": "shaken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "emits": [{"stimulus": "shaking_out", "strength": 1.0, "to": "target"}]},
 		{"id": "kicked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "emits": [{"stimulus": "kicked", "strength": 1.0, "to": "target"}, {"stimulus": "impact", "strength": 0.2, "to": "target"}]},
 		{"id": "knocked", "perceptible_roles": ["target", "source"], "modalities": ["vision"], "sudden": true},
@@ -219,7 +221,7 @@
 		{"id": "balance_on_head", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [
 			{"kind": "has_capability", "role": "target", "capability": "graspable"},
 			{"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}
-		]}, "expressive": true, "pose": "arms_out"},
+		]}, "pose": "arms_out"},
 		{"id": "shake", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "shakeable"}},
 		{"id": "kick", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "target", "capability": "kickable"}, {"kind": "not", "child": {"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}}]}, "responses": ["confront"]},
 		{"id": "look_into", "roles": ["actor", "target"], "requirements": {"kind": "property_compare", "role": "target", "property": "shine", "op": "==", "value": true}},
@@ -282,7 +284,12 @@
 		{"id": "tap_default", "action": "tap", "duration": 1.0, "commit_fraction": 0.5, "event": "tapped", "effects": []},
 		{"id": "talk_to_default", "action": "talk_to", "duration": 2.0, "commit_fraction": 0.5, "event": "talked", "effects": []},
 		{"id": "lick_default", "action": "lick", "duration": 1.0, "commit_fraction": 0.5, "event": "licked", "effects": []},
-		{"id": "balance_on_head_default", "action": "balance_on_head", "duration": 2.0, "commit_fraction": 0.5, "event": "balanced", "effects": []},
+		{"id": "balance_on_head_default", "action": "balance_on_head", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [
+			{"id": "slipped_wet", "when": {"kind": "property_compare", "role": "target", "property": "moisture", "op": ">=", "value": 0.3}, "odds": {"bias": 0.1, "terms": [{"role": "target", "property": "moisture", "weight": 0.4}]}, "effects": [{"kind": "remove_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}], "event": "slipped_off"},
+			{"id": "slipped_full", "when": {"kind": "quantity_at_least", "role": "target", "amount": 1}, "odds": {"bias": 0.25, "terms": [{"role": "target", "property": "unsteadiness", "weight": 0.5}]}, "effects": [{"kind": "remove_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}], "event": "slipped_off"},
+			{"id": "slipped", "odds": {"terms": [{"role": "target", "property": "unsteadiness", "weight": 1.0}]}, "effects": [{"kind": "remove_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}], "event": "slipped_off"},
+			{"id": "stayed", "effects": [], "event": "balanced"}
+		]},
 		{"id": "shake_default", "action": "shake", "duration": 1.5, "commit_fraction": 0.5, "event": "shaken", "effects": []},
 		{"id": "kick_default", "action": "kick", "duration": 1.0, "commit_fraction": 0.5, "event": "kicked", "effects": []},
 		{"id": "look_into_default", "action": "look_into", "duration": 2.0, "commit_fraction": 0.5, "event": "gazed", "effects": []},
@@ -370,7 +377,8 @@
 		{"need": "stimulation", "action": "tap", "event": "tapped", "amount": 0.12},
 		{"need": "stimulation", "action": "talk_to", "event": "talked", "amount": 0.15},
 		{"need": "stimulation", "action": "lick", "event": "licked", "amount": 0.1},
-		{"need": "stimulation", "action": "balance_on_head", "event": "balanced", "amount": 0.18},
+		{"need": "stimulation", "action": "balance_on_head", "event": "balanced", "amount": 0.25},
+		{"need": "stimulation", "action": "balance_on_head", "event": "slipped_off", "amount": 0.12},
 		{"need": "stimulation", "action": "shake", "event": "shaken", "amount": 0.12},
 		{"need": "stimulation", "action": "kick", "event": "kicked", "amount": 0.15},
 		{"need": "stimulation", "action": "look_into", "event": "gazed", "amount": 0.18},
@@ -390,7 +398,7 @@
 	"emotions": [
 		{"id": "fear", "fade_seconds": 180, "appraisals": [{"appraisal": "harm_expected", "intensity": 0.8}], "responses": [{"response": "avoid", "from": 0.4}, {"response": "examine", "from": 0.1, "until": 0.4}]},
 		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched"]}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}, {"appraisal": "suspected_of_taking", "intensity": 0.55}], "responses": [{"response": "confront", "from": 0.35}]},
-		{"id": "frustration", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.7, "events": ["attempt_missed", "found_nothing", "struck", "struck_hard"], "after": 2}], "responses": [{"response": "confront", "from": 0.6}]},
+		{"id": "frustration", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.7, "events": ["attempt_missed", "found_nothing", "struck", "struck_hard", "slipped_off"], "after": 2}], "responses": [{"response": "confront", "from": 0.6}]},
 		{"id": "joy", "fade_seconds": 120, "appraisals": [{"appraisal": "better_than_expected", "intensity": 0.6}], "responses": [{"response": "repeat", "from": 0.4}, {"response": "celebrate", "from": 0.5}]},
 		{"id": "surprise", "fade_seconds": 45, "appraisals": [{"appraisal": "unexpected_change", "intensity": 0.75}], "responses": [{"response": "examine", "from": 0.3}]},
 		{"id": "wonder", "fade_seconds": 60, "appraisals": [{"appraisal": "discovered", "intensity": 0.6}], "responses": [{"response": "examine", "from": 0.35}]},
@@ -398,6 +406,7 @@
 		{"id": "delight", "fade_seconds": 40, "appraisals": [{"appraisal": "savoured", "intensity": 0.5, "events": ["ate", "drank"]}], "responses": []},
 		{"id": "pride", "fade_seconds": 100, "appraisals": [{"appraisal": "goal_reached_after_effort", "intensity": 0.75}], "responses": [{"response": "repeat", "from": 0.4}, {"response": "celebrate", "from": 0.5}]},
 		{"id": "pain", "fade_seconds": 40, "appraisals": [{"appraisal": "hurt", "intensity": 0.7, "events": ["knocked"]}], "responses": []},
+		{"id": "embarrassment", "fade_seconds": 30, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.6, "events": ["slipped_off"], "after": 1}], "responses": []},
 		{"id": "sickness", "fade_seconds": 60, "appraisals": [{"appraisal": "hurt", "intensity": 0.8, "events": ["felt_sick"]}], "responses": []}
 	],
 	"projects": [

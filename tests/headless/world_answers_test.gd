@@ -11,6 +11,8 @@ const ActorActService = preload("res://src/application/simulation/actor_act_serv
 const ActionAttemptabilityService = preload("res://src/domain/actions/action_attemptability_service.gd")
 const RequirementPredicateEvaluator = preload("res://src/domain/actions/requirement_predicate_evaluator.gd")
 const Planner = preload("res://src/domain/cognition/activity_planner.gd")
+const ActionOutcomeSelector = preload("res://src/domain/actions/action_outcome_selector.gd")
+const EffectivePropertyValueResolver = preload("res://src/domain/physical/effective_property_value_resolver.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 
 const MAST := {"id": "mast", "parts": [{"role": "trunk", "form": "trunk", "material": "wood", "size": "L"}]}
@@ -28,6 +30,8 @@ func _run() -> void:
 	_being_hit_hurts_and_teaches()
 	_the_thief_hides_things_and_he_still_believes_them_there()
 	_the_thief_waits_until_nobody_is_near()
+	_what_he_balances_may_fall()
+	_a_fall_from_his_head_is_felt_and_learned()
 	_nonsense_does_not_load()
 	_completed = true
 
@@ -187,11 +191,12 @@ func _a_blow_in_waiting_survives_a_load() -> void:
 
 
 ## A whole Wilson over the island's own words and feelings.
-func _rig(placements: Array, own: Dictionary = {}):
+func _rig(placements: Array, own: Dictionary = {}, knowledge: Array = []):
 	var pack: Dictionary = ContentPackLoader.read("res://content/first_island.json")
 	pack.entities.append_array(_objects())
 	pack.merge(own, true)
 	pack.scenario.placements = placements
+	pack.scenario.knowledge.append_array(knowledge)
 	pack.scenario["wilson_point"] = [0.5, 0]
 	pack.scenario["wilson_place"] = "beach"
 	for place in pack.places:
@@ -266,6 +271,60 @@ func _the_thief_waits_until_nobody_is_near() -> void:
 	for step in 100:
 		events.append_array(acts.advance(STEP_SECONDS).events)
 	expect(_of(events, "snatched").is_empty(), "not under his nose")
+
+
+func _what_he_balances_may_fall() -> void:
+	var rig = _rig([_at("ball_1", "ball", 1), _at("board_1", "board", 1), _at("rag_1", "rag", 1), _at("rag_2", "rag", 1)])
+	if rig == null:
+		return
+	rig.owners.entities.get_entity(DomainId.entity(&"rag_2")).set_property_override(DomainId.property(&"moisture"), 1.0)
+	var falls := {}
+	for id in ["ball_1", "board_1", "rag_1", "rag_2"]:
+		falls[id] = _falls(rig, id)
+		expect_equal(falls[id], _falls(rig, id), "the same seed drops %s as often" % id)
+	expect(falls.ball_1 > 140, "a ball hardly ever stays up: %s of 200" % falls.ball_1)
+	expect(falls.board_1 < 60 and falls.rag_1 < 60, "a flat or a limp thing mostly does: %s" % falls)
+	expect(falls.rag_2 > falls.rag_1 + 40, "a wet one slips more: %s" % falls)
+	var run = _begin([_at("ball_1", "ball", 1), _at("weight_1", "weight", 1), _at("jar_1", "jar", 1)], _dropping())
+	if run == null:
+		return
+	expect_equal(_of(_do(run, "slipped_off", "ball_1"), "rolled_off").size(), 1, "the ball rolls away")
+	expect_equal(_of(_do(run, "slipped_off", "weight_1", 1), "knocked").size(), 1, "the stone finds his toe")
+	expect_equal(_of(_do(run, "slipped_off", "jar_1", 2), "thing_shattered").size(), 1, "the jar breaks")
+
+
+func _dropping() -> Dictionary:
+	var pack := _pack()
+	pack.events.append({"id": "slipped_off", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "sudden": true, "mishap": true,
+		"emits": [{"stimulus": "dropped", "strength": 1.0, "to": "target"}, {"stimulus": "fall", "strength": 0.4, "to": "target"}]})
+	return pack
+
+
+func _falls(rig, id: String) -> int:
+	var query = rig.runtime.world_query
+	var values = EffectivePropertyValueResolver.new(query)
+	var selector = ActionOutcomeSelector.new(RequirementPredicateEvaluator.new(query, query, values), values, rig.owners.run_random)
+	var bindings = RoleBinding.new()
+	bindings.bind(&"actor", RuntimeWorldRef.wilson())
+	bindings.bind(&"target", ref(id))
+	var outcomes: Array = rig.content._action_resolution_definitions[&"balance_on_head_default"].outcomes
+	return range(200).filter(func(index): return selector.select(outcomes, bindings, StringName("try_%d" % index)).event_type.value == &"slipped_off").size()
+
+
+func _a_fall_from_his_head_is_felt_and_learned() -> void:
+	var rig = _rig([_at("ball_1", "ball", 1), _at("spring_1", "spring", 3).merged({"quantity": 5}), _at("food_1", "root_patch", -3).merged({"quantity": 4})], {},
+		[{"action": "balance_on_head", "need": "stimulation", "confidence": 0.9, "expected_relief": 0.6}])
+	if rig == null:
+		return
+	for step in 3000:
+		var trace = rig.step()
+		if not _of(trace.stage_results.get(&"committed_events", []), "slipped_off").is_empty():
+			expect(rig.owners.emotions.active().any(func(state): return state.emotion == &"embarrassment"), "he is embarrassed")
+			expect(not rig.owners.emotions.active().any(func(state): return state.emotion == &"pride" and state.age == 0.0), "and the fall makes him no prouder")
+			expect(rig.owners.experience.entry(&"balance_on_head", {&"target": &"ball"}).outcomes.has(&"slipped_off"), "and remembers how it went")
+			expect(rig.runtime.world_query.get_outgoing_relations(ref("ball_1"), DomainId.relation_type(&"held_by")).is_empty(), "it is out of his hands")
+			return
+	expect(false, "sooner or later he drops the ball")
 
 
 func _nonsense_does_not_load() -> void:

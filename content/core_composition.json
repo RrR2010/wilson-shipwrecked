@@ -100,6 +100,7 @@
 		{"id": "seeping", "channel": "contact", "unit": "per_second"},
 		{"id": "shaking_out", "channel": "contact", "unit": "once"},
 		{"id": "kicked", "channel": "contact", "unit": "once"},
+		{"id": "dropped", "channel": "contact", "unit": "once"},
 		{"id": "soaked_through", "channel": "contact", "unit": "once"},
 		{"id": "impact", "channel": "contact", "unit": "once"},
 		{"id": "fall", "channel": "contact", "unit": "once"},
@@ -158,6 +159,8 @@
 		{"id": "shaking_brings_down", "stimulus": "shaking_out", "receiver": {"size": {"min": "S"}}, "effects": [{"effect": "let_fall"}]},
 		{"id": "kick_brings_down", "stimulus": "kicked", "receiver": {"size": {"min": "S"}}, "effects": [{"effect": "let_fall", "share": 0.35}]},
 		{"id": "light_things_go_flying", "stimulus": "kicked", "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "derived": {"weight": {"max": 1.5}}}, "effects": [{"effect": "roll_off"}]},
+		{"id": "dropped_round_things_roll", "stimulus": "dropped", "receiver": {"form": {"axis": "compact", "roll": {"min": 0.6}}}, "effects": [{"effect": "roll_off", "distance": 1.8}]},
+		{"id": "dropped_hard_things_find_his_toes", "stimulus": "dropped", "receiver": {"form": {"roll": {"max": 0.59}}, "material": {"hardness": {"min": 0.5}}, "derived": {"weight": {"min": 0.4}}}, "effects": [{"effect": "hit_back"}]},
 		{"id": "heavy_things_hit_back", "stimulus": "kicked", "receiver": {"material": {"hardness": {"min": 0.5}}, "derived": {"weight": {"min": 1.6}}}, "effects": [{"effect": "hit_back"}]}
 	]
 }

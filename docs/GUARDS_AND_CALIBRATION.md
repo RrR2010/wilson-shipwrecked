@@ -811,9 +811,13 @@ Contract: `DOMAIN_OPERATIONS.md` §15, `DOMAIN_MODEL.md` §7.
 | `roll_off.distance` 2.8 | metres for a weightless ball; at most 2.9 |
 | `UNDER` 0.5, `FAR_OUT` 6 (`ComingDown`) | metres past the reach that still count as under; distance from the middle of a region past which a thing is sent back inward |
 | `hangs` 2 coconuts, 1 frond | on each palm |
+| `unsteadiness` 0.1 + 0.75 × roll + 0.3 when long − 0.1 × flatness; 0.05 when limp | chance that a thing slips off his head; wet adds a draw of 0.1 + 0.4 × moisture, with something in it one of 0.25 + half of it |
+| `balanced` 0.25, `slipped_off` 0.12 | boredom a balancing act takes away, so what keeps falling comes to be worth less |
 | `every` 220, `unseen_within` 8, `roams` 60 | the thief: seconds between thefts, metres, seconds in an empty place |
 
 `ENOUGH` and `HOPE_AFTER_TRY` came out of measuring: without them he drank from an empty puddle and stayed with one bottle for minutes.
+
+A line of thought counts an act on a thing as `REPEATED` when it is anywhere in the activities he remembers, not only the last: eating and shaking in turn at one plant had each counted as new.
 
 # 12. Memory growth guards
 

@@ -15,7 +15,8 @@ Status: OPEN
 5. **Blows.** Who stands under what falls is hit three times in ten. A leaf is not felt.
 6. **Felt.** One new appraisal, `hurt`, tied to events. Pain, sickness, delight and pride are content. Delight follows how much the food relieved.
 7. **Learned.** The blow belongs to the act that brought it on, so he expects harm from shaking or kicking things that look alike, also where nothing hangs: a wrong belief the ledger already allows. He is born believing that shaking brings down what hangs, and is tempted while something hangs and he still believes it. What came down also teaches what shaking gives.
-8. **The thief.** Acts gained `but_not`, `unseen_within` and `hides`, profiles `roams`. It takes what Wilson is not near, and leaves it beside something big in another place. Wilson goes on believing it is where it was.
+8. **Balancing can fail.** The outcome is drawn from the thing's form, wetness and contents (`unsteadiness`). A ball hardly ever stays up, a plank mostly does, a cloth almost always. What falls rolls off, breaks or lands on his toes by the ordinary rules. First he is embarrassed, from the second time in a row frustrated, and proud when it stays up after failing. Each kind's record tells him what it is worth trying.
+9. **The thief.** Acts gained `but_not`, `unseen_within` and `hides`, profiles `roams`. It takes what Wilson is not near, and leaves it beside something big in another place. Wilson goes on believing it is where it was.
 
 `WorldEvent.details` carries material, form, size, force and what it landed on, for sound.
 
@@ -30,3 +31,31 @@ Status: OPEN
 - Animals under what falls are not hit.
 - Other actors' reactions to being seen with something in the beak.
 - Poses and icons of shaking and kicking reuse those there are.
+
+## Numbers
+
+Three profiles, three seeds each, 900 s: means of the nine runs. Before is `2b90561`.
+
+| In 15 minutes | Before | Now |
+|---|---|---|
+| shakes something | 0 | 13.1 |
+| something comes down because he shook or kicked | 0 | 3.0 |
+| something comes down by itself | not counted | 3.1 |
+| he is hit (head or toe) | 0 | 3.0 (1 to 5) |
+| kicks | 0 | 4.0 |
+| things that roll off | 0 | 4.1 |
+| balances and it stays / falls | never fell | 4.4 / 3.0 |
+| things the thief hides | 0 | 4.0 |
+| made sick by food | not counted | 0.6 |
+
+| Health and pace | Before | Now |
+|---|---|---|
+| activities a minute | 9.76 | 9.46 |
+| share of time parched | 0.02 | 0.05 |
+| lowest body, mean of runs | 0.90 | 0.78 |
+| highest hunger, mean of runs | 0.82 | 0.95 |
+| share of time idle | 0.45 | 0.45 |
+
+He is somewhat worse off, never in danger: the lowest body of any run was 0.65. One run (explorer, seed 2) was parched for 24% of the time: he went to the dry east side first, his puddle ran out and he crossed the island to the spring. Nine runs are too few to tell a small change from chance.
+
+Balancing was a `whim`, the last kind of act he turns to, and came up in one run of nine. It is now ordinary play like shaking.

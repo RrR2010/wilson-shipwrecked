@@ -51,6 +51,8 @@ func get_instance_property(subject, property_id) -> Variant:
 		return entity.get_property_override(property_id)
 	var definition = _content.get_entity_definition(entity.type_id)
 	var own: Variant = null if definition == null else definition.get_base_property(property_id)
+	if own == null and definition != null and definition.composition != null:
+		own = definition.composition.number(property_id.value)
 	if own != null:
 		return own
 	var lender = lending_part(subject, property_id)

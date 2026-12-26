@@ -20,7 +20,7 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const NEAR := 10.0
 
 ## His own acts worth counting as something that happened.
-const COUNTED := ["shaken", "kicked", "felt_sick", "ate", "drank", "split_open"]
+const COUNTED := ["shaken", "kicked", "felt_sick", "ate", "drank", "split_open", "balanced", "slipped_off"]
 
 var _list := false
 

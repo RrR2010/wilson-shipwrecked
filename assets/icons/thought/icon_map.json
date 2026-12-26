@@ -120,7 +120,8 @@
 		"delight": "joy",
 		"pride": "joy",
 		"pain": "hurt",
-		"sickness": "hurt"
+		"sickness": "hurt",
+		"embarrassment": "broken"
 	},
 	"happened": {
 		"hurt": "hurt"
