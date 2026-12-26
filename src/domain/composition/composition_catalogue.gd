@@ -32,6 +32,8 @@ var weather_conditions: Dictionary = {}
 var protections: Dictionary = {}
 ## MaterialDefinition with traits, by id name.
 var _materials: Dictionary = {}
+## possible_parts() once worked out; cleared when a form or a material is added.
+var _possible: Array = []
 
 
 func _init() -> void:
@@ -45,11 +47,13 @@ func add(family: StringName, definition) -> bool:
 		return false
 	_items[family][definition.id] = definition
 	_sorted.erase(family)
+	_possible = []
 	return true
 
 
 func add_material(material) -> void:
 	_materials[material.id.value] = material
+	_possible = []
 
 
 func form(id: StringName):
@@ -140,6 +144,8 @@ func axis_of_property(property_id):
 
 ## Every form, material and size that can be one part, open and closed, as facts.
 func possible_parts() -> Array:
+	if not _possible.is_empty():
+		return _possible
 	var result: Array = []
 	for form_definition in forms():
 		for material_definition in materials():
@@ -149,6 +155,7 @@ func possible_parts() -> Array:
 				for closed in ([false, true] if form_definition.is_hollow() else [false]):
 					result.append({"form": form_definition, "material": material_definition, "size": size, "facts": ObjectComposition.facts_of(
 						form_definition, material_definition, size, ObjectComposition.lone_weight(form_definition, material_definition, size), closed)})
+	_possible = result
 	return result
 
 
