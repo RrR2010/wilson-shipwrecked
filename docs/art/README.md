@@ -59,6 +59,10 @@ Current sequence:
 10. Storage & Containers
 11. Workstations & Utilities
 12. Transport, Raft & Dock
+13. Coconut Family
+14. Coconut Palm Kit
+15. Bottle and Crate
+16. Shared Materials and States
 
 Use only the references relevant to the current asset. Visual sheets communicate shape intent; textual contracts win when generated imagery contains accidental details.
 
