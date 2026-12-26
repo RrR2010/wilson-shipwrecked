@@ -71,8 +71,8 @@
 		{"groups": ["amb_leaves"], "category": "leaves", "patches": ["grove", "forest"], "db": -4.0},
 		{"groups": ["amb_forest_life"], "category": "animals", "patches": ["forest"], "daylight": ["day"], "not_weather": ["rain", "storm"], "db": -4.0},
 		{"groups": ["spring_water"], "category": "spring", "kind": "spring", "by_quantity": true, "db": -2.0},
-		{"groups": ["rain_leaves"], "category": "rain", "weather": ["rain", "storm"], "db": 0.0},
-		{"id": "rain_body", "groups": ["rain_heavy", "rain_leaves"], "category": "rain", "pitch": 0.65, "weather": ["rain", "storm"], "db": -2.0}
+		{"groups": ["rain_leaves"], "category": "rain", "weather": ["rain", "storm"], "db": -6.0},
+		{"id": "rain_body", "groups": ["rain_heavy", "rain_leaves"], "category": "rain", "weather": ["rain", "storm"], "db": 0.0}
 	],
 	"now_and_then": [
 		{"groups": ["thunder_far"], "category": "thunder", "weather": ["storm"], "every": [12.0, 30.0], "db": -2.0}
