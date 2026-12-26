@@ -120,9 +120,15 @@ func has_authored_capability(subject, capability_id) -> bool:
 	if entity == null:
 		return false
 	var definition = _content.get_entity_definition(entity.type_id)
-	if definition != null and definition.has_capability(capability_id):
+	if _has_own(entity, definition, capability_id):
 		return true
 	return _capability_lender(subject, capability_id) != null
+
+
+## A state may take a capability away for as long as its band lasts.
+func _has_own(entity, definition, capability_id) -> bool:
+	return definition != null and definition.has_capability(capability_id) \
+			and (definition.composition == null or not definition.composition.blocks(capability_id.value, entity))
 
 
 func _capability_lender(subject, capability_id):
@@ -135,8 +141,9 @@ func _capability_lender(subject, capability_id):
 func capability_quality(subject, capability_id) -> float:
 	if not has_authored_capability(subject, capability_id):
 		return 0.0
-	var definition = _content.get_entity_definition(_entities.get_entity(subject.id).type_id)
-	if definition == null or not definition.has_capability(capability_id):
+	var entity = _entities.get_entity(subject.id)
+	var definition = _content.get_entity_definition(entity.type_id)
+	if not _has_own(entity, definition, capability_id):
 		return capability_quality(_capability_lender(subject, capability_id), capability_id)
 	var derived: float = 0.0 if definition.composition == null else definition.composition.quality_of(capability_id.value)
 	return derived if derived > 0.0 else 1.0
@@ -150,6 +157,11 @@ func state_band(subject, axis_id: StringName) -> StringName:
 		return &""
 	var axis = _content.composition.axis(axis_id)
 	return axis.band_in(entity) if axis != null and definition.composition.has_axis(axis) else &""
+
+
+## How much a composed thing holds of a state when it is full.
+func state_capacity(subject, axis) -> float:
+	return _content.get_entity_definition(_entities.get_entity(subject.id).type_id).composition.capacity_of(axis)
 
 
 ## The parts of an assembled whole in stable order, each with the slot and socket it

@@ -25,8 +25,10 @@ const SEEN_WITH_OTHER_END: StringName = &"seen_with_other_end"
 const CONCEALS: StringName = &"conceals"
 ## Fills a slot of an assembly: the subject is a part of the object.
 const BINDS_PART: StringName = &"binds_part"
+## The two are in contact: water and blows pass between them.
+const TOUCHES: StringName = &"touches"
 const TRAITS: Array[StringName] = [
-	LOCATION, STORED, PLACE, POSSESSION, IN_HAND, EXCLUSIVE_INVENTORY, BOUND, SEEN_WITH_OTHER_END, CONCEALS, BINDS_PART,
+	LOCATION, STORED, PLACE, POSSESSION, IN_HAND, EXCLUSIVE_INVENTORY, BOUND, SEEN_WITH_OTHER_END, CONCEALS, BINDS_PART, TOUCHES,
 ]
 
 var id: StringName

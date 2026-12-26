@@ -27,6 +27,7 @@ const SPILL := {
 
 func _run() -> void:
 	_rain_soaks_and_air_dries()
+	_what_covers_a_thing_keeps_the_rain_off()
 	_water_passes_between_things_and_none_is_lost()
 	_only_active_things_give_the_same_result()
 	_the_order_of_creation_changes_nothing()
@@ -77,11 +78,11 @@ func _rain_soaks_and_air_dries() -> void:
 	var run = start(pack_of(_objects(), {}, RAIN), _placed())
 	if run == null:
 		return
-	relate(run, "bundle_1", "inside", "chest_1")
+	relate(run, "bundle_1", "inside", "jar_1")
 	advance(run, 200)
 	expect_equal(band(run, "rag_1"), &"soaked", "cloth left in the rain soaks")
 	expect(amount(run, "stick_1") > 0.0 and amount(run, "stick_1") < amount(run, "rag_1"), "wood takes water more slowly")
-	expect_equal(amount(run, "bundle_1"), 0.0, "what is inside a chest stays dry")
+	expect_equal(amount(run, "bundle_1"), 0.0, "what is inside a jar stays dry")
 	expect(not run.runtime.world_query.validate_property_value(DomainId.property(&"moisture"), 2.0), "the state has bounds")
 	expect_equal(band(run, "jar_1"), &"", "glass has no such state")
 	var dry = start(pack_of(_objects()), _placed())
@@ -89,6 +90,25 @@ func _rain_soaks_and_air_dries() -> void:
 	advance(dry, 1200)
 	expect_equal(amount(dry, "rag_1"), 0.0, "and it dries in the air")
 	expect_equal(band(dry, "rag_1"), &"dry", "to the band it began in")
+
+
+func _what_covers_a_thing_keeps_the_rain_off() -> void:
+	var objects := _objects()
+	objects[4]["base_properties"] = {"coverage": 1.0, "rain_protection": 0.75}
+	var pack := pack_of(objects, _without(["air_dries", "water_evens_out"]), RAIN)
+	pack.properties = [{"id": "coverage", "family": "number", "min": 0.0, "max": 1.0}, {"id": "rain_protection", "family": "number", "min": 0.0, "max": 1.0}]
+	pack.protection_rules = [{"id": "cover", "exposure_kind": "rain", "relation": "protects", "coverage_property": "coverage", "strength_property": "rain_protection"}]
+	var open = start(pack, _placed())
+	var run = start(pack, _placed())
+	if open == null or run == null:
+		return
+	relate(run, "jar_1", "protects", "rag_1")
+	relate(run, "stick_1", "inside", "chest_1")
+	advance(open, 20)
+	advance(run, 20)
+	expect(amount(open, "rag_1") > 0.0 and absf(amount(run, "rag_1") - 0.25 * amount(open, "rag_1")) < 0.000001,
+		"a cover lets through only its share: %s of %s" % [amount(run, "rag_1"), amount(open, "rag_1")])
+	expect(amount(open, "stick_1") > 0.0 and amount(run, "stick_1") == 0.0, "no rain falls inside a chest")
 
 
 func _water_passes_between_things_and_none_is_lost() -> void:
@@ -192,7 +212,7 @@ func _a_chain_goes_one_link_a_step_and_survives_a_save() -> void:
 		advance(played, 25)
 	expect(JSON.stringify(saved(run)) == JSON.stringify(saved(copy)) and JSON.stringify(saved(run)) == JSON.stringify(saved(later)), "a save between two links changes nothing")
 	var acted = _chain()
-	acted.runtime.world_advance.react([load("res://src/domain/actions/world_event.gd").new(DomainId.event_definition(&"struck"), null, _target("jar_1"), &"blow")], &"step_1")
+	acted.runtime.world_advance.react([load("res://src/domain/actions/world_event.gd").new(DomainId.event_definition(&"struck"), null, _target("jar_1"), &"blow")])
 	expect(not _there(acted, "jar_1"), "what an act sets off happens in its own step")
 
 

@@ -29,6 +29,8 @@ var emotions
 var suspicions
 ## ProjectIdeaStore.
 var project_ideas
+## StimulusStore.
+var stimuli
 
 func _init(
 	p_entities,

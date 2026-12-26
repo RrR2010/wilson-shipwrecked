@@ -166,6 +166,7 @@ static func compose(entity_id, record: Dictionary, adjustment, registry) -> Muta
 	var tags: Array = material.perceivable_tags()
 	for axis in composition.axes:
 		properties[axis.property_id.key()] = axis.initial
+		properties[axis.band_property_id.key()] = String(axis.resting_band())
 		tags.append(PerceivableTag.new(axis.property_id, axis.perceived_by[0]))
 	var capabilities: Array = []
 	for name in composition.capability_names():

@@ -19,6 +19,7 @@ const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const AssociationStore = preload("res://src/domain/cognition/association_store.gd")
 const HabitStore = preload("res://src/domain/cognition/habit_store.gd")
 const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
+const StimulusStore = preload("res://src/domain/world/stimulus_store.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const ProjectIdeaStore = preload("res://src/domain/cognition/project_idea_store.gd")
 const PresenceRelationship = preload("res://src/domain/cognition/presence_relationship.gd")
@@ -213,6 +214,9 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	)
 	owner_set.suspicions = suspicions
 	owner_set.project_ideas = project_ideas
+	owner_set.stimuli = StimulusStore.new()
+	if not definition.stimuli.is_empty():
+		owner_set.stimuli.restore(definition.stimuli["turn"], definition.stimuli["waiting"], definition.stimuli["owed"])
 	return SimulationBootstrapResult.success(owner_set)
 
 

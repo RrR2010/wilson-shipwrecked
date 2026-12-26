@@ -393,6 +393,46 @@ func _destroy(subject, change_set):
 	return result
 
 
+## Moves a composed thing's state to `value`, within its range. Returns the band it
+## entered, or &"" when it is in the one it was.
+func change_state(subject, axis, value: float, change_set) -> StringName:
+	var result = _entities.set_state(subject.id, axis, value)
+	assert(result.ok, "change_state requires an existing thing and a finite value")
+	if result.value != &"":
+		change_set.add(SemanticChange.property_change(subject, axis.property_id))
+	return result.value
+
+
+## Moves an amount, in units of what each can hold, from one thing to another; a
+## negative one goes the other way. What one loses the other gains: no more moves
+## than one has and the other has room for. Returns the bands entered, as
+## change_state does.
+func transfer_state(from, to, axis, amount: float, change_set) -> Array:
+	var room: float = _room(from, axis)
+	var other_room: float = _room(to, axis)
+	var here: float = axis.number_in(_entities.get_entity(from.id))
+	var there: float = axis.number_in(_entities.get_entity(to.id))
+	var most: float = minf((here - axis.min_value) * room, (axis.max_value - there) * other_room)
+	var least: float = -minf((axis.max_value - here) * room, (there - axis.min_value) * other_room)
+	var moved := clampf(amount, least, most)
+	return [
+		change_state(from, axis, here - moved / room, change_set),
+		change_state(to, axis, there + moved / other_room, change_set),
+	]
+
+
+func _room(subject, axis) -> float:
+	return _property_schema_query.state_capacity(subject, axis)
+
+
+## Ends a thing and every relation it had.
+func remove_subject(subject, change_set) -> MutationResult:
+	var result = _destroy(subject, change_set)
+	if result.ok:
+		change_set.add(SemanticChange.lifecycle_change(subject))
+	return result
+
+
 func _held_relations(holder) -> Array:
 	var result: Array = []
 	for name in Possession.RELATIONS:

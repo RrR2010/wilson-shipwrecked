@@ -15,7 +15,9 @@ const OPTIONAL: Array[String] = ["capacity"]
 ## The routes by which a state can be perceived, the easiest first.
 const ROUTES: Array[StringName] = [&"look", &"handle", &"open"]
 ## What becomes of the state when the thing becomes something else, or several.
-const ON_SPLIT: Array[StringName] = [&"copy", &"reset"]
+const COPY: StringName = &"copy"
+const RESET: StringName = &"reset"
+const ON_SPLIT: Array[StringName] = [COPY, RESET]
 ## A number must fall this far below a band to leave it, so that it does not flicker.
 const BAND_SLACK := 0.03
 ## The number is kept to this step, so that a saved one reads back the same.
@@ -40,6 +42,7 @@ var _applies_when: TraitCondition
 var _emits: Dictionary = {}
 ## Lowest first: [{id, from}]
 var _bands: Array = []
+var _band_ids: Array[StringName] = []
 
 
 ## Why the record is no state, or "".
@@ -101,6 +104,7 @@ func _init(record: Dictionary) -> void:
 	changes_over_time = record["changes_over_time"]
 	capacity_trait = StringName(record.get("capacity", ""))
 	for band in record["bands"]:
+		_band_ids.append(StringName(band["id"]))
 		_bands.append({"id": StringName(band["id"]), "from": float(band["from"])})
 		_emits[StringName(band["id"])] = TraitSchema.emissions(band.get("emits", []))
 	number_definition = PropertyDefinition.new(property_id, PropertyDefinition.ValueFamily.NUMBER, min_value, max_value, _plain_bands(record["bands"]))
@@ -112,7 +116,7 @@ func applies_to(facts: Dictionary) -> bool:
 
 
 func band_ids() -> Array:
-	return _bands.map(func(band): return band.id)
+	return _band_ids
 
 
 func emissions_of(band: StringName) -> Array:

@@ -22,13 +22,19 @@ func apply_grounded(commit_result) -> void:
 	_acts.apply_grounded(commit_result)
 
 
+func react(committed_events: Array) -> WorldAdvanceResult:
+	return _inner.react(committed_events) if _inner.has_method("react") else WorldAdvanceResult.new()
+
+
 func advance(elapsed: float, step):
 	var result = _inner.advance(elapsed, step)
 	var acted: Dictionary = _acts.advance(elapsed)
 	var changes = result.change_set.duplicate_set()
 	for change in acted["change_set"].changes:
 		changes.add(change)
-	var combined = WorldAdvanceResult.new(result.events + acted["events"], result.diagnostics, changes)
+	var set_off := react(acted["events"])
+	changes.append_set(set_off.change_set)
+	var combined = WorldAdvanceResult.new(result.events + acted["events"] + set_off.events, result.diagnostics, changes)
 	combined.felt_harm = result.felt_harm
 	combined.regrown_units = result.regrown_units
 	return combined

@@ -6,6 +6,7 @@ const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const SemanticChange = preload("res://src/domain/world/semantic_change.gd")
+const StateAxisDefinition = preload("res://src/domain/composition/state_axis_definition.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 
 ## Finds and applies authored transformations. It reads World truth only and names no
@@ -47,7 +48,7 @@ func apply(subject, definition, change_set):
 	var held: Dictionary = entity.state_overrides()
 	var stock: Variant = entity.quantity
 	var kept: Variant = _quantity(stock, definition.quantity_policy)
-	var result = _entities.transform(subject.id, definition.result_type, _overrides(held, definition.property_policies), kept)
+	var result = _entities.transform(subject.id, definition.result_type, _overrides(held, definition.property_policies, definition.result_type), kept)
 	if not result.ok:
 		return result
 	change_set.add(SemanticChange.type_change(subject))
@@ -55,7 +56,7 @@ func apply(subject, definition, change_set):
 	for by_product in definition.by_products:
 		var born = EntityInstance.new(
 			_entities.next_derived_id(subject.id, definition.id), by_product["result_type"], entity.place_id,
-			_overrides(held, by_product["property_policies"]), _quantity(stock, by_product["quantity_policy"], kept)
+			_overrides(held, by_product["property_policies"], by_product["result_type"]), _quantity(stock, by_product["quantity_policy"], kept)
 		)
 		born.point = entity.point
 		var added = _entities.add_entity(born)
@@ -65,9 +66,14 @@ func apply(subject, definition, change_set):
 	return result
 
 
-## State with no declared policy is not carried over.
-func _overrides(held: Dictionary, policies: Dictionary) -> Dictionary:
+## State with no declared policy is not carried over. A state axis declares its own.
+func _overrides(held: Dictionary, policies: Dictionary, result_type) -> Dictionary:
 	var overrides: Dictionary = {}
+	var composition = _content.get_entity_definition(result_type).composition
+	for axis in [] if composition == null else composition.axes:
+		for property_id in [axis.property_id, axis.band_property_id]:
+			if axis.on_split == StateAxisDefinition.COPY and held.has(property_id.key()):
+				overrides[property_id.key()] = held[property_id.key()]
 	for key in held:
 		var policy = policies.get(key)
 		if policy == null or not _carries(policy):

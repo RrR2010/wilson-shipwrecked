@@ -10,7 +10,7 @@ const SimulationSnapshotBootstrapDecoder = preload("res://src/infrastructure/per
 const SimulationOwnerSections = preload("res://src/infrastructure/persistence/simulation_owner_sections.gd")
 const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
 
-const SCHEMA_VERSION := 26
+const SCHEMA_VERSION := 27
 
 var _codec
 
@@ -52,7 +52,8 @@ func capture(
 	experience_ledger = null,
 	emotion_store = null,
 	suspicion_store = null,
-	project_idea_store = null
+	project_idea_store = null,
+	stimulus_store = null
 ) -> Dictionary:
 	assert(entity_store != null, "capture requires EntityStore")
 	assert(relation_store != null, "capture requires WorldRelationStore")
@@ -82,6 +83,7 @@ func capture(
 		&"emotions": emotion_store,
 		&"suspicions": suspicion_store,
 		&"project_ideas": project_idea_store,
+		&"stimuli": stimulus_store,
 	})
 
 

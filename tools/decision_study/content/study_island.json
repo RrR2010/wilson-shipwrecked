@@ -49,7 +49,7 @@
 		{"id": "talked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "licked", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "balanced", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
-		{"id": "shaken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "shaken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "emits": [{"stimulus": "shaking_out", "strength": 1.0, "to": "target"}]},
 		{"id": "gazed", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "draped", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "driven_in", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
