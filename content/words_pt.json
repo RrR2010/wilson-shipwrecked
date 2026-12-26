@@ -1,5 +1,8 @@
 {
 	"panel": {
+		"unknown_place": "lugar desconhecido",
+		"sound": "Som",
+		"muted": "Mudo",
 		"pause": "Pausa", "follow": "Seguir", "everything": "Ilha toda", "why": "Por quê?", "idle": "À toa",
 		"others": "Também pensou em:", "condition": "Saúde {value}%"
 	},

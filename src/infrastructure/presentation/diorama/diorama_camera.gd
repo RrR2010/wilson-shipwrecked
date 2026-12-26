@@ -103,6 +103,15 @@ func _middle() -> Vector3:
 	return Vector3(middle.x, 0, middle.y) + Basis(Vector3.UP, deg_to_rad(turn)) * Vector3(0, 0, everything.size.y * 0.05)
 
 
+## The point of the ground it looks at, and its turn in degrees, as shown.
+func focus() -> Vector3:
+	return _focus
+
+
+func shown_turn() -> float:
+	return _shown_turn
+
+
 ## Metres to what it looks at.
 func distance() -> float:
 	return position.distance_to(_focus)
