@@ -4,7 +4,7 @@ Modelled by Muse (Meta), outside the repository, from a self contained prompt, i
 
 | Asset | Triangles | Size X x height x depth (m, glTF y-up) |
 |---|---|---|
-| leather_ball | 576 | 0.31 x 0.28 x 0.31 |
+| leather_ball | 1696 | 0.30 x 0.28 x 0.31 |
 | ship_bell | 778 | 0.31 x 0.35 x 0.31 |
 | buoy | 768 | 0.37 x 0.57 x 0.36 |
 | old_boot | 565 | 0.15 x 0.27 x 0.36 |
@@ -18,7 +18,9 @@ Modelled by Muse (Meta), outside the repository, from a self contained prompt, i
 ## Checked on arrival (GLB)
 - Names, parts, anchors and sockets as asked; up to three named materials; no texture or animation; lowest point at the ground.
 
+## Adjusted (states and assembly batch)
+- `leather_ball`: closed ball with sunk seams, cross stitches and a stitched patch that follow the surface.
+
 ## To adjust (seen in close renders)
-- `leather_ball`: the stitches are separate dashes that stand off the surface, and the patch is a flat square.
 - Some meshes have open edges (hat, boot, mirror); materials are double sided.
 - Godot import not tested.
