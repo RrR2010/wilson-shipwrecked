@@ -173,3 +173,4 @@ island_conversion_test
 breaking_test
 decay_test
 smell_test
+animal_life_test

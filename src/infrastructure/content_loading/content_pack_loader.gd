@@ -20,6 +20,7 @@ const ActionDefinition = preload("res://src/domain/actions/action_definition.gd"
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const ActionResolutionDefinition = preload("res://src/domain/actions/action_resolution_definition.gd")
 const ActionOutcomeDefinition = preload("res://src/domain/actions/action_outcome_definition.gd")
+const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
 const ActionOdds = preload("res://src/domain/actions/action_odds.gd")
 const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 const AssemblySlotDefinition = preload("res://src/domain/physical/assembly_slot_definition.gd")
@@ -1116,12 +1117,22 @@ func _load_actors(records, registry) -> MutationResult:
 			return _shape_failure("actor requires id, default_mode and acts")
 		var acts: Array = []
 		for act in record["acts"]:
-			if not (act is Dictionary) or not act.has_all(["id", "resolution", "wants", "every"]) \
-					or act.keys().any(func(key): return not ["id", "resolution", "wants", "every", "carry_to", "takes_attached"].has(String(key))):
-				return _shape_failure("actor act requires id, resolution, wants, every and optionally carry_to, takes_attached")
-			var wants = _string_name_array(act["wants"], "actor act wants")
+			if not (act is Dictionary) or not act.has_all(["id", "resolution", "every"]) or not (act.has("wants") or act.has("drawn_by")) \
+					or act.keys().any(func(key): return not ["id", "resolution", "wants", "every", "carry_to", "takes_attached", "drawn_by", "least_smell"].has(String(key))):
+				return _shape_failure("actor act requires id, resolution, every, wants or drawn_by, and optionally carry_to, takes_attached, least_smell")
+			if act["id"] == String(ActorActDefinition.FLEEING):
+				return _shape_failure("actor act cannot be called %s" % act["id"])
+			var wants = _string_name_array(act.get("wants", []), "actor act wants")
 			if not wants.ok: return wants
-			if wants.value.is_empty() or wants.value.any(func(tag): return not registry.knows_capability(tag)):
+			var drawn = _string_name_array(act.get("drawn_by", []), "actor act drawn_by")
+			if not drawn.ok: return drawn
+			for name in drawn.value:
+				if registry.composition == null or registry.composition.quality(name) == null:
+					return _shape_failure("actor act %s: unknown quality %s" % [act["id"], name])
+			var least = act.get("least_smell", 0.0)
+			if not (least is int or least is float) or float(least) < 0.0 or float(least) > 1.0 or (act.has("least_smell") and drawn.value.is_empty()):
+				return _shape_failure("actor act least_smell goes from 0 to 1, with drawn_by")
+			if (wants.value.is_empty() and drawn.value.is_empty()) or wants.value.any(func(tag): return not registry.knows_capability(tag)):
 				return _shape_failure("actor act wants known capabilities: %s" % String(act["id"]))
 			if not (act["every"] is int or act["every"] is float) or not (float(act["every"]) > 0.0 and is_finite(float(act["every"]))):
 				return _shape_failure("actor act every must be a positive number")
@@ -1135,13 +1146,29 @@ func _load_actors(records, registry) -> MutationResult:
 			var attached = _flag(act, "takes_attached")
 			if not attached.ok: return attached
 			acts.append(ActorActDefinition.new(StringName(act["id"]), resolution_id, typed, float(act["every"]), StringName(act.get("carry_to", "")), attached.value))
+			acts.back().drawn_by.assign(drawn.value)
+			acts.back().least_smell = float(least)
 		var walk_speed = record.get("walk_speed", 3.0)
 		if not _positive(walk_speed):
 			return _shape_failure("actor walk_speed must be a positive number")
-		var result = registry.register_actor_profile_definition(ActorProfileDefinition.new(
+		for key in record:
+			if not ["id", "default_mode", "acts", "decision_interval", "walk_speed", "size", "wary_within", "home"].has(String(key)):
+				return _shape_failure("actor %s: unknown field %s" % [record["id"], key])
+		var wary = record.get("wary_within", 0.0)
+		if record.has("wary_within") and not _positive(wary):
+			return _shape_failure("actor wary_within must be a positive number")
+		if not TraitSchema.SIZES.has(StringName(str(record.get("size", "M")))):
+			return _shape_failure("actor size must be one of %s" % [TraitSchema.SIZES])
+		if record.has("home") and registry.get_place_definition(DomainId.place(StringName(record["home"]))) == null:
+			return _shape_failure("actor home is no place of this content: %s" % record["home"])
+		var profile = ActorProfileDefinition.new(
 			StringName(record["id"]), StringName(record["default_mode"]), float(record.get("decision_interval", 1.0)), acts,
 			float(walk_speed)
-		))
+		)
+		profile.size = StringName(record.get("size", "M"))
+		profile.wary_within = float(wary)
+		profile.home = StringName(record.get("home", ""))
+		var result = registry.register_actor_profile_definition(profile)
 		if not result.ok: return result
 	return MutationResult.success(&"content_actors_loaded")
 

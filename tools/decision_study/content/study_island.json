@@ -60,6 +60,7 @@
 		{"id": "part_set", "perceptible_roles": ["actor", "component", "target"], "modalities": ["vision"]},
 		{"id": "did_not_stay", "perceptible_roles": ["actor", "component", "target"], "modalities": ["vision"]},
 		{"id": "snatched", "perceptible_roles": ["actor", "target", "source"], "modalities": ["vision"], "takes_target": true},
+		{"id": "nibbled", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "shouted", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "chased", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "cheered", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
@@ -150,6 +151,7 @@
 
 		{"id": "gull", "categories": ["animal"]},
 		{"id": "gerald", "categories": ["animal"]},
+		{"id": "crab", "categories": ["animal"]},
 		{"id": "sharp_flint", "parts": [{"role": "body", "form": "shard", "material": "flint", "size": "S"}], "base_properties": {"colour": "black", "knapped": true}, "capabilities": ["impact_surface"], "remove_capabilities": ["receives_impact"], "perceivable": [{"property": "knapped", "how": "look"}, {"capability": "impact_surface", "how": "look"}]},
 		{"id": "hatchet"},
 		{"id": "young_palm", "capabilities": ["harvestable"], "perceivable": [{"capability": "harvestable", "how": "look"}]},
@@ -233,6 +235,7 @@
 		{"id": "shout_at_sky", "roles": ["actor"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "bodiless_causes": ["unseen_presence", "nature"], "expressive": true, "pose": "arms_out", "at_range": true},
 		{"id": "dance_at", "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["celebrate"], "expressive": true, "pose": "arms_out", "at_range": true},
 		{"id": "snatch", "roles": ["actor", "target"], "requirements": {"kind": "has_category", "role": "actor", "category": "animal"}},
+		{"id": "nibble", "roles": ["actor", "target"], "requirements": {"kind": "has_category", "role": "actor", "category": "animal"}},
 		{"id": "haft", "roles": ["actor", "handle", "head", "binding"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "handle", "capability": "structural_member"}, {"kind": "has_capability", "role": "head", "capability": "cutting_edge"}, {"kind": "property_compare", "role": "head", "property": "knapped", "op": "==", "value": true}, {"kind": "has_capability", "role": "binding", "capability": "binding_component"}, {"kind": "has_relation", "subject_role": "handle", "relation": "held_by", "object_role": "actor"}, {"kind": "has_relation", "subject_role": "head", "relation": "held_by", "object_role": "actor"}, {"kind": "has_relation", "subject_role": "binding", "relation": "held_by", "object_role": "actor"}]}},
 		{"id": "chop", "roles": ["actor", "target", "tool"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "target", "capability": "harvestable"}, {"kind": "has_capability", "role": "tool", "capability": "cutting_edge"}, {"kind": "has_capability", "role": "tool", "capability": "structural_member"}, {"kind": "has_relation", "subject_role": "tool", "relation": "held_by", "object_role": "actor"}]}}
 	],
@@ -272,6 +275,7 @@
 		{"id": "shout_at_sky_default", "action": "shout_at_sky", "duration": 1.0, "commit_fraction": 0.5, "event": "shouted", "effects": []},
 		{"id": "dance_default", "action": "dance_at", "duration": 1.0, "commit_fraction": 0.5, "event": "cheered", "effects": []},
 		{"id": "snatch_default", "action": "snatch", "duration": 1.0, "commit_fraction": 0.5, "event": "snatched", "effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]},
+		{"id": "nibble_default", "action": "nibble", "duration": 2.0, "commit_fraction": 0.5, "event": "nibbled", "effects": [{"kind": "destroy", "subject_role": "target"}]},
 		{"id": "haft_default", "action": "haft", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [{"id": "hafted", "when": {"kind": "has_capability", "role": "binding", "capability": "binding_component"}, "effects": [{"kind": "assemble", "assembly": "hatchet_assembly", "parts": {"hatchet_handle": "handle", "hatchet_head": "head", "hatchet_binding": "binding"}}], "event": "hafted"}, {"id": "nothing", "effects": [], "event": "attempt_missed"}]},
 		{"id": "chop_default", "action": "chop", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [{"id": "felled", "when": {"kind": "has_capability", "role": "tool", "capability": "cutting_edge"}, "effects": [{"kind": "transform", "subject_role": "target", "trigger": "cut"}], "event": "chopped"}, {"id": "nothing", "effects": [], "event": "attempt_missed"}]}
 	],
@@ -326,7 +330,8 @@
 	],
 	"actors": [
 		{"id": "gull_thief", "default_mode": "idle", "acts": [{"id": "gull_pecks_food", "resolution": "snatch_default", "wants": ["edible", "graspable"], "every": 45.0}]},
-		{"id": "gerald_hoarder", "default_mode": "idle", "acts": [{"id": "gerald_takes_thing", "resolution": "snatch_default", "wants": ["graspable"], "every": 150.0, "takes_attached": true}]}
+		{"id": "gerald_hoarder", "default_mode": "idle", "acts": [{"id": "gerald_takes_thing", "resolution": "snatch_default", "wants": ["graspable"], "every": 150.0, "takes_attached": true}]},
+		{"id": "crab_scavenger", "default_mode": "idle", "size": "S", "wary_within": 3.0, "walk_speed": 1.0, "acts": [{"id": "crab_eats", "resolution": "nibble_default", "drawn_by": ["food"], "least_smell": 0.4, "every": 60.0}]}
 	],
 	"need_reliefs": [
 		{"need": "energy", "action": "rest", "event": "rested", "amount": 0.55},
@@ -429,7 +434,7 @@
 			{"id": "tideline_1", "type": "tideline", "place": "beach"},
 
 			{"id": "gull_1", "type": "gull", "place": "beach", "actor": "gull_thief", "mode": "idle"},
-			{"id": "gerald_1", "type": "gerald", "place": "beach", "actor": "gerald_hoarder", "mode": "idle"},
+			{"id": "gerald_1", "type": "gerald", "place": "beach", "actor": "gerald_hoarder", "mode": "idle"}, {"id": "crab_1", "type": "crab", "place": "beach", "actor": "crab_scavenger", "mode": "idle"},
 			{"id": "flint_1", "type": "sharp_flint", "place": "beach"},
 			{"id": "sapling_1", "type": "young_palm", "place": "beach"},
 			{"id": "sapling_2", "type": "young_palm", "place": "beach"}
