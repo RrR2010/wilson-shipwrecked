@@ -528,4 +528,32 @@ Notes:
 
 - A liquid container is `container` with `liquid_capacity > 0`, not a separate capability. A water source is an unsealed container that holds stock; `drinkable` says the stock can be drunk.
 - The code already has a `visually_occluding_container` seam (`semantic_perceptual_exposure_resolver.gd`). It should become `container` + `opaque` when the living scene registers definitions; until then it stays.
-- Capabilities come from the material plus the object definition (`DOMAIN_PROCEDURAL_COMPOSITION.md` §2). A change of capabilities during a run is a transformation, not a computed capability.
+- Capabilities come from the material plus the object definition (`DOMAIN_PROCEDURAL_COMPOSITION.md` §2). A change of capabilities during a run is a transformation, with one exception: a state may take one away while its band lasts (§18).
+- An object described by its parts gets its capabilities from §18 instead of listing them; it may still add or remove some, and each such exception is written in its record.
+
+---
+
+# 18. Composition vocabulary (headless; `src/domain/composition/`, data in `content/core_composition.json`)
+
+What a thing can do follows from what it is made of and how it is shaped. No code names a form, material, object, state, stimulus, effect or rule: each is one record. A content pack takes the shared vocabulary with `"composition": {"uses_core": true}` and may add records of its own under the same keys. An object lists its `parts` (role, form, material, size `S`/`M`/`L`; volumes 1, 4 and 16).
+
+| Record | Says | Must have |
+|---|---|---|
+| `forms` | the shape: numbers and marks of `TraitSchema.FORM`, and the materials it can be made of | every form trait |
+| `materials` | the substance: numbers and marks of `TraitSchema.MATERIAL`, and its family | every material trait |
+| `axes` | a state as a number with named bands, which things have it, what a band sets off, whether halves copy or reset it | bounds, first value, at least two bands |
+| `affordances` | a capability by the traits that give it, how good at it a thing is, how it is perceived, and which bands take it away | a condition |
+| `stimuli` | what can reach a thing: by contact or exposure, once or for as long as it lasts, in which weather, and what protects from it | channel and unit |
+| `effects` | one operation with bounded parameters, the event it shows as, and the stimuli it sends on | operation |
+| `rules` | stimulus + receiver (and its state) → effects | all three |
+
+- **Derived once.** Weight, capabilities and their quality, states and which rules apply are worked out per definition at load and never saved. Each object has one value per state; parts are embedded until something takes the object apart.
+- **Which rules apply.** Every rule that fits applies, except that of rules sharing a `group` only the one with most conditions does. A tie in a group does not load.
+- **Strength against toughness.** A blow tells for certain when it is 0.1 or more above what the receiver bears (`InteractionReactor.CHANCE_MARGIN`), never when it is 0.1 or more below, and is a keyed draw in between.
+- **Bands.** A band is entered at its lower edge and left 0.03 below it (`StateAxisDefinition.BAND_SLACK`), so a value on the edge does not flicker. Only a new band is a change of the thing: it is perceived, remembered and invalidates what depends on it; the number alone is not.
+- **Seen, not known.** Wilson believes the band he perceives, as the middle of it. A state at rest is not claimed; a claim is withdrawn when he sees the thing at rest again.
+- **Refused at load, with the record and the reason:** unknown fields and names, missing traits, values out of bounds, a form in a material it cannot have, chains of effects that feed themselves, a second writer of a state (weather response, process, growth), and operations nothing carries out yet.
+
+Operations carried out: `change_state`, `transfer`, `emit`, `remove`. Declared and refused in rules until they are built: `relate`, `unrelate`, `split`, `become`, `create`, `move` (`EffectDefinition.OPERATIONS`). Stimuli by area (smell, sound) load but nothing delivers them yet.
+
+`tools/content/capability_graph_report.gd` prints what the vocabulary of a pack connects, what each item reaches, and what nothing uses.

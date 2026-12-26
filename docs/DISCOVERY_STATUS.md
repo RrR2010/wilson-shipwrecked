@@ -320,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v26
+SimulationSnapshotService schema:      v27
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -677,3 +677,10 @@ Not included: modelled assets or socket nodes; a WORLD rule that wears or breaks
 
 The living scene declares no place points, so it is unchanged.
 
+## Composition vocabulary, states and water (headless only; blocks 1 and 2 of `design-reviews/2026-12-25-composition-and-effects-design.md`)
+
+**Vocabulary.** Forms, materials, states, affordances, stimuli, effects and rules are data (`content/core_composition.json`; contract: `DOMAIN_CATALOGS.md` §18). The study island's 35 loose objects are described by parts. What is derived differs from what was written by hand in 100 places: 61 are capabilities no object listed before, which nothing uses yet, and 39 are kept as they were by an exception in the record, each with its reason in `tests/headless/fixtures/island_conversion.json`, until the operator chooses. Proof: `composition_derivation_test`, `island_conversion_test`.
+
+**States and water.** Moisture is a state with the bands dry, damp and soaked. Rain wets what it reaches, air dries, water passes between absorbent things in contact without loss, shaking sheds some, and soaked paper falls apart. Soaked things stop being good bedding, seats and absorbers until they dry. Wilson sees the band, remembers it and learns from it like any other feature. Contract: `DOMAIN_OPERATIONS.md` §15. Snapshot v27 adds the stimuli still to be delivered; older snapshots are not migrated. Proof: `world_states_test`, `world_states_perceived_test`.
+
+**Not done.** Block 3 (breaking, smell, the crab), block 4 (icons and thought balloon), stimuli by area, water as an amount that spills (a bowl or puddle holds stock, but water has no unit shared with moisture), wear as a state, contents of an object as something derived, and conversion of places, plants and assembled things. A project's roof does not yet cover what lies under it: no relation says so.

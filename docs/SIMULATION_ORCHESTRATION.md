@@ -175,6 +175,8 @@ possession_became_unsecured
 
 rather than one event for every small numeric change. Thresholding/coalescing must preserve grounded causality and must not hide a transition needed by action validity, perception or immediate-threat handling.
 
+Composition rules run at two points (`DOMAIN_OPERATIONS.md` §15): at the end of this phase, and once more after an accepted action outcome (phase E), so that what an act sets off belongs to its own step and is there when he looks. Both report a `SemanticChangeSet` that is invalidated like any other.
+
 Dynamic-process commitment does not imply a future collision/victim is already committed. Consequence resolution remains grounded at its actual boundary.
 
 ---
