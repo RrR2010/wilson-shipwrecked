@@ -10,6 +10,7 @@ const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const Purpose = preload("res://src/domain/cognition/purpose.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 
 ## How a thing shows: on the ground, in his hand, on or fitted to another, or not at all.
@@ -46,6 +47,8 @@ static func of(run, before: Dictionary) -> Dictionary:
 		"way": way,
 		"at": owners.wilson_world_state.point if stands == null else stands,
 		"doing": _doing(run, wilson),
+		"moment": _moment(owners.attention.moment()),
+		"happenings": _happenings(owners.happenings.happenings()),
 		"needs": needs,
 		"vitality": owners.wilson_body_state.vitality,
 		"thought": {} if thought == null else thought.to_record(),
@@ -83,6 +86,26 @@ static func _doing(run, wilson) -> Dictionary:
 	return {}
 
 
+## What he is giving a moment to: {kind, target}, or an empty one.
+static func _moment(moment) -> Dictionary:
+	if moment == null:
+		return {}
+	var subject = moment.subject
+	return {
+		"kind": String(moment.kind),
+		"target": String(subject.id.value) if subject != null and subject.kind == RuntimeWorldRef.Kind.ENTITY else "",
+	}
+
+
+## thing -> {from: where it came from or null, share: how much of it is over, seconds}.
+static func _happenings(happenings: Array) -> Dictionary:
+	var result := {}
+	for held in happenings:
+		if held.subject.kind == RuntimeWorldRef.Kind.ENTITY:
+			result[String(held.subject.id.value)] = {"from": held.from, "share": held.elapsed / held.seconds, "seconds": held.seconds}
+	return result
+
+
 ## {act, about: [names of kinds or places], reasons: [{term, key, source, value}],
 ## others: [{act, about}], key}: why he does what he does, as the decision saw it.
 static func _why(record, current, before: Dictionary) -> Dictionary:
@@ -95,6 +118,7 @@ static func _why(record, current, before: Dictionary) -> Dictionary:
 			var why := _named(record.winner)
 			why["key"] = record.winner.stable_key()
 			why["idle"] = record.winner.is_idle()
+			why["purpose"] = Purpose.of(entry.reasons)
 			why["reasons"] = _reasons(entry)
 			why["others"] = ranked.slice(0, OTHERS).map(func(other): return _named(other.candidate))
 			before = why

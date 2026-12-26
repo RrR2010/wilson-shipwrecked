@@ -11,6 +11,8 @@ const DecisionSelectionResult = preload("res://src/domain/cognition/decision_sel
 const AgendaChange = preload("res://src/domain/cognition/agenda_change.gd")
 const AgendaPolicy = preload("res://src/domain/cognition/agenda_policy.gd")
 const AgendaWant = preload("res://src/domain/cognition/agenda_want.gd")
+const LineOfThought = preload("res://src/domain/cognition/line_of_thought.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 
 var _core = Core.new()
@@ -25,6 +27,11 @@ var _agenda
 ## EmotionStore, read only; null runs without emotions.
 var _emotions
 var _content
+## What he has lately been busy with, read only; null runs weigh each choice alone.
+var _attention = null
+var _beliefs
+var _self_state
+var _steadiness := 0.5
 ## Trace of the last decision.
 var last_record = null
 
@@ -42,6 +49,27 @@ func _init(drives, ledger, run_random, action_execution, curiosity: float, need_
 	assert((emotions == null) == (content == null), "Emotions need their content")
 	_emotions = emotions
 	_content = content
+
+
+func follow_thoughts(attention, beliefs, self_state, steadiness: float) -> void:
+	assert(attention != null and beliefs != null, "A line of thought requires his attention and beliefs")
+	_attention = attention
+	_beliefs = beliefs
+	_self_state = self_state
+	_steadiness = steadiness
+
+
+## What going on with his subject adds to these offers.
+func _thread(candidates: Array) -> Array:
+	if _attention == null or _attention.trail().is_empty():
+		return []
+	var believed = BelievedWorld.of(_beliefs)
+	var from = null if _self_state == null else _self_state.point()
+	var metres_to := func(subject):
+		var entry = _beliefs.location_entry(subject)
+		return INF if from == null or entry == null or entry.point == null else from.distance_to(entry.point)
+	return LineOfThought.offers(candidates, _attention.trail(), believed.kind_of, metres_to,
+			_content.attention.line_of_thought, _steadiness, _content.attention.nearby_metres)
 
 
 func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
@@ -64,13 +92,14 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 		var offers := AgendaPolicy.offers_of(offered, candidate.stable_key())
 		if not AgendaPolicy.serves(offers, overwhelming) or (overcome and not AgendaPolicy.answers_emotion(offers)):
 			change.refused[candidate.stable_key()] = true
-	var offers: Array = candidates + AgendaPolicy.reminders(kept, offered)
+	var own_offers: Array = candidates + AgendaPolicy.reminders(kept, offered)
+	var offers: Array = own_offers + _thread(candidates)
 	var left_recently := AgendaPolicy.just_left(kept, offered)
 
 	if current == null:
 		last_record = _core.what_now(offers, mind, _random, &"", 0, left_recently)
 		if _agenda != null:
-			change.runners_up = AgendaPolicy.runners_up(last_record, offers)
+			change.runners_up = AgendaPolicy.runners_up(last_record, own_offers)
 		if last_record.winner == null or last_record.winner.is_idle():
 			return _result(null, &"idle", change)
 		return _result(last_record.winner, &"what_now", change)

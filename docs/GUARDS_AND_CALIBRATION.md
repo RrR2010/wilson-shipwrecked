@@ -769,6 +769,37 @@ What hurt him answers before what did not, whatever the strengths: with the birt
 
 Cost, measured with `tools/step_cost/measure_recall_cost.gd` on a development machine in the study island, with a full store (64 memories) and four things to compare, over several runs under varying load: median 0.1 to 0.3 ms, 95% 0.15 to 0.6 ms, worst 0.25 to 1.6 ms, against a budget of 0.5 ms. With nothing new in sight about 0.01 ms, and the thought 0.02 to 0.05 ms. Looking a full store over, every 10 s, with one memory settling to its last detail: median 0.3 to 0.7 ms, worst 0.5 to 1.1 ms.
 
+## 11.19 Attention, line of thought and hands (calibration starts)
+
+Contract: `DOMAIN_OPERATIONS.md` §13 and §15. Content declares (`content/catalogue.json`, `attention` and `hands`):
+
+| Value | Meaning |
+|---|---|
+| `look_seconds` 1.5 | taking in how an act ended |
+| `reaction_seconds` 3 | the longest a feeling of full strength shows |
+| `arrival_seconds` 2 | looking around after reaching a place |
+| `line_of_thought` 0.3 | the most a line of thought draws, before steadiness; `Term.THREAD` never exceeds 0.35 |
+| `nearby_metres` 9 | what counts as near, and the distance at which mere interest has halved |
+| `leisure_worth` 0.25, `leisure_seconds` 75 | most that contemplating is worth, and the time until he is ready for it again |
+| `hands` 2 | room in his hands; `bulky` things (size L, a box-like hollow of size M or more, or weight 1.5 or more) take two |
+| `unfolds` at most 8 s | how long an event may take to end |
+
+A profile's `steadiness`, `dreaminess` and `expressiveness` (0 to 1, neutral 0.5) scale line of thought, leisure, and the length of reactions (0.7 to 1.3 times).
+
+In code (`LineOfThought`, `AttentionService`, `ExperienceCandidateSource`):
+
+| Value | Meaning |
+|---|---|
+| 1, 0.7, 0.6, 0.4 | shares for the same thing, purpose, kind, neighbourhood |
+| `REPEATED` 0.2, `ENOUGH` 5 | the very same act again; activities with one thing until it draws no more |
+| `HALF_SECONDS` 45, `TURN_SHARE` 0.6 | fading with time and with each activity since |
+| `HOPE_AFTER_TRY` 0.6 | from the second vain try in a row, what each one more leaves of the hope in it; forgotten after 120 s |
+| `SHOWS_FROM` 0.3, `STOPS_FROM` 0.45 | the feeling that shows, and the one that stops him on his way |
+| `PRESSED_FROM` 0.7, `PRESSED_SHARE` 0.5 | bodily pressure from which moments are half as long |
+| 3 moments of 8 s, 5 activities, 6 tries, 48 kinds of sight, 16 happenings | bounds on what is held |
+
+`ENOUGH` and `HOPE_AFTER_TRY` came out of measuring: without them he drank from an empty puddle and stayed with one bottle for minutes.
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.

@@ -27,9 +27,12 @@ const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const OneStepConsequence = preload("res://src/domain/cognition/one_step_consequence.gd")
+const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const LessonConsequences = preload("res://src/domain/cognition/lesson_consequences.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
+const HOPE_AFTER_TRY := 0.6
+const PART_TRIES := 3
 const MAX_SUBJECTS := Relevance.TOTAL
 const MAX_FILLERS_PER_ROLE := 4
 const MAX_BINDINGS_PER_ACTION := 6
@@ -64,6 +67,8 @@ var _memory
 ## CurrentIntentionStore and ProjectStore, read only; null runs without them.
 var _agenda
 var _projects
+## AttentionStore, read only: how his latest tries went; null where he does not mind.
+var _attention
 ## [resolution, action, assembly, slot name -> action roles] of the authored acts
 ## that put a thing together, from the sealed content, derived on first use.
 var _makings = null
@@ -87,7 +92,8 @@ var _called: Dictionary = {}
 ## `self_state` answers `holds(subject, relation_name)`; `random` is the run's
 ## persisted decision counter, used only to rotate which subjects the caps skip.
 ## `agenda` and `projects` only say what is on his mind.
-func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor", emotions = null, body = null, associations = null, habits = null, agenda = null, projects = null) -> void:
+func _init(beliefs, ledger, drives, content, self_state, random, curiosity: float, risk_tolerance: float, actor_role: StringName = &"actor", emotions = null, body = null, associations = null, habits = null, agenda = null, projects = null, attention = null) -> void:
+	_attention = attention
 	assert(beliefs != null and ledger != null and drives != null, "ExperienceCandidateSource requires Wilson's own state")
 	assert(content != null and self_state != null and random != null, "ExperienceCandidateSource requires content, self state and run random")
 	_beliefs = beliefs
@@ -342,7 +348,16 @@ func _use_groups(tool, present: Array, believed, evaluator) -> Array:
 
 ## One thing per slot the act fills, making a whole plan, or nothing. `wanted`
 ## are capabilities the finished thing must have, shown by the part that lends each.
+## Parts that together are more than he can hold give way to the next ones.
 func _parts_to_make(making: Array, wanted: Array, present: Array, believed, evaluator) -> Array:
+	for turn in PART_TRIES:
+		var parts := _parts_in_turn(making, wanted, present, believed, evaluator, _random.decision_number + turn)
+		if not parts.is_empty():
+			return parts
+	return []
+
+
+func _parts_in_turn(making: Array, wanted: Array, present: Array, believed, evaluator, turn: int) -> Array:
 	var action = making[1]
 	var bindings = RoleBinding.new()
 	var parts: Array = []
@@ -361,7 +376,7 @@ func _parts_to_make(making: Array, wanted: Array, present: Array, believed, eval
 				return not _rules_out(action.requirements, probe, evaluator))
 			if fillers.is_empty():
 				return []
-			var filler = Planner.rotate(fillers, 1, _random.decision_number)[0]
+			var filler = Planner.rotate(fillers, 1, turn)[0]
 			bindings.bind(role, filler)
 			parts.append(filler)
 	return [] if _plan(action, making[0], bindings, evaluator) == null else parts
@@ -404,7 +419,9 @@ func known_answers(hoped: float) -> Dictionary:
 	var result := {}
 	for found in _relievers(_planner.at_hand(believed), believed, Evaluator.new(believed, _self_state, _actor_role, _content.composition)):
 		var enough := minf(1.0, found[1] / maxf(hoped * _drives.pressure(found[0]), 0.0001))
-		result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]) * enough)
+		var bindings = RoleBinding.new()
+		bindings.bind(Responses.TARGET, found[3])
+		result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]) * enough * _hope(found[4], bindings))
 	return result
 
 
@@ -596,7 +613,8 @@ func _resolution_of(action_id):
 	if memo != null and memo.has(action_id):
 		return memo[action_id]
 	var found = null
-	for resolution in _content.action_resolution_definitions():
+	var action = _content.get_action_definition(action_id)
+	for resolution in [] if action.aside or action.leisure else _content.action_resolution_definitions():
 		if resolution.action_id.equals(action_id) and resolution.installs_slot == null:
 			found = resolution
 			break
@@ -681,7 +699,8 @@ func _candidate(action, bindings, steps: Array, believed):
 	_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
 	var fetches := steps.size() - 1
 	var tiredness := Planner.tiredness(_drives, _body)
-	var effort := Rules.effort_value(_planner.walk_distance(bindings, steps), fetches, tiredness, _planner.full_distance())
+	var metres: float = _planner.walk_distance(bindings, steps)
+	var effort := Rules.effort_value(metres, fetches, tiredness, _planner.full_distance())
 	# Going after someone costs a tired body more than shouting from where he is.
 	if not action.at_range and action.responses.has(EmotionDefinition.CONFRONT):
 		effort = minf(Rules.TERM_MAX[Rules.Term.EFFORT], effort + Rules.EFFORT_TIRED * tiredness)
@@ -713,6 +732,8 @@ func _candidate(action, bindings, steps: Array, believed):
 				rung = Rules.Rung.ROUTINE
 
 	_weigh_by_memory(reasons, bindings)
+	_weigh_by_nearness(reasons, metres)
+	_weigh_by_tries(reasons, action.id.value, bindings)
 	var candidate = WorthCandidate.new(
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
 	)
@@ -736,6 +757,38 @@ func _weigh_by_memory(reasons: Array, bindings) -> void:
 			var detail: Dictionary = reason.detail.duplicate()
 			detail["firmness"] = firmness
 			reasons[index] = WorthReason.new(reason.term, reason.value * firmness, reason.source, reason.key, detail)
+
+
+func _hope(action: StringName, bindings) -> float:
+	var tries: int = 0 if _attention == null else _attention.tries(AttentionStore.try_of(action, bindings))
+	return pow(HOPE_AFTER_TRY, maxi(0, tries - 1))
+
+
+## What came to nothing several times in a row lately promises less for a while, so
+## that he looks elsewhere before he insists.
+func _weigh_by_tries(reasons: Array, action: StringName, bindings) -> void:
+	var hope := _hope(action, bindings)
+	if hope >= 1.0:
+		return
+	for index in range(reasons.size()):
+		var reason = reasons[index]
+		if reason.term in [Rules.Term.BODILY_NEED, Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
+			var detail: Dictionary = reason.detail.duplicate()
+			detail["hope"] = hope
+			reasons[index] = WorthReason.new(reason.term, reason.value * hope, reason.source, reason.key, detail)
+
+
+## Mere interest in a thing thins out with the way to it; a need does not.
+func _weigh_by_nearness(reasons: Array, metres: float) -> void:
+	if _content.attention == null or metres <= 0.0:
+		return
+	var nearness: float = 0.0 if metres == INF else 1.0 / (1.0 + metres / _content.attention.nearby_metres)
+	for index in range(reasons.size()):
+		var reason = reasons[index]
+		if reason.term in [Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
+			var detail: Dictionary = reason.detail.duplicate()
+			detail["nearness"] = nearness
+			reasons[index] = WorthReason.new(reason.term, reason.value * nearness, reason.source, reason.key, detail)
 
 
 ## What he holds about one act with these participants; no need, body, trait or

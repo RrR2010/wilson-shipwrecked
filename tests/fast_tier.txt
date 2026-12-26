@@ -179,3 +179,4 @@ cover_test
 look_alike_memory_test
 thought_test
 thought_picture_test
+attention_test

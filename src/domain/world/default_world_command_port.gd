@@ -26,6 +26,10 @@ const RELEASED_CODE: StringName = &"held_released"
 ## Prevalidation simulates relation presence and quantity values in effect order so
 ## the supported mutation set is logically transactional without generic rollback.
 
+const HandRoom = preload("res://src/domain/world/hand_room.gd")
+## Metres from him that what he puts down comes to lie.
+const BESIDE := 0.45
+
 var _entities
 var _relations
 var _property_schema_query
@@ -303,6 +307,10 @@ func _validate_effect(
 				if present:
 					errors.append("Exact relation already exists in sequential batch state: %s" % relation.sort_key())
 					return
+				if RelationTypes.has_trait(effect.semantic_id.value, RelationType.IN_HAND) \
+						and _hands_full(subject, relation.object, relation_shadow, relation_pending):
+					errors.append("No hand is free for: %s" % subject.sort_key())
+					return
 				relation_shadow[relation_key] = true
 				if _is_exclusive_inventory_relation(effect.semantic_id):
 					relation_pending[relation_key] = relation
@@ -543,6 +551,7 @@ func _apply_effect(effect, outcome, change_set):
 			_leave_whole(subject, effect.semantic_id)
 			var relation = _relation_for_effect(effect, bindings)
 			var stored = _relations.get_relation(relation.key())
+			_lay_down(stored)
 			return _relations.remove_relation(stored)
 		ActionEffect.Kind.CHANGE_QUANTITY:
 			return _entities.change_quantity(subject.id, effect.value)
@@ -551,6 +560,37 @@ func _apply_effect(effect, outcome, change_set):
 			return _entities.set_property_override(subject.id, effect.semantic_id, current + float(effect.value))
 	assert(false, "Unsupported ActionEffect kind")
 	return null
+
+
+## What he lets go of stays beside where he stands.
+func _lay_down(relation) -> void:
+	if relation == null or relation.object.kind != RuntimeWorldRef.Kind.WILSON or relation.subject.kind != RuntimeWorldRef.Kind.ENTITY \
+			or not RelationTypes.has_trait(relation.relation_type.value, RelationType.IN_HAND) \
+			or _property_schema_query == null or not _property_schema_query.has_method("get_runtime_place"):
+		return
+	var place = _property_schema_query.get_runtime_place(relation.object)
+	if place == null:
+		return
+	var point = _property_schema_query.get_runtime_point(relation.object)
+	if point != null:
+		point += Vector2.from_angle(float(hash(relation.subject.sort_key()) % 360) * TAU / 360.0) * BESIDE
+	_entities.set_place(relation.subject.id, place, point)
+
+
+## He has no hand left for it.
+func _hands_full(subject, holder, relation_shadow: Dictionary, relation_pending: Dictionary) -> bool:
+	if holder.kind != RuntimeWorldRef.Kind.WILSON or _property_schema_query == null \
+			or not _property_schema_query.has_method("hand_count") or _property_schema_query.hand_count() <= 0:
+		return false
+	var held: Array = []
+	for name in HandRoom.names():
+		for relation in _relations.find_relations(DomainId.relation_type(name), null, holder):
+			if relation_shadow.get(relation.key(), true):
+				held.append(relation.subject)
+	for relation in relation_pending.values():
+		if relation.object.equals(holder):
+			held.append(relation.subject)
+	return HandRoom.taken_by(_property_schema_query, held + [subject]) > _property_schema_query.hand_count()
 
 
 func _relation_for_effect(effect, bindings):

@@ -41,7 +41,7 @@ const CARRIED_OUT: Array[StringName] = [CHANGE_STATE, TRANSFER, EMIT, REMOVE, SP
 const CONSUMING: Array[StringName] = [REMOVE, SPLIT, UNRELATE]
 ## After these the thing is not what it was.
 const TURNING: Array[StringName] = [REMOVE, SPLIT, BECOME, UNRELATE]
-const KEYS: Array[String] = ["id", "operation", "parameters", "event", "event_traits", "perceived_by", "emits"]
+const KEYS: Array[String] = ["id", "operation", "parameters", "event", "event_traits", "perceived_by", "emits", "unfolds"]
 const EVENT_TRAITS: Array[StringName] = [&"sudden", &"gradual", &"destroys", &"loud", &"harmful", &"pleasant", &"gives", &"takes"]
 const SENSES: Array[StringName] = [&"look", &"handle", &"open", &"hear", &"smell"]
 
@@ -55,6 +55,8 @@ var event_traits: Array[StringName] = []
 var perceived_by: Array[StringName] = []
 ## [{stimulus, strength}], to what touches the thing.
 var emits: Array = []
+## Seconds its event goes on (EventDefinition.unfolds).
+var unfolds := 0.0
 
 
 ## Why the record is no effect, or "".
@@ -87,6 +89,8 @@ static func problem(record: Dictionary) -> String:
 			if not (record[pair[0]] is Array) or record[pair[0]].is_empty() \
 					or not record[pair[0]].all(func(name): return name is String and pair[1].has(StringName(name))):
 				return "%s must be among %s" % pair
+	if record.has("unfolds") and (not record.has("event") or not TraitSchema.is_number(record["unfolds"]) or float(record["unfolds"]) < 0.0 or float(record["unfolds"]) > 8.0):
+		return "unfolds takes up to 8 seconds of an event"
 	if StringName(record["operation"]) == EMIT and record.get("emits", []) == []:
 		return "emits is missing"
 	return TraitSchema.emissions_problem(record.get("emits", []))
@@ -114,6 +118,7 @@ func _init(record: Dictionary) -> void:
 	event = StringName(record.get("event", ""))
 	event_traits.assign(record.get("event_traits", []).map(func(name): return StringName(name)))
 	perceived_by.assign(record.get("perceived_by", []).map(func(name): return StringName(name)))
+	unfolds = float(record.get("unfolds", 0.0))
 	emits = TraitSchema.emissions(record.get("emits", []))
 
 

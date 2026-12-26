@@ -729,6 +729,16 @@ Immediate threat is a separate regime with no worth scoring or draw, not an infi
 
 ---
 
+## Attention, line of thought and leisure
+
+- **Order.** Act, visible end, reaction, decision, next act. `AttentionService` runs after perception, learning and appraisal and before the reconsideration gate, so a reaction already knows what was learned. While a moment (`AttentionStore`: watch, look, look around, or an emotion) lasts, no ordinary decision is taken and no act starts. A perceived threat drops all moments at once; whatever else would make him think again waits for the end of the moment, which always brings a new decision. Moments are counted in simulation time and never by a clip.
+- **Length** follows the strength of the emotion raised, the profile's expressiveness and how hard the body presses. What means nothing gets only the short look.
+- **Appraisals from what he sees happen.** An event marked `sudden` is appraised even when no act is named on it: `unexpected_change`, weaker each time he has seen it happen to that kind. A try of his that brought it about for the first time is `discovered`. `savoured` answers events content lists. A try that comes to nothing (the outcomes of the failure appraisals) counts in a row; success ends the row.
+- **Vain tries** lower the bodily, boredom and curiosity reasons for the same act on the same thing, and that thing's promise as an answer to the need, so a look elsewhere can win.
+- **Line of thought** is a worth reason (`Term.THREAD`, level 4, so it gives way to pressing needs). It is offered to candidates other sources already made, never makes one, and names what it holds on to (`same_thing`, `same_purpose`, `same_kind`, `nearby`). Mere interest and boredom also thin out with distance; needs do not.
+- **Leisure.** Acts marked `leisure` and a stroll to somewhere he remembers are candidates of ordinary rank. Their worth grows with the time since the last and falls to nothing as any need presses.
+- **Purpose** (`Purpose.of`) is derived from the strongest reason other than the line of thought. It is for the balloon and the trail, and decides nothing.
+
 # 14. Projects
 
 ```text
@@ -938,6 +948,11 @@ Content declares rules under `growth` (#151). While a host qualifies, progress a
 - **Owner.** `StimulusStore` holds what is still to happen (waiting stimuli, owed time and weather, the turn that keys the draws) and is saved. Contacts and groups are rebuilt; within a run only what the change logs of the entity and relation stores name is worked out again (`ChangeLog`), and everything when a log no longer reaches back far enough.
 
 ---
+
+## Happenings and hands (World)
+
+- **Happenings.** An event whose definition says it `unfolds` for some seconds is committed like any other; `HappeningStore` then holds the thing until that time is over. No act with that thing starts meanwhile. A thing that comes loose may fall: its landing point is a keyed draw around its source, fixed at the commit. The picture shows the way there inside the window and decides nothing. Saved exactly, halfway included.
+- **Hands.** Content gives the room (`hands`) and what takes two (the `bulky` affordance, derived from size, form and weight). The command port refuses to give him more than fits. The step executor puts something down first (`put_down`, an ordinary act marked `aside`): never what the plan still needs. Things of no use to the last few activities are put down too. A thing put down lies beside him, and he remembers it there. Without `hands` in content nothing changes. Something worn or carried in a container would be another relation with its own room.
 
 # 16. Player / Director / run lifecycle
 

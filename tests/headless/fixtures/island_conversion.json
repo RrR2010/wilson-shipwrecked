@@ -142,6 +142,13 @@
 		{"object": "palm_frond", "capability": "keeps_off", "kept": false, "reason": "new capability: flat and wide enough to keep rain off what it lies over"},
 		{"object": "plank", "capability": "keeps_off", "kept": false, "reason": "new capability: flat and wide enough to keep rain off what it lies over"},
 		{"object": "sailcloth", "capability": "keeps_off", "kept": false, "reason": "new capability: flat and wide enough to keep rain off what it lies over"},
-		{"object": "thatch_bundle", "capability": "keeps_off", "kept": false, "reason": "new capability: flat and wide enough to keep rain off what it lies over"}
+		{"object": "thatch_bundle", "capability": "keeps_off", "kept": false, "reason": "new capability: flat and wide enough to keep rain off what it lies over"},
+		{"object": "buoy", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
+		{"object": "crate", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
+		{"object": "driftwood", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
+		{"object": "flat_stone", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
+		{"object": "leather_ball", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
+		{"object": "sailcloth", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
+		{"object": "ship_bell", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"}
 	]
 }

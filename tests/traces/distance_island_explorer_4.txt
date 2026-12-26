@@ -49,4 +49,4 @@ end learned eat target=berry_bush: ate x3
 end learned rest : rested x2
 end learned talk_to target=berry_bush: talked x1
 end learned tap target=coconut: tapped x2
-end saved sha256 4173ee7a7791c58c0da15a16730c1310919b2d518d2e40ff0a9e92cf57efc398
+end saved sha256 eed7d600ccdaebefd321d710c0dc4c33d128d9c79d2a9dc430a219d443848e9c

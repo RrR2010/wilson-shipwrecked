@@ -49,7 +49,25 @@
 		"chase": "run",
 		"spread": "low",
 		"lash": "low",
-		"raise": "use"
+		"raise": "use",
+		"put_down": "low",
+		"look_at_sea": "look_far",
+		"look_at_sky": "look_up",
+		"admire": "look_far"
+	},
+	"moments": {
+		"watch": "look_far",
+		"look": "look_down",
+		"look_around": "look_around",
+		"surprise": "startled",
+		"wonder": "think",
+		"serenity": "look_far",
+		"joy": "cheer",
+		"frustration": "stamp",
+		"anger": "stamp",
+		"fear": "recoil",
+		"sadness": "look_down",
+		"longing": "look_down"
 	},
 	"colours": {
 		"bark": "#7A5A3C",

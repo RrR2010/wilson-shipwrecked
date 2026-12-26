@@ -1,0 +1,164 @@
+extends SceneTree
+
+## How a run reads to someone watching: how often he changes what he does, whether one
+## thing leads to the next, how far apart they are, what he carries, and whether he is
+## well. Each line is one run; the last is their mean.
+##   <godot> --headless --path . --script res://tools/experience_trace/measure_behaviour.gd -- \
+##     --pack=res://content/<pack>.json [--profile=explorer] [--seeds=3] [--first=1] [--seconds=600] [--list=1]
+## The ground is read from <pack>_ground.json beside the pack.
+## `--list=1` also prints every activity with its times.
+
+const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
+const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
+const ExperienceRig = preload("res://tools/experience_trace/experience_rig.gd")
+const GroundPlan = preload("res://src/infrastructure/spatial/ground_plan.gd")
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+
+## Metres within which two activities are in one spot.
+const NEAR := 10.0
+
+var _list := false
+
+
+func _init() -> void:
+	var options := {"pack": "", "profile": "", "seeds": "3", "first": "1", "seconds": "600", "list": "0"}
+	for argument in OS.get_cmdline_user_args():
+		var pair := argument.trim_prefix("--").split("=")
+		if pair.size() == 2:
+			options[pair[0]] = pair[1]
+	if options.pack == "":
+		push_error("Usage: -- --pack=<content pack path>")
+		quit(1)
+		return
+	_list = options.list == "1"
+	var pack: Dictionary = ContentPackLoader.read(options.pack)
+	var content = ContentPackLoader.new().load_dictionary(pack).value
+	var maker: Callable = GroundPlan.read("%s_ground.json" % options.pack.get_basename()).motion_maker()
+	var profiles: Array = pack.get("profiles", []).map(func(record): return record.id) if options.profile == "" else [options.profile]
+	var rows: Array = []
+	for profile in profiles:
+		for run_seed in range(int(options.first), int(options.first) + int(options.seeds)):
+			var rig = ExperienceRig.new(maker)
+			var failure: String = rig.start(content, ScenarioLayoutLoader.new().load_dictionary(pack).value, run_seed,
+					content.get_wilson_profile_definition(StringName(profile)), {})
+			if failure != "":
+				push_error(failure)
+				quit(1)
+				return
+			var row := _measure(rig, float(options.seconds))
+			print("%s seed %d: %s" % [profile, run_seed, _text(row)])
+			rows.append(row)
+	var mean := {}
+	for name in rows[0]:
+		if rows[0][name] is float:
+			mean[name] = rows.reduce(func(total, row): return total + row[name], 0.0) / rows.size()
+	print("MEAN %s" % _text(mean))
+	quit(0)
+
+
+func _measure(rig, seconds: float) -> Dictionary:
+	var wilson = RuntimeWorldRef.wilson()
+	var done: Array = []
+	var open = null
+	var held_total := 0
+	var held_most := 0
+	var idle := 0
+	var highest := {&"thirst": 0.0, &"hunger": 0.0}
+	var parched := 0
+	var took: Array = []
+	var weakest := 1.0
+	var steps := int(seconds / ExperienceRig.STEP_SECONDS)
+	for index in steps:
+		var started := Time.get_ticks_usec()
+		rig.step()
+		took.append((Time.get_ticks_usec() - started) / 1000.0)
+		var now: float = rig.clock * ExperienceRig.STEP_SECONDS
+		var at: Vector2 = rig.owners.wilson_world_state.point
+		var current = rig.owners.current_intention.current()
+		var id: StringName = &"" if current == null else current.selected_step_id
+		if open != null and open.id != id:
+			open.until = now
+			open.at = at
+			done.append(open)
+			open = null
+		if current != null and open == null:
+			open = {"id": id, "act": String(current.intention_id.value), "about": _about(rig, current.bindings), "why": _why(rig), "from": now, "until": now, "at": at}
+		if current == null:
+			idle += 1
+		var held: int = rig.runtime.world_query.find_relations(DomainId.relation_type(&"held_by"), null, wilson).size()
+		held_total += held
+		held_most = maxi(held_most, held)
+		for need in highest:
+			highest[need] = maxf(highest[need], rig.owners.drives.value(need))
+		if rig.owners.drives.value(&"thirst") > 0.95 or rig.owners.drives.value(&"hunger") > 0.95:
+			parched += 1
+		weakest = minf(weakest, rig.owners.wilson_body_state.vitality)
+	var pairs := {"thing": 0, "kind": 0, "why": 0, "near": 0, "any": 0, "apart": 0.0, "gap": 0.0, "instant": 0, "unrelated_far": 0}
+	var repeats := 0
+	var longest := 0
+	for index in range(1, done.size()):
+		var a: Dictionary = done[index - 1]
+		var b: Dictionary = done[index]
+		var thing: bool = b.about.any(func(item): return a.about.any(func(other): return other[0] == item[0]))
+		var kind: bool = b.about.any(func(item): return a.about.any(func(other): return other[1] == item[1]))
+		var apart: float = a.at.distance_to(b.at)
+		pairs.thing += int(thing)
+		pairs.kind += int(kind)
+		pairs.why += int(a.why == b.why)
+		pairs.near += int(apart < NEAR)
+		pairs.any += int(thing or kind or a.why == b.why)
+		pairs.unrelated_far += int(not (thing or kind) and apart >= NEAR)
+		pairs.apart += apart
+		pairs.gap += b.from - a.until
+		pairs.instant += int(b.from == a.until)
+		repeats = repeats + 1 if thing and a.act == b.act else 0
+		longest = maxi(longest, repeats)
+	if _list:
+		for item in done:
+			print("%7.1f-%7.1f %-16s %-45s %-24s (%.0f, %.0f)" % [item.from, item.until, item.act,
+				", ".join(item.about.map(func(one): return String(one[0]))), item.why, item.at.x, item.at.y])
+	var acts := {}
+	for item in done:
+		acts[item.act] = int(acts.get(item.act, 0)) + 1
+	took.sort()
+	var of := maxf(1.0, done.size() - 1.0)
+	return {
+		"per_minute": done.size() / (seconds / 60.0), "same_thing": pairs.thing / of, "same_kind": pairs.kind / of, "same_reason": pairs.why / of,
+		"near": pairs.near / of, "unrelated_far": pairs.unrelated_far / of, "metres_between": pairs.apart / of, "pause_between": pairs.gap / of,
+		"at_once": pairs.instant / of, "held_mean": held_total / float(steps), "held_most": float(held_most), "idle": idle / float(steps),
+		"thirst_most": highest[&"thirst"], "hunger_most": highest[&"hunger"], "parched": parched / float(steps), "body_least": weakest,
+		"longest_repeat": float(longest), "ms": took.reduce(func(total, each): return total + each, 0.0) / took.size(),
+		"ms95": took[int(took.size() * 0.95)], "acts": acts,
+	}
+
+
+## [[thing, kind]] of what he uses.
+func _about(rig, bindings) -> Array:
+	var result: Array = []
+	for role in bindings.role_names():
+		var subject = bindings.get_subject(role)
+		if subject.kind == RuntimeWorldRef.Kind.ENTITY:
+			result.append([String(subject.id.value), String(rig.believed().kind_of(subject))])
+		elif subject.kind == RuntimeWorldRef.Kind.PLACE:
+			result.append(["@" + String(subject.id.value), "@"])
+	return result
+
+
+## The weightiest reason for the choice.
+func _why(rig) -> String:
+	var record = rig.router.last_record
+	var entry = null if record == null or record.winner == null else record.entry(record.winner.stable_key())
+	var best = null
+	for reason in [] if entry == null else entry.reasons:
+		if reason.term not in [Rules.Term.EFFORT, Rules.Term.DANGER] and (best == null or reason.value > best.value):
+			best = reason
+	return "" if best == null else "%s:%s" % [Rules.TERM_NAMES[best.term], best.key]
+
+
+func _text(row: Dictionary) -> String:
+	var said: Array = []
+	for name in row:
+		said.append("%s=%s" % [name, "%.2f" % row[name] if row[name] is float else str(row[name])])
+	return " ".join(said)

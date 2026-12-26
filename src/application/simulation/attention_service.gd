@@ -1,0 +1,183 @@
+class_name AttentionService
+extends RefCounted
+
+## Paces Wilson: what he did plays out, he takes in how it ended, reacts to it as much
+## as it matters, and only then decides what is next. It counts time in the simulation,
+## so a run without a picture has the same pauses; a picture only shows them.
+##
+## Reactions come from the emotions raised, so they follow what he expected and
+## learned, never which thing it was.
+
+const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
+const ReconsiderationGate = preload("res://src/application/simulation/reconsideration_gate.gd")
+const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const Purpose = preload("res://src/domain/cognition/purpose.gd")
+const Emotion = preload("res://src/domain/content/emotion_definition.gd")
+const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
+
+## A feeling weaker than this does not show.
+const SHOWS_FROM := 0.3
+## A feeling from here on makes him stop on his way.
+const STOPS_FROM := 0.45
+## A feeling older than this belongs to something before.
+const FRESH_SECONDS := 2.5
+## What hurt or frightened him does not hold him where he is.
+const ALARM_SHARE := 0.35
+## A second feeling about the same moment takes this share of its time.
+const SECOND_SHARE := 0.6
+## What he has seen happen this often no longer stops him on his way.
+const WATCHED_BEFORE := 3
+## A body that presses this hard leaves him this share of the time for it.
+const PRESSED_FROM := 0.7
+const PRESSED_SHARE := 0.5
+
+var _store
+var _happenings
+var _content
+var _intentions
+var _beliefs
+var _drives
+var _traits
+var _executor
+var _emotions
+
+
+func _init(store, happenings, content, intentions, beliefs, drives, traits, executor, emotions) -> void:
+	assert(store != null and happenings != null and content != null, "AttentionService requires its owners and content")
+	assert(content.attention != null, "AttentionService requires the content's pace")
+	_store = store
+	_happenings = happenings
+	_content = content
+	_intentions = intentions
+	_beliefs = beliefs
+	_drives = drives
+	_traits = traits
+	_executor = executor
+	_emotions = emotions
+
+
+## Time passes for all of it, before anything else in the step.
+func advance(elapsed: float) -> void:
+	_store.advance(elapsed)
+	if _store.watching != null and _happenings.left(_store.watching) <= 0.0:
+		_store.watching = null
+
+
+## True while something holds him where he is.
+func holds() -> bool:
+	return _store.moment() != null
+
+
+## Notes what he sees begin to happen. Returns true when it is still new to him.
+func notice(perception) -> bool:
+	var result := false
+	var believed = null
+	for observed in perception.observed_events:
+		var definition = _content.get_event_definition(observed.event_type)
+		var subject = observed.perceived_bindings.get(Responses.TARGET)
+		if definition == null or subject == null or not (definition.sudden or definition.unfolds > 0.0):
+			continue
+		if believed == null:
+			believed = BelievedWorld.of(_beliefs)
+		if _happenings.left(subject) > 0.0:
+			_store.watching = subject
+			result = result or _store.seen(seen_key(observed.event_type.value, believed.kind_of(subject))) <= WATCHED_BEFORE
+	return result
+
+
+static func seen_key(event: StringName, kind: StringName) -> String:
+	return "%s|%s" % [event, kind]
+
+
+## What he was busy with has ended: it becomes part of his line of thought.
+func activity_ended(intention) -> void:
+	var believed = BelievedWorld.of(_beliefs)
+	var subjects: Array = []
+	var kinds: Array = []
+	for role in intention.bindings.role_names():
+		var subject = intention.bindings.get_subject(role)
+		if subject.kind == RuntimeWorldRef.Kind.WILSON:
+			continue
+		subjects.append(subject)
+		var kind: StringName = believed.kind_of(subject)
+		if kind != &"" and not kinds.has(kind):
+			kinds.append(kind)
+	var key := "%s|%s" % [intention.intention_id.sort_key(), intention.bindings.stable_key()]
+	var purpose: String = _store.intent.purpose if _store.intent.of == key else ""
+	_store.remember_done(intention.intention_id.value, subjects, kinds, purpose)
+	if purpose == Purpose.LEISURE:
+		_store.leisure_age = 0.0
+
+
+## What he now is about to do is for something.
+func took_up(record) -> void:
+	var current = _intentions.current()
+	if record == null or record.winner == null or current == null:
+		return
+	var key := "%s|%s" % [current.intention_id.sort_key(), current.bindings.stable_key()]
+	var entry = record.entry(record.winner.stable_key())
+	if entry != null and record.winner.stable_key() == key:
+		_store.intent = {"of": key, "purpose": Purpose.of(entry.reasons)}
+
+
+## Decides whether he may think of something new in this step. Returns the triggers
+## that remain: none while something holds him, and an ended activity once nothing
+## does any more. `ended` says an activity ended in this step, `arrived` that it was
+## only a walk, `noticed` that something new to him began, `raised` what he felt.
+func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived: bool, noticed: bool) -> Array:
+	if triggers.has(ReconsiderationGate.Trigger.THREAT):
+		_store.drop_moments()
+		return triggers
+	var moved: bool = raised.any(func(state): return state.appraisal != Emotion.REMINDED and state.intensity() >= STOPS_FROM)
+	if holds():
+		var over: bool = _store.pass_moment(elapsed)
+		if moved or noticed:
+			# Something new in the middle of it.
+			_store.give(_moments_for(false))
+			return []
+		return triggers + [ReconsiderationGate.Trigger.ACTION_OR_INTENTION_COMPLETION] if over else []
+	if ended:
+		_store.give(_moments_for(arrived))
+	elif (moved or noticed) and not _executor.is_acting():
+		_store.give(_moments_for(false))
+		if holds():
+			_executor.pause()
+	return [] if holds() else triggers
+
+
+## Watching what is still going on, then what he feels about it, or one look at how
+## it ended.
+func _moments_for(arrived: bool) -> Array:
+	var result: Array = []
+	if _store.watching != null:
+		var left: float = _happenings.left(_store.watching)
+		if left > 0.0:
+			result.append({"kind": AttentionStore.WATCH, "left": left, "subject": _store.watching})
+	var pace: float = 0.7 + 0.6 * (0.5 if _traits == null else _traits.expressiveness)
+	var urgent := PRESSED_SHARE if _pressed() else 1.0
+	var numbers = _content.attention
+	var felt: Array = _emotions.active().filter(func(state):
+		return state.appraisal != Emotion.REMINDED and state.age <= FRESH_SECONDS and state.intensity() >= SHOWS_FROM)
+	felt.sort_custom(func(a, b):
+		# He starts before he knows what he makes of it.
+		if (a.appraisal == Emotion.UNEXPECTED_CHANGE) != (b.appraisal == Emotion.UNEXPECTED_CHANGE):
+			return a.appraisal == Emotion.UNEXPECTED_CHANGE
+		return a.key() < b.key() if a.intensity() == b.intensity() else a.intensity() > b.intensity())
+	var share := 1.0
+	for state in felt.slice(0, 2):
+		var seconds: float = (numbers.look_seconds + numbers.reaction_seconds * state.intensity()) * pace * urgent * share
+		result.append({"kind": state.emotion, "left": seconds * (ALARM_SHARE if state.harm > 0.0 else 1.0), "subject": state.subject})
+		share = SECOND_SHARE
+	if felt.is_empty():
+		var dreamy: float = 0.5 if _traits == null else _traits.dreaminess
+		result.append({
+			"kind": AttentionStore.LOOK_AROUND if arrived else AttentionStore.LOOK,
+			"left": (numbers.arrival_seconds * (0.6 + 0.8 * dreamy) if arrived else numbers.look_seconds) * urgent, "subject": null,
+		})
+	return result.filter(func(one): return one.left > 0.0)
+
+
+func _pressed() -> bool:
+	var boredom: Array = _content.need_set().boredom_ids()
+	return _drives.need_ids().any(func(need_id): return not boredom.has(need_id) and _drives.pressure(need_id) >= PRESSED_FROM)

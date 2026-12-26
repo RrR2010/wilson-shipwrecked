@@ -17,9 +17,15 @@ const REACHED_AFTER_EFFORT: StringName = &"goal_reached_after_effort"
 const SUSPECTED: StringName = &"suspected_of_taking"
 ## Something like what a memory is about; only a memory raises it, never content.
 const REMINDED: StringName = &"reminded"
-const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED]
+## Something changed all at once, and he has seldom seen that.
+const UNEXPECTED_CHANGE: StringName = &"unexpected_change"
+## A try of his showed him something it had never shown.
+const DISCOVERED: StringName = &"discovered"
+## He took the time to look, and it did him good.
+const SAVOURED: StringName = &"savoured"
+const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED, UNEXPECTED_CHANGE, DISCOVERED, SAVOURED]
 ## Appraisals that only perceived events with authored ids can raise.
-const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED]
+const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, SAVOURED]
 
 const AVOID: StringName = &"avoid"
 const CONFRONT: StringName = &"confront"

@@ -31,6 +31,21 @@ var need_curves: Dictionary:
 	get:
 		return _need_curves.duplicate()
 
+## How firmly he holds to one line of thought, how readily he drifts into just looking
+## at the world, and how much of what he feels shows. All start in the middle.
+const PACE: Array[StringName] = [&"steadiness", &"dreaminess", &"expressiveness"]
+const MIDDLE := 0.5
+var steadiness: float:
+	get:
+		return _pace.get(&"steadiness", MIDDLE)
+var dreaminess: float:
+	get:
+		return _pace.get(&"dreaminess", MIDDLE)
+var expressiveness: float:
+	get:
+		return _pace.get(&"expressiveness", MIDDLE)
+
+var _pace: Dictionary = {}
 var _need_curves: Dictionary = {}
 var _presence_belief: float
 var _presence_growth: float
@@ -39,7 +54,7 @@ var _risk_tolerance: float
 var _independence: float
 
 
-func _init(p_profile_id: StringName, p_curiosity: float, p_risk_tolerance: float, p_independence: float, p_presence_belief: float = 0.0, p_presence_growth: float = 1.0, p_need_curves: Dictionary = {}) -> void:
+func _init(p_profile_id: StringName, p_curiosity: float, p_risk_tolerance: float, p_independence: float, p_presence_belief: float = 0.0, p_presence_growth: float = 1.0, p_need_curves: Dictionary = {}, p_pace: Dictionary = {}) -> void:
 	assert(p_profile_id != &"", "TraitProfile requires profile id")
 	for value in [p_curiosity, p_risk_tolerance, p_independence]:
 		assert(is_finite(value) and value >= 0.0 and value <= 1.0, "Trait values must be within [0,1]")
@@ -54,6 +69,9 @@ func _init(p_profile_id: StringName, p_curiosity: float, p_risk_tolerance: float
 	for need_id in p_need_curves:
 		assert(NeedDefinition.valid_exponent(p_need_curves[need_id]), "Need curve out of range")
 		_need_curves[StringName(need_id)] = float(p_need_curves[need_id])
+	for name in p_pace:
+		assert(PACE.has(StringName(name)) and float(p_pace[name]) >= 0.0 and float(p_pace[name]) <= 1.0, "Pace must be known and within [0,1]")
+		_pace[StringName(name)] = float(p_pace[name])
 
 
 func to_record() -> Dictionary:
@@ -71,6 +89,9 @@ func to_record() -> Dictionary:
 		record["need_curves"] = {}
 		for id in ids:
 			record["need_curves"][id] = _need_curves[StringName(id)]
+	for name in PACE:
+		if _pace.has(name):
+			record.get_or_add("pace", {})[String(name)] = _pace[name]
 	return record
 
 
@@ -78,5 +99,5 @@ static func from_record(record: Dictionary):
 	return new(
 		StringName(record["profile_id"]), float(record["curiosity"]),
 		float(record["risk_tolerance"]), float(record["independence"]),
-		float(record["presence_belief"]), float(record["presence_growth"]), record.get("need_curves", {})
+		float(record["presence_belief"]), float(record["presence_growth"]), record.get("need_curves", {}), record.get("pace", {})
 	)

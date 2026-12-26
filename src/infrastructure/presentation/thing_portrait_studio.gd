@@ -3,13 +3,19 @@ extends SubViewport
 
 ## Takes the picture of a kind of thing for its icon: its own model, or a plain shape
 ## worked out from its parts while it has none. Nothing here is authored per thing.
+## Where a scene has its own look for a thing, that is what is pictured.
 ## One picture is taken at a time; each is kept.
+
+signal _free
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
 const SIZE := 192
 const SIZES := {&"S": 0.55, &"M": 0.8, &"L": 1.0}
 
+## DioramaLook of the scene that shows the balloon, or null.
+var look = null
+var _busy := false
 var _content
 var _library
 var _pictures: Dictionary = {}
@@ -43,7 +49,7 @@ func _init(content, library) -> void:
 ## Whether there is anything to go by: a model, or parts.
 func can_picture(kind: String) -> bool:
 	var definition = _definition(kind)
-	return _library.model_of(kind) != null or (definition != null and definition.composition != null)
+	return (look != null and look.knows(kind)) or _library.model_of(kind) != null or (definition != null and definition.composition != null)
 
 
 func _definition(kind: String):
@@ -52,20 +58,39 @@ func _definition(kind: String):
 
 ## Await it. Never null.
 func picture_of(kind: String) -> Texture2D:
+	while _busy:
+		await _free
 	if not _pictures.has(kind):
+		_busy = true
 		var subject := _model(kind)
 		_stage.add_child(subject)
 		_frame(subject)
+		# From a whole frame on, so that what is read back is this subject.
+		await get_tree().process_frame
 		render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 		_pictures[kind] = ImageTexture.create_from_image(get_texture().get_image())
 		_stage.remove_child(subject)
 		subject.free()
+		_busy = false
+		_free.emit()
 	return _pictures[kind]
 
 
 ## The model, or the plain shape, of a kind of thing.
 func _model(kind: String) -> Node3D:
+	if look != null and look.knows(kind):
+		var shown: Node3D = look.build(kind, 0)
+		look.show_quantity(shown, 1.0)
+		for piece in shown.get_children():
+			# The scene thins what stands before Wilson; a portrait is never thinned.
+			for surface in piece.mesh.get_surface_count():
+				var paint = piece.mesh.surface_get_material(surface)
+				if paint is ShaderMaterial:
+					paint = paint.duplicate()
+					paint.set_shader_parameter(&"clearing", 0.0)
+					piece.set_surface_override_material(surface, paint)
+		return shown
 	var scene: PackedScene = _library.model_of(kind)
 	return scene.instantiate() if scene != null else plain_shape(kind)
 

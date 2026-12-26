@@ -45,6 +45,8 @@ var own_act_evidence
 var refused_attempt_evidence
 var episodic_memory
 var thoughts
+var attention
+var happenings
 
 
 func build() -> SimulationOrchestrator:
@@ -87,5 +89,7 @@ func build() -> SimulationOrchestrator:
 		own_act_evidence,
 		refused_attempt_evidence,
 		episodic_memory,
-		thoughts
+		thoughts,
+		attention,
+		happenings
 	)

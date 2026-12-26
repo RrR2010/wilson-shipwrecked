@@ -11,6 +11,7 @@ const ExperienceCandidateSource = preload("res://src/domain/cognition/experience
 const ProjectIdeaService = preload("res://src/domain/projects/project_idea_service.gd")
 const SiteProjectCandidateSource = preload("res://src/domain/projects/site_project_candidate_source.gd")
 const DecisionCoreRouter = preload("res://src/application/simulation/decision_core_router.gd")
+const LeisureCandidateSource = preload("res://src/domain/cognition/leisure_candidate_source.gd")
 const ExploreCandidateSource = preload("res://src/domain/cognition/explore_candidate_source.gd")
 
 
@@ -49,6 +50,8 @@ class Mind:
 	var run_random
 	## EnvironmentState, read only: whether it is bad to be out.
 	var environment
+	## AttentionStore, read only: what he has lately been busy with.
+	var attention
 
 	## `owners` is a fresh or a restored owner set; they name the body differently.
 	static func of(owners) -> Mind:
@@ -66,6 +69,7 @@ class Mind:
 		mind.traits = owners.traits
 		mind.run_random = owners.run_random
 		mind.environment = owners.environment
+		mind.attention = owners.attention
 		return mind
 
 
@@ -74,6 +78,8 @@ var source
 var ideas
 var project_source
 var explore
+## Strolling and looking at the world; null for a mind without attention.
+var leisure = null
 
 
 func _init(content, mind: Mind, world_query) -> void:
@@ -81,7 +87,8 @@ func _init(content, mind: Mind, world_query) -> void:
 	source = ExperienceCandidateSource.new(
 		mind.beliefs, mind.experience, mind.drives, content, hands,
 		mind.run_random, mind.traits.curiosity, mind.traits.risk_tolerance, &"actor",
-		mind.emotions, mind.body, mind.associations, mind.habits, mind.agenda, mind.projects
+		mind.emotions, mind.body, mind.associations, mind.habits, mind.agenda, mind.projects,
+		mind.attention if content.attention != null else null
 	)
 	ideas = ProjectIdeaService.new(
 		mind.project_ideas, mind.projects, mind.beliefs, mind.experience, mind.drives, content,
@@ -95,12 +102,19 @@ func _init(content, mind: Mind, world_query) -> void:
 		mind.beliefs, mind.experience, mind.drives, content, hands, mind.environment, source,
 		mind.traits.curiosity, mind.traits.risk_tolerance, mind.body, mind.agenda, mind.associations, mind.projects
 	)
+	if mind.attention != null:
+		leisure = LeisureCandidateSource.new(
+			mind.beliefs, mind.drives, content, hands, mind.run_random, mind.attention, mind.traits.dreaminess
+		)
 
 
 ## `agenda` is the CurrentIntentionStore, or null when no wants are carried.
 ## `run_random` is the counter the draws come from.
-static func router(content, mind: Mind, action_execution, agenda, run_random) -> DecisionCoreRouter:
-	return DecisionCoreRouter.new(
+static func router(content, mind: Mind, action_execution, agenda, run_random, self_state = null) -> DecisionCoreRouter:
+	var result = DecisionCoreRouter.new(
 		mind.drives, mind.experience, run_random, action_execution,
 		mind.traits.curiosity, content.need_set(), agenda, mind.emotions, content
 	)
+	if content.attention != null and mind.attention != null:
+		result.follow_thoughts(mind.attention, mind.beliefs, self_state, mind.traits.steadiness)
+	return result

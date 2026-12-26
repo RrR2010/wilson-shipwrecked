@@ -160,7 +160,10 @@ func finish(registry) -> MutationResult:
 		for sense in effect.perceived_by:
 			if not modalities.has(MODALITIES[sense]):
 				modalities.append(MODALITIES[sense])
-		registry.register_event_definition(EventDefinition.new(DomainId.event_definition(effect.event), roles, modalities))
+		var definition = EventDefinition.new(DomainId.event_definition(effect.event), roles, modalities)
+		definition.sudden = effect.event_traits.has(&"sudden")
+		definition.unfolds = effect.unfolds
+		registry.register_event_definition(definition)
 	var problem: String = catalogue.problem()
 	return _failure(problem) if problem != "" else MutationResult.success(&"composition_finished")
 

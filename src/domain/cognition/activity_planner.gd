@@ -10,6 +10,7 @@ const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
+const HandRoom = preload("res://src/domain/world/hand_room.gd")
 const Possession = preload("res://src/domain/world/possession.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
@@ -66,18 +67,31 @@ func steps_for(action, resolution, bindings, evaluator):
 			steps.append(ActivityStep.fetch(role, fetch.definition_id))
 		if steps.size() > MAX_FETCHES or evaluator.evaluate(action.requirements, bindings, assumed) != Evaluator.Truth.TRUE:
 			return null
+		if not _fits_in_hand(evaluator.actor_relations(action.requirements), bindings, evaluator.believed()):
+			return null
 	# What was refused as things stand is let be; a plan that first takes something
 	# up changes how they stand.
 	if fetched.is_empty() and RefusalMemory.holds(_beliefs, action.id.value, bindings, _actor_role):
 		return null
 	var destination: StringName = &""
 	for role in bindings.role_names():
-		if not fetched.has(role) and (destination == &"" or role == &"target"):
+		if not fetched.has(role) and (destination == &"" or role == &"target" or _in_hand(bindings.get_subject(destination))):
 			destination = role
 	if not action.at_range and _believed_apart(bindings, fetched):
 		return null
 	steps.append(ActivityStep.act(resolution.definition_id, destination))
 	return steps
+
+
+## All the act needs in hand can be in hand at once.
+func _fits_in_hand(held: Array, bindings, believed) -> bool:
+	if _content.hands <= 0:
+		return true
+	var needed := {}
+	for pair in held:
+		if bindings.has(pair[0]) and RelationTypes.has_trait(pair[1], RelationType.IN_HAND):
+			needed[pair[0]] = HandRoom.BULKY_HANDS if believed.property_value(bindings.get_subject(pair[0]), HandRoom.BULKY) == true else 1
+	return needed.values().reduce(func(total, count): return total + count, 0) <= _content.hands
 
 
 ## The distance that counts as a full walk: the island's span, so effort does not

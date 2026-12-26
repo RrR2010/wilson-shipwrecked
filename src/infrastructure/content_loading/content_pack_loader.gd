@@ -45,6 +45,8 @@ const RenewalCondition = preload("res://src/domain/world/renewal_condition.gd")
 const GrowthDefinition = preload("res://src/domain/world/growth_definition.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
+const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
+const AttentionDefinition = preload("res://src/domain/content/attention_definition.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 const NeedExposureDefinition = preload("res://src/domain/content/need_exposure_definition.gd")
@@ -65,7 +67,7 @@ const PART_EFFECTS: Array[String] = ["set_property", "change_property", "transfo
 const BY_PRODUCT_KEYS: Array[String] = ["result", "quantity", "properties"]
 const GROWTH_KEYS: Array[String] = [
 	"id", "product", "required_capability", "progress_property", "seconds_per_attempt", "relation",
-	"max_per_host", "max_per_place", "conditions", "requirement", "chance", "cycle_property",
+	"max_per_host", "max_per_place", "conditions", "requirement", "chance", "cycle_property", "falls",
 ]
 
 const RENEWAL_KEYS: Array[String] = [
@@ -83,8 +85,8 @@ const SCHEMA_VERSION := 1
 const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
-	"actions", "actors", "assemblies", "composition", "dynamic_processes", "emotions",
-	"entities", "environmental_responses", "events", "exposures", "growth", "materials",
+	"actions", "actors", "assemblies", "attention", "composition", "dynamic_processes", "emotions",
+	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "materials",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
 	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
@@ -185,6 +187,15 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	if not result.ok: return result
 	result = _load_need_reliefs(pack.get("need_reliefs", []), registry)
 	if not result.ok: return result
+	if pack.has("hands"):
+		if not _is_number(pack["hands"]) or float(pack["hands"]) < 1.0 or float(pack["hands"]) != floorf(float(pack["hands"])):
+			return _shape_failure("hands must be a whole number above 0")
+		registry.hands = int(pack["hands"])
+	if pack.has("attention"):
+		var problem: String = AttentionDefinition.problem(pack["attention"])
+		if problem != "":
+			return _shape_failure(problem)
+		registry.attention = AttentionDefinition.new(pack["attention"])
 	result = _load_wilson_profiles(pack.get("profiles", []), registry)
 	if not result.ok: return result
 	result = _load_emotions(CoreMind.emotions(), registry)
@@ -236,7 +247,7 @@ func _load_events(records, registry) -> MutationResult:
 			return MutationResult.failure(&"unknown_event_access_scope", [String(record.get("access_scope"))])
 		if record.has("means"):
 			return _shape_failure("event 'means' was replaced by takes_target and unexplained_gain")
-		for trait_key in ["takes_target", "unexplained_gain"]:
+		for trait_key in ["takes_target", "unexplained_gain", "sudden"]:
 			if record.has(trait_key) and not (record[trait_key] is bool):
 				return _shape_failure("event %s must be a boolean" % trait_key)
 		var definition = EventDefinition.new(
@@ -252,6 +263,11 @@ func _load_events(records, registry) -> MutationResult:
 		var emissions = CompositionLoader.event_emissions(record)
 		if not emissions.ok: return emissions
 		definition.emissions = emissions.value
+		definition.sudden = record.get("sudden", false)
+		var unfolds = record.get("unfolds", 0.0)
+		if not _is_number(unfolds) or float(unfolds) < 0.0 or float(unfolds) > EventDefinition.LONGEST:
+			return _shape_failure("event unfolds must be seconds within [0,%d]" % EventDefinition.LONGEST)
+		definition.unfolds = float(unfolds)
 		var result = registry.register_event_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_events_loaded")
@@ -920,13 +936,21 @@ func _load_growth(records, registry) -> MutationResult:
 		var cycle_property = null
 		if record.has("cycle_property"):
 			cycle_property = DomainId.property(StringName(record["cycle_property"]))
-		var result = registry.register_growth_definition(GrowthDefinition.new(
+		var falls = record.get("falls")
+		if falls != null and (not (falls is Dictionary) or falls.size() != 2 or not _is_name(falls.get("event")) \
+				or not _positive(falls.get("within")) \
+				or registry.get_event_definition(DomainId.event_definition(StringName(falls["event"]))) == null):
+			return _shape_failure("growth falls takes a known event and the metres within which it lands")
+		var definition = GrowthDefinition.new(
 			StringName(record["id"]), DomainId.entity_type(StringName(record["product"])),
 			DomainId.capability(StringName(record["required_capability"])),
 			DomainId.property(StringName(record["progress_property"])), float(seconds),
 			DomainId.relation_type(StringName(record["relation"])), int(record["max_per_host"]), int(record["max_per_place"]),
 			conditions_result.value, requirement, float(chance), cycle_property
-		))
+		)
+		if falls != null:
+			definition.falls = {"event": StringName(falls["event"]), "within": float(falls["within"])}
+		var result = registry.register_growth_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_growth_loaded")
 
@@ -1227,7 +1251,7 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("profiles must be an Array")
 	for record in records:
 		if not (record is Dictionary) or not record.has_all(PROFILE_KEYS) \
-				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key)) and String(key) != "knowledge" and String(key) != "need_curves" and String(key) != "memories"):
+				or record.keys().any(func(key): return not PROFILE_KEYS.has(String(key)) and not FERVOUR_KEYS.has(String(key)) and String(key) != "knowledge" and String(key) != "need_curves" and String(key) != "memories" and not TraitProfile.PACE.has(StringName(key))):
 			return _shape_failure("profile requires exactly: %s" % ", ".join(PROFILE_KEYS))
 		for trait_name in TRAIT_KEYS:
 			var value = record[trait_name]
@@ -1256,11 +1280,18 @@ func _load_wilson_profiles(records, registry) -> MutationResult:
 			return _shape_failure("profile need_curves must map needs to exponents from 0.5 to 4")
 		var memories = _birth_memories(record.get("memories", []), registry)
 		if not memories.ok: return memories
-		var result = registry.register_wilson_profile_definition(WilsonProfileDefinition.new(
+		var profile = WilsonProfileDefinition.new(
 			StringName(record["id"]), float(record["curiosity"]), float(record["risk_tolerance"]),
 			float(record["independence"]), _strings(pros.value), _strings(cons.value),
 			float(start), float(growth), knowledge.value, curves, memories.value
-		))
+		)
+		for name in TraitProfile.PACE:
+			if record.has(String(name)):
+				var held = record[String(name)]
+				if not _is_number(held) or float(held) < 0.0 or float(held) > 1.0:
+					return _shape_failure("profile %s must be within [0,1]" % name)
+				profile.pace[name] = float(held)
+		var result = registry.register_wilson_profile_definition(profile)
 		if not result.ok: return result
 	return MutationResult.success(&"content_profiles_loaded")
 
@@ -1354,10 +1385,17 @@ func _load_actions(records, registry) -> MutationResult:
 		var causes_result = _bodiless_causes(record, roles_result.value, expressive_result.value, responses, at_range_result.value)
 		if not causes_result.ok: return causes_result
 		var causes: Array[StringName] = causes_result.value
-		var result = registry.register_action_definition(ActionDefinition.new(
+		var aside_result = _flag(record, "aside")
+		if not aside_result.ok: return aside_result
+		var leisure_result = _flag(record, "leisure")
+		if not leisure_result.ok: return leisure_result
+		var definition = ActionDefinition.new(
 			DomainId.action(StringName(record["id"])), roles_result.value, predicate_result.value, interruption_class,
 			expressive_result.value, StringName(pose), responses, at_range_result.value, causes
-		))
+		)
+		definition.aside = aside_result.value
+		definition.leisure = leisure_result.value
+		var result = registry.register_action_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_actions_loaded")
 

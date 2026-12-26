@@ -8,10 +8,16 @@ extends RefCounted
 
 static func of(record: Dictionary) -> Array:
 	var row: Array = []
+	# What he is after comes first, then what with and how.
+	var purpose: String = record.get("purpose", "") if record["mode"] == "thinking" else ""
+	if purpose.contains(":"):
+		_add(row, "purpose", purpose.get_slice(":", 0), purpose.get_slice(":", 1))
+	else:
+		_add(row, "purpose", "purpose", purpose)
 	var target: Dictionary = record.get("target", {})
 	if not target.is_empty():
 		_add_thing(row, "target", target)
-	elif record.has("need"):
+	elif record.has("need") and row.is_empty():
 		_add(row, "target", "need", record["need"])
 	if record["mode"] == "remembering":
 		if record.has("happened"):

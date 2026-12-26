@@ -25,12 +25,25 @@ const POSES := {
 	&"lean_in": [30.0, 12.0, 10.0, 0.06, 0.0, 6.0],
 	&"run": [14.0, 40.0, 14.0, 0.0, 0.0, 0.0],
 	&"strike": [18.0, 100.0, 4.0, 0.08, 0.0, 10.0],
+	&"look_far": [-3.0, 8.0, 10.0, 0.0, 0.0, -6.0],
+	&"look_up": [-10.0, 6.0, 12.0, 0.0, 0.0, -34.0],
+	&"look_down": [10.0, 10.0, 6.0, 0.02, 0.0, 26.0],
+	&"look_around": [0.0, 6.0, 10.0, 0.0, 0.0, -2.0],
+	&"startled": [-16.0, 74.0, 46.0, 0.05, 0.0, -10.0],
+	&"cheer": [-6.0, 168.0, 18.0, 0.0, 0.0, -18.0],
+	&"stamp": [16.0, -14.0, 40.0, 0.06, 0.0, 22.0],
+	&"think": [4.0, 128.0, -22.0, 0.0, 0.0, 14.0],
+	&"recoil": [-18.0, 96.0, 20.0, 0.14, 0.0, 4.0],
 }
 ## Poses that go on moving: how far the arms swing, and how often a second.
-const BEATS := {&"use": [14.0, 1.6], &"strike": [52.0, 1.5], &"arms_out": [10.0, 1.2], &"mouth": [8.0, 0.9], &"low": [16.0, 1.4]}
+const BEATS := {&"use": [14.0, 1.6], &"strike": [52.0, 1.5], &"arms_out": [10.0, 1.2], &"mouth": [8.0, 0.9], &"low": [16.0, 1.4], &"cheer": [22.0, 2.2], &"stamp": [16.0, 2.6], &"startled": [6.0, 5.0]}
+## Poses in which his feet go up and down on the spot: how high, and how often a second.
+const HOPS := {&"cheer": [0.16, 1.1], &"stamp": [0.05, 2.6]}
+## How far the head turns from side to side, degrees, where it is not just idling.
+const GLANCES := {&"look_around": 58.0, &"look_far": 22.0, &"look_down": 5.0, &"startled": 0.0}
 
 ## Where what he holds goes.
-var hand := Node3D.new()
+var hands: Array[Node3D] = [Node3D.new(), Node3D.new()]
 var _body := Node3D.new()
 var _head := Node3D.new()
 var _arms: Array[Node3D] = []
@@ -69,8 +82,9 @@ func _init() -> void:
 		_add(leg, _pill(0.06, 0.36), Vector3(0, -0.56, 0), SKIN)
 		_add(leg, _box(Vector3(0.12, 0.07, 0.24)), Vector3(0, -0.745, 0.05), SKIN)
 		_legs.append(leg)
-	hand.position = Vector3(0, -0.56, 0.05)
-	_arms[1].add_child(hand)
+	for index in 2:
+		hands[index].position = Vector3(0, -0.56, 0.05)
+		_arms[1 - index].add_child(hands[index])
 
 
 ## `heading` is where he turns to, or zero to stay; `speed` in metres a second as seen.
@@ -89,9 +103,11 @@ func show_as(pose: StringName, heading: Vector2, speed: float, delta: float) -> 
 	var swing: float = beat[0] * sin(_time * TAU * beat[1])
 	var step := sin(_gait) * 34.0 * _walking
 	var lying := clampf(-_now[0] / 86.0, 0.0, 1.0)
-	_body.position = Vector3(0, 0.78 - _now[3] + absf(cos(_gait)) * 0.05 * _walking + sin(_time * 1.9) * 0.008, 0)
+	var hop: Array = HOPS.get(_pose, [0.0, 0.0])
+	var glance: float = GLANCES.get(_pose, 12.0)
+	_body.position = Vector3(0, absf(sin(_time * PI * hop[1])) * hop[0] + 0.78 - _now[3] + absf(cos(_gait)) * 0.05 * _walking + sin(_time * 1.9) * 0.008, 0)
 	_body.rotation_degrees = Vector3(_now[0] + 6.0 * _walking, 0, sin(_gait) * 2.5 * _walking)
-	_head.rotation_degrees = Vector3(_now[5] - _now[0] * 0.5 * (1.0 - lying), sin(_time * 0.6) * 12.0 * (1.0 - _walking) * (1.0 - lying), 0)
+	_head.rotation_degrees = Vector3(_now[5] - _now[0] * 0.5 * (1.0 - lying), sin(_time * (2.0 if glance > 30.0 else 0.6)) * glance * (1.0 - _walking) * (1.0 - lying), 0)
 	for index in 2:
 		var side := -1.0 if index == 0 else 1.0
 		_arms[index].rotation_degrees = Vector3(-_now[1] - swing + side * step * 0.8, 0, side * _now[2])

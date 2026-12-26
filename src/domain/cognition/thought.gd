@@ -28,6 +28,8 @@ var happened: StringName = &""
 ## An emotion, or CONFUSION.
 var emotion: StringName = &""
 var need: StringName = &""
+## What it is for (Purpose), or empty.
+var purpose: String = ""
 
 
 ## Plain data; what is absent is left out.
@@ -39,4 +41,6 @@ func to_record() -> Dictionary:
 	for name in ["intent", "happened", "emotion", "need"]:
 		if get(name) != &"":
 			result[name] = String(get(name))
+	if purpose != "":
+		result["purpose"] = purpose
 	return result

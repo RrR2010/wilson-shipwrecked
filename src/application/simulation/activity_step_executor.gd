@@ -6,6 +6,8 @@ const ReconsiderationGate = preload("res://src/application/simulation/reconsider
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
+const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
+const HandRoom = preload("res://src/domain/world/hand_room.gd")
 const WorldEvent = preload("res://src/domain/actions/world_event.gd")
 const ContentRegistry = preload("res://src/domain/content/content_registry.gd")
 
@@ -25,9 +27,23 @@ var _intention_store
 var _content
 var _actor_ref
 var _actor_role: StringName
+## HappeningStore, read only; null where nothing takes time.
+var _happenings
+## WorldQuery and AttentionStore, read only: what he holds and what he has lately been
+## busy with. Null runs never put anything down.
+var _world
+var _attention
+## [resolution, action, role] of the content's way to put a thing down, or null.
+var _letting_go = null
+
+## Things of this many activities back may yet be of use.
+const KEPT_ACTIVITIES := 2
 
 
-func _init(motion, action_execution, intention_store, content, actor_ref, actor_role: StringName = &"actor") -> void:
+func _init(motion, action_execution, intention_store, content, actor_ref, actor_role: StringName = &"actor", happenings = null, world = null, attention = null) -> void:
+	_happenings = happenings
+	_world = world
+	_attention = attention
 	assert(motion != null, "ActivityStepExecutor requires MotionPort")
 	assert(action_execution != null, "ActivityStepExecutor requires ActionExecutionService")
 	assert(intention_store != null, "ActivityStepExecutor requires CurrentIntentionStore")
@@ -40,6 +56,7 @@ func _init(motion, action_execution, intention_store, content, actor_ref, actor_
 	_content = content
 	_actor_ref = actor_ref
 	_actor_role = actor_role
+	_letting_go = _find_letting_go()
 
 
 ## Begins the current step right after a commit or restore. It never ends the
@@ -81,6 +98,10 @@ func _drive(current, elapsed: float, may_finish: bool) -> Dictionary:
 		# Another execution is still the actor's; its own duration bounds this wait.
 		return _result(true, &"actor_busy")
 
+	var spare = _to_put_down(current, step)
+	if spare != null:
+		return _put_down(current, spare)
+
 	_intention_store.add_step_time(elapsed)
 	if may_finish and current.step_elapsed > step.time_limit:
 		return _fail(&"step_timed_out")
@@ -109,6 +130,96 @@ func _drive(current, elapsed: float, may_finish: bool) -> Dictionary:
 	return _start_action(current, step, execution_id, may_finish)
 
 
+func _find_letting_go():
+	if _world == null or _attention == null or _content.hands <= 0:
+		return null
+	for resolution in _content.action_resolution_definitions():
+		var action = _content.get_action_definition(resolution.action_id)
+		if action.aside and resolution.effects.any(func(effect): return effect.kind == ActionEffect.Kind.REMOVE_RELATION \
+				and effect.object_role == _actor_role and HandRoom.names().has(effect.semantic_id.value)):
+			return [resolution, action, resolution.effects[0].subject_role]
+	return null
+
+
+## What he puts down before going on: what he is done with, and whatever leaves no
+## hand for what this step takes up. Null for nothing.
+func _to_put_down(current, step):
+	if _letting_go == null:
+		return null
+	var held: Array = HandRoom.held(_world, _actor_ref)
+	if held.is_empty():
+		return null
+	var bound: Array = current.bindings.role_names().map(func(role): return current.bindings.get_subject(role))
+	var spare: Array = held.filter(func(subject): return not _has(bound, subject))
+	var lately: Array = _attention.trail().slice(0, KEPT_ACTIVITIES)
+	for subject in spare:
+		if not lately.any(func(done): return _has(done.subjects, subject)):
+			return subject
+	var taken = _taken_up(current, step)
+	if taken == null or _has(held, taken) or HandRoom.taken_by(_world, held + [taken]) <= _content.hands:
+		return null
+	if not spare.is_empty():
+		# What he used longest ago goes first.
+		spare.reverse()
+		var trail: Array = _attention.trail()
+		spare.sort_custom(func(a, b): return _last_used(trail, a) > _last_used(trail, b))
+		return spare[0]
+	# Something of this very activity that can wait beside him.
+	for role in current.bindings.role_names():
+		var subject = current.bindings.get_subject(role)
+		if _has(held, subject) and not _needed_in_hand(current, role):
+			return subject
+	return null
+
+
+static func _has(subjects: Array, wanted) -> bool:
+	return subjects.any(func(subject): return subject.equals(wanted))
+
+
+static func _last_used(trail: Array, subject) -> int:
+	for index in range(trail.size()):
+		if _has(trail[index].subjects, subject):
+			return index
+	return trail.size()
+
+
+func _needed_in_hand(current, role: StringName) -> bool:
+	var act = _content.get_action_resolution_definition(current.steps[-1].resolution_id)
+	return act != null and _asks_to_hold(_content.get_action_definition(act.action_id).requirements, role)
+
+
+func _asks_to_hold(predicate, role: StringName) -> bool:
+	return (predicate.role_name == role and predicate.other_role_name == _actor_role) \
+			or predicate.children.any(func(child): return _asks_to_hold(child, role))
+
+
+## The thing this step would put in his hands, or null.
+func _taken_up(current, step):
+	var resolution = null if step.kind == ActivityStep.Kind.MOVE else _content.get_action_resolution_definition(step.resolution_id)
+	if resolution == null:
+		return null
+	for effect in resolution.effects:
+		if effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.object_role == _actor_role and HandRoom.names().has(effect.semantic_id.value):
+			var role: StringName = step.role_name if step.kind == ActivityStep.Kind.FETCH else effect.subject_role
+			return current.bindings.get_subject(role) if current.bindings.has(role) else null
+	return null
+
+
+## Whatever comes of it, he does not try the same one twice in one step.
+func _put_down(current, subject) -> Dictionary:
+	var id := StringName("put_down_%s_%d_%s" % [current.selected_step_id, current.steps.size(), subject.sort_key()])
+	var bindings = RoleBinding.new()
+	bindings.bind(_letting_go[2], subject)
+	bindings.bind(_actor_role, _actor_ref)
+	_motion.cancel_move(_actor_ref)
+	if _action_execution.get_state(id) != null or _action_execution.start(id, _letting_go[1], _letting_go[0], bindings) == null:
+		return _fail(&"hands_full")
+	var result := _result(true, &"putting_down")
+	result["started"] = true
+	result["execution_id"] = id
+	return result
+
+
 func _from_afar(step) -> bool:
 	if step.kind != ActivityStep.Kind.ACT:
 		return false
@@ -126,6 +237,9 @@ func _start_action(current, step, execution_id: StringName, may_finish: bool) ->
 	else:
 		bindings = current.bindings.duplicate_binding()
 	bindings.bind(_actor_role, _actor_ref)
+	# Nothing is done with what is still falling or rolling.
+	if _happenings != null and bindings.role_names().any(func(role): return _happenings.left(bindings.get_subject(role)) > 0.0):
+		return _result(true, &"still_happening")
 	if definition == null or _action_execution.start(execution_id, definition, resolution, bindings) == null:
 		var reason: StringName = &"unknown_action" if definition == null else &"action_start_rejected"
 		if not may_finish:
@@ -158,6 +272,15 @@ func _fail(reason: StringName) -> Dictionary:
 	var result := _result(true, reason)
 	result["trigger"] = ReconsiderationGate.Trigger.ACTION_INVALIDATION
 	return result
+
+
+## He stops where he is; the step goes on with a new walk when he takes it up again.
+func pause() -> void:
+	_motion.cancel_move(_actor_ref)
+
+
+func is_acting() -> bool:
+	return _actor_is_busy()
 
 
 func _actor_is_busy() -> bool:

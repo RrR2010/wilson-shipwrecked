@@ -50,6 +50,9 @@ var site_waits: Array = []
 var suspicions: Dictionary = {}
 ## Restored StimulusStore.snapshot_entries(); empty for a new run.
 var stimuli: Dictionary = {}
+## Restored HappeningStore and AttentionStore entries; empty for a new run.
+var happenings: Array = []
+var attention: Dictionary = {}
 
 func _init(
 	p_wilson_place_id,

@@ -1,0 +1,157 @@
+class_name AttentionStore
+extends "res://src/domain/core/state_owner.gd"
+
+## Wilson cognition owner of where his attention is: the moments he is giving to what
+## just happened, what he has been busy with lately, how his latest tries went and how
+## often he has seen each kind of thing happen. All of it is bounded and fades
+## (GUARDS_AND_CALIBRATION.md §11.19).
+
+## Following something still going on.
+const WATCH: StringName = &"watch"
+## Taking in how it ended when nothing about it moved him.
+const LOOK: StringName = &"look"
+## Looking around where he has just arrived.
+const LOOK_AROUND: StringName = &"look_around"
+
+const MAX_MOMENTS := 3
+const MOMENT_SECONDS := 8.0
+const TRAIL := 5
+const TRAIL_SECONDS := 180.0
+const TRY_SECONDS := 120.0
+const MAX_TRIES := 6
+const MAX_SEEN := 48
+
+## What he is giving a moment to, the present one first: {kind, left, subject}. `kind`
+## is one of the above or an emotion; `subject` a RuntimeWorldRef or null.
+var _moments: Array = []
+## What he did lately, the latest first: {action, subjects, kinds, purpose, age}.
+var _trail: Array = []
+## What he tried and got nothing from, the latest last: what -> [times in a row, age].
+var _tries: Dictionary = {}
+## "event|kind" -> how often he saw it, the one seen longest ago first.
+var _seen: Dictionary = {}
+## What he saw something begin to happen to, or null.
+var watching = null
+## What the activity under way is for: {of: its key, purpose}; see Purpose.
+var intent := {"of": "", "purpose": ""}
+## Seconds since he last just looked at the world.
+var leisure_age := 3600.0
+
+
+func moment():
+	return null if _moments.is_empty() else _moments[0]
+
+
+func moments() -> Array:
+	return _moments.duplicate(true)
+
+
+func give(moments: Array) -> void:
+	_moments = []
+	for one in moments.slice(0, MAX_MOMENTS):
+		assert(one.kind != &"" and is_finite(one.left) and one.left > 0.0, "A moment has a kind and lasts")
+		_moments.append({"kind": one.kind, "left": minf(one.left, MOMENT_SECONDS), "subject": one.subject})
+
+
+func drop_moments() -> void:
+	_moments = []
+
+
+## True when the last of his moments ended in this time.
+func pass_moment(elapsed: float) -> bool:
+	if _moments.is_empty():
+		return false
+	_moments[0].left -= elapsed
+	if _moments[0].left > 0.00001:
+		return false
+	_moments.pop_front()
+	return _moments.is_empty()
+
+
+func advance(elapsed: float) -> void:
+	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
+	leisure_age = minf(leisure_age + elapsed, 3600.0)
+	for done in _trail:
+		done.age += elapsed
+	_trail = _trail.filter(func(done): return done.age < TRAIL_SECONDS)
+	for what in _tries.keys():
+		_tries[what][1] += elapsed
+		if _tries[what][1] >= TRY_SECONDS:
+			_tries.erase(what)
+
+
+## The latest first. Read-only use.
+func trail() -> Array:
+	return _trail
+
+
+func remember_done(action: StringName, subjects: Array, kinds: Array, purpose: String) -> void:
+	assert(action != &"", "What he did has a name")
+	_trail.push_front({"action": action, "subjects": subjects.duplicate(), "kinds": kinds.duplicate(), "purpose": purpose, "age": 0.0})
+	if _trail.size() > TRAIL:
+		_trail.pop_back()
+
+
+## Times in a row that this came to nothing lately.
+func tries(what: String) -> int:
+	return _tries[what][0] if _tries.has(what) else 0
+
+
+## One more try of the same that came to nothing. Returns how many in a row.
+func count_try(what: String) -> int:
+	var count := tries(what) + 1
+	_tries.erase(what)
+	_tries[what] = [count, 0.0]
+	if _tries.size() > MAX_TRIES:
+		_tries.erase(_tries.keys()[0])
+	return count
+
+
+## It worked. Returns how many tries had come to nothing before.
+func end_tries(what: String) -> int:
+	var before := tries(what)
+	_tries.erase(what)
+	return before
+
+
+## What a try is told apart by: the act and the things in it.
+static func try_of(action: StringName, bindings) -> String:
+	return "%s|%s" % [action, bindings.stable_key()]
+
+
+## How often he had seen it before now, counting this time from now on.
+func see(what: String) -> int:
+	var before: int = _seen.get(what, 0)
+	_seen.erase(what)
+	_seen[what] = mini(before + 1, 1000)
+	if _seen.size() > MAX_SEEN:
+		_seen.erase(_seen.keys()[0])
+	return before
+
+
+func seen(what: String) -> int:
+	return _seen.get(what, 0)
+
+
+func snapshot_entries() -> Dictionary:
+	return {
+		"moments": _moments.duplicate(true), "trail": _trail.duplicate(true), "tries": _tries.keys().map(func(what): return [what, _tries[what][0], _tries[what][1]]),
+		"seen": _seen.keys().map(func(what): return [what, _seen[what]]), "leisure_age": leisure_age,
+		"watching": watching, "intent": intent.duplicate(),
+	}
+
+
+## Puts back what snapshot_entries gave.
+func restore(entries: Dictionary) -> void:
+	assert(entries.moments.size() <= MAX_MOMENTS and entries.trail.size() <= TRAIL and entries.seen.size() <= MAX_SEEN, "Saved attention exceeds its bounds")
+	_moments = entries.moments
+	_trail = entries.trail
+	_tries = {}
+	for held in entries.tries:
+		_tries[held[0]] = [held[1], held[2]]
+	_seen = {}
+	for pair in entries.seen:
+		_seen[pair[0]] = pair[1]
+	leisure_age = entries.leisure_age
+	watching = entries.watching
+	intent = entries.intent

@@ -5,7 +5,8 @@ extends RefCounted
 ## none is remembered in `missing` and never stops anything.
 
 const FOLDER := "res://assets/icons/thought/"
-const FAMILIES: Array[String] = ["intent", "state", "need", "emotion", "happened", "category", "cause"]
+const FAMILIES: Array[String] = ["purpose", "intent", "state", "need", "emotion", "happened", "category", "cause"]
+const Attention = preload("res://src/domain/cognition/attention_store.gd")
 const FEATURE := "feature:"
 const NO_COLOUR := Color("#8F877A")
 
@@ -63,6 +64,11 @@ func missing_for(content) -> Array:
 	var asked: Array = []
 	for action in content.action_definitions():
 		asked.append(["intent", action.id.value])
+	for name in preload("res://src/domain/cognition/purpose.gd").NAMES:
+		asked.append(["purpose", name])
+	if content.attention != null:
+		for name in [Attention.WATCH, Attention.LOOK, Attention.LOOK_AROUND, preload("res://src/domain/cognition/leisure_candidate_source.gd").STROLL]:
+			asked.append(["intent", name])
 	for emotion in content.emotion_definitions():
 		asked.append(["emotion", emotion.id])
 	asked.append(["emotion", preload("res://src/domain/cognition/thought.gd").CONFUSION])
