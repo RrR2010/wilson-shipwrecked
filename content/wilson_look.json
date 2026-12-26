@@ -7,6 +7,7 @@
 	"gait": {
 		"walk": {"neutral": "walk_neutral", "happy": "walk_happy", "low": "walk_low"},
 		"walk_speed": 1.5,
+		"calm": "walk",
 		"carry": "walk_carry",
 		"run": "run",
 		"run_speed": 3.0

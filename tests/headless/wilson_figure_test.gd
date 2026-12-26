@@ -41,6 +41,7 @@ func _run() -> void:
 	_an_unknown_act_still_shows(figure)
 	_holders_follow_the_body(figure)
 	_the_face_shows_the_feeling(figure)
+	_the_arm_reaches(figure)
 	figure.free()
 	_expect(Figure.make("res://content/no_such_look.json") == null, "without its file there is no figure")
 	await _the_scene_uses_it()
@@ -168,6 +169,18 @@ func _the_face_shows_the_feeling(figure) -> void:
 	for step in 40:
 		figure.show_as(&"stand", Vector2.ZERO, 0.0, 0.05)
 	_expect(figure.body.shape("mouth_frown") > 0.6 and figure.body.shape("mouth_smile") < 0.1, "sadness does not")
+
+
+func _the_arm_reaches(figure) -> void:
+	var body = figure.body
+	body.apply(body.sample([["take", 0.5, 1.0]]))
+	var grip: Vector3 = figure._grips[0].at
+	# Toward the shoulder, so that it is surely within the arm's length.
+	var near: Vector3 = (body.bone_at("RightHand") * grip).lerp(body.bone_at("RightArm").origin, 0.25) + Vector3(0.08, 0.0, 0.0)
+	var far_before: float = (body.bone_at("RightHand") * grip).distance_to(near)
+	body.reach("RightArm", "RightForeArm", "RightHand", grip, near, 1.0)
+	var far_after: float = (body.bone_at("RightHand") * grip).distance_to(near)
+	_expect(far_after < 0.02, "the hand goes to what is in reach: %.3f from %.3f" % [far_after, far_before])
 
 
 func _the_scene_uses_it() -> void:

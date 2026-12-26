@@ -127,7 +127,7 @@ func _choose(pose: StringName, speed: float, delta: float, act: Dictionary) -> D
 	var look: Dictionary = cues.look
 	if speed > 0.05:
 		_tail = {}
-		var way := "carry" if cues.carrying(_standing) else ("run" if cues.urgent(_standing) else "walk")
+		var way := "carry" if cues.carrying(_standing) else ("run" if cues.urgent(_standing) else String(look["gait"]["calm"]))
 		return {"key": "gait:%s" % way, "way": way}
 	if not act.is_empty():
 		var entry: Dictionary = cues.of_act(act.act)
