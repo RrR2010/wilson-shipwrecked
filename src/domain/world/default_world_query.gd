@@ -22,6 +22,8 @@ var _content
 var _wilson_world_state
 ## Hosts being read through their parts, so a cycle of bindings cannot recurse.
 var _reading: Dictionary = {}
+## property or capability key -> {entity type key -> whether that kind can show it}.
+var _shown_by_kind: Dictionary = {}
 
 
 func _init(entities, relations, content, wilson_world_state = null) -> void:
@@ -51,6 +53,31 @@ func get_instance_property(subject, property_id) -> Variant:
 		return own
 	var lender = lending_part(subject, property_id)
 	return null if lender == null else get_instance_property(lender, property_id)
+
+
+## Whether things of the entity's kind can ever show this: by themselves, whatever
+## state they are in, or through a part. False settles it without looking further.
+func may_show_capability(entity, capability_id) -> bool:
+	return _kind_shows(entity.type_id, capability_id,
+		func(definition): return definition.has_capability(capability_id),
+		func(slot): return slot.provided_capabilities)
+
+
+func may_show_property(entity, property_id) -> bool:
+	return entity.has_property_override(property_id) or _kind_shows(entity.type_id, property_id,
+		func(definition): return definition.get_base_property(property_id) != null,
+		func(slot): return slot.provided_properties)
+
+
+func _kind_shows(type_id, asked, by_itself: Callable, lent: Callable) -> bool:
+	var known: Dictionary = _shown_by_kind.get_or_add(asked.key(), {})
+	var key: StringName = type_id.key()
+	if not known.has(key):
+		var definition = _content.get_entity_definition(type_id)
+		var assembly = _content.hosted_assembly(type_id)
+		known[key] = definition != null and by_itself.call(definition) or assembly != null and assembly.slots.any(
+			func(slot): return lent.call(slot).any(func(id): return id.equals(asked)))
+	return known[key]
 
 
 ## Changes to the relations so far, for a cache of what was read through them.

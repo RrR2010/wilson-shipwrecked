@@ -19,6 +19,7 @@ var _ordered: Array = []
 ## stale, so every change to a stored entity must go through this store.
 var _revisions: Dictionary = {}
 var _kind_revision := 0
+var _overrides_revision := 0
 var _kind_log := ChangeLog.new()
 
 
@@ -127,6 +128,8 @@ func set_property_override(entity_id: DomainId, property_id: DomainId, value: Va
 	var entity := get_entity(entity_id)
 	if entity == null:
 		return MutationResult.failure(&"entity_not_found", [entity_id.sort_key()])
+	if not entity.has_property_override(property_id):
+		_overrides_revision += 1
 	entity.set_property_override(property_id, value)
 	_changed(entity)
 	return MutationResult.success(&"entity_property_override_set", entity)
@@ -162,6 +165,8 @@ func clear_property_override(entity_id: DomainId, property_id: DomainId) -> Muta
 	var entity := get_entity(entity_id)
 	if entity == null:
 		return MutationResult.failure(&"entity_not_found", [entity_id.sort_key()])
+	if entity.has_property_override(property_id):
+		_overrides_revision += 1
 	entity.clear_property_override(property_id)
 	_changed(entity)
 	return MutationResult.success(&"entity_property_override_cleared", entity)
@@ -175,6 +180,12 @@ func revision_of(entity_id: DomainId) -> int:
 ## Changes to which things exist and what kind each is.
 func kind_revision() -> int:
 	return _kind_revision
+
+
+## Changes to which things have a property of their own set, whatever its value;
+## states (set_state) aside.
+func overrides_revision() -> int:
+	return _overrides_revision
 
 
 ## The things that came to be, ended or became another kind.

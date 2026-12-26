@@ -396,12 +396,14 @@ func _all_in(bindings, kept: Dictionary) -> bool:
 
 
 ## need id -> how sure he is of where to answer it: 1 with a thing at hand that
-## relieves it, at once or one step later.
+## relieves it, at once or one step later. What promises so little that he would not
+## get up for it, however pressing the need, answers nothing.
 func known_answers() -> Dictionary:
 	var believed = _believed()
 	var result := {}
 	for found in _relievers(_planner.at_hand(believed), believed, Evaluator.new(believed, _self_state, _actor_role, _content.composition)):
-		result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]))
+		if found[1] >= Rules.IDLE_FLOOR * _drives.pressure(found[0]):
+			result[found[0]] = maxf(result.get(found[0], 0.0), firmness_of(found[3]))
 	return result
 
 

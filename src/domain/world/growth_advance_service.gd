@@ -27,6 +27,8 @@ var _random
 ## rule id -> {entity key -> the entity's revision when the rule did not select
 ## it}. Never saved.
 var _outside: Dictionary = {}
+## rule id -> [revisions, the things of a kind the rule could ever select]. Never saved.
+var _within: Dictionary = {}
 
 
 func _init(entity_store, relation_store, world_query, definitions: Array, predicate_evaluator, run_random = null) -> void:
@@ -92,7 +94,7 @@ func _advance_rule(definition, elapsed: float, conditions: Dictionary, change_se
 ## Stable order: by entity id.
 func _hosts(definition, diagnostics: Array[String]) -> Array:
 	var result: Array = []
-	for entity in _entities.entities():
+	for entity in _selectable(definition):
 		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE:
 			continue
 		if _known_outside(definition, entity):
@@ -119,6 +121,17 @@ func _hosts(definition, diagnostics: Array[String]) -> Array:
 			"rate": 0.0,
 		})
 	return result
+
+
+## The things of a kind that can ever do what the rule asks, in the store's order.
+func _selectable(definition) -> Array:
+	if not RecomputeShortcuts.enabled or not _query.has_method("may_show_capability"):
+		return _entities.entities()
+	var state: int = _entities.kind_revision()
+	if not _within.has(definition.id) or _within[definition.id][0] != state:
+		_within[definition.id] = [state, _entities.entities().filter(func(entity):
+			return _query.may_show_capability(entity, definition.required_capability))]
+	return _within[definition.id][1]
 
 
 ## Whether this rule did not select the entity and nothing about it changed since.

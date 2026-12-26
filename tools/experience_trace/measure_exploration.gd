@@ -31,7 +31,7 @@ func _init() -> void:
 		if cut > 0 and options.has(argument.substr(2, cut - 2)):
 			options[argument.substr(2, cut - 2)] = argument.substr(cut + 1)
 	var text := FileAccess.get_file_as_string(options.pack)
-	var pack = JSON.parse_string(text)
+	var pack = ContentPackLoader.read(options.pack)
 	var profiles = JSON.parse_string(FileAccess.get_file_as_string(PROFILES_PATH))
 	if not (pack is Dictionary) or not (profiles is Dictionary):
 		print("USAGE: -- --pack=<content JSON with a scenario>")
