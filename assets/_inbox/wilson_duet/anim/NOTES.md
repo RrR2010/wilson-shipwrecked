@@ -71,6 +71,6 @@ Imported headless with default settings: 49 bones, 26 clips, the four mouth shap
 ## Not verified
 
 - The clips inside the game: AnimationTree blending, mood mixing, IK corrections and the face layer on top.
-- Motion in real time beyond the gaits GIF: the other clips were judged on key frames only.
+- Motion in real time: every clip was judged on still frames only; `previews/gaits.gif` shows the gaits moving.
 - Arms, hands and head passing through the body: checked by eye on the key frames only.
 - Sitting and lying on uneven terrain; Mixamo clips; `blender --background --python`.
