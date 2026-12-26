@@ -320,7 +320,7 @@ The living-island scene uses the same authoritative owners/runtime composition a
 Current development schemas remain:
 
 ```text
-SimulationSnapshotService schema:      v28
+SimulationSnapshotService schema:      v29
 DirectorPlayerSnapshotService schema:  v1
 RunProfileSnapshotService schema:      v1
 ActionExecutionSnapshotService schema: v2
@@ -519,6 +519,8 @@ Content may declare `places` (point, neighbours), `landmark` entities, and scena
 - **Rule change.** A known answer to a need counts only for as much as it promises beside what a look elsewhere may give (`GUARDS_AND_CALIBRATION.md` §11.14): a shrinking puddle kept him from ever looking for the spring.
 
 Proofs: `tests/headless/first_island_test.gd` (every thing can be reached; he finds food and water in runs of three characters; a run saved in the middle of a walk goes on the same) and `diorama_scene_test.gd` (the scene goes as a run without one). Pictures: `docs/design-reviews/island-scene/`.
+
+**Pacing, hands and intentions.** He finishes, takes in and reacts before he decides; watches what unfolds until it ends; keeps to a line of thought; holds what two hands can; contemplates and strolls; and the balloon starts with what he is after. Snapshot schema v29 adds attention and happenings. Contracts: `DOMAIN_OPERATIONS.md` §13 and §15; values: `GUARDS_AND_CALIBRATION.md` §11.19; measurements: `docs/design-reviews/2026-12-26-thread-beat-and-hands.md`. Not built: physical simulation or pre-simulated paths (falls and rolls are simple curves), things that set off others while they move, baskets and pockets, sound. Proofs: `tests/headless/attention_test.gd`, `island_pacing_test.gd`.
 
 ---
 
