@@ -62,6 +62,9 @@ func _run() -> void:
 	_expect(resolver.cues({}, {"moment": glad}, surface).size() == 1, "a moment is voiced once")
 	_expect(resolver.cues({"moment": glad}, {"moment": glad}, surface).is_empty(), "not again while it lasts")
 	_expect(resolver.step_groups("rock") == ["step_rock"], "steps follow the surface")
+	_the_voice_follows_what_is_shown(resolver, look, surface)
+	_the_voice_is_the_shown_one(look, folder, surface)
+	_a_layer_moves_smoothly()
 
 	var stage = Stage.new()
 	root.add_child(stage)
@@ -103,12 +106,79 @@ func _run() -> void:
 	_completed = true
 
 
+## Every emotion the content has, whether the balloon alone shows it or a moment does,
+## asks for its own voice, once.
+func _the_voice_follows_what_is_shown(resolver, look: Dictionary, surface: Callable) -> void:
+	var icons: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/icons/thought/icon_map.json"))
+	for emotion in icons.emotion:
+		_expect(look.reactions.has(emotion), "%s has a voice" % emotion)
+		var balloon := {"thought": {"mode": "thinking", "thought_id": "t", "emotion": emotion}, "moment": {}}
+		var held := {"thought": {"mode": "feeling", "thought_id": "m", "emotion": emotion}, "moment": {"kind": emotion, "target": ""}}
+		for view in [balloon, held]:
+			var cues: Array = resolver.cues({}, view, surface).filter(func(cue): return cue.voice)
+			_expect(cues.size() == 1 and cues[0].tone == emotion and cues[0].groups == look.reactions[emotion].groups and cues[0].chance == 1.0,
+					"%s is voiced as itself, always: %s" % [emotion, cues])
+			_expect(resolver.cues(view, view, surface).is_empty(), "%s is voiced once" % emotion)
+	var shout := {"event": "shouted", "thing": "", "point": null, "material": "", "family": "", "own": true}
+	var glad := {"at": Vector2.ZERO, "events": [shout], "moment": {"kind": "joy", "target": ""}}
+	var cues: Array = resolver.cues({}, glad, surface)
+	_expect(cues.size() == 1 and cues[0].tone == "joy", "no angry shout under a glad face: %s" % [cues])
+	var angry := {"at": Vector2.ZERO, "events": [shout], "moment": {"kind": "anger", "target": ""}}
+	cues = resolver.cues({}, angry, surface)
+	_expect(cues.size() == 1 and cues[0].groups == ["voice_frustrated_aloud"], "a shout carries the anger: %s" % [cues])
+	var looking := {"moment": {"kind": "look", "target": "a"}}
+	cues = resolver.cues({}, looking, surface)
+	_expect(cues.size() == 1 and cues[0].kind == Resolver.QUIET, "a quiet look murmurs")
+
+
+## The stage says what is shown even when another voice is still sounding.
+func _the_voice_is_the_shown_one(look: Dictionary, folder: String, surface: Callable) -> void:
+	var stage = Stage.new()
+	root.add_child(stage)
+	stage.build(look, folder, GroundPlan.read("res://content/first_island_ground.json"), surface)
+	stage.set_muted(false, false)
+	var chop := {"event": "struck_hard", "thing": "", "point": Vector2.ZERO, "material": "", "family": "", "own": true}
+	var calm := {"at": Vector2.ZERO, "weather": "clear", "daylight": "day", "things": {}, "events": [], "moment": {}, "thought": {}}
+	var before := calm
+	for feeling in ["anger", "joy", "frustration"]:
+		var view := calm.merged({"moment": {"kind": feeling, "target": ""}, "events": [chop]}, true)
+		var said: int = stage.spoken.size()
+		stage.hear(before, view)
+		stage.advance(0.01, 1.0, Vector3.ZERO, 17.0, 0.0)
+		var wanted: String = look.reactions[feeling].groups[0]
+		_expect(stage.spoken.slice(said).has(wanted) and stage.spoken[-1] == wanted, "%s is heard at once: %s" % [feeling, stage.spoken])
+		before = view
+	stage.free()
+
+
+## The one player of a layer never leaps across the listener as the camera moves.
+func _a_layer_moves_smoothly() -> void:
+	var plan = GroundPlan.read("res://content/first_island_ground.json")
+	var places := PackedVector3Array()
+	for point in plan.outline:
+		places.append(Vector3(point.x, plan.height_at(point), point.y))
+	var bounds := AABB(places[0], Vector3.ZERO)
+	for place in places:
+		bounds = bounds.expand(place)
+	var last := Vector3.INF
+	var steps := 400
+	var worst := 0.0
+	for index in steps + 1:
+		var ears := bounds.position.lerp(bounds.end, index / float(steps)) + Vector3.UP * 6.0
+		var side: Vector3 = Stage.emitter_for(places, ears) - ears
+		if last != Vector3.INF:
+			worst = maxf(worst, side.distance_to(last))
+		last = side
+	var stride := bounds.size.length() / steps
+	_expect(worst < stride * 12.0, "it glides: a %.2f m step moves it at most %.2f m" % [stride, worst])
+
+
 ## A folder as the private one is laid out, with a few short silent files.
 func _make_folder() -> String:
 	var folder := ProjectSettings.globalize_path(FOLDER)
 	DirAccess.make_dir_recursive_absolute(folder.path_join("assets/game"))
 	var files: Array = []
-	for id in ["step_sand_01", "step_sand_02", "step_rock_01", "hit_sand_01", "amb_surf_near_01", "rain_leaves_01", "voice_joy_short_01"]:
+	for id in ["step_sand_01", "step_sand_02", "step_rock_01", "hit_sand_01", "amb_surf_near_01", "rain_leaves_01", "voice_joy_short_01", "voice_frustrated_short_01", "voice_frustrated_aloud_01", "voice_effort_short_01", "voice_curious_aloud_01"]:
 		var wave := AudioStreamWAV.new()
 		wave.format = AudioStreamWAV.FORMAT_16_BITS
 		wave.mix_rate = 22050
