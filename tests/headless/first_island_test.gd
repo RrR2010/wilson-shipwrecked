@@ -136,6 +136,7 @@ func _lives(content, pack: Dictionary, maker: Callable, profile: StringName, run
 	_expect(blocked == 0, "%s: %d walks had no way" % [name, blocked])
 	_expect(walked > seconds / 10.0, "%s: walked only %.0f m" % [name, walked])
 	_expect(relieved.has(&"hunger") and relieved.has(&"thirst"), "%s: found food and water: %s" % [name, relieved])
+	_expect(rig.owners.wilson_body_state.vitality > 0.5, "%s: his body fell to %.2f" % [name, rig.owners.wilson_body_state.vitality])
 	_expect(loaded_until > 0.0, "%s: was saved in the middle of a walk" % name)
 
 

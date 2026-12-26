@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/infrastructure/presentation/diorama/diorama.gd" id="1"]
+
+[node name="FirstIsland" type="Node3D"]
+script = ExtResource("1")
+pack_path = "res://content/first_island.json"
+ground_path = "res://content/first_island_ground.json"
+look_path = "res://content/diorama_look.json"
+words_path = "res://content/words_pt.json"

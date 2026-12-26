@@ -1,0 +1,305 @@
+class_name Diorama
+extends Node3D
+
+## A run to watch: it hosts an AutonomousRun and draws it. The files say which run;
+## this scene knows no content by name.
+##
+## The simulation goes in its own steps, worked out beside the drawing, and the picture
+## shows the way from one RunView to the next, a step behind. Speed and pause change
+## only how fast steps are taken, so what happens is the same as in a run without a
+## picture; no node here is ever read back into it.
+
+const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
+const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
+const AutonomousRun = preload("res://src/infrastructure/runtime/autonomous_run.gd")
+const GroundPlan = preload("res://src/infrastructure/spatial/ground_plan.gd")
+const IconLibrary = preload("res://src/infrastructure/presentation/thought_icon_library.gd")
+const Studio = preload("res://src/infrastructure/presentation/thing_portrait_studio.gd")
+const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.gd")
+const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look.gd")
+const Ground = preload("res://src/infrastructure/presentation/diorama/diorama_ground.gd")
+const Things = preload("res://src/infrastructure/presentation/diorama/diorama_things.gd")
+const Figure = preload("res://src/infrastructure/presentation/diorama/diorama_figure.gd")
+const Eye = preload("res://src/infrastructure/presentation/diorama/diorama_camera.gd")
+const Words = preload("res://src/infrastructure/presentation/diorama/diorama_words.gd")
+const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
+
+const STEP := AutonomousRun.STEP_SECONDS
+## Metres around him that stay clear of what stands before the camera.
+const CLEARING := 1.7
+const HEAD := Vector3(0, 1.95, 0)
+
+@export_file("*.json") var pack_path: String
+@export_file("*.json") var ground_path: String
+@export_file("*.json") var look_path: String
+@export_file("*.json") var words_path: String
+@export var profile: StringName = &"explorer"
+@export var run_seed := 1
+
+var run
+var eye := Eye.new()
+var speed := 1.0
+var things := Things.new()
+var figure := Figure.new()
+var panel := Overlay.new()
+var words
+var look
+var plan
+## The view drawn towards, and the one it comes from.
+var view: Dictionary = {}
+var before: Dictionary = {}
+## Seconds of the simulation shown of the way between them.
+var _shown := 0.0
+var _task := -1
+var _next: Dictionary = {}
+var _sun := DirectionalLight3D.new()
+var _sky := Environment.new()
+var _rain := CPUParticles3D.new()
+var _gloom := 0.0
+
+
+func _ready() -> void:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--seed="):
+			run_seed = int(argument.trim_prefix("--seed="))
+		elif argument.begins_with("--profile="):
+			profile = StringName(argument.trim_prefix("--profile="))
+	var failure := _start()
+	if not failure.is_empty():
+		push_error("The run cannot start: %s" % failure)
+		set_process(false)
+
+
+func _start() -> String:
+	var pack = ContentPackLoader.read(pack_path)
+	if not pack is Dictionary:
+		return "no pack at %s" % pack_path
+	var content = ContentPackLoader.new().load_dictionary(pack)
+	var layout = ScenarioLayoutLoader.new().load_dictionary(pack)
+	if not content.ok or not layout.ok:
+		return "%s %s" % [content.diagnostics, layout.diagnostics]
+	plan = GroundPlan.read(ground_path)
+	if plan == null:
+		return "no ground at %s" % ground_path
+	var mind = content.value.get_wilson_profile_definition(profile)
+	if mind == null:
+		return "no profile %s" % profile
+	run = AutonomousRun.new(plan.motion_maker())
+	var failure: String = run.start(content.value, layout.value, run_seed, mind)
+	if not failure.is_empty():
+		return failure
+	var library := IconLibrary.new()
+	var studio := Studio.new(content.value, library)
+	add_child(studio)
+	look = Look.new(JSON.parse_string(FileAccess.get_file_as_string(look_path)), studio)
+	words = Words.new(JSON.parse_string(FileAccess.get_file_as_string(words_path)))
+	_light()
+	var ground := Ground.new()
+	add_child(ground)
+	ground.build(plan, look)
+	add_child(figure)
+	add_child(things)
+	things.build(look, plan, figure.hand)
+	add_child(panel)
+	panel.build(words, library, studio, run.owners.drives.need_ids())
+	panel.speed_asked.connect(set_speed)
+	panel.follow_asked.connect(func(): eye.follow())
+	panel.everything_asked.connect(func(): eye.show_everything())
+	view = RunView.of(run, {})
+	before = view
+	_show_view()
+	var bounds := Rect2(plan.outline[0], Vector2.ZERO)
+	for point in plan.outline:
+		bounds = bounds.expand(point)
+	eye.everything = bounds
+	eye.watched = _on_ground(view.at)
+	add_child(eye)
+	eye.current = true
+	set_speed(1.0)
+	return ""
+
+
+func set_speed(value: float) -> void:
+	speed = value
+	panel.show_speed(speed)
+
+
+func _process(delta: float) -> void:
+	_shown += delta * speed
+	if _shown >= STEP and _take_next():
+		# A step that came late is not made up for: he would jump.
+		_shown = minf(_shown - STEP, STEP)
+	_shown = minf(_shown, STEP)
+	if speed > 0.0 and _task < 0 and _next.is_empty():
+		_task = WorkerThreadPool.add_task(_work, true, "simulation step")
+	_draw_between(_shown / STEP, delta)
+
+
+## One whole step now, drawn to its end; for tools and tests.
+func step_now() -> void:
+	if _task < 0 and _next.is_empty():
+		_work()
+	_take_next(true)
+	_shown = STEP
+	_draw_between(1.0, STEP)
+
+
+## Waits for the step being worked out, so that `run` may be read.
+func settle() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+func _exit_tree() -> void:
+	settle()
+
+
+func _work() -> void:
+	run.step()
+	_next = RunView.of(run, view)
+
+
+func _take_next(wait := false) -> bool:
+	if _task >= 0 and not wait and not WorkerThreadPool.is_task_completed(_task):
+		return false
+	settle()
+	if _next.is_empty():
+		return false
+	before = view
+	view = _next
+	_next = {}
+	_show_view()
+	return true
+
+
+func _show_view() -> void:
+	things.show_view(view)
+	panel.show_view(view, _name)
+
+
+## The words for {"thing" or "place": id} of the view.
+func _name(about: Dictionary) -> String:
+	if about.has("place"):
+		return words.of("places", about.place)
+	var thing = view.things.get(about.thing)
+	return "" if thing == null else words.of("things", thing.kind)
+
+
+func _draw_between(share: float, delta: float) -> void:
+	# The things are still while time is.
+	things.show_between(share, delta * speed)
+	var at: Vector2 = view.at
+	var heading := Vector2.ZERO
+	var pace := 0.0
+	if view.way.size() > 1:
+		var found := _along(view.way, share)
+		at = found[0]
+		heading = found[1]
+		pace = found[2]
+	var pose: StringName = &"stand"
+	var stands := _on_ground(at)
+	if not view.doing.is_empty() and share > 0.0:
+		pose = StringName(look.data["poses"].get(view.doing.act, "use"))
+		var target = things.point_of(view.doing.target)
+		if target != null and target.distance_to(at) > 0.05:
+			heading = target - at
+		var seat = things.seat_of(view.doing.target) if pose == &"sit" else null
+		if seat != null:
+			stands = seat - Vector3(0, 0.36, 0)
+			heading = Vector2.from_angle(PI * 0.5 - things.facing_of(view.doing.target))
+	var jump := figure.position.distance_to(stands)
+	figure.position = stands if jump > 4.0 or pace > 0.0 else figure.position.lerp(stands, 1.0 - exp(-9.0 * delta))
+	figure.show_as(pose, heading, pace, delta * maxf(speed, 0.0))
+	eye.watched = figure.position + Vector3(0, 0.8, 0)
+	look.clear_view(eye.global_position if eye.is_inside_tree() else Vector3.UP, figure.position + Vector3(0, 0.9, 0), 0.0 if eye.wide else CLEARING)
+	if eye.is_inside_tree():
+		var seen := get_viewport().get_visible_rect().size
+		# Near and fine when close, all of the picture when far.
+		_sun.directional_shadow_max_distance = eye.distance() + eye.height * 2.0 + 10.0
+		panel.place_balloon(eye.unproject_position(figure.position + HEAD), seen)
+	_show_weather(delta)
+
+
+## [where, heading, speed] after `share` of a way.
+func _along(way: PackedVector2Array, share: float) -> Array:
+	var length := 0.0
+	for index in range(1, way.size()):
+		length += way[index].distance_to(way[index - 1])
+	var left := length * share
+	var heading := Vector2.ZERO
+	for index in range(1, way.size()):
+		var stretch := way[index].distance_to(way[index - 1])
+		if stretch > 0.0:
+			heading = way[index] - way[index - 1]
+		if left <= stretch and stretch > 0.0:
+			return [way[index - 1].lerp(way[index], left / stretch), heading, length / STEP]
+		left -= stretch
+	return [way[-1], heading, length / STEP]
+
+
+func _on_ground(at: Vector2) -> Vector3:
+	return Vector3(at.x, plan.height_at(at), at.y)
+
+
+func _light() -> void:
+	var world := WorldEnvironment.new()
+	_sky.background_mode = Environment.BG_COLOR
+	_sky.background_color = Color("#9fd3d8")
+	_sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_sky.ambient_light_color = Color("#cfe0f2")
+	_sky.ambient_light_energy = 0.55
+	_sky.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world.environment = _sky
+	add_child(world)
+	_sun.rotation_degrees = Vector3(-52, -38, 0)
+	_sun.light_color = Color("#fff0d2")
+	_sun.shadow_enabled = true
+	_sun.shadow_blur = 1.4
+	add_child(_sun)
+	var drop := BoxMesh.new()
+	drop.size = Vector3(0.015, 0.5, 0.015)
+	var wet := StandardMaterial3D.new()
+	wet.albedo_color = Color(0.85, 0.93, 1.0, 0.5)
+	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wet.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	drop.material = wet
+	_rain.mesh = drop
+	_rain.amount = 700
+	_rain.lifetime = 0.8
+	_rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_rain.emission_box_extents = Vector3(16, 0.5, 16)
+	_rain.direction = Vector3(0.08, -1, 0)
+	_rain.spread = 1.0
+	_rain.gravity = Vector3.ZERO
+	_rain.initial_velocity_min = 13.0
+	_rain.initial_velocity_max = 15.0
+	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rain.emitting = false
+	add_child(_rain)
+
+
+func _show_weather(delta: float) -> void:
+	var seen: Dictionary = look.data["weather"].get(String(view.weather), {})
+	_gloom = move_toward(_gloom, float(seen.get("gloom", 0.0)), delta * 0.4)
+	_sun.light_energy = lerpf(1.25, 0.35, _gloom)
+	_sky.ambient_light_energy = lerpf(0.55, 0.7, _gloom)
+	_sky.ambient_light_color = Color("#cfe0f2").lerp(Color("#8fa3b8"), _gloom)
+	_rain.emitting = bool(seen.get("falls", false))
+	_rain.speed_scale = 0.0 if speed == 0.0 else 1.0
+	_rain.position = figure.position + Vector3(0, 11, 0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_SPACE:
+				set_speed(0.0 if speed > 0.0 else 1.0)
+			KEY_1:
+				set_speed(1.0)
+			KEY_2:
+				set_speed(2.0)
+			KEY_4:
+				set_speed(4.0)
+			KEY_H:
+				panel.toggle_why()
