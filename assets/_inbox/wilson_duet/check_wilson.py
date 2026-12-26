@@ -13,6 +13,7 @@ from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 import review_wilson as review
+from generate_wilson import HEAD_SCALE, K
 
 ROOT: Path = Path(__file__).resolve().parent
 # Bone names demanded by the brief.
@@ -38,7 +39,7 @@ def covered(parts: dict[str, bpy.types.Object]) -> dict[str, list[int]]:
     for name in ("PART_SHIRT", "PART_SHORTS"):
         tree = BVHTree.FromPolygons(*evaluated(parts[name]))
         # Skip the rim vertices: only points well inside the garment count.
-        lo, hi, wide = (0.97, 1.215, .25) if name == "PART_SHIRT" else (0.56, 0.80, .20)
+        lo, hi, wide = (0.97 * K, 1.215 * K, .25 * K) if name == "PART_SHIRT" else (0.56 * K, 0.80 * K, .22 * K)
         out[name] = [i for i, v in enumerate(body.data.vertices) if lo < v.co.z < hi and abs(v.co.x) < wide
                      and tree.ray_cast(v.co, normals[i], 0.05)[0] is not None]
     return out
@@ -139,8 +140,8 @@ def run(rig: bpy.types.Object, parts: dict[str, bpy.types.Object]) -> None:
     for s in (1, -1):
         eye = rig.pose.bones[review_side(s) + "Eye"].head
         # Rays from the front onto the visible disc of each eye must stop at a lid or the face, not at the eye.
-        for dx in np.linspace(-.026, .026, 9):
-            for dz in np.linspace(-.024, .024, 9):
+        for dx in np.linspace(-.026, .026, 9) * HEAD_SCALE:
+            for dz in np.linspace(-.024, .024, 9) * HEAD_SCALE:
                 index = tree.ray_cast(eye + Vector((dx, -.3, dz)), Vector((0, 1, 0)))[2]
                 bare += index is not None and mats_of[index] != "mat_skin"
     check("Blink shuts the eyes (front rays that reach anything but skin, of 162)", str(bare), bare == 0)
@@ -185,7 +186,7 @@ import, Mixamo retargeting in Godot, and any animation beyond the still test pos
 Brief: docs/art/briefs/BRIEF_WILSON.md. Concept: docs/art/reference/wilson/wilson_concept.webp.
 
 Files: `generate_wilson.py` (model, rig, export), `review_wilson.py` (poses, expressions, sheets), `check_wilson.py`
-(checklist), `glb/wilson.glb`, `blend/wilson.blend`, `previews/`.
+(checklist), `glb/wilson.glb`, `blend/wilson.blend`, `previews/` (`wilson_150px.png`: figure 150 px high).
 
 ## Checklist (measured by the script)
 
@@ -194,6 +195,9 @@ Files: `generate_wilson.py` (model, rig, export), `review_wilson.py` (poses, exp
 {table}
 
 ## Choices
+- Proportions for small screens (operator's review): head 15 % bigger, limbs 40 % thicker, hands and feet 15 %
+  bigger, thicker brows, mouth 25 % wider. The body below the chin is scaled by 0.949 so the skull top stays at 1.70 m.
+  Limbs thicken less right at the shoulders and hips, so they still fit the torso.
 - Front is **-Y in Blender** so that Wilson looks to +Z in the GLB (the brief), unlike the +Y front of the props.
 - Hands are in T pose, palms down, thumbs forward. Ring and little fingers follow the `Middle` bones.
 - Body is one closed surface under the clothes (neck, torso, arms, legs); head, fingers, feet and face parts are
