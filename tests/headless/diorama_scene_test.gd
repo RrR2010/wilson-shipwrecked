@@ -37,6 +37,8 @@ func _run() -> void:
 	_everything_has_a_look_and_words(scene)
 	_goes_as_without_a_scene(scene)
 	_the_camera_answers(scene)
+	_the_litter_is_always_the_same(scene)
+	_water_moves(scene)
 	await _time_obeys(scene)
 	scene.free()
 
@@ -97,6 +99,27 @@ func _the_camera_answers(scene) -> void:
 	eye.follow()
 	eye.place_now()
 	_expect(eye.following and eye.distance() > 0.0 and eye.height == eye.HEIGHT, "one key brings it back")
+
+
+## Scenery the look file strews is fixed and only for the eye.
+func _the_litter_is_always_the_same(scene) -> void:
+	var first: Array = scene.ground.scattered()
+	_expect(not first.is_empty(), "something is strewn over the map")
+	_expect(first == scene.ground.scattered(), "and in the same places every time")
+	for item in first:
+		_expect(scene.look.knows(item.kind), "%s has a look" % item.kind)
+		_expect(scene.plan.solid.get(item.kind, 0.0) == 0.0, "%s does not block the way" % item.kind)
+
+
+func _water_moves(scene) -> void:
+	var moving := 0
+	for kind in ["spring", "tide_pool", "rain_puddle"]:
+		for piece in scene.look.pieces(kind, 0):
+			for surface in piece.mesh.get_surface_count():
+				var material = piece.mesh.surface_get_material(surface)
+				if material is ShaderMaterial and material.shader == scene.look.WaterPaint:
+					moving += 1
+	_expect(moving >= 3, "standing water moves: %d surfaces" % moving)
 
 
 func _height_seen(eye) -> float:

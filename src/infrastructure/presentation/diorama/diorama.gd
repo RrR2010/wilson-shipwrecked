@@ -41,6 +41,7 @@ var eye := Eye.new()
 var speed := 1.0
 var things := Things.new()
 var figure := Figure.new()
+var ground := Ground.new()
 var panel := Overlay.new()
 var words
 var look
@@ -98,7 +99,6 @@ func _start() -> String:
 	studio.look = look
 	words = Words.new(JSON.parse_string(FileAccess.get_file_as_string(words_path)))
 	_light()
-	var ground := Ground.new()
 	add_child(ground)
 	ground.build(plan, look)
 	add_child(figure)
