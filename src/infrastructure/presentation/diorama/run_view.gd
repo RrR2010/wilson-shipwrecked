@@ -12,6 +12,10 @@ const RelationType = preload("res://src/domain/content/relation_type_definition.
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const Purpose = preload("res://src/domain/cognition/purpose.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
+const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
+const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 
 ## How a thing shows: on the ground, in his hand, on or fitted to another, or not at all.
 const GROUND: StringName = &"ground"
@@ -53,8 +57,22 @@ static func of(run, before: Dictionary) -> Dictionary:
 		"vitality": owners.wilson_body_state.vitality,
 		"thought": {} if thought == null else thought.to_record(),
 		"why": _why(composition.router.last_record, current, before.get("why", {})),
+		"known": _known(run),
 	}
 	return view
+
+
+## place id -> true for the places he believes he has been to. Only of these may
+## the picture give the name.
+static func _known(run) -> Dictionary:
+	var result := {}
+	for definition in run.content.place_definitions():
+		var claim = EpistemicClaim.property_claim(
+			RuntimeWorldRef.place(definition.id), DomainId.property(BeliefStore.VISITED_PROPERTY), true
+		)
+		if run.owners.beliefs.get_entry(BeliefProposition.new(claim)) != null:
+			result[String(definition.id.value)] = true
+	return result
 
 
 static func _thing(entity, world) -> Dictionary:

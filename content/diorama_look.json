@@ -2,6 +2,21 @@
 	"plain_scale": 0.45,
 	"perches": ["ANCHOR_FRUIT", "ANCHOR_DROP", "SOCKET_CONTENT_FULL", "ANCHOR_WORK"],
 	"water": ["mat_water", "water", "tide_water", "muddy_water"],
+	"markers": {
+		"folder": "res://assets/icons/places/",
+		"unknown": "unknown",
+		"places": {
+			"beach": {"icon": "beach"},
+			"grove": {"icon": "palm", "at": "big_palm"},
+			"spring_wood": {"icon": "spring", "at": "spring"},
+			"rocky_coast": {"icon": "rock", "at": "sea_rock"},
+			"cave_mouth": {"icon": "cave", "at": "cave_mouth"}
+		},
+		"things": {
+			"wreck_hull": {"icon": "wreck", "place": "beach"},
+			"tide_pool": {"icon": "pool", "place": "rocky_coast"}
+		}
+	},
 	"scatter": [
 		{"kind": "tideline", "shore": 0.75, "spacing": 4.5, "chance": 0.6, "size": [0.8, 1.2]},
 		{"kind": "branch", "patches": ["forest", "grove"], "count": 36, "size": [0.7, 1.1]},

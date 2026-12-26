@@ -39,6 +39,7 @@ func _run() -> void:
 	_the_camera_answers(scene)
 	_the_litter_is_always_the_same(scene)
 	_water_moves(scene)
+	_places_are_named_only_once_visited(scene)
 	await _time_obeys(scene)
 	scene.free()
 
@@ -120,6 +121,26 @@ func _water_moves(scene) -> void:
 				if material is ShaderMaterial and material.shader == scene.look.WaterPaint:
 					moving += 1
 	_expect(moving >= 3, "standing water moves: %d surfaces" % moving)
+
+
+## A place he has not been to is never given by name, in the signs or in the panel.
+func _places_are_named_only_once_visited(scene) -> void:
+	var view: Dictionary = scene.view
+	var signs: Dictionary = scene.markers.shown()
+	var unknown := 0
+	for place in scene.look.data.markers.places:
+		var name: String = scene.words.of("places", place)
+		var sign: Dictionary = signs.get("place:" + place, {})
+		_expect(not sign.is_empty(), "%s has a sign" % place)
+		_expect(ResourceLoader.exists("%s%s.svg" % [scene.look.data.markers.folder, sign.icon]), "%s: its picture is there" % place)
+		if view.known.has(place):
+			_expect(sign.name == name and scene._name({"place": place}) == name, "%s is named: he has been there" % place)
+		else:
+			unknown += 1
+			_expect(sign.name == "" and sign.icon == "unknown", "%s is not named by its sign" % place)
+			_expect(scene._name({"place": place}) == scene.words.of("panel", "unknown_place"), "%s is not named by the panel" % place)
+	_expect(not view.known.is_empty(), "he knows where he has been")
+	_expect(unknown > 0, "there is still something he has not seen")
 
 
 func _height_seen(eye) -> float:

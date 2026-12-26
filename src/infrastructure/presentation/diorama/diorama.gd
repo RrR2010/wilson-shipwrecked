@@ -23,6 +23,7 @@ const Figure = preload("res://src/infrastructure/presentation/diorama/diorama_fi
 const Eye = preload("res://src/infrastructure/presentation/diorama/diorama_camera.gd")
 const Words = preload("res://src/infrastructure/presentation/diorama/diorama_words.gd")
 const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
+const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
 
 const STEP := AutonomousRun.STEP_SECONDS
 ## Metres around him that stay clear of what stands before the camera.
@@ -43,6 +44,7 @@ var things := Things.new()
 var figure := Figure.new()
 var ground := Ground.new()
 var panel := Overlay.new()
+var markers := Markers.new()
 var words
 var look
 var plan
@@ -104,6 +106,11 @@ func _start() -> String:
 	add_child(figure)
 	add_child(things)
 	things.build(look, plan, figure.hands)
+	add_child(markers)
+	var places := {}
+	for definition in content.value.place_definitions():
+		places[String(definition.id.value)] = definition.point
+	markers.build(look.data.get("markers", {}), words, places)
 	add_child(panel)
 	panel.build(words, library, studio, run.owners.drives.need_ids())
 	panel.speed_asked.connect(set_speed)
@@ -181,12 +188,13 @@ func _stand(state: Dictionary) -> void:
 	_standing = state
 	things.show_view(state, view)
 	panel.show_view(state, _name)
+	markers.show_view(state)
 
 
 ## The words for {"thing" or "place": id} of the view.
 func _name(about: Dictionary) -> String:
 	if about.has("place"):
-		return words.of("places", about.place)
+		return words.of("places", about.place) if _standing.known.has(about.place) else words.of("panel", "unknown_place")
 	var thing = _standing.things.get(about.thing)
 	return "" if thing == null else words.of("things", thing.kind)
 
@@ -225,6 +233,7 @@ func _draw_between(share: float, delta: float) -> void:
 		var seen := get_viewport().get_visible_rect().size
 		# Near and fine when close, all of the picture when far.
 		_sun.directional_shadow_max_distance = eye.distance() + eye.height * 2.0 + 10.0
+		markers.place(eye, plan, eye.wide)
 		panel.place_balloon(eye.unproject_position(figure.position + HEAD), seen)
 	_show_weather(delta)
 

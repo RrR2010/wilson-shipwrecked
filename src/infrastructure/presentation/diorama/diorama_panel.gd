@@ -76,7 +76,8 @@ func show_view(view: Dictionary, names: Callable) -> void:
 	]
 	# While something holds him, that is what there is to tell.
 	var why: Dictionary = view.why if view.moment.is_empty() else {"moment": view.moment}
-	var told := JSON.stringify(why)
+	# A place may gain its name while he still does the same.
+	var told := JSON.stringify([why, view.known.keys()])
 	if told == _shown:
 		return
 	_shown = told
