@@ -1,0 +1,394 @@
+{
+	"forms": [
+		{
+			"id": "low_body",
+			"family": "animal_low",
+			"traits": {
+				"axis": "compact",
+				"thinness": 0.0,
+				"flatness": 0.2,
+				"roll": 0.0,
+				"cavity": 0.0,
+				"mouth": "none",
+				"edge": 0.0,
+				"point": 0.0,
+				"gaps": 0.0
+			}
+		}
+	],
+	"properties": [
+		{
+			"id": "colour",
+			"family": "symbol"
+		},
+		{
+			"id": "stings",
+			"family": "number",
+			"min": 0.0,
+			"max": 1.0
+		},
+		{
+			"id": "hydration_relief",
+			"family": "number",
+			"min": 0.0,
+			"max": 1.0
+		}
+	],
+	"objects": [
+		{
+			"id": "red_crab",
+			"parts": [
+				{
+					"role": "body",
+					"form": "low_body",
+					"material": "shell",
+					"size": "S"
+				}
+			],
+			"base_properties": {
+				"colour": "red",
+				"stings": 1.0
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			],
+			"categories": [
+				"animal"
+			]
+		},
+		{
+			"id": "brown_crab",
+			"parts": [
+				{
+					"role": "body",
+					"form": "low_body",
+					"material": "shell",
+					"size": "S"
+				}
+			],
+			"base_properties": {
+				"colour": "brown"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			],
+			"categories": [
+				"animal"
+			]
+		},
+		{
+			"id": "red_buoy",
+			"parts": [
+				{
+					"role": "body",
+					"form": "sphere",
+					"material": "rubber",
+					"size": "M"
+				}
+			],
+			"base_properties": {
+				"colour": "red"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			]
+		},
+		{
+			"id": "grey_slab",
+			"parts": [
+				{
+					"role": "body",
+					"form": "plate",
+					"material": "stone",
+					"size": "M"
+				}
+			],
+			"base_properties": {
+				"colour": "grey"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			]
+		},
+		{
+			"id": "brown_log",
+			"parts": [
+				{
+					"role": "body",
+					"form": "log",
+					"material": "wood",
+					"size": "M"
+				}
+			],
+			"base_properties": {
+				"colour": "brown"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			]
+		},
+		{
+			"id": "grey_ball",
+			"parts": [
+				{
+					"role": "body",
+					"form": "sphere",
+					"material": "stone",
+					"size": "S"
+				}
+			],
+			"base_properties": {
+				"colour": "grey"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			]
+		},
+		{
+			"id": "milk_nut",
+			"parts": [
+				{
+					"role": "body",
+					"form": "flask",
+					"material": "husk",
+					"size": "S"
+				}
+			],
+			"base_properties": {
+				"colour": "green",
+				"hydration_relief": 0.5
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				},
+				{
+					"capability": "drinkable",
+					"how": "look"
+				}
+			],
+			"capabilities": [
+				"drinkable"
+			]
+		},
+		{
+			"id": "lantern",
+			"parts": [
+				{
+					"role": "body",
+					"form": "sphere",
+					"material": "glass",
+					"size": "S"
+				}
+			],
+			"base_properties": {
+				"colour": "straw"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			]
+		},
+		{
+			"id": "cupboard",
+			"parts": [
+				{
+					"role": "body",
+					"form": "box",
+					"material": "wood",
+					"size": "L"
+				}
+			],
+			"base_properties": {
+				"colour": "brown"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			]
+		},
+		{
+			"id": "sea_chest",
+			"parts": [
+				{
+					"role": "body",
+					"form": "box",
+					"material": "wood",
+					"size": "L"
+				}
+			],
+			"base_properties": {
+				"colour": "brown"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			]
+		},
+		{
+			"id": "gloomp",
+			"parts": [
+				{
+					"role": "body",
+					"form": "box",
+					"material": "wood",
+					"size": "L"
+				}
+			],
+			"base_properties": {
+				"colour": "blue"
+			},
+			"perceivable": [
+				{
+					"property": "colour",
+					"how": "look"
+				}
+			]
+		}
+	],
+	"stories": {
+		"crab_then_buoy": [
+			{
+				"mode": "remembering",
+				"target": {
+					"object": "red_crab",
+					"category": "creature"
+				},
+				"happened": "hurt",
+				"emotion": "fear"
+			},
+			{
+				"mode": "remembering",
+				"target": {
+					"trait": "feature:colour",
+					"value": "red"
+				},
+				"happened": "hurt",
+				"emotion": "fear"
+			}
+		],
+		"lamp_and_cupboard": [
+			{
+				"mode": "thinking",
+				"target": {
+					"object": "cupboard",
+					"category": "container"
+				},
+				"held": {
+					"object": "lantern",
+					"category": "thing"
+				},
+				"intent": "store"
+			},
+			{
+				"mode": "thinking",
+				"target": {
+					"object": "cupboard",
+					"category": "container"
+				},
+				"held": {
+					"object": "lantern",
+					"category": "thing"
+				},
+				"intent": "store",
+				"obstacle": {
+					"axis": "closure",
+					"band": "locked"
+				},
+				"emotion": "confusion"
+			}
+		],
+		"lamp_and_chest": [
+			{
+				"mode": "thinking",
+				"target": {
+					"object": "sea_chest",
+					"category": "container"
+				},
+				"held": {
+					"object": "lantern",
+					"category": "thing"
+				},
+				"intent": "store"
+			},
+			{
+				"mode": "thinking",
+				"target": {
+					"object": "sea_chest",
+					"category": "container"
+				},
+				"held": {
+					"object": "lantern",
+					"category": "thing"
+				},
+				"intent": "store",
+				"obstacle": {
+					"axis": "closure",
+					"band": "locked"
+				},
+				"emotion": "confusion"
+			}
+		],
+		"something_round": [
+			{
+				"mode": "remembering",
+				"target": {
+					"trait": "look:round",
+					"value": "yes"
+				},
+				"emotion": "longing"
+			}
+		],
+		"a_drink_after_thirst": [
+			{
+				"mode": "thinking",
+				"target": {
+					"object": "milk_nut",
+					"category": "container"
+				},
+				"intent": "drink"
+			},
+			{
+				"mode": "feeling",
+				"target": {
+					"object": "milk_nut",
+					"category": "container"
+				},
+				"emotion": "joy"
+			},
+			{
+				"mode": "remembering",
+				"target": {
+					"object": "milk_nut",
+					"category": "container"
+				},
+				"emotion": "joy"
+			}
+		]
+	}
+}
