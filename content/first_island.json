@@ -38,7 +38,7 @@
 			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
 			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3},
 			{"action": "eat", "role": "target", "quality": "rotten", "confidence": 0.8, "harm": 0.5},
-			{"action": "shake", "confidence": 0.7, "brings_down": true}
+			{"action": "shake", "confidence": 0.9, "brings_down": true}
 		],
 		"placements": [
 			{"id": "wreck_1", "type": "wreck_hull", "place": "beach", "point": [-23, 23]},
@@ -81,6 +81,9 @@
 			{"id": "husk_cup_1", "type": "husk_cup", "place": "grove", "point": [-3.5, 9.5], "quantity": 0},
 			{"id": "stone_1", "type": "round_stone", "place": "grove", "point": [-1.5, 8.2]},
 			{"id": "spring_1", "type": "spring", "place": "spring_wood", "point": [-25.5, -19.5], "quantity": 5},
+			{"id": "palm_3", "type": "coconut_palm", "place": "spring_wood", "point": [-21, -16.5]},
+			{"id": "hanging_6", "type": "green_coconut", "place": "spring_wood", "point": [-21, -16.5], "related": {"relation": "hangs_from", "to": "palm_3"}},
+			{"id": "hanging_7", "type": "green_coconut", "place": "spring_wood", "point": [-21, -16.5], "related": {"relation": "hangs_from", "to": "palm_3"}},
 			{"id": "bush_3", "type": "berry_bush", "place": "spring_wood", "point": [-17, -20], "quantity": 6},
 			{"id": "log_1", "type": "rotten_log", "place": "spring_wood", "point": [-17.5, -13.5]},
 			{"id": "mushroom_1", "type": "mushroom", "place": "spring_wood", "point": [-18.8, -15]},

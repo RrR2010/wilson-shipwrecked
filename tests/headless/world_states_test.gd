@@ -446,7 +446,7 @@ func _nonsense_does_not_load() -> void:
 	refused(pack_of([], {"effects": [{"id": "x", "operation": "change_state", "parameters": {"axis": {"default": "moisture"}}}]}), "amount", "an effect without what its operation needs")
 	refused(pack_of([], {"effects": [{"id": "x", "operation": "change_state", "parameters": {"axis": {"default": "wetness"}, "amount": {"default": 0.1, "min": 0, "max": 1}}}]}), "wetness", "an effect on an unknown state")
 	var once := {"id": "x", "stimulus": "shaking_out", "receiver": {"material": {"breaks": "shatters"}}, "effects": [{"effect": "grow"}]}
-	refused(pack_of([], {"rules": [once], "effects": [{"id": "grow", "operation": "move", "parameters": {"distance": {"default": 1, "min": 0, "max": 1}}}]}), "move", "an operation nothing carries out yet")
+	refused(pack_of([], {"rules": [once], "effects": [{"id": "grow", "operation": "relate", "parameters": {"relation": {"default": "on_top_of"}}}]}), "relate", "an operation nothing carries out yet")
 	refused(pack_of([], {"rules": [once.merged({"effects": [{"effect": "smell_out"}]}, true)],
 		"effects": [{"id": "smell_out", "operation": "emit", "parameters": {}, "emits": [{"stimulus": "shaking_out", "strength": 1.0}]}]}), "shaking_out", "a chain that feeds itself")
 	var tied := wet.merged({"group": "wetting"})

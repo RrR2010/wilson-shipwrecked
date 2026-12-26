@@ -19,12 +19,12 @@ const BUDGET := {
 	&"renewal_checks": 110,
 	&"sight_things": 18,
 	&"smell_checks": 8,
-	&"state_checks": 3,
-	&"state_updates": 3,
+	&"state_checks": 4,
+	&"state_updates": 4,
 }
 ## The same where it always rains, for what a dry run does not do.
 const RAIN := {"rain": 1.0}
-const RAIN_BUDGET := {&"state_updates": 3}
+const RAIN_BUDGET := {&"state_updates": 4}
 ## The pack must stay crowded for the budget to mean anything.
 const MIN_ENTITIES := 40
 

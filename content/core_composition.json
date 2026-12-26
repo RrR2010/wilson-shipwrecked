@@ -128,7 +128,7 @@
 		{"id": "ripen", "operation": "change_state", "parameters": {"axis": {"default": "ripeness"}, "amount": {"default": 0.0008, "min": 0, "max": 0.1}}},
 		{"id": "rot_away", "operation": "remove", "parameters": {}, "event": "rotted_away", "event_traits": ["gradual", "destroys"], "perceived_by": ["look"]},
 		{"id": "dry_brown", "operation": "become", "parameters": {"form": {"default": "same"}, "material": {"default": "husk"}}, "event": "ripened_through", "event_traits": ["gradual"], "perceived_by": ["look"]},
-		{"id": "let_fall", "operation": "let_fall", "parameters": {"share": {"default": 0.5, "min": 0, "max": 1}, "reach": {"default": 1.5, "min": 0.1, "max": 5}}, "event": "shaken_down", "unfolds": 1.5, "event_traits": ["sudden"], "perceived_by": ["look", "hear"], "emits": [{"stimulus": "fall", "strength": 0.4}]},
+		{"id": "let_fall", "operation": "let_fall", "parameters": {"share": {"default": 0.8, "min": 0, "max": 1}, "reach": {"default": 1.5, "min": 0.1, "max": 5}}, "event": "shaken_down", "unfolds": 1.5, "event_traits": ["sudden"], "perceived_by": ["look", "hear"], "emits": [{"stimulus": "fall", "strength": 0.4}]},
 		{"id": "roll_off", "operation": "move", "parameters": {"distance": {"default": 2.8, "min": 0, "max": 2.9}}, "event": "rolled_off", "unfolds": 1.0, "event_traits": ["sudden"], "perceived_by": ["look"]},
 		{"id": "hit_back", "operation": "strike_back", "parameters": {}}
 	],

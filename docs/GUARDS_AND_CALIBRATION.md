@@ -807,7 +807,7 @@ Contract: `DOMAIN_OPERATIONS.md` §15, `DOMAIN_MODEL.md` §7.
 | `knocks.chance` 0.3 | that what comes down hits whoever is under it |
 | `knocks.harm` 0.2, `most` 0.05 | vitality for a blow of force 1, and the most one takes; recovery and the floor are those of every weakening |
 | `knocks.light` 0.05 | a softer blow is not felt (a leaf) |
-| `let_fall.share` 0.5 shaken, 0.35 kicked | before weight, for each loose thing |
+| `let_fall.share` 0.8 shaken, 0.35 kicked | before weight, for each loose thing |
 | `roll_off.distance` 2.8 | metres for a weightless ball; at most 2.9 |
 | `UNDER` 0.5, `FAR_OUT` 6 (`ComingDown`) | metres past the reach that still count as under; distance from the middle of a region past which a thing is sent back inward |
 | `hangs` 2 coconuts, 1 frond | on each palm |

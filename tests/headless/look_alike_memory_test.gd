@@ -236,7 +236,8 @@ func _a_closer_look_follows_a_feeling() -> void:
 	for index in 300:
 		rig.step()
 		var now = rig.owners.current_intention.current()
-		if now != null and now.intention_id.value == &"look_closer" and not rig.emotions.active().any(func(state): return state.emotion == &"fear"):
+		if now != null and now.intention_id.value == &"look_closer" and not rig.emotions.active().any(func(state):
+				return content.emotion_definitions().any(func(felt): return felt.id == state.emotion and felt.responses.has(&"examine"))):
 			idle.append(index)
 	expect(idle.is_empty(), "no closer look without a feeling: steps %s" % [idle])
 

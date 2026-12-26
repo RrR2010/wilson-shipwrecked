@@ -149,6 +149,27 @@
 		{"object": "flat_stone", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
 		{"object": "leather_ball", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
 		{"object": "sailcloth", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
-		{"object": "ship_bell", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"}
+		{"object": "ship_bell", "capability": "bulky", "kept": false, "reason": "new capability: too big, too heavy or too wide for one hand"},
+		{"object": "bottle", "capability": "kickable", "kept": false, "reason": "new capability: round and light, or small and hard"},
+		{"object": "bottle", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "buoy", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "coconut_half", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "conch", "capability": "kickable", "kept": false, "reason": "new capability: round and light, or small and hard"},
+		{"object": "conch", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "crate", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "drained_half", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "gourd", "capability": "kickable", "kept": false, "reason": "new capability: round and light, or small and hard"},
+		{"object": "gourd", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "green_coconut", "capability": "kickable", "kept": false, "reason": "new capability: round and light, or small and hard"},
+		{"object": "green_coconut", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "husk_cup", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "leather_ball", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "old_boot", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "old_hat", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "pipe_salvage", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "round_stone", "capability": "kickable", "kept": false, "reason": "new capability: round and light, or small and hard"},
+		{"object": "shell_bowl", "capability": "kickable", "kept": false, "reason": "new capability: round and light, or small and hard"},
+		{"object": "shell_bowl", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "ship_bell", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"}
 	]
 }
