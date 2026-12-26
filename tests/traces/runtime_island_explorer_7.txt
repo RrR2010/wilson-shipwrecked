@@ -24,4 +24,4 @@ end intention -
 end learned eat target=coconut_half: ate x3
 end learned strike target=coconut tool=stone: split_open x1
 end learned take target=coconut_half: item_taken x2
-end saved sha256 1741b4c0fd59b573b4a7eb0310f21b15baa166a2817c7702bccfa286d8bcdf83
+end saved sha256 8f4de0b0420f958921361f98953e03644856e3f880eaa7b0210993404ce786ac
