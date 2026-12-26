@@ -149,6 +149,61 @@ Uma obra passa a ser **função + lugar + peças + significado**:
 | Vínculo | muda a relação com um animal | poleiro, comedouro |
 | Sonho | uma etapa da ambição | jangada, sinal, plantação |
 
+### 5.1 Conquistas pessoais: obras sem peças
+
+Conhecer um animal a fundo, desvendar um objeto ou dominar um gesto também são obras. Têm começo, progresso, tropeços e fim, só que o que se completa está na cabeça dele.
+
+| | Obra física | Conquista |
+|---|---|---|
+| Vagas | peças | coisas a descobrir ou a conseguir |
+| Progresso | peça encaixada | descoberta confirmada, feito repetido |
+| Fim | todas as vagas cheias | ele **acredita** que entendeu ou dominou |
+| Resultado | muda o mundo | muda ele: habilidade, apego, uso novo |
+
+| Tipo | Exemplo | Como avança |
+|---|---|---|
+| **Desvendar** | saber tudo de um coco | tentou as ações que lhe ocorrem e viu o resultado |
+| **Conhecer** | os hábitos do caranguejo | viu o que come, teme, onde dorme, quando sai |
+| **Dominar** | equilibrar qualquer coisa na cabeça | acertos em condições cada vez mais difíceis |
+| **Percorrer** | ir a todo canto da costa | lugares visitados |
+| **Colecionar** | pedras brilhantes | exemplares diferentes |
+
+- **O fim é crença, não verdade.** Ele pode comemorar "sei tudo sobre caranguejos" e ser beliscado em seguida. É a ironia de saber algo que ele não sabe.
+- **Nunca mostrar porcentagem.** O projeto já decidiu não medir exploração assim. Mostre no comportamento, no álbum e no painel do objeto.
+- **Nasce da curiosidade e do apego,** não de uma lista: ele se interessa pelo que já o surpreendeu mais de uma vez.
+- **Uma por vez,** ao lado da obra física ativa, para caber na cabeça de quem assiste.
+
+### 5.2 Habilidades sem explodir as decisões
+
+O medo é justo: habilidade como lista de poderes multiplicaria as opções. A saída é uma regra só:
+
+> **Habilidade nunca cria opção. Ela muda o resultado das opções que já existem.**
+
+- **Um número por família de ação,** não por ação nem por objeto. Seis bastam: bater e quebrar, amarrar e montar, colher e procurar, equilibrar e mover, lidar com animais, cultivar.
+- **Cresce com a prática,** mais com erro e novidade do que com repetição fácil, e cada vez mais devagar. Quase não se perde.
+- **O encaixe já existe para a chance.** Os resultados com sorteio já somam fatores como dureza e umidade; a habilidade seria mais um. Tempo e qualidade ainda precisam ser criados.
+- **Ele julga a própria habilidade.** O que ele *acha* que sabe pode ser mais do que sabe. Excesso de confiança gera trapalhada; confiança conquistada gera orgulho.
+
+| Efeito | Novato | Experiente |
+|---|---|---|
+| Chance | erra, a peça cai | acerta quase sempre |
+| Tempo | hesita, refaz | gesto rápido e seguro |
+| Qualidade | nó torto, dura pouco | firme, resiste à tempestade |
+
+Comece por **chance**; depois **qualidade**, porque uma obra torta é visível e gera história; **tempo** por último.
+
+**Custo:** seis números salvos, uma tabela que liga ação a família e um fator a mais no sorteio. A lista de decisões não cresce.
+
+### 5.3 Rotina e profissão como consequência
+
+> prática → habilidade → acerta mais → gosta mais → repete → rotina → "o pescador da ilha"
+
+- **Rotina** é o que ele repete no mesmo período do dia. Precisa do ciclo de dia e noite.
+- **Profissão** é um nome dado a quem ele já se tornou, pela habilidade mais alta e pelo tema mais forte. Não tranca nada e pode mudar.
+- **Perfil inicial** pode dar um pequeno pendor: aprende mais rápido uma família.
+
+**Risco: a especialização vira repetição.** O ciclo acima se alimenta sozinho. Dois freios já previstos resolvem: a importância cai com o que é comum, e o domínio pede desafios mais difíceis. Teto inicial: nenhuma família passa de 40% das ações de uma hora.
+
 ## 6. Como implementar sem explodir
 
 **Regra geral:** cada bloco entrega algo visível em uma vida de 15 minutos. Se não dá para ver, ainda não é um bloco.
@@ -160,6 +215,7 @@ Uma obra passa a ser **função + lugar + peças + significado**:
 | 3. Matriz e primeiro encontro | tentar ≠ conseguir, resultado por característica | composição, livro de experiências | três trapalhadas diferentes em 15 min |
 | 4. Dia, noite e rotina | ciclo, sono, hábitos por período | hábitos, exposição | dá para prever a noite dele |
 | 5. Ambição, reserva e obras longas | temas, uma ambição, reserva, história da obra | projetos, memórias | contar a vida em três frases |
+| 5b. Conquistas e habilidades | uma conquista por vez, seis famílias, efeito na chance e depois na qualidade | sorteio de resultados, crenças, livro de experiências | a primeira e a décima tentativa são visivelmente diferentes |
 | 6. Jogador | provocações, painel de objetos, álbum | sugestão, presença | quem assiste quer interferir |
 | 7. Diretor | escolhe a hora do que já poderia acontecer | clima, atores, maré | poucas janelas longas sem nada marcante |
 
@@ -310,7 +366,7 @@ Uma vida não precisa de final, mas a ambição sim. Os seis temas dão seis tip
 |---|---|
 | Manter | necessidades, crenças e aprendizado, memória por semelhança, composição, reações do mundo, continuidade |
 | Revisar | orgulho e prazer, valor das obras, ideias, exploração, Gerald |
-| Criar | importância, humor, tristeza, ambição, matriz, dia e noite, rotina, reserva, validador de conteúdo |
+| Criar | importância, humor, tristeza, ambição, conquistas, habilidades, matriz, dia e noite, rotina, reserva, validador de conteúdo |
 | Adiar | Diretor, profissões, visão completa do cérebro |
 | Remover | caminho antigo de decisão, já congelado |
 
@@ -320,7 +376,8 @@ Uma vida não precisa de final, mas a ambição sim. Os seis temas dão seis tip
 2. **"Partir" como sonho dele.** O `PRODUCT.md` diz que não há objetivo de fuga. Recomendo manter isso para o jogo e permitir a ambição ao Wilson.
 3. **Mais de uma obra por tipo.** Recomendo aceitar.
 4. **Primeiros kits.** Recomendo Costa e Horta.
-5. **Progresso com o jogo fechado.** Recomendo pouco, sem tragédia, com um ou dois fatos ao voltar.
+5. **Habilidades por família, sem criar opções; profissão como consequência.** Recomendo aceitar, depois da ambição.
+6. **Progresso com o jogo fechado.** Recomendo pouco, sem tragédia, com um ou dois fatos ao voltar.
 
 ## 12. Limites
 
