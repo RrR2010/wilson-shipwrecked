@@ -40,6 +40,7 @@ func _run() -> void:
 	_the_litter_is_always_the_same(scene)
 	_water_moves(scene)
 	_places_are_named_only_once_visited(scene)
+	_creatures_move_their_joints(scene)
 	await _time_obeys(scene)
 	scene.free()
 
@@ -141,6 +142,31 @@ func _places_are_named_only_once_visited(scene) -> void:
 			_expect(scene._name({"place": place}) == scene.words.of("panel", "unknown_place"), "%s is not named by the panel" % place)
 	_expect(not view.known.is_empty(), "he knows where he has been")
 	_expect(unknown > 0, "there is still something he has not seen")
+
+
+## A rigged look names joints its model really has, and they move.
+func _creatures_move_their_joints(scene) -> void:
+	var rigged := 0
+	for kind in scene.look.data.kinds:
+		var look: Dictionary = scene.look.of(kind)
+		if not look.get("rig", false):
+			continue
+		rigged += 1
+		var node: Node3D = scene.look.build(kind, 0)
+		var joints: Dictionary = node.get_meta("joints")
+		for move in look.idle:
+			for name in move.nodes:
+				_expect(joints.has(name), "%s has the joint %s" % [kind, name])
+		for name in look.get("hide", []):
+			_expect(joints.has(name) and not joints[name].node.visible, "%s does not show %s" % [kind, name])
+		var blink: Array = look.idle.filter(func(move): return move.move == "blink")
+		if not blink.is_empty():
+			var lid: Dictionary = joints[blink[0].nodes[0]]
+			_expect(float(lid.extras.get("closed_deg", 0.0)) > 0.0, "%s: the model says how far a lid closes" % kind)
+			scene.Things.Rig.pose(joints, blink, 0.09)
+			_expect(not lid.node.basis.is_equal_approx(lid.rest), "%s blinks" % kind)
+		node.free()
+	_expect(rigged >= 3, "the creatures are rigged")
 
 
 func _height_seen(eye) -> float:

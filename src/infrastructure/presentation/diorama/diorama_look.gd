@@ -7,6 +7,9 @@ extends RefCounted
 ##
 ## File: {"kinds": {kind: {"models": [paths] or "shape": [solids], "scale", "sway",
 ## "seat": [x, y, z], "perch": [x, y, z], "always": [parts no quantity hides]}},
+## A kind with "rig": true keeps the nodes of its model, turned by "turn" degrees, so
+## that named joints can move: "idle": [{"nodes", "move": "look"|"beat"|"burst"|"blink",
+## "axis", "deg", "every" (seconds)}].
 ## "water": [names of materials or colours that move as water], "colours": {name: "#hex"},
 ## "perches": [starts of the names of anchors on which another thing may rest or hang,
 ## the preferred first], ...}
@@ -51,6 +54,9 @@ func colour(name: String) -> Color:
 ## A node of this kind; `variant` picks one of its models, always the same one.
 func build(kind: String, variant: int) -> Node3D:
 	var root := Node3D.new()
+	if of(kind).get("rig", false):
+		_rigged(root, kind, variant)
+		return root
 	for piece in pieces(kind, variant):
 		var shown := MeshInstance3D.new()
 		shown.mesh = piece.mesh
@@ -58,6 +64,32 @@ func build(kind: String, variant: int) -> Node3D:
 		shown.set_meta("part", piece.part)
 		root.add_child(shown)
 	return root
+
+
+## The model itself under `root`, painted, with its joints by name for DioramaRig.
+func _rigged(root: Node3D, kind: String, variant: int) -> void:
+	var look := of(kind)
+	var model: Node3D = load(look["models"][posmod(variant, look["models"].size())]).instantiate()
+	var held := Node3D.new()
+	held.rotation_degrees.y = float(look.get("turn", 0.0))
+	held.scale = Vector3.ONE * float(look.get("scale", 1.0))
+	held.add_child(model)
+	root.add_child(held)
+	var joints := {}
+	var waiting: Array[Node] = [model]
+	while not waiting.is_empty():
+		var node: Node = waiting.pop_back()
+		waiting.append_array(node.get_children())
+		if look.get("hide", []).has(String(node.name)):
+			node.visible = false
+		if node is MeshInstance3D:
+			for surface in node.mesh.get_surface_count():
+				var was = node.mesh.surface_get_material(surface)
+				if was is BaseMaterial3D and was.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+					node.set_surface_override_material(surface, paint(was.albedo_color))
+		if node is Node3D:
+			joints[String(node.name)] = {"node": node, "rest": node.basis, "extras": node.get_meta("extras", {})}
+	root.set_meta("joints", joints)
 
 
 ## Shows of a thing what its quantity says is there.
