@@ -18,6 +18,7 @@ const CurrentIntentionStore = preload("res://src/domain/cognition/current_intent
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const AssociationStore = preload("res://src/domain/cognition/association_store.gd")
 const HabitStore = preload("res://src/domain/cognition/habit_store.gd")
+const BirthMemories = preload("res://src/application/bootstrap/birth_memories.gd")
 const EpisodeStore = preload("res://src/domain/cognition/episode_store.gd")
 const StimulusStore = preload("res://src/domain/world/stimulus_store.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
@@ -121,8 +122,11 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		habits.restore_entry(seed.cue_id, seed.intention_id, seed.bindings, seed.strength, seed.evidence_count, seed.last_source_execution_id)
 
 	var episodes = EpisodeStore.new()
+	if not definition.episode_mind.is_empty():
+		episodes.restore_mind(definition.episode_mind)
 	for seed in definition.episode_seeds:
-		episodes.restore_entry(seed.claim, seed.importance, seed.source_execution_id, seed.modality, seed.sequence)
+		episodes.restore_entry(seed.claim, seed.importance, seed.source_execution_id, seed.modality, seed.sequence, seed.memory)
+	BirthMemories.seed(definition.profile_memories, episodes)
 
 	var presence = PresenceRelationship.new()
 	if definition.presence_seed != null:

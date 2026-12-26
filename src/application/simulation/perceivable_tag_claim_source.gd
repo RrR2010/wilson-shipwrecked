@@ -52,7 +52,7 @@ func collect(subjects: Array, accessible_routes: Array) -> Array:
 			if not accessible_routes.has(tag.route):
 				continue
 			if tag.is_capability():
-				if _world.has_authored_capability(subject, tag.target):
+				if _shows(entity, definition, subject, tag, accessible_routes):
 					claims.append(EpistemicClaim.property_claim(subject, tag.claim_property_id(), true))
 				continue
 			var value = _world.get_instance_property(subject, tag.target) if definition.composition == null \
@@ -74,10 +74,17 @@ func hidden_now(subject, accessible_routes: Array) -> Array:
 	if definition.composition == null:
 		return hidden
 	for tag in definition.perceivable_tags():
-		if accessible_routes.has(tag.route) and (not _world.has_authored_capability(subject, tag.target) if tag.is_capability() \
+		if accessible_routes.has(tag.route) and (not _shows(entity, definition, subject, tag, accessible_routes) if tag.is_capability() \
 				else _composed_value(entity, definition, subject, tag.target) == null):
 			hidden.append(tag)
 	return hidden
+
+
+## A capability shows while the thing has it, and also when what takes it away is out
+## of sight: a locked thing looks like any other.
+func _shows(entity, definition, subject, tag, routes: Array) -> bool:
+	return _world.has_authored_capability(subject, tag.target) \
+			or (definition.composition != null and definition.composition.seems_able(tag.target.value, entity, routes))
 
 
 ## A state shows as the band it is in, and at rest it is nothing to notice.

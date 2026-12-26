@@ -405,6 +405,10 @@ func seal() -> MutationResult:
 		for need_id in profile.need_curves:
 			if not need_set().has(StringName(need_id)):
 				return MutationResult.failure(&"unknown_need", ["Profile %s bends the curve of unknown need %s" % [profile.id, need_id]])
+	for profile in _wilson_profile_definitions.values():
+		for memory in profile.memories:
+			if not _emotion_definitions.has(memory["emotion"]):
+				return MutationResult.failure(&"unknown_emotion", ["Profile %s is born remembering an unknown emotion %s" % [profile.id, memory["emotion"]]])
 	var renewal_validation = _validate_renewals()
 	if not renewal_validation.ok:
 		return renewal_validation

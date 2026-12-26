@@ -37,6 +37,7 @@ const IntentionBootstrapSeed = preload("res://src/application/bootstrap/intentio
 const ProjectBootstrapSeed = preload("res://src/application/bootstrap/project_bootstrap_seed.gd")
 const AssociationBootstrapSeed = preload("res://src/application/bootstrap/association_bootstrap_seed.gd")
 const HabitBootstrapSeed = preload("res://src/application/bootstrap/habit_bootstrap_seed.gd")
+const EpisodeMemory = preload("res://src/domain/cognition/episode_memory.gd")
 const EpisodeBootstrapSeed = preload("res://src/application/bootstrap/episode_bootstrap_seed.gd")
 const PresenceBootstrapSeed = preload("res://src/application/bootstrap/presence_bootstrap_seed.gd")
 const DynamicProcessBootstrapSeed = preload("res://src/application/bootstrap/dynamic_process_bootstrap_seed.gd")
@@ -86,7 +87,7 @@ static func all() -> Array:
 		Section.new(&"project_ideas", ["project_ideas"], _capture_project_ideas, _decode_project_ideas, ProjectIdeaStore.new),
 		Section.new(&"associations", ["associations"], _capture_associations, _decode_associations, AssociationStore.new),
 		Section.new(&"habits", ["habits"], _capture_habits, _decode_habits, HabitStore.new),
-		Section.new(&"episodes", ["episodes"], _capture_episodes, _decode_episodes, EpisodeStore.new),
+		Section.new(&"episodes", ["episodes", "episode_mind"], _capture_episodes, _decode_episodes, EpisodeStore.new),
 		Section.new(&"presence", ["presence"], _capture_presence, _decode_presence, PresenceRelationship.new),
 		Section.new(&"environment", ["environment"], _capture_environment, _decode_environment, EnvironmentState.new),
 		Section.new(&"dynamic_processes", ["dynamic_processes"], _capture_dynamic_processes, _decode_dynamic_processes, DynamicProcessStore.new),
@@ -348,13 +349,62 @@ static func _capture_episodes(episode_store, codec) -> Dictionary:
 			"source_execution_id": String(entry["source_execution_id"]),
 			"modality": String(entry["modality"]),
 			"sequence": entry["sequence"],
+			"memory": null if entry["memory"] == null else _memory_record(entry["memory"]),
 		})
-	return {"episodes": result}
+	var mind: Dictionary = episode_store.saved_mind()
+	return {"episodes": result, "episode_mind": {
+		"clock": mind["clock"], "sequence": mind["sequence"],
+		"noticed": mind["noticed"].map(func(subject): return codec.encode(subject)),
+		"reminders": mind["reminders"].map(func(held): return {
+			"subject": codec.encode(held["subject"]), "emotion": String(held["emotion"]), "calm": held["calm"], "at": held["at"]}),
+	}}
+
+
+static func _memory_record(memory) -> Dictionary:
+	var traits: Array = []
+	for name in memory.traits:
+		traits.append([String(name), memory.traits[name]])
+	traits.sort()
+	return {
+		"emotion": String(memory.emotion), "happening": String(memory.happening), "harm": memory.harm, "felt": memory.felt,
+		"traits": traits, "first_level": memory.first_level, "level": memory.level, "kept": String(memory.kept),
+		"lived_at": memory.lived_at, "strength": memory.strength, "touched_at": memory.touched_at,
+		"recalled_at": memory.recalled_at, "lasting": memory.lasting,
+	}
+
+
+static func _memory_from(record: Dictionary):
+	var memory = EpisodeMemory.new()
+	memory.emotion = StringName(record["emotion"])
+	memory.happening = StringName(record["happening"])
+	memory.harm = float(record["harm"])
+	memory.felt = float(record["felt"])
+	for pair in record["traits"]:
+		memory.traits[StringName(pair[0])] = String(pair[1])
+	memory.first_level = int(record["first_level"])
+	memory.level = int(record["level"])
+	memory.kept = StringName(record["kept"])
+	memory.lived_at = float(record["lived_at"])
+	memory.strength = float(record["strength"])
+	memory.touched_at = float(record["touched_at"])
+	memory.recalled_at = float(record["recalled_at"])
+	memory.lasting = bool(record["lasting"])
+	return memory
 
 
 static func _decode_episodes(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
 	for record in snapshot.get("episodes", []):
 		definition.episode_seeds.append(EpisodeBootstrapSeed.new(codec.decode(record["claim"]), float(record["importance"]), StringName(record["source_execution_id"]), StringName(record["modality"]), int(record["sequence"])))
+		if record["memory"] != null:
+			definition.episode_seeds.back().memory = _memory_from(record["memory"])
+	var mind = snapshot.get("episode_mind")
+	assert(mind is Dictionary, "Snapshot missing episode mind")
+	definition.episode_mind = {
+		"clock": float(mind["clock"]), "sequence": int(mind["sequence"]),
+		"noticed": mind["noticed"].map(func(subject): return codec.decode(subject)),
+		"reminders": mind["reminders"].map(func(held): return {
+			"subject": codec.decode(held["subject"]), "emotion": StringName(held["emotion"]), "calm": int(held["calm"]), "at": float(held["at"])}),
+	}
 
 
 static func _capture_presence(presence, codec) -> Dictionary:

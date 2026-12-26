@@ -58,6 +58,10 @@
 		{"id": "decay", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"food": true}}, "bands": [{"id": "fresh", "from": 0, "gives_off": [{"stimulus": "smell", "strength": 0.3, "qualities": ["food"]}]}, {"id": "stale", "from": 0.4, "gives_off": [{"stimulus": "smell", "strength": 0.5, "qualities": ["food"]}]}, {"id": "rotten", "from": 0.7, "gives_off": [{"stimulus": "smell", "strength": 0.6, "qualities": ["food"]}, {"stimulus": "smell", "strength": 0.9, "qualities": ["rotten"]}]}, {"id": "gone", "from": 0.99, "emits": [{"stimulus": "rotted_through", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true},
 		{"id": "ripeness", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"ripens": true}}, "bands": [{"id": "green", "from": 0}, {"id": "turning", "from": 0.7}, {"id": "dry", "from": 0.99, "emits": [{"stimulus": "ripened", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true}
 	],
+	"looks": [
+		{"id": "round", "when": {"form": {"axis": "compact", "roll": {"min": 0.6}, "mouth": "none"}}},
+		{"id": "shiny", "when": {"material": {"shine": {"min": 0.6}}}}
+	],
 	"affordances": [
 		{"id": "graspable", "perceived_by": "look", "when": [{"form": {"axis": ["compact", "flat", "long"]}, "derived": {"weight": {"max": 4}}, "size": {"max": "M"}}, {"form": {"axis": ["compact", "flat", "long"], "thinness": {"min": 0.95}}, "derived": {"weight": {"max": 4}}}]},
 		{"id": "container", "perceived_by": "look", "when": {"form": {"cavity": {"min": 0.4}, "mouth": ["none", "wide", "narrow"]}}},

@@ -22,6 +22,8 @@ const RIGID_HARDNESS := 0.3
 var parts: Array
 var weight := 0.0
 var axes: Array = []
+## What it strikes the eye as: ids of looks, in order.
+var looks: Array = []
 ## stimulus id -> [{rule, effects: [{effect, axis, values, results}], against: float,
 ## fits: the parts it applies to, weakest: of those, the one that gives first,
 ## turns: the thing is not what it was after it}], the most specific rule first. `results` is what the thing turns into (PieceBook).
@@ -44,6 +46,9 @@ func _init(p_parts: Array, catalogue) -> void:
 		if best > 0.0:
 			_qualities[affordance.id] = best
 	var exposed: Array = parts.filter(func(part): return part.is_exposed())
+	for look in catalogue.looks():
+		if exposed.any(func(part): return look.shown_by(_facts(part))):
+			looks.append(look.id)
 	for axis in catalogue.axes():
 		var held := 0.0
 		var applies := false
@@ -109,6 +114,15 @@ func quality_of(capability_name: StringName) -> float:
 	return _qualities.get(capability_name, 0.0)
 
 
+## The part one sees first: the biggest on the outside, or the first of equals.
+func main_part():
+	var result = null
+	for part in parts:
+		if part.is_exposed() and (result == null or part.volume() > result.volume()):
+			result = part
+	return result
+
+
 func has_axis(axis) -> bool:
 	return _capacities.has(axis.id)
 
@@ -142,6 +156,14 @@ func blocks(capability_name: StringName, entity) -> bool:
 		if held[axis].has(axis.band_in(entity)):
 			return true
 	return false
+
+
+## Whether what keeps it from doing this now is nothing these routes show: to someone
+## with no others it seems able.
+func seems_able(capability_name: StringName, entity, routes: Array) -> bool:
+	var blocking: Array = _blocks.get(capability_name, {}).keys().filter(func(axis):
+		return _blocks[capability_name][axis].has(axis.band_in(entity)))
+	return not blocking.is_empty() and not blocking.any(func(axis): return axis.perceived_by.any(func(route): return routes.has(route)))
 
 
 func _react(rule, receivers: Array, catalogue) -> void:

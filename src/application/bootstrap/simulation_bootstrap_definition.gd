@@ -38,6 +38,10 @@ var experience: Dictionary
 var knowledge: Array = []
 ## What the chosen profile is born believing, beside the scenario's.
 var profile_knowledge: Array = []
+## What the chosen profile is born remembering; only a new run has any.
+var profile_memories: Array = []
+## Restored EpisodeStore.saved_mind(); empty for a new run.
+var episode_mind: Dictionary = {}
 ## Restored project ideas: {wait, ideas: ProjectIdeaStore.Idea}.
 var project_ideas: Dictionary = {}
 ## Restored waits of works: {site, wait}.

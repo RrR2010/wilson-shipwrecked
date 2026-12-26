@@ -21,6 +21,8 @@ var presence_growth: float
 var knowledge: Array
 ## need id -> pressure exponent over the need's own.
 var need_curves: Dictionary
+## What he is born remembering: [{like, emotion, strength}].
+var memories: Array
 
 
 func _init(
@@ -33,7 +35,8 @@ func _init(
 	p_presence_belief: float = 0.0,
 	p_presence_growth: float = 1.0,
 	p_knowledge: Array = [],
-	p_need_curves: Dictionary = {}
+	p_need_curves: Dictionary = {},
+	p_memories: Array = []
 ) -> void:
 	assert(p_id != &"", "WilsonProfileDefinition requires id")
 	id = p_id
@@ -46,6 +49,7 @@ func _init(
 	presence_growth = p_presence_growth
 	knowledge = p_knowledge.duplicate(true)
 	need_curves = p_need_curves.duplicate()
+	memories = p_memories.duplicate(true)
 
 
 func create_traits():

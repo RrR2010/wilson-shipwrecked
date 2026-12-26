@@ -15,6 +15,8 @@ const BETTER_THAN_EXPECTED: StringName = &"better_than_expected"
 const REACHED_AFTER_EFFORT: StringName = &"goal_reached_after_effort"
 ## A hunch that someone took what he cares about; always the weaker one.
 const SUSPECTED: StringName = &"suspected_of_taking"
+## Something like what a memory is about; only a memory raises it, never content.
+const REMINDED: StringName = &"reminded"
 const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED]
 ## Appraisals that only perceived events with authored ids can raise.
 const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED]
@@ -23,7 +25,11 @@ const AVOID: StringName = &"avoid"
 const CONFRONT: StringName = &"confront"
 const REPEAT: StringName = &"repeat"
 const CELEBRATE: StringName = &"celebrate"
-const RESPONSES: Array[StringName] = [AVOID, CONFRONT, REPEAT, CELEBRATE]
+## Go and see what it is.
+const EXAMINE: StringName = &"examine"
+## Pause over it.
+const DWELL: StringName = &"dwell"
+const RESPONSES: Array[StringName] = [AVOID, CONFRONT, REPEAT, CELEBRATE, EXAMINE, DWELL]
 
 var id: StringName
 var fade_seconds: float
@@ -31,11 +37,13 @@ var fade_seconds: float
 var appraisals: Dictionary
 ## response -> intensity it takes to call for it
 var responses: Dictionary
+## response -> intensity from which it no longer calls for it, where it has one
+var response_limits: Dictionary
 ## How far full intensity widens reach.
 var reach_shift: float
 
 
-func _init(p_id: StringName, p_fade_seconds: float, p_appraisals: Dictionary, p_responses: Dictionary, p_reach_shift: float = 0.0) -> void:
+func _init(p_id: StringName, p_fade_seconds: float, p_appraisals: Dictionary, p_responses: Dictionary, p_reach_shift: float = 0.0, p_response_limits: Dictionary = {}) -> void:
 	assert(p_id != &"", "EmotionDefinition requires id")
 	assert(is_finite(p_fade_seconds) and p_fade_seconds > 0.0, "An emotion requires a fade")
 	id = p_id
@@ -43,6 +51,11 @@ func _init(p_id: StringName, p_fade_seconds: float, p_appraisals: Dictionary, p_
 	appraisals = p_appraisals.duplicate(true)
 	responses = p_responses.duplicate()
 	reach_shift = p_reach_shift
+	response_limits = p_response_limits.duplicate()
+
+
+func calls_for(response: StringName, intensity: float) -> bool:
+	return responses.has(response) and intensity >= float(responses[response]) and intensity < float(response_limits.get(response, INF))
 
 
 func stable_key() -> String:

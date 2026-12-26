@@ -6,6 +6,8 @@ var importance: float
 var source_execution_id: StringName
 var modality: StringName
 var sequence: int
+## EpisodeMemory of a strong moment, or null.
+var memory = null
 
 
 func _init(

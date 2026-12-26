@@ -13,6 +13,7 @@ const BUDGET := {
 	&"believed_entries": 80,
 	&"contact_index": 5,
 	&"growth_checks": 65,
+	&"likenesses": 3,
 	&"location_claims": 16,
 	&"plans": 30,
 	&"renewal_checks": 110,
