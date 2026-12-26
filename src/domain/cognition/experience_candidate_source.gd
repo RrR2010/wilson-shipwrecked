@@ -32,6 +32,7 @@ const LessonConsequences = preload("res://src/domain/cognition/lesson_consequenc
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const HOPE_AFTER_TRY := 0.6
+const PART_TRIES := 3
 const MAX_SUBJECTS := Relevance.TOTAL
 const MAX_FILLERS_PER_ROLE := 4
 const MAX_BINDINGS_PER_ACTION := 6
@@ -347,7 +348,16 @@ func _use_groups(tool, present: Array, believed, evaluator) -> Array:
 
 ## One thing per slot the act fills, making a whole plan, or nothing. `wanted`
 ## are capabilities the finished thing must have, shown by the part that lends each.
+## Parts that together are more than he can hold give way to the next ones.
 func _parts_to_make(making: Array, wanted: Array, present: Array, believed, evaluator) -> Array:
+	for turn in PART_TRIES:
+		var parts := _parts_in_turn(making, wanted, present, believed, evaluator, _random.decision_number + turn)
+		if not parts.is_empty():
+			return parts
+	return []
+
+
+func _parts_in_turn(making: Array, wanted: Array, present: Array, believed, evaluator, turn: int) -> Array:
 	var action = making[1]
 	var bindings = RoleBinding.new()
 	var parts: Array = []
@@ -366,7 +376,7 @@ func _parts_to_make(making: Array, wanted: Array, present: Array, believed, eval
 				return not _rules_out(action.requirements, probe, evaluator))
 			if fillers.is_empty():
 				return []
-			var filler = Planner.rotate(fillers, 1, _random.decision_number)[0]
+			var filler = Planner.rotate(fillers, 1, turn)[0]
 			bindings.bind(role, filler)
 			parts.append(filler)
 	return [] if _plan(action, making[0], bindings, evaluator) == null else parts

@@ -29,4 +29,4 @@ end learned rest : rested x1
 end learned strike target=coconut tool=stone: attempt_missed x1
 end learned take target=stone: item_taken x1
 end learned tap target=coconut: tapped x1
-end saved sha256 83b09377bbf485ecc17b0f386d760bb32ab4451e47eb3ac2b419d1738f0ca630
+end saved sha256 ee51c7ffbdb288e354a333ae22ad77cdbfb56afe545f62509ce3b6202b6174ad
