@@ -18,7 +18,7 @@ Modelled by Muse (Meta), outside the repository, from a self contained prompt. F
 - All materials are double sided, so the flat bark and moss patches of the log show from both sides.
 
 ## To adjust
-- `driftwood`: cracks added (states and assembly batch).
+- `driftwood`: cracks added (states and assembly batch). Its stubs and chips are still open shells, as before.
 - `rotten_log` bark and moss are flat patches.
 - `pole` is about 11 cm across its bends (7 cm asked for the stick).
 - Godot import not tested.
