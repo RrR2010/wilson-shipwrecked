@@ -1,0 +1,33 @@
+{"id":"01 opens coconut, calm","act":"strike","target":"green_coconut","tool":"round_stone","force":{"shell_splits":true}}
+{"id":"02 opens coconut, very thirsty","act":"strike","target":"green_coconut","tool":"round_stone","mods":{"thirst":0.9},"want":"water","force":{"shell_splits":true}}
+{"id":"03 coconut on the head, needs met","occurrence":"falls_on_head","target":"green_coconut","source":"coconut_palm","just_did":"dance"}
+{"id":"04 coconut on the head, needs low","occurrence":"falls_on_head","target":"green_coconut","source":"coconut_palm","just_did":"dance","mods":{"hunger":0.8,"thirst":0.8,"energy":0.8}}
+{"id":"05 coconut grazes him, good mood","occurrence":"grazes_head","target":"green_coconut","source":"coconut_palm","mods":{"mood":0.5}}
+{"id":"06 tenth coconut opened, calm","act":"strike","target":"green_coconut","tool":"round_stone","knows":{"gives:water":{"expect":0.95,"firm":0.9}},"force":{"shell_splits":true}}
+{"id":"07 sure it opens, it bursts, some thirst","act":"strike","target":"green_coconut","tool":"flat_stone","mods":{"thirst":0.6},"want":"water","knows":{"gives:water":{"expect":0.95,"firm":0.8}},"force":{"shell_bursts_base":true}}
+{"id":"08 licks something rotten, gets sick","act":"lick","target":"drained_half","state":{"rotten":1},"force":{"spoiled_sickens":true}}
+{"id":"09 slaps a glass shard","act":"tap","target":"broken_mirror","force":{"sharp_cuts":true}}
+{"id":"10 sits on a coconut, alone","act":"sit","target":"green_coconut","force":{"round_seat":true}}
+{"id":"11 sits on a coconut, Gerald watching, tired and hungry","act":"sit","target":"green_coconut","mods":{"company":1,"fatigue":0.8,"hunger":0.8},"force":{"round_seat":true}}
+{"id":"12 rain, thirsty, he had just danced","occurrence":"rain","mods":{"thirst":0.8},"just_did":"dance"}
+{"id":"13 rain, needs met","occurrence":"rain","just_did":"dance"}
+{"id":"14 gull steals food, hungry","occurrence":"gull_steals","target":"gull","mods":{"hunger":0.8}}
+{"id":"15 spring water, very thirsty","act":"drink","target":"spring","mods":{"thirst":0.9},"want":"water","knows":{"feels:thirst":{"expect":0.95,"firm":0.9}}}
+{"id":"16 coconut water, very thirsty","act":"drink","target":"coconut_half","mods":{"thirst":0.9},"want":"water"}
+{"id":"17 taps the ship bell, bored","act":"tap","target":"ship_bell","mods":{"boredom":0.8}}
+{"id":"18 licks the ship bell","act":"lick","target":"ship_bell"}
+{"id":"19 shakes a palm he trusts, nothing falls","act":"shake","target":"coconut_palm","want":"water","mods":{"thirst":0.6},"knows":{"gives:water":{"expect":0.85,"firm":0.6}},"force":{"fruit_drops":false,"drop_hits_him":false}}
+{"id":"20 slapping the same shard five times","act":"tap","target":"broken_mirror","repeat":5,"force":{"sharp_cuts":true}}
+{"id":"21 what occurs: coconut, stone in hand, calm, never tried","offer":true,"target":"green_coconut","tool":"round_stone"}
+{"id":"22 what occurs: coconut, stone in hand, very thirsty, knows it opens","offer":true,"target":"green_coconut","tool":"round_stone","mods":{"thirst":0.9},"want":"water","knows_acts":{"strike":{"gives:water":0.9},"sit":{"hurts":0.6}}}
+{"id":"23 what occurs: coconut, empty hands, very thirsty","offer":true,"target":"green_coconut","mods":{"thirst":0.9},"want":"water"}
+{"id":"24 what occurs: ship bell, bored","offer":true,"target":"ship_bell","mods":{"boredom":1.0}}
+{"id":"25 what occurs: red mushroom, sick once, calm","offer":true,"target":"red_mushroom","knows_acts":{"eat":{"gives:food":0.6,"sickens":0.65}}}
+{"id":"26 what occurs: red mushroom, sick once, starving","offer":true,"target":"red_mushroom","mods":{"hunger":1.0},"want":"food","knows_acts":{"eat":{"gives:food":0.6,"sickens":0.65}}}
+{"id":"27 rain on an open work","occurrence":"rain","world":{"open_work":1},"useful":{"progress":0.8}}
+{"id":"28 strikes, skilled and rested","act":"strike","target":"green_coconut","tool":"round_stone","mods":{"skill":1}}
+{"id":"29 strikes, tired in the dark","act":"strike","target":"green_coconut","tool":"round_stone","mods":{"fatigue":1,"dark":1}}
+{"id":"30 graze, needs low, bad mood","occurrence":"grazes_head","target":"green_coconut","source":"coconut_palm","mods":{"hunger":0.8,"thirst":0.8,"energy":0.8,"mood":-0.6}}
+{"id":"31 same coconut on the head ten times, needs low","occurrence":"falls_on_head","target":"green_coconut","source":"coconut_palm","mods":{"hunger":0.8,"thirst":0.8,"energy":0.8},"repeat":10}
+{"id":"32 licks something rotten, distracted and tired","act":"lick","target":"drained_half","state":{"rotten":1},"mods":{"attention":0,"fatigue":1},"force":{"spoiled_sickens":true}}
+{"id":"33 rainy day, hot, bored","occurrence":"rain","mods":{"hot":1,"boredom":0.8}}

@@ -84,7 +84,7 @@ Nothing here teaches a World fact. Seeing has already taught him the colour; a c
 
 **Limits against noise and brooding:** the existing waits of recall (300 s a memory, 120 s a thing); one painful recall a pause; one goal idea every 600 s, as today; a rest of about 240 s between long pauses. A thought never leaves a mood mark and never feeds a theme, so thinking cannot feed itself.
 
-**First encounter** (3.3 of the needs design) uses the same parts: look is `notice`, guess is `connect`, test is the act on his mind. Block A2b (`2026-12-27-interaction-matrix-design.md`) builds the first encounter before this one; contemplation then enriches its look and its guess. Memory v2 (`2026-12-27-memory-v2-design.md`, before A3) brings "on his mind" and the learned lines that `recall` and `connect` read.
+**First encounter** (3.3 of the needs design) uses the same parts: look is `notice`, guess is `connect`, test is the act on his mind. Block A2b (`2026-12-27-interaction-rules-design.md`) builds the first encounter before this one; contemplation then enriches its look and its guess. Memory v2 (`2026-12-27-memory-v2-design.md`, before A3) brings "on his mind" and the learned lines that `recall` and `connect` read.
 
 ## 4. What the viewer sees
 

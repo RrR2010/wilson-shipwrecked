@@ -219,7 +219,7 @@ Mood is at most **six marks**, held by a new `MoodStore`: `{cause (event, subjec
 
 ### 3.3 Trying, failing and first encounters
 
-One general rule, never a scene per object. Detailed in `2026-12-27-interaction-matrix-design.md`, which moves this section from B4b to block A2b.
+One general rule, never a scene per object. Detailed in `2026-12-27-interaction-rules-design.md`, which moves this section from B4b to block A2b.
 
 - **Trying is not succeeding.** An act is offered when the thing *looks* fit for it, by what he perceives and believes. The World then decides by its real traits. A round coconut looks like a seat; it rolls.
 - **Expectation.** The chance he believed in is kept with the attempt. Surprise = the distance between it and the result, and it enters `zest`. A confident fall is therefore a bigger moment than a doubtful one, and an unexpected success a bigger joy.
@@ -793,7 +793,7 @@ If scripting ever comes, it adds *words* (a requirement, effect or function) beh
 |---|---|---|---|
 | **A1. Day and meals** | day clock and light, sleep, rates, meals, bands in the decision | a proper meal, long free stretches, a night of sleep | band table (6 cases); long step equals short steps for the clock |
 | **A2. Goals that matter** | `GOAL` pull, the record keyed by requirement (only `part` yet), idea expiry, several per kind, joy at finishing, functions `rests` (bed) and `dries` (rack) | he starts and finishes a minor work | pull table (4.3); idea expires; second instance restores |
-| **A2b. Interaction rules** (own PR) | `2026-12-27-interaction-matrix-design.md`: the look rule, acts in groups, rules by trait with an effect on Wilson and on the target, odd attempts and rare mishaps, first encounters, the tool that draws the matrix | he looks only at what is new, cuts his hand, falls off something round, and once in a while a coconut bursts | listed in §9 of that design |
+| **A2b. Interaction rules** (own PR) | `2026-12-27-interaction-rules-design.md`: (the World part of `2026-12-27-interaction-experience-memory-engine-design.md`) the look rule, what occurs to him, acts in groups, rules by trait with an effect on Wilson and on the target, odd attempts and rare mishaps, first encounters, the tool that draws the matrix | he looks only at what is new, cuts his hand, falls off something round, and once in a while a coconut bursts | listed in §9 of that design |
 | **M1. Memory by features** (own PR) | `2026-12-27-memory-v2-design.md`: act and features linked to effects by one shared error, fading, emotion by surprise, the "huh?" | he blames the wrong thing, shows which, and later corrects it | listed in §9 of that design |
 | **M2. Wants and taste** (own PR) | same design: flavour, preference, value across known acts, the thread of a want, a work's missing part as an end | he shakes a palm, breaks the coconut and drinks, with the spring near | listed in §9 of that design |
 | **A3. Goal sheets** | the format of 10.2; requirements `part`, `visit`, `know`; effects `makes`, `serves`, `inspires`; templates; functions `marks`, `repels`, `fences`; validator; the six current works migrated and the pack converted by script; three new works, the hatchet and `see_it_all` by data only | three works that did not exist, and one goal with no parts | the validator over all content; one bad sheet per refusal group; a goal without parts opens, ends and restores |

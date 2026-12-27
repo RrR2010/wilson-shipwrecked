@@ -2,9 +2,11 @@ Status: OPEN
 
 # Memory v2: learning from features, with weight, error and feeling
 
-> Advisory design, docs only. Second version: rebuilt on the operator's model, in which a memory joins the act with some of the target's features. The World's truth is in `2026-12-27-interaction-matrix-design.md`. Code read in `main` at `6e409a5`. Learning numbers come from throwaway scripts over 38 real things of the catalogue, not from the game.
+> Advisory design, docs only. The memory part of the engine in `2026-12-27-interaction-experience-memory-engine-design.md`. Second version: rebuilt on the operator's model, in which a memory joins the act with some of the target's features. The World's truth is in `2026-12-27-interaction-rules-design.md`. Code read in `main` at `6e409a5`. Learning numbers come from throwaway scripts over 38 real things of the catalogue, not from the game.
 
 ## 0. Resumo em português
+
+**Esta é a parte da memória** do motor de interação, experiência e memória. Comece pelo documento do motor.
 
 **Seu modelo funciona, com um ajuste importante.** A ideia central está certa: cada memória junta a ação com algumas características sorteadas do alvo, e ele pode culpar a errada. O ajuste é **como** as características dividem a culpa.
 
@@ -101,6 +103,8 @@ So "slap + clear + shard + dry = pain" is one line with three cues. "Coconut" is
 
 ### 3.1 One experience
 
+This is the calm case. The engine (§5) multiplies the rate and the firmness by the strength of the moment `M`, 0.5 to 2, and draws two cues instead of three in a shock.
+
 ```text
 expected = sum of weights present
 error    = came - expected
@@ -161,11 +165,11 @@ A wrong "this makes me ill" is never corrected if he always avoids it. Three exi
 
 | Exit | Effect |
 |---|---|
-| Fading | half-life 2 days x 20^firm: 5 days after one lesson, 9 after two, 40 at most |
+| Fading | half-life 2 days x 20^firm: 5 days after one calm lesson, 9 after two, 17 after one shock in great need, 40 at most |
 | Curiosity | faded or doubtful lines earn it |
 | Real need | desperation already lets him risk more |
 
-He retries when expected harm falls under 0.5: about 2 days after one bad experience, 7 after a strongly learned one. A day is 960 s, so the viewer sees both the fear and its end.
+He retries when expected harm falls under 0.5: about 2 days after one calm bad experience, 7 after a strongly learned one, and up to 14 after one shock in great need. A day is 960 s, so the viewer sees both the fear and its end.
 
 **Survival guards**
 
@@ -193,6 +197,7 @@ liking        = the line "pleases", moving towards how good it really was
 - Liking learns at half the speed of expectation, so a favourite survives one bad day.
 - `pleases` uses the same cues, so he may come to like "white and soft" things in general.
 - **Wanting** is computed, never stored: liking x how much the need asks x freshness. A tenth coconut in a row is no treat.
+- `V`, the pleasure that liking moves towards, uses his state at that moment (engine, §5).
 - A strong moment is still an episode, as today. Seeing something alike wakes it.
 - *World data:* `flavour` on materials. Spring water 0.1, coconut water 0.8, pulp 0.5, rotten -0.8.
 
@@ -282,7 +287,7 @@ Showing the blamed cue is what makes a mistake funny instead of random. It is no
 | Order | Block | Contents | Focused tests |
 |---|---|---|---|
 | 1 | **A2b** | the look, interaction rules, humour, the tool | its own list |
-| 2 | **M1. Memory by features** (PR) | lines, shared error, weighted draw, firmness, fading, guards; emotion by surprise with floors; "ué?"; blamed cue on screen; just-did; ripeness matters; learning tree | tables of §3.1 and §3.2 (ranges, many seeds); an innocent cue is cleared; retry after avoidance; basics never vanish; long step equals short steps; full store in bounds; restore mid-act |
+| 2 | **M1. Memory by features** (PR) | lines, shared error, weighted draw, firmness, fading, guards; emotion on the new expectation, moment strength; "ué?"; blamed cue on screen; just-did; ripeness matters; learning tree | tables of §3.1 and §3.2 (ranges, many seeds); an innocent cue is cleared; retry after avoidance; basics never vanish; long step equals short steps; full store in bounds; restore mid-act |
 | 3 | **M2. Wants and taste** (PR) | flavour, `pleases`, value flow, thread, work parts as an end, habits by kind | table of §5; palm to water with no project; dropped thread shows; today's consequence tests, except "the spring always wins"; cost |
 | 4 | **A3** | goal sheets | as planned |
 | 5 | **Contemplation** | reads lines and the things on his mind | as planned |

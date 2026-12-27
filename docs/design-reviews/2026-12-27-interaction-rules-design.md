@@ -2,9 +2,11 @@ Status: OPEN
 
 # Interaction rules: what acts, things and the world do to each other
 
-> Advisory design, docs only. Third version: rebuilt on the operator's model (acts x traits, two effects per crossing). It holds the **truth of the World**. What Wilson concludes from it is in `2026-12-27-memory-v2-design.md`. Extends §3.3 of the needs design and takes it out of block B4b. Read from `main` at `6e409a5`. Numbers marked *start* are not simulated in the game.
+> Advisory design, docs only. Third version: rebuilt on the operator's model (acts x traits, two effects per crossing). It is the World part of the engine in `2026-12-27-interaction-experience-memory-engine-design.md`, and holds the **truth of the World**. What Wilson concludes from it is in `2026-12-27-memory-v2-design.md`. Extends §3.3 of the needs design and takes it out of block B4b. Read from `main` at `6e409a5`. Numbers marked *start* are not simulated in the game.
 
 ## 0. Resumo em português
+
+**Esta é a parte do mundo** do motor de interação, experiência e memória. Comece pelo documento do motor.
 
 **Você tem razão sobre a matriz.** Ação x objeto dá cerca de 2.080 células, quase todas inúteis, e cresce a cada objeto novo. Ação x característica cresce só quando surge uma característica nova.
 
@@ -112,7 +114,7 @@ rule = act (or occurrence) + conditions  ->  effects on Wilson, effects on the t
 | Body effects add up | limited to 0.20 of health per act *start* |
 | Chance | one keyed draw per group, at commit |
 
-**Offer is separate.** A rule existing does not make the act tempting. He is offered what *looks* fit (perceivable traits), by the act's `looks_fit`; absent, the requirements. That is what stops him from eating stones, and what lets him sit on a coconut.
+**Offer is separate** (engine, §2: can, looks fit, occurs). A rule existing does not make the act tempting. He is offered what *looks* fit (perceivable traits), by the act's `looks_fit`; absent, the requirements. That is what stops him from eating stones, and what lets him sit on a coconut.
 
 **World and belief never touch.** Rules are read only by the World, at commit. He learns from what he perceived. The rule table is never read by the decision, the memory or the balloon.
 
@@ -189,7 +191,7 @@ Totals: 14 E, 18 G, 5 A (20, 26, 36, 37, 40) and 3 rightly quiet (7, 12, 25), wh
 | What he wanted | thirst, a work under way |
 | Who caused it | an animal, himself, nobody |
 
-Rain + thirst = joy. Rain + open work = frustration. Rain + neither = little. The existing `EmotionAppraisalService` already works this way; it needs body effects as input instead of event names. Strength, and how it fades with repetition, is in the memory design (§4).
+Rain + thirst = joy. Rain + open work = frustration. Rain + neither = little. The existing `EmotionAppraisalService` already works this way; it needs body effects as input instead of event names. The equation, with his state as modifier, is in `2026-12-27-interaction-experience-memory-engine-design.md` (§3 and §4).
 
 **Impact drives sound and gesture.** Below 0.3 only the face; from 0.3 a short sound and gesture; from 0.75 the long ones. The sound side already has this split (`weight` in `sound_look.json`).
 
@@ -303,8 +305,8 @@ The count per flag may only shrink.
 | Commit | Contents | Focused test |
 |---|---|---|
 | 1 | look rule, on the surprise the ledger already gives; M1 later replaces only the number | the four cases of §5 |
-| 2 | act groups, the Wilson side of a rule, limits | several rules on one act; one draw per group; limit holds |
-| 3 | the G rules of §3 for acts that exist, plus `sniff` and `slam`; `looks_fit` | crossings 1, 10, 11, 31, 33; a leaf shard does not cut; stones are not offered as food |
+| 2 | act groups, the Wilson side of a rule, limits, emotion by the engine's tables | several rules on one act; one draw per group; limit holds; mood and needs never change the World's result |
+| 3 | the G rules of §3 for acts that exist, plus `sniff` and `slam`; the offer: can, looks fit, occurs | crossings 1, 10, 11, 31, 33; a leaf shard does not cut; stones are not offered as food |
 | 4 | odd crossings and rare outcomes (§6) | the cause raises the chance; one costly a day; none in need; restore keeps the time |
 | 5 | the tool, views 1 and 2, flags | a new thing by data gets its answers; one bad fixture per flag |
 | 6 | first encounter | an urgent need cuts it |
