@@ -1,0 +1,30 @@
+{
+	"menu": {
+		"title": "Wilson Shipwrecked", "start": "Começar", "continue": "Continuar", "settings": "Configurações",
+		"controls": "Controles", "home": "Tela inicial", "quit": "Sair do jogo", "back": "Voltar",
+		"pause": "Pausa", "menu": "Menu", "volume": "Volume", "mute": "Sem som"
+	},
+	"volume": {"master": "Geral", "World": "Efeitos", "Voice": "Voz do Wilson", "Ambience": "Ambiente"},
+	"controls": [
+		{"title": "Tempo", "keys": [["Espaço", "Pausar e retomar"], ["1, 2, 4", "Velocidade 1×, 2× e 4×"]]},
+		{"title": "Câmera", "keys": [
+			["Arrastar (botão esquerdo ou do meio)", "Mover"],
+			["Arrastar (botão direito)", "Girar e inclinar"],
+			["Roda do mouse, + e -", "Aproximar e afastar"],
+			["W A S D ou setas", "Mover"],
+			["Q e E", "Girar"],
+			["[ e ]", "Mudar a lente"],
+			["F ou Home", "Voltar a seguir o Wilson"],
+			["M", "Ver a ilha toda"]
+		]},
+		{"title": "Tela e som", "keys": [
+			["Esc", "Menu, voltar ou fechar estatísticas"],
+			["H", "Painel \"Por quê?\""],
+			["G", "Estatísticas"],
+			["N", "Ligar e desligar o som"],
+			["9 e 0", "Volume geral"],
+			["T", "Ajustes de desenvolvedor"]
+		]},
+		{"title": "Toque", "keys": [["Arrastar", "Mover a câmera"], ["Botões na tela", "Menu, tempo, câmera e som"]]}
+	]
+}

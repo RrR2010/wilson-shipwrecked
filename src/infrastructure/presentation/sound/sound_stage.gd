@@ -20,6 +20,8 @@ var resolver
 var muted := false
 ## 0 to 1.
 var volume := 0.8
+## The player's own share of each bus, 0 to 1, on top of the level of the look.
+var levels: Dictionary = {"World": 1.0, "Voice": 1.0, "Ambience": 1.0}
 
 var _look: Dictionary
 var _plan
@@ -64,6 +66,8 @@ func build(look: Dictionary, folder: String, plan, surface_at: Callable) -> void
 	if saved.load(SETTINGS) == OK:
 		muted = bool(saved.get_value("sound", "muted", muted))
 		volume = float(saved.get_value("sound", "volume", volume))
+		for bus in levels:
+			levels[bus] = clampf(float(saved.get_value("sound", bus, 1.0)), 0.0, 1.0)
 	_bus("Game", "Master", 0.0)
 	for bus in look.get("buses", {}):
 		_bus(bus, "Game", float(look["buses"][bus]))
@@ -107,6 +111,14 @@ func set_volume(value: float, keep := true) -> void:
 		_keep()
 
 
+## The volume of one bus of `levels`.
+func set_level(bus: String, value: float, keep := true) -> void:
+	levels[bus] = clampf(value, 0.0, 1.0)
+	_apply()
+	if keep:
+		_keep()
+
+
 ## A view begins to show; `before` is the one shown until now, or empty.
 func hear(before: Dictionary, view: Dictionary) -> void:
 	_view = view
@@ -125,10 +137,6 @@ func hear(before: Dictionary, view: Dictionary) -> void:
 
 ## Read after the data it was built from has changed: levels apply at once.
 func retune() -> void:
-	for bus in _look.get("buses", {}):
-		var index := AudioServer.get_bus_index(bus)
-		if index >= 0:
-			AudioServer.set_bus_volume_db(index, float(_look["buses"][bus]))
 	_apply()
 
 
@@ -377,16 +385,22 @@ func _apply() -> void:
 	var game := AudioServer.get_bus_index(&"Game")
 	AudioServer.set_bus_mute(game, muted or volume <= 0.0)
 	AudioServer.set_bus_volume_db(game, linear_to_db(maxf(volume, 0.001)) + float(_look.get("mix", {}).get("master", 0.0)))
-	var layer := AudioServer.get_bus_index(&"Ambience")
-	if layer >= 0:
-		var held := float(_look.get("paused_ambience_db", -8.0)) if _paused else 0.0
-		AudioServer.set_bus_volume_db(layer, float(_look["buses"]["Ambience"]) + held)
+	for bus in _look.get("buses", {}):
+		var index := AudioServer.get_bus_index(bus)
+		if index < 0:
+			continue
+		var share := float(levels.get(bus, 1.0))
+		var held := float(_look.get("paused_ambience_db", -8.0)) if _paused and bus == "Ambience" else 0.0
+		AudioServer.set_bus_mute(index, share <= 0.0)
+		AudioServer.set_bus_volume_db(index, float(_look["buses"][bus]) + linear_to_db(maxf(share, 0.001)) + held)
 
 
 func _keep() -> void:
 	var saved := ConfigFile.new()
 	saved.set_value("sound", "muted", muted)
 	saved.set_value("sound", "volume", volume)
+	for bus in levels:
+		saved.set_value("sound", bus, levels[bus])
 	saved.save(SETTINGS)
 
 
