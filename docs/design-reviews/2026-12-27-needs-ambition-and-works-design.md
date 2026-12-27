@@ -4,7 +4,7 @@ Status: OPEN
 
 - **Date:** 2026-12-27. **Base:** `f9748df`. **Consumes:** [2026-12-26-long-term-fun-and-content.md](2026-12-26-long-term-fun-and-content.md) ("the report").
 - **Nature:** a design to implement. No code exists yet and no canonical file was edited; section 12 lists what must change there. Every number is a starting point.
-- **Builds on:** `docs/handoffs/DUET_BOREDOM_AND_COMFORT.md`, in progress. Block 1 starts after it merges.
+- **Builds on:** `docs/handoffs/DUET_BOREDOM_AND_COMFORT.md`, in progress. Wave A starts after it merges.
 
 ## 0. Para o operador
 
@@ -24,23 +24,24 @@ O que ele vive deixa marcas. Um momento importante mexe com o humor por um ou do
 ### Exemplo: alguns dias de Wilson
 
 - **Dia 1.** Chove, ele acha pouca comida e passa muita fome. À noite, dorme mal.
-- **Dia 2.** Come até ficar satisfeito e sobra tempo. Desenha cocos na areia: é a pista de que quer "nunca mais passar fome". Leva comida para perto do acampamento e começa um varal. Termina antes de você fechar a janela.
-- **Dia 3.** Junta comida num caixote. Uma gaivota leva parte. Ele viu, então fica bravo; se não visse, ficaria triste e desconfiado.
+- **Dia 2.** Come até ficar satisfeito e sobra tempo. Desenha cocos na areia: é a pista de que quer "nunca mais passar fome". Leva comida para perto do acampamento e começa um varal.
+- **Dia 3.** Termina o varal e junta comida num caixote. Uma gaivota leva parte. Ele viu, então fica bravo; se não visse, ficaria triste e desconfiado.
 - **Dia 4.** Ergue uma cerca em volta. A primeira estaca sai torta; a terceira, firme. Um caranguejo que ele alimentou começa a rondar o lugar.
 - **Dia 5.** Caixote cheio e varal pronto: ele festeja, e a ambição acaba. O caranguejo já apareceu em vários momentos bons, e o próximo tema pode ser companhia.
+- **Dia 6.** Batendo pedra em ferro, sai uma faísca. Ele se assusta, repete e, na quinta tentativa, a palha seca pega. À noite come a primeira raiz assada, meio queimada.
 - **Dia 8.** A tempestade derruba a cerca. Como ela era importante para ele, nasce a vontade de reconstruir.
 
-### Decisões suas
+### Decisões (aceitas pelo operador)
 
-| # | Pergunta | Recomendo |
+| # | Pergunta | Decisão |
 |---|---|---|
 | 1 | Quanto dura um dia? | 16 minutos, com uma noite de sono de cerca de 3. Uma visita mostra de um a dois dias |
-| 2 | Quanto dura uma obra? | Pequena: cabe em uma visita. Grande: 3 a 5 dias. O documento do produto fala em até 20 dias, e isso mudaria |
+| 2 | Quanto dura uma obra? | Conforme o peso dela na pirâmide: um estoque que acaba com o medo da fome, 1 a 2 dias; a jangada, vários. Nada é cronometrado: depende do que aparece na ilha e de como ele se organiza |
 | 3 | E se ele terminar a jangada? | Ele parte, o mar o devolve, e isso vira história. A vida nunca acaba por aí |
-| 4 | Podemos criar duas necessidades lentas, companhia e expressão? | Sim. Sem elas, a camada 3 só apareceria por acaso |
-| 5 | Quanto ele pode perder de um estoque de uma vez? | No máximo um terço, e nunca com o jogo fechado |
+| 4 | Criar duas necessidades lentas, companhia e expressão? | Sim |
+| 5 | Quanto ele pode perder de um estoque? | Quase sempre pouco, até 10%. Raramente muito, de 40 a 80%, mais ou menos uma vez a cada 6 a 12 dias. Nunca com o jogo fechado |
 | 6 | Quando o painel conta a ambição? | Só depois que a primeira pista apareceu na tela |
-| 7 | Fogo entra no primeiro pacote de conteúdo? | Não. Fogo pede um sistema próprio. As fichas podem anotar "melhor com fogo" |
+| 7 | Fogo entra? | Sim, o ciclo básico: faísca, fogueira, tocha e comida assada. O fogo não se espalha |
 | 8 | Quais são os 8 temas do pacote? | Costa, Horta, Naufrágio, Ninhal, Caverna, Mata, Acampamento e Brincadeiras |
 
 ## 1. Baseline and what it says
@@ -152,7 +153,7 @@ All inputs are in 0..1. Relief alone stops at level 3. The seven cases of the re
 
 - **Derived, never stored.** `EmotionAppraisalService` computes it once per occurrence.
 - **It replaces** the separate stakes there (`FULL_RELIEF`, `FULL_EFFORT_TRIES`, `SURPRISES`), `STRONG_FROM` and the setback-only joy at completion. Appraisals still say *which* emotion; importance says *how much*.
-- **Freshness is one function.** `ExperienceLedger.Entry.freshness()` already exists: 1/(1 + repetition), recovering in 900 s. Importance and boredom both read it. If the boredom block lands another repetition memory, Block 3 merges the two and keeps one.
+- **Freshness is one function.** `ExperienceLedger.Entry.freshness()` already exists: 1/(1 + repetition), recovering in 900 s. Importance and boredom both read it. If the boredom block lands another repetition memory, Block B4 merges the two and keeps one.
 - **Boredom:** relief of `stimulation` = min(0.5, importance). The fixed amounts in `need_reliefs` become `fun`, an input of size. A place, thing or result seen for the first time therefore relieves boredom with no list of acts.
 
 ### 3.2 Mood
@@ -196,7 +197,8 @@ Limits: one active and two shelved **builds or stocks** (as today), plus one fea
 | `attracts` / `repels` | changes where actors go | new weight in actor choice |
 | `grows` | hosts growth | exists for hosts |
 | `eases` | work done beside it goes better | new term in odds |
-| `marks` | expression relief when made or admired; a landmark | new relief; it relieves stimulation until the expression bar exists (Block 7) |
+| `marks` | expression relief when made or admired; a landmark | new relief; it relieves stimulation until the expression bar exists (C7) |
+| `burns` | holds a fire: room for fuel, warmth, light, cooking (section 5.1) | new |
 | `floats` | allows the departure attempt | new act |
 
 - **Meaning (required):** one of six. It replaces `outcome` and sets the band.
@@ -233,7 +235,20 @@ pull = 0.35 x interest + 0.10 x share of the stage standing
 
 - **An idea expires.** A `HYPOTHESIS` with no try for 600 s goes to a new `SET_ASIDE` status and stops blocking others. Meeting an inspiring thing again may bring it back.
 - **Several works of one kind.** Identity becomes definition + ordinal, and lookups go by site. Bounds: three standing works per definition, 32 records in all; the oldest abandoned one with nothing standing leaves first. A second one is offered only when the lack it answers is still there or the ambition asks for it.
-- **Small:** 3 to 5 parts, one or two stages, 3 to 6 minutes of work. **Big:** 8 to 14 parts in three stages or more, 3 to 5 days. Each stage must look like something on its own.
+
+**How long a work takes is a result, never a timer.** It follows from its parts, how often they turn up, how far they are, what he must learn, what he loses, and how well he manages (carrying in a basket, promising parts, a good tool, skill). Content sets only the parts; the ranges below are measured, from the first part to the last.
+
+| Scale | Weight on the pyramid | Essential parts | Target median |
+|---|---|---|---|
+| `minor` | a small comfort or safety: seat, fence, fire | 3 to 5 | up to 1 day |
+| `major` | ends a band-2 worry: food store, cistern, shelter | 5 to 9 | 1 to 2 days |
+| `expressive` | band 3: statue, perch | 4 to 7 | 2 to 4 days |
+| `dream` | band 4: raft, luxury | 10 to 18, two of them scarce, and something to learn | 5 to 10 days |
+
+- The ranges fit the time budget: at about 45 s a part, a dream needs some 450 to 800 s and band 4 gets 60 to 140 s a day.
+- **It must vary:** over nine lives, the slowest run of a `major` or `dream` work takes at least twice as long as the fastest. If it does not, resources are too regular.
+- Outside a range, change the number of parts, their scarcity or their distance. Never add a wait.
+- Each stage must look like something on its own, so that a visit always shows progress.
 
 ### 4.5 Reserve
 
@@ -296,10 +311,39 @@ Storage does not exist yet: `inside` is declared, but no act of the island puts 
 | a build | four or more parts missing | its empty slots |
 | departure | the `leaving` ambition | food, water and rope in its sheet |
 | practising a technique | a `master` feat | the pieces to practise on |
+| keeping a fire | a finished work with `burns` | one night of fuel, kept dry |
 
 - When the purpose ends, the things stay, free to use. A stock below half its target reopens.
-- **Losses:** decay exists; a store changes its speed. Theft uses the existing actor acts, with the one-per-600-s wait per site extended to stores. A storm scatters **open heaps**, not closed stores. One event takes at most a third.
+- **Decay** exists; a store changes its speed.
+- **Losses** are usually small and rarely serious:
+
+| Loss | Takes | How often |
+|---|---|---|
+| Ordinary: one theft, a gust | one or two things, at most 10% (always at least one) | at most one per store per 600 s (the existing site wait, extended) |
+| Serious: a storm | 40 to 80% | keyed draw per storm: 10% for an open heap, 2% for a closed store |
+| Serious: a raid | 40 to 80% | 3% of thefts |
+
+- At most one serious loss per store in three days. Something always remains. Fences and closed stores lower the odds.
+- With today's weather table there are about 0.85 storms a day, so with one open store and some two thefts a day this gives a serious loss every 6 to 12 days. That is the range to measure; calculated, not simulated.
+- A serious loss reaches importance level 3 or 4: grief or anger, and perhaps a repair ambition. Never while the game is closed.
 - He knows a store by what he last saw in it. Finding less than he expected feeds the existing suspicion.
+
+### 5.1 Fire, basic cycle
+
+Fire is World state on a thing, built from what composition already has (state axes, stimuli, contact rules). **It never spreads:** a flame passes only through an act of Wilson.
+
+| Piece | Design |
+|---|---|
+| Material trait | `burns` 0..1 (new): high for wood, leaf, fiber, husk, cloth, paper, wax; zero for stone, metal, shell, glass |
+| Derived capabilities | `fuel` (burns, not soaked), `tinder` (fuel, very thin or loose, dry), `spark_source` (flint or iron) |
+| State `fire` | out, burning, embers, spent. Burns for a time set by size and `burns`, then becomes ash. Rain puts it out unless covered |
+| State `cooking` | raw, cooked, burnt, for food near a flame. Cooked: more satiety, less toxicity, slower decay. Burnt: little satiety and a funny face |
+| Gives | warmth (comfort at night, dries things and him), light at night, smoke he can see from afar |
+
+- **Learning.** Striking a `spark_source` on something hard may raise `sparked`; near tinder, it may catch. He learns both through the ordinary ledger and hunches; nothing is granted. Odds are fixed until skills arrive, then use the `strike` family.
+- **Acts:** `strike_spark`, `light` (from a flame), `feed_fire`, `cook`. The campfire is a `minor` work: structure `heap`, function `burns`. The torch is an ordinary assembly, fuel on a `structural_member`: portable, short-lived, able to light another fire.
+- **Harm:** touching a flame gives a small burn and a lesson, never death. Animals keep away, as with `repels`.
+- **Needs:** no new bar. Warmth is comfort (band 2); cooking serves hunger (band 1).
 
 ## 6. Ambition
 
@@ -361,7 +405,7 @@ The frozen path (`DecisionRouter`, old scene, old `ProjectDefinition`) is not to
 - The three new owners belong to Wilson Cognition and extend `StateOwner`. They read beliefs, never World truth.
 - **Order in a step:** commit, perception, experience, importance and emotions, mood, projects, learning, ambition, drives, decision.
 - **Draws are keyed**, never streamed. The ambition ordinal is saved, so extra decisions do not move its draw.
-- **Exact restore:** a new section for each new owner, extended `projects`, `drives` and environment sections, and one schema bump per block. Unsupported older saves are refused, as today. `exact_restore_test` gains the new owners.
+- **Exact restore:** a new section for each new owner, extended `projects`, `drives` and environment sections, and one schema bump per block that adds state. Unsupported older saves are refused, as today. `exact_restore_test` gains the new owners.
 
 ## 10. Content sheets
 
@@ -381,8 +425,7 @@ Words used here: a **kit** is one of the eight content themes of the pack; a **m
   "wanted_by": [],
   "at_once": 2,
   "situation_pt": "Guarda água por dias e o derruba ao comemorar.",
-  "model": {"reuse": "bottle", "surface": "clay"},
-  "better_with": []
+  "model": {"reuse": "bottle", "surface": "clay"}
 }
 ```
 
@@ -400,7 +443,7 @@ Words used here: a **kit** is one of the eight content themes of the pack; a **m
 | `at_once` | most that may exist at one time |
 | `situation_pt` | one visible, preferably funny, situation in one sentence |
 | `model` | `reuse` + surface, or `new` with one line on the silhouette |
-| `better_with` | systems that do not exist yet (fire); ignored by the loader |
+| `cooked` | food only, optional: satiety, colour and name when it differs from the general rule |
 
 A **variation** names `like: <object>` and changes only material, size, state or colour. An **anchor** also gives `first_meeting_pt`: what he notices, guesses and tries.
 
@@ -408,13 +451,13 @@ Vocabulary, all in `content/core_composition.json`:
 
 - **Forms:** chunk, block, sphere, plate, shard, spike, log, rod, hook, sheet, cord, net, tuft, heap, bowl, flask, box, sack, tube, trunk, crown.
 - **Materials:** wood, leaf, fiber, husk, green_husk, flesh, fungus, meat, cloth, leather, paper, stone, flint, coral, glass, sand, earth, clay, ceramic, ash, salt, shell, bone, feather, iron, brass, rubber, wax.
-- **Derived capabilities, not to be written by hand:** graspable, bulky, container, liquid_container, covering, keeps_off, structural_member, binding_component, impact_surface, receives_impact, cutting_edge, piercing_tip, absorbent, edible, sittable, work_surface, stackable, rolls, brittle, floats, wearable, shakeable, kickable.
+- **Derived capabilities, not to be written by hand:** graspable, bulky, container, liquid_container, covering, keeps_off, structural_member, binding_component, impact_surface, receives_impact, cutting_edge, piercing_tip, absorbent, edible, sittable, work_surface, stackable, rolls, brittle, floats, wearable, shakeable, kickable. Fire adds fuel, tinder and spark_source.
 
 ### 10.2 Work sheet
 
 ```json
 {
-  "id": "food_fence", "name_pt": "cerca da comida", "kit": "garden", "size": "small",
+  "id": "food_fence", "name_pt": "cerca da comida", "kit": "garden", "scale": "minor",
   "function": [{"does": "fences", "radius": 3}],
   "meaning": "safety", "answers": "stock",
   "structure": "stake",
@@ -436,8 +479,8 @@ Vocabulary, all in `content/core_composition.json`:
 
 | Field | Rule |
 |---|---|
-| `size` | small: 3 to 5 essential parts; big: 8 to 14 in three or more stages |
-| `function` | at least one word of 4.2 with its parameters: `keeps` room; `fences`, `attracts`, `repels` radius and whom; `dries`, `rests`, `eases` factor |
+| `scale` | `minor`, `major`, `expressive` or `dream`, with the part counts of 4.4. **Never a duration** |
+| `function` | at least one word of 4.2 with its parameters: `keeps` room; `fences`, `attracts`, `repels` radius and whom; `dries`, `rests`, `eases` factor; `burns` room for fuel |
 | `meaning` | exactly one; `band` only to raise a comfort work to luxury |
 | `answers` | a need or lack, or absent. Without it the work opens only by idea or ambition |
 | `structure` | one of the six templates |
@@ -459,7 +502,7 @@ Vocabulary, all in `content/core_composition.json`:
  "hint": {"icon": "coconut", "drawing": "food"}}
 ```
 
-`reached_when` is a closed list: `stock`, `work` (by function or meaning), `feat` (by type), `attempt`. Two or three conditions; at least one must be a big work or two small ones.
+`reached_when` is a closed list: `stock`, `work` (by function or meaning), `feat` (by type), `attempt`. Two or three conditions; at least one must be a `major` or `dream` work, or two smaller ones.
 
 ### 10.4 Validator
 
@@ -474,34 +517,51 @@ Vocabulary, all in `content/core_composition.json`:
 | Ambition | a condition no content can meet; fewer than two paths to it |
 | Pack | layer shares off by more than 10 points; a meaning with fewer than three works; more than 200 things active in the starting layout |
 
-It warns, without refusing, when more than 30% of a kit needs a new model.
+It warns, without refusing, when more than 30% of a kit needs a new model, or when a work's estimate (parts, arrival rates, distances) falls outside the range of its scale. The estimate is a check on content; the game never reads it.
 
 The report measured 216 ms per step with about 390 things, against a budget of 125 ms at 4x. Hence the limit on **active things**. The number of types is free.
 
 ### 10.5 What brainstorming agents receive
 
-Sections 4.2 and 10, the eight kits, and the current catalogue. For each kit ask for about 12 or 13 objects, 3 or 4 works, one problem and one surprise. **They write sheets only**: no new rule, function, form or material. A wish outside the vocabulary goes in a separate list for the architect.
+Sections 4.2, 4.4, 5.1 and 10, the eight kits, and the current catalogue. Fire belongs mainly to Acampamento, but any kit may use it. For each kit ask for about 12 or 13 objects, 3 or 4 works, one problem and one surprise. **They write sheets only**: no new rule, function, form or material. A wish outside the vocabulary goes in a separate list for the architect.
 
-Brainstorming can start as soon as the operator accepts this document. Loading the sheets needs Block 3.
+Brainstorming can start now. Loading the sheets needs wave A.
 
 ## 11. Delivery
 
-Each block is one implementer, one PR, visible in a 15-minute life. Tests are the focused ones listed, plus the tests of what changed; no new full-suite requirement. At the end of each block, run three 15-minute lives and report the affected ranges of 2.4.
+**Three waves. Each is one implementer, one branch and one PR, with one commit per block.** Only the focused tests listed, plus the tests of what changed. The full suite runs on GitHub after each merge.
 
-| Block | Contents | What the operator sees in 15 minutes | Focused tests |
+| Wave / block | Contents | What the operator sees in 15 minutes | Focused tests |
 |---|---|---|---|
-| **1. Day and meals** | day clock and light, sleep, rates, meals, bands in the decision | he eats a proper meal, has long free stretches, sleeps at night | band table (6 cases); long step equals short steps for the clock |
-| **2. Works that matter** | `WORK` pull, idea expiry, several per kind, joy at finishing, functions `rests` (bed) and `dries` (rack) | he starts and finishes a small work | pull table; idea expires; second instance restores |
-| **3. Work sheets** | templates, functions `marks`, `repels`, `fences`, sheets, validator; the six current works migrated; three new ones by data only | three works that did not exist | the validator over all content; one bad sheet per refusal group |
-| **4. Importance and mood** | importance, freshness shared with boredom, marks, sadness, history of works | he celebrates little, grieves a loss, and it lasts | the seven cases; six-mark bound; restore |
-| **5. Stores and promises** | `put_in`, `take_out`, room, `stock` goals, promises, theft and scattering | after a hungry spell he fills a crate and something raids it | room refusal; a promise breaks only under urgency; one-third limit |
-| **6. Ambition** | themes, ambition, hints, repair; `plenty` and `safety` first, then the other four as data | drawings in the sand, then works that match them | life-cycle table; same seed, same ambition; restore |
-| **7. Skills and feats** | six families, chance then workmanship, five feat types, functions `attracts` and `eases`, company and expression bars | the first and tenth try look different; he studies an animal | options are identical with and without skill; feat ends by belief |
-| **8. Coming back** | game closed, album, mood in the panel, function `floats` and the departure attempt | one or two facts on return; a life told in three sentences | no loss or death while closed; same save, same result |
+| **A1. Day and meals** | day clock and light, sleep, rates, meals, bands in the decision | a proper meal, long free stretches, a night of sleep | band table (6 cases); long step equals short steps for the clock |
+| **A2. Works that matter** | `WORK` pull, idea expiry, several per kind, joy at finishing, functions `rests` (bed) and `dries` (rack) | he starts and finishes a minor work | pull table; idea expires; second instance restores |
+| **A3. Work sheets** | templates, functions `marks`, `repels`, `fences`, sheets, validator; the six current works migrated; three new ones by data only | three works that did not exist | the validator over all content; one bad sheet per refusal group |
+| **B4. Importance and mood** | importance, freshness shared with boredom, marks, sadness, history of works | he celebrates little, grieves a loss, and it lasts | the seven cases; six-mark bound; restore |
+| **B5. Stores and promises** | `put_in`, `take_out`, room, `stock` goals, promises, losses | after a hungry spell he fills a crate and something raids it | room refusal; a promise breaks only under urgency; loss table and its three-day wait |
+| **B-fire** | section 5.1 | sparks, a campfire at dusk, something cooked or burnt | wet tinder never catches; fire never passes without an act; burning restores exactly |
+| **B6. Ambition** | themes, ambition, hints, repair; all six meanings as data | drawings in the sand, then works that match them | life-cycle table; same seed, same ambition; restore |
+| **C7. Skills and feats** | six families, chance then workmanship, five feat types, functions `attracts` and `eases`, company and expression bars | the first and tenth try look different; he studies an animal | options are identical with and without skill; feat ends by belief |
+| **C8. Coming back** | game closed, album, mood in the panel, function `floats` and the departure attempt | one or two facts on return; a life told in three sentences | no loss or death while closed; same save, same result |
 
-- **Order:** 1, 2 and 3 in sequence; 4 and 5 may run in parallel after 3; then 6, 7, 8.
-- **Content lane, in parallel:** brainstorm sheets now, refine against the validator after Block 3, implement kit by kit. Load **one** kit first and watch it before the other seven. Works that need `keeps` wait for Block 5, `attracts` and `eases` for Block 7, and `floats` for Block 8.
-- **Hand tuning** (`content/tunables.json`): at most three per system. Suggested: day length, body rate multiplier, band weight; work pull, idea rate, promise cost.
+**Is another split safer?** Slightly, and it is prepared rather than imposed:
+
+- **Checkpoint after A1.** Everything rests on the time budget. Measure 2.4 on that commit; if it fails, fix it before A2.
+- **Wave B is the heaviest.** Fire fits because it needs only A3, plus stores for dry fuel. The cut line is after B-fire: if the PR is already large there, close wave B and let B6 open wave C. Fire keeps its place because content depends on it.
+- Three 15-minute lives at the end of each block, nine at the end of each wave.
+
+**What a cheaper subagent may take**, one at a time, with a closed brief naming files and expected output; the implementer reviews the diff:
+
+| Wave | Mechanical part |
+|---|---|
+| A | migrate the six works to sheets; bad-sheet fixtures; run the lives and summarise |
+| B | `burns` value per material and cooked food data; theme map and ambition sheets; mood and store words in Portuguese |
+| C | action-to-family tags; feat sheets; album and return phrases |
+| All | snapshot fields once the owner is written; catalogue and tunables rows |
+
+Not to delegate: `DecisionRules`, step order, authority, restore semantics, calibration choices.
+
+- **Content lane, in parallel:** brainstorm now, refine against the validator after wave A, then implement kit by kit. Load **one** kit first and watch it before the other seven. Works that need `keeps` or `burns` wait for wave B; `attracts`, `eases` and `floats` for wave C.
+- **Hand tuning** (`content/tunables.json`): at most three per system. Suggested: day length, body rate multiplier, band weight; work pull, idea rate, promise cost; serious-loss odds.
 
 ## 12. Conflicts with canonical contracts
 
@@ -516,7 +576,8 @@ To be edited by the block that implements each, once the operator accepts.
 | `GUARDS` §9.1; `DOMAIN_OPERATIONS.md` §14 | one instance per definition, ever | three standing per definition, 32 records |
 | `DOMAIN_OPERATIONS.md` §13; `GUARDS` §11.6, §11.10, §11.17 | levels by term, focus shrink, project in liking | bands by reason, `WORK` term |
 | `PRODUCT.md`, principles | no escape objective | unchanged for the game; Wilson may dream of it |
-| `PRODUCT.md`, projects | 2 to 5 and 10 to 20 days | under a day and 3 to 5 days (decision 2) |
+| `PRODUCT.md`, projects | early fire 2 to 5 days; complex work 10 to 20 | ranges by scale, 4.4 (decision 2) |
+| `BEHAVIORAL_MODEL.md` §5 | fire and cooking come later | the basic cycle comes in wave B (decision 7) |
 | `PRODUCT.md`, offline | partial project progress allowed | one part, no losses |
 | `STATE_REQUIREMENTS.md`, `MUTATION_AUTHORITY.md` | no such owners | rows for mood, ambition and skill |
 
@@ -524,8 +585,7 @@ Differences from the report: storage is a kind of project, not a separate reserv
 
 ## 13. Risks and limits
 
-- The time budget is arithmetic on straight-line distances. Block 1 must measure it before anything is tuned on top.
-- 47% of the time has no activity today. The boredom and walking changes will move that number; measure again before Block 1.
+- The time budget is arithmetic on straight-line distances. Block A1 must measure it before anything is tuned on top.
+- 47% of the time has no activity today. The boredom and walking changes will move that number; measure again before wave A.
 - Slower needs mean fewer lessons about food per hour. Check that he still learns what is edible in the first day.
-- Blocks 3 and 5 are the largest. If one must be split, move `fences` out of 3 and scattering out of 5.
 - The six measured lives were not watched on screen.
