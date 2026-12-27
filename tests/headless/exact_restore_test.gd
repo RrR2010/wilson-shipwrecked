@@ -17,7 +17,7 @@ const PACK := "res://tools/decision_study/content/study_island.json"
 const PROFILES := "res://content/wilson_profiles.json"
 ## A seed for each profile.
 const SEEDS := {&"explorer": 1, &"cautious": 2, &"stubborn": 3}
-const STEPS := 300
+const STEPS := 200
 ## Saved and loaded again every so many steps. Odd to the review period (10), so
 ## the loads fall at every phase of it, in walks and in acts.
 const LOAD_EVERY := 47

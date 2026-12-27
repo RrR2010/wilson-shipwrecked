@@ -200,6 +200,9 @@ func _the_scene_uses_it() -> void:
 		scene._draw_between(0.5, 0.05)
 		if scene.figure.playing.begins_with("gait:"):
 			acted["gait"] = true
+		# Seen both: the rest of the run would prove nothing more.
+		if acted.has("gait") and acted.has("act"):
+			break
 	_expect(acted.has("gait") and acted.has("act"), "he is seen walking and acting: %s" % [acted.keys()])
 	scene.settle()
 	scene.free()
