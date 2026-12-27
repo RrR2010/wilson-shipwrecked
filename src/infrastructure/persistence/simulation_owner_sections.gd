@@ -688,7 +688,7 @@ static func _decode_happenings(snapshot: Dictionary, definition, codec, _context
 
 static func _capture_attention(store, codec) -> Dictionary:
 	var held: Dictionary = store.snapshot_entries()
-	return {"attention": {
+	var record := {
 		"moments": held.moments.map(func(one): return {
 			"kind": String(one.kind), "left": one.left, "subject": null if one.subject == null else codec.encode(one.subject),
 		}),
@@ -698,7 +698,11 @@ static func _capture_attention(store, codec) -> Dictionary:
 		}),
 		"tries": held.tries, "seen": held.seen, "leisure_age": held.leisure_age,
 		"watching": null if held.watching == null else codec.encode(held.watching), "intent": held.intent,
-	}}
+	}
+	# Only content that says how boredom behaves writes these.
+	if held.stay_seconds > 0.0 or held.stay_at != null or not held.met.is_empty():
+		record.merge({"stay_at": _point(held.stay_at), "stay_seconds": held.stay_seconds, "place": held.place, "met": held.met})
+	return {"attention": record}
 
 
 static func _decode_attention(snapshot: Dictionary, definition, codec, _context: Dictionary) -> void:
@@ -717,6 +721,8 @@ static func _decode_attention(snapshot: Dictionary, definition, codec, _context:
 		"leisure_age": float(record["leisure_age"]),
 		"watching": null if record["watching"] == null else codec.decode(record["watching"]),
 		"intent": {"of": String(record["intent"]["of"]), "purpose": String(record["intent"]["purpose"])},
+		"stay_at": _read_point(record.get("stay_at")), "stay_seconds": float(record.get("stay_seconds", 0.0)),
+		"place": String(record.get("place", "")), "met": record.get("met", []).map(func(pair): return [String(pair[0]), int(pair[1])]),
 	}
 
 

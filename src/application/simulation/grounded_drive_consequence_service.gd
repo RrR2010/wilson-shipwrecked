@@ -15,12 +15,15 @@ var _drive_state
 var _resource_query
 var _definitions: Array
 var _applied_execution_ids: Dictionary = {}
+## (drive_id, outcome) -> the share of a relief still worth it to him; empty: all of it.
+var _share: Callable
 
 
-func _init(drive_state, definitions: Array, resource_query = null) -> void:
+func _init(drive_state, definitions: Array, resource_query = null, share: Callable = Callable()) -> void:
 	assert(drive_state != null, "GroundedDriveConsequenceService requires DriveState")
 	_drive_state = drive_state
 	_resource_query = resource_query
+	_share = share
 	_definitions = definitions.duplicate()
 	_definitions.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
 	var seen: Dictionary = {}
@@ -66,13 +69,16 @@ func apply_grounded(outcome, world_commit_result):
 		var definition = resolved_entry["definition"]
 		var delta: float = resolved_entry["delta"]
 		var previous: float = _drive_state.value(definition.drive_id)
-		var next_value: float = clampf(previous + delta, 0.0, 1.0)
+		var share: float = _share.call(definition.drive_id, outcome) if delta < 0.0 and _share.is_valid() else 1.0
+		var next_value: float = clampf(previous + delta * share, 0.0, 1.0)
 		_drive_state.set_value(definition.drive_id, next_value)
 		applied.append({
 			"drive_id": definition.drive_id,
 			"previous": previous,
 			"current": next_value,
 			"delta": next_value - previous,
+			# What the act gives when fresh: what he learns it is worth.
+			"whole": clampf(previous + delta, 0.0, 1.0) - previous,
 			# The need ran out before the whole benefit was taken.
 			"cut": previous + delta < 0.0,
 		})

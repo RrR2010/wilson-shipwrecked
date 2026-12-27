@@ -68,8 +68,20 @@ func _thread(candidates: Array) -> Array:
 	var metres_to := func(subject):
 		var entry = _beliefs.location_entry(subject)
 		return INF if from == null or entry == null or entry.point == null else from.distance_to(entry.point)
+	# A bored mind does not stay with its subject.
+	var most: float = _content.attention.line_of_thought
+	if _content.boredom != null:
+		most *= 1.0 - _content.boredom.continuity_loss * _boredom_urgency()
 	return LineOfThought.offers(candidates, _attention.trail(), believed.kind_of, metres_to,
-			_content.attention.line_of_thought, _steadiness, _content.attention.nearby_metres)
+			most, _steadiness, _content.attention.nearby_metres)
+
+
+func _boredom_urgency() -> float:
+	var result := 0.0
+	for need_id in _need_set.boredom_ids():
+		if _drives.has_need(need_id):
+			result = maxf(result, _drives.urgency(need_id))
+	return result
 
 
 func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
@@ -143,4 +155,7 @@ func _mind():
 			unsolved.append(need_id)
 	var joy: float = 0.0 if _emotions == null else _emotions.reach_shift(_content)
 	var distress: float = 0.0 if _emotions == null else _emotions.distress(_content)
-	return DecisionMind.derive(urgencies, _curiosity, _ledger.monotony(), unsolved, joy, _need_set.boredom_ids(), _drives.curves(), distress)
+	var mind = DecisionMind.derive(urgencies, _curiosity, _ledger.monotony(), unsolved, joy, _need_set.boredom_ids(), _drives.curves(), distress)
+	if _content != null and _content.boredom != null and _boredom_urgency() > 0.0:
+		mind.discount_distance(_content.boredom.far_discount * _boredom_urgency())
+	return mind

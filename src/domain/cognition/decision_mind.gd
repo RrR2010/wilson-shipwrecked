@@ -19,6 +19,8 @@ var _levels: Dictionary = {}
 ## The bodily needs that set focus and that he has never felt relieved.
 var pressing_unsolved: Array = []
 var inputs: Dictionary
+## What distance weighs: less for a bored mind, where content says so.
+var effort_factor := 1.0
 
 
 static func derive(
@@ -87,6 +89,11 @@ static func derive(
 
 
 ## How much relieving this need weighs, the body pressing as it does.
+func discount_distance(share: float) -> void:
+	effort_factor = 1.0 - clampf(share, 0.0, 1.0)
+	inputs["effort_factor"] = effort_factor
+
+
 func need_factor(need_id: StringName) -> float:
 	return Rules.level_factor(_levels.get(need_id, 1), body_pressure)
 

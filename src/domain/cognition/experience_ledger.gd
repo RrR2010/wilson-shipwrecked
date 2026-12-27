@@ -11,6 +11,7 @@ extends RefCounted
 
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const HunchTable = preload("res://src/domain/cognition/hunch_table.gd")
+const Novelty = preload("res://src/domain/cognition/novelty.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const MAX_ENTRIES := 256
@@ -67,6 +68,10 @@ class Entry:
 			return int(pressed.get(StringName(effect.trim_prefix(FEELS)), 0))
 		return tries
 
+	## What another go is still worth: the one rule of repeating (Novelty).
+	func freshness() -> float:
+		return Novelty.worth_left(repetition)
+
 	func total() -> int:
 		var sum := 0
 		for outcome in outcomes:
@@ -78,9 +83,6 @@ class Entry:
 	func expected_drop(need_id: StringName, known: float) -> float:
 		var held: Array = relief.get(need_id, [0, 0.0, 0, 0.0])
 		return maxf(held[1] / held[2] if held[2] > 0 else known, held[3])
-
-	func freshness() -> float:
-		return 1.0 / (1.0 + repetition)
 
 
 var _entries: Dictionary = {}

@@ -59,6 +59,8 @@ var composition = null
 var attention = null
 ## KnockDefinition, or null: then nothing that comes down hits anybody.
 var knocks = null
+## BoredomDefinition, or null where boredom is only a need that acts relieve.
+var boredom = null
 ## How many hands he has to hold things with (HandRoom); 0 for no limit.
 var hands := 0
 var _sealed := false

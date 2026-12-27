@@ -147,9 +147,16 @@ func _destinations() -> Array:
 			motives.append([&"landmark", WorthReason.new(
 				Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, 1.0), &"explore", &"landmark", {"seen": landmarks[place.key()]}
 			)])
+		# Where content says how boredom behaves, it says what a place he never looked
+		# at is worth to him, and a place not seen lately calls him too.
+		var hoped: float = NOVELTY if _content.boredom == null else _content.boredom.unvisited
 		if never and ways.has(place.key()) and boredom > 0.0:
 			motives.append([&"way", WorthReason.new(
-				Rules.Term.BOREDOM_RELIEF, boredom * NOVELTY, &"explore", &"way", {}
+				Rules.Term.BOREDOM_RELIEF, boredom * hoped, &"explore", &"way", {}
+			)])
+		elif not never and ways.has(place.key()) and boredom > 0.0 and _content.boredom != null:
+			motives.append([&"revisit", WorthReason.new(
+				Rules.Term.BOREDOM_RELIEF, boredom * _content.boredom.new_place * unknown, &"explore", &"way", {}
 			)])
 		var cost: Array = _cost(definition.point, from.distance_to(definition.point), tiredness)
 		var spent := 0.0
@@ -162,7 +169,7 @@ func _destinations() -> Array:
 			var score: float = motive[1].value - spent
 			if not best.has(motive[0]) or score > best[motive[0]][0]:
 				best[motive[0]] = [score, candidate]
-	for motive in [&"need", &"landmark", &"way"]:
+	for motive in [&"need", &"landmark", &"way", &"revisit"]:
 		if best.has(motive) and not offered.any(func(held): return held.stable_key() == best[motive][1].stable_key()):
 			offered.append(best[motive][1])
 	return offered

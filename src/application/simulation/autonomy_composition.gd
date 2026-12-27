@@ -52,6 +52,8 @@ const NeedExposureService = preload("res://src/application/simulation/need_expos
 const SiteProjectProgressService = preload("res://src/domain/projects/site_project_progress_service.gd")
 const SmellPerceptionSource = preload("res://src/application/simulation/smell_perception_source.gd")
 const AreaSense = preload("res://src/domain/world/area_sense.gd")
+const BoredomService = preload("res://src/application/simulation/boredom_service.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 
 const STEP_SECONDS := 0.5
@@ -95,6 +97,8 @@ var recorder
 var executor
 ## His needs over time, weather and shelter included.
 var needs
+## Staying and discovering; null in content that says nothing of boredom.
+var boredom = null
 var commit
 var emotions
 var appraisal
@@ -161,6 +165,19 @@ func restore_session_state(state: Dictionary) -> void:
 static func learning_for(beliefs, in_view = null) -> BeliefLearningCoordinator:
 	var learner = BeliefLearningService.new()
 	return BeliefLearningCoordinator.new(learner, beliefs, BeliefReconciliationService.new(learner), in_view)
+
+
+## Repeating loses its fun: what an act he has been doing lately still relieves of boredom.
+func _boredom_share(need_id: StringName, outcome) -> float:
+	if not content.need_set().boredom_ids().has(need_id):
+		return 1.0
+	var believed = BelievedWorld.of(owners.beliefs)
+	var kinds := {}
+	for role in outcome.bindings.role_names():
+		if role != &"actor":
+			kinds[role] = believed.kind_of(outcome.bindings.get_subject(role))
+	var entry = owners.experience.entry(outcome.action_id.value, kinds)
+	return 1.0 if entry == null else entry.freshness()
 
 
 static func _remembers_locations(p_content, p_owners) -> bool:
@@ -297,8 +314,10 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.passive_perception_source = passive
 	parts.selected_intention_executor = executor
 	parts.grounded_drive_consequence = GroundedDriveConsequenceService.new(
-		owners.drives, content.need_relief_definitions(), runtime.world_query
+		owners.drives, content.need_relief_definitions(), runtime.world_query,
+		Callable() if boredom == null else _boredom_share
 	)
+	parts.boredom = boredom
 	parts.experience_recorder = recorder
 	parts.body_weakening = weakening
 	parts.emotion_appraisal = appraisal

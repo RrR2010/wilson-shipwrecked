@@ -47,6 +47,7 @@ var episodic_memory
 var thoughts
 var attention
 var happenings
+var boredom
 
 
 func build() -> SimulationOrchestrator:
@@ -91,5 +92,6 @@ func build() -> SimulationOrchestrator:
 		episodic_memory,
 		thoughts,
 		attention,
-		happenings
+		happenings,
+		boredom
 	)

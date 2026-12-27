@@ -82,6 +82,7 @@
 	"composition": {"uses_core": true},
 	"hands": 2,
 	"knocks": {"event": "knocked", "chance": 0.3, "harm": 0.2, "most": 0.05, "light": 0.05},
+	"boredom": {"stay_metres": 6, "stay_seconds": 90, "stay_gain": 1.0, "continuity_loss": 0.8, "far_discount": 0.7, "untried": 0.3, "unvisited": 0.9, "new_place": 0.35, "new_thing": 0.03, "new_result": 0.2, "first_try": 0.2},
 	"attention": {"look_seconds": 1.5, "reaction_seconds": 3.0, "arrival_seconds": 2.0, "line_of_thought": 0.3, "nearby_metres": 9, "leisure_worth": 0.25, "leisure_seconds": 75},
 	"materials": [
 		{"id": "fungus", "base_properties": {"hardness": 0.2, "colour": "green", "texture": "smooth"}, "perceivable": [{"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
