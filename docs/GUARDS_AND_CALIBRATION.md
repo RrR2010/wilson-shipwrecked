@@ -824,6 +824,19 @@ Contract: `DOMAIN_OPERATIONS.md` §15, `DOMAIN_MODEL.md` §7.
 | `balanced` 0.25, `slipped_off` 0.12 | boredom a balancing act takes away, so what keeps falling comes to be worth less |
 | `every` 220, `unseen_within` 8, `roams` 60 | the thief: seconds between thefts, metres, seconds in an empty place |
 
+Feelings, offers, rare results and first encounters (contract: `DOMAIN_OPERATIONS.md` §13 and §15; the `feelings` table is content):
+
+| Value | Meaning |
+|---|---|
+| `USED_TO` 0.35, `FAINT` 0.1 | what an expected effect keeps of its strength; fainter than this is no feeling |
+| `gain_limits` 0.5 to 2 | how far his state may weaken or strengthen a feeling |
+| `SECOND_SHARE` 0.6 | time of the second feeling about one moment |
+| `LONG_WALK_SECONDS` 12.5, `LONG_WALK_NEED` 0.45 | a leg longer than this, as the crow flies, asks for a reason; a need from there on is one |
+| `ODD_APART` 9, `ODD_BOREDOM` 0.25, `ODD_NEED` 0.6 | activities between two odd ones; what boredom adds to one; the need above which none comes to mind |
+| rare: at most 0.25; `HEAVY_BLOW` 2 | chance of a rare result; times the toughness that a blow must have |
+| `STOPS_FROM` 0.3, `TRIES_FROM` 0.7, `PULL` 0.35 | share of new characteristics to stop, and to try it; the most the thing draws |
+| 30 s, 60 s, 12 things | how long it stays on his mind, time between two encounters, things seen from afar he still has to come near |
+
 `ENOUGH` and `HOPE_AFTER_TRY` came out of measuring: without them he drank from an empty puddle and stayed with one bottle for minutes.
 
 A line of thought counts an act on a thing as `REPEATED` when it is anywhere in the activities he remembers, not only the last: eating and shaking in turn at one plant had each counted as new.

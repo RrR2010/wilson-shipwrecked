@@ -99,7 +99,7 @@ static func problem(record: Dictionary) -> String:
 				return "%s must be among %s" % pair
 	if record.has("unfolds") and (not record.has("event") or not TraitSchema.is_number(record["unfolds"]) or float(record["unfolds"]) < 0.0 or float(record["unfolds"]) > 8.0):
 		return "unfolds takes up to 8 seconds of an event"
-	if StringName(record["operation"]) == EMIT and record.get("emits", []) == []:
+	if StringName(record["operation"]) == EMIT and record.get("emits", []) == [] and not record.has("event"):
 		return "emits is missing"
 	return TraitSchema.emissions_problem(record.get("emits", []))
 

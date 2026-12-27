@@ -150,7 +150,9 @@ func react(committed_events: Array) -> WorldAdvanceResult:
 	if reactor == null:
 		return WorldAdvanceResult.new()
 	var reaction: Dictionary = reactor.react(committed_events)
-	return WorldAdvanceResult.new(reaction.events, [], reaction.change_set)
+	var result = WorldAdvanceResult.new(reaction.events, [], reaction.change_set)
+	result.body_effects = reaction.felt
+	return result
 
 
 func _advance_response(segment: Dictionary, combined_change_set, gradual_transitions: Array, diagnostics: Array[String]) -> void:

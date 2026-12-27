@@ -159,6 +159,11 @@ func could_hold(facts: Dictionary) -> bool:
 	return holds(heaviest)
 
 
+## What it asks about, as "section.name".
+func reads() -> Array:
+	return _checks.map(func(check): return "%s.%s" % [check.section, check.name])
+
+
 ## How many things it asks: the more, the more specific.
 func check_count() -> int:
 	return _checks.size()

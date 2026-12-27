@@ -36,6 +36,7 @@ const QuantityReplenishmentAdvanceService = preload("res://src/domain/world/quan
 const ComingDown = preload("res://src/domain/world/coming_down.gd")
 const GrowthAdvanceService = preload("res://src/domain/world/growth_advance_service.gd")
 const WeatherTransitionEventProjector = preload("res://src/application/simulation/weather_transition_event_projector.gd")
+const RareLuck = preload("res://src/domain/world/rare_luck.gd")
 const RunRuntimeComposition = preload("res://src/application/simulation/run_runtime_composition.gd")
 const RunRuntimeCompositionResult = preload("res://src/application/simulation/run_runtime_composition_result.gd")
 
@@ -183,6 +184,9 @@ func compose(
 			var cover = ExposureResolver.new(ProtectionProjectionService.new(query, content.protection_rule_definitions(), property_values))
 			world_advance.reactor = InteractionReactor.new(
 				entities, relations, content, stimuli, commands, random, cover, coming_down, query)
+			var luck := RareLuck.new(query, entities, stimuli, environment, coming_down, content)
+			world_advance.reactor.luck = luck
+			outcome_selector.luck = luck
 
 	return RunRuntimeCompositionResult.success(RunRuntimeComposition.new(
 		query,

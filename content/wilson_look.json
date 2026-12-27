@@ -12,6 +12,10 @@
 		"run": "run",
 		"run_speed": 3.0
 	},
+	"variations": {
+		"idle_neutral": ["idle_neutral_b", "idle_neutral_c"], "sit_idle": ["sit_idle_b", "sit_idle_c"], "look_closer": ["look_closer_b"],
+		"drink": ["drink_b"], "eat": ["eat_b"], "shake": ["shake_b"], "shrug": ["shrug_b"]
+	},
 	"idle": {"neutral": "idle_neutral", "happy": "idle_happy", "low": "idle_low"},
 	"mood": {
 		"happy": {"joy": 1.0, "wonder": 0.8, "serenity": 0.6},
@@ -36,6 +40,8 @@
 		"fix": {"clip": "take", "contact": 0.5},
 		"haft": {"clip": "take", "contact": 0.5},
 		"strike": {"clip": "strike", "contact": 1.0, "reach": true},
+		"sniff": {"clip": "sniff", "contact": 0.75},
+		"slam": {"clip": "slam", "contact": 1.0},
 		"tap": {"clip": "strike", "contact": 1.0, "reach": true},
 		"chop": {"clip": "strike", "contact": 1.0, "reach": true},
 		"drive_in": {"clip": "strike", "contact": 1.0, "reach": true},
@@ -56,7 +62,7 @@
 		"talk_to": {"clip": "idle_happy", "cycle": true, "talks": true},
 		"shout_at": {"clip": "frustrated", "talks": true},
 		"shout_at_sky": {"clip": "frustrated", "talks": true},
-		"dance_at": {"clip": "cheer"},
+		"dance_at": {"clip": "dance", "cycle": true},
 		"look_at_sea": {"clip": "idle_neutral", "cycle": true},
 		"look_at_sky": {"clip": "idle_neutral", "cycle": true},
 		"admire": {"clip": "idle_happy", "cycle": true}
@@ -76,12 +82,17 @@
 		"pride": {"clip": "cheer"},
 		"pain": {"clip": "frustrated"},
 		"sickness": {"clip": "nauseous"},
-		"embarrassment": {"clip": "idle_low", "cycle": true},
-		"look": {"clip": "look_closer"},
-		"get_up": {"chain": ["lie_down", "sit_down"], "reverse": true},
-		"stand_up": {"clip": "sit_down", "reverse": true}
+		"embarrassment": {"clip": "embarrassed"},
+		"disgust": {"clip": "nauseous"}, "amusement": {"clip": "laugh_short"}, "relief": {"clip": "relief"}, "look": {"clip": "look_closer"},
+		"get_up": {"clip": "get_up"},
+		"stand_up": {"clip": "stand_up"}
 	},
-	"events": {"felt_sick": {"clip": "nauseous", "mouth_o": 0.3}},
+	"events": {
+		"felt_sick": {"clip": "nauseous", "mouth_o": 0.3},
+		"knocked": {"clip": "hit_head", "mouth_o": 0.5},
+		"felt_throw_down": {"clip": "tumble", "mouth_o": 0.6},
+		"found_nothing": {"clip": "shrug"}
+	},
 	"poses": {
 		"sit": {"chain": ["sit_down", "sit_idle"]},
 		"lie": {"chain": ["sit_down", "lie_down", "sleep"]},
@@ -123,6 +134,9 @@
 		"pride": {"mouth_smile": 0.8, "brow_lift": 0.008},
 		"pain": {"mouth_o": 0.4, "mouth_frown": 0.6, "brow_lift": -0.006, "brow_tilt": 14},
 		"sickness": {"mouth_frown": 0.7, "mouth_o": 0.3, "brow_tilt": 16},
+		"disgust": {"mouth_frown": 0.8, "mouth_open": 0.2, "brow_lift": -0.006, "brow_tilt": -8},
+		"amusement": {"mouth_smile": 1.0, "mouth_open": 0.45, "brow_lift": 0.012},
+		"relief": {"mouth_smile": 0.5, "mouth_o": 0.15, "brow_lift": 0.008},
 		"embarrassment": {"mouth_smile": 0.2, "mouth_frown": 0.3, "brow_tilt": 14}
 	},
 	"face_from": 0.2

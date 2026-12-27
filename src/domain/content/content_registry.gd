@@ -59,6 +59,8 @@ var composition = null
 var attention = null
 ## KnockDefinition, or null: then nothing that comes down hits anybody.
 var knocks = null
+## FeelingDefinition, or null: then only what content ties to events moves him.
+var feelings = null
 ## BoredomDefinition, or null where boredom is only a need that acts relieve.
 var boredom = null
 ## MovementDefinition, or null where he goes at the motion port's one speed.

@@ -5,6 +5,8 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 
 ## Immutable authored semantics for a reusable action verb.
 
+const GROUPS: Array[StringName] = [&"senses", &"hit", &"handle", &"posture", &"voice", &"making", &"none"]
+
 enum InterruptionClass {
 	PRE_COMMIT_ONLY,
 	NEVER,
@@ -30,6 +32,13 @@ var bodiless_causes: Array[StringName] = []
 var aside := false
 ## Just looking at the world: offered by LeisureCandidateSource alone.
 var leisure := false
+## What it takes to look made for this act, on top of being possible; null when whatever
+## it can be done to is. Done to anything else it is an odd act, for the fun of it.
+var looks_fit = null
+## Its branch in the tree of acts, for whoever lists them.
+var group: StringName = &""
+## It rightly does nothing to anyone.
+var quiet := false
 ## He is asleep while he does it.
 var asleep := false
 ## Daylight phase -> how much more or less it answers a need then; 1 where unsaid.

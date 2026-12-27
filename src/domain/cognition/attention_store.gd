@@ -12,6 +12,8 @@ const WATCH: StringName = &"watch"
 const LOOK: StringName = &"look"
 ## Looking around where he has just arrived.
 const LOOK_AROUND: StringName = &"look_around"
+## Stopped before something unlike what he knows.
+const NOTICE: StringName = &"notice"
 
 const MAX_MOMENTS := 3
 const MOMENT_SECONDS := 8.0
@@ -21,11 +23,17 @@ const TRY_SECONDS := 120.0
 const HOPE_AFTER_TRY := 0.6
 const MAX_TRIES := 6
 const MAX_SEEN := 48
+## After an odd act, this many others come first.
+const ODD_APART := 9
+## So long something new stays on his mind, and so long he then lets others be.
+const ENCOUNTER_SECONDS := 30.0
+const ENCOUNTER_APART := 60.0
+const MAX_STRANGE := 12
 
 ## What he is giving a moment to, the present one first: {kind, left, subject}. `kind`
 ## is one of the above or an emotion; `subject` a RuntimeWorldRef or null.
 var _moments: Array = []
-## What he did lately, the latest first: {action, subjects, kinds, purpose, age}.
+## What he did lately, the latest first: {action, subjects, kinds, purpose, regard, age}.
 var _trail: Array = []
 ## What he tried and got nothing from, the latest last: what -> [times in a row, age].
 var _tries: Dictionary = {}
@@ -35,8 +43,20 @@ var _seen: Dictionary = {}
 var watching = null
 ## What the activity under way is for: {of: its key, purpose}; see Purpose.
 var intent := {"of": "", "purpose": ""}
+## How much of a look at how it ends the activity under way has earned, 0 to 1.
+var regard := 0.0
+## Whether the activity under way is an odd one, and how many he took up since the last.
+var odd := false
+var since_odd := ODD_APART
 ## Seconds since he last just looked at the world.
 var leisure_age := 3600.0
+## Things of kinds he has not been near yet, the latest seen last.
+var strange: Array = []
+## The new thing on his mind, or null, whether he still senses it or tries (FirstEncounter),
+## and the seconds since he came upon it.
+var encounter = null
+var encounter_stage := 0
+var encounter_age := ENCOUNTER_APART
 ## The spot he keeps to, or null without points, and the seconds he has kept to it.
 var stay_at = null
 var stay_seconds := 0.0
@@ -79,6 +99,9 @@ func pass_moment(elapsed: float) -> bool:
 func advance(elapsed: float) -> void:
 	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
 	leisure_age = minf(leisure_age + elapsed, 3600.0)
+	encounter_age = minf(encounter_age + elapsed, ENCOUNTER_APART)
+	if encounter_age >= ENCOUNTER_SECONDS:
+		encounter = null
 	for done in _trail:
 		done.age += elapsed
 	_trail = _trail.filter(func(done): return done.age < TRAIL_SECONDS)
@@ -104,6 +127,21 @@ func meet(what: String) -> int:
 	return before
 
 
+func see_strange(subject) -> void:
+	if strange.any(func(one): return one.equals(subject)):
+		return
+	strange.append(subject)
+	if strange.size() > MAX_STRANGE:
+		strange.pop_front()
+
+
+## `subject` null when a look at it is all.
+func come_upon(subject) -> void:
+	encounter = subject
+	encounter_stage = 0
+	encounter_age = 0.0
+
+
 func has_met(what: String) -> bool:
 	return _met.has(what)
 
@@ -113,11 +151,17 @@ func trail() -> Array:
 	return _trail
 
 
-func remember_done(action: StringName, subjects: Array, kinds: Array, purpose: String) -> void:
+func remember_done(action: StringName, subjects: Array, kinds: Array, purpose: String, of_regard: float = 0.0) -> void:
 	assert(action != &"", "What he did has a name")
-	_trail.push_front({"action": action, "subjects": subjects.duplicate(), "kinds": kinds.duplicate(), "purpose": purpose, "age": 0.0})
+	_trail.push_front({"action": action, "subjects": subjects.duplicate(), "kinds": kinds.duplicate(), "purpose": purpose, "regard": of_regard, "age": 0.0})
 	if _trail.size() > TRAIL:
 		_trail.pop_back()
+
+
+## He takes up something new.
+func take_up(is_odd: bool) -> void:
+	odd = is_odd
+	since_odd = 0 if is_odd else mini(since_odd + 1, ODD_APART)
 
 
 ## Times in a row that this came to nothing lately.
@@ -169,9 +213,10 @@ func seen(what: String) -> int:
 func snapshot_entries() -> Dictionary:
 	return {
 		"moments": _moments.duplicate(true), "trail": _trail.duplicate(true), "tries": _tries.keys().map(func(what): return [what, _tries[what][0], _tries[what][1]]),
-		"seen": _seen.keys().map(func(what): return [what, _seen[what]]), "leisure_age": leisure_age,
+		"seen": _seen.keys().map(func(what): return [what, _seen[what]]), "leisure_age": leisure_age, "regard": regard, "odd": odd, "since_odd": since_odd,
 		"watching": watching, "intent": intent.duplicate(),
 		"stay_at": stay_at, "stay_seconds": stay_seconds, "place": place,
+		"strange": strange.duplicate(), "encounter": encounter, "encounter_stage": encounter_stage, "encounter_age": encounter_age,
 		"met": _met.keys().map(func(what): return [what, _met[what]]),
 	}
 
@@ -188,11 +233,18 @@ func restore(entries: Dictionary) -> void:
 	for pair in entries.seen:
 		_seen[pair[0]] = pair[1]
 	leisure_age = entries.leisure_age
+	regard = entries.regard
+	odd = entries.odd
+	since_odd = entries.since_odd
 	watching = entries.watching
 	intent = entries.intent
 	stay_at = entries.stay_at
 	stay_seconds = entries.stay_seconds
 	place = entries.place
+	strange = entries.strange
+	encounter = entries.encounter
+	encounter_stage = entries.encounter_stage
+	encounter_age = entries.encounter_age
 	_met = {}
 	for pair in entries.met:
 		_met[pair[0]] = pair[1]

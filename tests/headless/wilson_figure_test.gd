@@ -112,7 +112,14 @@ func _moods_and_hurry(figure) -> void:
 	_expect(cues.mood(calm.merged({"needs": {"stimulation": 0.95}}, true)).low > 0.8, "boredom bows him")
 	_expect(cues.urgent(calm.merged({"hurried": true}, true)), "he looks hurried when the simulation says so")
 	var rise: Dictionary = figure.cues.look["moments"]["get_up"]
-	_expect(Cues.clip_at(rise, figure.body.lengths, 0.0) == ["lie_down", figure.body.lengths["lie_down"]], "getting up starts where lying down ended")
+	_expect(rise["clip"] == "get_up" and is_equal_approx(figure.body.lengths["get_up"], 3.5), "getting up has a clip as long as it takes")
+	var played := {}
+	for turn in 40:
+		played[cues.varied("eat", turn)] = true
+	_expect(played.size() == 2 and cues.varied("kick", 3) == "kick", "a clip with variations takes turns with them")
+	for clip in cues.look["variations"]:
+		for other in cues.look["variations"][clip]:
+			_expect(figure.body.has(other) and is_equal_approx(figure.body.lengths[other], figure.body.lengths[clip]), "%s lasts as long as %s" % [other, clip])
 	for view in [calm, calm.merged({"affect": {"joy": 0.3, "sadness": 0.2}}, true)]:
 		var weights: Dictionary = cues.mood(view)
 		_expect(is_equal_approx(weights.neutral + weights.happy + weights.low, 1.0), "mood weights sum to 1")
@@ -152,8 +159,12 @@ func _an_unknown_act_still_shows(figure) -> void:
 func _holders_follow_the_body(figure) -> void:
 	var view := {"seconds": 3.0, "affect": {}, "needs": {}, "things": {}, "doing": {}, "moment": {}, "events": []}
 	figure.cue(view, view, 0.0)
+	# Some variations bring a hand across to the other side.
+	var variations: Dictionary = figure.cues.look["variations"]
+	figure.cues.look["variations"] = {}
 	for step in 60:
 		figure.show_as(&"stand", Vector2.ZERO, 0.0, 0.05)
+	figure.cues.look["variations"] = variations
 	_expect(figure.head_top.position.y > 1.6 and figure.head_top.position.y < 1.9, "head_top is on his head: %s" % figure.head_top.position)
 	_expect(figure.hands[0].position.x < 0.0 and figure.hands[1].position.x > 0.0, "the first hand is his right")
 	var standing: float = figure.head_top.position.y

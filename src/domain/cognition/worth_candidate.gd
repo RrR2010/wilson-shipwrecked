@@ -19,6 +19,8 @@ var reasons: Array
 var goals: Array[StringName] = []
 ## Activity steps to commit with the intention.
 var steps: Array = []
+## An act on a thing that does not look made for it: done for the fun of it.
+var odd := false
 ## Ordinary intention for the commit coordinator; threats never reach worth.
 var scope: int = DecisionCandidate.Scope.INTENTIONAL
 ## The last composed key and the bindings key it was made from.

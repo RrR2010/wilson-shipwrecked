@@ -250,6 +250,8 @@ func _rule_problem(rule) -> String:
 	if received.channel == StimulusDefinition.AREA:
 		return "nothing carries a stimulus of channel %s yet" % received.channel
 	var lasting: bool = received.unit == StimulusDefinition.PER_SECOND
+	if lasting and (not rule.wilson.is_empty() or rule.chance < 1.0 or rule.rare != null):
+		return "%s lasts, so nobody feels it and nothing is drawn" % received.id
 	if lasting and rule.against != &"":
 		return "compare measures a blow, and %s lasts" % received.id
 	var found := _band_problem(rule.state)

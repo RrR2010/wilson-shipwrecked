@@ -12,6 +12,10 @@ const SLOW_GROUPS := 10
 var turn := 0
 ## First to arrive first: [{stimulus, strength, source: ref or null, target: ref}].
 var _waiting: Array = []
+## When each rare result last came about, and any that cost him something, in seconds
+## lived (RareLuck).
+var came: Dictionary = {}
+var costly_at = null
 ## Group -> {elapsed: seconds, doses: {stimulus id: strength times seconds}}.
 var _owed: Array = []
 
@@ -47,7 +51,7 @@ func take_time(group_index: int) -> Dictionary:
 
 
 func snapshot_entries() -> Dictionary:
-	return {"turn": turn, "waiting": _waiting.duplicate(), "owed": _owed.duplicate(true)}
+	return {"turn": turn, "waiting": _waiting.duplicate(), "owed": _owed.duplicate(true), "came": came.duplicate(), "costly_at": costly_at}
 
 
 ## Only for a restore; `owed` holds a record per group, or none at all.

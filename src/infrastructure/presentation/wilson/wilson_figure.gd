@@ -37,6 +37,10 @@ var _gait := 0.0
 var _clock := 0.0
 ## Seconds of the movement shown that is timed here and not by the simulation.
 var _since := 0.0
+## Plays of clips so far, which choose among the variations.
+var _plays := 0
+var _last_elapsed := 0.0
+var _last_key := ""
 var _mood := {"neutral": 1.0, "happy": 0.0, "low": 0.0}
 var _face: Dictionary = {}
 var _from: Dictionary = {}
@@ -109,6 +113,11 @@ func show_as(pose: StringName, heading: Vector2, speed: float, delta: float) -> 
 		playing = now.key
 		if now.has("fresh"):
 			_since = 0.0
+	# The same act begun again counts as another play of its clip.
+	if now.get("elapsed", 0.0) < _last_elapsed or now.key != _last_key:
+		_plays += 1
+	_last_elapsed = now.get("elapsed", 0.0)
+	_last_key = now.key
 	parts = _parts(now, speed, delta)
 	_fade = minf(1.0, _fade + delta / float(cues.look["fade_seconds"]))
 	_pose = body.sample(parts)
@@ -140,10 +149,11 @@ func _choose(pose: StringName, speed: float, delta: float, act: Dictionary) -> D
 	var moment: Dictionary = _standing.get("moment", {})
 	var reaction = look["moments"].get(moment.get("kind", ""))
 	for event in _standing.get("events", []):
-		if event.own and look["events"].has(event.event) and _standing.seconds != _event_seconds:
+		if (event.own or event.get("upon_him", false)) and look["events"].has(event.event) and _standing.seconds != _event_seconds:
 			_event_seconds = _standing.seconds
-			_tail = {"key": "event:%s:%s" % [event.event, _event_seconds], "entry": look["events"][event.event], "elapsed": 0.0, "duration": 0.0, "commit": 0.0}
-	if reaction != null:
+			_tail = {"key": "event:%s:%s" % [event.event, _event_seconds], "entry": look["events"][event.event], "elapsed": 0.0, "duration": 0.0, "commit": 0.0, "first": true}
+	# What befell him is seen before what he makes of it.
+	if reaction != null and not _tail.get("first", false):
 		var key := "moment:%s:%s" % [moment.kind, moment.get("target", "")]
 		var elapsed := _since if playing == key else 0.0
 		return {"key": key, "entry": reaction, "elapsed": elapsed, "duration": 0.0, "fresh": true}
@@ -153,6 +163,8 @@ func _choose(pose: StringName, speed: float, delta: float, act: Dictionary) -> D
 		if _tail.elapsed < whole:
 			return _tail
 		_tail = {}
+		if reaction != null:
+			return _choose(pose, speed, 0.0, act)
 	var posed = look["poses"].get(String(pose))
 	if posed != null:
 		var key := "pose:%s" % pose
@@ -182,11 +194,12 @@ func _parts(now: Dictionary, speed: float, delta: float) -> Array:
 		return clips.map(func(clip): return [clip[0], cycle * body.lengths[clip[0]], clip[1]])
 	if now.has("entry"):
 		var found: Array = Cues.clip_at(now.entry, body.lengths, now.elapsed, now.get("duration", 0.0), now.get("commit", 0.0))
-		return [[found[0], found[1], 1.0]]
+		return [[cues.varied(found[0], _plays + found[2]), found[1], 1.0]]
 	var result: Array = []
 	for name in _mood:
 		var clip: String = look["idle"][name]
-		result.append([clip, fposmod(_clock, body.lengths[clip]), _mood[name]])
+		var length: float = body.lengths[clip]
+		result.append([cues.varied(clip, int(_clock / length)), fposmod(_clock, length), _mood[name]])
 	return result
 
 

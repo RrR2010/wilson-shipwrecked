@@ -15,6 +15,8 @@ var _property_values
 var _run_random
 var _transformations
 var _assemblies
+## RareLuck, or null where nothing rare happens.
+var luck = null
 
 
 func _init(predicate_evaluator, property_values, run_random, transformations = null, assemblies = null) -> void:
@@ -44,6 +46,11 @@ func select(outcomes: Array, bindings, execution_id: StringName):
 			# Decision number 0 precedes the first decision, so these keys are the run's own.
 			var draw := RunRandomState.keyed_unit(_run_random.run_seed, 0, "outcome|%s|%d" % [String(execution_id), index])
 			if draw >= outcome.odds.chance(bindings, _property_values):
+				continue
+		if outcome.rare != null:
+			var lost = bindings.get_subject(&"target") if bindings.has(&"target") else null
+			if luck == null or RunRandomState.keyed_unit(_run_random.run_seed, 0, "rare|%s|%d" % [String(execution_id), index]) \
+					>= luck.chance(outcome.id, outcome.rare, bindings, lost):
 				continue
 		return outcome
 	assert(false, "Outcome list must end with a fallback")

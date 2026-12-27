@@ -13,6 +13,9 @@ const AgendaPolicy = preload("res://src/domain/cognition/agenda_policy.gd")
 const AgendaWant = preload("res://src/domain/cognition/agenda_want.gd")
 const LineOfThought = preload("res://src/domain/cognition/line_of_thought.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const FirstEncounter = preload("res://src/domain/cognition/first_encounter.gd")
+const OfferLimits = preload("res://src/domain/cognition/offer_limits.gd")
+const Planner = preload("res://src/domain/cognition/activity_planner.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 
 var _core = Core.new()
@@ -31,6 +34,7 @@ var _content
 var _attention = null
 var _beliefs
 var _self_state
+var _planner = null
 var _steadiness := 0.5
 ## CoverKnowledge, or null: weather weighs on the offers.
 var cover = null
@@ -59,6 +63,8 @@ func follow_thoughts(attention, beliefs, self_state, steadiness: float) -> void:
 	_beliefs = beliefs
 	_self_state = self_state
 	_steadiness = steadiness
+	if self_state != null:
+		_planner = Planner.new(_content, beliefs, self_state)
 
 
 ## What going on with his subject adds to these offers.
@@ -86,7 +92,22 @@ func _boredom_urgency() -> float:
 	return result
 
 
-func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
+## Without what does not occur to him; the activity under way is not asked again.
+func _occurring(candidates: Array, current) -> Array:
+	if _attention == null or _planner == null or _content.movement == null:
+		return candidates
+	var needs := {}
+	for need_id in _drives.need_ids():
+		needs[need_id] = _drives.value(need_id)
+	var running: String = "" if current == null else "%s|%s" % [current.intention_id.sort_key(), current.bindings.stable_key()]
+	var met := func(place): return _attention.has_met("place|" + String(place.key()))
+	return candidates.filter(func(candidate):
+		return candidate.stable_key() == running or OfferLimits.keeps(
+			candidate, _planner.longest_leg(candidate.bindings, candidate.steps), _content.movement.walk, needs, _attention.trail(), met))
+
+
+func resolve(all_candidates: Array, current = null) -> DecisionSelectionResult:
+	var candidates := _occurring(all_candidates, current)
 	var mind = _mind()
 	var change = AgendaChange.new()
 	var wants: Array = [] if _agenda == null else _agenda.wants()
@@ -108,6 +129,8 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 			change.refused[candidate.stable_key()] = true
 	var own_offers: Array = candidates + AgendaPolicy.reminders(kept, offered)
 	var offers: Array = own_offers + _thread(candidates) + ([] if cover == null else cover.offers(candidates))
+	if _attention != null and _attention.encounter != null and _content != null:
+		offers.append_array(FirstEncounter.offers(candidates, _attention.encounter, _attention.encounter_stage, _content))
 	var left_recently := AgendaPolicy.just_left(kept, offered)
 
 	if current == null:

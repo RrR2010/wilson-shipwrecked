@@ -745,6 +745,11 @@ Immediate threat is a separate regime with no worth scoring or draw, not an infi
 - **Leisure.** Acts marked `leisure` and a stroll to somewhere he remembers are candidates of ordinary rank. Their worth grows with the time since the last and falls to nothing as any need presses.
 - **Purpose** (`Purpose.of`) is derived from the strongest reason other than the line of thought. It is for the balloon and the trail, and decides nothing.
 
+- **The look at how it ended** is earned: in full by a first try or a result he never saw, half when he had guessed it, by surprise otherwise. What went as it always does earns none and he goes straight on.
+- **What does not occur to him** (`OfferLimits`, applied before the draw): a long walk without a reason (a body need of some strength, a work, something to get away from, a place he never saw), and the same act on the same things again right after a time that showed nothing new. A body need and a work are exempt from the second.
+- **Acts** declare a `group` (senses, hit, handle, posture, voice, making), may be `quiet` (no answer from the thing is expected), and may say what they fit by `looks_fit`. On a thing that does not look fit an act is **odd**: it needs curiosity or boredom, ranks as a similar try, never interrupts, and at least nine other activities come between two.
+- **First encounter** (`FirstEncounter`). Near something of a kind he has not faced, the weighted share of its characteristics he never met decides: a little new, nothing; half new, he stops and looks (`notice`); nearly all new, it also stays on his mind for a while, and acts on it gain a bounded `Term.THREAD` reason, those of his senses first, then any one try. A pressing need or a threat ends it. What he sees from afar waits until he is near.
+
 # 14. Projects
 
 ```text
@@ -964,6 +969,13 @@ Content declares rules under `growth` (#151). While a host qualifies, progress a
 - **Mishaps.** An event declared `mishap` ends an own act badly. What else changed in that step is not something he was after, so it raises neither pride nor discovery and the row of tries goes on.
 - **A blow** is an ordinary event (`knocks` in content) with the one hit as `target` and the thing as `source`. Its force is weight (at most 1) × hardness. `BodyWeakeningService.apply_blows` takes the vitality. A blow brought on by his own act is part of that act's harm, so the act teaches it; one out of nowhere is suffered.
 - **`WorldEvent.details`** (material, form, size, `onto`, and `force` for a blow) describe such an event for sound and picture. The mind never reads them.
+
+---
+
+- **What a rule does to him.** Next to its effects on the thing a rule may list `wilson`: body effects (`hurt`, `sicken`, `taste`, `wet`, `throw_down`, `startle`, `soothe`, `need`) that reach whoever did the act. `throw_down` cuts the act short. The World says what his body took; `FeltEquation` alone turns it into feelings, with how much it surprised him, his state and who did it, from the `feelings` table of the content.
+- **Stimuli an act sends.** Besides blows: `taste`, `sniff`, `touch`, `slap`, `load` (his weight on it), `worn` (it on him) and `recoil` (the tool in his hand). An act with several stimuli gets several answers; which act it was no rule asks.
+- **Rare results.** A rule or an outcome may be `rare` instead of having a `chance`: a base, a raised one while its cause holds (a blow far beyond what the thing bears, the weaker tool, something hanging, something behind, a state), at most 0.25. `RareLuck` lets each kind come once a day and one costly one a day, and none that costs a thing he has no other of nearby, or while his body is in need. The event carries `rare_id`; the mind does not read it.
+- **The page.** `InteractionMatrix` works out from loaded content, with these same rules, what each act does to each thing, and flags what is missing; `tools/content/interaction_matrix.gd` writes it as a page. The count of each flag may only shrink (`tests/architecture/interaction_flags.json`).
 
 ---
 

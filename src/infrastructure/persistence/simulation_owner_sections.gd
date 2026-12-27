@@ -651,8 +651,11 @@ static func _decode_suspicions(snapshot: Dictionary, definition, codec, context:
 
 static func _capture_stimuli(store, codec) -> Dictionary:
 	var held: Dictionary = store.snapshot_entries()
+	var came := {}
+	for id in held["came"]:
+		came[String(id)] = held["came"][id]
 	return {"stimuli": {
-		"turn": held["turn"],
+		"turn": held["turn"], "came": came, "costly_at": held["costly_at"],
 		"waiting": held["waiting"].map(func(entry): return {
 			"stimulus": String(entry.stimulus), "strength": entry.strength,
 			"source": null if entry.source == null else codec.encode(entry.source), "target": codec.encode(entry.target),
@@ -669,8 +672,11 @@ static func _capture_stimuli(store, codec) -> Dictionary:
 static func _decode_stimuli(snapshot: Dictionary, definition, codec, _context: Dictionary) -> void:
 	assert(snapshot.get("stimuli") is Dictionary, "Snapshot missing stimuli")
 	var held: Dictionary = snapshot["stimuli"]
+	var came := {}
+	for id in held["came"]:
+		came[StringName(id)] = float(held["came"][id])
 	definition.stimuli = {
-		"turn": int(held["turn"]),
+		"turn": int(held["turn"]), "came": came, "costly_at": null if held["costly_at"] == null else float(held["costly_at"]),
 		"waiting": held["waiting"].map(func(entry): return {
 			"stimulus": StringName(entry["stimulus"]), "strength": float(entry["strength"]),
 			"source": null if entry["source"] == null else codec.decode(entry["source"]), "target": codec.decode(entry["target"]),
@@ -707,10 +713,12 @@ static func _capture_attention(store, codec) -> Dictionary:
 		}),
 		"trail": held.trail.map(func(done): return {
 			"action": String(done.action), "subjects": done.subjects.map(func(subject): return codec.encode(subject)),
-			"kinds": done.kinds.map(func(kind): return String(kind)), "purpose": done.purpose, "age": done.age,
+			"kinds": done.kinds.map(func(kind): return String(kind)), "purpose": done.purpose, "regard": done.regard, "age": done.age,
 		}),
-		"tries": held.tries, "seen": held.seen, "leisure_age": held.leisure_age,
+		"tries": held.tries, "seen": held.seen, "leisure_age": held.leisure_age, "regard": held.regard, "odd": held.odd, "since_odd": held.since_odd,
 		"watching": null if held.watching == null else codec.encode(held.watching), "intent": held.intent,
+		"strange": held.strange.map(func(subject): return codec.encode(subject)), "encounter": null if held.encounter == null else codec.encode(held.encounter),
+		"encounter_stage": held.encounter_stage, "encounter_age": held.encounter_age,
 	}
 	# Only content that says how boredom behaves writes these.
 	if held.stay_seconds > 0.0 or held.stay_at != null or not held.met.is_empty():
@@ -727,12 +735,17 @@ static func _decode_attention(snapshot: Dictionary, definition, codec, _context:
 		}),
 		"trail": record["trail"].map(func(done): return {
 			"action": StringName(done["action"]), "subjects": done["subjects"].map(func(subject): return codec.decode(subject)),
-			"kinds": done["kinds"].map(func(kind): return StringName(kind)), "purpose": String(done["purpose"]), "age": float(done["age"]),
+			"kinds": done["kinds"].map(func(kind): return StringName(kind)), "purpose": String(done["purpose"]), "regard": float(done["regard"]), "age": float(done["age"]),
 		}),
 		"tries": record["tries"].map(func(held): return [String(held[0]), int(held[1]), float(held[2])]),
 		"seen": record["seen"].map(func(pair): return [String(pair[0]), int(pair[1])]),
 		"leisure_age": float(record["leisure_age"]),
+		"regard": float(record["regard"]),
+		"odd": bool(record["odd"]), "since_odd": int(record["since_odd"]),
 		"watching": null if record["watching"] == null else codec.decode(record["watching"]),
+		"strange": record["strange"].map(func(subject): return codec.decode(subject)),
+		"encounter": null if record["encounter"] == null else codec.decode(record["encounter"]),
+		"encounter_stage": int(record["encounter_stage"]), "encounter_age": float(record["encounter_age"]),
 		"intent": {"of": String(record["intent"]["of"]), "purpose": String(record["intent"]["purpose"])},
 		"stay_at": _read_point(record.get("stay_at")), "stay_seconds": float(record.get("stay_seconds", 0.0)),
 		"place": String(record.get("place", "")), "met": record.get("met", []).map(func(pair): return [String(pair[0]), int(pair[1])]),

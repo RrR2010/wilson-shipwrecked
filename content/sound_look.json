@@ -25,6 +25,7 @@
 		"felt_sick": [{"groups": ["voice_frustrated_short"], "voice": true, "delay": 0.8}],
 		"came_down": [{"groups": ["fall_rustle"]}, {"groups": ["hit_$material", "hit_$family", "$hit"], "delay": "fall"}],
 		"split_open": [{"groups": ["split_$material", "hit_$material", "hit_$family", "$hit"]}],
+		"burst_open": [{"groups": ["split_$material", "hit_$material", "hit_$family", "$hit"], "db": 3.0}],
 		"struck": [{"groups": ["hit_$material", "hit_$family", "$hit"]}],
 		"struck_hard": [{"groups": ["hit_$material", "hit_$family", "$hit"], "db": 3.0}, {"groups": ["voice_effort_short"], "voice": true, "chance": 0.6}],
 		"attempt_missed": [{"groups": ["hit_$material", "$hit"], "db": -6.0}],
@@ -58,6 +59,9 @@
 		"pride": {"groups": ["voice_joy_short"], "long": ["voice_joy_aloud"]},
 		"pain": {"groups": ["voice_surprise_short"], "long": ["voice_frustrated_aloud"]},
 		"sickness": {"groups": ["voice_disgust_short", "voice_frustrated_short"]},
+		"disgust": {"groups": ["voice_disgust_short", "voice_frustrated_short"]},
+		"amusement": {"groups": ["voice_joy_short"], "long": ["voice_joy_aloud"]},
+		"relief": {"groups": ["voice_satisfied_short"], "long": ["voice_satisfied_aloud"]},
 		"embarrassment": {"groups": ["voice_sad_short"]}
 	},
 	"weight": {"long_from": 0.75, "first_from": 0.55, "long_gap": 30.0},
@@ -66,7 +70,7 @@
 	"voice_gap": 4.5,
 	"thinking_aloud": {"groups": ["voice_neutral_short", "voice_curious_short"], "chance": 0.5, "gap": 240.0},
 	"quiet": {
-		"moments": ["look", "look_around", "watch"],
+		"moments": ["look", "look_around", "notice", "watch"],
 		"acts": ["look_at_sea", "look_at_sky", "admire", "gaze_at", "look_closer", "look_into"],
 		"groups": ["voice_neutral_short", "voice_curious_short"],
 		"chance": 0.6, "gap": 30.0, "db": -9.0

@@ -21,6 +21,7 @@ const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
 const ActionResolutionDefinition = preload("res://src/domain/actions/action_resolution_definition.gd")
 const ActionOutcomeDefinition = preload("res://src/domain/actions/action_outcome_definition.gd")
 const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
+const RareChance = preload("res://src/domain/composition/rare_chance.gd")
 const ActionOdds = preload("res://src/domain/actions/action_odds.gd")
 const AssemblyDefinition = preload("res://src/domain/physical/assembly_definition.gd")
 const AssemblySlotDefinition = preload("res://src/domain/physical/assembly_slot_definition.gd")
@@ -46,6 +47,7 @@ const GrowthDefinition = preload("res://src/domain/world/growth_definition.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
+const FeelingDefinition = preload("res://src/domain/content/feeling_definition.gd")
 const KnockDefinition = preload("res://src/domain/content/knock_definition.gd")
 const AttentionDefinition = preload("res://src/domain/content/attention_definition.gd")
 const BoredomDefinition = preload("res://src/domain/content/boredom_definition.gd")
@@ -91,7 +93,7 @@ const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
 	"actions", "actors", "assemblies", "attention", "boredom", "composition", "day", "dynamic_processes", "emotions",
-	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "knocks", "materials", "movement",
+	"entities", "environmental_responses", "events", "exposures", "feelings", "growth", "hands", "knocks", "materials", "movement",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
 	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
@@ -235,6 +237,14 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	if not result.ok: return result
 	result = _load_emotions(pack.get("emotions", []), registry)
 	if not result.ok: return result
+	if pack.has("feelings"):
+		var problem: String = FeelingDefinition.problem(pack["feelings"])
+		if problem != "":
+			return _shape_failure(problem)
+		registry.feelings = FeelingDefinition.new(pack["feelings"])
+		for id in registry.feelings.emotions.keys() + registry.feelings.pleasant.keys():
+			if registry.get_emotion_definition(id) == null:
+				return _shape_failure("feelings names an unknown emotion: %s" % id)
 	result = _load_weakenings(pack.get("weakenings", []), registry)
 	if not result.ok: return result
 	result = _load_exposures(pack.get("exposures", []), registry)
@@ -1156,6 +1166,9 @@ func _load_need_reliefs(records, registry) -> MutationResult:
 			StringName(record.get("role", "target"))
 		)
 		definition.per_second = float(record.get("per_second", 0.0))
+		var where_present = _flag(record, "where_present")
+		if not where_present.ok: return where_present
+		definition.where_present = where_present.value
 		var result = registry.register_need_relief_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_need_reliefs_loaded")
@@ -1479,6 +1492,17 @@ func _load_actions(records, registry) -> MutationResult:
 		var asleep_result = _flag(record, "asleep")
 		if not asleep_result.ok: return asleep_result
 		definition.asleep = asleep_result.value
+		var quiet_result = _flag(record, "quiet")
+		if not quiet_result.ok: return quiet_result
+		definition.quiet = quiet_result.value
+		if record.has("group"):
+			if not (record["group"] is String) or not ActionDefinition.GROUPS.has(StringName(record["group"])):
+				return _shape_failure("action group must be one of %s" % [ActionDefinition.GROUPS])
+			definition.group = StringName(record["group"])
+		if record.has("looks_fit"):
+			var fit_result = _parse_predicate(record["looks_fit"])
+			if not fit_result.ok: return fit_result
+			definition.looks_fit = fit_result.value
 		var daylight = record.get("daylight", {})
 		if not (daylight is Dictionary) or not daylight.values().all(func(factor): return _is_number(factor) and float(factor) >= 0.0 and float(factor) <= 4.0):
 			return _shape_failure("action daylight maps a phase of the day to a factor within [0,4]")
@@ -1548,7 +1572,7 @@ func _parse_effects(records) -> MutationResult:
 	return MutationResult.success(&"effects_parsed", effects)
 
 
-## An ordered list whose last entry has neither "when" nor "odds"; every earlier
+## An ordered list whose last entry has none of "when", "odds" and "rare"; every earlier
 ## entry has at least one, so none is unreachable.
 func _parse_outcomes(records) -> MutationResult:
 	if not (records is Array) or records.is_empty():
@@ -1563,8 +1587,8 @@ func _parse_outcomes(records) -> MutationResult:
 			return MutationResult.failure(&"duplicate_outcome", [String(record["id"])])
 		seen[String(record["id"])] = true
 		var is_last: bool = index == records.size() - 1
-		if (not record.has("when") and not record.has("odds")) != is_last:
-			return MutationResult.failure(&"missing_fallback_outcome", ["Exactly the last outcome must have neither when nor odds"])
+		if (not record.has("when") and not record.has("odds") and not record.has("rare")) != is_last:
+			return MutationResult.failure(&"missing_fallback_outcome", ["Exactly the last outcome must have neither when nor odds nor rare"])
 		var condition = null
 		if record.has("when"):
 			var predicate_result = _parse_predicate(record["when"])
@@ -1575,12 +1599,17 @@ func _parse_outcomes(records) -> MutationResult:
 			var odds_result = _parse_odds(record["odds"])
 			if not odds_result.ok: return odds_result
 			odds = odds_result.value
+		if record.has("rare"):
+			var unlikely := RareChance.problem(record["rare"])
+			if unlikely != "": return _shape_failure(unlikely)
 		var effects_result = _parse_effects(record.get("effects", []))
 		if not effects_result.ok: return effects_result
 		outcomes.append(ActionOutcomeDefinition.new(
 			StringName(record["id"]), effects_result.value,
 			DomainId.event_definition(StringName(record["event"])), condition, odds
 		))
+		if record.has("rare"):
+			outcomes[-1].rare = RareChance.new(record["rare"])
 	return MutationResult.success(&"outcomes_parsed", outcomes)
 
 

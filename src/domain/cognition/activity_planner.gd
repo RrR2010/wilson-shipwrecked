@@ -114,10 +114,20 @@ func own_point():
 ## Metres the steps walk him, over where he remembers each thing; 0 without points
 ## and INF when he remembers no point for one.
 func walk_distance(bindings, steps: Array) -> float:
+	return legs(bindings, steps).reduce(func(total, leg): return total + leg, 0.0)
+
+
+## The longest he walks without stopping for anything.
+func longest_leg(bindings, steps: Array) -> float:
+	return legs(bindings, steps).reduce(func(most, leg): return maxf(most, leg), 0.0)
+
+
+## Metres of each walk between the steps, INF to where he remembers no point for.
+func legs(bindings, steps: Array) -> Array:
 	var from = own_point()
+	var result: Array = []
 	if from == null:
-		return 0.0
-	var total := 0.0
+		return result
 	for step in steps:
 		if step.role_name == &"" or (step.kind == ActivityStep.Kind.ACT and _from_afar(step.resolution_id)):
 			continue
@@ -126,10 +136,10 @@ func walk_distance(bindings, steps: Array) -> float:
 			continue
 		var entry = _beliefs.location_entry(subject)
 		if entry == null or entry.point == null:
-			return INF
-		total += from.distance_to(entry.point)
+			return [INF]
+		result.append(from.distance_to(entry.point))
 		from = entry.point
-	return total
+	return result
 
 
 func _from_afar(resolution_id: StringName) -> bool:

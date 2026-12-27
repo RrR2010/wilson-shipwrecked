@@ -42,12 +42,15 @@
 		"admire": "look",
 		"watch": "wait",
 		"look_around": "look",
+		"notice": "find_out",
 		"store": "store",
 		"set_in": "store",
 		"set_down": "store",
 		"open": "open",
 		"strike": "break",
 		"tap": "tap",
+		"slam": "break",
+		"sniff": "find_out",
 		"chop": "cut",
 		"drink": "drink",
 		"eat": "eat",
@@ -121,7 +124,7 @@
 		"pride": "joy",
 		"pain": "hurt",
 		"sickness": "hurt",
-		"embarrassment": "broken"
+		"embarrassment": "broken", "disgust": "hurt", "amusement": "joy", "relief": "serenity"
 	},
 	"happened": {
 		"hurt": "hurt"

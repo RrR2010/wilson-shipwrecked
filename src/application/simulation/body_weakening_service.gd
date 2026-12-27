@@ -7,6 +7,7 @@ extends RefCounted
 
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
+const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 
 ## Calibration starts.
@@ -52,6 +53,16 @@ func apply_blows(events: Array) -> Dictionary:
 		_body.weaken(minf(_knocks.most, _knocks.harm * float(event.details.get("force", 0.0))), VITALITY_FLOOR)
 		result[event.execution_id] = before - _body.vitality
 	return result
+
+
+## Hurts and sickness an interaction rule did to him. Returns the vitality they took.
+func apply_felt(felt: Array) -> float:
+	var before: float = _body.vitality
+	for one in felt:
+		var harm := BodyEffect.harm(one)
+		if harm > 0.0:
+			_body.weaken(harm, VITALITY_FLOOR)
+	return before - _body.vitality
 
 
 func advance(elapsed: float) -> void:

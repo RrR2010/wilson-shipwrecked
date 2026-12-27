@@ -13,8 +13,10 @@ const ReconsiderationGate = preload("res://src/application/simulation/reconsider
 const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const Purpose = preload("res://src/domain/cognition/purpose.gd")
+const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const Emotion = preload("res://src/domain/content/emotion_definition.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
+const FirstEncounter = preload("res://src/domain/cognition/first_encounter.gd")
 
 ## A feeling weaker than this does not show.
 const SHOWS_FROM := 0.3
@@ -24,6 +26,8 @@ const STOPS_FROM := 0.45
 const FRESH_SECONDS := 2.5
 ## What hurt or frightened him does not hold him where he is.
 const ALARM_SHARE := 0.35
+## What comes over him before anything he makes of it, the first of them last.
+const FELT_FIRST: Array[StringName] = [Emotion.HURT, Emotion.UNEXPECTED_CHANGE]
 ## A second feeling about the same moment takes this share of its time.
 const SECOND_SHARE := 0.6
 ## What he has seen happen this often no longer stops him on his way.
@@ -31,6 +35,14 @@ const WATCHED_BEFORE := 3
 ## A body that presses this hard leaves him this share of the time for it.
 const PRESSED_FROM := 0.7
 const PRESSED_SHARE := 0.5
+## A result he knew of earns a look from this surprise on, in full at 1.
+const SURPRISED_FROM := 0.5
+## A result he had counted on this much earns half a look the first time.
+const GOOD_GUESS := 0.5
+## A look shorter than this is no look at all.
+const SHORTEST_LOOK := 0.4
+## He stops for a new thing within this share of what counts as nearby.
+const NEAR_SHARE := 0.6
 
 var _store
 var _happenings
@@ -41,13 +53,18 @@ var _drives
 var _traits
 var _executor
 var _emotions
+## Where he is, and what a thing is like to him; without them nothing strikes him as new.
+var _self_state
+var _likeness
 
 
+## The new thing he comes upon in this step, until its moments are given.
+var _facing = null
 ## The get-up owed by the activity that just ended, until this step's moments are given.
 var _rise: Dictionary = {}
 
 
-func _init(store, happenings, content, intentions, beliefs, drives, traits, executor, emotions) -> void:
+func _init(store, happenings, content, intentions, beliefs, drives, traits, executor, emotions, self_state = null, likeness = null) -> void:
 	assert(store != null and happenings != null and content != null, "AttentionService requires its owners and content")
 	assert(content.attention != null, "AttentionService requires the content's pace")
 	_store = store
@@ -59,6 +76,8 @@ func _init(store, happenings, content, intentions, beliefs, drives, traits, exec
 	_traits = traits
 	_executor = executor
 	_emotions = emotions
+	_self_state = self_state
+	_likeness = likeness
 
 
 ## Time passes for all of it, before anything else in the step.
@@ -87,7 +106,69 @@ func notice(perception) -> bool:
 		if _happenings.left(subject) > 0.0:
 			_store.watching = subject
 			result = result or _store.seen(seen_key(observed.event_type.value, believed.kind_of(subject))) <= WATCHED_BEFORE
-	return result
+	return _comes_upon(perception) or result
+
+
+## Whether he is now near something unlike what he knows and free to stop for it. What
+## he sees from afar waits until he passes by. A body that presses hard cuts it all.
+func _comes_upon(perception) -> bool:
+	if _self_state == null or _likeness == null:
+		return false
+	var believed = null
+	for evidence in perception.evidence:
+		var subject = evidence.claim.subject
+		if subject.kind != RuntimeWorldRef.Kind.ENTITY:
+			continue
+		if believed == null:
+			believed = BelievedWorld.of(_beliefs)
+		var kind: StringName = believed.kind_of(subject)
+		if kind != &"" and not _store.has_met("faced|%s" % kind):
+			_store.see_strange(subject)
+	if _pressed():
+		_store.encounter = null
+		return false
+	if _store.strange.is_empty() or holds() or _executor.is_acting() or _store.encounter_age < AttentionStore.ENCOUNTER_APART:
+		return false
+	var here = _self_state.point()
+	for subject in _store.strange.duplicate():
+		var where = _beliefs.location_entry(subject)
+		if here == null or where == null or where.point == null or here.distance_to(where.point) > _content.attention.nearby_metres * NEAR_SHARE:
+			continue
+		_store.strange.erase(subject)
+		believed = BelievedWorld.of(_beliefs)
+		if _store.meet("faced|%s" % believed.kind_of(subject)) > 0:
+			continue
+		var traits: Dictionary = FirstEncounter.traits_of(_likeness.signature(subject, believed))
+		var strangeness: float = FirstEncounter.strangeness(traits, _store.has_met)
+		for name in traits:
+			_store.meet(name)
+		if strangeness < FirstEncounter.STOPS_FROM:
+			continue
+		_store.come_upon(subject if strangeness > FirstEncounter.TRIES_FROM else null)
+		_facing = subject
+		return true
+	return false
+
+
+## What this step's tries showed him, kept until the activity ends: how much of a look
+## at it he owes. `recorded` are the step's ExperienceRecorder entries.
+func learned(recorded: Array) -> void:
+	for entry in recorded:
+		if entry["lesson"].origin != Lesson.SUFFERED:
+			_store.regard = maxf(_store.regard, regard_of(entry))
+
+
+## A first try and a result never seen before are taken in; what went as it always
+## does is not, and he goes straight on.
+static func regard_of(entry: Dictionary) -> float:
+	var lesson = entry["lesson"]
+	if entry["times"] == 1 and entry["failures"] == 0:
+		var guessed: bool = lesson.effects.any(func(effect): return effect["occurred"] and effect["expected"] >= GOOD_GUESS)
+		return 0.5 if guessed else 1.0
+	if entry["new"]:
+		return 1.0
+	# Surprise wears off with a result that keeps coming.
+	return clampf((absf(lesson.surprise()) - SURPRISED_FROM) / (1.0 - SURPRISED_FROM), 0.0, 1.0) * entry["fresh"]
 
 
 static func seen_key(event: StringName, kind: StringName) -> String:
@@ -111,7 +192,12 @@ func activity_ended(intention) -> void:
 	var purpose: String = _store.intent.purpose if _store.intent.of == key else ""
 	if _content.movement != null:
 		_rise = _content.movement.rise_after(intention.intention_id.value)
-	_store.remember_done(intention.intention_id.value, subjects, kinds, purpose)
+	_store.remember_done(intention.intention_id.value, subjects, kinds, purpose, _store.regard)
+	if _store.encounter != null and subjects.any(func(subject): return subject.equals(_store.encounter)):
+		# One act of his senses, then one real try.
+		if _store.encounter_stage == FirstEncounter.Stage.TRY:
+			_store.encounter = null
+		_store.encounter_stage = FirstEncounter.Stage.TRY
 	if purpose == Purpose.LEISURE:
 		_store.leisure_age = 0.0
 
@@ -137,6 +223,9 @@ func took_up(record) -> void:
 	var key := "%s|%s" % [current.intention_id.sort_key(), current.bindings.stable_key()]
 	var entry = record.entry(record.winner.stable_key())
 	if entry != null and record.winner.stable_key() == key:
+		if _store.intent.of != key:
+			_store.regard = 0.0
+			_store.take_up(entry.candidate.odd)
 		_store.intent = {"of": key, "purpose": Purpose.of(entry.reasons)}
 
 
@@ -147,6 +236,8 @@ func took_up(record) -> void:
 func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived: bool, noticed: bool) -> Array:
 	if triggers.has(ReconsiderationGate.Trigger.THREAT):
 		_store.drop_moments()
+		_store.encounter = null
+		_facing = null
 		return triggers
 	var moved: bool = raised.any(func(state): return state.appraisal != Emotion.REMINDED and state.intensity() >= STOPS_FROM)
 	if holds():
@@ -163,6 +254,7 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 			after.push_front({"kind": StringName(_rise["moment"]), "left": float(_rise["seconds"]), "subject": null})
 			_rise = {}
 		_store.give(after)
+		_store.regard = 0.0
 	elif (moved or noticed) and not _executor.is_acting():
 		_store.give(_moments_for(false))
 		if holds():
@@ -171,7 +263,7 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 
 
 ## Watching what is still going on, then what he feels about it, or one look at how
-## it ended.
+## it ended, as far as that showed him anything.
 func _moments_for(arrived: bool) -> Array:
 	var result: Array = []
 	if _store.watching != null:
@@ -184,21 +276,24 @@ func _moments_for(arrived: bool) -> Array:
 	var felt: Array = _emotions.active().filter(func(state):
 		return state.appraisal != Emotion.REMINDED and state.age <= FRESH_SECONDS and state.intensity() >= SHOWS_FROM)
 	felt.sort_custom(func(a, b):
-		# He starts before he knows what he makes of it.
-		if (a.appraisal == Emotion.UNEXPECTED_CHANGE) != (b.appraisal == Emotion.UNEXPECTED_CHANGE):
-			return a.appraisal == Emotion.UNEXPECTED_CHANGE
+		# He starts, and it hurts, before he knows what he makes of it.
+		if FELT_FIRST.find(a.appraisal) != FELT_FIRST.find(b.appraisal):
+			return FELT_FIRST.find(a.appraisal) > FELT_FIRST.find(b.appraisal)
 		return a.key() < b.key() if a.intensity() == b.intensity() else a.intensity() > b.intensity())
 	var share := 1.0
 	for state in felt.slice(0, 2):
 		var seconds: float = (numbers.look_seconds + numbers.reaction_seconds * state.intensity()) * pace * urgent * share
 		result.append({"kind": state.emotion, "left": seconds * (ALARM_SHARE if state.harm > 0.0 else 1.0), "subject": state.subject})
 		share = SECOND_SHARE
-	if felt.is_empty():
+	if _facing != null:
+		result.append({"kind": AttentionStore.NOTICE, "left": numbers.look_seconds * urgent, "subject": _facing})
+		_facing = null
+	elif felt.is_empty():
 		var dreamy: float = 0.5 if _traits == null else _traits.dreaminess
-		result.append({
-			"kind": AttentionStore.LOOK_AROUND if arrived else AttentionStore.LOOK,
-			"left": (numbers.arrival_seconds * (0.6 + 0.8 * dreamy) if arrived else numbers.look_seconds) * urgent, "subject": null,
-		})
+		if arrived:
+			result.append({"kind": AttentionStore.LOOK_AROUND, "left": numbers.arrival_seconds * (0.6 + 0.8 * dreamy) * urgent, "subject": null})
+		elif numbers.look_seconds * _store.regard >= SHORTEST_LOOK:
+			result.append({"kind": AttentionStore.LOOK, "left": numbers.look_seconds * _store.regard * urgent, "subject": null})
 	return result.filter(func(one): return one.left > 0.0)
 
 

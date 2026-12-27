@@ -2,6 +2,7 @@ class_name GroundedDriveConsequenceService
 extends RefCounted
 
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
+const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
 
 ## Cross-owner application boundary for drive consequences caused by grounded actions.
 ##
@@ -35,6 +36,20 @@ func _init(drive_state, definitions: Array, resource_query = null, share: Callab
 		seen[key] = true
 
 
+## What an interaction rule did to a need of his. Relief joins `result`, so that he learns
+## what the act was good for; what makes a need worse is only felt.
+func apply_felt(felt: Array, result) -> void:
+	for one in felt:
+		if one.effect != BodyEffect.NEED or not _drive_state.has_need(one.need):
+			continue
+		var previous: float = _drive_state.value(one.need)
+		var next_value := clampf(previous + one.amount, 0.0, 1.0)
+		_drive_state.set_value(one.need, next_value)
+		if one.amount < 0.0 and result != null and result.ok:
+			result.value.append({"drive_id": one.need, "previous": previous, "current": next_value, "delta": next_value - previous,
+				"whole": next_value - previous, "cut": previous + one.amount < 0.0})
+
+
 func apply_grounded(outcome, world_commit_result):
 	assert(outcome != null, "apply_grounded requires ActionOutcome")
 	assert(world_commit_result != null, "apply_grounded requires WorldCommitResult")
@@ -59,6 +74,8 @@ func apply_grounded(outcome, world_commit_result):
 				return MutationResult.failure(&"drive_consequence_invalid_resource", ["Missing resource query or target binding"])
 			var target = outcome.bindings.get_subject(definition.target_role)
 			var relief: Variant = _resource_query.get_instance_property(target, definition.relief_property_id)
+			if relief == null and definition.where_present:
+				continue
 			if not (relief is int or relief is float) or not is_finite(float(relief)) or float(relief) <= 0.0 or float(relief) > 1.0:
 				return MutationResult.failure(&"drive_consequence_invalid_resource", ["Resource relief must be finite within (0,1]"])
 			delta = -float(relief)

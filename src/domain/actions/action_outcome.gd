@@ -13,6 +13,8 @@ var effects: Array
 var event_type
 ## Which entry of the authored outcome list was chosen.
 var outcome_id: StringName
+## RareChance when it is a rare one, else null.
+var rare = null
 
 
 func _init(
