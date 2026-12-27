@@ -46,6 +46,7 @@ const GrowthDefinition = preload("res://src/domain/world/growth_definition.gd")
 const TransformationDefinition = preload("res://src/domain/content/transformation_definition.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
+const FeelingDefinition = preload("res://src/domain/content/feeling_definition.gd")
 const KnockDefinition = preload("res://src/domain/content/knock_definition.gd")
 const AttentionDefinition = preload("res://src/domain/content/attention_definition.gd")
 const BoredomDefinition = preload("res://src/domain/content/boredom_definition.gd")
@@ -91,7 +92,7 @@ const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
 	"actions", "actors", "assemblies", "attention", "boredom", "composition", "day", "dynamic_processes", "emotions",
-	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "knocks", "materials", "movement",
+	"entities", "environmental_responses", "events", "exposures", "feelings", "growth", "hands", "knocks", "materials", "movement",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
 	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
@@ -235,6 +236,14 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	if not result.ok: return result
 	result = _load_emotions(pack.get("emotions", []), registry)
 	if not result.ok: return result
+	if pack.has("feelings"):
+		var problem: String = FeelingDefinition.problem(pack["feelings"])
+		if problem != "":
+			return _shape_failure(problem)
+		registry.feelings = FeelingDefinition.new(pack["feelings"])
+		for id in registry.feelings.emotions.keys() + registry.feelings.pleasant.keys():
+			if registry.get_emotion_definition(id) == null:
+				return _shape_failure("feelings names an unknown emotion: %s" % id)
 	result = _load_weakenings(pack.get("weakenings", []), registry)
 	if not result.ok: return result
 	result = _load_exposures(pack.get("exposures", []), registry)

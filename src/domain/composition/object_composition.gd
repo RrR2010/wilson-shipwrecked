@@ -203,7 +203,7 @@ func _react(rule, receivers: Array, catalogue) -> void:
 			if use.scaled_by != &"" and EffectDefinition.OPERATIONS[effect.operation][name] == TYPE_FLOAT:
 				values[name] = float(values[name]) * _average(receivers, use.scaled_by)
 		effects.append({"effect": effect, "axis": axis, "values": values, "results": []})
-	if effects.is_empty():
+	if effects.is_empty() and rule.wilson.is_empty():
 		return
 	# A blow is measured against the weakest part it can reach.
 	var against := INF
@@ -214,7 +214,7 @@ func _react(rule, receivers: Array, catalogue) -> void:
 			against = bears
 			weakest = part
 	reactions.get_or_add(rule.stimulus, []).append({"rule": rule, "effects": effects, "against": against, "fits": receivers, "weakest": weakest,
-		"turns": effects.back().effect.turns()})
+		"turns": not effects.is_empty() and effects.back().effect.turns()})
 
 
 func _average(receivers: Array, trait_name: StringName) -> float:

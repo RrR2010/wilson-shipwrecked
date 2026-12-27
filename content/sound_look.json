@@ -58,6 +58,9 @@
 		"pride": {"groups": ["voice_joy_short"], "long": ["voice_joy_aloud"]},
 		"pain": {"groups": ["voice_surprise_short"], "long": ["voice_frustrated_aloud"]},
 		"sickness": {"groups": ["voice_disgust_short", "voice_frustrated_short"]},
+		"disgust": {"groups": ["voice_disgust_short", "voice_frustrated_short"]},
+		"amusement": {"groups": ["voice_joy_short"], "long": ["voice_joy_aloud"]},
+		"relief": {"groups": ["voice_satisfied_short"], "long": ["voice_satisfied_aloud"]},
 		"embarrassment": {"groups": ["voice_sad_short"]}
 	},
 	"weight": {"long_from": 0.75, "first_from": 0.55, "long_gap": 30.0},

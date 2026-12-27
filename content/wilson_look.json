@@ -77,7 +77,7 @@
 		"pain": {"clip": "frustrated"},
 		"sickness": {"clip": "nauseous"},
 		"embarrassment": {"clip": "idle_low", "cycle": true},
-		"look": {"clip": "look_closer"},
+		"disgust": {"clip": "nauseous"}, "amusement": {"clip": "cheer"}, "relief": {"clip": "idle_happy", "cycle": true}, "look": {"clip": "look_closer"},
 		"get_up": {"chain": ["lie_down", "sit_down"], "reverse": true},
 		"stand_up": {"clip": "sit_down", "reverse": true}
 	},
@@ -123,6 +123,9 @@
 		"pride": {"mouth_smile": 0.8, "brow_lift": 0.008},
 		"pain": {"mouth_o": 0.4, "mouth_frown": 0.6, "brow_lift": -0.006, "brow_tilt": 14},
 		"sickness": {"mouth_frown": 0.7, "mouth_o": 0.3, "brow_tilt": 16},
+		"disgust": {"mouth_frown": 0.8, "mouth_open": 0.2, "brow_lift": -0.006, "brow_tilt": -8},
+		"amusement": {"mouth_smile": 1.0, "mouth_open": 0.45, "brow_lift": 0.012},
+		"relief": {"mouth_smile": 0.5, "mouth_o": 0.15, "brow_lift": 0.008},
 		"embarrassment": {"mouth_smile": 0.2, "mouth_frown": 0.3, "brow_tilt": 14}
 	},
 	"face_from": 0.2

@@ -14,6 +14,8 @@ var change_set
 var regrown_units: int = 0
 ## occurrence id -> vitality that event took from Wilson (PhysicalConsequenceResolution).
 var felt_harm: Dictionary = {}
+## What his own act did to his body by the rules: {effect, amount, need, rule, source}.
+var body_effects: Array = []
 
 
 func _init(

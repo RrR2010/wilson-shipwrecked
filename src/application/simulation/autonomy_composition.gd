@@ -29,6 +29,7 @@ const GroundedDriveConsequenceService = preload("res://src/application/simulatio
 const SimulationStepContext = preload("res://src/application/simulation/simulation_step_context.gd")
 const ReconsiderationGate = preload("res://src/application/simulation/reconsideration_gate.gd")
 const EmotionAppraisalService = preload("res://src/application/simulation/emotion_appraisal_service.gd")
+const FeltState = preload("res://src/application/simulation/felt_state.gd")
 const BodyWeakeningService = preload("res://src/application/simulation/body_weakening_service.gd")
 const ActorActService = preload("res://src/application/simulation/actor_act_service.gd")
 const ActorActWorldAdvance = preload("res://src/application/simulation/actor_act_world_advance.gd")
@@ -282,6 +283,8 @@ func _wire(view, impact_rules: Array) -> void:
 		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects,
 		owners.attention if content.attention != null else null
 	)
+	if content.feelings != null:
+		appraisal.felt_state = FeltState.new(content, owners.drives, emotions, owners.associations, owners.beliefs, owners.environment, decisions.hands)
 	weakening = BodyWeakeningService.new(mind.body, owners.drives, content.weakening_definitions(), content.knocks)
 	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
 	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson(), &"actor", owners.happenings,

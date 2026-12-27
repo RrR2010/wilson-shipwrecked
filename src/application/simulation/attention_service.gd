@@ -25,6 +25,8 @@ const STOPS_FROM := 0.45
 const FRESH_SECONDS := 2.5
 ## What hurt or frightened him does not hold him where he is.
 const ALARM_SHARE := 0.35
+## What comes over him before anything he makes of it, the first of them last.
+const FELT_FIRST: Array[StringName] = [Emotion.HURT, Emotion.UNEXPECTED_CHANGE]
 ## A second feeling about the same moment takes this share of its time.
 const SECOND_SHARE := 0.6
 ## What he has seen happen this often no longer stops him on his way.
@@ -215,9 +217,9 @@ func _moments_for(arrived: bool) -> Array:
 	var felt: Array = _emotions.active().filter(func(state):
 		return state.appraisal != Emotion.REMINDED and state.age <= FRESH_SECONDS and state.intensity() >= SHOWS_FROM)
 	felt.sort_custom(func(a, b):
-		# He starts before he knows what he makes of it.
-		if (a.appraisal == Emotion.UNEXPECTED_CHANGE) != (b.appraisal == Emotion.UNEXPECTED_CHANGE):
-			return a.appraisal == Emotion.UNEXPECTED_CHANGE
+		# He starts, and it hurts, before he knows what he makes of it.
+		if FELT_FIRST.find(a.appraisal) != FELT_FIRST.find(b.appraisal):
+			return FELT_FIRST.find(a.appraisal) > FELT_FIRST.find(b.appraisal)
 		return a.key() < b.key() if a.intensity() == b.intensity() else a.intensity() > b.intensity())
 	var share := 1.0
 	for state in felt.slice(0, 2):

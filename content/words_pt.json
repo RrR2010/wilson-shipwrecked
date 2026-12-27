@@ -9,7 +9,7 @@
 	"daylight": {"day": "Dia", "dusk": "Entardecer", "night": "Noite", "dawn": "Amanhecer"},
 	"weather": {"clear": "Tempo aberto", "rain": "Chuva", "storm": "Tempestade", "drought": "Seca"},
 	"needs": {"hunger": "fome", "thirst": "sede", "energy": "cansaço", "comfort": "desconforto", "stimulation": "tédio"},
-	"emotions": {"fear": "medo", "anger": "raiva", "frustration": "frustração", "joy": "alegria", "sadness": "tristeza", "longing": "saudade", "surprise": "surpresa", "wonder": "encanto", "serenity": "calma", "delight": "gosto", "pride": "orgulho", "pain": "dor", "sickness": "enjoo", "embarrassment": "vergonha", "confusion": "confusão"},
+	"emotions": {"fear": "medo", "anger": "raiva", "frustration": "frustração", "joy": "alegria", "sadness": "tristeza", "longing": "saudade", "surprise": "surpresa", "wonder": "encanto", "serenity": "calma", "delight": "gosto", "pride": "orgulho", "pain": "dor", "sickness": "enjoo", "embarrassment": "vergonha", "confusion": "confusão", "disgust": "nojo", "amusement": "graça", "relief": "alívio"},
 	"places": {"beach": "Praia da Chegada", "grove": "Coqueiral", "spring_wood": "Mata da Nascente", "rocky_coast": "Costa das Pedras", "cave_mouth": "Boca da Gruta"},
 	"purposes": {
 		"need:thirst": "Quer beber", "need:hunger": "Quer comer", "need:energy": "Quer descansar", "need:comfort": "Quer conforto", "need:stimulation": "Quer se distrair",
@@ -20,7 +20,7 @@
 	},
 	"moments": {
 		"watch": "Esperando para ver", "look": "Vendo o que deu", "look_around": "Olhando em volta", "get_up": "Levantando", "stand_up": "Levantando",
-		"surprise": "Levou um susto!", "wonder": "Descobriu uma coisa!", "serenity": "Em paz", "delight": "Que delícia!", "pride": "Todo orgulhoso!", "pain": "Ai!", "sickness": "Passando mal...", "embarrassment": "Caiu... ninguém viu, né?", "joy": "Comemorando!", "frustration": "Que frustração...",
+		"surprise": "Levou um susto!", "wonder": "Descobriu uma coisa!", "serenity": "Em paz", "delight": "Que delícia!", "pride": "Todo orgulhoso!", "pain": "Ai!", "sickness": "Passando mal...", "embarrassment": "Caiu... ninguém viu, né?", "disgust": "Eca!", "amusement": "Achando graça!", "relief": "Que alívio...", "joy": "Comemorando!", "frustration": "Que frustração...",
 		"anger": "Com raiva!", "fear": "Com medo!", "sadness": "Triste", "longing": "Com saudade"
 	},
 	"reasons": {

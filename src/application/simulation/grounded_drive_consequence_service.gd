@@ -2,6 +2,7 @@ class_name GroundedDriveConsequenceService
 extends RefCounted
 
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
+const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
 
 ## Cross-owner application boundary for drive consequences caused by grounded actions.
 ##
@@ -33,6 +34,20 @@ func _init(drive_state, definitions: Array, resource_query = null, share: Callab
 		var key: String = definition.stable_key()
 		assert(not seen.has(key), "Duplicate drive consequence definition: %s" % key)
 		seen[key] = true
+
+
+## What an interaction rule did to a need of his. Relief joins `result`, so that he learns
+## what the act was good for; what makes a need worse is only felt.
+func apply_felt(felt: Array, result) -> void:
+	for one in felt:
+		if one.effect != BodyEffect.NEED or not _drive_state.has_need(one.need):
+			continue
+		var previous: float = _drive_state.value(one.need)
+		var next_value := clampf(previous + one.amount, 0.0, 1.0)
+		_drive_state.set_value(one.need, next_value)
+		if one.amount < 0.0 and result != null and result.ok:
+			result.value.append({"drive_id": one.need, "previous": previous, "current": next_value, "delta": next_value - previous,
+				"whole": next_value - previous, "cut": previous + one.amount < 0.0})
 
 
 func apply_grounded(outcome, world_commit_result):

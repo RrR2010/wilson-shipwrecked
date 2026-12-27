@@ -3,12 +3,14 @@ extends "res://src/domain/content/content_definition.gd"
 
 ## What a stimulus does to a receiver with these characteristics (DOMAIN_CATALOGS.md
 ## §18). It names no object. Every rule that fits applies, except that of those with
-## one `group` only the most specific does.
+## one `group` only the most specific does. `effects` is what comes of the receiver and
+## `wilson` what whoever did the act feels; a rule has either or both.
 
 const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
 const TraitCondition = preload("res://src/domain/composition/trait_condition.gd")
+const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
 
-const KEYS: Array[String] = ["id", "stimulus", "receiver", "compare", "effects", "group"]
+const KEYS: Array[String] = ["id", "stimulus", "receiver", "compare", "effects", "group", "wilson", "chance"]
 const STATE_SECTION := "state"
 ## Asked of the receiver as it is now: whether it has any of what it is counted in, as
 ## the water in a vessel.
@@ -26,6 +28,10 @@ var stock: Variant = null
 var against: StringName
 ## [{effect: StringName, values: {parameter: number}, scaled_by: StringName}]
 var effects: Array = []
+## [{effect, amount, need}] (BodyEffect), felt by whoever did the act.
+var wilson: Array = []
+## Whether it happens at all, drawn once for its group.
+var chance := 1.0
 var specificity: int
 var _condition: TraitCondition = null
 
@@ -65,9 +71,15 @@ static func problem(record: Dictionary) -> String:
 			return "compare measures stimulus.strength against a number of the receiver's material"
 	if record.has("group") and not TraitSchema.is_name(record["group"]):
 		return "group must be a name"
-	if not (record.get("effects") is Array) or record["effects"].is_empty():
+	if record.has("wilson"):
+		var felt := BodyEffect.problem(record["wilson"])
+		if felt != "":
+			return felt
+	if record.has("chance") and (not TraitSchema.is_number(record["chance"]) or float(record["chance"]) <= 0.0 or float(record["chance"]) > 1.0):
+		return "chance must be above 0 and up to 1"
+	if not (record.get("effects", []) is Array) or (record.get("effects", []).is_empty() and not record.has("wilson")):
 		return "effects is missing"
-	for use in record["effects"]:
+	for use in record.get("effects", []):
 		if not (use is Dictionary) or not TraitSchema.is_name(use.get("effect")):
 			return "an effect needs its name"
 		if use.has("scaled_by") and _number_of(use["scaled_by"]) == &"":
@@ -101,7 +113,9 @@ func _init(record: Dictionary) -> void:
 	specificity = state.size() + (0 if stock == null else 1) + (0 if _condition == null else _condition.check_count())
 	if record.has("compare"):
 		against = _number_of(record["compare"]["against"])
-	for use in record["effects"]:
+	wilson = BodyEffect.parsed(record.get("wilson", []))
+	chance = float(record.get("chance", 1.0))
+	for use in record.get("effects", []):
 		var values := {}
 		for name in use:
 			if not ["effect", "scaled_by"].has(String(name)):
@@ -125,6 +139,11 @@ func may_meet(other) -> bool:
 		if other.state.has(axis_id) and not state[axis_id].keys().any(func(band): return other.state[axis_id].has(band)):
 			return false
 	return stock == null or other.stock == null or stock == other.stock
+
+
+## What its draw is told apart by: rules of one group share theirs.
+func draw_key() -> StringName:
+	return id if group == &"" else group
 
 
 func stable_key() -> String:

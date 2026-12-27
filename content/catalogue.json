@@ -91,6 +91,31 @@
 	]},
 	"movement": {"walk": 1.2, "run": 3.0, "hurried_fear": 0.3, "hurried_need": 0.65, "hurried_acts": ["chase"], "rises": {"sleep": {"moment": "get_up", "seconds": 3.5}, "rest": {"moment": "stand_up", "seconds": 1.5}, "sit": {"moment": "stand_up", "seconds": 1.5}}},
 	"attention": {"look_seconds": 1.5, "reaction_seconds": 3.0, "arrival_seconds": 2.0, "line_of_thought": 0.3, "nearby_metres": 9, "leisure_worth": 0.25, "leisure_seconds": 75},
+	"feelings": {
+		"gain": {
+			"good": {"mood": 0.4, "company": 0.15, "fatigue": -0.25},
+			"bad": {"mood": -0.4, "company": -0.2, "fatigue": 0.25, "distress": 0.7},
+			"surprise": {"fear": 0.3}
+		},
+		"gain_limits": [0.5, 2.0], "saturation": 1.5, "need_curve": 1.5, "distress_per_need": 0.7,
+		"size": {"hurt": 4.0, "sicken": 0.7, "taste": 0.6, "wet": 0.3, "throw_down": 0.25, "startle": 0.3, "soothe": 0.5, "need": 2.0},
+		"floor": {"hurt": 0.35, "sicken": 0.35, "taste": 0.35, "wet": 0.2, "throw_down": 0.0, "startle": 0.0, "soothe": 0.2, "need": 0.5},
+		"emotion": {
+			"pain": {"of": "pain", "base": 1.0},
+			"anger": {"of": "bad", "times": "agent", "base": 1.0, "distress": 2.0},
+			"frustration": {"of": "bad", "base": 0.5, "loss": 0.2, "distress": -0.2, "disgust": -0.3},
+			"disgust": {"of": "disgust", "base": 1.0},
+			"fear": {"of": "threat", "base": 0.5, "distress": 0.3, "fear": 0.4, "dark": 0.3, "company": -0.2},
+			"joy": {"of": "good", "base": 0.7, "bad": -0.4},
+			"relief": {"of": "eased", "base": 0.0, "distress": 0.8, "bad": -0.4},
+			"serenity": {"of": "soothed", "base": 0.8, "bad": -0.4},
+			"amusement": {"of": "violation", "base": 0.9, "bad": -1.0, "distress": -0.8, "mood": 0.4, "threat": -0.3},
+			"embarrassment": {"of": "fall", "base": 0.3, "company": 0.4, "pain": -0.5}
+		},
+		"agent": {"animal": 0.4, "thing": 0.25, "unknown": 0.15, "nature": 0.1, "self": 0.1},
+		"heat": {"dry": 1.0, "rain": -1.0},
+		"pleasant": ["joy", "wonder", "serenity", "delight", "pride", "amusement", "relief"]
+	},
 	"materials": [
 		{"id": "fungus", "base_properties": {"hardness": 0.2, "colour": "green", "texture": "smooth"}, "perceivable": [{"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
 		{"id": "husk", "base_properties": {"hardness": 0.3, "colour": "brown", "texture": "fibrous"}, "perceivable": [{"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
@@ -409,7 +434,7 @@
 	"emotions": [
 		{"id": "fear", "fade_seconds": 180, "appraisals": [{"appraisal": "harm_expected", "intensity": 0.8}], "responses": [{"response": "avoid", "from": 0.4}, {"response": "examine", "from": 0.1, "until": 0.4}]},
 		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched"]}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}, {"appraisal": "suspected_of_taking", "intensity": 0.55}], "responses": [{"response": "confront", "from": 0.35}]},
-		{"id": "frustration", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.7, "events": ["attempt_missed", "found_nothing", "struck", "struck_hard", "slipped_off", "did_not_stay"], "after": 2}], "responses": [{"response": "confront", "from": 0.6}]},
+		{"id": "frustration", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.7, "events": ["attempt_missed", "found_nothing", "struck", "struck_hard", "slipped_off", "did_not_stay"], "after": 2}, {"appraisal": "lost_work", "intensity": 0.7}], "responses": [{"response": "confront", "from": 0.6}]},
 		{"id": "joy", "fade_seconds": 120, "appraisals": [{"appraisal": "better_than_expected", "intensity": 0.6}], "responses": [{"response": "repeat", "from": 0.4}, {"response": "celebrate", "from": 0.5}]},
 		{"id": "surprise", "fade_seconds": 45, "appraisals": [{"appraisal": "unexpected_change", "intensity": 0.75}], "responses": [{"response": "examine", "from": 0.3}]},
 		{"id": "wonder", "fade_seconds": 60, "appraisals": [{"appraisal": "discovered", "intensity": 0.6}], "responses": [{"response": "examine", "from": 0.35}]},
@@ -418,7 +443,11 @@
 		{"id": "pride", "fade_seconds": 100, "appraisals": [{"appraisal": "goal_reached_after_effort", "intensity": 0.75}], "responses": [{"response": "repeat", "from": 0.4}, {"response": "celebrate", "from": 0.5}]},
 		{"id": "pain", "fade_seconds": 40, "appraisals": [{"appraisal": "hurt", "intensity": 0.7, "events": ["knocked"]}], "responses": []},
 		{"id": "embarrassment", "fade_seconds": 30, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.6, "events": ["slipped_off"], "after": 1}], "responses": []},
-		{"id": "sickness", "fade_seconds": 60, "appraisals": [{"appraisal": "hurt", "intensity": 0.8, "events": ["felt_sick"]}], "responses": []}
+		{"id": "sickness", "fade_seconds": 60, "appraisals": [{"appraisal": "hurt", "intensity": 0.8, "events": ["felt_sick"]}], "responses": []},
+		{"id": "sadness", "fade_seconds": 80, "appraisals": [{"appraisal": "lost_work", "intensity": 0.5}], "responses": []},
+		{"id": "disgust", "fade_seconds": 30, "appraisals": [], "responses": [{"response": "avoid", "from": 0.6}]},
+		{"id": "amusement", "fade_seconds": 40, "appraisals": [], "responses": []},
+		{"id": "relief", "fade_seconds": 40, "appraisals": [], "responses": []}
 	],
 	"projects": [
 		{"id": "rain_shelter", "outcome": "comfort", "serves": "comfort", "assembly": "shelter_frame", "requires_known": [{"action": "drive_in", "event": "driven_in"}, {"action": "spread", "event": "spread_out"}, {"action": "lash", "event": "lashed_on"}], "stages": [["shelter_post_a", "shelter_post_b"], ["shelter_roof"], ["shelter_tie"]]},

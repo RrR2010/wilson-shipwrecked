@@ -37,6 +37,27 @@ const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const ExperienceRecorder = preload("res://src/application/simulation/experience_recorder.gd")
 
+const FeltEquation = preload("res://src/domain/cognition/felt_equation.gd")
+const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const PLEASANT: Array[StringName] = [Emotion.BETTER_THAN_EXPECTED, Emotion.REACHED_AFTER_EFFORT, Emotion.DISCOVERED, Emotion.SAVOURED]
+const STARTLING: Array[StringName] = [Emotion.UNEXPECTED_CHANGE]
+## Of what one act did to his body, at most this many feelings, and none weaker.
+const MOST_FELT := 3
+const FELT_FROM := 0.2
+## Whatever his body felt leaves at least a face.
+const LEAST_SEEN := 0.25
+## What any part of a work of his is worth to him.
+const WORK_STAKE := 0.5
+## Relief of a need this pressing always shows.
+const EASED_FROM := 0.5
+const EASED_LEAST := 0.32
+const ANIMAL: StringName = &"animal"
+## The emotions the code itself asks the table for.
+const RELIEF: StringName = &"relief"
+const ANGER: StringName = &"anger"
+const FEAR: StringName = &"fear"
+
 const SOURCE_ROLE: StringName = &"source"
 
 var _emotions
@@ -56,6 +77,10 @@ var _moments: Array = []
 var _first: Dictionary = {}
 ## What is being appraised: {event, id, modality}.
 var _source: Dictionary = {}
+## FeltState, or null in content without a table of feelings.
+var felt_state = null
+## His state as this step found him, before it moved him.
+var _state: Dictionary = {}
 
 
 func _init(emotions, content, beliefs, associations, drives, intention_store, actor_role: StringName = &"actor", projects = null, attention = null) -> void:
@@ -73,10 +98,12 @@ func _init(emotions, content, beliefs, associations, drives, intention_store, ac
 
 
 ## `records` are the step's ExperienceRecorder entries: of his own acts and of
-## harm that came to him. Returns the emotions raised.
-func appraise(perception_result, records: Array, elapsed: float) -> Array:
+## harm that came to him, and `body_effects` what the rules did to his body by his own
+## act (BodyEffect). Returns the emotions raised.
+func appraise(perception_result, records: Array, elapsed: float, body_effects: Array = []) -> Array:
 	_moments = []
 	_emotions.advance(elapsed)
+	_state = {} if felt_state == null else felt_state.read()
 	var raised: Array = []
 	var own: Array = records.filter(func(record): return record["lesson"].origin != Lesson.SUFFERED)
 	for record in own:
@@ -87,7 +114,8 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 		if record["lesson"].origin == Lesson.SUFFERED:
 			_appraise_suffered(record, raised)
 		else:
-			_appraise_own(record, raised, changed)
+			_appraise_own(record, raised, changed, body_effects)
+			_appraise_body(record, body_effects, raised)
 	var believed = null
 	for observed in perception_result.observed_events:
 		var struck = observed.perceived_bindings.get(Responses.TARGET)
@@ -96,6 +124,7 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 			var cause = observed.perceived_bindings.get(SOURCE_ROLE)
 			_raise_on_event(Emotion.HURT, observed.event_type.value, -1, func(_rule): return 1.0, cause, raised,
 				[cause, &"" if cause == null else BelievedWorld.of(_beliefs).kind_of(cause), &"", 0.0])
+			_blame(cause, raised)
 		var actor = observed.perceived_bindings.get(_actor_role)
 		if actor == null or actor.equals(RuntimeWorldRef.wilson()):
 			continue
@@ -133,6 +162,8 @@ func appraise_suspicions(hunches: Array) -> Array:
 		var stake: float = _valued(association)
 		if _pursues(hunch.subject):
 			stake = maxf(stake, PURSUED_STAKE)
+		if lost:
+			_raise(Emotion.LOST_WORK, maxf(stake, WORK_STAKE), hunch.subject, raised, [hunch.subject, BelievedWorld.of(_beliefs).kind_of(hunch.subject), &"", 0.0])
 		if stake <= 0.0:
 			continue
 		# The presence and nature are no things in the world, so the emotion is about them by name.
@@ -151,7 +182,7 @@ func _answer(record: Dictionary) -> void:
 		_emotions.mark_answered(called[0])
 
 
-func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> void:
+func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary, body_effects: Array) -> void:
 	var alone: bool = not record["bindings"].has(Responses.TARGET)
 	# What he savours needs no thing: it is then about what he did.
 	var about: Array = [null, record["action"], record["action"], 0.0] if alone \
@@ -169,7 +200,10 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 	var kind: StringName = record["kinds"].get(Responses.TARGET, &"")
 	var action: StringName = record["action"]
 	var harm: float = record["harm"]
-	if harm > 0.0:
+	# What a rule did to his body is felt by the table (_appraise_body), not here.
+	var by_rule: float = 0.0 if _content.feelings == null else body_effects.reduce(func(total, one):
+		return total + BodyEffect.harm(one), 0.0)
+	if harm > by_rule + 0.0001:
 		# Fear is about the kind: whatever else looks like it frightens him too.
 		_raise(Emotion.HARM_EXPECTED, minf(1.0, harm / FULL_HARM), target, raised, [null, kind, action, harm])
 	var times: int = record["times"]
@@ -199,6 +233,7 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 	var felt := 0.0
 	for need_id in record["relief"]:
 		felt += float(record["relief"][need_id])
+	_appraise_relief(record, raised, about)
 	# A laugh out of what went wrong is no success.
 	if felt <= 0.0 or mishap:
 		return
@@ -211,6 +246,66 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 	if strove > 0:
 		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, strove / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0],
 			maxf(record.get("fresh", 1.0), minf(1.0, strove / FULL_EFFORT_TRIES)))
+
+
+## What pressed on his body and does so less now eases him, the more the worse off he is.
+func _appraise_relief(record: Dictionary, raised: Array, about: Array) -> void:
+	if _content.feelings == null or not _content.feelings.emotions.has(RELIEF):
+		return
+	var boredom: Array = _content.need_set().boredom_ids()
+	for need_id in record["relief"]:
+		var before: float = _drives.value(need_id) + float(record["relief"][need_id])
+		if boredom.has(need_id) or before < EASED_FROM:
+			continue
+		var found: Array = FeltEquation.emotions(_content.feelings,
+			[{"effect": BodyEffect.NEED, "amount": -float(record["relief"][need_id]) * before, "surprise": 1.0}], _state).filter(
+			func(one): return one.emotion == RELIEF)
+		_feel(RELIEF, maxf(EASED_LEAST, 0.0 if found.is_empty() else found[0].intensity), raised, about)
+		return
+
+
+## What his own act did to his body moves him by the table of feelings.
+func _appraise_body(record: Dictionary, body_effects: Array, raised: Array) -> void:
+	if _content.feelings == null or body_effects.is_empty() or not record["lesson"].tried:
+		return
+	var target = record["bindings"].get_subject(Responses.TARGET) if record["bindings"].has(Responses.TARGET) else null
+	var kind: StringName = record["kinds"].get(Responses.TARGET, &"")
+	var hurt := 0.0
+	var felt: Array = []
+	for one in body_effects:
+		var before: int = 0 if _attention == null else _attention.see("felt:%s|%s|%s" % [one.effect, record["action"], kind])
+		felt.append({"effect": one.effect, "amount": one.amount, "surprise": Novelty.worth_left(before)})
+		hurt += BodyEffect.harm(one)
+	var found: Array = FeltEquation.emotions(_content.feelings, felt, _state)
+	for index in mini(MOST_FELT, found.size()):
+		# The strongest is felt however weak: every effect on him leaves a face.
+		if index == 0 or found[index].intensity >= FELT_FROM:
+			var is_fear: bool = found[index].emotion == FEAR
+			_feel(found[index].emotion, maxf(found[index].intensity, LEAST_SEEN if index == 0 else 0.0), raised,
+				[null if is_fear and kind != &"" else target, kind if kind != &"" else record["action"], record["action"], hurt if is_fear else 0.0])
+
+
+## A blow angers him at whose fault it is: more the worse off he is.
+func _blame(cause, raised: Array) -> void:
+	if cause == null or _content.feelings == null or not _content.feelings.emotions.has(ANGER):
+		return
+	var kind: StringName = BelievedWorld.of(_beliefs).kind_of(cause)
+	var definition = null if kind == &"" else _content.get_entity_definition(DomainId.entity_type(kind))
+	var agent: StringName = ANIMAL if definition != null and definition.has_category(DomainId.category(ANIMAL)) else &"thing"
+	var intensity := FeltEquation.one_emotion(_content.feelings, ANGER, {FeltEquation.BAD: FeltEquation.gain(_content.feelings, FeltEquation.BAD, _state)}, _state, agent)
+	if intensity >= FELT_FROM:
+		_feel(ANGER, intensity, raised, [cause, kind, &"", 0.0])
+
+
+## Raises an emotion the table worked out, as strong as it says.
+func _feel(emotion: StringName, intensity: float, raised: Array, about: Array) -> void:
+	if about[0] == null and about[1] == &"":
+		return
+	var state = _emotions.raise(emotion, Emotion.FELT, intensity, _content.get_emotion_definition(emotion).fade_seconds, about[0], about[1], about[2], about[3])
+	if not raised.has(state):
+		raised.append(state)
+	if about[0] != null and intensity >= STRONG_FROM:
+		_moments.append({"emotion": emotion, "appraisal": Emotion.FELT, "intensity": minf(1.0, intensity), "subject": about[0], "harm": about[3], "source": _source})
 
 
 ## Content ties the disappointment of a try to what came of it.
@@ -315,9 +410,12 @@ func _raise_on_event(appraisal: StringName, event: StringName, times: int, stake
 func _apply(definition, appraisal: StringName, stake: float, felt_about, raised: Array, about: Array, zest: float) -> void:
 	var association = null if felt_about == null else _associations.get_association(felt_about)
 	var valence: float = 0.0 if association == null else float(association["valence"])
-	var pleasant: bool = appraisal in [Emotion.BETTER_THAN_EXPECTED, Emotion.REACHED_AFTER_EFFORT, Emotion.DISCOVERED, Emotion.SAVOURED]
+	var pleasant: bool = PLEASANT.has(appraisal)
 	var scale := 1.0 + ASSOCIATION_SCALE * maxf(0.0, valence if pleasant else -valence)
 	var intensity: float = definition.appraisals[appraisal]["intensity"] * (0.5 + 0.5 * clampf(stake, 0.0, 1.0)) * scale * clampf(zest, 0.0, 1.0)
+	if _content.feelings != null:
+		# His state makes the same thing more or less to him.
+		intensity *= FeltEquation.gain(_content.feelings, FeltEquation.GOOD if pleasant else (FeltEquation.SURPRISE if STARTLING.has(appraisal) else FeltEquation.BAD), _state)
 	var state = _emotions.raise(definition.id, appraisal, intensity, definition.fade_seconds, about[0], about[1], about[2], about[3])
 	if not raised.has(state):
 		raised.append(state)

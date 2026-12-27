@@ -41,11 +41,15 @@ var _list := false
 
 
 func _init() -> void:
-	var options := {"pack": "res://content/first_island.json", "profile": "explorer", "seeds": "3", "first": "1", "seconds": "900", "list": "0"}
+	var options := {"pack": "", "profile": "explorer", "seeds": "3", "first": "1", "seconds": "900", "list": "0"}
 	for argument in OS.get_cmdline_user_args():
 		var pair := argument.trim_prefix("--").split("=")
 		if pair.size() == 2:
 			options[pair[0]] = pair[1]
+	if options.pack == "":
+		push_error("--pack is required")
+		quit(1)
+		return
 	_list = options.list == "1"
 	var pack: Dictionary = ContentPackLoader.read(options.pack)
 	var content = ContentPackLoader.new().load_dictionary(pack).value
@@ -91,7 +95,9 @@ func _measure(rig, seconds: float) -> Dictionary:
 	var harm := 0.0
 	var troubles: Array = []
 	var answered := 0
-	var needs := {&"hunger": 0.0, &"thirst": 0.0}
+	var needs := {}
+	for need in rig.owners.drives.need_ids():
+		needs[need] = 0.0
 	var odd := 0
 	var rare := {}
 	var was := {}
@@ -217,7 +223,7 @@ func _measure(rig, seconds: float) -> Dictionary:
 		for trouble in troubles:
 			print("  trouble %.0f %s %s" % [trouble.from, trouble.what, "answered" if trouble.done else "IGNORED"])
 	var days := seconds / DAY_SECONDS
-	return {
+	var row_of := {
 		"walking": walking / maxf(1.0, awake), "long_walks": float(long.size()),
 		"long_ok": -1.0 if long.is_empty() else long.filter(func(each): return each.ok).size() / float(long.size()),
 		"holes": holes.size() / (seconds / 300.0), "hole_most": holes.reduce(func(most, each): return maxf(most, each), 0.0),
@@ -227,9 +233,12 @@ func _measure(rig, seconds: float) -> Dictionary:
 		"effects": float(effects.size()), "harm_day": harm / days,
 		"answered": -1.0 if troubles.is_empty() else answered / float(troubles.size()), "troubles": float(troubles.size()),
 		"odd": odd / maxf(1.0, acts.size()), "rare_day": rare.values().reduce(func(total, each): return total + each, 0) / days,
-		"acts": float(acts.size()), "hunger": needs[&"hunger"], "thirst": needs[&"thirst"], "body_end": rig.owners.wilson_body_state.vitality,
+		"acts": float(acts.size()), "body_end": rig.owners.wilson_body_state.vitality,
 		"kinds": effects.keys(), "rares": rare,
 	}
+	for need in needs:
+		row_of[String(need)] = needs[need]
+	return row_of
 
 
 ## A body need that asks for it, a work, a place he has not been to, or a danger.

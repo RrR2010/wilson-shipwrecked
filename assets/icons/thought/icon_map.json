@@ -121,7 +121,7 @@
 		"pride": "joy",
 		"pain": "hurt",
 		"sickness": "hurt",
-		"embarrassment": "broken"
+		"embarrassment": "broken", "disgust": "hurt", "amusement": "joy", "relief": "serenity"
 	},
 	"happened": {
 		"hurt": "hurt"

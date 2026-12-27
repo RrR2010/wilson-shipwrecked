@@ -7,6 +7,7 @@ const SimulationStepResult = preload("res://src/application/simulation/simulatio
 const SimulationStepTrace = preload("res://src/infrastructure/diagnostics/simulation_step_trace.gd")
 const ReconsiderationGate = preload("res://src/application/simulation/reconsideration_gate.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
+const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
 
 ## Thin application-layer coordinator. Owns deterministic ordering only.
 ## Durable truth remains in World, ActionExecution, Wilson Cognition and Projects owners.
@@ -252,6 +253,7 @@ func advance(step):
 
 	# What the act set off belongs to this step, before he looks.
 	var reaction = null
+	var body_effects: Array = []
 	if commit_result != null and commit_result.ok and _world_advance.has_method("react"):
 		reaction = _world_advance.react(commit_result.events)
 		if not reaction.change_set.is_empty():
@@ -261,6 +263,12 @@ func advance(step):
 		if _body_weakening != null and _body_weakening.has_method("apply_blows"):
 			for harm in _body_weakening.apply_blows(reaction.events).values():
 				body_harm += harm
+		body_effects = BodyEffect.gathered(reaction.body_effects)
+		if _body_weakening != null and _body_weakening.has_method("apply_felt"):
+			body_harm += _body_weakening.apply_felt(body_effects)
+		if _grounded_drive_consequence != null and _grounded_drive_consequence.has_method("apply_felt"):
+			_grounded_drive_consequence.apply_felt(body_effects, drive_consequence_result)
+	trace.record_result(&"body_effects", body_effects)
 
 	# While something holds him he does not go on with his walk.
 	var busy_with = _activity_query.current_intention()
@@ -325,7 +333,7 @@ func advance(step):
 
 	var raised_emotions: Array = []
 	if _emotion_appraisal != null:
-		raised_emotions = _emotion_appraisal.appraise(perception_result, recorded, step.elapsed)
+		raised_emotions = _emotion_appraisal.appraise(perception_result, recorded, step.elapsed, body_effects)
 		if _project_contribution != null and _project_contribution.has_method("take_completions"):
 			raised_emotions.append_array(_emotion_appraisal.appraise_completions(_project_contribution.take_completions()))
 		trace.record_result(&"emotions_raised", raised_emotions)

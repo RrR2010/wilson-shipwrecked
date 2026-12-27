@@ -25,7 +25,11 @@ const DISCOVERED: StringName = &"discovered"
 const SAVOURED: StringName = &"savoured"
 ## Something struck him or did him harm: he feels it now, whatever he expects next.
 const HURT: StringName = &"hurt"
-const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED, UNEXPECTED_CHANGE, DISCOVERED, SAVOURED, HURT]
+## A work of his came undone.
+const LOST_WORK: StringName = &"lost_work"
+## Something of his body, worked out by the table of feelings; never authored.
+const FELT: StringName = &"felt"
+const APPRAISALS: Array[StringName] = [HARM_EXPECTED, GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, BETTER_THAN_EXPECTED, REACHED_AFTER_EFFORT, SUSPECTED, UNEXPECTED_CHANGE, DISCOVERED, SAVOURED, HURT, LOST_WORK]
 ## Appraisals that only perceived events with authored ids can raise.
 const EVENT_APPRAISALS: Array[StringName] = [GOAL_BLOCKED, GOAL_FAILED, LOST_VALUED, SAVOURED, HURT]
 

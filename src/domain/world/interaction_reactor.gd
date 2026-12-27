@@ -54,6 +54,8 @@ var _seeping: Array = []
 var _budget := STIMULI_PER_STEP
 var _events: Array = []
 var _changes = null
+## What his body felt of what he set off (BodyEffect): {effect, amount, need, rule, source}.
+var _felt: Array = []
 ## Derived; brought up to date when what exists or is related changes.
 var _known_kinds := -1
 var _known_relations := -1
@@ -113,7 +115,8 @@ func advance() -> Dictionary:
 	return _finish()
 
 
-## What committed events set off in the things they happened to, in the same step.
+## What committed events set off in the things they happened to, in the same step, and
+## in him when the act was his.
 func react(events: Array) -> Dictionary:
 	_begin()
 	for event in events:
@@ -136,10 +139,11 @@ func react(events: Array) -> Dictionary:
 func _begin() -> void:
 	_events = []
 	_changes = SemanticChangeSet.new()
+	_felt = []
 
 
 func _finish() -> Dictionary:
-	return {"events": _events, "change_set": _changes}
+	return {"events": _events, "change_set": _changes, "felt": _felt}
 
 
 func _composition_of(entity):
@@ -161,8 +165,9 @@ func _deliver(stimulus: Dictionary) -> void:
 		return
 	WorkMeter.add(&"stimuli")
 	for reaction in _applying(composition, stimulus.stimulus, entity):
-		if not _tells(stimulus, reaction):
+		if not _tells(stimulus, reaction) or not _happens(stimulus, reaction.rule):
 			continue
+		_feel(stimulus, reaction.rule)
 		for use in reaction.effects:
 			_apply(use, stimulus, reaction.rule.id)
 		if _composition_of(_entity(stimulus.target)) != composition:
@@ -217,6 +222,20 @@ func _tells(stimulus: Dictionary, reaction: Dictionary) -> bool:
 	var source: String = "" if stimulus.source == null else stimulus.source.sort_key()
 	return RunRandomState.keyed_unit(_run_seed, _store.turn, "reaction|%s|%s|%s" % [reaction.rule.id, stimulus.target.sort_key(), source]) \
 		< (over + CHANCE_MARGIN) / (2.0 * CHANCE_MARGIN)
+
+
+## One draw per group: whichever of its rules applies, his luck is the same.
+func _happens(stimulus: Dictionary, rule) -> bool:
+	return rule.chance >= 1.0 or RunRandomState.keyed_unit(_run_seed, _store.turn, "chance|%s|%s" % [rule.draw_key(), stimulus.target.sort_key()]) < rule.chance
+
+
+## Only who did the act feels it, and only he has a body that feels.
+func _feel(stimulus: Dictionary, rule) -> void:
+	var doer = stimulus.get("doer")
+	if doer == null or not doer.equals(RuntimeWorldRef.wilson()):
+		return
+	for one in rule.wilson:
+		_felt.append(one.merged({"rule": rule.id, "source": stimulus.target}))
 
 
 func _apply(use: Dictionary, stimulus: Dictionary, rule_id: StringName) -> void:
