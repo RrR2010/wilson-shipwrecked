@@ -5,6 +5,11 @@ extends Node3D
 ## ground, in his hand, on another thing, or does not show; what moves by itself is
 ## drawn between where it was and where it is.
 
+## A thing's node was made; `scale` is the one its look gives the model.
+signal built(node: Node3D, kind: String, scale: float)
+## Something hit the ground at `at`; `size` 1 is a fall, less for a hop.
+signal landed(at: Vector3, size: float)
+
 const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.gd")
 const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look.gd")
 const Rig = preload("res://src/infrastructure/presentation/diorama/diorama_rig.gd")
@@ -54,6 +59,7 @@ func show_view(view: Dictionary, next: Dictionary) -> void:
 			held = {"node": _look.build(thing.kind, _variant(id)), "kind": thing.kind, "from": thing.at, "to": thing.at, "shows": &"", "facing": hash(id) % 360 / 360.0 * TAU}
 			_held[id] = held
 			add_child(held.node)
+			built.emit(held.node, thing.kind, float(_look.of(thing.kind).get("scale", 1.0)))
 			if _look.of(thing.kind).has("facing"):
 				held.facing = deg_to_rad(_look.of(thing.kind)["facing"])
 		var later = next.things.get(id)
@@ -103,6 +109,8 @@ func show_between(share: float, delta: float) -> void:
 			held.node.rotation = Vector3(0, held.facing, 0)
 			if _happenings.has(id):
 				_unfold(held, _happenings[id], share)
+			else:
+				held.erase("done")
 		elif held.shows == RunView.PERCHED:
 			var host = _held.get(held.host)
 			if host != null:
@@ -117,13 +125,20 @@ func show_between(share: float, delta: float) -> void:
 ## takes and where it ends; only the way between is drawn here.
 func _unfold(held: Dictionary, happening: Dictionary, share: float) -> void:
 	var done: float = clampf(happening.share + share * STEP / happening.seconds, 0.0, 1.0)
+	# How much was over at the last picture: -1 before the first.
+	var was: float = held.get("done", -1.0)
+	held["done"] = done
 	if happening.from == null:
+		if was < 0.0:
+			landed.emit(held.node.position, 0.6)
 		held.node.position.y += absf(sin(done * PI * 2.0)) * 0.22 * (1.0 - done)
 		held.node.rotation.z = sin(done * 38.0) * 0.2 * (1.0 - done)
 		return
 	var way: Vector2 = held.from - happening.from
 	var rolled: float = done * (2.0 - done)
 	held.node.position = _on_ground(happening.from + way * rolled)
+	if was < FALLING and done >= FALLING:
+		landed.emit(held.node.position, 1.0)
 	if done < FALLING:
 		held.node.position.y += FALL_HEIGHT * (1.0 - pow(done / FALLING, 2.0))
 	else:

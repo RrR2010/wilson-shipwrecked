@@ -30,6 +30,7 @@ const Words = preload("res://src/infrastructure/presentation/diorama/diorama_wor
 const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
 const Sound = preload("res://src/infrastructure/presentation/sound/sound_stage.gd")
 const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
+const Effects = preload("res://src/infrastructure/presentation/effects/diorama_effects.gd")
 const Tunables = preload("res://src/infrastructure/presentation/tuning/tunables.gd")
 const Tuning = preload("res://src/infrastructure/presentation/tuning/tuning_panel.gd")
 const Statistics = preload("res://src/infrastructure/presentation/stats/stats_panel.gd")
@@ -86,7 +87,7 @@ var _sun := DirectionalLight3D.new()
 var _sky := Environment.new()
 ## What the daylight gives now: the names of a phase in the look.
 var _light_now: Dictionary = {}
-var _rain := CPUParticles3D.new()
+var effects := Effects.new()
 var _gloom := 0.0
 
 
@@ -137,6 +138,11 @@ func _start() -> String:
 	else:
 		_seat_height = float(figure.cues.look["seat_height"])
 	add_child(figure)
+	add_child(effects)
+	# Rain lands on the island's ground, and on the sea beyond its edge.
+	effects.rain.ground_at = func(point: Vector2): return plan.height_at(point) if ground.surface_at(point) != "sea" else Ground.SEA_LEVEL
+	things.built.connect(effects.dress)
+	things.landed.connect(func(at: Vector3, size: float): effects.land(at, ground.surface_at(Vector2(at.x, at.z)), size))
 	add_child(things)
 	things.build(look, plan, figure.hands, figure.head_top)
 	add_child(markers)
@@ -366,26 +372,6 @@ func _light() -> void:
 	_sun.shadow_enabled = true
 	_sun.shadow_blur = 1.4
 	add_child(_sun)
-	var drop := BoxMesh.new()
-	drop.size = Vector3(0.015, 0.5, 0.015)
-	var wet := StandardMaterial3D.new()
-	wet.albedo_color = Color(0.85, 0.93, 1.0, 0.5)
-	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	wet.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	drop.material = wet
-	_rain.mesh = drop
-	_rain.amount = 700
-	_rain.lifetime = 0.8
-	_rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_rain.emission_box_extents = Vector3(16, 0.5, 16)
-	_rain.direction = Vector3(0.08, -1, 0)
-	_rain.spread = 1.0
-	_rain.gravity = Vector3.ZERO
-	_rain.initial_velocity_min = 13.0
-	_rain.initial_velocity_max = 15.0
-	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_rain.emitting = false
-	add_child(_rain)
 
 
 ## The light of the phase of the day, reached little by little in the run's own time;
@@ -411,9 +397,8 @@ func _show_weather(delta: float) -> void:
 	_sky.background_color = _light_now.sky.lerp(_light_now.sky.darkened(0.25), _gloom)
 	_sky.ambient_light_energy = lerpf(0.55, 0.7, _gloom) * _light_now.ambient
 	_sky.ambient_light_color = _light_now.ambient_color.lerp(_light_now.ambient_color * Color("#b0b9c2"), _gloom)
-	_rain.emitting = bool(seen.get("falls", false))
-	_rain.speed_scale = 0.0 if speed == 0.0 else 1.0
-	_rain.position = figure.position + Vector3(0, 11, 0)
+	# It rains where the camera looks, which is on him unless it was moved by hand.
+	effects.weather(bool(seen.get("falls", false)), _gloom, eye.focus(), speed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
