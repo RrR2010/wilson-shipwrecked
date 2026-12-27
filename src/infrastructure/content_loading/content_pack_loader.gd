@@ -54,6 +54,7 @@ const MovementDefinition = preload("res://src/domain/content/movement_definition
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 const NeedExposureDefinition = preload("res://src/domain/content/need_exposure_definition.gd")
+const SiteFunctions = preload("res://src/domain/world/site_functions.gd")
 const SiteProjectDefinition = preload("res://src/domain/projects/site_project_definition.gd")
 
 ## Suspects nothing can be aimed at.
@@ -61,7 +62,7 @@ const BODILESS_CAUSES: Array[StringName] = [SuspicionStore.UNSEEN_PRESENCE, Susp
 const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift"]
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
-const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots", "keeps_host", "install"]
+const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots", "keeps_host", "install", "functions"]
 const PROJECT_KEYS: Array[String] = ["id", "outcome", "serves", "requires_known", "assembly", "stages"]
 const EXPOSURE_KEYS: Array[String] = ["need", "condition", "per_second", "unless_capability"]
 const INSTALL_KEYS: Array[String] = ["found", "add", "fitted", "failed", "duration", "commit_fraction"]
@@ -544,6 +545,15 @@ func _load_site_rules(record: Dictionary, assembly) -> MutationResult:
 	assembly.keeps_host = keeps.value
 	if assembly.keeps_host and (assembly.host == null or assembly.slots.any(func(slot): return slot.max_count != 1)):
 		return _shape_failure("keeps_host requires a host and single-part slots")
+	if record.has("functions"):
+		var problem: String = SiteFunctions.problem(record["functions"])
+		if problem != "" or not assembly.keeps_host:
+			return _shape_failure("functions belong to a site that keeps its host" if problem == "" else problem)
+		for name in record["functions"]:
+			var numbers := {}
+			for key in record["functions"][name]:
+				numbers[StringName(key)] = float(record["functions"][name][key])
+			assembly.functions[StringName(name)] = numbers
 	if not record.has("install"):
 		return MutationResult.success(&"site_rules_loaded")
 	var install = record["install"]

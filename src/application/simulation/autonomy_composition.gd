@@ -271,7 +271,7 @@ func _wire(view, impact_rules: Array) -> void:
 				runtime.world_query, content.need_set().boredom_ids(), exposure)
 		exposure = boredom
 	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(),
-			OngoingActRates.new(runtime.action_execution, content, exposure))
+			OngoingActRates.new(runtime.action_execution, content, exposure, &"actor", runtime.world_query, owners.entities))
 	progress = SiteProjectProgressService.new(
 		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
 		owners.beliefs, decisions.hands, ideas

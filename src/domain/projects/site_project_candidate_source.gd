@@ -35,12 +35,13 @@ var _beliefs
 var _self_state
 var _actor_role: StringName
 var _ideas
+var _attention
 ## Null in the game; see ExperienceCandidateSource.memo. Here it also depends on
 ## the project records, which must not change while it is shared.
 var memo = null
 
 
-func _init(projects, beliefs, ledger, drives, content, self_state, random, ideas, body = null, actor_role: StringName = &"actor") -> void:
+func _init(projects, beliefs, ledger, drives, content, self_state, random, ideas, body = null, actor_role: StringName = &"actor", attention = null) -> void:
 	assert(projects != null and beliefs != null and ledger != null and drives != null, "SiteProjectCandidateSource requires Wilson's own state")
 	assert(content != null and self_state != null and random != null, "SiteProjectCandidateSource requires content, self state and run random")
 	_projects = projects
@@ -53,6 +54,7 @@ func _init(projects, beliefs, ledger, drives, content, self_state, random, ideas
 	assert(ideas != null, "SiteProjectCandidateSource requires the idea service")
 	_ideas = ideas
 	_body = body
+	_attention = attention
 	_actor_role = actor_role
 	_planner = Planner.new(content, beliefs, self_state, actor_role)
 
@@ -61,23 +63,44 @@ func generate(_perception_result = null) -> Array:
 	var believed = _believed()
 	var result: Array = []
 	for definition in _content.site_project_definitions():
-		var instance = Progress.instance_of(_projects, definition.id)
-		if instance == null or instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED \
-				or not instance.subject_bindings.has(Progress.SITE_ROLE):
-			continue
-		var share := Rules.PAUSED_PROJECT_SHARE if instance.lifecycle == ProjectInstance.Lifecycle.PAUSED else 1.0
-		result.append_array(_work(definition, instance.subject_bindings.get_subject(Progress.SITE_ROLE), instance.interest, share, believed))
+		for instance in Progress.works_of(_projects, definition.id):
+			if instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED or not instance.subject_bindings.has(Progress.SITE_ROLE):
+				continue
+			var share := Rules.PAUSED_PROJECT_SHARE if instance.lifecycle == ProjectInstance.Lifecycle.PAUSED else 1.0
+			result.append_array(_work(definition, instance.subject_bindings.get_subject(Progress.SITE_ROLE), instance.interest, share, believed))
 	# One active project: no second site is founded beside it.
 	if Progress.active_instance(_projects, _content) != null:
 		return result
 	var founded := {}  # assembly key -> true: one definition speaks for a kind of site
 	for definition in _ideas.available():
 		var assembly_key = definition.assembly_id.key()
-		if founded.has(assembly_key) or Progress.instance_of(_projects, definition.id) != null:
+		if founded.has(assembly_key) or not _wants_one(definition):
 			continue
 		founded[assembly_key] = true
 		result.append_array(_work(definition, null, 1.0, 1.0, believed))
 	return result
+
+
+## The first of a kind he may always think of; another only while what it answers is
+## still lacking and none of them stands near him.
+func _wants_one(definition) -> bool:
+	if not Progress.may_start(_projects, definition.id):
+		return false
+	var standing: Array = Progress.works_of(_projects, definition.id).filter(
+		func(instance): return instance.stands() and instance.subject_bindings.has(Progress.SITE_ROLE))
+	if standing.is_empty():
+		return true
+	if _lack(definition) < Progress.ANOTHER_FROM:
+		return false
+	var from = _planner.own_point()
+	return from != null and standing.all(func(instance):
+		var last = _beliefs.location_entry(instance.subject_bindings.get_subject(Progress.SITE_ROLE))
+		return last != null and last.point != null and from.distance_to(last.point) > Progress.ANOTHER_METRES)
+
+
+## How much he lacks what it answers.
+func _lack(definition) -> float:
+	return _drives.pressure(definition.serves) if definition.serves != &"" and _drives.has_need(definition.serves) else 0.0
 
 
 func _believed():
@@ -95,7 +118,7 @@ func _work(definition, site, interest: float, share: float, believed) -> Array:
 	if stage.is_empty():
 		return []
 	var filled: int = stage.filter(func(slot_id): return _filled(site, slot_id, believed)).size()
-	var liking := Rules.project_value(interest, float(filled) / stage.size()) * share
+	var pull := Rules.goal_value(interest, float(filled) / stage.size(), _lack(definition)) * share
 	var missing: Array = assembly.slots.filter(func(slot): return not slot.optional and not _filled(site, slot.id, believed))
 	var form := "found" if site == null else "add"
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role, _content.composition)
@@ -120,7 +143,7 @@ func _work(definition, site, interest: float, share: float, believed) -> Array:
 				bindings.bind(SITE_TARGET_ROLE, site)
 			var steps = _plan(action, resolution, bindings, evaluator)
 			if steps != null:
-				result.append(_candidate(definition, resolution, bindings, steps, liking, last))
+				result.append(_candidate(definition, resolution, bindings, steps, pull, last))
 	return result
 
 
@@ -152,13 +175,16 @@ func _parts_for(slot, site, evaluator, believed, guess: String) -> Array:
 		return Progress.serves_slot(slot, subject, site, believed, evaluator, _content, guess))
 
 
-func _candidate(definition, resolution, bindings, steps: Array, liking: float, last: bool):
+func _candidate(definition, resolution, bindings, steps: Array, pull: float, last: bool):
 	var reasons: Array = []
-	if liking > 0.0:
-		reasons.append(WorthReason.new(Rules.Term.LIKING, liking, &"project", definition.id.value))
+	# What did not hold several times lately draws him less, whatever the work is worth.
+	if _attention != null:
+		pull *= _attention.hope(resolution.action_id.value, bindings)
+	if pull > 0.0:
+		reasons.append(WorthReason.new(Rules.Term.GOAL, pull, &"project", definition.id.value))
 	# The last essential part is one step from what the project is for.
 	if last and definition.serves != &"" and _drives.has_need(definition.serves):
-		var value: float = Rules.consequence_value(1.0, _drives.pressure(definition.serves))
+		var value: float = Rules.consequence_value(1.0, _lack(definition))
 		if value > 0.0:
 			var term: int = Rules.Term.BOREDOM_RELIEF if _content.need_set().boredom_ids().has(definition.serves) \
 					else Rules.Term.BODILY_NEED

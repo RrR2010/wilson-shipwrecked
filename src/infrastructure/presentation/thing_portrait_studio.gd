@@ -82,10 +82,11 @@ func _model(kind: String) -> Node3D:
 	if look != null and look.knows(kind):
 		var shown: Node3D = look.build(kind, 0)
 		look.show_quantity(shown, 1.0)
-		for piece in shown.get_children():
+		# A moving thing keeps its meshes inside its model, below joints that have none.
+		for piece in shown.find_children("*", "MeshInstance3D", true, false):
 			# The scene thins what stands before Wilson; a portrait is never thinned.
 			for surface in piece.mesh.get_surface_count():
-				var paint = piece.mesh.surface_get_material(surface)
+				var paint = piece.get_active_material(surface)
 				if paint is ShaderMaterial:
 					paint = paint.duplicate()
 					paint.set_shader_parameter(&"clearing", 0.0)

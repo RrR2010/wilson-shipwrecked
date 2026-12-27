@@ -2,6 +2,7 @@ class_name AssemblyContentRules
 extends RefCounted
 
 const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
+const SiteFunctions = preload("res://src/domain/world/site_functions.gd")
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 
 ## Load-time rules for hosted assemblies and the effects that build or use them.
@@ -48,6 +49,9 @@ static func _validate_host(registry, assembly) -> MutationResult:
 		return _failure("Assembly %s: a host takes material and capabilities from its parts only" % label)
 	if not assembly.slots.any(func(slot): return slot.min_count > 0):
 		return _failure("Assembly %s needs an essential slot" % label)
+	for effect_id in assembly.functions.get(SiteFunctions.DRIES, {}):
+		if registry.composition == null or registry.composition.effect(effect_id) == null:
+			return _failure("Assembly %s changes an unknown effect %s" % [label, effect_id])
 	var sockets: Dictionary = {}
 	for slot in assembly.slots:
 		if slot.socket != &"":

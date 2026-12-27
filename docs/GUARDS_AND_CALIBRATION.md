@@ -442,7 +442,7 @@ Start bounds: at most 4 active emotions; intensity at or above 0.85 clears unrel
 
 ## 9.1 Few simultaneous persistent projects
 
-At most one project instance per definition, ever; this bounds every project record. `interest` is within [0,1].
+At most three works of one definition stand (not given up, or with something of them left) and 32 records are kept in all; the oldest given up with nothing standing leaves first. `interest` is within [0,1].
 
 Keep active/paused project count small enough for player readability.
 
@@ -656,12 +656,17 @@ All updates saturate in their owners; a lesson touches each owner once. Liking a
 
 | Constant | Start value |
 |---|---|
-| liking reason of a project: per unit of interest / per share of the current stage that stands | 0.30 / 0.05, within the 0.35 liking cap |
+| pull (`GOAL` term, 0 to 0.75): interest / share of the current stage that stands / lack it answers / serves the ambition | 0.35 / 0.10 / 0.15 / 0.15 |
+| lack | the pressure of the need it serves |
+| effort of a step of the ambition (no ambition exists yet) | x 0.4 |
+| another of a kind that already stands | from a lack of 0.25, over 30 m from each that stands, none of its kind under way |
 | shelved project | half that value |
 | last essential part missing | one step of consequence (§11.7: 0.8) for the need the project serves |
 | parts offered per slot / fetches per plan | 4 / 3 |
+| the same part that did not hold, from the second time in a row | pull x 0.6 each (`HOPE_AFTER_TRY`, §11.19) |
+| `rain_wears_cover` / `storm_tears_cover` | 0.0001 / 0.001 integrity per second: about 0.1 a day, so a cover holds some five days |
 
-The reason is optional, so a pressing body shrinks it: a known urgent thirst stays above site work. The last-part reason is need relief (§11.6): when the served need presses about as hard as thirst, finishing can tie or outrank drinking.
+A far part for a work nobody needs stays under the idle floor (0.35 - 0.25). The reason is optional and speaks from band 2, so a pressing body shrinks it: a known urgent thirst stays above site work. The last-part reason is need relief (§11.6): when the served need presses about as hard as thirst, finishing can tie or outrank drinking.
 
 ## 11.11 Project interest (implemented headless; calibration starts)
 
@@ -685,7 +690,7 @@ A long step ends like many short ones: the fade is cut where the active project 
 |---|---|
 | installed parts other actors may take | one per work per 600 s, whoever takes; loose things first |
 | setbacks counted per project | up to 3, cleared when it is whole again |
-| stake of the joy at finishing | setbacks / 3 |
+| stake of the joy at finishing | (parts set since it was last whole + setbacks) / 3 |
 | stake of a loss from a project site | pursued (0.5) |
 
 The wait bounds the steal-and-restore cycle even when he puts every part back at once, however many takers there are. It is saved with the actors. Interest (§11.11) bounds his side of it.
@@ -696,7 +701,8 @@ The wait bounds the steal-and-restore cycle even when he puts every part back at
 |---|---|
 | chance per eligible moment, definition and thing | 0.03 x curiosity |
 | wait after an idea | 600 s |
-| ideas in `HYPOTHESIS` at once / per definition | 1 / 1 ever |
+| ideas in `HYPOTHESIS` at once / per definition | 1 / 1 |
+| untried in `HYPOTHESIS` until set aside | 600 s |
 | failed installs in a row that make it unworkable | 3 |
 | tried guesses remembered per slot | 8 |
 
@@ -837,7 +843,11 @@ Content declares (`content/catalogue.json`, `boredom`, `exposures[].cover`, `mov
 | `walk` 1.5, `run` 3.0 | metres per second; he runs on fear 0.3, a bodily need of 0.65 or an act in `hurried_acts` |
 | `rises` | seconds he takes getting up after `rest` (3.5) and `sit` (1.5) |
 
-**Repeating loses its fun** is one rule, `Novelty.worth_left(times) = 1 / (1 + times)`: the relief of a repeated act, its expected worth and coming back to a place all use it. It is the place to swap in the measure of importance (`design-reviews/2026-12-26-long-term-fun-and-content.md` §4.1). The line of thought keeps its own `REPEATED`/`ENOUGH` shares (§11.19): they bound continuity, not relief.
+**Repeating loses its fun** is one rule, `Novelty.worth_left(times) = 1 / (1 + times)`: the relief of a repeated act, its expected worth, coming back to a place and what he feels about an outcome of his own act or a change he sees all use it.
+
+**The familiar moves him less.** The intensity of `savoured`, `better_than_expected`, `goal_reached_after_effort` and `goal_failed` is multiplied by the largest of the freshness of the act (`ExperienceLedger.Entry.freshness()`, before this try), its surprise and its effort (tries in a row / 3); that of `unexpected_change` by `worth_left` of the times seen. First times, surprises and hard-won things stay whole; harm, fear and anger do not fade this way. "After effort" counts the tries that came to nothing just before, not every failure he ever had.
+
+This rule is the place to swap in the measure of importance (`design-reviews/2026-12-26-long-term-fun-and-content.md` §4.1). The line of thought keeps its own `REPEATED`/`ENOUGH` shares (§11.19): they bound continuity, not relief.
 
 # 12. Memory growth guards
 

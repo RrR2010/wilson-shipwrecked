@@ -169,6 +169,13 @@ func _creatures_move_their_joints(scene) -> void:
 			scene.Things.Rig.pose(joints, blink, 0.09)
 			_expect(not lid.node.basis.is_equal_approx(lid.rest), "%s blinks" % kind)
 		node.free()
+		var portrait: Node3D = scene.look._studio._model(kind)
+		var meshes: Array = portrait.find_children("*", "MeshInstance3D", true, false)
+		_expect(not meshes.is_empty(), "%s has a portrait" % kind)
+		# Its own paints outlive it here: the renderer without a screen asks for them as it goes.
+		var paints: Array = meshes.map(func(mesh): return range(mesh.mesh.get_surface_count()).map(func(surface): return mesh.get_active_material(surface)))
+		portrait.free()
+		paints.clear()
 	_expect(rigged >= 3, "the creatures are rigged")
 
 

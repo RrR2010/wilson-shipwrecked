@@ -32,6 +32,7 @@ func _run() -> void:
 	_three_failures_on_the_top_leave_the_base_standing()
 	_a_standing_stage_proves_it()
 	_learning_what_was_missing_brings_it_back()
+	_an_idea_left_alone_is_set_aside_and_may_come_back()
 	_it_is_the_same_after_a_load()
 	_over_many_seeds_it_stays_rare()
 	_completed = true
@@ -153,6 +154,28 @@ func _learning_what_was_missing_brings_it_back() -> void:
 		_set_part(rig, "pole_2", "post_b")
 		var offered := _offered_parts(rig)
 		_expect(offered.has("leaf_1") and not offered.has("vine_1"), "the real requirement picks the parts: %s" % [offered])
+
+
+func _an_idea_left_alone_is_set_aside_and_may_come_back() -> void:
+	var rig = _idea_island()
+	if rig == null:
+		return
+	var ideas = rig.owners.project_ideas
+	var idea = ideas.open_idea()
+	rig.ideas.advance(599.0 - idea.untried)
+	_expect(ideas.open_idea() == idea and not rig.ideas.available().is_empty(), "ten minutes to try it")
+	var copy = rig.restored_copy()
+	rig.ideas.advance(2.0)
+	copy.ideas.advance(2.0)
+	_expect_equal([idea.status, copy.owners.project_ideas.get_idea(idea.definition_id).status], [Ideas.Status.SET_ASIDE, Ideas.Status.SET_ASIDE], "then he lets it be")
+	_expect(ideas.open_idea() == null and rig.ideas.available().is_empty(), "it keeps no other away and offers nothing")
+	rig.ideas.advance(600.0)
+	for index in range(4000):
+		rig.ideas._moments[idea.inspiration.sort_key()] = idea.inspiration
+		rig.owners.run_random.run_seed += 1
+		if rig.ideas.consider() != null:
+			break
+	_expect_equal([idea.status, idea.untried], [Ideas.Status.HYPOTHESIS, 0.0], "such a thing brings it back")
 
 
 func _it_is_the_same_after_a_load() -> void:

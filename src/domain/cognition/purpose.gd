@@ -38,6 +38,8 @@ static func of(reasons: Array) -> String:
 			return {&"explore": EXPLORE, &"search": SEARCH}.get(best.source, FIND_OUT)
 		Rules.Term.EMOTION:
 			return EMOTION + String(best.detail.get("emotion", ""))
+		Rules.Term.GOAL:
+			return BUILD
 		Rules.Term.LIKING:
-			return {&"project": BUILD, &"leisure": LEISURE, &"search": SEARCH}.get(best.source, FOND)
+			return {&"leisure": LEISURE, &"search": SEARCH}.get(best.source, FOND)
 	return IDEA

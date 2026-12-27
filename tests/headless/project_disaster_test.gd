@@ -158,6 +158,8 @@ func _a_storm_loosens_a_part_and_he_may_shout_at_the_sky() -> void:
 		print("trace: storm         cause %s, anger %.2f, shout_at_sky offered, interest %.2f" % [hunch.cause, felt[0].intensity(), project.interest])
 		# The worn part does not stay up again: a failure he sees, not an endless repair.
 		var interest: float = project.interest
+		_finish(rig)
+		_go(rig, &"beach")
 		_build(rig, ["cover"])
 		_expect(_slot(rig, "cover") == "" and project.interest < interest and project.setbacks == 2,
 			"worn: it did not stay: %s %s" % [project.interest, project.setbacks])
@@ -181,7 +183,8 @@ func _finishing_after_setbacks_is_celebrated() -> void:
 
 	var smooth = _island("", [])
 	_build(smooth, ["cover"])
-	_expect(smooth.owners.emotions.active().is_empty(), "no celebration without setbacks")
+	var glad: Array = smooth.owners.emotions.active().filter(func(state): return state.appraisal == &"goal_reached_after_effort")
+	_expect(glad.size() == 1, "glad without setbacks too: three parts are effort enough")
 
 
 func _it_is_the_same_after_a_load() -> void:
@@ -229,7 +232,7 @@ func _a_long_run_stays_bounded() -> void:
 				restored += 1
 		_look(rig)
 		if rig.owners.suspicions.entries().size() > SuspicionStore.MAX_ENTRIES or rig.owners.emotions.active().size() > 4 \
-				or rig.owners.projects.instances().size() != 1 or project.setbacks > 3 or project.slots_held.size() > 4:
+				or rig.owners.projects.instances().size() != 1 or project.setbacks > 3 or project.met.size() > 4:
 			_failures.append("unbounded at %d" % index)
 			return
 	_expect(installed >= 2 and installed <= 1 + int(seconds / 600.0),

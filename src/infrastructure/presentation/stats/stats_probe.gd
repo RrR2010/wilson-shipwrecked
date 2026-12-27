@@ -12,7 +12,6 @@ extends RefCounted
 
 const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
-const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 
 ## Metres walked in one step under which he counts as standing.
 const STILL := 0.05
@@ -65,13 +64,13 @@ static func _running(run) -> Dictionary:
 	return {}
 
 
-## work id -> {state: its lifecycle's name, parts: contributions so far}.
+## work id -> {state: see RunView.work_state, parts: contributions so far}.
 static func _works(projects) -> Dictionary:
 	var result := {}
 	for instance in [] if projects == null else projects.instances():
 		var parts = instance.get(&"contribution_count")
-		result[String(instance.definition_id.value)] = {
-			"state": str(ProjectInstance.Lifecycle.find_key(instance.lifecycle)).to_lower(), "parts": 0 if parts == null else int(parts),
+		result[String(instance.id.value)] = {
+			"state": RunView.work_state(instance), "parts": 0 if parts == null else int(parts),
 		}
 	return result
 

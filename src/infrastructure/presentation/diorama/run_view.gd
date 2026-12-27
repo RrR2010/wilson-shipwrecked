@@ -15,6 +15,8 @@ const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
+const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
+const Progress = preload("res://src/domain/projects/site_project_progress_service.gd")
 const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
 
 ## How a thing shows: on the ground, in his hand, on or fitted to another, or not at all.
@@ -25,6 +27,8 @@ const HIDDEN: StringName = &"hidden"
 
 const REASONS := 4
 const OTHERS := 2
+## The latest works that are told of.
+const WORKS := 3
 
 
 ## `before` is the view of the step before, or an empty one. What he is doing keeps
@@ -66,8 +70,24 @@ static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 		"day": 0 if owners.environment == null or run.content.day == null else run.content.day.number_at(owners.environment.day_elapsed),
 		"events": _events(run, committed),
 		"feelings": _feelings(owners.emotions),
+		"works": _works(owners.projects),
 	}
 	return view
+
+
+## How a work of his stands, in a word: its lifecycle, or "set_aside" while it is under
+## way and no part was set for as long as his interest holds without one.
+static func work_state(instance) -> String:
+	if instance.is_active() and instance.idle_seconds >= Progress.GRACE_SECONDS:
+		return "set_aside"
+	return String(ProjectInstance.Lifecycle.find_key(instance.lifecycle)).to_lower()
+
+
+## The latest works, the newest first: [{work: its definition, state}].
+static func _works(projects) -> Array:
+	var works: Array = [] if projects == null else projects.instances().duplicate()
+	works.sort_custom(func(a, b): return a.ordinal > b.ordinal)
+	return works.slice(0, WORKS).map(func(work): return {"work": String(work.definition_id.value), "state": work_state(work)})
 
 
 ## emotion -> {strength, about} of the freshest one of each: how strongly it was raised,

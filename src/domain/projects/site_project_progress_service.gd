@@ -40,6 +40,13 @@ const REVIVE_WAIT_SECONDS := 600.0
 const MAX_SHELVED := 2
 ## Setbacks past this make the finished work no sweeter.
 const MAX_SETBACKS := 3
+const MAX_PARTS_COUNTED := 32
+## Another of a kind he already has is worth thinking of from this pressure of the need
+## it answers, and only this far from those that stand.
+const ANOTHER_FROM := 0.25
+const ANOTHER_METRES := 30.0
+## The word of a requirement met by a thing set in a slot.
+const PART: StringName = &"part"
 const EPSILON := 0.000001
 
 var _projects
@@ -51,7 +58,7 @@ var _content
 var _beliefs
 var _self_state
 var _ideas
-## Transient, drained within the step: what he finished after setbacks and the sites
+## Transient, drained within the step: what he finished and the sites
 ## he saw lose a part.
 var _completions: Array = []
 var _losses: Array = []
@@ -87,16 +94,19 @@ func apply_grounded(outcome, commit_result) -> Array:
 			_take_up(instance)
 		instance.interest = minf(1.0, instance.interest + PART_SET_GAIN)
 		instance.idle_seconds = 0.0
-		if not instance.slots_held.has(install.slot_id):
-			instance.slots_held.append(install.slot_id)
+		var filled := ProjectInstance.requirement(PART, install.slot_id)
+		if not instance.met.has(filled):
+			instance.met.append(filled)
+		instance.contribution_count += 1
+		instance.parts_set = mini(MAX_PARTS_COUNTED, instance.parts_set + 1)
 		if _a_stage_stands(_definition(instance), install.host):
 			_ideas.prove(instance.definition_id)
 		if (instance.is_active() or instance.lifecycle == ProjectInstance.Lifecycle.COMPLETED) and _is_whole(install):
 			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.COMPLETED)
-			if instance.setbacks > 0:
-				_completions.append({"site": install.host, "kind": install.kind,
-					"action": outcome.action_id.value, "setbacks": instance.setbacks})
-				instance.setbacks = 0
+			_completions.append({"site": install.host, "kind": install.kind,
+				"action": outcome.action_id.value, "effort": instance.parts_set + instance.setbacks})
+			instance.parts_set = 0
+			instance.setbacks = 0
 		changed.append(instance)
 	var set_back = _failed_at(outcome, commit_result)
 	if set_back != null:
@@ -112,7 +122,8 @@ func notice(perception_result, recorded: Array) -> void:
 	_ideas.notice(perception_result, recorded)
 
 
-## [{site, kind, action, setbacks}] of work finished after setbacks since last asked.
+## [{site, kind, action, effort}] of work finished since last asked: the parts it took
+## and what set it back.
 func take_completions() -> Array:
 	var result := _completions
 	_completions = []
@@ -194,24 +205,32 @@ static func active_instance(projects, content):
 	return null
 
 
-static func instance_of(projects, definition_id):
-	for instance in projects.instances():
-		if instance.definition_id.equals(definition_id):
-			return instance
-	return null
+## His works of that kind, the oldest first.
+static func works_of(projects, definition_id) -> Array:
+	var works: Array = projects.instances().filter(func(instance): return instance.definition_id.equals(definition_id))
+	works.sort_custom(func(a, b): return a.ordinal < b.ordinal)
+	return works
+
+
+## Whether he may start one of that kind: none is under way and there is room for it.
+static func may_start(projects, definition_id) -> bool:
+	return projects.standing(definition_id) < projects.MAX_STANDING \
+		and not works_of(projects, definition_id).any(func(instance): return instance.is_open())
 
 
 ## A new project for that site, shelved until it is taken up.
 func _start(install: Dictionary):
 	for definition in _ideas.available():
-		if not definition.assembly_id.equals(install.assembly_id) or instance_of(_projects, definition.id) != null:
+		if not definition.assembly_id.equals(install.assembly_id) or not may_start(_projects, definition.id):
 			continue
 		var bindings = RoleBinding.new()
 		bindings.bind(SITE_ROLE, install.host)
+		var ordinal: int = _projects.next_ordinal()
 		var instance = ProjectInstance.new(
-			DomainId.new(DomainId.Kind.PROJECT_INSTANCE, definition.id.value), definition.id, bindings,
+			DomainId.new(DomainId.Kind.PROJECT_INSTANCE, StringName("%s~%d" % [definition.id.value, ordinal])), definition.id, bindings,
 			ProjectInstance.Lifecycle.PAUSED
 		)
+		instance.ordinal = ordinal
 		return instance if _projects.add(instance) else null
 	return null
 
@@ -264,7 +283,9 @@ func _lower(instance, value: float) -> void:
 	instance.interest = clampf(value, 0.0, 1.0)
 	if instance.interest <= EPSILON:
 		instance.interest = 0.0
-		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
+		# What he finished stays finished, however little he cares for its repair.
+		if instance.lifecycle != ProjectInstance.Lifecycle.COMPLETED:
+			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
 	elif instance.is_active() and before > SHELVE_BELOW + EPSILON and instance.interest <= SHELVE_BELOW + EPSILON:
 		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.PAUSED)
 
@@ -284,15 +305,16 @@ func _keep_limits() -> void:
 ## A part he held to be in place and now sees is not.
 func _notice_losses(instance, believed) -> void:
 	var site = instance.subject_bindings.get_subject(SITE_ROLE)
-	var held: Array[StringName] = []
+	var met: Array[StringName] = []
 	var lost := 0
 	for slot in _content.get_assembly_definition(_definition(instance).assembly_id).slots:
 		var filled = believed.slot_filled(site, slot.id.value)
-		if filled == true or (filled == null and instance.slots_held.has(slot.id.value)):
-			held.append(slot.id.value)
-		elif instance.slots_held.has(slot.id.value):
+		var key := ProjectInstance.requirement(PART, slot.id.value)
+		if filled == true or (filled == null and instance.met.has(key)):
+			met.append(key)
+		elif instance.met.has(key):
 			lost += 1
-	instance.slots_held = held
+	instance.met = met
 	if lost > 0:
 		if instance.lifecycle != ProjectInstance.Lifecycle.ABANDONED:
 			_losses.append(site)
@@ -356,16 +378,18 @@ func _note_failure(outcome, commit_result) -> void:
 			or not outcome.bindings.get_subject(&"actor").equals(RuntimeWorldRef.wilson()):
 		return
 	for definition in _ideas.failed(outcome.action_id.value, outcome.event_type.value, outcome.bindings.get_subject(PART_ROLE)):
-		var instance = instance_of(_projects, definition.id)
-		if instance != null:
-			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
+		for instance in works_of(_projects, definition.id):
+			if instance.lifecycle != ProjectInstance.Lifecycle.COMPLETED:
+				_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
 
 
 ## A work he had given up, now that he knows how: it stands there to be taken up again.
 func _return_to(definition) -> void:
-	var instance = instance_of(_projects, definition.id)
-	if instance == null or instance.lifecycle != ProjectInstance.Lifecycle.ABANDONED:
+	var left: Array = works_of(_projects, definition.id).filter(
+		func(work): return work.lifecycle == ProjectInstance.Lifecycle.ABANDONED)
+	if left.is_empty():
 		return
+	var instance = left[-1]
 	instance.interest = 1.0
 	instance.idle_seconds = 0.0
 	_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ACTIVE \

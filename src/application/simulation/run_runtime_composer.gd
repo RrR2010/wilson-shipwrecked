@@ -182,7 +182,7 @@ func compose(
 		if content.composition != null:
 			var cover = ExposureResolver.new(ProtectionProjectionService.new(query, content.protection_rule_definitions(), property_values))
 			world_advance.reactor = InteractionReactor.new(
-				entities, relations, content, stimuli, commands, random, cover, coming_down)
+				entities, relations, content, stimuli, commands, random, cover, coming_down, query)
 
 	return RunRuntimeCompositionResult.success(RunRuntimeComposition.new(
 		query,

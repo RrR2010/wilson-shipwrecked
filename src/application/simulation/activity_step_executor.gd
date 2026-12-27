@@ -235,7 +235,10 @@ func _start_action(current, step, execution_id: StringName, may_finish: bool) ->
 	if step.kind == ActivityStep.Kind.FETCH:
 		bindings.bind(&"target", current.bindings.get_subject(step.role_name))
 	else:
-		bindings = current.bindings.duplicate_binding()
+		# What he only walked to has no part in the act.
+		for role in current.bindings.role_names():
+			if definition == null or definition.roles.has(role):
+				bindings.bind(role, current.bindings.get_subject(role))
 	bindings.bind(_actor_role, _actor_ref)
 	# Nothing is done with what is still falling or rolling.
 	if _happenings != null and bindings.role_names().any(func(role): return _happenings.left(bindings.get_subject(role)) > 0.0):

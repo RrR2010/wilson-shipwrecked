@@ -192,7 +192,7 @@ static func _works(stats, words) -> Array:
 	var lines: Array = stats.works.keys().map(func(id):
 		var work: Dictionary = stats.works[id]
 		return words.of("stats", "work_line").format({
-			"name": _capital(words.of("works", id)), "state": words.of("work_states", work.state), "parts": work.parts,
+			"name": _capital(words.of("works", String(id).get_slice("~", 0))), "state": words.of("work_states", work.state), "parts": work.parts,
 			"start": clock(work.started), "done": work.completed, "left": work.abandoned,
 		}))
 	return [_lines(words, "works_title", lines)]
@@ -237,7 +237,7 @@ static func _entry(words, kind: String, data: Dictionary) -> String:
 			var about: String = "" if data.target in ["", "wilson"] else " (%s)" % _thing(words, data.target)
 			return by + _capital(words.of("results", data.event)) + about
 		"work":
-			return "%s %s: %s" % [words.of("stats", "work"), words.of("works", data.work), words.of("work_states", data.state)]
+			return "%s %s: %s" % [words.of("stats", "work"), words.of("works", String(data.work).get_slice("~", 0)), words.of("work_states", data.state)]
 		"place":
 			return "%s %s" % [words.of("stats", "discovered"), words.of("places", data.place)]
 		"feeling":

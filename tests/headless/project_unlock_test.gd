@@ -172,8 +172,8 @@ func _a_project_and_a_felt_need_survive_saving() -> void:
 	instance.revive_wait = 30.0
 	_expect(rig.owners.projects.add(instance), "one instance")
 	_expect(not rig.owners.projects.add(ProjectInstance.new(
-		DomainId.new(DomainId.Kind.PROJECT_INSTANCE, &"rain_frame_2"), definition_id, bindings
-	)), "never two of one definition")
+		DomainId.new(DomainId.Kind.PROJECT_INSTANCE, &"rain_frame_1"), definition_id, bindings
+	)), "never the same one twice")
 
 	# Mid-stage and mid-act.
 	_hold(rig, &"leaf_1")

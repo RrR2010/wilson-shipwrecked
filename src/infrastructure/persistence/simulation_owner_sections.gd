@@ -265,7 +265,9 @@ static func _capture_projects(project_store, codec) -> Dictionary:
 			"interest": project.interest,
 			"idle_seconds": project.idle_seconds,
 			"revive_wait": project.revive_wait,
-			"slots_held": project.slots_held.map(func(slot_id): return String(slot_id)),
+			"met": project.met.map(func(key): return String(key)),
+			"parts_set": project.parts_set,
+			"ordinal": project.ordinal,
 			"away_from_site": project.away_from_site,
 			"setbacks": project.setbacks,
 		})
@@ -278,7 +280,9 @@ static func _decode_projects(snapshot: Dictionary, definition, codec, context: D
 		seed_record.interest = float(record["interest"])
 		seed_record.idle_seconds = float(record["idle_seconds"])
 		seed_record.revive_wait = float(record["revive_wait"])
-		seed_record.slots_held = record["slots_held"].map(func(name): return StringName(name))
+		seed_record.met = record["met"].map(func(key): return StringName(key))
+		seed_record.parts_set = int(record["parts_set"])
+		seed_record.ordinal = int(record["ordinal"])
 		seed_record.away_from_site = bool(record["away_from_site"])
 		seed_record.setbacks = int(record["setbacks"])
 		definition.project_seeds.append(seed_record)
@@ -290,6 +294,7 @@ static func _capture_project_ideas(store, codec) -> Dictionary:
 		"inspiration": codec.encode(idea.inspiration),
 		"status": idea.status,
 		"failures": idea.failures,
+		"untried": idea.untried,
 		"guesses": _named(idea.guesses),
 		"tried": _named(idea.tried),
 	})}}
@@ -303,6 +308,7 @@ static func _decode_project_ideas(snapshot: Dictionary, definition, codec, conte
 		var idea = ProjectIdeaStore.Idea.new(
 			codec.decode(record["definition_id"]), codec.decode(record["inspiration"]), int(record["status"]))
 		idea.failures = int(record["failures"])
+		idea.untried = float(record["untried"])
 		for slot_id in record["guesses"]:
 			idea.guesses[StringName(slot_id)] = String(record["guesses"][slot_id])
 		for slot_id in record["tried"]:

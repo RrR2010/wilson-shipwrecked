@@ -102,7 +102,7 @@ func _init(content, mind: Mind, world_query) -> void:
 	)
 	project_source = SiteProjectCandidateSource.new(
 		mind.projects, mind.beliefs, mind.experience, mind.drives, content, hands,
-		mind.run_random, ideas, mind.body
+		mind.run_random, ideas, mind.body, &"actor", mind.attention if content.attention != null else null
 	)
 	explore = ExploreCandidateSource.new(
 		mind.beliefs, mind.experience, mind.drives, content, hands, mind.environment, source,

@@ -191,12 +191,12 @@
 			{"id": "collector_funnel", "role": "covering", "socket": "SOCKET_COVER_01", "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"}},
 			{"id": "collector_vessel", "role": "vessel", "socket": "SOCKET_VESSEL_01", "install": {"found": "set_down", "add": "set_in"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "container"}, "provides": {"capabilities": ["container"]}}
 		]},
-		{"id": "bed", "host": "bed_site", "keeps_host": true, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
+		{"id": "bed", "host": "bed_site", "keeps_host": true, "functions": {"rests": {"factor": 1.5, "metres": 3, "draws": 30}}, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
 			{"id": "bed_frame", "role": "support", "socket": "SOCKET_SUPPORT_01", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
 			{"id": "bed_mat", "role": "covering", "socket": "SOCKET_COVER_01", "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "covering"}},
-			{"id": "bed_cushion", "role": "covering", "socket": "SOCKET_COVER_02", "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "absorbent"}}
+			{"id": "bed_cushion", "role": "covering", "socket": "SOCKET_COVER_02", "optional": true, "install": {"found": "lay_first", "add": "lay_over"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "absorbent"}}
 		]},
-		{"id": "drying_rack", "host": "rack_site", "keeps_host": true, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
+		{"id": "drying_rack", "host": "rack_site", "keeps_host": true, "functions": {"dries": {"dry_out": 3, "rot": 0.3}}, "install": {"found": "raise", "add": "fix", "fitted": "part_set", "failed": "did_not_stay"}, "slots": [
 			{"id": "rack_leg_a", "role": "support", "socket": "SOCKET_SUPPORT_01", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
 			{"id": "rack_leg_b", "role": "support", "socket": "SOCKET_SUPPORT_02", "accepted_component": {"kind": "has_capability", "role": "component", "capability": "structural_member"}},
 			{"id": "rack_line", "role": "binding", "socket": "SOCKET_BINDING", "install": {"found": "knot_first", "add": "knot_on"}, "accepted_component": {"kind": "has_capability", "role": "component", "capability": "binding_component"}}
@@ -363,8 +363,8 @@
 		{"from": "drought", "to": "clear"}
 	],
 	"environmental_responses": [
-		{"id": "rain_wears_cover", "condition": "rain", "target_property": "integrity", "rate": -0.0004, "required_capability": "covering"},
-		{"id": "storm_tears_cover", "condition": "storm", "target_property": "integrity", "rate": -0.002, "required_capability": "covering"}
+		{"id": "rain_wears_cover", "condition": "rain", "target_property": "integrity", "rate": -0.0001, "required_capability": "covering"},
+		{"id": "storm_tears_cover", "condition": "storm", "target_property": "integrity", "rate": -0.001, "required_capability": "covering"}
 	],
 	"relation_failures": [
 		{"id": "worn_part_gives_way", "relation": "attached_to", "monitored_property": "integrity", "threshold": 0.5, "compare": "<="}
@@ -409,7 +409,7 @@
 	"emotions": [
 		{"id": "fear", "fade_seconds": 180, "appraisals": [{"appraisal": "harm_expected", "intensity": 0.8}], "responses": [{"response": "avoid", "from": 0.4}, {"response": "examine", "from": 0.1, "until": 0.4}]},
 		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched"]}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}, {"appraisal": "suspected_of_taking", "intensity": 0.55}], "responses": [{"response": "confront", "from": 0.35}]},
-		{"id": "frustration", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.7, "events": ["attempt_missed", "found_nothing", "struck", "struck_hard", "slipped_off"], "after": 2}], "responses": [{"response": "confront", "from": 0.6}]},
+		{"id": "frustration", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.7, "events": ["attempt_missed", "found_nothing", "struck", "struck_hard", "slipped_off", "did_not_stay"], "after": 2}], "responses": [{"response": "confront", "from": 0.6}]},
 		{"id": "joy", "fade_seconds": 120, "appraisals": [{"appraisal": "better_than_expected", "intensity": 0.6}], "responses": [{"response": "repeat", "from": 0.4}, {"response": "celebrate", "from": 0.5}]},
 		{"id": "surprise", "fade_seconds": 45, "appraisals": [{"appraisal": "unexpected_change", "intensity": 0.75}], "responses": [{"response": "examine", "from": 0.3}]},
 		{"id": "wonder", "fade_seconds": 60, "appraisals": [{"appraisal": "discovered", "intensity": 0.6}], "responses": [{"response": "examine", "from": 0.35}]},

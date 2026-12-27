@@ -54,6 +54,7 @@ func build(words, library, studio, needs: Array, markers: Dictionary = {}) -> vo
 	column.add_child(HSeparator.new())
 	column.add_child(_need_bars(needs))
 	column.add_child(_condition)
+	_condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_condition.add_theme_font_size_override(&"font_size", 13)
 	add_child(_controls(theme))
 
@@ -85,6 +86,10 @@ func show_view(view: Dictionary, names: Callable) -> void:
 		_words.of("weather", String(view.weather)),
 		"%d:%02d" % [int(view.seconds) / 60, int(view.seconds) % 60],
 	]
+	var works: Array = view.get("works", [])
+	if not works.is_empty():
+		_condition.text += "\n%s: %s" % [_words.of("stats", "works_title"), "; ".join(works.map(func(work):
+			return "%s (%s)" % [_words.of("works", work.work), _words.of("work_states", work.state)]))]
 	# While something holds him, that is what there is to tell.
 	var why: Dictionary = view.why if view.moment.is_empty() else {"moment": view.moment}
 	# A place may gain its name while he still does the same.

@@ -380,7 +380,7 @@ Parts keep their identity, material, behaviour and wear.
 ### Hosted assemblies (content)
 
 ```text
-assembly: id, host?: entity type, slots[], keeps_host?, install?
+assembly: id, host?: entity type, slots[], keeps_host?, install?, functions?
 install:  found, add: action ids; fitted, failed: event ids; duration?, commit_fraction?
           (a slot may name its own found and add: install {found, add})
 slot:     id, role, accepted_component, optional?, min_count?, max_count?,
