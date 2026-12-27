@@ -87,6 +87,7 @@ func _measure(rig, seconds: float) -> Dictionary:
 	var acts: Array = []
 	var open = null
 	var looks := {"time": 0.0, "count": 0, "idle": 0}
+	var met := 0
 	var last_lesson = null
 	var was_kind: StringName = &""
 	var shown: Array = []
@@ -150,7 +151,7 @@ func _measure(rig, seconds: float) -> Dictionary:
 				return false
 			return now < due.until)
 		# Stretches where nothing shows on him.
-		if asleep or is_feeling or not raised.is_empty() or kind in [AttentionStore.WATCH, AttentionStore.LOOK_AROUND]:
+		if asleep or is_feeling or not raised.is_empty() or kind in [AttentionStore.WATCH, AttentionStore.LOOK_AROUND, AttentionStore.NOTICE]:
 			if quiet_for >= HOLE:
 				holes.append(quiet_for)
 				if _list:
@@ -174,6 +175,7 @@ func _measure(rig, seconds: float) -> Dictionary:
 		for event in trace.stage_results.get(&"committed_events", []):
 			if "rare_id" in event and event.rare_id != &"":
 				rare[String(event.rare_id)] = int(rare.get(String(event.rare_id), 0)) + 1
+		met += int(kind == AttentionStore.NOTICE and was_kind != kind)
 		if kind == AttentionStore.LOOK:
 			looks.time += dt
 			if was_kind != kind:
@@ -229,7 +231,7 @@ func _measure(rig, seconds: float) -> Dictionary:
 		"holes": holes.size() / (seconds / 300.0), "hole_most": holes.reduce(func(most, each): return maxf(most, each), 0.0),
 		"repeats": repeats / maxf(1.0, acts.size()), "thirds": float(thirds),
 		"second": -1.0 if pairs.all == 0 else pairs.both / float(pairs.all), "two_felt": float(pairs.all),
-		"look": looks.time / seconds, "looks": float(looks.count), "idle_looks": float(looks.idle),
+		"look": looks.time / seconds, "looks": float(looks.count), "idle_looks": float(looks.idle), "encounters": float(met),
 		"effects": float(effects.size()), "harm_day": harm / days,
 		"answered": -1.0 if troubles.is_empty() else answered / float(troubles.size()), "troubles": float(troubles.size()),
 		"odd": odd / maxf(1.0, acts.size()), "rare_day": rare.values().reduce(func(total, each): return total + each, 0) / days,

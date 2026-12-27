@@ -70,7 +70,7 @@
 	"voice_gap": 4.5,
 	"thinking_aloud": {"groups": ["voice_neutral_short", "voice_curious_short"], "chance": 0.5, "gap": 240.0},
 	"quiet": {
-		"moments": ["look", "look_around", "watch"],
+		"moments": ["look", "look_around", "notice", "watch"],
 		"acts": ["look_at_sea", "look_at_sky", "admire", "gaze_at", "look_closer", "look_into"],
 		"groups": ["voice_neutral_short", "voice_curious_short"],
 		"chance": 0.6, "gap": 30.0, "db": -9.0

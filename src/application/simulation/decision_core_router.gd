@@ -13,6 +13,7 @@ const AgendaPolicy = preload("res://src/domain/cognition/agenda_policy.gd")
 const AgendaWant = preload("res://src/domain/cognition/agenda_want.gd")
 const LineOfThought = preload("res://src/domain/cognition/line_of_thought.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const FirstEncounter = preload("res://src/domain/cognition/first_encounter.gd")
 const OfferLimits = preload("res://src/domain/cognition/offer_limits.gd")
 const Planner = preload("res://src/domain/cognition/activity_planner.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
@@ -128,6 +129,8 @@ func resolve(all_candidates: Array, current = null) -> DecisionSelectionResult:
 			change.refused[candidate.stable_key()] = true
 	var own_offers: Array = candidates + AgendaPolicy.reminders(kept, offered)
 	var offers: Array = own_offers + _thread(candidates) + ([] if cover == null else cover.offers(candidates))
+	if _attention != null and _attention.encounter != null and _content != null:
+		offers.append_array(FirstEncounter.offers(candidates, _attention.encounter, _attention.encounter_stage, _content))
 	var left_recently := AgendaPolicy.just_left(kept, offered)
 
 	if current == null:

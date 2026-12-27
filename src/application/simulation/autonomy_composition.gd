@@ -56,6 +56,7 @@ const SiteProjectProgressService = preload("res://src/domain/projects/site_proje
 const SmellPerceptionSource = preload("res://src/application/simulation/smell_perception_source.gd")
 const AreaSense = preload("res://src/domain/world/area_sense.gd")
 const BoredomService = preload("res://src/application/simulation/boredom_service.gd")
+const ThingLikeness = preload("res://src/domain/cognition/thing_likeness.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 
@@ -374,7 +375,7 @@ func _wire(view, impact_rules: Array) -> void:
 	if content.attention != null:
 		attention = AttentionService.new(
 			owners.attention, owners.happenings, content, owners.current_intention, owners.beliefs, owners.drives,
-			owners.traits, executor, emotions
+			owners.traits, executor, emotions, decisions.hands, null if content.composition == null else ThingLikeness.new(content)
 		)
 		parts.attention = attention
 	orchestrator = parts.build()

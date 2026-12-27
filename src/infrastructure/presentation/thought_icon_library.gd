@@ -67,7 +67,7 @@ func missing_for(content) -> Array:
 	for name in preload("res://src/domain/cognition/purpose.gd").NAMES:
 		asked.append(["purpose", name])
 	if content.attention != null:
-		for name in [Attention.WATCH, Attention.LOOK, Attention.LOOK_AROUND, preload("res://src/domain/cognition/leisure_candidate_source.gd").STROLL]:
+		for name in [Attention.WATCH, Attention.LOOK, Attention.LOOK_AROUND, Attention.NOTICE, preload("res://src/domain/cognition/leisure_candidate_source.gd").STROLL]:
 			asked.append(["intent", name])
 	for emotion in content.emotion_definitions():
 		asked.append(["emotion", emotion.id])

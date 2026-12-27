@@ -717,6 +717,8 @@ static func _capture_attention(store, codec) -> Dictionary:
 		}),
 		"tries": held.tries, "seen": held.seen, "leisure_age": held.leisure_age, "regard": held.regard, "odd": held.odd, "since_odd": held.since_odd,
 		"watching": null if held.watching == null else codec.encode(held.watching), "intent": held.intent,
+		"strange": held.strange.map(func(subject): return codec.encode(subject)), "encounter": null if held.encounter == null else codec.encode(held.encounter),
+		"encounter_stage": held.encounter_stage, "encounter_age": held.encounter_age,
 	}
 	# Only content that says how boredom behaves writes these.
 	if held.stay_seconds > 0.0 or held.stay_at != null or not held.met.is_empty():
@@ -741,6 +743,9 @@ static func _decode_attention(snapshot: Dictionary, definition, codec, _context:
 		"regard": float(record["regard"]),
 		"odd": bool(record["odd"]), "since_odd": int(record["since_odd"]),
 		"watching": null if record["watching"] == null else codec.decode(record["watching"]),
+		"strange": record["strange"].map(func(subject): return codec.decode(subject)),
+		"encounter": null if record["encounter"] == null else codec.decode(record["encounter"]),
+		"encounter_stage": int(record["encounter_stage"]), "encounter_age": float(record["encounter_age"]),
 		"intent": {"of": String(record["intent"]["of"]), "purpose": String(record["intent"]["purpose"])},
 		"stay_at": _read_point(record.get("stay_at")), "stay_seconds": float(record.get("stay_seconds", 0.0)),
 		"place": String(record.get("place", "")), "met": record.get("met", []).map(func(pair): return [String(pair[0]), int(pair[1])]),
