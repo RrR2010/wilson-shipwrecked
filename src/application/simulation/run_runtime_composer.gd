@@ -5,6 +5,7 @@ const DomainId = preload("res://src/domain/core/domain_id.gd")
 const DefaultWorldQuery = preload("res://src/domain/world/default_world_query.gd")
 const DefaultWorldCommandPort = preload("res://src/domain/world/default_world_command_port.gd")
 const DynamicProcessAdvanceService = preload("res://src/domain/world/dynamic_process_advance_service.gd")
+const DayClock = preload("res://src/domain/world/day_clock.gd")
 const WeatherProgressionService = preload("res://src/domain/world/weather_progression_service.gd")
 const EnvironmentalResponseAdvanceService = preload("res://src/domain/world/environmental_response_advance_service.gd")
 const RelationFailureAdvanceService = preload("res://src/domain/world/relation_failure_advance_service.gd")
@@ -176,6 +177,8 @@ func compose(
 			quantity_replenishment_advance,
 			growth_advance
 		)
+		if content.day != null:
+			world_advance.day_clock = DayClock.new(environment, content.day)
 		if content.composition != null:
 			var cover = ExposureResolver.new(ProtectionProjectionService.new(query, content.protection_rule_definitions(), property_values))
 			world_advance.reactor = InteractionReactor.new(

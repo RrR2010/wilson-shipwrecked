@@ -196,6 +196,7 @@ func _rounded(value: Variant) -> Variant:
 
 ## The offered acts with the same needs every time.
 func _picture_at_rest(rig, renames: Dictionary) -> String:
+	rig.owners.drives.end_relief()
 	for need_id in rig.owners.drives.need_ids():
 		rig.owners.drives.set_value(need_id, 0.8)
 	return _picture(rig, renames)

@@ -2,21 +2,31 @@ run emotion_island profile=stubborn seed=3 steps=60
 start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation=0.5000
 1 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
 4 did drink target=spring -> drank
-6 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:mushroom_1 => current_intention_selected
-9 did eat target=red_mushroom -> felt_sick
-9 [major_event_or_opportunity] keep -
-10 [drive_urgency_change] keep -
-11 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:back_away|target=Entity:mushroom_1 => current_intention_selected
-12 did back_away target=red_mushroom -> backed_away
-13 [action_or_intention_completion] idle -
-21 [drive_urgency_change,periodic_review] idle -
-31 [periodic_review] idle -
+6 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+8 did drink target=spring -> drank
+10 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
+11 [periodic_review] keep -
+17 did rest  -> rested
+20 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+21 [periodic_review] keep -
+23 did eat target=berry_bush -> ate
+25 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+27 did eat target=berry_bush -> ate
+29 [action_or_intention_completion,drive_urgency_change] what_now SemanticIntentionId:eat|target=Entity:mushroom_1 => current_intention_selected
+31 [periodic_review] keep -
+32 did eat target=red_mushroom -> felt_sick
+32 [major_event_or_opportunity] keep -
+34 [action_or_intention_completion] what_now SemanticIntentionId:back_away|target=Entity:mushroom_1 => current_intention_selected
+35 did back_away target=red_mushroom -> backed_away
+36 [action_or_intention_completion] idle -
 41 [periodic_review] idle -
 51 [periodic_review] idle -
-end needs hunger=0.7000 thirst=0.4500 energy=0.1800 comfort=0.0000 stimulation=0.6500
-end vitality 0.6504
+end needs hunger=0.0340 thirst=0.0689 energy=0.0264 comfort=0.0000 stimulation=0.6050
+end vitality 0.6621
 end intention -
 end learned back_away target=red_mushroom: backed_away x1
-end learned drink target=spring: drank x1
+end learned drink target=spring: drank x2
+end learned eat target=berry_bush: ate x2
 end learned eat target=red_mushroom: felt_sick x1
-end saved sha256 1ffc1a8ee039c4c49d05477b9276996aa9b2afcac5e051306a12d0d84063cdec
+end learned rest : rested x1
+end saved sha256 16542b430fe5d64638fa68b8f5c8f39691daa341d298f195ed284369183966d7

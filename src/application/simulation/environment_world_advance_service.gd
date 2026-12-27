@@ -17,6 +17,8 @@ var _quantity_replenishment_advance
 var _growth_advance
 ## InteractionReactor, or null where the content has no composition.
 var reactor = null
+## DayClock, or null where no day passes.
+var day_clock = null
 
 
 func _init(
@@ -68,6 +70,9 @@ func advance(elapsed: float, step):
 	var combined_change_set = SemanticChangeSet.new()
 	var gradual_transitions: Array = []
 	var weather_segments: Array = []
+
+	if day_clock != null:
+		day_clock.advance(elapsed)
 
 	# Macro environment state advances first, but it also returns the exact elapsed
 	# segments spent in each regime. Environmental responses consume those segments

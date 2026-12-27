@@ -16,6 +16,8 @@ var wilson_body_vitality: float
 var drive_values: Dictionary
 ## Needs that have pressed Wilson before; current values above the threshold add to them.
 var felt_needs: Array = []
+## Restored sitting for one need: {need, acts}; empty for a new run.
+var relief_under_way: Dictionary = {}
 var project_seeds: Array
 var association_seeds: Array
 var habit_seeds: Array
@@ -23,6 +25,8 @@ var episode_seeds: Array
 var presence_seed
 var environment_weather: StringName
 var environment_daylight_phase: StringName
+## Restored seconds lived.
+var environment_day_elapsed := 0.0
 var dynamic_process_seeds: Array
 var actor_state_seeds: Array
 var actor_relationship_seeds: Array

@@ -63,6 +63,8 @@ var knocks = null
 var boredom = null
 ## MovementDefinition, or null where he goes at the motion port's one speed.
 var movement = null
+## DayDefinition, or null: no day passes.
+var day = null
 ## How many hands he has to hold things with (HandRoom); 0 for no limit.
 var hands := 0
 var _sealed := false

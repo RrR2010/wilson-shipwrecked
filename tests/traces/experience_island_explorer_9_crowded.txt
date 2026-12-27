@@ -2,31 +2,35 @@ run experience_island profile=explorer seed=9 steps=60
 start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation=0.5000
 1 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
 4 did drink target=spring -> drank
-6 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
-9 did eat target=berry_bush -> ate
-11 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:rest| => current_intention_selected
-18 did rest  -> rested
-21 [action_or_intention_completion,drive_urgency_change,periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
-24 did drink target=spring -> drank
-26 [action_or_intention_completion] idle -
-31 [periodic_review] idle -
-41 [periodic_review] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
-44 did eat target=berry_bush -> ate
-46 [action_or_intention_completion] what_now SemanticIntentionId:strike|target=Entity:coconut_1|tool=Entity:stone_crowd_7 => current_intention_selected
-48 did take target=stone -> item_taken
+6 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+8 did drink target=spring -> drank
+10 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
+11 [periodic_review] keep -
+17 did rest  -> rested
+20 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+21 [periodic_review] keep -
+23 did eat target=berry_bush -> ate
+25 [action_or_intention_completion] idle -
+29 [drive_urgency_change] idle -
+31 [periodic_review] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+33 did eat target=berry_bush -> ate
+35 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+38 did drink target=spring -> drank
+40 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
+41 [periodic_review] keep -
+47 did rest  -> rested
+50 [action_or_intention_completion] what_now SemanticIntentionId:take|target=Entity:stone_crowd_5 => current_intention_selected
 51 [periodic_review] keep -
-53 did strike target=coconut tool=stone -> attempt_missed
-55 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
-56 did tap target=coconut -> tapped
-57 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
-60 did eat target=berry_bush -> ate
-end needs hunger=0.0030 thirst=0.1110 energy=0.1290 comfort=0.0000 stimulation=0.5000
+52 did take target=stone -> item_taken
+53 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
+55 did tap target=coconut -> tapped
+56 [action_or_intention_completion] idle -
+end needs hunger=0.0280 thirst=0.0299 energy=0.0084 comfort=0.0000 stimulation=0.4550
 end vitality 1.0000
-end intention SemanticIntentionId:eat|target=Entity:bush_1
-end learned drink target=spring: drank x2
-end learned eat target=berry_bush: ate x3
-end learned rest : rested x1
-end learned strike target=coconut tool=stone: attempt_missed x1
+end intention -
+end learned drink target=spring: drank x3
+end learned eat target=berry_bush: ate x2
+end learned rest : rested x2
 end learned take target=stone: item_taken x1
 end learned tap target=coconut: tapped x1
-end saved sha256 ee51c7ffbdb288e354a333ae22ad77cdbfb56afe545f62509ce3b6202b6174ad
+end saved sha256 b6b2c303111aa94c1f3a0f067e0d569eec8011c04f5813d7afca08fa53fba708

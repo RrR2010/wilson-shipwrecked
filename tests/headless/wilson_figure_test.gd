@@ -90,7 +90,7 @@ func _contact_lands_on_the_commit(figure) -> void:
 			var found := Cues.clip_at(entry, lengths, timing[0] * timing[1], timing[0], timing[1])
 			_expect(is_equal_approx(found[1], entry["contact"]), "%s: contact at the commit" % act)
 			_expect(is_equal_approx(Cues.clip_at(entry, lengths, timing[0], timing[0], timing[1])[1], lengths[entry["clip"]]), "%s: the clip ends with the act" % act)
-	var rest: Dictionary = figure.cues.of_act("rest")
+	var rest: Dictionary = figure.cues.of_act("sleep")
 	_expect(Cues.clip_at(rest, lengths, 0.2)[0] == "sit_down" and Cues.clip_at(rest, lengths, 2.0)[0] == "lie_down"
 			and Cues.clip_at(rest, lengths, 4.5)[0] == "sleep", "he sits, lies and sleeps in turn")
 

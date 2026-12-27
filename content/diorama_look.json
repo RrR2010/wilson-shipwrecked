@@ -32,6 +32,15 @@
 		"rock": "#B4A68C",
 		"cliff": "#8F8776"
 	},
+	"daylight": {
+		"fade_seconds": 45,
+		"phases": {
+			"day": {"sun": 1.0, "sun_color": "#fff0d2", "sun_pitch": -52, "sky": "#9fd3d8", "ambient": 1.0, "ambient_color": "#cfe0f2"},
+			"dusk": {"sun": 0.75, "sun_color": "#ffb070", "sun_pitch": -20, "sky": "#e0a886", "ambient": 0.8, "ambient_color": "#d9b9c0"},
+			"night": {"sun": 0.28, "sun_color": "#9db4e6", "sun_pitch": -48, "sky": "#1d2b4a", "ambient": 0.8, "ambient_color": "#6478ab"},
+			"dawn": {"sun": 0.7, "sun_color": "#ffd0a0", "sun_pitch": -22, "sky": "#d8bfae", "ambient": 0.8, "ambient_color": "#cdbfd0"}
+		}
+	},
 	"weather": {
 		"clear": {},
 		"drought": {},
@@ -48,7 +57,8 @@
 	"balloon": {"scale": 0.36},
 	"on_head": ["balance_on_head", "drape_on_head"],
 	"poses": {
-		"rest": "lie",
+		"rest": "sit",
+		"sleep": "lie",
 		"sit": "sit",
 		"eat": "mouth",
 		"drink": "low",

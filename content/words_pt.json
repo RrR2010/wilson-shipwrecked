@@ -4,8 +4,9 @@
 		"sound": "Som",
 		"muted": "Mudo",
 		"pause": "Pausa", "follow": "Seguir", "everything": "Ilha toda", "why": "Por quê?", "idle": "À toa",
-		"others": "Também pensou em:", "condition": "Saúde {value}%"
+		"others": "Também pensou em:", "condition": "Saúde {value}%", "day": "Dia {number}"
 	},
+	"daylight": {"day": "Dia", "dusk": "Entardecer", "night": "Noite", "dawn": "Amanhecer"},
 	"weather": {"clear": "Tempo aberto", "rain": "Chuva", "storm": "Tempestade", "drought": "Seca"},
 	"needs": {"hunger": "fome", "thirst": "sede", "energy": "cansaço", "comfort": "desconforto", "stimulation": "tédio"},
 	"emotions": {"fear": "medo", "anger": "raiva", "frustration": "frustração", "joy": "alegria", "sadness": "tristeza", "longing": "saudade", "surprise": "surpresa", "wonder": "encanto", "serenity": "calma", "delight": "gosto", "pride": "orgulho", "pain": "dor", "sickness": "enjoo", "embarrassment": "vergonha", "confusion": "confusão"},
@@ -44,7 +45,7 @@
 		"danger:exposure": "vai pegar o tempo ruim"
 	},
 	"acts": {
-		"rest": "Descansar", "take": "Pegar", "drink": "Beber", "eat": "Comer", "strike": "Golpear", "tap": "Bater de leve", "talk_to": "Conversar",
+		"rest": "Descansar", "sleep": "Dormir", "take": "Pegar", "drink": "Beber", "eat": "Comer", "strike": "Golpear", "tap": "Bater de leve", "talk_to": "Conversar",
 		"lick": "Lamber", "balance_on_head": "Equilibrar na cabeça", "shake": "Sacudir", "kick": "Chutar", "look_into": "Olhar dentro", "drape_on_head": "Pôr na cabeça",
 		"drive_in": "Fincar", "spread": "Estender", "lash": "Amarrar", "set_out": "Arrumar", "raise": "Erguer", "fix": "Firmar", "lay_first": "Forrar",
 		"lay_over": "Cobrir", "knot_first": "Dar o primeiro nó", "knot_on": "Dar um nó", "set_down": "Pôr no chão", "set_in": "Encaixar", "hang_first": "Pendurar",

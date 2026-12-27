@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Need curves as data and traits, and the levels of need: the more pressing a
-## level, the less the levels above it weigh.
+## Need curves as data and traits, and the bands of need: the more a band
+## presses, the less the bands above it weigh.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
@@ -89,7 +89,7 @@ func _test_a_pressing_body_outweighs_safety() -> void:
 	var after: Dictionary = _terms(outing, parched)
 	_check(is_equal_approx(before[Rules.Term.DANGER], 0.3) and is_equal_approx(before[Rules.Term.BODILY_NEED], 0.3), "calm, safety weighs in full")
 	_check(after[Rules.Term.DANGER] < 0.15 and after[Rules.Term.DANGER] > 0.0, "parched, danger weighs less but never nothing")
-	_check(after[Rules.Term.BODILY_NEED] < 0.15, "and so does comfort")
+	_check(after[Rules.Term.BODILY_NEED] < 0.2, "and so does comfort")
 	var harm: float = _terms([WorthReason.new(Rules.Term.DANGER, 0.3, &"test", &"harm")], parched)[Rules.Term.DANGER]
 	_check(harm > after[Rules.Term.DANGER] and harm < 0.3, "what an act may do to him is muted less than an outing")
 	var thirst := [WorthReason.new(Rules.Term.BODILY_NEED, 0.3, &"test", &"thirst")]
@@ -97,12 +97,35 @@ func _test_a_pressing_body_outweighs_safety() -> void:
 
 
 func _test_pressure_below_mutes_what_is_above() -> void:
-	var calm = _mind({})
-	var upset = DecisionMind.derive({}, 0.5, 0.0, [], 0.0, null, {}, 0.8)
-	var curious := {Rules.Term.CURIOSITY: 0.3}
-	var moved := {Rules.Term.EMOTION: 0.3}
-	_check(Rules.worth(curious, 0.0, false, upset.distress) < Rules.worth(curious, calm.focus), "distress mutes curiosity")
-	_check(is_equal_approx(Rules.worth(moved, 0.0, false, upset.distress), 0.3), "and not the emotion itself")
+	# [what presses, distress, weight of bands 1 to 4]
+	for case in [
+		[{}, 0.0, [1.0, 1.0, 1.0, 1.0]],
+		[{&"hunger": 0.8}, 0.0, [1.0, 0.4, 0.4, 0.4]],
+		[{&"comfort": 0.8}, 0.0, [1.0, 1.0, 0.4, 0.4]],
+		[{&"stimulation": 1.0}, 0.0, [1.0, 1.0, 0.8125, 0.8125]],
+		[{}, 0.8, [1.0, 1.0, 0.4, 0.4]],
+		[{&"thirst": 0.5, &"comfort": 0.8}, 0.0, [1.0, 0.625, 0.4, 0.4]],
+	]:
+		var urgencies := {}
+		var curves: Dictionary = NeedSet.core().curves()
+		for need_id in case[0]:
+			urgencies[need_id] = pow(case[0][need_id], 1.0 / curves[need_id]["exponent"])
+		var mind = DecisionMind.derive(urgencies, 0.5, 0.0, [], 0.0, null, curves, case[1])
+		for band in range(1, 5):
+			_check(is_equal_approx(mind.band_weight(band), case[2][band - 1]),
+				"%s, distress %s: band %d weighs %s" % [case[0], case[1], band, mind.band_weight(band)])
+	# A reason that names its own band is weighed by it.
+	var dream = WorthReason.new(Rules.Term.LIKING, 0.3, &"test", &"dream")
+	dream.band = 4
+	var wet = _mind({&"comfort": 1.0})
+	var play = WorthReason.new(Rules.Term.LIKING, 0.3, &"test", &"play")
+	_check(is_equal_approx(_worth_of([play], wet), 0.3) and is_equal_approx(_worth_of([dream], wet), 0.3 * 0.25), "wet, he plays as before and dreams less")
+
+
+func _worth_of(reasons: Array, mind) -> float:
+	var candidate = WorthCandidate.new(
+		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, &"act"), RoleBinding.new(), Rules.Rung.ROUTINE, reasons)
+	return DecisionCore.new().what_now([candidate], mind, RunRandomState.new(1)).entry(candidate.stable_key()).worth
 
 
 func _test_very_thirsty_he_goes_out_in_bad_weather() -> void:

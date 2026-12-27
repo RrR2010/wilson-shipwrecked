@@ -105,6 +105,11 @@ func _only_living_it_again_brings_detail_back() -> void:
 	expect(feels(rig, "fear", "brown_3") != null, "he is reminded")
 	expect(memory.level == 2 and memory.strength > before and memory.strength <= memory.felt, "stronger and no clearer: %s after %s" % [memory.strength, before])
 	rig.emotions.clear()
+	# With more things than one decision considers, they take turns by its number.
+	for turn in 8:
+		if offered(rig).has("pat red_1"):
+			break
+		rig.source._random.decision_number += 1
 	does(rig, "pat red_1")
 	expect(memory.level == 0 and memory.recalled().get(&"kind") == "red_crab" and memory.strength == memory.felt, "stung again, he has it all back")
 

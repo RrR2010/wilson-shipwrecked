@@ -24,6 +24,8 @@ class Entry:
 	var opened_by_suggestion: bool = false
 	## Desperation kept focus from shrinking its curiosity.
 	var curiosity_unshrunk: bool = false
+	## Optional term -> what its band let it weigh.
+	var weights: Dictionary = {}
 	## Keyed number in [0,1); -1 when the question draws no dice.
 	var draw: float = -1.0
 

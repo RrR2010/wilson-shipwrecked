@@ -79,6 +79,8 @@ var _footfalls := 0
 var _next: Dictionary = {}
 var _sun := DirectionalLight3D.new()
 var _sky := Environment.new()
+## What the daylight gives now: the names of a phase in the look.
+var _light_now: Dictionary = {}
 var _rain := CPUParticles3D.new()
 var _gloom := 0.0
 
@@ -375,12 +377,29 @@ func _light() -> void:
 	add_child(_rain)
 
 
+## The light of the phase of the day, reached little by little in the run's own time;
+## at once in the first picture. A phase without a look keeps the light there is.
+func _show_daylight(delta: float) -> void:
+	var numbers: Dictionary = look.data["daylight"]
+	var wanted: Dictionary = numbers["phases"].get(String(view.daylight), {})
+	if wanted.is_empty() and _light_now.is_empty():
+		wanted = numbers["phases"]["day"]
+	var share := 1.0 if _light_now.is_empty() else 1.0 - exp(-3.0 * delta * maxf(speed, 0.0) / float(numbers["fade_seconds"]))
+	for name in wanted:
+		var to = Color(wanted[name]) if wanted[name] is String else float(wanted[name])
+		_light_now[name] = lerp(_light_now.get(name, to), to, share)
+
+
 func _show_weather(delta: float) -> void:
 	var seen: Dictionary = look.data["weather"].get(String(view.weather), {})
 	_gloom = move_toward(_gloom, float(seen.get("gloom", 0.0)), delta * 0.4)
-	_sun.light_energy = lerpf(1.25, 0.35, _gloom)
-	_sky.ambient_light_energy = lerpf(0.55, 0.7, _gloom)
-	_sky.ambient_light_color = Color("#cfe0f2").lerp(Color("#8fa3b8"), _gloom)
+	_show_daylight(delta)
+	_sun.light_energy = lerpf(1.25, 0.35, _gloom) * _light_now.sun
+	_sun.light_color = _light_now.sun_color
+	_sun.rotation_degrees = Vector3(_light_now.sun_pitch, -38, 0)
+	_sky.background_color = _light_now.sky.lerp(_light_now.sky.darkened(0.25), _gloom)
+	_sky.ambient_light_energy = lerpf(0.55, 0.7, _gloom) * _light_now.ambient
+	_sky.ambient_light_color = _light_now.ambient_color.lerp(_light_now.ambient_color * Color("#b0b9c2"), _gloom)
 	_rain.emitting = bool(seen.get("falls", false))
 	_rain.speed_scale = 0.0 if speed == 0.0 else 1.0
 	_rain.position = figure.position + Vector3(0, 11, 0)

@@ -49,6 +49,7 @@ const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
 const KnockDefinition = preload("res://src/domain/content/knock_definition.gd")
 const AttentionDefinition = preload("res://src/domain/content/attention_definition.gd")
 const BoredomDefinition = preload("res://src/domain/content/boredom_definition.gd")
+const DayDefinition = preload("res://src/domain/content/day_definition.gd")
 const MovementDefinition = preload("res://src/domain/content/movement_definition.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
@@ -88,7 +89,7 @@ const SCHEMA_VERSION := 1
 const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
-	"actions", "actors", "assemblies", "attention", "boredom", "composition", "dynamic_processes", "emotions",
+	"actions", "actors", "assemblies", "attention", "boredom", "composition", "day", "dynamic_processes", "emotions",
 	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "knocks", "materials", "movement",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
@@ -204,6 +205,15 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 		if problem != "":
 			return _shape_failure(problem)
 		registry.boredom = BoredomDefinition.new(pack["boredom"])
+	if pack.has("day"):
+		var problem: String = DayDefinition.problem(pack["day"])
+		if problem != "":
+			return _shape_failure(problem)
+		registry.day = DayDefinition.new(pack["day"])
+		for action in registry.action_definitions():
+			for phase in action.daylight:
+				if not registry.day.has_phase(phase):
+					return _shape_failure("action %s names an unknown phase of the day: %s" % [action.id.value, phase])
 	if pack.has("movement"):
 		var problem: String = MovementDefinition.problem(pack["movement"])
 		if problem != "":
@@ -1113,22 +1123,30 @@ func _load_need_reliefs(records, registry) -> MutationResult:
 	for record in records:
 		if not (record is Dictionary) or not record.has("need") or not record.has("action") or not record.has("event"):
 			return _shape_failure("need relief requires need, action and event")
-		if record.has("amount") == record.has("property"):
-			return _shape_failure("need relief requires exactly one of amount or property")
+		if ["amount", "property", "per_second"].filter(func(key): return record.has(key)).size() != 1:
+			return _shape_failure("need relief requires exactly one of amount, property or per_second")
 		var delta := -1.0
 		var property_id = null
 		if record.has("property"):
 			property_id = DomainId.property(StringName(record["property"]))
+		elif record.has("per_second"):
+			var lasting: Array = registry.action_resolution_definitions().filter(
+				func(resolution): return resolution.action_id.value == StringName(record["action"]))
+			if not _positive(record["per_second"]) or lasting.size() != 1:
+				return _shape_failure("need relief per_second must be positive, for an act with one resolution")
+			delta = -minf(1.0, float(record["per_second"]) * lasting[0].duration)
 		else:
 			var amount = record["amount"]
 			if not (amount is int or amount is float) or not (float(amount) > 0.0 and float(amount) <= 1.0):
 				return _shape_failure("need relief amount must be within (0,1]")
 			delta = -float(amount)
-		var result = registry.register_need_relief_definition(DriveConsequenceDefinition.new(
+		var definition = DriveConsequenceDefinition.new(
 			DomainId.action(StringName(record["action"])), StringName(record["need"]), delta,
 			DomainId.event_definition(StringName(record["event"])), property_id,
 			StringName(record.get("role", "target"))
-		))
+		)
+		definition.per_second = float(record.get("per_second", 0.0))
+		var result = registry.register_need_relief_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_need_reliefs_loaded")
 
@@ -1448,6 +1466,14 @@ func _load_actions(records, registry) -> MutationResult:
 		)
 		definition.aside = aside_result.value
 		definition.leisure = leisure_result.value
+		var asleep_result = _flag(record, "asleep")
+		if not asleep_result.ok: return asleep_result
+		definition.asleep = asleep_result.value
+		var daylight = record.get("daylight", {})
+		if not (daylight is Dictionary) or not daylight.values().all(func(factor): return _is_number(factor) and float(factor) >= 0.0 and float(factor) <= 4.0):
+			return _shape_failure("action daylight maps a phase of the day to a factor within [0,4]")
+		for phase in daylight:
+			definition.daylight[StringName(phase)] = float(daylight[phase])
 		var result = registry.register_action_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_actions_loaded")

@@ -12,8 +12,8 @@ const ExperienceRig = preload("res://tools/experience_trace/experience_rig.gd")
 const PACK := "res://tests/headless/fixtures/experience_island.json"
 const PROFILES := "res://content/wilson_profiles.json"
 ## Hunger rises 0.003 a step, so it turns pressing (0.55) on step 4.
-const START_HUNGER := 0.5395
-const RATE_PER_STEP := 0.003
+const START_HUNGER := 0.5465
+const RATE_PER_STEP := 0.001
 const CROSSING_STEP := 4
 
 var _failures: Array[String] = []

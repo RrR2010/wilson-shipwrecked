@@ -63,6 +63,7 @@ static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 		"why": _why(composition.router.last_record, current, before.get("why", {})),
 		"known": known,
 		"daylight": &"" if owners.environment == null else owners.environment.daylight_phase,
+		"day": 0 if owners.environment == null or run.content.day == null else run.content.day.number_at(owners.environment.day_elapsed),
 		"events": _events(run, committed),
 		"feelings": _feelings(owners.emotions),
 	}

@@ -40,6 +40,7 @@
 	],
 	"events": [
 		{"id": "rested", "perceptible_roles": ["actor"], "modalities": ["vision"]},
+		{"id": "slept", "perceptible_roles": ["actor"], "modalities": ["vision"]},
 		{"id": "item_taken", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "drank", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "ate", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
@@ -84,7 +85,11 @@
 	"hands": 2,
 	"knocks": {"event": "knocked", "chance": 0.3, "harm": 0.2, "most": 0.05, "light": 0.05},
 	"boredom": {"stay_metres": 6, "stay_seconds": 90, "stay_gain": 1.0, "continuity_loss": 0.8, "far_discount": 0.7, "untried": 0.3, "unvisited": 0.9, "new_place": 0.35, "new_thing": 0.03, "new_result": 0.2, "first_try": 0.2},
-	"movement": {"walk": 1.2, "run": 3.0, "hurried_fear": 0.3, "hurried_need": 0.65, "hurried_acts": ["chase"], "rises": {"rest": {"moment": "get_up", "seconds": 3.5}, "sit": {"moment": "stand_up", "seconds": 1.5}}},
+	"day": {"seconds": 960, "body_rate": 1.0, "phases": [
+		{"id": "day", "from": 0.0, "dark": 0.0}, {"id": "dusk", "from": 0.73, "dark": 0.4},
+		{"id": "night", "from": 0.80, "dark": 1.0}, {"id": "dawn", "from": 0.95, "dark": 0.2}
+	]},
+	"movement": {"walk": 1.2, "run": 3.0, "hurried_fear": 0.3, "hurried_need": 0.65, "hurried_acts": ["chase"], "rises": {"sleep": {"moment": "get_up", "seconds": 3.5}, "rest": {"moment": "stand_up", "seconds": 1.5}, "sit": {"moment": "stand_up", "seconds": 1.5}}},
 	"attention": {"look_seconds": 1.5, "reaction_seconds": 3.0, "arrival_seconds": 2.0, "line_of_thought": 0.3, "nearby_metres": 9, "leisure_worth": 0.25, "leisure_seconds": 75},
 	"materials": [
 		{"id": "fungus", "base_properties": {"hardness": 0.2, "colour": "green", "texture": "smooth"}, "perceivable": [{"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
@@ -210,6 +215,7 @@
 	],
 	"actions": [
 		{"id": "rest", "roles": ["actor"], "requirements": {"kind": "all_of"}},
+		{"id": "sleep", "roles": ["actor"], "requirements": {"kind": "all_of"}, "asleep": true, "daylight": {"day": 0.25, "dusk": 1.3, "night": 1.6, "dawn": 0.6}},
 		{"id": "take", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}},
 		{"id": "drink", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "drinkable"}},
 		{"id": "eat", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "edible"}},
@@ -265,6 +271,7 @@
 	],
 	"resolutions": [
 		{"id": "rest_default", "action": "rest", "duration": 4.8, "commit_fraction": 0.64, "event": "rested", "effects": []},
+		{"id": "sleep_default", "action": "sleep", "duration": 180, "commit_fraction": 1.0, "event": "slept", "effects": []},
 		{"id": "take_default", "action": "take", "duration": 1.0, "commit_fraction": 0.5, "event": "item_taken", "effects": [{"kind": "create_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]},
 		{"id": "drink_default", "action": "drink", "duration": 2.0, "commit_fraction": 0.5, "outcomes": [
 			{"id": "drained", "when": {"kind": "property_compare", "role": "target", "property": "single_use", "op": "==", "value": true}, "effects": [{"kind": "transform", "subject_role": "target", "trigger": "drained"}], "event": "drank"},
@@ -372,7 +379,8 @@
 		{"id": "gerald_trickster", "default_mode": "idle", "size": "S", "walk_speed": 4.0, "roams": 60.0, "acts": [{"id": "gerald_hides_thing", "resolution": "snatch_default", "wants": ["graspable"], "but_not": ["bulky"], "every": 220.0, "unseen_within": 8.0, "hides": "put_down_default"}]}
 	],
 	"need_reliefs": [
-		{"need": "energy", "action": "rest", "event": "rested", "amount": 0.55},
+		{"need": "energy", "action": "rest", "event": "rested", "amount": 0.05},
+		{"need": "energy", "action": "sleep", "event": "slept", "per_second": 0.0039},
 		{"need": "thirst", "action": "drink", "event": "drank", "property": "hydration_relief", "role": "target"},
 		{"need": "hunger", "action": "eat", "event": "ate", "property": "satiety", "role": "target"},
 		{"need": "stimulation", "action": "strike", "event": "split_open", "amount": 0.5},
@@ -395,8 +403,8 @@
 	],
 	"weakenings": [
 		{"action": "eat", "event": "felt_sick", "amount": 0.2},
-		{"need": "hunger", "at": 0.999, "per_second": 0.00084},
-		{"need": "thirst", "at": 0.999, "per_second": 0.0012}
+		{"need": "hunger", "at": 0.999, "per_second": 0.00028},
+		{"need": "thirst", "at": 0.999, "per_second": 0.00052}
 	],
 	"emotions": [
 		{"id": "fear", "fade_seconds": 180, "appraisals": [{"appraisal": "harm_expected", "intensity": 0.8}], "responses": [{"response": "avoid", "from": 0.4}, {"response": "examine", "from": 0.1, "until": 0.4}]},

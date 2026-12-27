@@ -13,6 +13,8 @@ var value: float
 var source: StringName
 var key: StringName
 var detail: Dictionary
+## The band it speaks from; 0 takes that of its need or its term.
+var band := 0
 
 
 func _init(p_term: int, p_value: float, p_source: StringName, p_key: StringName = &"", p_detail: Dictionary = {}) -> void:
