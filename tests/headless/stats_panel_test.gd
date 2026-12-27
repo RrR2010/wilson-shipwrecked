@@ -32,6 +32,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_adds_up()
 	_the_series_stays_bounded()
+	_measures_the_rhythm()
 	await _in_the_scene()
 
 
@@ -65,6 +66,44 @@ func _adds_up() -> void:
 	var kinds: Array = stats.log.map(func(entry): return entry[1])
 	for kind in ["theft", "blow", "work", "place", "feeling", "weather"]:
 		_expect(kinds.has(kind), "the timeline tells a %s: %s" % [kind, kinds])
+
+
+## A life written by hand, a sample a second, with each measure known in advance.
+func _measures_the_rhythm() -> void:
+	var stats = Stats.new({
+		"rhythm": {"asleep_acts": ["nap"], "one_activity_acts": ["eat"], "body_needs": ["wish"], "long_walk_seconds": 3, "hole_seconds": 6, "long_hole_seconds": 10},
+		"face": {"faces": {"joy": {}, "fear": {}, "neutral": {}, "happy": {}, "low": {}}, "face_from": 0.2,
+			"mood": {"full_at": 1.0, "happy": {}, "low": {}, "low_needs": {}}},
+	})
+	var at := [0.0]
+	var live := func(seconds: int, over: Dictionary) -> void:
+		for second in seconds:
+			at[0] += 1.0
+			stats.add(_sample(at[0], over))
+	stats.add(_sample(0.0))
+	# A walk for little, then one for a pressing need.
+	live.call(4, {"activity": "walk"})
+	live.call(1, {})
+	live.call(4, {"activity": "walk", "needs": {&"wish": 0.9}})
+	live.call(1, {"moment": "look", "activity": "moment:look"})
+	# Twelve quiet seconds, then two feelings of which only the stronger shows.
+	live.call(12, {})
+	live.call(1, {"affect": {"joy": 0.9, "fear": 0.5}})
+	live.call(10, {"activity": "act:nap"})
+	# The same dig three times with the same result, and two meals that count as one.
+	for index in 3:
+		var dig := {"id": "d%d" % index, "act": "dig", "target": "x"}
+		live.call(1, {"running": dig, "outcomes": [dig.merged({"result": "found"})]})
+	for index in 2:
+		live.call(1, {"running": {"id": "e%d" % index, "act": "eat", "target": "y"}})
+	var rhythm = stats.rhythm
+	_expect(is_equal_approx(rhythm.walked, 8.0) and is_equal_approx(rhythm.awake, at[0] - 10.0), "walking while awake: %s of %s" % [rhythm.walked, rhythm.awake])
+	_expect(rhythm.long_walks == 2 and rhythm.little_walks == 1, "long walks: %d, for little %d" % [rhythm.long_walks, rhythm.little_walks])
+	var quiet: Dictionary = rhythm.quiet_stretches()
+	_expect(quiet.holes == 2 and quiet.long == 1 and quiet.top[0][0] == 12.0, "quiet stretches: %s" % quiet)
+	_expect(rhythm.acts == 4 and rhythm.repeats == 2 and rhythm.thirds == 1 and rhythm.stale == 1 and rhythm.streaks == {"dig": 3},
+		"repeats: %s" % [[rhythm.acts, rhythm.repeats, rhythm.thirds, rhythm.stale, rhythm.streaks]])
+	_expect(rhythm.felt == {"joy": 1, "fear": 1} and rhythm.shown == {"joy": 1}, "on screen: %s of %s" % [rhythm.shown, rhythm.felt])
 
 
 func _the_series_stays_bounded() -> void:

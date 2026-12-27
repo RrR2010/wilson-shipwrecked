@@ -18,6 +18,9 @@ const Report = preload("res://src/infrastructure/presentation/stats/stats_report
 const View = preload("res://src/infrastructure/presentation/stats/stats_view.gd")
 
 const CONFIG := "res://content/stats_look.json"
+const RHYTHM := "res://src/infrastructure/presentation/stats/rhythm.json"
+## Read only, to tell which feelings reach his face.
+const FACES := "res://content/wilson_look.json"
 const FOLDER := "user://stats"
 const WIDTH := 780.0
 const REFRESH_SECONDS := 1.0
@@ -37,7 +40,11 @@ func build(p_words, p_header: String) -> void:
 	# 1. The data and a paper card on the right, over the picture.
 	words = p_words
 	header = p_header
-	stats = Stats.new(JSON.parse_string(FileAccess.get_file_as_string(CONFIG)))
+	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CONFIG))
+	var rhythm: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RHYTHM))
+	words.add("stats", rhythm.words)
+	config.merge({"rhythm": rhythm.rules, "face": JSON.parse_string(FileAccess.get_file_as_string(FACES))})
+	stats = Stats.new(config)
 	layer = 3
 	visible = false
 	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
