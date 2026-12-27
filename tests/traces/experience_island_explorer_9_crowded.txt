@@ -33,4 +33,4 @@ end learned eat target=berry_bush: ate x2
 end learned rest : rested x2
 end learned take target=stone: item_taken x1
 end learned tap target=coconut: tapped x1
-end saved sha256 b6b2c303111aa94c1f3a0f067e0d569eec8011c04f5813d7afca08fa53fba708
+end saved sha256 db987c85087f6f03bfcb4679bc83a61cf8410bd1f6572d097060775fc9b25eef

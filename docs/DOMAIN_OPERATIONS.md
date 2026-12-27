@@ -633,7 +633,8 @@ reach          = max(curiosity x (0.3 + 0.7 x restlessness),
 | N bodily need | sum of pressure x share of the deficit removed x believed chance it works | 0..1 |
 | B boredom relief | the same for stimulation; shrinks with repetition | 0..1 |
 | K curiosity | 0.35 x curiosity x unknown | 0..0.35 |
-| L liking | habit <= 0.20, association +/-0.15, project <= 0.35 | -0.15..0.35 |
+| L liking | habit <= 0.20, association +/-0.15 | -0.15..0.35 |
+| G goal | pull of a work: interest, stage done, lack it answers, ambition (`GUARDS_AND_CALIBRATION.md` §11.10) | 0..0.75 |
 | M emotion | 0.75 x intensity x fit | 0..0.75 |
 | P suggestion | 0.25 x (1 - 0.6 x independence) x trust factor (0.5 to 1) | 0..0.25 |
 | W window | how soon the chance disappears | 0..0.20 |
@@ -641,7 +642,7 @@ reach          = max(curiosity x (0.3 + 0.7 x restlessness),
 | D danger | believed harm x (1 - 0.7 x risk tolerance) x (1 + fear of this subject) | 0..0.75 |
 
 ```text
-worth = N + min(0.75, B + K + L + M + P + W), each by the weight of its band - E - D
+worth = N + min(0.75, B + K + L + G + M + P + W), each by the weight of its band - E - D
 share of the deficit removed = min(1, expected drop / (need - calm))
 calm  = 0.45, or the need's `satisfied_at` while he is seeing to it
 ```
@@ -756,7 +757,7 @@ Complete/Pause/AbandonProject(...)
 ```text
 QueryUnlockedProjects(Wilson knowledge, project definitions)        derived
 NoticeExploration(perception, recorded lessons), then Consider()      -> ProjectIdea?  rare
-ApplyProjectIdeaEvidence(own install, perceived outcome)            PROVEN | UNWORKABLE | new guess
+ApplyProjectIdeaEvidence(own install, perceived outcome)            PROVEN | UNWORKABLE | SET_ASIDE | new guess
 ```
 
 Unlock and idea rules are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson cognition state.
@@ -764,17 +765,22 @@ Unlock and idea rules are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson
 **The idea (implemented headless, `ProjectIdeaService`, #154; numbers in `GUARDS_AND_CALIBRATION.md` §11.13).**
 
 - *Moments.* A thing he perceives for the first time, or a participant of a lesson with a new outcome. It is collected before he learns from the step and drawn after.
-- *Draw.* Keyed by seed, decision, definition and thing. The thing must serve one of the definition's slots. No idea while one is in `HYPOTHESIS`, during the wait, about a definition already thought of or instanced, or about a site assembly another definition already speaks for (instance or unlocked by need).
+- *Draw.* Keyed by seed, decision, definition and thing. The thing must serve one of the definition's slots. No idea while one is in `HYPOTHESIS`, during the wait, about a definition already thought of (unless set aside) or instanced, or about a site assembly another definition already speaks for (instance or unlocked by need).
 - *Guess.* For each slot, one feature drawn from those he perceives in the loose things he knows of and could take, leaving out what taking them requires. Slots installed by the same act share the guess, because what stays up is learned per act. With no such feature there is no idea.
 - *Use.* The idea opens the project without `requires_known`. The work offer and the revival by a seen part take the guess in place of the slot's requirement. Whether the part stays up is still decided by the real requirement.
 - *Evidence.* His install that visibly did not stay up changes that act's guess to one not tried, preferring what the part did not show, and counts. A part that stays up resets the count. Three in a row in `HYPOTHESIS` make it `UNWORKABLE`: the project is `ABANDONED`, is not revived, and the parts stay in the world. A whole stage standing makes it `PROVEN`, which is not given up.
+- *Set aside.* With no try of it for a while a hypothesis becomes `SET_ASIDE`: it opens nothing and keeps no other idea away. A later moment with a thing that serves it brings it back with the same guesses.
 - *Return.* An unworkable idea whose `requires_known` he later knows (and, with `serves`, whose need he has felt) becomes `LEARNED`: the project is offered by the real requirements and an abandoned work is taken up again.
 
 **Unlock by need (implemented headless, `ProjectUnlock`, #154).** A project is unlocked when it `serves` a need, that need has been above 0.45 at least once (kept with his needs and saved), and every `requires_known` item `{action, event}` is known: the ledger holds that action raising that event, or a hunch of that action (not harm) weighs 0.50 or more, which is what strong starting knowledge is. A project that serves no need never unlocks this way; only an idea opens it. Nothing about the unlock is stored.
 
 **Exposure (content, implemented headless).** `exposures: {need, condition, per_second, unless_capability}` makes a need rise at `per_second` times the current weather's condition value (0..1) unless a thing at his place has the capability and cannot be picked up, so a loose leaf does not shield him and a finished site does. It is World truth about his body, not belief. An optional positive `recover_per_second` makes the need fall while nothing exposes him to it (dry, or covered); it never falls while any exposure of that need is active, and the fastest declared recovery applies. Without it the need only falls through need reliefs.
 
-**Work offer (implemented headless, `SiteProjectCandidateSource`, #154).** For each project in the store that is not abandoned, take the first stage with a slot Wilson believes empty. For each such slot and each thing he knows of that seems to satisfy it (not a site, not a part he believes is in place), offer the install act as an ordinary routine candidate with the shared gathering (`ActivityPlanner`: at most three fetches and one act), one part per act, at most four parts per slot and one offer per act and part. A shelved project is offered at half value; a completed one is offered again for any slot he sees empty, without taking the active post. While no project is active, each unlocked project without an instance offers its founding act (first stage), one definition per site assembly. No plan is stored: the next act is offered again at the next decision, so hunger, thirst or a threat interrupt it by ordinary rules. Value is in `GUARDS_AND_CALIBRATION.md` §11.10.
+**Work offer (implemented headless, `SiteProjectCandidateSource`, #154).** For each project in the store that is not abandoned, take the first stage with a slot Wilson believes empty. For each such slot and each thing he knows of that seems to satisfy it (not a site, not a part he believes is in place), offer the install act as an ordinary routine candidate with the shared gathering (`ActivityPlanner`: at most three fetches and one act), one part per act, at most four parts per slot and one offer per act and part. A shelved project is offered at half value; a completed one is offered again for any slot he sees empty, without taking the active post. While no project is active, each unlocked project offers its founding act (first stage), one definition per site assembly: the first of a kind always, another only while the need it answers still presses and none of its kind stands near him or is under way. No plan is stored: the next act is offered again at the next decision, so hunger, thirst or a threat interrupt it by ordinary rules. Value is in `GUARDS_AND_CALIBRATION.md` §11.10.
+
+**Identity and record.** A work is its definition plus an ordinal; lookups go by site. Its record names the requirements he last knew to be met by word and name (`part:<slot>`; `part` is the only word yet).
+
+**What a finished site does (`SiteFunctions`).** Content gives an assembly `functions`, a closed list, in force while every essential part is there and derived from the parts each time. `rests`: sleep within its `metres` relieves `factor` times as much, and he walks up to `draws` metres to sleep at one he believes finished. `dries`: for what hangs from it or lies on it, how much each named composition effect tells (faster drying, slower rot).
 
 **Progress (implemented headless, `SiteProjectProgressService`).** Wilson's own committed install at a site with no instance starts the first unlocked project of that assembly; this also adopts a site whose first parts he set before the project unlocked. An active project whose essential slots are all filled is completed. Another actor's act does neither.
 
@@ -792,7 +798,7 @@ Unlock and idea rules are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson
 - Wilson knows of a loss only when he sees the slot empty. Then the interest and setback of the previous paragraphs apply.
 - A site of a project he has not abandoned counts as pursued, so a taking he sees raises the content's `lost_something_valued` and `goal_blocked_by_actor` about the taker, with the usual responses.
 - A loss whose taking he did not see raises a guess about the site (`DOMAIN_EPISTEMIC_INVESTIGATION.md` §12).
-- When a site project is (again) whole after setbacks, `goal_reached_after_effort` is raised about the site, so content may celebrate; the setbacks are then spent. Redoing the work and giving up need no rule: the empty slot is offered again and blows lower interest.
+- When a site project is whole, or whole again, `goal_reached_after_effort` is raised about the site, by the parts it took and what set it back; both counts then start over. Redoing the work and giving up need no rule: the empty slot is offered again and blows lower interest.
 
 Project metadata/lifecycle is owner state; physical structure truth remains World-owned.
 

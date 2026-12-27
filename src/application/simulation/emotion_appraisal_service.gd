@@ -9,6 +9,7 @@ extends RefCounted
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const Novelty = preload("res://src/domain/cognition/novelty.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const AssociationImpact = preload("res://src/domain/cognition/association_impact.gd")
 const Emotion = preload("res://src/domain/content/emotion_definition.gd")
@@ -105,12 +106,12 @@ func appraise(perception_result, records: Array, elapsed: float) -> Array:
 	return raised
 
 
-## `completions` are works finished after setbacks: {site, kind, action, setbacks}.
+## `completions` are works finished: {site, kind, action, effort}.
 func appraise_completions(completions: Array) -> Array:
 	var raised: Array = []
 	_source = {}
 	for done in completions:
-		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, done["setbacks"] / FULL_EFFORT_TRIES), done["site"], raised,
+		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, done["effort"] / FULL_EFFORT_TRIES), done["site"], raised,
 			[done["site"], done["kind"], done["action"], 0.0])
 	return raised
 
@@ -160,7 +161,7 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 	for need_id in record["relief"]:
 		enjoyed += float(record["relief"][need_id])
 	var savour := 1.0 if record["relief"].is_empty() else minf(1.0, enjoyed / FULL_RELIEF)
-	_raise_on_event(Emotion.SAVOURED, record["outcome"], -1, func(_rule): return savour, about[0], raised, about)
+	_raise_on_event(Emotion.SAVOURED, record["outcome"], -1, func(_rule): return savour, about[0], raised, about, record.get("fresh", 1.0))
 	_raise_on_event(Emotion.HURT, record["outcome"], -1, func(_rule): return minf(1.0, float(record["harm"]) / FULL_HARM), about[0], raised, about)
 	if alone:
 		return
@@ -187,12 +188,14 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 			times = _attention.count_try(what)
 		if got and record["lesson"].tried:
 			if effort > 0:
-				_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, effort / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0])
+				_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, effort / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0],
+					maxf(record.get("fresh", 1.0), minf(1.0, effort / FULL_EFFORT_TRIES)))
 			if record["new"] or _first_change(target, changed):
 				_raise(Emotion.DISCOVERED, 1.0, target, raised, [target, kind, action, 0.0])
 	var failed_stake := func(rule: Dictionary) -> float:
 		return maxf(_bodily_pressure(), minf(1.0, (times - rule["after"] + 1) / FULL_EFFORT_TRIES))
-	_raise_on_event(Emotion.GOAL_FAILED, record["outcome"], times, failed_stake, target, raised, [target, kind, action, 0.0])
+	_raise_on_event(Emotion.GOAL_FAILED, record["outcome"], times, failed_stake, target, raised, [target, kind, action, 0.0],
+		maxf(record.get("fresh", 1.0), minf(1.0, times / FULL_EFFORT_TRIES)))
 	var felt := 0.0
 	for need_id in record["relief"]:
 		felt += float(record["relief"][need_id])
@@ -201,9 +204,13 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary) -> vo
 		return
 	var lesson = record["lesson"]
 	if lesson.unexpected_relief():
-		_raise(Emotion.BETTER_THAN_EXPECTED, minf(1.0, felt / FULL_RELIEF) * lesson.relief_surprise(), target, raised, [target, kind, action, 0.0])
-	if record["failures"] > 0:
-		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, record["failures"] / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0])
+		_raise(Emotion.BETTER_THAN_EXPECTED, minf(1.0, felt / FULL_RELIEF) * lesson.relief_surprise(), target, raised, [target, kind, action, 0.0],
+			maxf(record.get("fresh", 1.0), lesson.relief_surprise()))
+	# What it took him is what came to nothing just before, not all he ever missed.
+	var strove: int = record["failures"] if _attention == null else effort
+	if strove > 0:
+		_raise(Emotion.REACHED_AFTER_EFFORT, minf(1.0, strove / FULL_EFFORT_TRIES), target, raised, [target, kind, action, 0.0],
+			maxf(record.get("fresh", 1.0), minf(1.0, strove / FULL_EFFORT_TRIES)))
 
 
 ## Content ties the disappointment of a try to what came of it.
@@ -239,7 +246,7 @@ func _appraise_changes(perception_result, raised: Array) -> Dictionary:
 			_first[source.key()] = before == 0
 		_source = {"event": observed.event_type, "id": observed.execution_id, "modality": &"vision" if observed.modalities.is_empty() else observed.modalities[0]}
 		if before < SURPRISES:
-			_raise(Emotion.UNEXPECTED_CHANGE, 1.0 / (1.0 + before), subject, raised, [subject, kind, &"", 0.0])
+			_raise(Emotion.UNEXPECTED_CHANGE, 1.0, subject, raised, [subject, kind, &"", 0.0], Novelty.worth_left(before))
 	return result
 
 
@@ -287,28 +294,30 @@ func _appraise_other(observed, actor, believed, raised: Array) -> void:
 
 
 ## Raises every emotion this appraisal feeds. `about` is [subject, kind, action, harm].
-func _raise(appraisal: StringName, stake: float, felt_about, raised: Array, about: Array) -> void:
+## `zest` is how much of it is left for him: what he knows by heart moves him less, down
+## to nothing, unless it surprised him or cost him something.
+func _raise(appraisal: StringName, stake: float, felt_about, raised: Array, about: Array, zest: float = 1.0) -> void:
 	for definition in _content.emotion_definitions():
 		if definition.appraisals.has(appraisal):
-			_apply(definition, appraisal, stake, felt_about, raised, about)
+			_apply(definition, appraisal, stake, felt_about, raised, about, zest)
 
 
 ## As _raise, for appraisals content ties to events. A negative `times` skips the
 ## repetition an own attempt needs.
-func _raise_on_event(appraisal: StringName, event: StringName, times: int, stake: Callable, felt_about, raised: Array, about: Array) -> void:
+func _raise_on_event(appraisal: StringName, event: StringName, times: int, stake: Callable, felt_about, raised: Array, about: Array, zest: float = 1.0) -> void:
 	for definition in _content.emotion_definitions():
 		var rule = definition.appraisals.get(appraisal)
 		if rule == null or not rule["events"].has(event) or (times >= 0 and times < rule["after"]):
 			continue
-		_apply(definition, appraisal, stake.call(rule), felt_about, raised, about)
+		_apply(definition, appraisal, stake.call(rule), felt_about, raised, about, zest)
 
 
-func _apply(definition, appraisal: StringName, stake: float, felt_about, raised: Array, about: Array) -> void:
+func _apply(definition, appraisal: StringName, stake: float, felt_about, raised: Array, about: Array, zest: float) -> void:
 	var association = null if felt_about == null else _associations.get_association(felt_about)
 	var valence: float = 0.0 if association == null else float(association["valence"])
 	var pleasant: bool = appraisal in [Emotion.BETTER_THAN_EXPECTED, Emotion.REACHED_AFTER_EFFORT, Emotion.DISCOVERED, Emotion.SAVOURED]
 	var scale := 1.0 + ASSOCIATION_SCALE * maxf(0.0, valence if pleasant else -valence)
-	var intensity: float = definition.appraisals[appraisal]["intensity"] * (0.5 + 0.5 * clampf(stake, 0.0, 1.0)) * scale
+	var intensity: float = definition.appraisals[appraisal]["intensity"] * (0.5 + 0.5 * clampf(stake, 0.0, 1.0)) * scale * clampf(zest, 0.0, 1.0)
 	var state = _emotions.raise(definition.id, appraisal, intensity, definition.fade_seconds, about[0], about[1], about[2], about[3])
 	if not raised.has(state):
 		raised.append(state)

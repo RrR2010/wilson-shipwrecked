@@ -20,6 +20,8 @@ const HunchTable = preload("res://src/domain/cognition/hunch_table.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
+const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
+const SiteFunctions = preload("res://src/domain/world/site_functions.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
@@ -32,7 +34,6 @@ const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const LessonConsequences = preload("res://src/domain/cognition/lesson_consequences.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
-const HOPE_AFTER_TRY := 0.6
 const PART_TRIES := 3
 const MAX_SUBJECTS := Relevance.TOTAL
 const MAX_FILLERS_PER_ROLE := 4
@@ -46,6 +47,9 @@ const HABIT_FROM := 0.2
 ## Shares of the liking term (GUARDS_AND_CALIBRATION.md §11.9).
 const HABIT_LIKING := 0.20
 const ASSOCIATION_LIKING := 0.15
+
+## Role of what he only walks to before an act.
+const TOWARD: StringName = &"toward"
 
 var _beliefs
 var _ledger
@@ -770,6 +774,13 @@ func _candidate(action, bindings, steps: Array, believed):
 	_weigh_by_memory(reasons, bindings)
 	_weigh_by_nearness(reasons, metres)
 	_weigh_by_tries(reasons, action.id.value, bindings)
+	var made = _made_for_rest(believed) if action.asleep and bindings.role_names().is_empty() else null
+	if made != null:
+		bindings = bindings.duplicate_binding()
+		bindings.bind(TOWARD, made)
+		steps = [ActivityStep.move(TOWARD)] + steps
+		var walk := Rules.effort_value(_planner.walk_distance(bindings, steps), 0, 0.0, _planner.full_distance())
+		_add(reasons, Rules.Term.EFFORT, minf(walk, Rules.TERM_MAX[Rules.Term.EFFORT] - effort), &"distance", &"walk", {})
 	var candidate = WorthCandidate.new(
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
 	)
@@ -778,6 +789,26 @@ func _candidate(action, bindings, steps: Array, believed):
 	if memo != null:
 		_built[key] = candidate
 	return candidate
+
+
+## The nearest site he believes finished that is made to rest at, where it is worth the
+## walk; null for sleeping where he is.
+func _made_for_rest(believed):
+	var from = _planner.own_point()
+	if from == null or not SiteFunctions.offered(_content, SiteFunctions.RESTS):
+		return null
+	var best = null
+	var nearest := INF
+	for subject in believed.known_subjects():
+		var numbers: Dictionary = SiteFunctions.believed_at(believed, _content, subject, SiteFunctions.RESTS)
+		var last = null if numbers.is_empty() else _beliefs.location_entry(subject)
+		if last == null or last.missing or last.point == null:
+			continue
+		var metres: float = from.distance_to(last.point)
+		if metres <= numbers[&"draws"] and metres < nearest:
+			nearest = metres
+			best = subject
+	return best
 
 
 ## The needs this act goes on relieving: a familiar way, with nothing far to walk to.
@@ -808,8 +839,7 @@ func _weigh_by_memory(reasons: Array, bindings) -> void:
 
 
 func _hope(action: StringName, bindings) -> float:
-	var tries: int = 0 if _attention == null else _attention.tries(AttentionStore.try_of(action, bindings))
-	return pow(HOPE_AFTER_TRY, maxi(0, tries - 1))
+	return 1.0 if _attention == null else _attention.hope(action, bindings)
 
 
 ## What came to nothing several times in a row lately promises less for a while, so

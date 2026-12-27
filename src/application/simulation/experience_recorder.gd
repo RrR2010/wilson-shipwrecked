@@ -96,6 +96,7 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 		var prior = _ledger.entry(action.id.value, kinds)
 		var times: int = 1 if prior == null else int(prior.outcomes.get(outcome, 0)) + 1
 		var failures: int = 0 if prior == null else prior.total() - int(prior.outcomes.get(outcome, 0))
+		var fresh: float = 1.0 if prior == null else prior.freshness()
 		var is_new: bool = _ledger.record(action.id.value, kinds, outcome, relief, minf(1.0, harm), cut)
 		var lesson := Lesson.new()
 		lesson.action = action.id.value
@@ -121,7 +122,7 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 			lesson.effects = _ledger.teach(action.id.value, kinds, cues, felt)
 		last_recorded.append({
 			"action": action.id.value, "kinds": kinds, "bindings": bindings, "outcome": outcome, "relief": relief,
-			"cut": cut, "new": is_new, "harm": lesson.harm, "times": times, "failures": failures,
+			"cut": cut, "new": is_new, "harm": lesson.harm, "times": times, "failures": failures, "fresh": fresh,
 			"lesson": lesson,
 		})
 	_record_suffered(perception_result, felt_harm)
@@ -175,7 +176,7 @@ func _record_suffered(perception_result, felt_harm: Dictionary) -> void:
 			lesson.effects = _ledger.teach(lesson.action, lesson.kinds, lesson.cues, {"harm": lesson.harm})
 		last_recorded.append({
 			"action": lesson.action, "kinds": lesson.kinds, "bindings": lesson.bindings, "outcome": lesson.outcome,
-			"relief": {}, "cut": [], "new": lesson.new_outcome, "harm": lesson.harm, "times": 1, "failures": 0,
+			"relief": {}, "cut": [], "new": lesson.new_outcome, "harm": lesson.harm, "times": 1, "failures": 0, "fresh": 1.0,
 			"lesson": lesson,
 		})
 

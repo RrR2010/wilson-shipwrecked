@@ -17,6 +17,7 @@ const WorldEvent = preload("res://src/domain/actions/world_event.gd")
 const SemanticChangeSet = preload("res://src/domain/world/semantic_change_set.gd")
 const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
+const SiteFunctions = preload("res://src/domain/world/site_functions.gd")
 const StimulusDefinition = preload("res://src/domain/composition/stimulus_definition.gd")
 const EffectDefinition = preload("res://src/domain/composition/effect_definition.gd")
 const StimulusStore = preload("res://src/domain/world/stimulus_store.gd")
@@ -39,6 +40,8 @@ var _content
 var _store
 var _commands
 var _run_seed: int
+## WorldQuery, kept only where some site changes what hangs on it.
+var _world = null
 ## ExposureResolver, or null where nothing protects.
 var _exposure
 ## ComingDown.
@@ -64,7 +67,7 @@ var _things: Dictionary = {}
 var _groups: Array = []
 
 
-func _init(entities, relations, content, store, commands, run_random, exposure_resolver = null, coming_down = null) -> void:
+func _init(entities, relations, content, store, commands, run_random, exposure_resolver = null, coming_down = null, world = null) -> void:
 	assert(content.composition != null, "InteractionReactor requires composition content")
 	_entities = entities
 	_relations = relations
@@ -74,6 +77,7 @@ func _init(entities, relations, content, store, commands, run_random, exposure_r
 	_run_seed = run_random.run_seed
 	_exposure = exposure_resolver
 	_down = coming_down
+	_world = world if world != null and SiteFunctions.offered(content, SiteFunctions.DRIES) else null
 	var read := {}
 	for rule in content.composition.rules():
 		read[rule.stimulus] = true
@@ -300,13 +304,14 @@ func _advance_group(index: int) -> void:
 
 func _expose(thing: Dictionary, doses: Dictionary) -> void:
 	var by_axis := {}
+	var kept := _kept(thing)
 	for stimulus in _exposures:
 		var share: float = stimulus.into_closed if thing.closed_in else 1.0
 		if not doses.has(stimulus.id) or share == 0.0:
 			continue
 		for reaction in _applying(thing.composition, stimulus.id, thing.entity):
 			for use in reaction.effects:
-				var amount: float = float(use.values[&"amount"]) * doses[stimulus.id] * share
+				var amount: float = float(use.values[&"amount"]) * doses[stimulus.id] * share * kept.get(use.effect.id, 1.0)
 				if by_axis.has(use.axis):
 					by_axis[use.axis].append([amount, stimulus])
 				else:
@@ -320,6 +325,18 @@ func _expose(thing: Dictionary, doses: Dictionary) -> void:
 		for push in by_axis[axis]:
 			total += push[0] * _reaching(thing.subject, push[1])
 		_change(thing.subject, axis, now + total)
+
+
+## What the site it hangs from or lies on makes of the effects of time and weather.
+func _kept(thing: Dictionary) -> Dictionary:
+	if _world == null:
+		return {}
+	for relation in _relations.get_outgoing(thing.subject):
+		if RelationTypes.has_trait(relation.relation_type.value, RelationType.LOOSE):
+			var numbers: Dictionary = SiteFunctions.at(_world, _content, _entities, relation.object, SiteFunctions.DRIES)
+			if not numbers.is_empty():
+				return numbers
+	return {}
 
 
 ## At the end of its range and pushed further, nothing can come of it.

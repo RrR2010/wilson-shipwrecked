@@ -27,6 +27,8 @@ const Progress = preload("res://src/domain/projects/site_project_progress_servic
 const CHANCE := 0.03
 const WAIT_SECONDS := 600.0
 const UNWORKABLE_FAILURES := 3
+## An idea he does nothing about for this long is set aside.
+const SET_ASIDE_SECONDS := 600.0
 
 var _ideas
 var _projects
@@ -106,6 +108,10 @@ func advance(elapsed: float) -> Array:
 	var learned: Array = []
 	for definition in _content.site_project_definitions():
 		var idea = _ideas.get_idea(definition.id)
+		if idea != null and idea.status == Ideas.Status.HYPOTHESIS:
+			idea.untried = minf(SET_ASIDE_SECONDS, idea.untried + elapsed)
+			if idea.untried >= SET_ASIDE_SECONDS:
+				idea.status = Ideas.Status.SET_ASIDE
 		if idea != null and idea.status == Ideas.Status.UNWORKABLE and _knows_how(definition) \
 				and (definition.serves == &"" or _drives.has_felt(definition.serves)):
 			idea.status = Ideas.Status.LEARNED
@@ -118,7 +124,8 @@ func available() -> Array:
 	var definitions: Array = _content.site_project_definitions()
 	var result: Array = ProjectUnlock.unlocked(definitions, _ledger, _drives)
 	for definition in definitions:
-		if _ideas.get_idea(definition.id) != null and not is_unworkable(definition.id) and not result.has(definition):
+		var idea = _ideas.get_idea(definition.id)
+		if idea != null and not [Ideas.Status.UNWORKABLE, Ideas.Status.SET_ASIDE].has(idea.status) and not result.has(definition):
 			result.append(definition)
 	return result
 
@@ -147,6 +154,7 @@ func failed(action_id: StringName, event_id: StringName, part) -> Array:
 		var slots := _slots_of_act(assembly, action_id)
 		if slots.is_empty() or StringName(assembly.install["failed"]) != event_id:
 			continue
+		idea.untried = 0.0
 		if idea.status == Ideas.Status.HYPOTHESIS:
 			idea.failures = mini(UNWORKABLE_FAILURES, idea.failures + 1)
 			if idea.failures >= UNWORKABLE_FAILURES:
@@ -162,6 +170,9 @@ func succeeded(assembly_id) -> void:
 		var idea = _ideas.get_idea(definition.id)
 		if idea != null and definition.assembly_id.equals(assembly_id):
 			idea.failures = 0
+			idea.untried = 0.0
+			if idea.status == Ideas.Status.SET_ASIDE:
+				idea.status = Ideas.Status.HYPOTHESIS
 
 
 ## A whole stage of it stands.
@@ -172,7 +183,7 @@ func prove(definition_id) -> void:
 
 
 func _guessing(idea, definition) -> bool:
-	return (idea.status == Ideas.Status.HYPOTHESIS or idea.status == Ideas.Status.PROVEN) and not _knows_how(definition)
+	return ([Ideas.Status.HYPOTHESIS, Ideas.Status.PROVEN, Ideas.Status.SET_ASIDE].has(idea.status)) and not _knows_how(definition)
 
 
 func _knows_how(definition) -> bool:
@@ -180,13 +191,15 @@ func _knows_how(definition) -> bool:
 		func(required): return ProjectUnlock.knows(_ledger, required["action"], required["event"]))
 
 
-## Each definition once, and no idea about a kind of site another project speaks for.
+## Each definition once, unless he had set it aside, and no idea about a kind of site
+## another project speaks for.
 func _may_think_of(definition) -> bool:
-	if _ideas.get_idea(definition.id) != null:
-		return false
+	var had = _ideas.get_idea(definition.id)
+	if had != null:
+		return had.status == Ideas.Status.SET_ASIDE
 	return _content.site_project_definitions().all(func(other):
 		return not other.assembly_id.equals(definition.assembly_id) \
-			or (Progress.instance_of(_projects, other.id) == null \
+			or (Progress.works_of(_projects, other.id).is_empty() \
 				and ProjectUnlock.unlocked([other], _ledger, _drives).is_empty()))
 
 
@@ -196,6 +209,13 @@ func _could_be_part(definition, subject, believed, evaluator) -> bool:
 
 
 func _born(definition, subject, believed, evaluator):
+	var had = _ideas.get_idea(definition.id)
+	if had != null:
+		had.status = Ideas.Status.HYPOTHESIS
+		had.untried = 0.0
+		had.inspiration = subject
+		_ideas.wait = WAIT_SECONDS
+		return had
 	var pool := _pool(definition, believed, evaluator)
 	if pool.is_empty():
 		return null

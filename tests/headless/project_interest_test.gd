@@ -305,7 +305,7 @@ func _it_is_the_same_after_a_load() -> void:
 		_look(both)
 	var restored = copy.owners.projects.instances()[0]
 	_expect(is_equal_approx(restored.interest, project.interest) and restored.lifecycle == project.lifecycle
-		and restored.idle_seconds == project.idle_seconds and restored.slots_held == project.slots_held,
+		and restored.idle_seconds == project.idle_seconds and restored.met == project.met and restored.parts_set == project.parts_set,
 		"same curve, same loss, after a load: %s/%s against %s/%s" % [restored.interest, restored.lifecycle, project.interest, project.lifecycle])
 	_expect(project.interest < 0.4, "the loss seen after the load still counts: %s" % project.interest)
 	_finished += 1

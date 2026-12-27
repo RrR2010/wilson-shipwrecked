@@ -16,8 +16,12 @@ var interest := 1.0
 var idle_seconds := 0.0
 ## Seconds before seeing it again may revive interest.
 var revive_wait := 0.0
-## Slot ids he last knew to be filled, so that a loss counts once.
-var slots_held: Array[StringName] = []
+## Keys of the requirements he last knew to be met, so that a loss counts once.
+var met: Array[StringName] = []
+## Parts set since it was last whole: with its setbacks, what finishing it is worth.
+var parts_set := 0
+## Tells the works of one kind apart, and which is older.
+var ordinal := 0
 ## Whether he has been away from the site since he last saw it with a part that serves.
 var away_from_site := false
 ## Failed installs and seen losses since it was last whole, counted up to the cap.
@@ -37,6 +41,20 @@ func _init(p_id, p_definition_id, p_subject_bindings, p_lifecycle: int = Lifecyc
 	subject_bindings = p_subject_bindings.duplicate_binding()
 	lifecycle = p_lifecycle
 	contribution_count = p_contribution_count
+
+
+## The word of a requirement and what it asks for, as one key.
+static func requirement(word: StringName, name: StringName) -> StringName:
+	return StringName("%s:%s" % [word, name])
+
+
+## He has not given it up, or something of it is still there.
+func stands() -> bool:
+	return lifecycle != Lifecycle.ABANDONED or not met.is_empty()
+
+
+func is_open() -> bool:
+	return lifecycle == Lifecycle.ACTIVE or lifecycle == Lifecycle.PAUSED
 
 
 func is_active() -> bool:

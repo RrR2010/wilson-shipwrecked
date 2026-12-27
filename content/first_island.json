@@ -39,6 +39,7 @@
 			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
 			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3},
 			{"action": "eat", "role": "target", "quality": "rotten", "confidence": 0.8, "harm": 0.5},
+			{"action": "spread", "role": "target", "capability": "covering", "need": "stimulation", "confidence": 0.8, "expected_relief": 0.12},
 			{"action": "shake", "confidence": 0.9, "brings_down": true}
 		],
 		"placements": [

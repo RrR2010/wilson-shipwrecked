@@ -9,15 +9,15 @@ extends RefCounted
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 
-enum Term { BODILY_NEED, BOREDOM_RELIEF, CURIOSITY, LIKING, EMOTION, SUGGESTION, WINDOW, EFFORT, DANGER, THREAD }
+enum Term { BODILY_NEED, BOREDOM_RELIEF, CURIOSITY, LIKING, EMOTION, SUGGESTION, WINDOW, EFFORT, DANGER, THREAD, GOAL }
 const TERM_NAMES: Array[String] = [
-	"bodily_need", "boredom_relief", "curiosity", "liking", "emotion", "suggestion", "window", "effort", "danger", "thread",
+	"bodily_need", "boredom_relief", "curiosity", "liking", "emotion", "suggestion", "window", "effort", "danger", "thread", "goal",
 ]
-const TERM_MIN: Array[float] = [0.0, 0.0, 0.0, -0.15, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-const TERM_MAX: Array[float] = [1.0, 1.0, 0.35, 0.35, 0.75, 0.25, 0.20, 0.25, 0.75, 0.35]
+const TERM_MIN: Array[float] = [0.0, 0.0, 0.0, -0.15, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+const TERM_MAX: Array[float] = [1.0, 1.0, 0.35, 0.35, 0.75, 0.25, 0.20, 0.25, 0.75, 0.35, 0.75]
 ## Terms summed under one cap and weighed by their band.
 const OPTIONAL_TERMS: Array[int] = [
-	Term.BOREDOM_RELIEF, Term.CURIOSITY, Term.LIKING, Term.EMOTION, Term.SUGGESTION, Term.WINDOW, Term.THREAD,
+	Term.BOREDOM_RELIEF, Term.CURIOSITY, Term.LIKING, Term.EMOTION, Term.SUGGESTION, Term.WINDOW, Term.THREAD, Term.GOAL,
 ]
 const OPTIONAL_CAP := 0.75
 ## How much the strongest pressure below a band takes from what that band weighs.
@@ -63,10 +63,15 @@ const PLAYER_SUGGESTION_SOURCE: StringName = &"player_suggestion"
 ## Believed distance at which effort reaches its maximum, on a small island; a
 ## larger one is its own span (ActivityPlanner.full_distance).
 const EFFORT_FULL_DISTANCE := 30.0
-## A project's offer: its interest plus how much of the stage stands
-## (GUARDS_AND_CALIBRATION.md §11.10); a shelved one is offered at this share.
-const PROJECT_INTEREST_VALUE := 0.30
-const PROJECT_STAGE_VALUE := 0.05
+## The pull of something he wants to bring about (GUARDS_AND_CALIBRATION.md §11.10):
+## his interest, how much of the stage stands, the lack it answers and whether it
+## serves his ambition. A shelved one is offered at the last share.
+const GOAL_INTEREST := 0.35
+const GOAL_STAGE := 0.10
+const GOAL_LACK := 0.15
+const GOAL_AMBITION := 0.15
+## What the way to a step of his ambition counts for.
+const AMBITION_EFFORT_SHARE := 0.4
 const PAUSED_PROJECT_SHARE := 0.5
 ## Effort of one fetch, and of acting while exhausted.
 const EFFORT_PER_FETCH := 0.05
@@ -107,13 +112,13 @@ static func curiosity_value(curiosity: float, unknown: float) -> float:
 	return TERM_MAX[Term.CURIOSITY] * _unit(curiosity) * _unit(unknown)
 
 
-static func liking_value(habit: float, association: float, project: float) -> float:
-	var total := clampf(habit, 0.0, 0.20) + clampf(association, -0.15, 0.15) + clampf(project, 0.0, 0.35)
+static func liking_value(habit: float, association: float) -> float:
+	var total := clampf(habit, 0.0, 0.20) + clampf(association, -0.15, 0.15)
 	return clampf(total, TERM_MIN[Term.LIKING], TERM_MAX[Term.LIKING])
 
 
-static func project_value(interest: float, stage_done: float) -> float:
-	return liking_value(0.0, 0.0, PROJECT_INTEREST_VALUE * _unit(interest) + PROJECT_STAGE_VALUE * _unit(stage_done))
+static func goal_value(interest: float, stage_done: float, lack: float = 0.0, ambition: float = 0.0) -> float:
+	return GOAL_INTEREST * _unit(interest) + GOAL_STAGE * _unit(stage_done) + GOAL_LACK * _unit(lack) + GOAL_AMBITION * _unit(ambition)
 
 
 static func emotion_value(intensity: float, fit: float) -> float:

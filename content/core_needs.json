@@ -1,6 +1,6 @@
 {
 	"term_bands": {
-		"curiosity": 2, "liking": 2, "emotion": 2, "suggestion": 2, "window": 2, "thread": 2
+		"curiosity": 2, "liking": 2, "emotion": 2, "suggestion": 2, "window": 2, "thread": 2, "goal": 2
 	},
 	"needs": [
 		{"id": "hunger", "kind": "bodily", "rate_per_second": 0.0020, "band": 1, "pressure_exponent": 1.5, "asleep_share": 0.5, "satisfied_at": 0.15, "in_a_row": 6},

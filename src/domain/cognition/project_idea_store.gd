@@ -10,6 +10,7 @@ enum Status {
 	PROVEN,      # a stage of it stood
 	UNWORKABLE,  # he gave it up as impossible
 	LEARNED,     # given up, then he came to know the interactions himself
+	SET_ASIDE,   # never tried in a long while; it may come back to him
 }
 
 ## Guesses remembered as already tried, per slot.
@@ -24,6 +25,8 @@ class Idea:
 	var status: int
 	## Failed installs since one last stayed up.
 	var failures: int = 0
+	## Seconds since he had it or last tried something of it.
+	var untried: float = 0.0
 	## slot id -> the feature cue he thinks a part must show there
 	var guesses: Dictionary = {}
 	## slot id -> cues that did not work there, oldest first

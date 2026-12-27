@@ -98,7 +98,7 @@ func _offers_to_found_the_site_once_unlocked() -> void:
 	if offer == null:
 		return
 	_expect_equal(offer.rung, DecisionRules.Rung.ROUTINE, "routine")
-	_expect_equal(_value(offer, DecisionRules.Term.LIKING), 0.30, "0.30 x interest")
+	_expect_equal(_value(offer, DecisionRules.Term.GOAL), 0.35, "0.35 x interest")
 	_expect_equal(_value(offer, DecisionRules.Term.EFFORT), 0.05, "one fetch")
 	_expect_equal(offer.steps.map(func(step): return step.kind), [ActivityStep.Kind.FETCH, ActivityStep.Kind.ACT], "fetch, then install")
 	_hold(rig, &"pole_1")
@@ -115,7 +115,7 @@ func _offers_the_first_stage_with_an_empty_slot() -> void:
 	_feel(rig)
 	_build(rig, ["post_a"])
 	_expect_equal(_offers(rig), ["fix pole_2"], "the other post first; the leaf waits")
-	_expect(is_equal_approx(_value(_offer(rig, "fix", &"pole_2"), DecisionRules.Term.LIKING), 0.325), "half the stage stands")
+	_expect(is_equal_approx(_value(_offer(rig, "fix", &"pole_2"), DecisionRules.Term.GOAL), 0.40), "half the stage stands")
 	_expect_equal(_offer(rig, "fix", &"pole_2").steps[1].resolution_id, &"install/frame_assembly/post_b/add", "into the empty slot")
 	_build(rig, ["post_b"])
 	_expect_equal(_offers(rig), ["lay_over leaf_1"], "then the cover")
@@ -189,7 +189,7 @@ func _one_active_project_and_its_lifecycle() -> void:
 
 	rig.owners.projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.PAUSED)
 	var shelved = _offer(rig, "fix", &"pole_2")
-	_expect(shelved != null and is_equal_approx(_value(shelved, DecisionRules.Term.LIKING), 0.1625), "shelved: half the value")
+	_expect(shelved != null and is_equal_approx(_value(shelved, DecisionRules.Term.GOAL), 0.20), "shelved: half the value")
 	rig.owners.projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
 	_expect(_offers(rig).all(func(offer): return not offer.begins_with("fix")), "abandoned: no work")
 	rig.owners.projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ACTIVE)

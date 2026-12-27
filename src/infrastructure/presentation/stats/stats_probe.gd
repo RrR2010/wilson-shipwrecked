@@ -70,7 +70,7 @@ static func _works(projects) -> Dictionary:
 	var result := {}
 	for instance in [] if projects == null else projects.instances():
 		var parts = instance.get(&"contribution_count")
-		result[String(instance.definition_id.value)] = {
+		result[String(instance.id.value)] = {
 			"state": str(ProjectInstance.Lifecycle.find_key(instance.lifecycle)).to_lower(), "parts": 0 if parts == null else int(parts),
 		}
 	return result

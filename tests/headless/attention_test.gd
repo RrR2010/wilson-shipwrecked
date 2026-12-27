@@ -128,7 +128,7 @@ func _what_it_is_for() -> void:
 	expect_equal(Purpose.of([]), "", "no reason, no purpose")
 	expect_equal(Purpose.of(_offer("a", "b").reasons), Purpose.FIND_OUT, "to find out")
 	expect_equal(Purpose.of(_offer("a", "b", Rules.Term.BODILY_NEED, &"ledger", &"thirst").reasons), "need:thirst", "a need")
-	expect_equal(Purpose.of(_offer("a", "b", Rules.Term.LIKING, &"project").reasons), Purpose.BUILD, "to build")
+	expect_equal(Purpose.of(_offer("a", "b", Rules.Term.GOAL, &"project").reasons), Purpose.BUILD, "to build")
 	expect_equal(Purpose.of(_offer("a", "b", Rules.Term.THREAD, &"line_of_thought").reasons), "", "going on is no purpose of its own")
 
 

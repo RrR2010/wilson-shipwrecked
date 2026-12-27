@@ -70,8 +70,8 @@ func _check_formula_bounds() -> void:
 	_expect_near(Rules.suggestion_value(0.0, 1.0), 0.25, "suggestion maximum")
 	_expect_near(Rules.suggestion_value(1.0, 0.5), 0.05, "independence and trust shrink a suggestion")
 	_expect_near(Rules.danger_value(1.0, 0.0, 1.0), 0.75, "danger is capped")
-	_expect_near(Rules.liking_value(1.0, 1.0, 1.0), 0.35, "liking is capped")
-	_expect_near(Rules.liking_value(0.0, -1.0, 0.0), -0.15, "dislike is bounded")
+	_expect_near(Rules.liking_value(1.0, 1.0), 0.35, "liking is capped")
+	_expect_near(Rules.liking_value(0.0, -1.0), -0.15, "dislike is bounded")
 
 	var mind = DecisionMind.derive({}, 0.0, 0.0, [])
 	var rich = _candidate(&"rich", [

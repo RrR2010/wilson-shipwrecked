@@ -103,13 +103,15 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		var project = ProjectInstance.new(seed.id, seed.definition_id, seed.subject_bindings, seed.lifecycle, seed.contribution_count)
 		if not is_finite(seed.interest) or seed.interest < 0.0 or seed.interest > 1.0 \
 				or not is_finite(seed.idle_seconds) or seed.idle_seconds < 0.0 \
-				or not is_finite(seed.revive_wait) or seed.revive_wait < 0.0 or seed.setbacks < 0 \
-				or not seed.slots_held.all(func(slot_id): return slot_id is StringName and slot_id != &""):
+				or not is_finite(seed.revive_wait) or seed.revive_wait < 0.0 or seed.setbacks < 0 or seed.parts_set < 0 or seed.ordinal < 0 \
+				or not seed.met.all(func(key): return key is StringName and key != &""):
 			return SimulationBootstrapResult.failure(&"invalid_project_state", ["Invalid project state: %s" % seed.id.sort_key()])
 		project.interest = seed.interest
 		project.idle_seconds = seed.idle_seconds
 		project.revive_wait = seed.revive_wait
-		project.slots_held.assign(seed.slots_held)
+		project.met.assign(seed.met)
+		project.parts_set = seed.parts_set
+		project.ordinal = seed.ordinal
 		project.setbacks = seed.setbacks
 		project.away_from_site = seed.away_from_site
 		if not projects.add(project):

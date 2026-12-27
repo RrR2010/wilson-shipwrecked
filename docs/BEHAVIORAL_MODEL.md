@@ -639,7 +639,7 @@ Needs, emotions, traits, memory, the world, Gerald and the player all influence 
 
 ```text
 worth = bodily need it relieves
-      + optional reasons (boredom relief, curiosity, liking/habit/project,
+      + optional reasons (boredom relief, curiosity, liking/habit, goal,
                           emotion, suggestion, closing window; capped, reduced by focus)
       - effort - perceived danger
 ```

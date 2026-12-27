@@ -18,6 +18,7 @@ const MOMENT_SECONDS := 8.0
 const TRAIL := 5
 const TRAIL_SECONDS := 180.0
 const TRY_SECONDS := 120.0
+const HOPE_AFTER_TRY := 0.6
 const MAX_TRIES := 6
 const MAX_SEEN := 48
 
@@ -122,6 +123,11 @@ func remember_done(action: StringName, subjects: Array, kinds: Array, purpose: S
 ## Times in a row that this came to nothing lately.
 func tries(what: String) -> int:
 	return _tries[what][0] if _tries.has(what) else 0
+
+
+## What is left of the hope in it: from the second vain try in a row on, less each time.
+func hope(action: StringName, bindings) -> float:
+	return pow(HOPE_AFTER_TRY, maxi(0, tries(try_of(action, bindings)) - 1))
 
 
 ## One more try of the same that came to nothing. Returns how many in a row.

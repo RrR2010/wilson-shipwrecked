@@ -11,6 +11,9 @@ extends SceneTree
 ## run), first visit of each place in seconds, share of activities never done before
 ## with such things, share of the time in rain with nothing over him, discomfort,
 ## share of the time walking, hunger and body.
+## `pauses`: what a moment held him for and after which act: [times, seconds, and of
+## those the seconds of repeats, the same after the same thing again].
+## `works`: each work, its state and parts set.
 ## The day: activities for the body and trips (such activities with nothing else and no
 ## long pause between them) per day, stretches of 90 s or more awake without one per
 ## day, and the share of the waking time spent on them and on no activity.
@@ -117,6 +120,10 @@ func _measure(rig, seconds: float) -> Dictionary:
 		lived.hunger_fifths[index * 5 / steps] += rig.owners.drives.value(&"hunger")
 		var moment = rig.owners.attention.moment()
 		if moment != null:
+			_pause(rig, moment, lived)
+		else:
+			lived.erase("pausing_for")
+		if moment != null:
 			lived.held_by[String(moment.kind)] = lived.held_by.get(String(moment.kind), 0.0) + 100.0 / steps
 		if _is_asleep(rig):
 			asleep += 1
@@ -172,7 +179,13 @@ func _measure(rig, seconds: float) -> Dictionary:
 	var fifths: Array = lived.boredom.map(func(total): return "%.2f" % (total / (steps / 5.0)))
 	took.sort()
 	var of := maxf(1.0, done.size() - 1.0)
+	var pauses: Array = lived.get("pauses", {}).keys().map(func(what): return [what, lived.pauses[what]])
+	pauses.sort_custom(func(a, b): return a[1][1] > b[1][1] if a[1][1] != b[1][1] else a[0] < b[0])
+	var works: Array = rig.owners.projects.instances().map(func(work):
+		return "%s:%s:%d" % [work.id.value, work.Lifecycle.find_key(work.lifecycle), work.contribution_count])
 	return {
+		"works": works, "works_done": float(works.filter(func(work): return work.contains("COMPLETED")).size()), "works_begun": float(works.size()),
+		"pauses": pauses.slice(0, 14).map(func(held): return "%s %d/%.0fs/%.0fs" % [held[0], held[1][0], held[1][1], held[1][2]]),
 		"per_minute": done.size() / (seconds / 60.0), "same_thing": pairs.thing / of, "same_kind": pairs.kind / of, "same_reason": pairs.why / of,
 		"near": pairs.near / of, "unrelated_far": pairs.unrelated_far / of, "metres_between": pairs.apart / of, "pause_between": pairs.gap / of,
 		"at_once": pairs.instant / of, "held_mean": held_total / float(steps), "held_most": float(held_most), "idle": idle / maxf(1.0, steps - asleep), "pausing": pausing / maxf(1.0, steps - asleep),
@@ -188,6 +201,23 @@ func _measure(rig, seconds: float) -> Dictionary:
 		"held_percent": lived.held_by, "first_visit": lived.first,
 		"acts": acts, "happened": happened, "felt": felt.count,
 	}
+
+
+## One step of a moment, under what it is and what he had just done to what.
+func _pause(rig, moment, lived: Dictionary) -> void:
+	var trail: Array = rig.owners.attention.trail()
+	var kinds: String = "" if trail.is_empty() else ",".join(trail[0].kinds.map(func(kind): return String(kind)))
+	var what := "%s<%s" % [moment.kind, "" if trail.is_empty() else String(trail[0].action)]
+	var pauses: Dictionary = lived.get_or_add("pauses", {})
+	var held: Array = pauses.get_or_add(what, [0, 0.0, 0.0])
+	var met: Dictionary = lived.get_or_add("met", {})
+	if lived.get("pausing_for", "") != what:
+		lived["pausing_for"] = what
+		held[0] += 1
+		lived["again"] = met.has(what + kinds)
+		met[what + kinds] = true
+	held[1] += ExperienceRig.STEP_SECONDS
+	held[2] += ExperienceRig.STEP_SECONDS if lived.again else 0.0
 
 
 ## What his body asked of the waking time. `done` are his activities in order.

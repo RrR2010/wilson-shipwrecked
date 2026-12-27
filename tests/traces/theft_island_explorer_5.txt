@@ -22,4 +22,4 @@ end intention -
 end learned eat target=fig: attempt_rejected x1
 end learned rest : rested x2
 end learned take target=stone: item_taken x1
-end saved sha256 96d398bbc8460291e3a8575cccf87713053bcfd5cd2f358ceaee8df148b77cf9
+end saved sha256 76fb3974d34932ef0137fe0ad94fe297551c62fa2c3444ad3b93b0d810f05b90

@@ -19,6 +19,8 @@ var keeps_host := false
 ## Declared install act, or empty: {found, add, fitted, failed, duration,
 ## commit_fraction}. The loader turns it into two resolutions per slot.
 var install: Dictionary = {}
+## What the finished site does, function -> its numbers (SiteFunctions).
+var functions: Dictionary = {}
 var _slots_by_key: Dictionary = {}
 
 
