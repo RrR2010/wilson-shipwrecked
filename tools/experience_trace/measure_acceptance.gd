@@ -172,8 +172,11 @@ func _measure(rig, seconds: float) -> Dictionary:
 			effects[String(felt.effect)] = int(effects.get(String(felt.effect), 0)) + 1
 			if _list:
 				print("  %.0f body %s" % [now, felt])
+		# One of them may bring several things down.
+		var came := {}
 		for event in trace.stage_results.get(&"committed_events", []):
-			if "rare_id" in event and event.rare_id != &"":
+			if "rare_id" in event and event.rare_id != &"" and not came.has(event.rare_id):
+				came[event.rare_id] = true
 				rare[String(event.rare_id)] = int(rare.get(String(event.rare_id), 0)) + 1
 		met += int(kind == AttentionStore.NOTICE and was_kind != kind)
 		if kind == AttentionStore.LOOK:
