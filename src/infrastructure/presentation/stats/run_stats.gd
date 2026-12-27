@@ -13,6 +13,7 @@ extends RefCounted
 ##   stats.add(StatsProbe.read(run, null, view, {}))
 ##   print(stats.seconds, stats.activity)
 
+const Rhythm = preload("res://src/infrastructure/presentation/stats/run_rhythm.gd")
 const LOG_SIZE := 500
 ## A feeling about the same thing is told again only after this long.
 const FELT_AGAIN_SECONDS := 180.0
@@ -40,6 +41,8 @@ var log: Array = []
 ## [seconds, {need: value}] every `every` seconds.
 var series: Array = []
 var every := 5.0
+## Walking, quiet stretches, repeats and feelings on screen.
+var rhythm: Rhythm
 var _felt: Dictionary = {}
 var _told: Dictionary = {}  # "emotion|about" -> when it was last logged
 ## His execution seen under way: {id, act, done}.
@@ -48,6 +51,7 @@ var _open: Dictionary = {}
 
 func _init(p_config: Dictionary = {}) -> void:
 	config = p_config
+	rhythm = Rhythm.new(config.get("rhythm", {}), config.get("face", {}))
 
 
 func add(sample: Dictionary) -> void:
@@ -62,6 +66,7 @@ func add(sample: Dictionary) -> void:
 	_add_needs(sample, elapsed)
 	_add_feelings(sample, elapsed)
 	_add_acts(sample)
+	rhythm.add(sample, elapsed)
 	for event in sample.events:
 		_add_event(now, event)
 	_add_works(now, sample.works)

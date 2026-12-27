@@ -20,6 +20,11 @@ func of(family: String, id: String) -> String:
 	return found
 
 
+## Adds words that a part of the screen keeps beside its own code.
+func add(family: String, more: Dictionary) -> void:
+	_data.get_or_add(family, {}).merge(more)
+
+
 func has(family: String, id: String) -> bool:
 	return _data.get(family, {}).has(id)
 

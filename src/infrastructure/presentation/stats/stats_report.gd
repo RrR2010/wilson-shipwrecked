@@ -12,7 +12,7 @@ extends RefCounted
 ##
 ## Example: print(StatsReport.text(stats, words, "explorer, seed 1"))
 
-const TABS: Array[String] = ["summary", "activities", "actions", "places", "needs", "works", "events"]
+const TABS: Array[String] = ["summary", "rhythm", "activities", "actions", "places", "needs", "works", "events"]
 ## Rows of the needs table in the text, however long the run.
 const SPANS := 12
 ## Lines of the timeline in the text, so that it can still be pasted in a chat.
@@ -48,6 +48,8 @@ static func blocks(stats, words, tab: String) -> Array:
 	match tab:
 		"summary":
 			return _summary(stats, words)
+		"rhythm":
+			return _rhythm(stats, words)
 		"activities":
 			return [_bars(words, "time_by_activity", _activity_rows(stats, words))]
 		"actions":
@@ -133,16 +135,58 @@ static func _summary(stats, words) -> Array:
 static func _activity_rows(stats, words) -> Array:
 	var total: float = maxf(stats.seconds, 0.001)
 	return _sorted(stats.activity).map(func(key):
-		var id: String = key.get_slice(":", 1)
-		var name: String
-		if key.begins_with("act:"):
-			name = words.of("acts", id)
-		elif key.begins_with("moment:"):
-			name = "%s: %s" % [words.of("stats", "reaction"), words.of("moments", id)]
-		else:
-			name = words.of("stats", "activity_" + key)
+		var name := _activity_name(words, key)
 		var share: float = stats.activity[key] / total
 		return [name, "%s (%d%%)" % [span(stats.activity[key]), roundi(share * 100.0)], share, colour(stats, key)])
+
+
+static func _activity_name(words, key: String) -> String:
+	var id: String = key.get_slice(":", 1)
+	if key.begins_with("act:"):
+		return words.of("acts", id)
+	if key.begins_with("moment:"):
+		return "%s: %s" % [words.of("stats", "reaction"), words.of("moments", id)]
+	return words.of("stats", "activity_" + key)
+
+
+## The measures of RunRhythm, with the targets of the design beside their names.
+static func _rhythm(stats, words) -> Array:
+	var rhythm = stats.rhythm
+	var quiet: Dictionary = rhythm.quiet_stretches()
+	var rules: Dictionary = rhythm.rules
+	var targets := {
+		"walk": roundi(100.0 * rules.get("walk_target", 0.35)), "long": int(rules.get("long_walk_seconds", 15)),
+		"hole": int(rules.get("hole_seconds", 40)), "over": int(rules.get("long_hole_seconds", 60)),
+		"repeat": roundi(100.0 * rules.get("repeat_target", 0.03)),
+	}
+	# 1. The five numbers on top.
+	var tiles := [
+		["walking_awake", "%d%%" % roundi(100.0 * rhythm.walking_share())],
+		["little_walks", words.of("stats", "of_total").format({"part": rhythm.little_walks, "total": rhythm.long_walks})],
+		["quiet_holes", words.of("stats", "holes_value").format({"holes": quiet.holes, "long": quiet.long}.merged(targets))],
+		["repeat_share", "%d%%" % roundi(100.0 * rhythm.repeats / maxf(rhythm.acts, 1.0))],
+		["on_screen", words.of("stats", "of_total").format({"part": rhythm.shown.size(), "total": rhythm.felt.size()})],
+	]
+	# 2. What is behind them: feelings (the bar is the share seen), walks, stretches and streaks.
+	var seen: Array = _sorted(rhythm.felt).map(func(emotion):
+		var times: int = rhythm.shown.get(emotion, 0)
+		return [_capital(words.of("emotions", emotion)), words.of("stats", "of_total").format({"part": times, "total": rhythm.felt[emotion]}),
+			times / float(rhythm.felt[emotion]), colour(stats, emotion)])
+	var walks: Array = rhythm.worst_walks.map(func(walk):
+		var why: String = "" if walk[2] == "" else ", " + words.purpose(walk[2]).to_lower()
+		return "%s  %s%s" % [clock(walk[1]), span(walk[0]), why])
+	var stretches: Array = quiet.top.map(func(stretch):
+		return "%s  %s, %s" % [clock(stretch[1]), span(stretch[0]), _activity_name(words, stretch[2]).to_lower()])
+	var again: Array = []
+	if rhythm.repeats > 0:
+		again.append(words.of("stats", "repeat_line").format({"repeats": rhythm.repeats, "acts": rhythm.acts, "thirds": rhythm.thirds, "stale": rhythm.stale}))
+		again.append_array(_sorted(rhythm.streaks).map(func(act):
+			return words.of("stats", "streak_line").format({"act": words.of("acts", act), "times": rhythm.streaks[act]})))
+	return [
+		{"kind": "tiles", "items": tiles.map(func(tile): return [words.of("stats", tile[0]).format(targets), tile[1]])},
+		_bars(words, "screen_title", seen), _lines(words, "little_title", walks, targets),
+		_lines(words, "quiet_title", stretches), _lines(words, "repeat_title", again),
+	]
 
 
 static func _actions(stats, words) -> Array:
@@ -271,8 +315,8 @@ static func _bars(words, title: String, rows: Array) -> Dictionary:
 	return {"kind": "bars", "title": words.of("stats", title), "rows": rows}
 
 
-static func _lines(words, title: String, lines: Array) -> Dictionary:
-	return {"kind": "lines", "title": words.of("stats", title), "lines": lines if not lines.is_empty() else [words.of("stats", "nothing_yet")]}
+static func _lines(words, title: String, lines: Array, values: Dictionary = {}) -> Dictionary:
+	return {"kind": "lines", "title": words.of("stats", title).format(values), "lines": lines if not lines.is_empty() else [words.of("stats", "nothing_yet")]}
 
 
 static func _total(counts: Dictionary) -> int:
