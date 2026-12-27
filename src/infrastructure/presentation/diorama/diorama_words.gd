@@ -20,6 +20,10 @@ func of(family: String, id: String) -> String:
 	return found
 
 
+func has(family: String, id: String) -> bool:
+	return _data.get(family, {}).has(id)
+
+
 ## One reason of a decision (RunView), in words: what it is about, else its kind.
 func reason(record: Dictionary) -> String:
 	for id in ["%s:%s" % [record.term, record.key], "%s:*" % record.term]:

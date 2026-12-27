@@ -10,7 +10,8 @@ extends Node3D
 ## picture; no node here is ever read back into it.
 ##
 ## Keys of the scene itself: Space pauses, 1 2 4 speed, H the why panel, N mutes,
-## 9 and 0 lower and raise the volume, T opens the developer's tuning panel.
+## 9 and 0 lower and raise the volume, T opens the developer's tuning panel, G the
+## statistics of the run (Esc closes them).
 
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
 const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
@@ -31,6 +32,7 @@ const Sound = preload("res://src/infrastructure/presentation/sound/sound_stage.g
 const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
 const Tunables = preload("res://src/infrastructure/presentation/tuning/tunables.gd")
 const Tuning = preload("res://src/infrastructure/presentation/tuning/tuning_panel.gd")
+const Statistics = preload("res://src/infrastructure/presentation/stats/stats_panel.gd")
 
 const STEP := AutonomousRun.STEP_SECONDS
 ## Metres around him that stay clear of what stands before the camera.
@@ -61,6 +63,7 @@ var markers := Markers.new()
 var sound := Sound.new()
 var tunables := Tunables.new()
 var tuning := Tuning.new()
+var statistics := Statistics.new()
 var words
 var look
 var plan
@@ -77,6 +80,8 @@ var _task := -1
 var _heard: Dictionary = {}
 var _footfalls := 0
 var _next: Dictionary = {}
+## The statistics sample of the step in `_next`.
+var _sample: Dictionary = {}
 var _sun := DirectionalLight3D.new()
 var _sky := Environment.new()
 var _rain := CPUParticles3D.new()
@@ -159,6 +164,9 @@ func _start() -> String:
 	add_child(eye)
 	eye.current = true
 	_tune(heard, pack)
+	add_child(statistics)
+	statistics.build(words, "profile %s, seed %d" % [profile, run_seed])
+	statistics.add(statistics.read(run, null, view, {}))
 	set_speed(1.0)
 	return ""
 
@@ -224,7 +232,9 @@ func _exit_tree() -> void:
 
 func _work() -> void:
 	var trace = run.step()
-	_next = RunView.of(run, view, trace.stage_results.get(&"committed_events", []))
+	var seen := RunView.of(run, view, trace.stage_results.get(&"committed_events", []))
+	_sample = statistics.read(run, trace, seen, view)
+	_next = seen
 
 
 func _take_next(wait := false) -> bool:
@@ -236,6 +246,7 @@ func _take_next(wait := false) -> bool:
 	before = view
 	view = _next
 	_next = {}
+	statistics.add(_sample)
 	_stand(before)
 	return true
 
@@ -398,7 +409,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_4:
 				set_speed(4.0)
 			KEY_T:
+				statistics.visible = false
 				tuning.toggle()
+			KEY_G:
+				tuning.visible = false
+				statistics.toggle()
+			KEY_ESCAPE:
+				statistics.visible = false
 			KEY_H:
 				panel.toggle_why()
 			KEY_N:

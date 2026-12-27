@@ -1,0 +1,12 @@
+{
+	"theft_events": ["snatched", "nibbled"],
+	"blow_events": ["knocked"],
+	"given_events": ["struck", "struck_hard", "split_open", "kicked", "chopped"],
+	"notable_events": ["came_down", "split_open", "chopped", "felt_sick", "slipped_off"],
+	"high_need": 0.7,
+	"strong_feeling": 0.6,
+	"colours": {
+		"hunger": "#D9822B", "thirst": "#2E86C1", "energy": "#4E8C4A", "comfort": "#9C6B45", "stimulation": "#8E4FB0",
+		"walk": "#5B8FA8", "idle": "#B4573C", "moment": "#C9A227"
+	}
+}
