@@ -8,11 +8,16 @@ param(
     # frozen: only the opt-in frozen old-path tests in tests/frozen_path_tests.txt (run when touching that path).
     [ValidateSet("full", "fast", "frozen")]
     [string]$Tier = "full",
-    # Number of Godot test processes run at the same time. 1 = serial (default).
-    [ValidateRange(1, 32)]
-    [int]$Jobs = 1,
-    # Run every process with --fixed-fps 60 (no real-time frame synchronisation).
+    # Number of Godot test processes run at the same time. 0 (default) = one per
+    # processor, at most 8; 1 = serial.
+    [ValidateRange(0, 32)]
+    [int]$Jobs = 0,
+    # Run every process with --fixed-fps 60 (no real-time frame synchronisation). Saves
+    # about a minute; off by default because navigation tests then failed now and then.
     [switch]$FixedFps,
+    # "2/3" runs the second of three equal parts of the selection (parallel CI jobs).
+    [ValidatePattern('^$|^\d+/\d+$')]
+    [string]$Shard = "",
     # How many of the slowest tests to list at the end.
     [ValidateRange(0, 100)]
     [int]$SlowestCount = 10
@@ -74,6 +79,16 @@ if ($Filter -ne "") {
     $tests = @($tests | Where-Object { $_.Name -like "*$Filter*" })
 }
 
+if ($Shard -ne "") {
+    # Every n-th test of the sorted list, so that the parts are stable and even.
+    $part, $parts = @($Shard -split "/" | ForEach-Object { [int]$_ })
+    if ($part -lt 1 -or $part -gt $parts) {
+        Write-Error "Shard '$Shard' is not between 1/$parts and $parts/$parts"
+        exit 1
+    }
+    $tests = @(for ($i = $part - 1; $i -lt $tests.Count; $i += $parts) { $tests[$i] })
+}
+
 if ($tests.Count -eq 0) {
     Write-Error "No headless tests found in $headlessDir for tier '$Tier'$(if ($Filter -ne '') { " matching '$Filter'" } else { '' })"
     exit 1
@@ -84,6 +99,7 @@ if ($tests.Count -eq 0) {
 $scratchDir = Join-Path ([System.IO.Path]::GetTempPath()) ("wilson-headless-" + [System.Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $scratchDir | Out-Null
 
+if ($Jobs -eq 0) { $Jobs = [Math]::Min([Environment]::ProcessorCount, 8) }
 $fixedFpsArgs = if ($FixedFps) { "--fixed-fps 60 " } else { "" }
 $overallWatch = [System.Diagnostics.Stopwatch]::StartNew()
 

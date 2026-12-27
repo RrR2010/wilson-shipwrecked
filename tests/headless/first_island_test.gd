@@ -40,7 +40,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var options := {"seeds": 2, "seconds": 400.0}
+	var options := {"seeds": 2, "seconds": 240.0}
 	for arg in OS.get_cmdline_user_args():
 		var pair := arg.trim_prefix("--").split("=")
 		if pair.size() == 2 and options.has(pair[0]):

@@ -53,7 +53,12 @@
 		"confusion": {"groups": ["voice_curious_short"]},
 		"serenity": {"groups": ["voice_satisfied_short"], "long": ["voice_satisfied_aloud"]},
 		"sadness": {"groups": ["voice_sad_short"], "long": ["voice_sad_aloud"]},
-		"longing": {"groups": ["voice_longing_short", "voice_sad_short"], "long": ["voice_sad_aloud"]}
+		"longing": {"groups": ["voice_longing_short", "voice_sad_short"], "long": ["voice_sad_aloud"]},
+		"delight": {"groups": ["voice_satisfied_short"], "long": ["voice_joy_aloud"]},
+		"pride": {"groups": ["voice_joy_short"], "long": ["voice_joy_aloud"]},
+		"pain": {"groups": ["voice_surprise_short"], "long": ["voice_frustrated_aloud"]},
+		"sickness": {"groups": ["voice_disgust_short", "voice_frustrated_short"]},
+		"embarrassment": {"groups": ["voice_sad_short"]}
 	},
 	"weight": {"long_from": 0.75, "first_from": 0.55, "long_gap": 45.0},
 	"remembered_db": -4.0,

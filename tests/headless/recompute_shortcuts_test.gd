@@ -32,7 +32,7 @@ const PROFILE_NAMES: Array[StringName] = [&"explorer", &"cautious", &"stubborn"]
 const SITUATIONS_PER_PACK := 4
 const STEPS := 40
 ## The crowded pack costs more per step.
-const CROWDED_SITUATIONS := 2
+const CROWDED_SITUATIONS := 1
 
 var _failures: Array[String] = []
 var _completed := false

@@ -70,7 +70,7 @@ Brief summary from merged PR descriptions and titles (implementation claims are 
 - PR #134: architecture guard against content-specific names in `src/` and `tools/` (`tests/headless/architecture_guard_test.gd`, baseline in `tests/architecture/`).
 - EPIC #131 build steps, headless (PRs #157–#172; see [PROJECT_CONTROL.md](PROJECT_CONTROL.md) for the step map): content-declared entities and perceivable tags (#157), persisted run seed and keyed draws (#158), decision core (#159), materials layer (#160), generic step executor (#161), derived capability report (#162), needs and profiles (#163), experience ledger (#164), last-seen search (#165), renewal with weather (#166), rungs and suggestion (#167), starting knowledge as data (#168), transformation (#169), agenda wants (#170), emotions (#171), runtime create/destroy (#172). Steps 10, 16 and 17 reached main later (PR #175 for step 16, PRs #177–#180 for step 10, PRs #181–#190 for step 17), still headless only. Step 19 is pending.
 
-No GitHub Actions status check currently replaces this runtime gate; the operator-run strict Godot suite remains authoritative.
+The `tests` GitHub Actions workflow runs the `full` tier on each push to `main` (Linux, Godot 4.7.2, without the private audio repository); it does not run the `frozen` tier.
 
 The structural/runtime-foundation phase is closed. The first observable continuous living-simulation phase is also closed: the repository now contains a real Godot living-island playground that runs the production-style runtime continuously, exposes 1x/4x/16x observation controls, and composes several autonomous pressures in one watchable scene.
 

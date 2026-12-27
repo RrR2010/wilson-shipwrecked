@@ -66,6 +66,9 @@ func _the_file_names_clips_the_model_has(figure) -> void:
 		var timed: bool = pack.resolutions.any(func(resolution): return resolution.action == action.id)
 		if timed and action.id not in ["chase", "set_out", "snatch"]:
 			_expect(look["acts"].has(action.id), "the act %s has a clip of its own" % action.id)
+	for emotion in pack.emotions:
+		_expect(look["moments"].has(emotion.id), "%s shows as a moment" % emotion.id)
+		_expect(look["faces"].has(emotion.id), "%s has a face" % emotion.id)
 
 
 func _loops_are_set_on_import(figure) -> void:
@@ -197,6 +200,9 @@ func _the_scene_uses_it() -> void:
 		scene._draw_between(0.5, 0.05)
 		if scene.figure.playing.begins_with("gait:"):
 			acted["gait"] = true
+		# Seen both: the rest of the run would prove nothing more.
+		if acted.has("gait") and acted.has("act"):
+			break
 	_expect(acted.has("gait") and acted.has("act"), "he is seen walking and acting: %s" % [acted.keys()])
 	scene.settle()
 	scene.free()

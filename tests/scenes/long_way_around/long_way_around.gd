@@ -145,12 +145,13 @@ func _bootstrap_and_start() -> void:
 		await get_tree().physics_frame
 	spatial.navigation_map = navigation_map
 
-	var raw_direct_path: PackedVector3Array = NavigationServer3D.map_get_path(
-		navigation_map,
-		$Wilson.global_position,
-		$Goal.global_position,
-		true
-	)
+	# The regions can reach the map later than that on a loaded machine: wait for a path.
+	var raw_direct_path := PackedVector3Array()
+	for _frame in range(MAX_NAVIGATION_SYNC_FRAMES):
+		raw_direct_path = NavigationServer3D.map_get_path(navigation_map, $Wilson.global_position, $Goal.global_position, true)
+		if not raw_direct_path.is_empty():
+			break
+		await get_tree().physics_frame
 	if raw_direct_path.is_empty():
 		_fail("NavigationServer3D raw direct path is empty after readiness settle")
 		return
