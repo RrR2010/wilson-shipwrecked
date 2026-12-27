@@ -99,6 +99,8 @@ Flags, always with the clock: `TOO_SLOW`, `TOO_BUSY`, `REPEATS`, `HOLE` (40 s or
 
 ## Plan for the second round
 
+Done on 2026-12-27. Results: section 8 of the engine design; what follows from them: section 12 of the rules design.
+
 | Judge | Material | Runs |
 |---|---|---|
 | 1 | batch 1, senses: the same case file as before | 68 |

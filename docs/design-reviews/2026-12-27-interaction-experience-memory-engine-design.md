@@ -48,7 +48,9 @@ Status: OPEN
 | 1 | Estado dele nunca muda a física, só o cansaço, a habilidade e o escuro mudam a chance | Sim |
 | 2 | Rir de algo diminui o rancor? | Sim |
 | 3 | Fome extrema faz ideias ruins parecerem boas? | Sim, é o que o faz arriscar o cogumelo que já fez mal |
-| 4 | Repetir os Haiku depois da correção? | Sim, 5 lotes: 1, 4 e 5 de novo, e dois de **sequências com relógio** |
+| 4 | Segunda rodada dos Haiku | **Feita e aceita como critério do A2b.** Mundo, corpo e memória passaram; emoção, modificadores e ritmo não |
+
+**O que a segunda rodada mostrou:** ele anda metade do tempo, às vezes 30 s por um gole; repete sentar e sacudir; e só a primeira emoção aparece, escondendo medo e tristeza. As metas, e a lista de arte e sons que faltam, estão na seção 12 de `2026-12-27-interaction-rules-design.md`.
 
 ## 1. The engine in one page
 
@@ -264,10 +266,20 @@ Offer: batch 3 1.25 -> 1.75, batch 4 1.40 -> 2.00, batch 6 1.85 -> 1.98. Counted
 | **The stand-in rules** | no balance, dry cover, shout, bell as fun, wet touch, sharp graze; every falling thing hurt alike; no check of what an act can be done to |
 | **The script** | the act ignored the need for a tool; thirst moved the opening chance from 0.58 to 0.60; the draw depended on the case name; "food" and "hunger eased" counted as two things; rare cues were not favoured |
 
-**Second round, prepared and not run.** The README has the plan: batches 1, 4 and 5 again, and two batches of sequences. Two things are new:
+**Second round, done** (five Haiku judges: batches 1, 4 and 5 again, and 30 sequences). No batch passed. World, Body and Memory did; Emotion, Modifier and rhythm did not.
+
+| Batch | World | Body | Emotion | Modifier | Memory |
+|---|---|---|---|---|---|
+| 1 senses | 1.93 | 1.76 | **1.41** | **1.19** | 1.72 |
+| 4 posture, voice | 1.89 | 1.76 | **0.83** | **0.83** | 1.46 |
+| 5 occurrences | 1.92 | 1.70 | **1.00** | **1.44** | 1.82 |
+
+Sequences: pace about 1.1 in the chains and 0.8 in the days, against 1.4 wanted. **My own rescoring above was too kind on Emotion** (1.47, 1.53, 1.92). Part of the gap is the new `viewer` block, which shows only the first emotion. The findings are not tuned here: they are the acceptance criteria of A2b and later blocks, in section 12 of the rules design.
+
+What this round added:
 
 - **What the viewer gets.** Every step prints gesture, balloon, sound, face and seconds, marked `now`, `like X` or `missing`. Complete today, picture and sound: joy, wonder, anger, frustration. With no gesture or voice of their own: amusement, confusion ("huh?"), pain, embarrassment. A laugh is wholly missing.
-- **Sequences.** Ten scenes on the real island, 2 to 6 minutes. My first look, 40 seeds a scene, counts only: about 5 to 6 acts a minute; **half of the time walking**; 5 to 13% reacting (the operator's run before A1 had 36%); a longest gap without a strong reaction of about 80 s in the scenes of a day. The judges say whether that is dull or restful.
+- **Sequences.** Ten scenes on the real island, 2 to 6 minutes. My first look, 40 seeds a scene, counts only: about 5 to 6 acts a minute; **half of the time walking**; 5 to 13% reacting (the operator's run before A1 had 36%); a longest gap without a strong reaction of about 80 s in the scenes of a day. The judges found it dull.
 
 **Where I disagree with the judges**
 
@@ -288,8 +300,8 @@ No new block. The engine is built inside the planned ones.
 
 | Block | Stages |
 |---|---|
-| Before A2b | Haiku batches: first round done, tables corrected once |
-| **A2b** | 0 (can, looks fit, whim), 1, and 2 to 4 on today's expectation |
+| Before A2b | Haiku batches: both rounds done |
+| **A2b** | 0 (can, looks fit, whim), 1, and 2 to 4 on today's expectation; accepted by section 12.1 of the rules design |
 | **M1** | 5, 6, and expectation from the new memory |
 | **M2** | 7, and hope along several steps |
 

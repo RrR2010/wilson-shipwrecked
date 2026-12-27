@@ -336,3 +336,64 @@ The count per flag may only shrink.
 - **Rules that surprise the author.** That is the point, but each one needs view 2 of the tool to be explained.
 - **Humour that wears out.** Few gags seen often are worse than none. Judge by the repeats, not by the count.
 - **Empty time.** Removing the look frees 7% of the run. If it turns into idling, do not refill it with looks.
+
+## 12. Acceptance criteria from the second round of judging
+
+Five Haiku judges, 200 cases and 30 sequences. "Seen" comes from the judges or is counted in their 30 runs, on the stand-in chooser. Targets are *start* values, read in the **real game**: statistics panel (key G), 15 minutes or more, three seeds.
+
+### 12.1 Block A2b
+
+| # | Seen | Target or check on screen |
+|---|---|---|
+| 1 | **Walking** is 50% of the time; above 45% in 20 of 30 runs | 35% of waking time or less |
+| 2 | **Long walks for little:** 41 walks of 20 s or more, 39 of them for a weak wish (under 0.30), 22 ending in little or no feeling. Worst: about 30 s for one sip | A walk over 15 s needs a body need of 0.45, a work, a new place or a threat; 9 in 10 comply. At the water he drinks until satisfied |
+| 3 | **Holes:** 40 s or more with no reaction in 27 of 30 runs, up to 144 s | At most one per 5 minutes, none over 60 s. A pause with visible thought or gaze is not a hole |
+| 4 | **Same act on the same thing in a row:** 55 of 624 acts (sit 17, drink 11, shake 10, dance 6, balance 5) | Eating and drinking to satisfaction are one activity, and so is one long sit. For the rest: 3% or less, and never a third time without a new result |
+| 5 | **Only the first emotion shows.** 308 of 505 felt moments had two or more; relief, fear, frustration and disgust stayed hidden behind the first | A second emotion of 0.30 or more follows the first for about 1 s, face and balloon sign. Coconut on the head: pain, **then** fear. Lost work: frustration, **then** sadness |
+| 6 | **Modifiers that change nothing visible** | For each of needs, mood, fear, company, darkness and tiredness, one pair of the same act differs in gesture, sign, impact level or duration. Not required: heat on a blow, hurt legs on a theft, and the like |
+| 7 | **Flat moments:** wet cloth, dry cover, wet touch, a friend's look, a lick of water when very thirsty | Every effect on Wilson not marked quiet shows at least a face. New flag of the tool: `unfelt_effect`. Drinking with thirst of 0.50 or more always gives a short reaction or longer |
+| 8 | **Eating a coconut half confuses him** (9 times): it looks like food and does not feed | The half feeds, by its pulp. Tool check: nothing that looks like food (0.50 or more) lacks both food and a bad effect |
+| 9 | **Events with no after-effect:** theft and rain, and he goes on as before | Within 10 s of a theft, a fright or lost work, he does something because of it, such as chase, shout, move away or take cover. 3 in 4 cases |
+
+Rows 1 to 4 belong to commit 3 (the offer), 5 to 7 to commit 2, 8 to commit 3, 9 to commit 2. **If the block must be cut, 2, 4 and 5 stay.**
+
+### 12.2 Later blocks
+
+| Seen | Target or check | Block |
+|---|---|---|
+| **"Huh?" with no reason** (thrown stone, coconut half) | Only when he had **seen** that result before from this act and kind, never from a guess by its look | M1 |
+| **Blame on colour**, tied with better causes | Colour is the strongest cause in 10% of the lessons or less. On a tie the balloon shows, in order: thing, state, material, shape, colour | M1 |
+| **A lick remembered for 16 days** | A light act (look, sniff, lick, touch) teaches at normal strength at most, half-life under 9 days | M1 |
+| **Sick again from the same mushroom.** The reports say so, but the runs do not: he ate the red one once per run, and later the plain one | Kept as a check: while calm, he does not eat within a day what made him ill. The two mushrooms must be told apart at camera distance | M1; model: art |
+| **The grudge does not show** | What he blames appears in the balloon; after a blow he hesitates or looks up before shaking again | M1 |
+| **Knowing the way changes little** | Thirsty, and knowing the way to coconut water, he starts the chain in 2 of 3 runs, without a pause over 10 s between steps | M2 |
+| **A 30 s pause shows nothing** | The targets of the contemplation design: 80% of long pauses with a thought | Contemplation |
+
+### 12.3 Missing art and sound, in order
+
+For the art lane. Until each exists, the stand-in named in `engine-evaluator/presentation.json` plays, and nothing waits for it.
+
+| Priority | Animation (Wilson, same skeleton, no root motion) | Seconds | Balloon sign |
+|---|---|---|---|
+| **1** | `laugh`, short and long | 2.0 / 3.5 | laugh |
+| **1** | `shrug` ("huh?", open hands), and a confused face | 2.0 | exists |
+| **1** | `hit_head`: flinch, hand to the head | 2.0 | exists |
+| **2** | `tumble`: falls seated and gets up | 2.0 | embarrassment (today a broken thing) |
+| **2** | `throw` | 1.0, release at 0.5 | throw |
+| **2** | `embarrassed`: looks around, scratches his neck | 2.0 | as above |
+| **2** | `relief`: shoulders drop, breathes out | 2.0 | relief |
+| **3** | `sniff`, `touch`, `slam` | 1.5, 1.0, 2.0 | sniff, touch, slam |
+| **3** | `dance`, a real one, loops | 2.0 | exists |
+| **3** | `disgust` face and sign; blood mark on a cut | | disgust |
+| **3** | kick, shake, balance, drape: signs of their own | | four signs |
+
+| Priority | Sound | State |
+|---|---|---|
+| **1** | laugh voice, short (3 takes) and long (2) | not in the catalogue: new entry |
+| **1** | `split_husk`, `hit_flesh` (blow to the head) | in the catalogue, not generated |
+| **1** | `voice_disgust_short`, `voice_fear_short`, `voice_sad_short` | in the catalogue, not generated |
+| **2** | bell ring (planned as local synthesis), `shatter_glass`, `crack_stone`, `break_wood` | planned, not generated |
+| **2** | pain voice, short; relief sigh | new entries |
+| **3** | throw whoosh; `voice_sad_aloud`; fear aloud | whoosh and fear aloud are new |
+
+The blame balloon needs no art beyond the trait signs already merged (#258): it is code, in M1. The long voices that exist last 4 to 7 s, and a long reaction 3.5 s: either shorter takes, or the voice runs on over the next act.
