@@ -67,6 +67,7 @@ func _a_full_relief_replaces_the_expectation() -> void:
 	_choose(rig, "rest")
 	_run_until_free(rig)
 	rig.owners.drives.set_value(&"energy", 0.9)
+	rig.owners.drives.end_relief()
 	_expect_share(rig, DecisionRules.deficit_share(0.9, 0.2), "the whole amount he felt, not averaged with the cut one")
 
 

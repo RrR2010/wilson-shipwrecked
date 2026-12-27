@@ -32,6 +32,10 @@ func extended(extra: Array):
 	return get_script().new(_definitions + sorted)
 
 
+func definitions() -> Array:
+	return _definitions.duplicate()
+
+
 func ids() -> Array[StringName]:
 	var result: Array[StringName] = []
 	for definition in _definitions:
@@ -51,16 +55,20 @@ func boredom_ids() -> Array[StringName]:
 	return result
 
 
-## The level of a worth term above the body, authored with the core needs.
-static func term_level(term_name: String) -> int:
-	return int(CORE_DATA.data["term_levels"].get(term_name, 1))
+## The band of the reasons of a worth term, authored with the core needs. A reason
+## about a need takes the need's own.
+static func term_band(term_name: String) -> int:
+	return int(CORE_DATA.data["term_bands"].get(term_name, 1))
 
 
-## need id -> {"exponent", "level"}.
+## need id -> {"exponent", "band", "presses", "satisfied_at", "in_a_row"}.
 func curves() -> Dictionary:
 	var result: Dictionary = {}
 	for definition in _definitions:
-		result[definition.id] = {"exponent": definition.pressure_exponent, "level": definition.level}
+		result[definition.id] = {
+			"exponent": definition.pressure_exponent, "band": definition.band, "presses": definition.presses,
+			"satisfied_at": definition.satisfied_at, "in_a_row": definition.in_a_row,
+		}
 	return result
 
 

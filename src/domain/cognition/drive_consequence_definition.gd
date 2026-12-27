@@ -14,6 +14,9 @@ var delta: float
 var event_type
 var relief_property_id
 var target_role: StringName
+## Above 0 the relief comes while the act goes on, this much a second (OngoingActRates);
+## `delta` is then what the whole act gives.
+var per_second := 0.0
 
 
 func _init(

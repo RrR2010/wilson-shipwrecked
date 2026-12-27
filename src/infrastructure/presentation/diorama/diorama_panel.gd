@@ -76,8 +76,12 @@ func show_view(view: Dictionary, names: Callable) -> void:
 	balloon.show_thought(view.thought)
 	for need in _needs:
 		_needs[need].value = view.needs.get(need, 0.0)
-	_condition.text = "%s   ·   %s   ·   %s" % [
+	var told_day := ""
+	if int(view.get("day", 0)) > 0:
+		told_day = "%s, %s   ·   " % [_words.of("panel", "day").replace("{number}", str(int(view.day))), _words.of("daylight", String(view.daylight)).to_lower()]
+	_condition.text = "%s   ·   %s%s   ·   %s" % [
 		_words.of("panel", "condition").replace("{value}", str(roundi(view.vitality * 100.0))),
+		told_day,
 		_words.of("weather", String(view.weather)),
 		"%d:%02d" % [int(view.seconds) / 60, int(view.seconds) % 60],
 	]

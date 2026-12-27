@@ -7,7 +7,6 @@ extends RefCounted
 ## (terms, rungs) is a code change; content only supplies inputs.
 
 const DriveState = preload("res://src/domain/cognition/drive_state.gd")
-const NeedSet = preload("res://src/domain/content/need_set.gd")
 const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 
 enum Term { BODILY_NEED, BOREDOM_RELIEF, CURIOSITY, LIKING, EMOTION, SUGGESTION, WINDOW, EFFORT, DANGER, THREAD }
@@ -16,14 +15,15 @@ const TERM_NAMES: Array[String] = [
 ]
 const TERM_MIN: Array[float] = [0.0, 0.0, 0.0, -0.15, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 const TERM_MAX: Array[float] = [1.0, 1.0, 0.35, 0.35, 0.75, 0.25, 0.20, 0.25, 0.75, 0.35]
-## Terms summed under one cap and reduced by focus.
+## Terms summed under one cap and weighed by their band.
 const OPTIONAL_TERMS: Array[int] = [
 	Term.BOREDOM_RELIEF, Term.CURIOSITY, Term.LIKING, Term.EMOTION, Term.SUGGESTION, Term.WINDOW, Term.THREAD,
 ]
 const OPTIONAL_CAP := 0.75
-const FOCUS_SHRINK := 0.7
-## How much a pressing body mutes the needs of safety and the danger of an outing.
-const SAFETY_DAMPING := 0.9
+## How much the strongest pressure below a band takes from what that band weighs.
+const BAND_PRESS := 0.75
+## How much a pressing body mutes the danger of an outing.
+const OUTING_DAMPING := 0.9
 ## How much it mutes the harm an act itself may do him: less, so that a starving
 ## Wilson still weighs what he puts in his mouth.
 const HARM_DAMPING := 0.4
@@ -78,17 +78,16 @@ static func pressure(urgency: float) -> float:
 	return pow(_unit(urgency), NeedDefinition.DEFAULT_EXPONENT)
 
 
-## What a level weighs under `below`, the strongest pressure of the levels under it.
+## What a band weighs under `below`, the strongest pressure of the bands under it.
 ## Bounded: nothing is ever muted entirely.
-static func level_factor(level: int, below: float) -> float:
-	if level <= 1:
-		return 1.0
-	return 1.0 - (SAFETY_DAMPING if level == 2 else FOCUS_SHRINK) * _unit(below)
+static func band_weight(below: float) -> float:
+	return 1.0 - BAND_PRESS * _unit(below)
 
 
-## Share of the deficit above the calm band that an expected drop removes.
-static func deficit_share(need_value: float, expected_drop: float) -> float:
-	var deficit := _unit(need_value) - DriveState.PRESSING_EXIT
+## Share of the deficit above `calm`, where the need stops asking, that an expected
+## drop removes.
+static func deficit_share(need_value: float, expected_drop: float, calm: float = DriveState.PRESSING_EXIT) -> float:
+	var deficit := _unit(need_value) - calm
 	if deficit <= 0.0:
 		return 0.0
 	return minf(1.0, _unit(expected_drop) / deficit)
@@ -139,30 +138,23 @@ static func danger_value(believed_harm: float, risk_tolerance: float, fear: floa
 	return minf(TERM_MAX[Term.DANGER], value)
 
 
-## worth = N + min(cap, optional) x (1 - 0.7 x focus) - E - D
-## With `desperate`, focus leaves the curiosity of an option he sees no danger in
-## whole; the other optional reasons still shrink.
-static func worth(terms: Dictionary, focus: float, desperate: bool = false, distress: float = 0.0) -> float:
+## worth = N + the optional terms, under one cap, each by what its band weighs - E - D
+## `weights` maps an optional term to that (DecisionMind); one left out weighs whole.
+## With `desperate`, the curiosity of an option he sees no danger in stays whole.
+static func worth(terms: Dictionary, weights: Dictionary = {}, desperate: bool = false) -> float:
 	var optional := 0.0
 	for term in OPTIONAL_TERMS:
 		optional += float(terms.get(term, 0.0))
-	var capped := minf(OPTIONAL_CAP, optional)
-	var whole := 0.0
-	if desperate and float(terms.get(Term.DANGER, 0.0)) <= 0.0:
-		whole = minf(capped, float(terms.get(Term.CURIOSITY, 0.0)))
-	var shrunk := (capped - whole) * level_factor(3, focus)
-	if distress > focus:
-		# Distress mutes only what is above the level of the emotions.
-		var felt := 0.0
-		for term in OPTIONAL_TERMS:
-			if NeedSet.term_level(TERM_NAMES[term]) <= 3:
-				felt += float(terms.get(term, 0.0))
-		felt = minf(felt, capped - whole)
-		shrunk = felt * level_factor(3, focus) + (capped - whole - felt) * level_factor(4, distress)
+	var held := OPTIONAL_CAP / optional if optional > OPTIONAL_CAP else 1.0
+	var weighed := 0.0
+	for term in OPTIONAL_TERMS:
+		var weight: float = weights.get(term, 1.0)
+		if desperate and term == Term.CURIOSITY and float(terms.get(Term.DANGER, 0.0)) <= 0.0:
+			weight = 1.0
+		weighed += float(terms.get(term, 0.0)) * held * weight
 	return (
 		float(terms.get(Term.BODILY_NEED, 0.0))
-		+ whole
-		+ shrunk
+		+ weighed
 		- float(terms.get(Term.EFFORT, 0.0))
 		- float(terms.get(Term.DANGER, 0.0))
 	)

@@ -201,11 +201,12 @@ func _cost(point: Vector2, distance: float, tiredness: float) -> Array:
 	return result
 
 
-## The strongest condition content says exposes him, or night.
+## The strongest condition content says exposes him, or the dark.
 func _bad_outside() -> float:
 	if _environment == null:
 		return 0.0
-	var result := 0.0 if _environment.daylight_phase == &"day" else 1.0
+	var result: float = _content.day.darkness(_environment.daylight_phase) if _content.day != null \
+			else (0.0 if _environment.daylight_phase == &"day" else 1.0)
 	var weather = _content.get_weather_definition(_environment.weather)
 	if weather != null:
 		for definition in _content.need_exposure_definitions():
@@ -279,6 +280,9 @@ func _unanswered_needs() -> Array:
 	var result: Array = []
 	for need_id in pressing:
 		if not _answers.answered_by_an_act_on_something(need_id):
+			continue
+		# What he is seeing to has its answer at hand for as long as that lasts.
+		if need_id == _drives.relief_need() and known.get(need_id, 0.0) > 0.0:
 			continue
 		var doubt := 1.0 - float(known.get(need_id, 0.0))
 		if doubt > 0.0:

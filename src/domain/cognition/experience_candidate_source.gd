@@ -73,6 +73,8 @@ var _attention
 ## [resolution, action, assembly, slot name -> action roles] of the authored acts
 ## that put a thing together, from the sealed content, derived on first use.
 var _makings = null
+## EnvironmentState, read only: the light he sees by; null where it says nothing.
+var environment = null
 ## kind -> true of the things at hand at the decision under way
 var _present_kinds: Dictionary = {}
 ## subject key -> what he last saw hanging from it (ActivityPlanner.hanging)
@@ -762,6 +764,9 @@ func _candidate(action, bindings, steps: Array, believed):
 			if called[1] != EmotionDefinition.REPEAT:
 				rung = Rules.Rung.ROUTINE
 
+	# Nobody falls asleep out of interest: only a need puts him to it.
+	if action.asleep:
+		reasons = reasons.filter(func(reason): return not Rules.OPTIONAL_TERMS.has(reason.term))
 	_weigh_by_memory(reasons, bindings)
 	_weigh_by_nearness(reasons, metres)
 	_weigh_by_tries(reasons, action.id.value, bindings)
@@ -769,9 +774,21 @@ func _candidate(action, bindings, steps: Array, believed):
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
 	)
 	candidate.steps = steps
+	candidate.goals = _goals(reasons, rung, metres)
 	if memo != null:
 		_built[key] = candidate
 	return candidate
+
+
+## The needs this act goes on relieving: a familiar way, with nothing far to walk to.
+func _goals(reasons: Array, rung: int, metres: float) -> Array[StringName]:
+	var result: Array[StringName] = []
+	if rung > Rules.Rung.FAMILIAR or (_content.attention != null and metres > _content.attention.nearby_metres):
+		return result
+	for reason in reasons:
+		if reason.term == Rules.Term.BODILY_NEED and not result.has(reason.key):
+			result.append(reason.key)
+	return result
 
 
 ## What an act would do for him counts for as much as he trusts that the things
@@ -865,6 +882,8 @@ func _add(reasons: Array, term: int, value: float, source: StringName, key: Stri
 func _add_need_reasons(reasons: Array, action: StringName, known: Dictionary) -> void:
 	var own = known.own
 	var boredom: Array = _content.need_set().boredom_ids()
+	var definition = _content.get_action_definition_by_name(action)
+	var by_light: float = 1.0 if environment == null or definition == null else definition.daylight.get(environment.daylight_phase, 1.0)
 	for need_id in _drives.need_ids():
 		var need_pressure: float = _drives.pressure(need_id)
 		if need_pressure <= 0.0:
@@ -882,8 +901,8 @@ func _add_need_reasons(reasons: Array, action: StringName, known: Dictionary) ->
 		var felt: Array = [0, 0.0, 0, 0.0] if own == null else own.relief.get(need_id, [0, 0.0, 0, 0.0])
 		var drop: float = felt[1] / felt[2] if felt[2] > 0 else _ledger.hunch_size(action, effect)
 		drop = maxf(drop, felt[3])
-		var share := Rules.deficit_share(_drives.value(need_id), drop)
-		var value := Rules.need_relief(need_pressure, share, chance)
+		var share := Rules.deficit_share(_drives.value(need_id), drop, _drives.calm_below(need_id))
+		var value := minf(1.0, Rules.need_relief(need_pressure, share, chance) * by_light)
 		var term: int = Rules.Term.BODILY_NEED
 		if boredom.has(need_id):
 			term = Rules.Term.BOREDOM_RELIEF

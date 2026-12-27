@@ -69,6 +69,13 @@ func apply_grounded(outcome, world_commit_result):
 		var definition = resolved_entry["definition"]
 		var delta: float = resolved_entry["delta"]
 		var previous: float = _drive_state.value(definition.drive_id)
+		if definition.per_second > 0.0:
+			# It came while the act went on; this is what the whole of it did.
+			applied.append({
+				"drive_id": definition.drive_id, "previous": previous, "current": previous, "delta": 0.0,
+				"whole": delta, "cut": previous <= 0.0,
+			})
+			continue
 		var share: float = _share.call(definition.drive_id, outcome) if delta < 0.0 and _share.is_valid() else 1.0
 		var next_value: float = clampf(previous + delta * share, 0.0, 1.0)
 		_drive_state.set_value(definition.drive_id, next_value)

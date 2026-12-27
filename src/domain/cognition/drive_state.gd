@@ -23,6 +23,9 @@ var _curves: Dictionary
 var _bands: Dictionary = {}
 ## Needs that have pressed him at least once: above PRESSING_EXIT, where urgency starts.
 var _felt: Dictionary = {}
+## The need he is seeing to, act after act, and how many acts that is; empty for none.
+var _relief_need: StringName = &""
+var _relief_acts := 0
 
 
 func _init(initial_values: Dictionary = {}, need_set = null) -> void:
@@ -62,9 +65,52 @@ func band(drive_id: StringName) -> int:
 func urgency(drive_id: StringName) -> float:
 	_assert_drive(drive_id)
 	var drive_value := value(drive_id)
-	if drive_value <= PRESSING_EXIT:
+	var calm := calm_below(drive_id)
+	if drive_value <= calm:
 		return 0.0
-	return clampf((drive_value - PRESSING_EXIT) / (1.0 - PRESSING_EXIT), 0.0, 1.0)
+	return clampf((drive_value - calm) / (1.0 - calm), 0.0, 1.0)
+
+
+## Where this need stops asking. One he is seeing to asks until it is satisfied.
+func calm_below(drive_id: StringName) -> float:
+	var satisfied: float = _curves[drive_id]["satisfied_at"]
+	return satisfied if drive_id == _relief_need and satisfied >= 0.0 else PRESSING_EXIT
+
+
+## He takes up an act to relieve this need, one more of a sitting or the first.
+func take_up_relief(drive_id: StringName) -> void:
+	_assert_drive(drive_id)
+	if float(_curves[drive_id]["satisfied_at"]) < 0.0:
+		end_relief()
+		return
+	_relief_acts = _relief_acts + 1 if drive_id == _relief_need else 1
+	_relief_need = drive_id
+
+
+func end_relief() -> void:
+	_relief_need = &""
+	_relief_acts = 0
+
+
+func relief_need() -> StringName:
+	return _relief_need
+
+
+func relief_acts() -> int:
+	return _relief_acts
+
+
+## How many acts one sitting for this need may take.
+func most_relief_acts(drive_id: StringName) -> int:
+	return int(_curves[drive_id]["in_a_row"])
+
+
+func restore_relief(drive_id: StringName, acts: int) -> void:
+	assert(acts >= 0 and (drive_id == &"") == (acts == 0), "A sitting has a need and at least one act")
+	if drive_id != &"":
+		_assert_drive(drive_id)
+	_relief_need = drive_id
+	_relief_acts = acts
 
 
 ## Urgency bent by the need's curve: what it weighs in decisions.
@@ -72,7 +118,7 @@ func pressure(drive_id: StringName) -> float:
 	return pow(urgency(drive_id), _curves[drive_id]["exponent"])
 
 
-## need id -> {"exponent", "level"}, the run's own.
+## need id -> NeedSet.curves(), the run's own.
 func curves() -> Dictionary:
 	return _curves.duplicate(true)
 

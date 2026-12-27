@@ -3,6 +3,8 @@ extends RefCounted
 
 var weather: StringName
 var daylight_phase: StringName
+## Seconds lived since the run began.
+var day_elapsed := 0.0
 var weather_elapsed: float
 var weather_planned_duration: float
 var weather_transition_index: int
@@ -45,6 +47,11 @@ func begin_weather(value: StringName, planned_duration: float, transition_index:
 	weather_elapsed = 0.0
 	weather_planned_duration = planned_duration
 	weather_transition_index = transition_index
+
+
+func pass_time(elapsed: float) -> void:
+	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and non-negative")
+	day_elapsed += elapsed
 
 
 func set_daylight_phase(value: StringName) -> void:

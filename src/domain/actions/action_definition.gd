@@ -30,6 +30,10 @@ var bodiless_causes: Array[StringName] = []
 var aside := false
 ## Just looking at the world: offered by LeisureCandidateSource alone.
 var leisure := false
+## He is asleep while he does it.
+var asleep := false
+## Daylight phase -> how much more or less it answers a need then; 1 where unsaid.
+var daylight: Dictionary = {}
 
 
 func _init(

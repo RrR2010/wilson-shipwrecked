@@ -95,6 +95,7 @@ func _init(content, mind: Mind, world_query) -> void:
 		mind.emotions, mind.body, mind.associations, mind.habits, mind.agenda, mind.projects,
 		mind.attention if content.attention != null else null
 	)
+	source.environment = mind.environment
 	ideas = ProjectIdeaService.new(
 		mind.project_ideas, mind.projects, mind.beliefs, mind.experience, mind.drives, content,
 		hands, mind.run_random, mind.traits.curiosity

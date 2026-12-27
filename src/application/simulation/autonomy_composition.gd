@@ -48,6 +48,8 @@ const RelationTypes = preload("res://src/domain/content/relation_types.gd")
 const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const DriveProgressionService = preload("res://src/domain/cognition/drive_progression_service.gd")
+const OngoingActRates = preload("res://src/application/simulation/ongoing_act_rates.gd")
+const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 const NeedExposureService = preload("res://src/application/simulation/need_exposure_service.gd")
 const SiteProjectProgressService = preload("res://src/domain/projects/site_project_progress_service.gd")
 const SmellPerceptionSource = preload("res://src/application/simulation/smell_perception_source.gd")
@@ -154,11 +156,10 @@ func _set_pace() -> void:
 	for state in owners.emotions.active():
 		var name := String(state.emotion)
 		affect[name] = maxf(affect.get(name, 0.0), state.intensity())
-	var boredom_needs: Array = content.need_set().boredom_ids()
 	var need := 0.0
-	for need_id in owners.drives.need_ids():
-		if not boredom_needs.has(need_id):
-			need = maxf(need, owners.drives.value(need_id))
+	for definition in content.need_set().definitions():
+		if definition.kind == NeedDefinition.KIND_BODILY and definition.hurries:
+			need = maxf(need, owners.drives.value(definition.id))
 	var current = owners.current_intention.current()
 	hurried = content.movement.hurried(affect, need, &"" if current == null else current.intention_id.value)
 	motion.speed = content.movement.run if hurried else content.movement.walk
@@ -269,7 +270,8 @@ func _wire(view, impact_rules: Array) -> void:
 		boredom = BoredomService.new(content.boredom, owners.attention, owners.drives, owners.beliefs,
 				runtime.world_query, content.need_set().boredom_ids(), exposure)
 		exposure = boredom
-	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(), exposure)
+	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(),
+			OngoingActRates.new(runtime.action_execution, content, exposure))
 	progress = SiteProjectProgressService.new(
 		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
 		owners.beliefs, decisions.hands, ideas

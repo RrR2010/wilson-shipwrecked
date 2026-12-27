@@ -10,12 +10,18 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const NeedSet = preload("res://src/domain/content/need_set.gd")
 const NeedDefinition = preload("res://src/domain/content/need_definition.gd")
 
+## Where a distressing emotion presses from.
+const DISTRESS_BAND := 2
+
+## The strongest pressure of any need but boredom.
 var focus: float
 var reach: float
 ## The strongest pressure of the body alone, and of distressing emotions.
 var body_pressure: float
 var distress: float
-var _levels: Dictionary = {}
+var _bands: Dictionary = {}
+## band -> the strongest pressure of what is in it, on the bands above.
+var _pressing: Dictionary = {}
 ## The bodily needs that set focus and that he has never felt relieved.
 var pressing_unsolved: Array = []
 var inputs: Dictionary
@@ -38,11 +44,13 @@ static func derive(
 	var shaped: Dictionary = curves if not curves.is_empty() else NeedSet.core().curves()
 	var pressures := {}
 	var body := 0.0
+	var pressing := {}
 	for need_id in need_urgencies:
-		var curve: Dictionary = shaped.get(need_id, {"exponent": NeedDefinition.DEFAULT_EXPONENT, "level": 1})
+		var curve: Dictionary = shaped.get(need_id, {"exponent": NeedDefinition.DEFAULT_EXPONENT, "band": 1})
 		pressures[need_id] = pow(clampf(float(need_urgencies[need_id]), 0.0, 1.0), curve["exponent"])
-		if curve["level"] == 1 and not boredom.has(need_id):
+		if curve["band"] == 1 and not boredom.has(need_id):
 			body = maxf(body, pressures[need_id])
+		pressing[curve["band"]] = maxf(pressing.get(curve["band"], 0.0), minf(pressures[need_id], curve.get("presses", 1.0)))
 	var highest := 0.0
 	var desperation := 0.0
 	var boredom_urgency := 0.0
@@ -62,8 +70,10 @@ static func derive(
 	mind.focus = highest
 	mind.body_pressure = body
 	mind.distress = clampf(p_distress, 0.0, 1.0)
+	pressing[DISTRESS_BAND] = maxf(pressing.get(DISTRESS_BAND, 0.0), mind.distress)
+	mind._pressing = pressing
 	for need_id in shaped:
-		mind._levels[need_id] = shaped[need_id]["level"]
+		mind._bands[need_id] = shaped[need_id]["band"]
 	for need_id in unsolved_needs:
 		if highest > 0.0 and not boredom.has(need_id) and need_urgencies.has(need_id) \
 				and pressures[need_id] >= highest:
@@ -88,19 +98,32 @@ static func derive(
 	return mind
 
 
-## How much relieving this need weighs, the body pressing as it does.
 func discount_distance(share: float) -> void:
 	effort_factor = 1.0 - clampf(share, 0.0, 1.0)
 	inputs["effort_factor"] = effort_factor
 
 
-func need_factor(need_id: StringName) -> float:
-	return Rules.level_factor(_levels.get(need_id, 1), body_pressure)
+## What a reason of this band weighs, with what presses below it.
+func band_weight(band: int) -> float:
+	var below := 0.0
+	for pressing in _pressing:
+		if pressing < band:
+			below = maxf(below, _pressing[pressing])
+	return Rules.band_weight(below)
+
+
+## The band of one reason: its own, that of the need it is about, or its term's.
+func band_of(reason) -> int:
+	if reason.band > 0:
+		return reason.band
+	if reason.term in [Rules.Term.BODILY_NEED, Rules.Term.BOREDOM_RELIEF]:
+		return _bands.get(reason.key, 1 if reason.term == Rules.Term.BODILY_NEED else 2)
+	return NeedSet.term_band(Rules.TERM_NAMES[reason.term])
 
 
 func danger_factor(danger: StringName) -> float:
 	if danger == Rules.OUTING_DANGER:
-		return Rules.level_factor(NeedSet.term_level("danger"), body_pressure)
+		return 1.0 - Rules.OUTING_DAMPING * body_pressure
 	return 1.0 - Rules.HARM_DAMPING * body_pressure
 
 

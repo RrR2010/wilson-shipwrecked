@@ -84,7 +84,7 @@ static func all() -> Array:
 		Section.new(&"wilson_body_state", ["wilson_body"], _capture_wilson_body, _decode_wilson_body, none, &"wilson_body"),
 		Section.new(&"beliefs", ["beliefs"], _capture_beliefs, _decode_beliefs, none),
 		Section.new(&"current_intention", ["current_intention", "wants"], _capture_intentions, _decode_intentions, none),
-		Section.new(&"drives", ["drives", "felt_needs"], _capture_drives, _decode_drives, DriveState.new),
+		Section.new(&"drives", ["drives", "felt_needs", "relief_under_way"], _capture_drives, _decode_drives, DriveState.new),
 		Section.new(&"projects", ["projects"], _capture_projects, _decode_projects, ProjectStore.new),
 		Section.new(&"project_ideas", ["project_ideas"], _capture_project_ideas, _decode_project_ideas, ProjectIdeaStore.new),
 		Section.new(&"associations", ["associations"], _capture_associations, _decode_associations, AssociationStore.new),
@@ -233,7 +233,8 @@ static func _capture_drives(drives, _codec) -> Dictionary:
 	var values: Dictionary = {}
 	for drive_id in drives.need_ids():
 		values[String(drive_id)] = drives.value(drive_id)
-	return {"drives": values, "felt_needs": drives.felt_needs().map(func(need_id): return String(need_id))}
+	return {"drives": values, "felt_needs": drives.felt_needs().map(func(need_id): return String(need_id)),
+		"relief_under_way": {"need": String(drives.relief_need()), "acts": drives.relief_acts()}}
 
 
 static func _decode_drives(snapshot: Dictionary, definition, codec, context: Dictionary) -> void:
@@ -247,6 +248,9 @@ static func _decode_drives(snapshot: Dictionary, definition, codec, context: Dic
 		definition.drive_values[drive_id] = float(record[key])
 	assert(snapshot.get("felt_needs") is Array, "Snapshot missing felt needs")
 	definition.felt_needs = snapshot["felt_needs"].map(func(name): return StringName(name))
+	var relief = snapshot.get("relief_under_way")
+	assert(relief is Dictionary, "Snapshot missing the relief under way")
+	definition.relief_under_way = {"need": StringName(relief["need"]), "acts": int(relief["acts"])}
 
 
 static func _capture_projects(project_store, codec) -> Dictionary:
@@ -431,6 +435,7 @@ static func _capture_environment(environment, codec) -> Dictionary:
 	return {"environment": {
 		"weather": String(environment.weather),
 		"daylight_phase": String(environment.daylight_phase),
+		"day_elapsed": environment.day_elapsed,
 		"weather_elapsed": environment.weather_elapsed,
 		"weather_planned_duration": environment.weather_planned_duration,
 		"weather_transition_index": environment.weather_transition_index,
@@ -445,6 +450,8 @@ static func _decode_environment(snapshot: Dictionary, definition, codec, context
 	assert(record.has("weather_transition_index"), "Snapshot missing procedural weather transition index")
 	definition.environment_weather = StringName(record["weather"])
 	definition.environment_daylight_phase = StringName(record["daylight_phase"])
+	assert(record.has("day_elapsed"), "Snapshot missing the time lived")
+	definition.environment_day_elapsed = float(record["day_elapsed"])
 	definition.environment_weather_elapsed = float(record["weather_elapsed"])
 	definition.environment_weather_planned_duration = float(record["weather_planned_duration"])
 	definition.environment_weather_transition_index = int(record["weather_transition_index"])

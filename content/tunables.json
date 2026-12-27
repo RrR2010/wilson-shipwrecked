@@ -25,6 +25,8 @@
 		{"id": "boredom_far", "file": "content/catalogue.json", "path": "boredom.far_discount", "category": "Tédio e passo", "label": "Tédio encurta distâncias", "min": 0, "max": 1, "step": 0.05},
 		{"id": "boredom_place", "file": "content/catalogue.json", "path": "boredom.new_place", "category": "Tédio e passo", "label": "Alívio ao chegar num lugar", "min": 0, "max": 1, "step": 0.05},
 		{"id": "boredom_result", "file": "content/catalogue.json", "path": "boredom.new_result", "category": "Tédio e passo", "label": "Alívio de resultado novo", "min": 0, "max": 1, "step": 0.05},
+		{"id": "day_seconds", "file": "content/catalogue.json", "path": "day.seconds", "category": "Dia e corpo", "label": "Duração do dia (s)", "min": 240, "max": 3600, "step": 30},
+		{"id": "body_rate", "file": "content/catalogue.json", "path": "day.body_rate", "category": "Dia e corpo", "label": "Pressa do corpo (fome, sede, sono)", "min": 0.25, "max": 4, "step": 0.05},
 		{"id": "walk", "file": "content/catalogue.json", "path": "movement.walk", "category": "Tédio e passo", "label": "Andar (m/s)", "min": 0.5, "max": 3, "step": 0.1},
 		{"id": "run", "file": "content/catalogue.json", "path": "movement.run", "category": "Tédio e passo", "label": "Correr (m/s)", "min": 1.5, "max": 6, "step": 0.1},
 		{"id": "hurried_need", "file": "content/catalogue.json", "path": "movement.hurried_need", "category": "Tédio e passo", "label": "Necessidade que faz correr", "min": 0.3, "max": 1, "step": 0.05}

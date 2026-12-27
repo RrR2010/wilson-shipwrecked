@@ -275,7 +275,8 @@ func _check_urgent_need_ranking_invariant() -> void:
 		_reason(Rules.Term.SUGGESTION, 0.25), _reason(Rules.Term.WINDOW, 0.20),
 	]
 	var everything = _candidate(&"every_optional_reason", stimulating)
-	for drive_id in [DriveState.HUNGER, DriveState.ENERGY, DriveState.COMFORT]:
+	# Only the needs of the body: comfort is of the same band as these reasons.
+	for drive_id in [DriveState.HUNGER, DriveState.ENERGY]:
 		var value := 0.82
 		while value <= 1.0001:
 			var drives = DriveState.new({drive_id: minf(value, 1.0)})

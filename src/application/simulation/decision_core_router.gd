@@ -111,7 +111,10 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 	var left_recently := AgendaPolicy.just_left(kept, offered)
 
 	if current == null:
-		last_record = _core.what_now(offers, mind, _random, &"", 0, left_recently)
+		# A meal goes on until he has had enough, while there is more at hand.
+		var seeing_to: StringName = _drives.relief_need()
+		last_record = _core.what_now(offers, mind, _random, seeing_to, _drives.relief_acts(), left_recently, &"",
+				Rules.MAX_CONTINUATIONS if seeing_to == &"" else _drives.most_relief_acts(seeing_to))
 		if _agenda != null:
 			change.runners_up = AgendaPolicy.runners_up(last_record, own_offers)
 		if last_record.winner == null or last_record.winner.is_idle():
@@ -129,9 +132,14 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 		return _result(null, &"keep", change)
 	var progress := 0.0
 	var can_stop := true
+	var asleep := false
 	for state in _action_execution.active_states():
+		asleep = asleep or state.action_definition.asleep
 		progress = state.elapsed / state.resolution_definition.duration
 		can_stop = _action_execution.can_interrupt(state.execution_id)
+	if asleep:
+		# Nothing that merely interests him wakes him; what his body asks for does.
+		offers = offers.filter(func(offer): return offer.reasons.any(func(reason): return reason.term == Rules.Term.BODILY_NEED))
 	last_record = _core.worth_stopping(offers, running, progress, mind, can_stop, left_recently)
 	if last_record.verdict != Core.VERDICT_SWITCH:
 		return _result(null, &"keep", change)

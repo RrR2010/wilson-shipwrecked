@@ -445,12 +445,18 @@ func advance(step):
 		trace.record_result(&"decision_candidates", candidates)
 		decision_result = _decision_router.resolve(candidates, _activity_query.current_intention())
 		trace.record_result(&"decision", decision_result)
+		var rise: Dictionary = {} if _attention == null or decision_result.regime != &"switch" \
+				else _attention.rise_from(_activity_query.current_intention())
 		intention_commit = _decision_commit.apply(decision_result, step.step_id)
+		if _drive_progression != null and _drive_progression.has_method("took_up"):
+			_drive_progression.took_up(decision_result)
 		trace.record_result(&"intention_commit", intention_commit)
 		if _project_contribution != null and _project_contribution.has_method("take_up_selected") \
 				and intention_commit != null and intention_commit.ok:
 			_project_contribution.take_up_selected(_activity_query.current_intention())
-		if _selected_intention_executor != null and intention_commit != null and intention_commit.ok:
+		if intention_commit != null and intention_commit.ok and not rise.is_empty():
+			_attention.rises(rise)
+		elif _selected_intention_executor != null and intention_commit != null and intention_commit.ok:
 			intention_execution = _selected_intention_executor.apply(_activity_query.current_intention())
 		trace.record_result(&"intention_execution", intention_execution)
 		if _attention != null and "last_record" in _decision_router:

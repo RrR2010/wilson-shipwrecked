@@ -283,6 +283,14 @@ func is_acting() -> bool:
 	return _actor_is_busy()
 
 
+## The act he is in the middle of, or empty.
+func acting() -> StringName:
+	for state in _action_execution.active_states():
+		if state.bindings.has(_actor_role) and state.bindings.get_subject(_actor_role).equals(_actor_ref):
+			return state.action_definition.id.value
+	return &""
+
+
 func _actor_is_busy() -> bool:
 	for state in _action_execution.active_states():
 		if state.bindings.has(_actor_role) and state.bindings.get_subject(_actor_role).equals(_actor_ref):

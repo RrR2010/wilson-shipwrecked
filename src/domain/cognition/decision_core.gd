@@ -34,7 +34,8 @@ static func route(threat_perceived: bool, has_trigger: bool, is_free: bool) -> i
 
 
 ## `continuation_goal` restricts the competition to ways of continuing it, at most
-## MAX_CONTINUATIONS times in a row (`continuation_count` so far).
+## `most_continuations` times in a row (`continuation_count` so far). A way of going on
+## with it needs no more than some worth: only something new must beat idling.
 ## `recently_left` maps candidate key to seconds since he left it; omit options
 ## whose situation changed.
 func what_now(
@@ -44,7 +45,8 @@ func what_now(
 	continuation_goal: StringName = &"",
 	continuation_count: int = 0,
 	recently_left: Dictionary = {},
-	trigger: StringName = &""
+	trigger: StringName = &"",
+	most_continuations: int = Rules.MAX_CONTINUATIONS
 ):
 	assert(run_random != null, "what_now requires RunRandomState")
 	var record = _new_record(&"what_now", trigger, mind)
@@ -60,14 +62,14 @@ func what_now(
 	for entry in entries:
 		entry.draw = run_random.unit("candidate:" + entry.key)
 
-	if continuation_goal != &"" and continuation_count < Rules.MAX_CONTINUATIONS:
+	if continuation_goal != &"" and continuation_count < most_continuations:
 		record.continued = entries.any(func(entry): return _continues(entry, continuation_goal))
 	if record.continued:
 		for entry in entries:
 			if entry.exclusion == &"" and not entry.candidate.goals.has(continuation_goal):
 				entry.exclusion = &"not_continuation"
 
-	_apply_floors(entries)
+	_apply_floors(entries, 0.0 if record.continued else Rules.IDLE_FLOOR)
 	var best_by_rung := {}
 	for entry in entries:
 		if entry.exclusion == &"":
@@ -258,8 +260,9 @@ func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool =
 		entry.rung = candidate.rung
 		entry.reasons = candidate.reasons
 		entry.terms = _terms(candidate.reasons, mind)
-		entry.worth = Rules.worth(entry.terms, mind.focus, desperate, mind.distress)
-		entry.curiosity_unshrunk = entry.worth > Rules.worth(entry.terms, mind.focus, false, mind.distress)
+		entry.weights = _weights(candidate.reasons, mind)
+		entry.worth = Rules.worth(entry.terms, entry.weights, desperate)
+		entry.curiosity_unshrunk = entry.worth > Rules.worth(entry.terms, entry.weights)
 		if recently_left.has(entry.key):
 			var age := maxf(0.0, float(recently_left[entry.key]))
 			entry.just_left_penalty = Rules.JUST_LEFT_PENALTY * clampf(1.0 - age / Rules.JUST_LEFT_SECONDS, 0.0, 1.0)
@@ -269,15 +272,18 @@ func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool =
 
 
 ## Per term: one value per fact (the strongest report of it), facts added, then
-## bounded to the term's range. A pressing body mutes danger and the needs of safety.
+## bounded to the term's range. What presses below a need mutes it, and a pressing body mutes danger.
 func _terms(reasons: Array, mind) -> Dictionary:
 	var facts := {}
+	var bands := {}
 	for reason in reasons:
 		if not facts.has(reason.term):
 			facts[reason.term] = {}
 		var held = facts[reason.term].get(reason.key)
 		if held == null or absf(reason.value) > absf(held) or (absf(reason.value) == absf(held) and reason.value > held):
 			facts[reason.term][reason.key] = reason.value
+			if reason.term == Rules.Term.BODILY_NEED:
+				bands[reason.key] = mind.band_of(reason)
 	var terms := {}
 	for term in facts:
 		var total := 0.0
@@ -285,7 +291,7 @@ func _terms(reasons: Array, mind) -> Dictionary:
 		for fact in facts[term]:
 			var weight := 1.0
 			if term == Rules.Term.BODILY_NEED:
-				weight = mind.need_factor(fact)
+				weight = mind.band_weight(bands[fact])
 			elif term == Rules.Term.DANGER:
 				weight = mind.danger_factor(fact)
 			elif term == Rules.Term.EFFORT:
@@ -293,6 +299,21 @@ func _terms(reasons: Array, mind) -> Dictionary:
 			total += facts[term][fact] * weight
 		terms[term] = clampf(total, Rules.TERM_MIN[term], Rules.TERM_MAX[term])
 	return terms
+
+
+## Optional term -> what it weighs: each of its reasons by its band, the larger ones
+## counting for more.
+func _weights(reasons: Array, mind) -> Dictionary:
+	var sums := {}
+	for reason in reasons:
+		if Rules.OPTIONAL_TERMS.has(reason.term) and reason.value != 0.0:
+			var sum: Array = sums.get_or_add(reason.term, [0.0, 0.0])
+			sum[0] += absf(reason.value) * mind.band_weight(mind.band_of(reason))
+			sum[1] += absf(reason.value)
+	var result := {}
+	for term in sums:
+		result[term] = sums[term][0] / sums[term][1]
+	return result
 
 
 func _exclude_closed_rungs(entries: Array, mind) -> void:
@@ -351,13 +372,13 @@ func _continues(entry, goal: StringName) -> bool:
 	return (
 		entry.exclusion == &""
 		and entry.candidate.goals.has(goal)
-		and entry.worth >= Rules.IDLE_FLOOR - Rules.COMPARISON_EPSILON
+		and entry.worth > Rules.COMPARISON_EPSILON
 	)
 
 
-func _apply_floors(entries: Array) -> void:
+func _apply_floors(entries: Array, idle_floor: float) -> void:
 	for entry in entries:
-		if entry.exclusion == &"" and entry.worth < Rules.IDLE_FLOOR - Rules.COMPARISON_EPSILON:
+		if entry.exclusion == &"" and entry.worth < maxf(idle_floor - Rules.COMPARISON_EPSILON, Rules.COMPARISON_EPSILON):
 			entry.exclusion = &"below_idle_floor"
 	var best := 0.0
 	for entry in entries:

@@ -641,24 +641,29 @@ reach          = max(curiosity x (0.3 + 0.7 x restlessness),
 | D danger | believed harm x (1 - 0.7 x risk tolerance) x (1 + fear of this subject) | 0..0.75 |
 
 ```text
-worth = N + min(0.75, B + K + L + M + P + W) x (1 - 0.7 x focus) - E - D
-share of the deficit removed = min(1, expected drop / (need - 0.45))
+worth = N + min(0.75, B + K + L + M + P + W), each by the weight of its band - E - D
+share of the deficit removed = min(1, expected drop / (need - calm))
+calm  = 0.45, or the need's `satisfied_at` while he is seeing to it
 ```
 
-**Need curves and levels** (operator decisions, 2026-12-25). Each need declares its pressure exponent (default 1.5) and its level; a Wilson profile may set its own exponent for a need (above: resistant, it rises later; below: sensitive). Levels: 1 body (hunger, thirst, sleep), 2 safety (comfort and shelter, danger), 3 emotions and others, 4 the rest (boredom, curiosity, liking, projects, suggestion, window). The stronger the pressure below a level, the less that level weighs, smoothly and never to nothing:
+**Need curves and bands** (operator decisions, 2026-12-25 and 2026-12-26). Each need declares its pressure exponent (default 1.5) and its band; a Wilson profile may set its own exponent for a need (above: resistant, it rises later; below: sensitive). Bands: 1 body (hunger, thirst, sleep), 2 safety and well-being (comfort, boredom), 3 others and expression, 4 dreams. One rule weighs every reason, smoothly and never to nothing:
 
 ```text
-level 2 (N of a safety need,
-         D of an outing)        x (1 - 0.9 x strongest level 1 pressure)
-level 2 (D of an act's harm)     x (1 - 0.4 x strongest level 1 pressure)
-level 3 (M)                      x (1 - 0.7 x focus)
-level 4 (B, K, L, P, W)          x (1 - 0.7 x max(focus, distress))
-distress = strongest emotion that does not widen reach
+weight(band) = 1 - 0.75 x strongest pressure in the bands below it
 ```
 
-Levels 3 and 4 share the cap of the formula above. The danger of going out (exposure to weather and night) and the harm an act may do him are muted differently: a starving Wilson goes out in the rain readily, but still weighs what he puts in his mouth. Effort is a cost, not a level. Immediate threat is its own regime and no level mutes it.
+- A reason about a need takes the need's band; the other optional reasons take that of their term (`term_bands`, all 2 today); a reason may name its own.
+- A need presses on the bands above by its whole pressure, or by at most its `presses` (boredom 0.25).
+- Distress (the strongest emotion that does not widen reach) presses from band 2.
+- A term with reasons of several bands weighs their average, the larger reasons counting for more. The cap applies before the weights.
 
-**Desperation** (operator decision, 2026-12-24): when the need that sets focus has no familiar solution, focus does not shrink K; the other optional reasons still shrink, under the same cap. It has none when he has never felt it relieved **and** no routine or familiar option on offer carries it under N. An option with any D is excepted, so desperation never raises something he thinks dangerous.
+Danger is no band: what an outing may cost him (weather, dark) is muted by 0.9 x the strongest body pressure and the harm an act may do him by 0.4 x, so a starving Wilson goes out in the rain readily but still weighs what he puts in his mouth. Effort is a cost. Immediate threat is its own regime and nothing mutes it.
+
+**A sitting.** Having taken up an act for a need that declares `satisfied_at`, he goes on with it: that need asks down to `satisfied_at` instead of 0.45, and familiar ways of relieving it within `nearby_metres` are chosen before anything else, up to `in_a_row` acts. Going on needs only some worth, not the idle floor. Any other choice, or none, ends it. `DriveState` owns it and it is saved.
+
+**Day and sleep.** `EnvironmentState.day_elapsed` is the time lived; content's `day` gives its length, its phases (with how dark each is) and `body_rate`. The phase always follows from the time, so one long step equals many short ones. An act may be `asleep`: only a bodily need puts him to it or takes him from it (immediate threat aside), needs rise by their `asleep_share` meanwhile, and a relief declared `per_second` comes as it goes on, so a broken night still rested him. An act's `daylight` says how much more or less it answers a need in each phase.
+
+**Desperation** (operator decision, 2026-12-24): when the need that sets focus has no familiar solution, K keeps its whole weight; the other optional reasons keep that of their band, under the same cap. It has none when he has never felt it relieved **and** no routine or familiar option on offer carries it under N. An option with any D is excepted, so desperation never raises something he thinks dangerous.
 
 Boredom is a need but sits with the optional reasons, so a bored, starving Wilson does not prefer a game to food. Attachment raises how readily he notices a thing, not its worth. Director bias uses P's budget.
 
@@ -735,7 +740,7 @@ Immediate threat is a separate regime with no worth scoring or draw, not an infi
 - **Length** follows the strength of the emotion raised, the profile's expressiveness and how hard the body presses. What means nothing gets only the short look.
 - **Appraisals from what he sees happen.** An event marked `sudden` is appraised even when no act is named on it: `unexpected_change`, weaker each time he has seen it happen to that kind. A try of his that brought it about for the first time is `discovered`. `savoured` answers events content lists. A try that comes to nothing (the outcomes of the failure appraisals) counts in a row; success ends the row.
 - **Vain tries** lower the bodily, boredom and curiosity reasons for the same act on the same thing, and that thing's promise as an answer to the need, so a look elsewhere can win.
-- **Line of thought** is a worth reason (`Term.THREAD`, level 4, so it gives way to pressing needs). It is offered to candidates other sources already made, never makes one, and names what it holds on to (`same_thing`, `same_purpose`, `same_kind`, `nearby`). Mere interest and boredom also thin out with distance; needs do not.
+- **Line of thought** is a worth reason (`Term.THREAD`, band 2, so it gives way to pressing needs). It is offered to candidates other sources already made, never makes one, and names what it holds on to (`same_thing`, `same_purpose`, `same_kind`, `nearby`). Mere interest and boredom also thin out with distance; needs do not.
 - **Leisure.** Acts marked `leisure` and a stroll to somewhere he remembers are candidates of ordinary rank. Their worth grows with the time since the last and falls to nothing as any need presses.
 - **Purpose** (`Purpose.of`) is derived from the strongest reason other than the line of thought. It is for the balloon and the trail, and decides nothing.
 

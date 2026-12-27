@@ -2,20 +2,23 @@ run experience_island profile=cautious seed=11 steps=60
 start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation=0.5000
 1 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
 4 did drink target=spring -> drank
-6 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
-9 did eat target=berry_bush -> ate
-11 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:rest| => current_intention_selected
-18 did rest  -> rested
-21 [action_or_intention_completion,drive_urgency_change,periodic_review] idle -
-31 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
-34 did drink target=spring -> drank
-36 [action_or_intention_completion] idle -
+6 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+8 did drink target=spring -> drank
+10 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+11 [periodic_review] keep -
+13 did eat target=berry_bush -> ate
+15 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
+21 [periodic_review] keep -
+22 did rest  -> rested
+25 [action_or_intention_completion] idle -
+29 [drive_urgency_change] idle -
+31 [periodic_review] idle -
 41 [periodic_review] idle -
 51 [periodic_review] idle -
-end needs hunger=0.4000 thirst=0.0810 energy=0.1290 comfort=0.0000 stimulation=0.6500
+end needs hunger=0.2800 thirst=0.0689 energy=0.0234 comfort=0.0000 stimulation=0.6050
 end vitality 1.0000
 end intention -
 end learned drink target=spring: drank x2
 end learned eat target=berry_bush: ate x1
 end learned rest : rested x1
-end saved sha256 a5f6a24ce2b0fbd2b8495eb6d3aac33f313a4ec2c049995a91a1b05988a392c0
+end saved sha256 77bd3ab4ac16766c994c9df3f2a3c00e219fbb841ec311ac09f0d127bf8aa98f

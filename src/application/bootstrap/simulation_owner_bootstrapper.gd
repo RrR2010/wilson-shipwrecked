@@ -144,6 +144,8 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		definition.environment_weather_transition_index
 	)
 
+	environment.pass_time(definition.environment_day_elapsed)
+
 	var dynamic_processes = DynamicProcessStore.new()
 	for seed in definition.dynamic_process_seeds:
 		var process = DynamicProcessInstance.new(seed.id, seed.definition_id, seed.subject, seed.lifecycle, seed.elapsed)
@@ -236,6 +238,8 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 static func drives_from(definition, needs):
 	var drives = DriveState.new(definition.drive_values, needs)
 	drives.restore_felt(definition.felt_needs)
+	if not definition.relief_under_way.is_empty():
+		drives.restore_relief(definition.relief_under_way["need"], definition.relief_under_way["acts"])
 	if definition.traits != null:
 		drives.set_curves(definition.traits.need_curves)
 	return drives

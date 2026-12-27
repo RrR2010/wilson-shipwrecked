@@ -103,7 +103,7 @@ func _never_what_he_thinks_dangerous() -> void:
 	rig.step()
 	var entry = rig.router.last_record.entry(_acts(rig)[STRIKE].stable_key())
 	_expect(entry.terms.get(DecisionRules.Term.DANGER, 0.0) > 0.0, "he sees some danger in it")
-	_expect_near(entry.worth, DecisionRules.worth(entry.terms, rig.router.last_record.mind.focus), "still shrunk by focus")
+	_expect_near(entry.worth, DecisionRules.worth(entry.terms, entry.weights), "still shrunk by focus")
 	var winner = rig.router.last_record.winner
 	_expect(winner == null or _name(winner) != STRIKE, "and does not try it")
 
@@ -125,7 +125,7 @@ func _no_desperation_with_a_familiar_solution() -> void:
 		for entry in record.entries:
 			if entry.candidate.is_idle():
 				continue
-			_expect_near(entry.worth, DecisionRules.worth(entry.terms, record.mind.focus) - entry.just_left_penalty,
+			_expect_near(entry.worth, DecisionRules.worth(entry.terms, entry.weights) - entry.just_left_penalty,
 					"%s: focus shrinks curiosity of %s" % [label, entry.key])
 
 

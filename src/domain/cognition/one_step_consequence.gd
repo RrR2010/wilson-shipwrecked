@@ -145,7 +145,7 @@ func _from_tries(fits: Callable, factor: float, about: Dictionary) -> Array:
 					if not use.is_empty():
 						value = Rules.consequence_value(chance, use.value)
 				elif effect == ExperienceLedger.FEELS + String(need_id):
-					var share := Rules.deficit_share(_drives.value(need_id), entry.expected_drop(need_id, 0.0))
+					var share := Rules.deficit_share(_drives.value(need_id), entry.expected_drop(need_id, 0.0), _drives.calm_below(need_id))
 					value = Rules.need_relief(_drives.pressure(need_id), share, chance)
 				value *= factor
 				if value > 0.0 and (not best.has(need_id) or value > best[need_id].value):
@@ -162,7 +162,7 @@ func _best_use(capability: StringName, need_id: StringName) -> Dictionary:
 	var result := {}
 	for name in _acts_using(capability):
 		var chance: float = _ledger.predict(name, effect, [HunchTable.BASE])
-		var share := Rules.deficit_share(_drives.value(need_id), _ledger.hunch_size(name, effect))
+		var share := Rules.deficit_share(_drives.value(need_id), _ledger.hunch_size(name, effect), _drives.calm_below(need_id))
 		var value: float = Rules.need_relief(_drives.pressure(need_id), share, chance)
 		if value > 0.0 and (result.is_empty() or value > result.value):
 			result = {"via": name, "value": value, "chance": chance, "share": share}

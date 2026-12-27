@@ -1,52 +1,69 @@
 run distance_island profile=explorer seed=4 steps=160
 start needs hunger=0.5200 thirst=0.7700 energy=0.0000 comfort=0.0000 stimulation=0.5000
 1 [periodic_review] what_now SemanticIntentionId:go_look|place=Place:grove => current_intention_selected
-10 [drive_urgency_change] keep -
 11 [periodic_review] keep -
 20 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
-21 [drive_urgency_change,periodic_review] keep -
+21 [periodic_review] keep -
+24 [drive_urgency_change] keep -
 26 did drink target=spring -> drank
-28 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
+28 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
+29 [drive_urgency_change] switch SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+30 [drive_urgency_change] keep -
 31 [periodic_review] keep -
-35 did rest  -> rested
-38 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+37 did eat target=berry_bush -> ate
+39 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
 41 [periodic_review] keep -
-46 did eat target=berry_bush -> ate
-48 [action_or_intention_completion] what_now SemanticIntentionId:go_look|place=Place:spring_wood => current_intention_selected
-51 [periodic_review] keep -
+46 did rest  -> rested
+49 [action_or_intention_completion] what_now SemanticIntentionId:strike|target=Entity:coconut_1|tool=Entity:stone_1 => current_intention_selected
+51 [periodic_review] switch SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
+61 did tap target=coconut -> tapped
 61 [periodic_review] keep -
-70 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
+62 [action_or_intention_completion] what_now SemanticIntentionId:strike|target=Entity:coconut_1|tool=Entity:stone_1 => current_intention_selected
+68 did take target=stone -> item_taken
 71 [periodic_review] keep -
-77 did rest  -> rested
-80 [action_or_intention_completion] idle -
-81 [periodic_review] idle -
-91 [periodic_review] what_now SemanticIntentionId:drink|target=Entity:spring_1 => current_intention_selected
-94 [drive_urgency_change] keep -
-101 [periodic_review] keep -
-110 did drink target=spring -> drank
-110 [drive_urgency_change] keep -
-111 [periodic_review] keep -
-112 [action_or_intention_completion] what_now SemanticIntentionId:talk_to|target=Entity:bush_1 => current_intention_selected
-120 did talk_to target=berry_bush -> talked
+77 did strike target=coconut tool=stone -> attempt_missed
+79 [action_or_intention_completion] what_now SemanticIntentionId:rest| => current_intention_selected
+81 [periodic_review] keep -
+86 did rest  -> rested
+89 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
+90 did tap target=coconut -> tapped
+91 [action_or_intention_completion,periodic_review] idle -
+101 [periodic_review] idle -
+111 [periodic_review] what_now SemanticIntentionId:strike|target=Entity:coconut_1|tool=Entity:stone_1 => current_intention_selected
+113 did strike target=coconut tool=stone -> split_open
+115 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+117 did eat target=coconut_half -> ate
+119 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:coconut_1 => current_intention_selected
+121 did drink target=coconut_half -> drank
 121 [periodic_review] keep -
-122 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
-131 [periodic_review] keep -
-133 did tap target=coconut -> tapped
-134 [action_or_intention_completion] what_now SemanticIntentionId:tap|target=Entity:coconut_1 => current_intention_selected
-135 did tap target=coconut -> tapped
-136 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
+123 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+125 did eat target=coconut_half -> ate
+127 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+129 did eat target=coconut_half -> ate
+131 [action_or_intention_completion,periodic_review] what_now SemanticIntentionId:drink|target=Entity:coconut_1 => current_intention_selected
+133 did drink target=coconut_half -> drank
+135 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:coconut_1 => current_intention_selected
+137 did drink target=coconut_half -> drank
+139 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:coconut_1 => current_intention_selected
+141 did drink target=coconut_half -> drank
 141 [periodic_review] keep -
-148 did eat target=berry_bush -> ate
-150 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:bush_1 => current_intention_selected
-151 [periodic_review] keep -
-152 did eat target=berry_bush -> ate
-154 [action_or_intention_completion] idle -
-end needs hunger=0.1000 thirst=0.2500 energy=0.2520 comfort=0.0000 stimulation=0.4500
+143 [action_or_intention_completion] what_now SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+145 did eat target=coconut_half -> ate
+147 [action_or_intention_completion] idle -
+151 [periodic_review] what_now SemanticIntentionId:eat|target=Entity:coconut_1 => current_intention_selected
+153 did eat target=coconut_half -> ate
+155 [action_or_intention_completion] what_now SemanticIntentionId:drink|target=Entity:coconut_1 => current_intention_selected
+157 did drink target=coconut_half -> drank
+159 [action_or_intention_completion] idle -
+end needs hunger=0.0080 thirst=0.0052 energy=0.0450 comfort=0.0000 stimulation=0.0840
 end vitality 1.0000
 end intention -
-end learned drink target=spring: drank x2
-end learned eat target=berry_bush: ate x3
+end learned drink target=coconut_half: drank x5
+end learned drink target=spring: drank x1
+end learned eat target=berry_bush: ate x1
+end learned eat target=coconut_half: ate x5
 end learned rest : rested x2
-end learned talk_to target=berry_bush: talked x1
+end learned strike target=coconut tool=stone: attempt_missed x1, split_open x1
+end learned take target=stone: item_taken x1
 end learned tap target=coconut: tapped x2
-end saved sha256 eed7d600ccdaebefd321d710c0dc4c33d128d9c79d2a9dc430a219d443848e9c
+end saved sha256 599ce8f956fef11ed9e104430b014f29c1407f05c01638e6f3b7579db772227f

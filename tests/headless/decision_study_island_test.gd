@@ -13,7 +13,7 @@ const PACK := "res://tools/decision_study/content/study_island.json"
 const PROFILES := "res://content/wilson_profiles.json"
 const START_NEEDS := {&"hunger": 0.6, &"thirst": 0.7, &"stimulation": 0.6}
 ## Long enough to use several sources; a step on this pack costs about 0.1 s.
-const STEPS := 24
+const STEPS := 60
 const PLAYED := &"explorer"
 
 var _failures: Array[String] = []

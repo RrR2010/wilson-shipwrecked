@@ -116,6 +116,19 @@ func activity_ended(intention) -> void:
 		_store.leisure_age = 0.0
 
 
+## Leaving in the middle of an act that has him sitting or lying, he gets up first.
+## Asked before he leaves it: the moment that takes, or empty.
+func rise_from(intention) -> Dictionary:
+	if intention == null or _content.movement == null or _executor.acting() != intention.intention_id.value:
+		return {}
+	return _content.movement.rise_after(intention.intention_id.value)
+
+
+func rises(rise: Dictionary) -> void:
+	if not rise.is_empty():
+		_store.give([{"kind": StringName(rise["moment"]), "left": float(rise["seconds"]), "subject": null}])
+
+
 ## What he now is about to do is for something.
 func took_up(record) -> void:
 	var current = _intentions.current()

@@ -44,7 +44,7 @@ func _run_test() -> void:
 	# Starving, the harm the act itself may do weighs about 0.7 of it (need
 	# levels): the risky taste and the safe search both stay at a cautious risk
 	# tolerance; a bold one no longer searches safely (operator, 2026-12-25).
-	_check_starving_without_known_food(0.5, [0.29, 0.16, 0.29], [0.51, 0.11, 0.38])
+	_check_starving_without_known_food(0.5, [0.28, 0.16, 0.28], [0.51, 0.11, 0.38])
 	_check_starving_without_known_food(0.8, [0.30, 0.16, 0.38], [0.40, 0.00, 0.60])
 	_check_actor_takes_tool_during_work()
 	_completed = true
@@ -90,7 +90,7 @@ func _check_bored_nothing_pressing() -> void:
 
 func _check_hunger_interrupts_long_work() -> void:
 	# hunger, worth of food, worth of current work, needed to interrupt, switches
-	var rows := [[0.70, 0.24, 0.28, 0.47, false], [0.80, 0.43, 0.23, 0.42, true], [0.90, 0.65, 0.17, 0.36, true]]
+	var rows := [[0.70, 0.24, 0.28, 0.47, false], [0.80, 0.43, 0.22, 0.41, true], [0.90, 0.65, 0.16, 0.35, true]]
 	for row in rows:
 		var drives = DriveState.new({DriveState.HUNGER: row[0]})
 		var mind = _mind(drives, [])

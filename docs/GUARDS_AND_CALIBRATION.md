@@ -599,7 +599,7 @@ Runtime correction, if used, should target repeated opportunity selection throug
 
 Desperation (`DOMAIN_OPERATIONS.md` §13) leaves curiosity whole only while the pressing need has no familiar solution, and never for an option with perceived danger. How much it is worth is not calibrated.
 
-Test invariant: once a need reaches about 0.82 and Wilson knows a near, safe solution he trusts, no combination of optional reasons is worth more. This holds by construction of the worth formula, without a priority hack. It bounds ranking; a close lower option can still be drawn when he is free. An indirect motive (§11.7) is need relief, not an optional reason: it stays below the direct solution of the same need by itself, but with optional reasons or a second need it can outrank it.
+Test invariant: once a need of the body (band 1) reaches about 0.82 and Wilson knows a near, safe solution he trusts, no combination of optional reasons is worth more. This holds by construction of the worth formula, without a priority hack. It bounds ranking; a close lower option can still be drawn when he is free. An indirect motive (§11.7) is need relief, not an optional reason: it stays below the direct solution of the same need by itself, but with optional reasons or a second need it can outrank it.
 
 ## 11.7 Learning from a try (implemented headless)
 
@@ -650,7 +650,7 @@ A `loss` hunch (a site short of a part, §11.12) has no confidence floor, becaus
 | suffered lessons per step | 4 |
 | harm at which the fear it raises is fullest | 0.5 |
 
-All updates saturate in their owners; a lesson touches each owner once. Liking and habit are optional reasons, so focus shrinks them.
+All updates saturate in their owners; a lesson touches each owner once. Liking and habit are optional reasons, so what presses below their band shrinks them.
 
 ## 11.10 Project work offer (implemented headless; calibration starts)
 
@@ -661,7 +661,7 @@ All updates saturate in their owners; a lesson touches each owner once. Liking a
 | last essential part missing | one step of consequence (§11.7: 0.8) for the need the project serves |
 | parts offered per slot / fetches per plan | 4 / 3 |
 
-The reason is optional, so focus shrinks it: a known urgent thirst stays above site work. The last-part reason is need relief (§11.6): when the served need presses about as hard as thirst, finishing can tie or outrank drinking.
+The reason is optional, so a pressing body shrinks it: a known urgent thirst stays above site work. The last-part reason is need relief (§11.6): when the served need presses about as hard as thirst, finishing can tie or outrank drinking.
 
 ## 11.11 Project interest (implemented headless; calibration starts)
 
@@ -730,20 +730,23 @@ Only where content gives places points. `firmness = 0.4 + 0.6 × 600 / (600 + ag
 
 A making act whose product is not at hand takes a bodily-need reason (source `tool`) from his own tries with such a thing: the chance it came in those tries × the worth of what it gave or relieved, × `INDIRECT_DISCOUNT` once more for the making. It needs a try of his own (a seeded hunch is not enough) and, when that try had a target, a thing of the target's kind at hand. No new constant.
 
-## 11.17 Need curves and levels (implemented headless; calibration starts)
+## 11.17 Need curves, bands, day and sleep (in the running scene; calibration goes on)
 
-Contract: `DOMAIN_OPERATIONS.md` §13. Data: `content/core_needs.json` (`pressure_exponent`, `level`, `term_levels`); a profile's `need_curves`.
+Contract: `DOMAIN_OPERATIONS.md` §13. Data: `content/core_needs.json`, the `day` section, the `sleep` act and `need_reliefs` of `content/catalogue.json`; a profile's `need_curves`.
 
 | Value | Meaning |
 |---|---|
-| hunger, sleep, comfort, stimulation exponent 1.5 | the former single curve |
-| thirst exponent 1.2 | thirst is more urgent: at 0.9 pressure 0.79 against hunger's 0.74 |
+| hunger, sleep, comfort, stimulation exponent 1.5; thirst 1.2 | at 0.9 thirst presses 0.79 against hunger's 0.74 |
 | exponent bounds 0.5 to 4 | what a need or a trait may declare |
-| `SAFETY_DAMPING` 0.9 | at full body pressure, safety needs and the danger of an outing keep a tenth of their weight |
-| `HARM_DAMPING` 0.4 | at full body pressure, the harm an act may do him keeps 0.6 of its weight (operator decision, 2026-12-25) |
-| level 3 and 4 damping | the existing `FOCUS_SHRINK` 0.7 |
+| `BAND_PRESS` 0.75 | at full pressure below it, a band keeps a quarter of its weight |
+| stimulation `presses` 0.25 | boredom alone takes at most 0.19 from the bands above |
+| `OUTING_DAMPING` 0.9 / `HARM_DAMPING` 0.4 | what a full body pressure takes from the danger of an outing / of an act |
+| day 960 s: day to 0.73, dusk to 0.80, night to 0.95, dawn | about 780 s awake and 180 asleep |
+| rates per second: hunger 0.0020, thirst 0.0026, energy 0.0012, stimulation 0.0035 | asleep: half, half, none, none |
+| `satisfied_at` 0.15, `in_a_row` 6 (sleep 1) | where a meal ends, and its most acts |
+| sleep 180 s at 0.0039 per second; a rest or a sit 0.05 | a night takes 0.70 of the tiredness |
 
-No existing weight was tuned. A parched Wilson also takes some risks he would refuse fed. In the starving worked case (hunger 0.9, believed harm 0.62) the unknown taste goes from 13% (before need levels) to 38% of the draws at risk tolerance 0.5 and the safe search from 18% to 11%. At risk tolerance 0.8 the search falls under the relative floor and is no longer drawn: a bold starving Wilson does not search safely (accepted). In the study decision map, after being harmed by a red mushroom, the chance of eating it at hunger 0.8 or more is at most 0.10 (mean 0.03) with other food at hand; before need levels it was at most 0.04, and with one damping of 0.9 for all danger 0.17.
+Tune first the day's length, `body_rate` and `BAND_PRESS`; the others follow from them.
 
 ## 11.18 Memory by likeness (implemented headless; calibration starts)
 

@@ -26,7 +26,7 @@
 	],
 	"need_reliefs": [
 		{"need": "stimulation", "action": "sit", "event": "sat_down", "amount": 0.25},
-		{"need": "energy", "action": "sit", "event": "sat_down", "amount": 0.1}
+		{"need": "energy", "action": "sit", "event": "sat_down", "amount": 0.05}
 	],
 	"scenario": {
 		"name": "first_island",
@@ -34,7 +34,8 @@
 		"wilson_place": "beach",
 		"wilson_point": [-4, 19],
 		"knowledge": [
-			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.4},
+			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.05},
+			{"action": "sleep", "need": "energy", "confidence": 0.8, "expected_relief": 0.7},
 			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
 			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3},
 			{"action": "eat", "role": "target", "quality": "rotten", "confidence": 0.8, "harm": 0.5},

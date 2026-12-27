@@ -11,6 +11,9 @@ extends SceneTree
 ## run), first visit of each place in seconds, share of activities never done before
 ## with such things, share of the time in rain with nothing over him, discomfort,
 ## share of the time walking, hunger and body.
+## The day: activities for the body and trips (such activities with nothing else and no
+## long pause between them) per day, stretches of 90 s or more awake without one per
+## day, and the share of the waking time spent on them and on no activity.
 
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
 const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
@@ -25,6 +28,13 @@ const Explore = preload("res://src/domain/cognition/explore_candidate_source.gd"
 
 ## Metres within which two activities are in one spot.
 const NEAR := 10.0
+
+## Seconds of one day, for figures "a day" of content without one.
+const DAY_SECONDS := 960.0
+## Two activities for the body this close are one trip.
+const TRIP_GAP := 20.0
+## A stretch without the body this long is free.
+const FREE_SECONDS := 90.0
 
 ## His own acts worth counting as something that happened.
 const COUNTED := ["shaken", "kicked", "felt_sick", "ate", "drank", "split_open", "balanced", "slipped_off"]
@@ -75,6 +85,9 @@ func _measure(rig, seconds: float) -> Dictionary:
 	var held_total := 0
 	var held_most := 0
 	var idle := 0
+	# Of the idle steps, those a moment held him in: taking in, reacting, getting up.
+	var pausing := 0
+	var asleep := 0
 	var highest := {&"thirst": 0.0, &"hunger": 0.0}
 	var parched := 0
 	var took: Array = []
@@ -83,7 +96,7 @@ func _measure(rig, seconds: float) -> Dictionary:
 	var happened := {}
 	var felt := {"was": {}}
 	var steps := int(seconds / ExperienceRig.STEP_SECONDS)
-	var lived := {"boredom": [0.0, 0.0, 0.0, 0.0, 0.0], "bored": 0, "first": {}, "walking": 0, "wet": 0, "comfort": 0.0, "hunger": 0.0, "near": 0}
+	var lived := {"boredom": [0.0, 0.0, 0.0, 0.0, 0.0], "bored": 0, "first": {}, "walking": 0, "wet": 0, "comfort": 0.0, "hunger": 0.0, "hunger_fifths": [0.0, 0.0, 0.0, 0.0, 0.0], "held_by": {}, "near": 0}
 	var exposure = Exposure.new(rig.owners.environment, rig.owners.wilson_world_state, rig.runtime.world_query, rig.owners.entities, rig.content)
 	for index in steps:
 		var started := Time.get_ticks_usec()
@@ -101,8 +114,17 @@ func _measure(rig, seconds: float) -> Dictionary:
 			open = null
 		if current != null and open == null:
 			open = {"id": id, "act": String(current.intention_id.value), "about": _about(rig, current.bindings), "why": _why(rig), "from": now, "until": now, "at": at}
-		if current == null:
+		lived.hunger_fifths[index * 5 / steps] += rig.owners.drives.value(&"hunger")
+		var moment = rig.owners.attention.moment()
+		if moment != null:
+			lived.held_by[String(moment.kind)] = lived.held_by.get(String(moment.kind), 0.0) + 100.0 / steps
+		if _is_asleep(rig):
+			asleep += 1
+			if open != null:
+				open.asleep = true
+		elif current == null:
 			idle += 1
+			pausing += int(rig.composition.attention != null and rig.composition.attention.holds())
 		var held: int = rig.runtime.world_query.find_relations(DomainId.relation_type(&"held_by"), null, wilson).size()
 		held_total += held
 		held_most = maxi(held_most, held)
@@ -143,22 +165,66 @@ func _measure(rig, seconds: float) -> Dictionary:
 		var kinds: Array = item.about.map(func(one): return String(one[1]) if one[1] != "@" else String(one[0]))
 		kinds.sort()
 		tried["%s %s" % [item.act, kinds]] = true
+	if open != null:
+		open.until = seconds
+		done.append(open)
+	var day := _day(done, seconds, asleep * ExperienceRig.STEP_SECONDS)
 	var fifths: Array = lived.boredom.map(func(total): return "%.2f" % (total / (steps / 5.0)))
 	took.sort()
 	var of := maxf(1.0, done.size() - 1.0)
 	return {
 		"per_minute": done.size() / (seconds / 60.0), "same_thing": pairs.thing / of, "same_kind": pairs.kind / of, "same_reason": pairs.why / of,
 		"near": pairs.near / of, "unrelated_far": pairs.unrelated_far / of, "metres_between": pairs.apart / of, "pause_between": pairs.gap / of,
-		"at_once": pairs.instant / of, "held_mean": held_total / float(steps), "held_most": float(held_most), "idle": idle / float(steps),
+		"at_once": pairs.instant / of, "held_mean": held_total / float(steps), "held_most": float(held_most), "idle": idle / maxf(1.0, steps - asleep), "pausing": pausing / maxf(1.0, steps - asleep),
+		"body_acts": day.acts, "body_trips": day.trips, "free_stretches": day.free, "body_time": day.time, "asleep": asleep / float(steps),
 		"thirst_most": highest[&"thirst"], "hunger_most": highest[&"hunger"], "parched": parched / float(steps), "body_least": weakest,
 		"longest_repeat": float(longest), "ms": took.reduce(func(total, each): return total + each, 0.0) / took.size(),
 		"ms95": took[int(took.size() * 0.95)],
 		"boredom": lived.boredom.reduce(func(total, each): return total + each, 0.0) / steps, "bored": lived.bored / float(steps),
 		"new_share": tried.size() / maxf(1.0, done.size()), "places": float(lived.first.size()), "walking": lived.walking / float(steps),
 		"wet": lived.wet / float(steps), "discomfort": lived.comfort / steps, "hunger": lived.hunger / steps, "body_end": rig.owners.wilson_body_state.vitality,
-		"near_cave": lived.near / float(steps), "boredom_fifths": fifths, "first_visit": lived.first,
+		"near_cave": lived.near / float(steps), "boredom_fifths": fifths,
+		"hunger_fifths": lived.hunger_fifths.map(func(total): return "%.2f" % (total / (steps / 5.0))),
+		"held_percent": lived.held_by, "first_visit": lived.first,
 		"acts": acts, "happened": happened, "felt": felt.count,
 	}
+
+
+## What his body asked of the waking time. `done` are his activities in order.
+func _day(done: Array, seconds: float, asleep: float) -> Dictionary:
+	var acts := 0
+	var trips := 0
+	var free := 0
+	var time := 0.0
+	var free_from := 0.0
+	var last_until := -INF
+	var apart := true
+	for item in done:
+		var sleeping: bool = item.get("asleep", false)
+		if not item.why.begins_with("bodily_need:") or item.why == "bodily_need:comfort":
+			apart = true
+			continue
+		if item.from - free_from >= FREE_SECONDS:
+			free += 1
+		free_from = item.until
+		if sleeping:
+			apart = true
+			continue
+		acts += 1
+		time += item.until - item.from
+		if apart or item.from - last_until > TRIP_GAP:
+			trips += 1
+		apart = false
+		last_until = item.until
+	if seconds - free_from >= FREE_SECONDS:
+		free += 1
+	var days := seconds / DAY_SECONDS
+	return {"acts": acts / days, "trips": trips / days, "free": free / days, "time": time / maxf(1.0, seconds - asleep)}
+
+
+func _is_asleep(rig) -> bool:
+	return rig.runtime.action_execution.active_states().any(func(state):
+		return "asleep" in state.action_definition and state.action_definition.asleep)
 
 
 ## One step of what only a life shows: boredom, places, rain, walking.
