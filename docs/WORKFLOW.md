@@ -83,6 +83,8 @@ Run from the repository root with `.\tests\run_headless_tests.ps1 -Tier <tier>`:
 - `full` (default): the whole suite. It runs on GitHub after each merge to `main`, not as a step every task waits for (see `AGENTS.md`, Standard test gate). It excludes the frozen old-path tests.
 - `frozen` (`tests/frozen_path_tests.txt`): opt-in tests for the frozen old living scene and `DecisionRouter`. Run them when a change touches `tools/living_simulation/`, `DecisionRouter` or the `PROTOTYPE(#156)` sources. Remove them with that path after build step 19.
 
+The runner starts one Godot process per processor, at most 8 (`-Jobs 1` for serial). `-Shard i/n` runs one of `n` equal parts, which `.github/workflows/tests.yml` uses to run the `full` tier on each push to `main`. `-FixedFps` saves some waiting and is off by default: navigation tests failed now and then with it.
+
 Before/after behaviour comparisons are needed only when a build step changes behaviour. Pure refactors and tooling changes need the normal gate, not a comparison.
 
 ## Branches and PRs
