@@ -1,215 +1,102 @@
 # System Architecture Model
 
-**Status: OPEN — proposal, not a canonical contract.**
+**Status: OPEN — integrated proposal, not a canonical contract.**
 
 ## 1. Architectural thesis
 
-Wilson Shipwrecked should be treated as a declarative systemic simulation: authored definitions describe the world and its reusable phenomena; bounded interpreters evaluate those definitions; explicit state owners commit consequences; observers derive their own partial representations.
+One coherent simulation lifecycle is coordinated across bounded domains with explicit authority. Integration occurs through typed contracts, not shared ownership or a universal controller.
 
-The architecture is not Wilson-centric. It models a world containing entities, environmental contexts and ongoing processes. Wilson, Gerald and other animals are actors within that world. Their agency and cognition extend the common participant model rather than replacing it.
+The architecture optimizes for combinatorial reuse: generic mechanisms operate on many definitions, and definitions participate in many mechanisms. Wilson is one actor in a world that continues without him.
 
-The architecture should optimize for **combinatorial reuse**: one generic mechanism can operate on many definitions, and one definition can participate in many mechanisms.
+## 2. Architectural planes
 
-## 2. Four distinct architectural concerns
+1. **Semantic language:** identifiers, types, properties, capabilities, relations, predicates, roles, events and effects.
+2. **Authored content:** immutable definitions for entities, materials, actions, processes, species, goals, opportunities and scenarios.
+3. **Domain interpreters:** bounded code that derives, matches, evaluates and resolves definitions against state.
+4. **Authoritative owners:** the only writers of their own durable state.
+5. **Projections and adapters:** read models, diagnostics, presentation, persistence and engine integration.
 
-### 2.1 Semantic language
+Do not collapse these planes into one framework.
 
-The vocabulary that content and runtime contracts can express:
+## 3. Integrated domains and authority
 
-- identity and classification;
-- properties and physical traits;
-- capabilities and constraints;
-- state axes and conditions;
-- parts and composition;
-- relations and spatial facts;
-- stimuli and perceptible qualities;
-- actions, triggers and interaction rules;
-- effects, outcomes and event definitions;
-- actor agency and cognition metadata.
+| Domain | Owns | Must not own |
+|---|---|---|
+| World | Physical truth, entity lifecycle, environment, spatial facts and physical relations | Beliefs, motives, presentation |
+| Processes | Active process state and progress under the world owner contract | Arbitrary cross-domain mutation |
+| Perception | Observer-relative evidence | Durable world truth |
+| Cognition | Beliefs, memories, associations and learned knowledge for its observer | Hidden world facts |
+| Appraisal | Derived subjective significance and emotional state | Final action choice |
+| Needs | Internal pressures | Actions or goals by fiat |
+| Goals/works | Desired outcomes and progress toward requirements | Action execution |
+| Curiosity/leisure | Exploratory and intrinsically rewarding motives | Agenda or final choice |
+| Director | Eligible opportunities, event lifecycle and pacing | Actor's final intention |
+| Decision | Selection among bounded candidates | World mutation |
+| Agenda | Current/suspended intention continuity | Independent motive generation |
+| Action execution | Attempt lifecycle, progress, interruption and commit boundary | Direct arbitrary owner writes |
+| Effect resolution | Typed consequence validation and routing | Owning all state |
+| Orchestrator | Scheduling and deterministic phase order | Domain policy or private state |
+| Presentation | Visual/audio expression | Simulation truth |
 
-This language is deliberately smaller than the complete set of authored content.
+Existing owners remain authoritative unless a deliberate migration is approved. Wilson-specific cognition must not become a shared store for all animal minds by accident.
 
-### 2.2 Authored definitions
-
-Immutable, validated definitions that use the semantic language:
-
-- entity/object definitions;
-- materials, forms and composition;
-- actor profiles and species;
-- environmental and process definitions;
-- action and interaction definitions;
-- state, capability and property definitions;
-- effect and event definitions;
-- scenario and world-generation content.
-
-Definitions are not runtime instances. An object definition describes what an instance is and what rules may apply; it does not contain the instance's changing truth.
-
-### 2.3 Interpreters and domain services
-
-Code that interprets definitions and current state:
-
-- property and capability derivation;
-- physical and spatial evaluation;
-- stimulus propagation and exposure;
-- interaction matching and resolution;
-- effect validation and application through owners;
-- event publication;
-- perception and evidence filtering;
-- cognition, decision and learning;
-- presentation projection.
-
-These mechanisms are intentionally specialized. A coordinator may order them, but must not become a god object that owns their semantics or state.
-
-### 2.4 Runtime state and projections
-
-Authoritative state belongs to explicit owners. Derived views, caches, candidate sets and presentation data do not become new truth stores merely because they are useful.
-
-The current ownership model remains the starting constraint:
-
-- World owns physical truth, entity lifecycle, environment, relations and physical processes.
-- Wilson Cognition owns Wilson-relative durable psychological state.
-- ActionExecution owns action lifecycle and commit causality.
-- Projects, Director and player/profile state retain their existing bounded owners.
-- Presentation and persistence remain adapters, not competing domain owners.
-
-This proposal does not silently expand World ownership to every possible animal mind. If other animals later receive durable cognition, that ownership must be designed explicitly rather than storing their beliefs in Wilson's store.
-
-## 3. Conceptual domain map
+## 4. Lifecycle and feedback
 
 ```text
-                         AUTHORED CONTENT
-      definitions / vocabularies / rules / scenarios / packs
-                              |
-                              v
-                      VALIDATION & REGISTRY
-                              |
-             +----------------+----------------+
-             |                |                |
-             v                v                v
-       WORLD MODEL       ACTION / RULES     ACTOR PROFILES
-             |                |                |
-             +----------------+----------------+
-                              |
-                              v
-                     SIMULATION COORDINATION
-                              |
-             +----------------+----------------+
-             |                |                |
-             v                v                v
-       WORLD PROCESSES   INTERACTION       TIME / LIFECYCLE
-             |           RESOLUTION
-             |                |
-             +--------+-------+
-                      |
-                      v
-               TYPED CONSEQUENCES
-                      |
-                      v
-              AUTHORITATIVE OWNERS
-                      |
-              COMMITTED WORLD EVENTS
-                      |
-          +-----------+------------+
-          |                        |
-          v                        v
-     PERCEPTION              OTHER OBSERVERS
-          |
-          v
-       COGNITION
-          |
-          v
-   DECISION / LEARNING
-
-All domains may publish read-only projections to PRESENTATION.
-PERSISTENCE serializes/restores each owner's state through its contract.
+World truth + ongoing processes
+  -> stimuli and observer evidence
+  -> cognition / appraisal / learning
+  -> needs + emotion + curiosity + goals + opportunities
+  -> attention and candidate generation
+  -> decision and intention continuity
+  -> action execution and interaction resolution
+  -> typed effects committed by authoritative owners
+  -> world changes, events and new evidence
+  -> repeat when due or relevant
 ```
 
-This is a responsibility map, not a required call graph or a mandate for a single central engine.
+This is a dependency map, not a mandatory synchronous pipeline. The orchestrator schedules bounded domain work. Not every model runs every tick.
 
-## 4. Participants are not synonymous with agents
+## 5. Dependency rules
 
-The model must distinguish:
+- Definitions depend on semantic vocabulary, not runtime instances.
+- Pure evaluators consume explicit snapshots/projections and return proposals.
+- Mutations are commands to the owning domain through narrow APIs.
+- Cross-domain consequences are typed and traceable.
+- Presentation reads projections; it never writes physical truth.
+- Engine adapters translate engine facts/commands at explicit boundaries.
+- No domain may query hidden world truth when acting as an observer.
+- No generic service may bypass mutation authority.
+- Candidate sources contribute reasons; only the decision contract selects.
+- Director opportunities never become actor commands.
+- Agenda stores commitments; it does not become a second goal generator.
 
-- **Entity:** a persistent or transient thing represented in the world.
-- **Actor:** an entity with agency, such as an animal or Wilson.
-- **Agent capability:** the ability to perceive, decide, plan or learn.
-- **Environmental context:** a spatially or temporally scoped condition such as weather, temperature, terrain or water level.
-- **Process:** an ongoing phenomenon such as rainfall, combustion, growth, decay or flow.
-- **Event:** a fact that something occurred.
+## 6. Participants are not synonymous with agents
 
-An actor is still an entity for physical interactions. An animal can be struck, wet, obstructed, carried, fed or sheltered through the same physical semantics as other entities. Its agency adds behavior; it does not require bespoke physics.
+Distinguish entity, actor, agent capability, environmental context, process and event. An actor remains an entity for physical interactions. Animals can be struck, wet, obstructed, carried, fed or sheltered through shared physical semantics; agency adds behavior, not a separate physics universe.
 
-An environmental context is not necessarily a giant entity called `World`. Weather, terrain, region fields and other environmental phenomena should be modeled at the smallest meaningful scope. They may act as sources, media, constraints or targets through typed participant references.
+Environmental context should be scoped to the smallest meaningful source or region. Do not hide rain, wind, heat or terrain inside an omnipotent generic World participant.
 
-## 5. Dependency direction
+## 7. Declarative extensibility
 
-Preferred dependency direction:
+A content definition should not require code when it can be expressed with admitted value types, property schemas, capabilities, constraints, state axes, relations, participant roles, bounded predicates, resolution policies and typed effects.
 
-```text
-semantic IDs and value types
-        ^
-        |
-definitions and schemas
-        ^
-        |
-pure derivation / matching / resolution
-        ^
-        |
-application orchestration
-        ^
-        |
-infrastructure adapters and presentation
-```
+A genuinely new semantic primitive may require code. The objective is to keep code proportional to new mechanisms, not to pretend every behavior can be represented as data.
 
-Authoritative state owners expose narrow queries and commands. Interpreters may derive proposals/results but cannot reach into another owner's private store.
+## 8. Determinism and reproducibility
 
-The runtime must not depend on concrete object IDs, display names, model paths or authored file names to implement general behavior.
+Authoritative randomness uses the project's seeded/keyed random contract. Matching and ordering are stable. Rule stacking and conflicts are explicit. Replays identify initial state, content versions and random decisions. Presentation-only variation cannot leak into physical truth.
 
-## 6. Declarative extensibility boundary
+## 9. Engine independence with early fidelity contracts
 
-A new content definition should not require code if it can be expressed using already admitted:
+The domain kernel must not depend on Godot scene nodes, frame delta, animation callbacks or audio playback. However, engine-relevant dimensions are first-class contracts from the beginning: spatial coordinates, reachability, travel duration, occlusion, perception, action duration, interruption, player input and audiovisual cues.
 
-- value types and property schemas;
-- capabilities and constraints;
-- state axes and relations;
-- participant roles and selectors;
-- predicates and bounded expressions;
-- resolution policies;
-- typed effects and event definitions.
+Use abstract and metric adapters before engine adapters. Fidelity can increase without rewriting behavior semantics.
 
-A genuinely new semantic primitive may require code. This is acceptable: the objective is to keep code proportional to new mechanisms, not to pretend every possible behavior can be represented by data.
+## 10. Architectural anti-patterns
 
-## 7. Determinism and reproducibility
+Avoid universal simulation managers, universal rule engines, universal reaction chains, generic untyped durable dictionaries, object-ID-specific behavior, hidden writes, a second agenda inside Director, and presentation-driven truth. Do not adopt ECS or a scripting VM without a concrete requirement.
 
-Every authoritative random decision must use the project's seeded/keyed random contract. Rule matching and ordering must be stable. If multiple rules can apply, the conflict/stacking policy must be explicit and testable.
+## 11. Architecture acceptance tests
 
-A simulation replay should be explainable from its inputs, initial state, content-pack versions and deterministic random decisions. Presentation-only variation must not leak into physical truth.
-
-## 8. Architectural anti-patterns
-
-Avoid:
-
-- a universal interaction engine that also owns cognition, memory, presentation and persistence;
-- Wilson-specific assumptions inside physical rules;
-- object-type switch statements for content-specific behavior;
-- generic untyped dictionaries as durable domain identity;
-- effects that directly write multiple state owners;
-- a global `World` participant that hides the actual environmental source or scope;
-- a content pack that silently changes core semantics;
-- a new subsystem for every new object or scenario;
-- adopting ECS or a scripting VM as a goal without a concrete requirement.
-
-## 9. Representative architecture tests
-
-The architecture should eventually be demonstrated with:
-
-1. Rain wets a coconut without Wilson present.
-2. Wind bends a palm and may cause a falling branch.
-3. A falling coconut hits the ground and may roll.
-4. An animal consumes food and changes its own physical state.
-5. Two animals compete for the same resource.
-6. A fire affects nearby wood and is affected by rain.
-7. Wilson observes one of these events and forms an incomplete belief.
-8. A new mod object participates in an existing interaction without new code.
-
-These are design coverage cases, not a request to implement them immediately.
+The architecture must explain autonomous environmental change without actors; object-object and animal-animal consequences; observers with incomplete/false beliefs; recreation alongside survival pressure; long-term goals interrupted and resumed; player actions that affect the world without scripting Wilson; deterministic replay and save/load through ongoing processes; and new content using existing mechanisms without bespoke code.
