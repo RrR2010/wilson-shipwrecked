@@ -172,8 +172,8 @@ func _measure(rig, seconds: float) -> Dictionary:
 			if _list:
 				print("  %.0f body %s" % [now, felt])
 		for event in trace.stage_results.get(&"committed_events", []):
-			if "rare" in event and event.rare:
-				rare[String(event.event_type.value)] = int(rare.get(String(event.event_type.value), 0)) + 1
+			if "rare_id" in event and event.rare_id != &"":
+				rare[String(event.rare_id)] = int(rare.get(String(event.rare_id), 0)) + 1
 		if kind == AttentionStore.LOOK:
 			looks.time += dt
 			if was_kind != kind:

@@ -286,6 +286,10 @@ func _wire(view, impact_rules: Array) -> void:
 	if content.feelings != null:
 		appraisal.felt_state = FeltState.new(content, owners.drives, emotions, owners.associations, owners.beliefs, owners.environment, decisions.hands)
 	weakening = BodyWeakeningService.new(mind.body, owners.drives, content.weakening_definitions(), content.knocks)
+	var reactor = runtime.world_advance.get("reactor") if runtime.world_advance != null else null
+	if reactor != null and reactor.luck != null:
+		var bodily: Array = content.weakening_definitions().map(func(each): return each.need_id).filter(func(need_id): return need_id != &"")
+		reactor.luck.worst_need = func(): return bodily.reduce(func(most, need_id): return maxf(most, owners.drives.value(need_id)), 0.0)
 	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
 	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson(), &"actor", owners.happenings,
 		runtime.world_query, owners.attention if content.attention != null else null)

@@ -25,6 +25,7 @@
 		"felt_sick": [{"groups": ["voice_frustrated_short"], "voice": true, "delay": 0.8}],
 		"came_down": [{"groups": ["fall_rustle"]}, {"groups": ["hit_$material", "hit_$family", "$hit"], "delay": "fall"}],
 		"split_open": [{"groups": ["split_$material", "hit_$material", "hit_$family", "$hit"]}],
+		"burst_open": [{"groups": ["split_$material", "hit_$material", "hit_$family", "$hit"], "db": 3.0}],
 		"struck": [{"groups": ["hit_$material", "hit_$family", "$hit"]}],
 		"struck_hard": [{"groups": ["hit_$material", "hit_$family", "$hit"], "db": 3.0}, {"groups": ["voice_effort_short"], "voice": true, "chance": 0.6}],
 		"attempt_missed": [{"groups": ["hit_$material", "$hit"], "db": -6.0}],

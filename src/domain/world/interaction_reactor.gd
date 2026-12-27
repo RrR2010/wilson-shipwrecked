@@ -52,6 +52,8 @@ var _exposures: Array = []
 var _seeping: Array = []
 ## Blows still deliverable in this step.
 var _budget := STIMULI_PER_STEP
+## RareLuck, or null where nothing rare happens.
+var luck = null
 var _events: Array = []
 var _changes = null
 ## What his body felt of what he set off (BodyEffect): {effect, amount, need, rule, source}.
@@ -120,6 +122,8 @@ func advance() -> Dictionary:
 func react(events: Array) -> Dictionary:
 	_begin()
 	for event in events:
+		if event.rare_id != &"" and luck != null:
+			luck.came_about(event.rare_id, event.rare)
 		var definition = _content.get_event_definition(event.event_type)
 		if definition == null:
 			continue
@@ -127,7 +131,7 @@ func react(events: Array) -> Dictionary:
 			if not event.bindings.has(emission.to):
 				continue
 			var stimulus := {"stimulus": emission.stimulus, "strength": emission.strength, "source": null, "target": event.bindings.get_subject(emission.to),
-				"doer": event.bindings.get_subject(ACTOR) if event.bindings.has(ACTOR) else null}
+				"doer": event.bindings.get_subject(ACTOR) if event.bindings.has(ACTOR) else null, "bindings": event.bindings}
 			if _budget > 0:
 				_budget -= 1
 				_deliver(stimulus)
@@ -168,8 +172,14 @@ func _deliver(stimulus: Dictionary) -> void:
 		if not _tells(stimulus, reaction) or not _happens(stimulus, reaction.rule):
 			continue
 		_feel(stimulus, reaction.rule)
+		var before := _events.size()
 		for use in reaction.effects:
 			_apply(use, stimulus, reaction.rule.id)
+		if reaction.rule.rare != null:
+			luck.came_about(reaction.rule.id, reaction.rule.rare)
+			for event in _events.slice(before):
+				event.rare_id = reaction.rule.id
+				event.rare = reaction.rule.rare
 		if _composition_of(_entity(stimulus.target)) != composition:
 			return
 
@@ -226,6 +236,11 @@ func _tells(stimulus: Dictionary, reaction: Dictionary) -> bool:
 
 ## One draw per group: whichever of its rules applies, his luck is the same.
 func _happens(stimulus: Dictionary, rule) -> bool:
+	if rule.rare != null:
+		if luck == null:
+			return false
+		return RunRandomState.keyed_unit(_run_seed, _store.turn, "rare|%s|%s" % [rule.id, stimulus.target.sort_key()]) \
+				< luck.chance(rule.id, rule.rare, stimulus.get("bindings", RoleBinding.new()), stimulus.target)
 	return rule.chance >= 1.0 or RunRandomState.keyed_unit(_run_seed, _store.turn, "chance|%s|%s" % [rule.draw_key(), stimulus.target.sort_key()]) < rule.chance
 
 

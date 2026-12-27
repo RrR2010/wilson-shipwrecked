@@ -35,6 +35,10 @@ const LessonConsequences = preload("res://src/domain/cognition/lesson_consequenc
 
 ## GUARDS_AND_CALIBRATION.md §11.1
 const PART_TRIES := 3
+## An odd act tempts by curiosity and by this much of his boredom, and not at all once
+## his body asks for ODD_NEED (GUARDS_AND_CALIBRATION.md §11.20).
+const ODD_BOREDOM := 0.25
+const ODD_NEED := 0.6
 const MAX_SUBJECTS := Relevance.TOTAL
 const MAX_FILLERS_PER_ROLE := 4
 const MAX_BINDINGS_PER_ACTION := 6
@@ -79,6 +83,7 @@ var _attention
 var _makings = null
 ## EnvironmentState, read only: the light he sees by; null where it says nothing.
 var environment = null
+var _evaluator = null
 ## kind -> true of the things at hand at the decision under way
 var _present_kinds: Dictionary = {}
 ## subject key -> what he last saw hanging from it (ActivityPlanner.hanging)
@@ -130,6 +135,7 @@ func generate(_perception_result = null) -> Array:
 		_consequence.keep_uses()
 	var believed = _believed()
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role, _content.composition)
+	_evaluator = evaluator
 	var result: Array = []
 	var present = null if memo == null else memo.get("present")
 	if present == null:
@@ -152,7 +158,9 @@ func generate(_perception_result = null) -> Array:
 		var offered: Array = _offered(action, resolution, roles, subjects, evaluator, serving.get(action.id.value, {}), picked)
 		offered.append_array(_answers(action, resolution, roles, believed, evaluator, offered, present))
 		for planned in offered:
-			result.append(_candidate(action, planned[0], planned[1], believed))
+			var candidate = _candidate(action, planned[0], planned[1], believed)
+			if not candidate.odd or _may_be_odd():
+				result.append(candidate)
 	return result
 
 
@@ -771,6 +779,12 @@ func _candidate(action, bindings, steps: Array, believed):
 	# Nobody falls asleep out of interest: only a need puts him to it.
 	if action.asleep:
 		reasons = reasons.filter(func(reason): return not Rules.OPTIONAL_TERMS.has(reason.term))
+	var odd: bool = action.looks_fit != null and _evaluator.evaluate(action.looks_fit, bindings) != Evaluator.Truth.TRUE
+	if odd:
+		reasons = _odd_reasons(reasons, unknown)
+		# How seldom it comes to him is counted (AttentionStore.ODD_APART), so the draw
+		# need not make it rare a second time.
+		rung = Rules.Rung.SIMILAR
 	_weigh_by_memory(reasons, bindings)
 	_weigh_by_nearness(reasons, metres)
 	_weigh_by_tries(reasons, action.id.value, bindings)
@@ -786,9 +800,26 @@ func _candidate(action, bindings, steps: Array, believed):
 	)
 	candidate.steps = steps
 	candidate.goals = _goals(reasons, rung, metres)
+	candidate.odd = odd
 	if memo != null:
 		_built[key] = candidate
 	return candidate
+
+
+## Only at ease does he do what makes no sense, and not one such act after another.
+func _may_be_odd() -> bool:
+	var boredom: Array = _content.need_set().boredom_ids()
+	return (_attention == null or _attention.since_odd >= AttentionStore.ODD_APART) \
+			and not _drives.need_ids().any(func(need_id): return not boredom.has(need_id) and _drives.value(need_id) >= ODD_NEED)
+
+
+## No need asks for an odd act: whoever does it is curious or bored.
+func _odd_reasons(reasons: Array, unknown: float) -> Array:
+	var result: Array = reasons.filter(func(reason): return reason.term in [Rules.Term.EFFORT, Rules.Term.DANGER, Rules.Term.LIKING])
+	_add(result, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, unknown), &"curiosity", &"unknown", {"unknown": unknown})
+	for need_id in _content.need_set().boredom_ids():
+		_add(result, Rules.Term.BOREDOM_RELIEF, ODD_BOREDOM * _drives.pressure(need_id) * unknown, &"novelty", need_id, {})
+	return result
 
 
 ## The nearest site he believes finished that is made to rest at, where it is worth the

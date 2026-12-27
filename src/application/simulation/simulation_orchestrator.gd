@@ -268,6 +268,8 @@ func advance(step):
 			body_harm += _body_weakening.apply_felt(body_effects)
 		if _grounded_drive_consequence != null and _grounded_drive_consequence.has_method("apply_felt"):
 			_grounded_drive_consequence.apply_felt(body_effects, drive_consequence_result)
+		if body_effects.any(func(one): return one.effect == BodyEffect.THROW_DOWN):
+			_action_execution.cut_short(execution_id)
 	trace.record_result(&"body_effects", body_effects)
 
 	# While something holds him he does not go on with his walk.

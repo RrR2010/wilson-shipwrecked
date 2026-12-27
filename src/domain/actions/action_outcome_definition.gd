@@ -12,6 +12,8 @@ var condition
 var odds
 var effects: Array
 var event_type
+## RareChance, or null.
+var rare = null
 
 
 func _init(p_id: StringName, p_effects: Array, p_event_type, p_condition = null, p_odds = null) -> void:
@@ -26,7 +28,7 @@ func _init(p_id: StringName, p_effects: Array, p_event_type, p_condition = null,
 
 
 func is_fallback() -> bool:
-	return condition == null and odds == null
+	return condition == null and odds == null and rare == null
 
 
 func stable_key() -> String:

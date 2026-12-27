@@ -9,7 +9,7 @@
 		{"id": "cave_mouth", "point": [13.5, -18.5]}
 	],
 	"events": [
-		{"id": "sat_down", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]}
+		{"id": "sat_down", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "emits": [{"stimulus": "load", "strength": 1.0, "to": "target"}]}
 	],
 	"entities": [
 		{"id": "big_palm", "landmark": true, "parts": [{"role": "trunk", "form": "trunk", "material": "wood", "size": "L"}, {"role": "crown", "form": "crown", "material": "leaf", "size": "L", "joined_to": "trunk"}], "capabilities": ["growth_substrate"], "base_properties": {"grows": "coconut", "colour": "green", "canopy": 1.0}, "perceivable": [{"property": "colour", "how": "look"}, {"property": "canopy", "how": "look"}]},
@@ -19,7 +19,7 @@
 		{"id": "sea_rock", "landmark": true, "parts": [{"role": "body", "form": "block", "material": "stone", "size": "L"}], "perceivable": [{"capability": "sittable", "how": "look"}]}
 	],
 	"actions": [
-		{"id": "sit", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "sittable"}}
+		{"id": "sit", "group": "posture", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [{"kind": "any_of", "children": [{"kind": "has_capability", "role": "target", "capability": "sittable"}, {"kind": "has_capability", "role": "target", "capability": "holds_him_up"}]}, {"kind": "not", "child": {"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}}]}, "looks_fit": {"kind": "has_capability", "role": "target", "capability": "sittable"}}
 	],
 	"resolutions": [
 		{"id": "sit_default", "action": "sit", "duration": 8.0, "commit_fraction": 0.4, "event": "sat_down", "effects": []}

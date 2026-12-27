@@ -180,6 +180,9 @@ func apply_outcome(committed):
 		committed.bindings,
 		committed.execution_id
 	)
+	if committed.rare != null:
+		event.rare = committed.rare
+		event.rare_id = committed.outcome_id
 	return WorldCommitResult.new(true, mutation_results, [event], [], change_set)
 
 

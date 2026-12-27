@@ -87,6 +87,8 @@ static func facts_of(form, material, size: StringName, whole_weight: float, clos
 		&"material": material_facts(material),
 		&"size": {&"rank": float(TraitSchema.SIZES.find(size))},
 		&"derived": {
+			# An edge or a point cuts only as far as what it is made of is hard.
+			&"sharp": maxf(form.traits[&"edge"], form.traits[&"point"]) * material.traits[&"hardness"],
 			&"weight": whole_weight, &"volume": volume, &"bend": bend, &"joins": joins,
 			&"rigid": bend < RIGID_BELOW and material.traits[&"hardness"] >= RIGID_HARDNESS and not material.traits[&"granular"],
 		},

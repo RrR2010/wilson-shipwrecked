@@ -58,7 +58,8 @@
 	"state_axes": [
 		{"id": "moisture", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"absorbency": {"min": 0.05}}}, "capacity": "absorbency", "bands": [{"id": "dry", "from": 0}, {"id": "damp", "from": 0.3}, {"id": "soaked", "from": 0.8, "emits": [{"stimulus": "soaked_through", "strength": 1.0}]}], "perceived_by": ["look", "handle"], "on_split": "share", "changes_over_time": true},
 		{"id": "decay", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"food": true}}, "bands": [{"id": "fresh", "from": 0, "gives_off": [{"stimulus": "smell", "strength": 0.3, "qualities": ["food"]}]}, {"id": "stale", "from": 0.4, "gives_off": [{"stimulus": "smell", "strength": 0.5, "qualities": ["food"]}]}, {"id": "rotten", "from": 0.7, "gives_off": [{"stimulus": "smell", "strength": 0.6, "qualities": ["food"]}, {"stimulus": "smell", "strength": 0.9, "qualities": ["rotten"]}]}, {"id": "gone", "from": 0.99, "emits": [{"stimulus": "rotted_through", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true},
-		{"id": "ripeness", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"ripens": true}}, "bands": [{"id": "green", "from": 0}, {"id": "turning", "from": 0.7}, {"id": "dry", "from": 0.99, "emits": [{"stimulus": "ripened", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true}
+		{"id": "ripeness", "min": 0, "max": 1, "initial": 0, "applies_when": {"material": {"ripens": true}}, "bands": [{"id": "green", "from": 0}, {"id": "turning", "from": 0.7}, {"id": "dry", "from": 0.99, "emits": [{"stimulus": "ripened", "strength": 1.0}]}], "perceived_by": ["look"], "on_split": "copy", "changes_over_time": true},
+		{"id": "stained", "min": 0, "max": 1, "initial": 0, "applies_when": {"derived": {"sharp": {"min": 0.5}}}, "bands": [{"id": "clean", "from": 0}, {"id": "stained", "from": 0.3}], "perceived_by": ["look"], "on_split": "reset", "changes_over_time": false}
 	],
 	"looks": [
 		{"id": "round", "when": {"form": {"axis": "compact", "roll": {"min": 0.6}, "mouth": "none"}}},
@@ -79,7 +80,8 @@
 		{"id": "piercing_tip", "when": {"form": {"point": {"min": 0.6}}, "material": {"hardness": {"min": 0.4}}}},
 		{"id": "absorbent", "perceived_by": "handle", "when": {"material": {"absorbency": {"min": 0.5}}}, "blocked_by": {"moisture": ["soaked"]}},
 		{"id": "edible", "perceived_by": "look", "when": {"material": {"food": true}}},
-		{"id": "sittable", "when": {"form": {"flatness": {"min": 0.5}, "edge": {"max": 0.4}}, "size": {"min": "M"}, "material": {"toughness": {"min": 0.5}}, "derived": {"rigid": true}}, "blocked_by": {"moisture": ["soaked"]}, "quality": {"size": {"M": 0.5, "L": 1.0}}},
+		{"id": "holds_him_up", "perceived_by": "look", "when": {"form": {"axis": ["compact", "flat", "long"]}, "derived": {"rigid": true, "weight": {"min": 0.3}}}},
+		{"id": "sittable", "perceived_by": "look", "when": {"form": {"flatness": {"min": 0.5}, "edge": {"max": 0.4}}, "size": {"min": "M"}, "material": {"toughness": {"min": 0.5}}, "derived": {"rigid": true}}, "blocked_by": {"moisture": ["soaked"]}, "quality": {"size": {"M": 0.5, "L": 1.0}}},
 		{"id": "work_surface", "when": {"form": {"flatness": {"min": 0.8}}, "size": {"min": "M"}, "derived": {"rigid": true}}},
 		{"id": "stackable", "when": {"form": {"axis": ["compact", "flat"], "flatness": {"min": 0.8}}, "derived": {"rigid": true}}},
 		{"id": "rolls", "when": [{"form": {"roll": {"min": 0.6}}, "derived": {"rigid": true}}, {"form": {"roll": {"min": 0.6}}, "material": {"toughness": {"min": 0.8}}}]},
@@ -108,7 +110,14 @@
 		{"id": "poured_over", "channel": "contact", "unit": "once"},
 		{"id": "passing_time", "channel": "exposure", "unit": "per_second", "conditions": [], "into_closed": 1},
 		{"id": "rotted_through", "channel": "contact", "unit": "once"},
-		{"id": "ripened", "channel": "contact", "unit": "once"}
+		{"id": "ripened", "channel": "contact", "unit": "once"},
+		{"id": "taste", "channel": "contact", "unit": "once"},
+		{"id": "sniff", "channel": "contact", "unit": "once"},
+		{"id": "touch", "channel": "contact", "unit": "once"},
+		{"id": "slap", "channel": "contact", "unit": "once"},
+		{"id": "load", "channel": "contact", "unit": "once"},
+		{"id": "worn", "channel": "contact", "unit": "once"},
+		{"id": "recoil", "channel": "contact", "unit": "once"}
 	],
 	"effects": [
 		{"id": "soak", "operation": "change_state", "parameters": {"axis": {"default": "moisture"}, "amount": {"default": 0.015, "min": 0, "max": 0.1}}},
@@ -129,9 +138,13 @@
 		{"id": "ripen", "operation": "change_state", "parameters": {"axis": {"default": "ripeness"}, "amount": {"default": 0.0008, "min": 0, "max": 0.1}}},
 		{"id": "rot_away", "operation": "remove", "parameters": {}, "event": "rotted_away", "event_traits": ["gradual", "destroys"], "perceived_by": ["look"]},
 		{"id": "dry_brown", "operation": "become", "parameters": {"form": {"default": "same"}, "material": {"default": "husk"}}, "event": "ripened_through", "event_traits": ["gradual"], "perceived_by": ["look"]},
-		{"id": "let_fall", "operation": "let_fall", "parameters": {"share": {"default": 0.8, "min": 0, "max": 1}, "reach": {"default": 1.5, "min": 0.1, "max": 5}}, "event": "shaken_down", "unfolds": 1.5, "event_traits": ["sudden"], "perceived_by": ["look", "hear"], "emits": [{"stimulus": "fall", "strength": 0.4}]},
+		{"id": "let_fall", "operation": "let_fall", "parameters": {"share": {"default": 0.8, "min": 0, "max": 2}, "reach": {"default": 1.5, "min": 0.1, "max": 5}}, "event": "shaken_down", "unfolds": 1.5, "event_traits": ["sudden"], "perceived_by": ["look", "hear"], "emits": [{"stimulus": "fall", "strength": 0.4}]},
 		{"id": "roll_off", "operation": "move", "parameters": {"distance": {"default": 2.8, "min": 0, "max": 2.9}}, "event": "rolled_off", "unfolds": 1.0, "event_traits": ["sudden"], "perceived_by": ["look"]},
-		{"id": "hit_back", "operation": "strike_back", "parameters": {}}
+		{"id": "hit_back", "operation": "strike_back", "parameters": {}},
+		{"id": "stain", "operation": "change_state", "parameters": {"axis": {"default": "stained"}, "amount": {"default": 0.6, "min": 0, "max": 1}}},
+		{"id": "wash", "operation": "change_state", "parameters": {"axis": {"default": "stained"}, "amount": {"default": -0.01, "min": -1, "max": 0}}},
+		{"id": "ring", "operation": "emit", "parameters": {}, "event": "rang", "unfolds": 1.0, "event_traits": ["loud"], "perceived_by": ["hear"]},
+		{"id": "rattle", "operation": "emit", "parameters": {}, "event": "rattled", "event_traits": ["gradual"], "perceived_by": ["hear"]}
 	],
 	"rules": [
 		{"id": "rain_wets", "stimulus": "rain_water", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "soak", "scaled_by": "receiver.absorbency"}]},
@@ -139,8 +152,8 @@
 		{"id": "water_evens_out", "stimulus": "seeping", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "seep"}]},
 		{"id": "shaking_sheds_water", "stimulus": "shaking_out", "receiver": {"material": {"absorbency": {"min": 0.05}}}, "effects": [{"effect": "shake_off"}]},
 		{"id": "soaked_falls_apart", "stimulus": "soaked_through", "receiver": {"material": {"dissolves": true}}, "effects": [{"effect": "fall_apart"}]},
-		{"id": "brittle_shatters", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "shatters"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "shatter"}], "group": "shattering"},
-		{"id": "brittle_vessel_spills", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": ["flask", "bowl"], "axis": ["compact", "flat", "long"]}, "material": {"breaks": "shatters"}, "stock": true}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "pour_out"}, {"effect": "shatter"}], "group": "shattering"},
+		{"id": "brittle_shatters", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "shatters"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "shatter"}], "wilson": [{"effect": "startle", "amount": 0.4}], "group": "shattering"},
+		{"id": "brittle_vessel_spills", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": ["flask", "bowl"], "axis": ["compact", "flat", "long"]}, "material": {"breaks": "shatters"}, "stock": true}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "pour_out"}, {"effect": "shatter"}], "wilson": [{"effect": "startle", "amount": 0.4}], "group": "shattering"},
 		{"id": "hard_cracks", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "crack_into_chunks"}], "group": "cracking"},
 		{"id": "box_cracks", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": "box", "axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "crack_into_plates"}], "group": "cracking"},
 		{"id": "flask_cracks", "stimulus": ["impact", "fall", "jolt"], "receiver": {"form": {"id": "flask", "axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "effects": [{"effect": "crack_into_bowls"}], "group": "cracking"},
@@ -161,6 +174,35 @@
 		{"id": "light_things_go_flying", "stimulus": "kicked", "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "derived": {"weight": {"max": 1.5}}}, "effects": [{"effect": "roll_off"}]},
 		{"id": "dropped_round_things_roll", "stimulus": "dropped", "receiver": {"form": {"axis": "compact", "roll": {"min": 0.6}}}, "effects": [{"effect": "roll_off", "distance": 1.8}]},
 		{"id": "dropped_hard_things_find_his_toes", "stimulus": "dropped", "receiver": {"form": {"roll": {"max": 0.59}}, "material": {"hardness": {"min": 0.5}}, "derived": {"weight": {"min": 0.4}}}, "effects": [{"effect": "hit_back"}]},
-		{"id": "heavy_things_hit_back", "stimulus": "kicked", "receiver": {"material": {"hardness": {"min": 0.5}}, "derived": {"weight": {"min": 1.6}}}, "effects": [{"effect": "hit_back"}]}
+		{"id": "heavy_things_hit_back", "stimulus": "kicked", "receiver": {"material": {"hardness": {"min": 0.5}}, "derived": {"weight": {"min": 1.6}}}, "effects": [{"effect": "hit_back"}]},
+		{"id": "rotten_tastes_foul", "stimulus": "taste", "receiver": {"material": {"food": true}, "state": {"decay": ["rotten", "gone"]}}, "group": "flavour", "wilson": [{"effect": "taste", "amount": -0.8}]},
+		{"id": "rotten_turns_the_stomach", "stimulus": "taste", "receiver": {"material": {"food": true}, "state": {"decay": ["rotten", "gone"]}}, "chance": 0.35, "wilson": [{"effect": "sicken", "amount": 0.4}]},
+		{"id": "flesh_tastes_good", "stimulus": "taste", "receiver": {"material": {"id": "flesh"}, "state": {"decay": ["fresh", "stale"]}}, "group": "flavour", "wilson": [{"effect": "taste", "amount": 0.5}]},
+		{"id": "fungus_tastes_of_earth", "stimulus": "taste", "receiver": {"material": {"id": "fungus"}, "state": {"decay": ["fresh", "stale"]}}, "group": "flavour", "wilson": [{"effect": "taste", "amount": -0.2}]},
+		{"id": "fluff_sticks_to_the_tongue", "stimulus": "taste", "receiver": {"material": {"absorbency": {"min": 0.3}, "food": false}, "derived": {"bend": {"min": 0.35}}}, "group": "flavour", "wilson": [{"effect": "taste", "amount": -0.3}]},
+		{"id": "salt_is_salty", "stimulus": "taste", "receiver": {"material": {"id": "salt", "family": "earth"}}, "group": "flavour", "wilson": [{"effect": "taste", "amount": -0.4}, {"effect": "need", "need": "thirst", "amount": 0.02}]},
+		{"id": "metal_tastes_of_metal", "stimulus": "taste", "receiver": {"material": {"family": "metal"}}, "group": "flavour", "wilson": [{"effect": "taste", "amount": -0.2}]},
+		{"id": "earth_tastes_of_earth", "stimulus": "taste", "receiver": {"material": {"family": "earth"}}, "group": "flavour", "wilson": [{"effect": "taste", "amount": -0.3}]},
+		{"id": "rotten_stinks", "stimulus": "sniff", "receiver": {"material": {"food": true}, "state": {"decay": ["rotten", "gone"]}}, "wilson": [{"effect": "taste", "amount": -0.4}]},
+		{"id": "fresh_food_smells_good", "stimulus": "sniff", "receiver": {"material": {"food": true}, "state": {"decay": ["fresh"]}}, "wilson": [{"effect": "taste", "amount": 0.2}]},
+		{"id": "sharp_things_cut", "stimulus": ["taste", "slap"], "receiver": {"derived": {"sharp": {"min": 0.5}}}, "group": "cutting", "chance": 0.7, "wilson": [{"effect": "hurt", "amount": 0.02}], "effects": [{"effect": "stain"}]},
+		{"id": "sharp_things_prick", "stimulus": "touch", "receiver": {"derived": {"sharp": {"min": 0.5}}}, "group": "cutting", "chance": 0.12, "wilson": [{"effect": "hurt", "amount": 0.02}], "effects": [{"effect": "stain", "amount": 0.35}]},
+		{"id": "hard_things_hurt_the_hand", "stimulus": "slap", "receiver": {"form": {"cavity": {"max": 0.3}, "edge": {"max": 0.4}}, "material": {"hardness": {"min": 0.6}}}, "wilson": [{"effect": "hurt", "amount": 0.018}]},
+		{"id": "hollow_metal_rings", "stimulus": ["slap", "impact", "shaking_out"], "receiver": {"form": {"cavity": {"min": 0.4}}, "material": {"family": "metal"}}, "wilson": [{"effect": "startle", "amount": 0.5}], "effects": [{"effect": "ring"}]},
+		{"id": "round_seats_throw_him", "stimulus": "load", "receiver": {"form": {"axis": ["compact", "long"], "roll": {"min": 0.6}, "flatness": {"max": 0.45}}}, "group": "seat", "chance": 0.85, "wilson": [{"effect": "throw_down", "amount": 1.0}, {"effect": "hurt", "amount": 0.01}], "effects": [{"effect": "roll_off", "distance": 1.8}]},
+		{"id": "firm_seats_rest_him", "stimulus": "load", "receiver": {"form": {"flatness": {"min": 0.5}}, "size": {"min": "M"}}, "group": "seat", "wilson": [{"effect": "soothe", "amount": 0.3}]},
+		{"id": "damp_boards_give_way", "stimulus": "load", "receiver": {"form": {"axis": "flat", "flatness": {"min": 0.5}, "thinness": {"min": 0.5}}, "size": {"min": "M"}, "material": {"breaks": "cracks"}, "state": {"moisture": ["damp", "soaked"]}}, "group": "seat", "chance": 0.5, "wilson": [{"effect": "throw_down", "amount": 1.0}, {"effect": "hurt", "amount": 0.02}], "effects": [{"effect": "crack_into_plates"}]},
+		{"id": "soaked_cover_wets_him", "stimulus": "worn", "receiver": {"material": {"absorbency": {"min": 0.3}}, "state": {"moisture": ["soaked", "damp"]}}, "group": "covering", "wilson": [{"effect": "wet", "amount": 0.8}]},
+		{"id": "soft_cover_soothes", "stimulus": "worn", "receiver": {"derived": {"bend": {"min": 0.35}}}, "group": "covering", "wilson": [{"effect": "soothe", "amount": 0.3}]},
+		{"id": "shaken_water_wets_him", "stimulus": "shaking_out", "receiver": {"material": {"absorbency": {"min": 0.4}}, "state": {"moisture": ["soaked"]}}, "wilson": [{"effect": "wet", "amount": 0.4}]},
+		{"id": "full_closed_things_rattle", "stimulus": "shaking_out", "receiver": {"form": {"cavity": {"min": 0.4}, "mouth": "none"}, "stock": true}, "wilson": [{"effect": "startle", "amount": 0.2}], "effects": [{"effect": "rattle"}]},
+		{"id": "brittle_tools_shatter", "stimulus": "recoil", "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "shatters"}}, "compare": {"strength": "stimulus.strength", "against": "receiver.toughness"}, "wilson": [{"effect": "hurt", "amount": 0.04}, {"effect": "startle", "amount": 0.4}], "effects": [{"effect": "shatter"}]},
+		{"id": "brittle_tools_give_out", "stimulus": "recoil", "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "shatters"}}, "rare": {"base": 0.01, "raised": 0.1, "when": "weaker_tool", "costs": true}, "wilson": [{"effect": "startle", "amount": 0.5}], "effects": [{"effect": "shatter"}]},
+		{"id": "hard_tools_give_out", "stimulus": "recoil", "receiver": {"form": {"axis": ["compact", "flat", "long"]}, "material": {"breaks": "cracks"}}, "rare": {"base": 0.01, "raised": 0.1, "when": "weaker_tool", "costs": true}, "wilson": [{"effect": "startle", "amount": 0.5}], "effects": [{"effect": "crack_into_chunks"}]},
+		{"id": "everything_comes_down", "stimulus": "shaking_out", "receiver": {"form": {"axis": "standing"}}, "rare": {"base": 0.03, "raised": 0.15, "when": "laden"}, "wilson": [{"effect": "startle", "amount": 0.6}], "effects": [{"effect": "let_fall", "share": 2, "reach": 2.5}]},
+		{"id": "round_things_come_right_back", "stimulus": "kicked", "receiver": {"form": {"axis": "compact", "roll": {"min": 0.6}}, "derived": {"weight": {"max": 1.5}}}, "rare": {"base": 0.03, "raised": 0.2, "when": "something_behind"}, "wilson": [{"effect": "startle", "amount": 0.6}], "effects": [{"effect": "hit_back"}]},
+		{"id": "lids_give_way", "stimulus": "load", "receiver": {"form": {"flatness": {"min": 0.5}, "cavity": {"min": 0.4}}, "material": {"breaks": "cracks"}}, "rare": {"base": 0.02, "raised": 0.15, "when": {"state": {"moisture": ["damp", "soaked"]}}}, "wilson": [{"effect": "throw_down", "amount": 1.0}, {"effect": "hurt", "amount": 0.02}], "effects": [{"effect": "crack_into_plates"}]},
+		{"id": "rain_washes", "stimulus": "rain_water", "receiver": {"derived": {"sharp": {"min": 0.5}}}, "effects": [{"effect": "wash"}]},
+		{"id": "poured_water_washes", "stimulus": "poured_over", "receiver": {"derived": {"sharp": {"min": 0.5}}}, "effects": [{"effect": "wash", "amount": -1}]}
 	]
 }

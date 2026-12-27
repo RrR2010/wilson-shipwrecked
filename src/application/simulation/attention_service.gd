@@ -141,7 +141,7 @@ func activity_ended(intention) -> void:
 	var purpose: String = _store.intent.purpose if _store.intent.of == key else ""
 	if _content.movement != null:
 		_rise = _content.movement.rise_after(intention.intention_id.value)
-	_store.remember_done(intention.intention_id.value, subjects, kinds, purpose)
+	_store.remember_done(intention.intention_id.value, subjects, kinds, purpose, _store.regard)
 	if purpose == Purpose.LEISURE:
 		_store.leisure_age = 0.0
 
@@ -169,6 +169,7 @@ func took_up(record) -> void:
 	if entry != null and record.winner.stable_key() == key:
 		if _store.intent.of != key:
 			_store.regard = 0.0
+			_store.take_up(entry.candidate.odd)
 		_store.intent = {"of": key, "purpose": Purpose.of(entry.reasons)}
 
 

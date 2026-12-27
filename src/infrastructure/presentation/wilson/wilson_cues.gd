@@ -75,7 +75,15 @@ func of_act(act: String) -> Dictionary:
 	return look["acts"].get(act, look["unmapped_act"])
 
 
-## [clip, seconds into it] of an entry after `elapsed` seconds. A clip with a contact
+## One of the variations of a clip, which last as long and touch at the same moment;
+## `turn` counts the times it is played.
+func varied(clip: String, turn: int) -> String:
+	var others: Array = look.get("variations", {}).get(clip, [])
+	var chosen: int = posmod(hash([clip, turn]), others.size() + 1)
+	return clip if chosen == 0 else others[chosen - 1]
+
+
+## [clip, seconds into it, times it went round] of an entry after `elapsed` seconds. A clip with a contact
 ## time, given the act's `duration` and `commit` share, is played so that the contact
 ## falls on the commit. `lengths` is clip -> seconds.
 static func clip_at(entry: Dictionary, lengths: Dictionary, elapsed: float, duration := 0.0, commit := 0.0) -> Array:
@@ -85,30 +93,30 @@ static func clip_at(entry: Dictionary, lengths: Dictionary, elapsed: float, dura
 		var into := elapsed
 		for name in clips:
 			if into < lengths[name]:
-				return [name, lengths[name] - into]
+				return [name, lengths[name] - into, 0]
 			into -= lengths[name]
-		return [clips[-1], 0.0]
+		return [clips[-1], 0.0, 0]
 	if entry.has("chain"):
 		var chain: Array = entry["chain"]
 		var left := elapsed
 		for index in chain.size() - 1:
 			if left < lengths[chain[index]]:
-				return [chain[index], left]
+				return [chain[index], left, 0]
 			left -= lengths[chain[index]]
-		return [chain[-1], fposmod(left, lengths[chain[-1]])]
+		return [chain[-1], fposmod(left, lengths[chain[-1]]), int(left / lengths[chain[-1]])]
 	var clip: String = entry["clip"]
 	var length: float = lengths[clip]
 	if entry.get("cycle", false):
-		return [clip, fposmod(elapsed, length)]
+		return [clip, fposmod(elapsed, length), int(elapsed / length)]
 	if duration <= 0.0:
-		return [clip, minf(elapsed, length)]
+		return [clip, minf(elapsed, length), 0]
 	var contact := float(entry.get("contact", 0.0))
 	var at := duration * commit
 	if contact <= 0.0 or at <= 0.0 or at >= duration:
-		return [clip, clampf(elapsed / duration, 0.0, 1.0) * length]
+		return [clip, clampf(elapsed / duration, 0.0, 1.0) * length, 0]
 	if elapsed <= at:
-		return [clip, elapsed / at * contact]
-	return [clip, contact + clampf((elapsed - at) / (duration - at), 0.0, 1.0) * (length - contact)]
+		return [clip, elapsed / at * contact, 0]
+	return [clip, contact + clampf((elapsed - at) / (duration - at), 0.0, 1.0) * (length - contact), 0]
 
 
 ## {shape key or brow value: amount}: the strongest feeling over the threshold, else

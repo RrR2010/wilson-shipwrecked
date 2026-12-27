@@ -74,6 +74,8 @@ func apply_grounded(outcome, world_commit_result):
 				return MutationResult.failure(&"drive_consequence_invalid_resource", ["Missing resource query or target binding"])
 			var target = outcome.bindings.get_subject(definition.target_role)
 			var relief: Variant = _resource_query.get_instance_property(target, definition.relief_property_id)
+			if relief == null and definition.where_present:
+				continue
 			if not (relief is int or relief is float) or not is_finite(float(relief)) or float(relief) <= 0.0 or float(relief) > 1.0:
 				return MutationResult.failure(&"drive_consequence_invalid_resource", ["Resource relief must be finite within (0,1]"])
 			delta = -float(relief)

@@ -119,6 +119,7 @@ func advance(execution_id: StringName, elapsed: float):
 				chosen.event_type,
 				chosen.id
 			)
+			outcome.rare = chosen.rare
 
 	if state.elapsed >= state.resolution_definition.duration:
 		state.completed = true
@@ -147,6 +148,14 @@ func can_interrupt(execution_id: StringName) -> bool:
 		ActionDefinition.InterruptionClass.ANYTIME:
 			return true
 	return false
+
+
+## What the act led to put an end to it: the rest of it is not played out.
+func cut_short(execution_id: StringName) -> void:
+	var state = _states.get(execution_id)
+	assert(state != null and state.committed, "Only an act that took effect can be cut short")
+	state.elapsed = state.resolution_definition.duration
+	state.completed = true
 
 
 func interrupt(execution_id: StringName) -> bool:

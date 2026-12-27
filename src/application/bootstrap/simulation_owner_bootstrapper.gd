@@ -227,6 +227,8 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	owner_set.stimuli = StimulusStore.new()
 	if not definition.stimuli.is_empty():
 		owner_set.stimuli.restore(definition.stimuli["turn"], definition.stimuli["waiting"], definition.stimuli["owed"])
+		owner_set.stimuli.came = definition.stimuli.get("came", {}).duplicate()
+		owner_set.stimuli.costly_at = definition.stimuli.get("costly_at")
 	owner_set.happenings = HappeningStore.new()
 	owner_set.happenings.restore(definition.happenings)
 	owner_set.attention = AttentionStore.new()

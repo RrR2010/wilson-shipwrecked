@@ -234,7 +234,7 @@ func _exit_tree() -> void:
 
 func _work() -> void:
 	var trace = run.step()
-	var seen := RunView.of(run, view, trace.stage_results.get(&"committed_events", []))
+	var seen := RunView.of(run, view, trace.stage_results.get(&"committed_events", []), trace.stage_results.get(&"body_effects", []))
 	_sample = statistics.read(run, trace, seen, view)
 	_next = seen
 

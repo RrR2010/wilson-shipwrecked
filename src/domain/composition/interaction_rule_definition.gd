@@ -8,9 +8,10 @@ extends "res://src/domain/content/content_definition.gd"
 
 const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
 const TraitCondition = preload("res://src/domain/composition/trait_condition.gd")
+const RareChance = preload("res://src/domain/composition/rare_chance.gd")
 const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
 
-const KEYS: Array[String] = ["id", "stimulus", "receiver", "compare", "effects", "group", "wilson", "chance"]
+const KEYS: Array[String] = ["id", "stimulus", "receiver", "compare", "effects", "group", "wilson", "chance", "rare"]
 const STATE_SECTION := "state"
 ## Asked of the receiver as it is now: whether it has any of what it is counted in, as
 ## the water in a vessel.
@@ -32,6 +33,8 @@ var effects: Array = []
 var wilson: Array = []
 ## Whether it happens at all, drawn once for its group.
 var chance := 1.0
+## Null for an ordinary rule (RareChance).
+var rare: RareChance = null
 var specificity: int
 var _condition: TraitCondition = null
 
@@ -77,6 +80,10 @@ static func problem(record: Dictionary) -> String:
 			return felt
 	if record.has("chance") and (not TraitSchema.is_number(record["chance"]) or float(record["chance"]) <= 0.0 or float(record["chance"]) > 1.0):
 		return "chance must be above 0 and up to 1"
+	if record.has("rare"):
+		var unlikely := RareChance.problem(record["rare"])
+		if unlikely != "" or record.has("chance"):
+			return unlikely if unlikely != "" else "a rule has a chance or is rare, not both"
 	if not (record.get("effects", []) is Array) or (record.get("effects", []).is_empty() and not record.has("wilson")):
 		return "effects is missing"
 	for use in record.get("effects", []):
@@ -115,6 +122,8 @@ func _init(record: Dictionary) -> void:
 		against = _number_of(record["compare"]["against"])
 	wilson = BodyEffect.parsed(record.get("wilson", []))
 	chance = float(record.get("chance", 1.0))
+	if record.has("rare"):
+		rare = RareChance.new(record["rare"])
 	for use in record.get("effects", []):
 		var values := {}
 		for name in use:

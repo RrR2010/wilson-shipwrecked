@@ -17,6 +17,8 @@ var target_role: StringName
 ## Above 0 the relief comes while the act goes on, this much a second (OngoingActRates);
 ## `delta` is then what the whole act gives.
 var per_second := 0.0
+## A thing without the property gives no relief, and that is no mistake.
+var where_present := false
 
 
 func _init(

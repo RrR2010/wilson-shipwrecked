@@ -33,8 +33,9 @@ const WORKS := 3
 
 ## `before` is the view of the step before, or an empty one. What he is doing keeps
 ## the reasons of the decision that took it up.
-## `committed` are the World events of the step, for what may be heard of it.
-static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
+## `committed` are the World events of the step, for what may be heard of it, and `felt`
+## what the rules of the World did to his body in it.
+static func of(run, before: Dictionary, committed: Array = [], felt: Array = []) -> Dictionary:
 	var composition = run.composition
 	var owners = run.owners
 	var wilson = RuntimeWorldRef.wilson()
@@ -68,7 +69,7 @@ static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 		"known": known,
 		"daylight": &"" if owners.environment == null else owners.environment.daylight_phase,
 		"day": 0 if owners.environment == null or run.content.day == null else run.content.day.number_at(owners.environment.day_elapsed),
-		"events": _events(run, committed),
+		"events": _events(run, committed) + _felt(felt),
 		"feelings": _feelings(owners.emotions),
 		"works": _works(owners.projects),
 	}
@@ -130,7 +131,14 @@ static func _known(run) -> Dictionary:
 	return result
 
 
-## {event, thing, point (or null), material, family, own (his doing)} per event. The
+## The same for what was done to his body: "felt_" and the name of the effect.
+static func _felt(effects: Array) -> Array:
+	return effects.map(func(one): return {
+		"event": "felt_%s" % one.effect, "thing": "", "point": null, "material": "", "family": "", "own": true, "upon_him": true})
+
+
+## {event, thing, point (or null), material, family, own (his doing),
+## upon_him} per event. The
 ## thing is what was aimed at, else the tool.
 static func _events(run, committed: Array) -> Array:
 	var result: Array = []
@@ -139,6 +147,7 @@ static func _events(run, committed: Array) -> Array:
 		var held := {
 			"event": String(event.event_type.value), "thing": "", "point": null, "material": "", "family": "",
 			"own": event.bindings.has(&"actor") and event.bindings.get_subject(&"actor").equals(wilson),
+			"upon_him": event.bindings.has(Responses.TARGET) and event.bindings.get_subject(Responses.TARGET).equals(wilson),
 		}
 		for role in [Responses.TARGET, &"tool"]:
 			if not event.bindings.has(role):

@@ -167,7 +167,7 @@ func worth_stopping(
 	for entry in entries:
 		if entry.exclusion != &"":
 			continue
-		if entry.rung == Rules.Rung.WHIM:
+		if entry.rung == Rules.Rung.WHIM or entry.candidate.odd:
 			entry.exclusion = &"whim_while_busy"
 		elif entry.worth < Rules.IDLE_FLOOR - Rules.COMPARISON_EPSILON:
 			entry.exclusion = &"below_idle_floor"
@@ -232,6 +232,7 @@ func _merge(candidates: Array) -> Array:
 			# Sources of one act derive the same steps; the first offered wins.
 			if result.steps.is_empty():
 				result.steps = candidate.steps.duplicate()
+			result.odd = result.odd or candidate.odd
 		merged.append(result)
 	return merged
 

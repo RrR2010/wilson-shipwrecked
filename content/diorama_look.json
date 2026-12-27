@@ -67,6 +67,8 @@
 		"take": "low",
 		"strike": "strike",
 		"tap": "strike",
+		"slam": "strike",
+		"sniff": "lean_in",
 		"shake": "arms_out",
 		"kick": "stamp",
 		"chop": "strike",

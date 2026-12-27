@@ -21,11 +21,13 @@ const TRY_SECONDS := 120.0
 const HOPE_AFTER_TRY := 0.6
 const MAX_TRIES := 6
 const MAX_SEEN := 48
+## After an odd act, this many others come first.
+const ODD_APART := 9
 
 ## What he is giving a moment to, the present one first: {kind, left, subject}. `kind`
 ## is one of the above or an emotion; `subject` a RuntimeWorldRef or null.
 var _moments: Array = []
-## What he did lately, the latest first: {action, subjects, kinds, purpose, age}.
+## What he did lately, the latest first: {action, subjects, kinds, purpose, regard, age}.
 var _trail: Array = []
 ## What he tried and got nothing from, the latest last: what -> [times in a row, age].
 var _tries: Dictionary = {}
@@ -37,6 +39,9 @@ var watching = null
 var intent := {"of": "", "purpose": ""}
 ## How much of a look at how it ends the activity under way has earned, 0 to 1.
 var regard := 0.0
+## Whether the activity under way is an odd one, and how many he took up since the last.
+var odd := false
+var since_odd := ODD_APART
 ## Seconds since he last just looked at the world.
 var leisure_age := 3600.0
 ## The spot he keeps to, or null without points, and the seconds he has kept to it.
@@ -115,11 +120,17 @@ func trail() -> Array:
 	return _trail
 
 
-func remember_done(action: StringName, subjects: Array, kinds: Array, purpose: String) -> void:
+func remember_done(action: StringName, subjects: Array, kinds: Array, purpose: String, of_regard: float = 0.0) -> void:
 	assert(action != &"", "What he did has a name")
-	_trail.push_front({"action": action, "subjects": subjects.duplicate(), "kinds": kinds.duplicate(), "purpose": purpose, "age": 0.0})
+	_trail.push_front({"action": action, "subjects": subjects.duplicate(), "kinds": kinds.duplicate(), "purpose": purpose, "regard": of_regard, "age": 0.0})
 	if _trail.size() > TRAIL:
 		_trail.pop_back()
+
+
+## He takes up something new.
+func take_up(is_odd: bool) -> void:
+	odd = is_odd
+	since_odd = 0 if is_odd else mini(since_odd + 1, ODD_APART)
 
 
 ## Times in a row that this came to nothing lately.
@@ -171,7 +182,7 @@ func seen(what: String) -> int:
 func snapshot_entries() -> Dictionary:
 	return {
 		"moments": _moments.duplicate(true), "trail": _trail.duplicate(true), "tries": _tries.keys().map(func(what): return [what, _tries[what][0], _tries[what][1]]),
-		"seen": _seen.keys().map(func(what): return [what, _seen[what]]), "leisure_age": leisure_age, "regard": regard,
+		"seen": _seen.keys().map(func(what): return [what, _seen[what]]), "leisure_age": leisure_age, "regard": regard, "odd": odd, "since_odd": since_odd,
 		"watching": watching, "intent": intent.duplicate(),
 		"stay_at": stay_at, "stay_seconds": stay_seconds, "place": place,
 		"met": _met.keys().map(func(what): return [what, _met[what]]),
@@ -191,6 +202,8 @@ func restore(entries: Dictionary) -> void:
 		_seen[pair[0]] = pair[1]
 	leisure_age = entries.leisure_age
 	regard = entries.regard
+	odd = entries.odd
+	since_odd = entries.since_odd
 	watching = entries.watching
 	intent = entries.intent
 	stay_at = entries.stay_at

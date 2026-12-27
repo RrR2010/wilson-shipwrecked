@@ -48,6 +48,8 @@
 		"open": "open",
 		"strike": "break",
 		"tap": "tap",
+		"slam": "break",
+		"sniff": "find_out",
 		"chop": "cut",
 		"drink": "drink",
 		"eat": "eat",
