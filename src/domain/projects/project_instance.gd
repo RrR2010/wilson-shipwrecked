@@ -48,9 +48,9 @@ static func requirement(word: StringName, name: StringName) -> StringName:
 	return StringName("%s:%s" % [word, name])
 
 
-## He has not given it up, or something of it is still there.
+## It is under way, or something of it is still there.
 func stands() -> bool:
-	return lifecycle != Lifecycle.ABANDONED or not met.is_empty()
+	return is_open() or not met.is_empty()
 
 
 func is_open() -> bool:

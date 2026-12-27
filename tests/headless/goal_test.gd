@@ -15,6 +15,7 @@ const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 const WorldRelation = preload("res://src/domain/world/world_relation.gd")
 const SiteFunctions = preload("res://src/domain/world/site_functions.gd")
 const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
+const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.gd")
 const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
 const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
@@ -35,6 +36,7 @@ func _init() -> void:
 	_three_of_a_kind_and_no_more()
 	_another_only_while_it_lacks()
 	_what_does_not_hold_draws_him_less()
+	_what_is_finished_stays_so_and_what_waits_shows_it()
 	_a_second_one_is_the_same_after_a_load()
 	_finishing_is_a_joy()
 	_what_is_familiar_moves_him_less()
@@ -72,6 +74,7 @@ func _three_of_a_kind_and_no_more() -> void:
 		_expect(store.add(_work(store, "bed", Lifecycle.COMPLETED)), "number %d" % index)
 	_expect(not store.add(_work(store, "bed", Lifecycle.ACTIVE)), "no fourth stands")
 	store.instances()[0].lifecycle = Lifecycle.ABANDONED
+	store.instances()[0].met.clear()
 	_expect(store.add(_work(store, "bed", Lifecycle.ACTIVE)), "one that is gone leaves room")
 	for index in 40:
 		store.add(_work(store, "raft_%d" % index, Lifecycle.ABANDONED if index % 2 == 0 else Lifecycle.COMPLETED))
@@ -87,6 +90,8 @@ func _work(store, kind: String, lifecycle: int):
 	var work = ProjectInstance.new(DomainId.new(DomainId.Kind.PROJECT_INSTANCE, StringName("%s~%d" % [kind, ordinal])),
 			DomainId.new(DomainId.Kind.PROJECT_DEFINITION, StringName(kind)), bindings, lifecycle)
 	work.ordinal = ordinal
+	if lifecycle == Lifecycle.COMPLETED:
+		work.met.assign([ProjectInstance.requirement(&"part", &"any")])
 	return work
 
 
@@ -126,6 +131,23 @@ func _what_does_not_hold_draws_him_less() -> void:
 	for offer in offers.call():
 		if offer.bindings.stable_key() == key:
 			_expect(is_equal_approx(pull.call(offer), pull.call(before[0]) * AttentionStore.HOPE_AFTER_TRY), "twice in vain: %s" % pull.call(offer))
+
+
+func _what_is_finished_stays_so_and_what_waits_shows_it() -> void:
+	var rig = _rig()
+	if rig == null:
+		return
+	var works := {}
+	for lifecycle in [Lifecycle.COMPLETED, Lifecycle.ACTIVE]:
+		works[lifecycle] = _work(rig.owners.projects, "work_%d" % lifecycle, lifecycle)
+		rig.owners.projects.add(works[lifecycle])
+	var told := func(): return RunView._works(rig.owners.projects).map(func(work): return work.state)
+	_expect(told.call() == ["active", "completed"], "the newest first: %s" % [told.call()])
+	works[Lifecycle.ACTIVE].idle_seconds = 300.0
+	_expect(told.call() == ["set_aside", "completed"], "nothing done for it in five minutes: %s" % [told.call()])
+	for lifecycle in works:
+		rig.progress._lower(works[lifecycle], 0.0)
+	_expect(told.call() == ["abandoned", "completed"], "only what was not finished is given up: %s" % [told.call()])
 
 
 func _a_second_one_is_the_same_after_a_load() -> void:

@@ -788,7 +788,7 @@ Unlock and idea rules are in `BEHAVIORAL_MODEL.md` §13; `ProjectIdea` is Wilson
 
 - The project he works on is the active one: founding or adopting it, choosing its offer while shelved (at selection), or his own install at its site. Whatever was active is shelved.
 - Each part he sets adds interest and restarts the grace; a completed project takes the gain but stays completed. His install that visibly does not stay, and each part he now believes gone from a slot, take some away. A loss he has not seen changes nothing.
-- Without a part, interest fades after a grace, active and shelved alike. An active project that falls below the shelving line is shelved; any project at zero, completed included, is abandoned. More than two shelved abandons the least interesting.
+- Without a part, interest fades after a grace, active and shelved alike. An active project that falls below the shelving line is shelved; any unfinished project at zero is abandoned; a completed one stays completed. The picture and the statistics tell an active one as "set aside" once the grace is over. More than two shelved abandons the least interesting.
 - Coming back revives: he has been away from the site, and now has it and a thing that serves an empty slot of the current stage in view. Interest rises to the revival value, at most once per wait. With no active project it becomes the active one, otherwise an abandoned one becomes shelved; a completed one stays completed. Staying beside the site never revives.
 
 **What disturbs a work (implemented headless, #154).** The same World rules as everywhere; numbers in `GUARDS_AND_CALIBRATION.md` §11.12.

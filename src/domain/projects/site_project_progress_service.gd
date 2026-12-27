@@ -283,7 +283,9 @@ func _lower(instance, value: float) -> void:
 	instance.interest = clampf(value, 0.0, 1.0)
 	if instance.interest <= EPSILON:
 		instance.interest = 0.0
-		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
+		# What he finished stays finished, however little he cares for its repair.
+		if instance.lifecycle != ProjectInstance.Lifecycle.COMPLETED:
+			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
 	elif instance.is_active() and before > SHELVE_BELOW + EPSILON and instance.interest <= SHELVE_BELOW + EPSILON:
 		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.PAUSED)
 
