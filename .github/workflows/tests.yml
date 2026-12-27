@@ -37,3 +37,12 @@ jobs:
       - name: Run the suite
         shell: pwsh
         run: ./tests/run_headless_tests.ps1 -Godot $env:GODOT -Shard ${{ matrix.shard }}/3
+      - name: Build the page of interactions
+        if: matrix.shard == 1
+        run: '"$GODOT" --headless --path . --script res://tools/content/interaction_matrix.gd -- --pack=res://content/first_island.json --out="$RUNNER_TEMP/interactions"'
+      - name: Keep the page of interactions
+        if: matrix.shard == 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: interactions
+          path: ${{ runner.temp }}/interactions
