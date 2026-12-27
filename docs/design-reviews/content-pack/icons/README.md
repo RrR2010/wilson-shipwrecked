@@ -8,6 +8,7 @@ Status: OPEN. Art only: nothing in `src/` or `content/` reads these yet.
 | [tracos.png](tracos.png) | the *similar* sign and the trait signs |
 | [obras.png](obras.png) | the 30 works, the goal's picture of the `dream` balloon |
 | [balao.png](balao.png) | a mock-up of thoughts of the contemplation design (not the game renderer) |
+| [atos.png](atos.png) | the act icons `kick`, `balance`, `spread` and `drape`, next to what those acts showed before; wired in `icon_map.json` |
 
 ## Where the files are
 
@@ -16,6 +17,7 @@ Status: OPEN. Art only: nothing in `src/` or `content/` reads these yet.
 | objects | `assets/icons/objects/<object id>.svg` | by id, no map |
 | works | `assets/icons/works/<work id>.svg` | by id, no map |
 | signs | `assets/icons/thought/` | new sections of `icon_map.json`, keyed as `ThingLikeness.signature` |
+| acts | `assets/icons/thought/` (drawn in `tools/icon_forge/acts.py`) | `intent` section of `icon_map.json`, by act id |
 
 New sections of the map: `sign`, `trait`, `look`, `band` (`axis:band`), `form`, `material`,
 `size`, `form_family`, `material_family`. Existing keys are unchanged; `colours` gained the
