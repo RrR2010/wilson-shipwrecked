@@ -24,7 +24,7 @@ func _init(spout := Vector3(0, 0.345, 0.32), pool := Vector3(0, 0.128, 0.2), wat
 	add_child(Kit.particles(Kit.ring(0.12), {
 		"position": pool, "amount": 3, "lifetime": 1.5, "preprocess": 1.5,
 		"scale_amount_min": 0.24, "scale_amount_max": 0.24, "scale_amount_curve": Kit.grow(0.25, 1.0),
-		"color_ramp": Kit.fade([Color(water, 0.9), Color(water, 0.0)])}))
+		"color_ramp": Kit.fade([water.darkened(0.3), Color(water.darkened(0.15), 0.0)])}))
 	# Beads thrown up where the stream lands.
 	add_child(Kit.particles(Kit.puff(0.012), {
 		"position": pool, "amount": 6, "lifetime": 0.32, "randomness": 0.6,

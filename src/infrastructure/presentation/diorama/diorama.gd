@@ -397,7 +397,8 @@ func _show_weather(delta: float) -> void:
 	_sky.background_color = _light_now.sky.lerp(_light_now.sky.darkened(0.25), _gloom)
 	_sky.ambient_light_energy = lerpf(0.55, 0.7, _gloom) * _light_now.ambient
 	_sky.ambient_light_color = _light_now.ambient_color.lerp(_light_now.ambient_color * Color("#b0b9c2"), _gloom)
-	effects.weather(bool(seen.get("falls", false)), _gloom, figure.position, speed)
+	# It rains where the camera looks, which is on him unless it was moved by hand.
+	effects.weather(bool(seen.get("falls", false)), _gloom, eye.focus(), speed)
 
 
 func _unhandled_input(event: InputEvent) -> void:

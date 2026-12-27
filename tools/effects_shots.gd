@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Pictures of the effects inside the game: the spring, rain over it and over the
 ## camera's usual view, and the dust of a landing near him.
-##   <godot> --path . --script res://tools/effects_shots.gd -- --scene=<scene.tscn> --out=temp/vfx
+##   <godot> --path . --fixed-fps 60 --script res://tools/effects_shots.gd -- --scene=<scene.tscn> --out=temp/vfx
 ## `--thing=<id>` names the water to look at.
 
 
@@ -30,11 +30,10 @@ func _take(options: Dictionary) -> void:
 	var spring: Vector2 = scene.view.things[options.thing].at
 	var wilson: Vector2 = scene.view.at
 	# [name, looked at, metres of the picture's height, weather]
-	for shot in [["game_spring", spring, 4.0, &""], ["game_rain_spring", spring, 8.0, &"rain"],
-			["game_rain", wilson, 10.0, &"rain"], ["game_dust", wilson + Vector2(1.2, 0.6), 5.0, &""]]:
+	for shot in [["game_spring", spring, 4.0, &"clear"], ["game_rain_spring", spring, 5.0, &"rain"],
+			["game_rain", wilson, 10.0, &"rain"], ["game_dust", wilson + Vector2(1.2, 0.6), 5.0, &"clear"]]:
 		# Only the picture is told of this weather; the run knows nothing of it.
-		if shot[3] != &"":
-			scene.view.weather = shot[3]
+		scene.view.weather = shot[3]
 		scene.eye.height = shot[2]
 		for frame in 150:
 			if shot[0] == "game_dust" and frame == 135:
@@ -44,6 +43,8 @@ func _take(options: Dictionary) -> void:
 			scene.eye.following = false
 			scene.eye._focus = Vector3(shot[1].x, 0.4, shot[1].y)
 			scene.eye.place_now()
+			# Nothing is made see-through: that follows him, not the point of the shot.
+			scene.look.clear_view(scene.eye.global_position, Vector3(shot[1].x, 0.4, shot[1].y), 0.0)
 			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/%s.png" % [out, shot[0]])

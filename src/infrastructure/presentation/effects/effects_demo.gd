@@ -3,7 +3,7 @@ extends Node3D
 ## Every effect side by side: the water, the fire, a thing that keeps falling and, on
 ## demand, rain. Which models it shows is in the "demo" block of effects.json. Keys: R rain, F fire, Space drop. With `-- --out=<folder>` it
 ## takes the pictures itself and quits:
-##   <godot> --path . res://src/infrastructure/presentation/effects/effects_demo.tscn -- --out=temp/vfx
+##   <godot> --path . --fixed-fps 60 res://src/infrastructure/presentation/effects/effects_demo.tscn -- --out=temp/vfx
 
 const Effects = preload("res://src/infrastructure/presentation/effects/diorama_effects.gd")
 const Fire = preload("res://src/infrastructure/presentation/effects/fire.tscn")
@@ -27,6 +27,7 @@ func _ready() -> void:
 	var source: Node3D = load(water["model"]).instantiate()
 	source.position = Vector3(-2.4, 0, 0)
 	source.scale = Vector3.ONE * float(water["scale"])
+	source.rotation_degrees.y = float(water["facing"])
 	add_child(source)
 	effects.dress(source, water["kind"], 1.0)
 	fire = Fire.instantiate()
@@ -63,7 +64,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_faller.position.y = FALL_FROM
 
 
-## Sand, sun and sky close to the ones of the island by day.
+## Sand, sun and sky like the island by day, dimmer so that pale effects read.
 func _set_stage() -> void:
 	var world := WorldEnvironment.new()
 	var sky := Environment.new()
@@ -71,19 +72,21 @@ func _set_stage() -> void:
 	sky.background_color = Color("#9fd3d8")
 	sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	sky.ambient_light_color = Color("#cfe0f2")
-	sky.ambient_light_energy = 0.55
+	sky.ambient_light_energy = 0.3
+	sky.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world.environment = sky
 	add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -38, 0)
 	sun.light_color = Color("#fff0d2")
 	sun.shadow_enabled = true
+	sun.light_energy = 0.6
 	add_child(sun)
 	var sand := MeshInstance3D.new()
 	sand.mesh = PlaneMesh.new()
 	sand.mesh.size = Vector2(40, 40)
 	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color("#D9C088")
+	paint.albedo_color = Color("#8F7648")
 	sand.material_override = paint
 	add_child(sand)
 	add_child(_eye)

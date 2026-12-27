@@ -19,7 +19,28 @@ static func puff(radius: float, sides := 4, rings := 1) -> Mesh:
 	mesh.height = radius * 2.0
 	mesh.radial_segments = sides
 	mesh.rings = rings
-	return _painted(mesh)
+	return _faceted(mesh)
+
+
+## Gives each triangle its own brightness, as if lit from above, so that an unshaded
+## blob still shows its facets. The particle's colour multiplies it.
+static func _faceted(source: PrimitiveMesh) -> Mesh:
+	var arrays := source.get_mesh_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for first in range(0, corners.size(), 3):
+		var face := [points[corners[first]], points[corners[first + 1]], points[corners[first + 2]]]
+		# The blob is centred, so the middle of a face points the way the face looks.
+		var out: Vector3 = (face[0] + face[1] + face[2]).normalized()
+		var shade := 0.72 + 0.28 * maxf(out.dot(Vector3(-0.35, 0.8, 0.5).normalized()), 0.0)
+		for point in face:
+			tool.set_color(Color(shade, shade, shade))
+			tool.add_vertex(point)
+	var mesh := tool.commit()
+	mesh.surface_set_material(0, _paint())
+	return mesh
 
 
 ## A thin flat ring of radius 1 lying on XZ; size it with the particle scale.
@@ -52,13 +73,17 @@ static func tongue(radius: float, height: float) -> Mesh:
 
 ## Unshaded, coloured by the particle's own colour and alpha.
 static func _painted(mesh: PrimitiveMesh) -> Mesh:
+	mesh.material = _paint()
+	return mesh
+
+
+static func _paint() -> StandardMaterial3D:
 	var paint := StandardMaterial3D.new()
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	paint.vertex_color_use_as_albedo = true
 	paint.vertex_color_is_srgb = true
-	mesh.material = paint
-	return mesh
+	return paint
 
 
 ## Colours over a particle's life, evenly spaced.
