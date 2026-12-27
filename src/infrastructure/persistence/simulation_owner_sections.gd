@@ -709,7 +709,7 @@ static func _capture_attention(store, codec) -> Dictionary:
 			"action": String(done.action), "subjects": done.subjects.map(func(subject): return codec.encode(subject)),
 			"kinds": done.kinds.map(func(kind): return String(kind)), "purpose": done.purpose, "age": done.age,
 		}),
-		"tries": held.tries, "seen": held.seen, "leisure_age": held.leisure_age,
+		"tries": held.tries, "seen": held.seen, "leisure_age": held.leisure_age, "regard": held.regard,
 		"watching": null if held.watching == null else codec.encode(held.watching), "intent": held.intent,
 	}
 	# Only content that says how boredom behaves writes these.
@@ -732,6 +732,7 @@ static func _decode_attention(snapshot: Dictionary, definition, codec, _context:
 		"tries": record["tries"].map(func(held): return [String(held[0]), int(held[1]), float(held[2])]),
 		"seen": record["seen"].map(func(pair): return [String(pair[0]), int(pair[1])]),
 		"leisure_age": float(record["leisure_age"]),
+		"regard": float(record["regard"]),
 		"watching": null if record["watching"] == null else codec.decode(record["watching"]),
 		"intent": {"of": String(record["intent"]["of"]), "purpose": String(record["intent"]["purpose"])},
 		"stay_at": _read_point(record.get("stay_at")), "stay_seconds": float(record.get("stay_seconds", 0.0)),

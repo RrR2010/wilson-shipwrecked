@@ -13,6 +13,7 @@ const ReconsiderationGate = preload("res://src/application/simulation/reconsider
 const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const Purpose = preload("res://src/domain/cognition/purpose.gd")
+const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const Emotion = preload("res://src/domain/content/emotion_definition.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
 
@@ -31,6 +32,12 @@ const WATCHED_BEFORE := 3
 ## A body that presses this hard leaves him this share of the time for it.
 const PRESSED_FROM := 0.7
 const PRESSED_SHARE := 0.5
+## A result he knew of earns a look from this surprise on, in full at 1.
+const SURPRISED_FROM := 0.5
+## A result he had counted on this much earns half a look the first time.
+const GOOD_GUESS := 0.5
+## A look shorter than this is no look at all.
+const SHORTEST_LOOK := 0.4
 
 var _store
 var _happenings
@@ -90,6 +97,27 @@ func notice(perception) -> bool:
 	return result
 
 
+## What this step's tries showed him, kept until the activity ends: how much of a look
+## at it he owes. `recorded` are the step's ExperienceRecorder entries.
+func learned(recorded: Array) -> void:
+	for entry in recorded:
+		if entry["lesson"].origin != Lesson.SUFFERED:
+			_store.regard = maxf(_store.regard, regard_of(entry))
+
+
+## A first try and a result never seen before are taken in; what went as it always
+## does is not, and he goes straight on.
+static func regard_of(entry: Dictionary) -> float:
+	var lesson = entry["lesson"]
+	if entry["times"] == 1 and entry["failures"] == 0:
+		var guessed: bool = lesson.effects.any(func(effect): return effect["occurred"] and effect["expected"] >= GOOD_GUESS)
+		return 0.5 if guessed else 1.0
+	if entry["new"]:
+		return 1.0
+	# Surprise wears off with a result that keeps coming.
+	return clampf((absf(lesson.surprise()) - SURPRISED_FROM) / (1.0 - SURPRISED_FROM), 0.0, 1.0) * entry["fresh"]
+
+
 static func seen_key(event: StringName, kind: StringName) -> String:
 	return "%s|%s" % [event, kind]
 
@@ -137,6 +165,8 @@ func took_up(record) -> void:
 	var key := "%s|%s" % [current.intention_id.sort_key(), current.bindings.stable_key()]
 	var entry = record.entry(record.winner.stable_key())
 	if entry != null and record.winner.stable_key() == key:
+		if _store.intent.of != key:
+			_store.regard = 0.0
 		_store.intent = {"of": key, "purpose": Purpose.of(entry.reasons)}
 
 
@@ -163,6 +193,7 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 			after.push_front({"kind": StringName(_rise["moment"]), "left": float(_rise["seconds"]), "subject": null})
 			_rise = {}
 		_store.give(after)
+		_store.regard = 0.0
 	elif (moved or noticed) and not _executor.is_acting():
 		_store.give(_moments_for(false))
 		if holds():
@@ -171,7 +202,7 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 
 
 ## Watching what is still going on, then what he feels about it, or one look at how
-## it ended.
+## it ended, as far as that showed him anything.
 func _moments_for(arrived: bool) -> Array:
 	var result: Array = []
 	if _store.watching != null:
@@ -195,10 +226,10 @@ func _moments_for(arrived: bool) -> Array:
 		share = SECOND_SHARE
 	if felt.is_empty():
 		var dreamy: float = 0.5 if _traits == null else _traits.dreaminess
-		result.append({
-			"kind": AttentionStore.LOOK_AROUND if arrived else AttentionStore.LOOK,
-			"left": (numbers.arrival_seconds * (0.6 + 0.8 * dreamy) if arrived else numbers.look_seconds) * urgent, "subject": null,
-		})
+		if arrived:
+			result.append({"kind": AttentionStore.LOOK_AROUND, "left": numbers.arrival_seconds * (0.6 + 0.8 * dreamy) * urgent, "subject": null})
+		elif numbers.look_seconds * _store.regard >= SHORTEST_LOOK:
+			result.append({"kind": AttentionStore.LOOK, "left": numbers.look_seconds * _store.regard * urgent, "subject": null})
 	return result.filter(func(one): return one.left > 0.0)
 
 

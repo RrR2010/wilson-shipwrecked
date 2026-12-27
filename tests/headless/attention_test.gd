@@ -15,6 +15,9 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
+const Lesson = preload("res://src/domain/cognition/lesson.gd")
+const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
+const HunchTable = preload("res://src/domain/cognition/hunch_table.gd")
 const Codec = preload("res://src/infrastructure/persistence/domain_value_codec.gd")
 const Sections = preload("res://src/infrastructure/persistence/simulation_owner_sections.gd")
 
@@ -27,6 +30,7 @@ func _run() -> void:
 	_a_happening_ends_by_itself()
 	_what_it_is_for()
 	_danger_ends_the_moment()
+	_only_what_is_new_earns_a_look()
 	_completed = true
 
 
@@ -141,3 +145,67 @@ func _danger_ends_the_moment() -> void:
 	expect(service.holds(), "it goes on")
 	expect_equal(service.settle([Gate.Trigger.THREAT], 0.5, [], false, false, false), [Gate.Trigger.THREAT], "danger is met at once")
 	expect(not service.holds(), "and the moment is over")
+
+
+## The entries ExperienceRecorder would give for one try of hitting a nut.
+func _try(ledger, act: StringName, outcome: StringName, gives: Array) -> Dictionary:
+	var kinds := {&"target": &"nut"}
+	var prior = ledger.entry(act, kinds)
+	var lesson := Lesson.new()
+	var times: int = 1 if prior == null else int(prior.outcomes.get(outcome, 0)) + 1
+	var failures: int = 0 if prior == null else prior.total() - int(prior.outcomes.get(outcome, 0))
+	var fresh: float = 1.0 if prior == null else prior.freshness()
+	var is_new: bool = ledger.record(act, kinds, outcome)
+	lesson.effects = ledger.teach(act, kinds, [HunchTable.BASE], {"gives": gives})
+	return {"lesson": lesson, "times": times, "failures": failures, "fresh": fresh, "new": is_new}
+
+
+func _only_what_is_new_earns_a_look() -> void:
+	var ledger := ExperienceLedger.new()
+	var looks: Array = []
+	for step in [[&"unbroken", []], [&"unbroken", []], [&"split", [&"edible"]], [&"split", [&"edible"]], [&"split", [&"edible"]]]:
+		looks.append(AttentionService.regard_of(_try(ledger, &"hit", step[0], step[1])) * 1.5 >= AttentionService.SHORTEST_LOOK)
+	expect_equal(looks, [true, false, true, false, false], "nothing, nothing again, it splits, it splits again")
+	expect_equal([AttentionService.regard_of(_try(ledger, &"shake", &"shaken", [])), AttentionService.regard_of(_try(ledger, &"shake", &"shaken", []))],
+			[1.0, 0.0], "shaken twice: only the first")
+	ledger.seed_hunch(&"crack", "gives:edible", HunchTable.BASE, 0.8, 0.3)
+	expect_equal(AttentionService.regard_of(_try(ledger, &"crack", &"split", [&"edible"])), 0.5, "what he had guessed well earns half")
+	for time in 6:
+		_try(ledger, &"open", &"opened", [&"edible"])
+	var known := _try(ledger, &"open", &"opened", [&"edible"])
+	expect_equal(AttentionService.regard_of(known), 0.0, "and what he knows, nothing")
+	known.fresh = 1.0
+	known.lesson.effects = [{"effect": "hurts", "expected": 0.1, "occurred": true, "surprise": 0.9}]
+	expect(absf(AttentionService.regard_of(known) - 0.8) < 0.001, "a known result that surprises him earns its share")
+	var store := AttentionStore.new()
+	var numbers := {"look_seconds": 1.5, "arrival_seconds": 2.0, "reaction_seconds": 3.0}
+	var calm = RefCounted.new()
+	var service = AttentionService.new(store, HappeningStore.new(), Paced.new(numbers), calm, BeliefStore.new(), Calm.new(), null, calm, Calm.new())
+	service.settle([], 0.5, [], true, false, false)
+	expect(not service.holds(), "with nothing new he goes straight on")
+	service.settle([], 0.5, [], true, true, false)
+	expect(store.moment().kind == AttentionStore.LOOK_AROUND, "where he arrives he still looks around")
+	store.drop_moments()
+	store.regard = 1.0
+	service.settle([], 0.5, [], true, false, false)
+	expect(store.moment().kind == AttentionStore.LOOK and store.regard == 0.0, "a look is given once")
+
+
+class Calm:
+	extends RefCounted
+	func active() -> Array:
+		return []
+	func need_ids() -> Array:
+		return []
+
+
+class Paced:
+	extends RefCounted
+	var attention
+	var movement = null
+	func _init(numbers) -> void:
+		attention = numbers
+	func need_set():
+		return self
+	func boredom_ids() -> Array:
+		return []

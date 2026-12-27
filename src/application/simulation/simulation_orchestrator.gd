@@ -402,6 +402,7 @@ func advance(step):
 		raw_triggers.append(ReconsiderationGate.Trigger.ACTION_INVALIDATION)
 	if _attention != null:
 		var ended: bool = busy_with != null and _activity_query.current_intention() == null
+		_attention.learned(recorded)
 		if ended:
 			_attention.activity_ended(busy_with)
 		raw_triggers = _attention.settle(raw_triggers, step.elapsed, raised_emotions, ended, ended and only_walking, noticed)

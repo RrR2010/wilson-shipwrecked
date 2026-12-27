@@ -35,6 +35,8 @@ var _seen: Dictionary = {}
 var watching = null
 ## What the activity under way is for: {of: its key, purpose}; see Purpose.
 var intent := {"of": "", "purpose": ""}
+## How much of a look at how it ends the activity under way has earned, 0 to 1.
+var regard := 0.0
 ## Seconds since he last just looked at the world.
 var leisure_age := 3600.0
 ## The spot he keeps to, or null without points, and the seconds he has kept to it.
@@ -169,7 +171,7 @@ func seen(what: String) -> int:
 func snapshot_entries() -> Dictionary:
 	return {
 		"moments": _moments.duplicate(true), "trail": _trail.duplicate(true), "tries": _tries.keys().map(func(what): return [what, _tries[what][0], _tries[what][1]]),
-		"seen": _seen.keys().map(func(what): return [what, _seen[what]]), "leisure_age": leisure_age,
+		"seen": _seen.keys().map(func(what): return [what, _seen[what]]), "leisure_age": leisure_age, "regard": regard,
 		"watching": watching, "intent": intent.duplicate(),
 		"stay_at": stay_at, "stay_seconds": stay_seconds, "place": place,
 		"met": _met.keys().map(func(what): return [what, _met[what]]),
@@ -188,6 +190,7 @@ func restore(entries: Dictionary) -> void:
 	for pair in entries.seen:
 		_seen[pair[0]] = pair[1]
 	leisure_age = entries.leisure_age
+	regard = entries.regard
 	watching = entries.watching
 	intent = entries.intent
 	stay_at = entries.stay_at
