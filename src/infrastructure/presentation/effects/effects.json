@@ -1,0 +1,9 @@
+{
+	"things": {
+		"spring": {"spout": [0.0, 0.345, 0.32], "pool": [0.0, 0.128, 0.2], "water": "#BFEAF2"}
+	},
+	"dust": {
+		"sand": "#E3CC97", "wet": "#C7AD7E", "trail": "#C9A878", "rock": "#B4B0A8", "cliff": "#B4B0A8",
+		"forest": "#96A06A", "grove": "#AEB574", "belt": "#BDB576", "sea": "#E4F6FA", "other": "#D2BE90"
+	}
+}
