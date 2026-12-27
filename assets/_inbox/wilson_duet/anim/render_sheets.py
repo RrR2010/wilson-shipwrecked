@@ -22,13 +22,19 @@ HERE: Path = Path(__file__).resolve().parent
 TILE, LABEL = (300, 340), 210
 # Camera azimuth per clip (0 = front, 90 = from his left side); gaits and ground poses read better from the side.
 AZIMUTH = {"walk": 62, "run": 70, "take": 50, "put": 50, "strike": 48, "kick": 66, "shake": 58, "look": 62,
-           "sit": 55, "lie": 66, "sleep": 66, "eat": 24, "drink": 30}
+           "sit": 55, "lie": 66, "sleep": 66, "eat": 24, "drink": 30, "stand_up": 55, "get_up": 58, "tumble": 55, "throw": 52,
+           "slam": 58, "touch": 52, "sniff": 55, "stand": 55, "get": 58}
 SHEETS = (("keyframes_1_locomotion", ("idle_neutral", "idle_happy", "idle_low", "walk_neutral", "walk_happy",
                                       "walk_low", "walk_carry", "run")),
           ("keyframes_2_actions", ("take", "put_down", "strike", "kick", "shake", "drink", "eat", "look_closer",
                                    "balance_on_head")),
           ("keyframes_3_ground_reactions", ("sit_down", "sit_idle", "lie_down", "sleep", "cheer", "frustrated",
-                                            "startled", "dizzy", "nauseous")))
+                                            "startled", "dizzy", "nauseous")),
+          ("keyframes_4_new_reactions", ("shrug", "shrug_b", "laugh_short", "laugh_long", "hit_head", "tumble",
+                                         "embarrassed", "relief")),
+          ("keyframes_5_new_actions", ("throw", "sniff", "touch", "slam", "dance", "stand_up", "get_up")),
+          ("keyframes_6_variations", ("idle_neutral_b", "idle_neutral_c", "sit_idle_b", "sit_idle_c", "look_closer_b",
+                                      "drink_b", "eat_b", "shake_b")))
 
 
 def show(rig: bpy.types.Object, name: str, at: float) -> None:
@@ -45,13 +51,15 @@ def tile(cam: bpy.types.Object, name: str, size: tuple[int, int], height: float 
     """Render the current pose from the clip's camera side."""
     azimuth = AZIMUTH.get(name.split("_")[0], 28)
     # Lying down stretches Wilson backwards, so the camera follows the body there.
-    back = 0.34 if name.startswith(("lie", "sleep")) else 0.0
+    back = 0.34 if name.startswith(("lie", "sleep", "get_up")) else 0.0
     pixels = review.shot(cam, azimuth, 14, V((0, back, 0.86)), height, size)
     return Image.fromarray((np.clip(pixels[::-1, :, :3], 0, 1) * 255).astype(np.uint8))
 
 
 def main() -> None:
-    """Render the three keyframe sheets and the GIF of the gaits."""
+    """Render the keyframe sheets, the GIF of the gaits and the GIF of the new gestures.
+
+    ``--only=a,b`` renders just the sheets whose name contains one of the given words."""
     rig, table, _, _ = anim.main()
     (HERE / "previews").mkdir(exist_ok=True)
     review.ROOT = HERE
@@ -59,7 +67,9 @@ def main() -> None:
     bpy.context.scene.eevee.taa_render_samples = 8
     review.ground()
     font, small = ImageFont.load_default(22), ImageFont.load_default(16)
-    for sheet_name, names in () if "--gif-only" in sys.argv else SHEETS:
+    only = [w for a in sys.argv if a.startswith("--only=") for w in a[7:].split(",")]
+    wanted = [s for s in SHEETS if not only or any(w in s[0] for w in only)]
+    for sheet_name, names in () if "--gif-only" in sys.argv else wanted:
         sheet = Image.new("RGB", (LABEL + 6 * TILE[0], len(names) * TILE[1]), (246, 237, 219))
         draw = ImageDraw.Draw(sheet)
         for row, name in enumerate(names):
@@ -73,6 +83,29 @@ def main() -> None:
             draw.text((12, y + 162), f"{seconds:.2f} s" + (", loop" if loops else ""), fill=(110, 90, 70), font=small)
             draw.line((0, y, sheet.width, y), fill=(200, 180, 150), width=2)
         sheet.save(HERE / "previews" / f"{sheet_name}.png", optimize=True)
+    if only:
+        return
+    # Real time preview of the gestures: a grid where every clip repeats on its own length.
+    picks = ("shrug", "laugh_short", "laugh_long", "hit_head", "tumble", "throw", "embarrassed", "relief",
+             "sniff", "touch", "slam", "dance", "stand_up", "get_up")
+    size, columns = (220, 260), 7
+    loops: dict[str, list[Image.Image]] = {}
+    for name in picks:
+        loops[name] = []
+        for i in range(0, round(table[name][0] * anim.FPS), 2):
+            show(rig.obj, name, i)
+            loops[name].append(tile(cam, name, size, 2.5))
+    grid = []
+    for i in range(round(7.0 * anim.FPS / 2)):
+        image = Image.new("RGB", (size[0] * columns, size[1] * ((len(picks) + columns - 1) // columns)), (246, 237, 219))
+        draw = ImageDraw.Draw(image)
+        for n, name in enumerate(picks):
+            x, y = size[0] * (n % columns), size[1] * (n // columns)
+            # Each clip holds its last frame for half a second before starting again.
+            image.paste(loops[name][min(i % (len(loops[name]) + 7), len(loops[name]) - 1)], (x, y))
+            draw.text((x + 8, y + 8), name, fill=(40, 25, 15), font=small)
+        grid.append(image.quantize(64, dither=Image.Dither.NONE))
+    grid[0].save(HERE / "previews" / "gestures.gif", save_all=True, append_images=grid[1:], duration=66, loop=0, optimize=True)
     # Motion preview: the three walks, the carry and the run side by side, two walk cycles, in place.
     gaits = ("walk_neutral", "walk_happy", "walk_low", "walk_carry", "run")
     takes = {}
@@ -83,7 +116,8 @@ def main() -> None:
             show(rig.obj, name, i)
             takes[name].append(tile(cam, name, (220, 300), 2.25))
     frames_out = []
-    for i in range(80):
+    # 48 frames close both cycles (walk 24, run 16), so the GIF loops without a hitch.
+    for i in range(48):
         image = Image.new("RGB", (220 * len(gaits), 300), (246, 237, 219))
         draw = ImageDraw.Draw(image)
         for c, name in enumerate(gaits):
