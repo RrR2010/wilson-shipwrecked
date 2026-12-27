@@ -18,7 +18,7 @@
 		"emotion:surprise": "Quer entender o que houve", "emotion:wonder": "Quer ver melhor", "emotion:serenity": "Está em paz", "emotion:pride": "Está orgulhoso"
 	},
 	"moments": {
-		"watch": "Esperando para ver", "look": "Vendo o que deu", "look_around": "Olhando em volta",
+		"watch": "Esperando para ver", "look": "Vendo o que deu", "look_around": "Olhando em volta", "get_up": "Levantando", "stand_up": "Levantando",
 		"surprise": "Levou um susto!", "wonder": "Descobriu uma coisa!", "serenity": "Em paz", "delight": "Que delícia!", "pride": "Todo orgulhoso!", "pain": "Ai!", "sickness": "Passando mal...", "embarrassment": "Caiu... ninguém viu, né?", "joy": "Comemorando!", "frustration": "Que frustração...",
 		"anger": "Com raiva!", "fear": "Com medo!", "sadness": "Triste", "longing": "Com saudade"
 	},
@@ -40,7 +40,8 @@
 		"thread:nearby": "já está por perto",
 		"window": "é agora ou nunca",
 		"effort": "dá trabalho",
-		"danger": "pode dar errado"
+		"danger": "pode dar errado",
+		"danger:exposure": "vai pegar o tempo ruim"
 	},
 	"acts": {
 		"rest": "Descansar", "take": "Pegar", "drink": "Beber", "eat": "Comer", "strike": "Golpear", "tap": "Bater de leve", "talk_to": "Conversar",
@@ -48,7 +49,7 @@
 		"drive_in": "Fincar", "spread": "Estender", "lash": "Amarrar", "set_out": "Arrumar", "raise": "Erguer", "fix": "Firmar", "lay_first": "Forrar",
 		"lay_over": "Cobrir", "knot_first": "Dar o primeiro nó", "knot_on": "Dar um nó", "set_down": "Pôr no chão", "set_in": "Encaixar", "hang_first": "Pendurar",
 		"hang_on": "Pendurar", "chase": "Correr atrás", "shout_at": "Gritar", "shout_at_sky": "Gritar para o céu", "dance_at": "Dançar", "look_closer": "Olhar de perto",
-		"gaze_at": "Contemplar", "snatch": "Roubar", "nibble": "Mordiscar", "haft": "Encabar", "chop": "Cortar", "sit": "Sentar", "put_down": "Largar", "stroll": "Passear", "look_at_sea": "Olhar o mar", "look_at_sky": "Olhar o céu", "admire": "Admirar",
+		"gaze_at": "Contemplar", "snatch": "Roubar", "nibble": "Mordiscar", "haft": "Encabar", "chop": "Cortar", "sit": "Sentar", "put_down": "Largar", "stroll": "Passear", "take_cover": "Abrigar-se", "look_at_sea": "Olhar o mar", "look_at_sky": "Olhar o céu", "admire": "Admirar",
 		"go_look": "Explorar", "search_place": "Procurar", "idle": "À toa", "keep_away": "Manter distância", "work_on": "Trabalhar"
 	},
 	"things": {

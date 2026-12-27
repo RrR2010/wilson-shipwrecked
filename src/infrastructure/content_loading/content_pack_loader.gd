@@ -48,6 +48,8 @@ const EmotionDefinition = preload("res://src/domain/content/emotion_definition.g
 const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
 const KnockDefinition = preload("res://src/domain/content/knock_definition.gd")
 const AttentionDefinition = preload("res://src/domain/content/attention_definition.gd")
+const BoredomDefinition = preload("res://src/domain/content/boredom_definition.gd")
+const MovementDefinition = preload("res://src/domain/content/movement_definition.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 const NeedExposureDefinition = preload("res://src/domain/content/need_exposure_definition.gd")
@@ -86,8 +88,8 @@ const SCHEMA_VERSION := 1
 const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
-	"actions", "actors", "assemblies", "attention", "composition", "dynamic_processes", "emotions",
-	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "knocks", "materials",
+	"actions", "actors", "assemblies", "attention", "boredom", "composition", "dynamic_processes", "emotions",
+	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "knocks", "materials", "movement",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
 	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
@@ -197,6 +199,16 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 		if problem != "":
 			return _shape_failure(problem)
 		registry.attention = AttentionDefinition.new(pack["attention"])
+	if pack.has("boredom"):
+		var problem: String = BoredomDefinition.problem(pack["boredom"])
+		if problem != "":
+			return _shape_failure(problem)
+		registry.boredom = BoredomDefinition.new(pack["boredom"])
+	if pack.has("movement"):
+		var problem: String = MovementDefinition.problem(pack["movement"])
+		if problem != "":
+			return _shape_failure(problem)
+		registry.movement = MovementDefinition.new(pack["movement"])
 	if pack.has("knocks"):
 		var problem: String = KnockDefinition.problem(pack["knocks"])
 		if problem != "":
@@ -1041,15 +1053,27 @@ func _load_exposures(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("exposures must be an Array")
 	for record in records:
 		if not (record is Dictionary) or not record.has_all(EXPOSURE_KEYS) \
-				or record.keys().any(func(key): return not EXPOSURE_KEYS.has(String(key)) and String(key) != "recover_per_second") \
+				or record.keys().any(func(key): return not EXPOSURE_KEYS.has(String(key)) and not ["recover_per_second", "cover"].has(String(key))) \
 				or (record.has("recover_per_second") and not _positive(record["recover_per_second"])) \
 				or not ["need", "condition", "unless_capability"].all(func(key): return _is_name(record[key])) \
 				or not _positive(record["per_second"]):
 			return _shape_failure("exposure requires need, condition, a positive per_second and unless_capability[, a positive recover_per_second]")
-		var result = registry.register_need_exposure_definition(NeedExposureDefinition.new(
+		var cover = record.get("cover", {})
+		if record.has("cover") and not (cover is Dictionary and cover.size() == 6
+				and ["property", "held_capability", "held_action"].all(func(key): return cover.has(key) and _is_name(cover[key]))
+				and ["metres", "urge", "held_share"].all(func(key): return cover.has(key) and _positive(cover[key]))
+				and float(cover["urge"]) <= 1.0 and float(cover["held_share"]) <= 1.0):
+			return _shape_failure("exposure cover requires property, metres, urge, held_capability, held_share and held_action")
+		var definition = NeedExposureDefinition.new(
 			StringName(record["need"]), StringName(record["condition"]), float(record["per_second"]),
 			StringName(record["unless_capability"]), float(record.get("recover_per_second", 0.0))
-		))
+		)
+		definition.cover = {} if cover.is_empty() else {
+			"property": StringName(cover["property"]), "metres": float(cover["metres"]), "urge": float(cover["urge"]),
+			"held_capability": StringName(cover["held_capability"]), "held_share": float(cover["held_share"]),
+			"held_action": StringName(cover["held_action"]),
+		}
+		var result = registry.register_need_exposure_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_exposures_loaded")
 

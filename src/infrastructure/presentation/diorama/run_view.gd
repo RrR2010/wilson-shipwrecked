@@ -57,6 +57,7 @@ static func of(run, before: Dictionary, committed: Array = []) -> Dictionary:
 		"moment": _moment(owners.attention.moment()),
 		"happenings": _happenings(owners.happenings.happenings()),
 		"needs": needs,
+		"hurried": composition.hurried,
 		"vitality": owners.wilson_body_state.vitality,
 		"thought": {} if thought == null else _placed(thought.to_record(), current, known),
 		"why": _why(composition.router.last_record, current, before.get("why", {})),

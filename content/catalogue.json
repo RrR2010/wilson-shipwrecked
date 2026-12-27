@@ -5,6 +5,7 @@
 		{"id": "satiety", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "toxicity", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "integrity", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "canopy", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "unsteadiness", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "colour", "family": "symbol"},
@@ -82,6 +83,8 @@
 	"composition": {"uses_core": true},
 	"hands": 2,
 	"knocks": {"event": "knocked", "chance": 0.3, "harm": 0.2, "most": 0.05, "light": 0.05},
+	"boredom": {"stay_metres": 6, "stay_seconds": 90, "stay_gain": 1.0, "continuity_loss": 0.8, "far_discount": 0.7, "untried": 0.3, "unvisited": 0.9, "new_place": 0.35, "new_thing": 0.03, "new_result": 0.2, "first_try": 0.2},
+	"movement": {"walk": 1.2, "run": 3.0, "hurried_fear": 0.3, "hurried_need": 0.65, "hurried_acts": ["chase"], "rises": {"rest": {"moment": "get_up", "seconds": 3.5}, "sit": {"moment": "stand_up", "seconds": 1.5}}},
 	"attention": {"look_seconds": 1.5, "reaction_seconds": 3.0, "arrival_seconds": 2.0, "line_of_thought": 0.3, "nearby_metres": 9, "leisure_worth": 0.25, "leisure_seconds": 75},
 	"materials": [
 		{"id": "fungus", "base_properties": {"hardness": 0.2, "colour": "green", "texture": "smooth"}, "perceivable": [{"property": "colour", "how": "look"}, {"property": "texture", "how": "handle"}]},
@@ -360,7 +363,7 @@
 		{"id": "worn_part_gives_way", "relation": "attached_to", "monitored_property": "integrity", "threshold": 0.5, "compare": "<="}
 	],
 	"exposures": [
-		{"need": "comfort", "condition": "rain", "per_second": 0.01, "recover_per_second": 0.003, "unless_capability": "covering"}
+		{"need": "comfort", "condition": "rain", "per_second": 0.01, "recover_per_second": 0.003, "unless_capability": "covering", "cover": {"property": "canopy", "metres": 5, "urge": 0.6, "held_capability": "covering", "held_share": 0.7, "held_action": "drape_on_head"}}
 	],
 	"actors": [
 		{"id": "gull_thief", "default_mode": "idle", "acts": [{"id": "gull_pecks_food", "resolution": "snatch_default", "wants": ["edible", "graspable"], "every": 45.0}]},

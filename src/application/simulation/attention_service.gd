@@ -43,6 +43,10 @@ var _executor
 var _emotions
 
 
+## The get-up owed by the activity that just ended, until this step's moments are given.
+var _rise: Dictionary = {}
+
+
 func _init(store, happenings, content, intentions, beliefs, drives, traits, executor, emotions) -> void:
 	assert(store != null and happenings != null and content != null, "AttentionService requires its owners and content")
 	assert(content.attention != null, "AttentionService requires the content's pace")
@@ -105,6 +109,8 @@ func activity_ended(intention) -> void:
 			kinds.append(kind)
 	var key := "%s|%s" % [intention.intention_id.sort_key(), intention.bindings.stable_key()]
 	var purpose: String = _store.intent.purpose if _store.intent.of == key else ""
+	if _content.movement != null:
+		_rise = _content.movement.rise_after(intention.intention_id.value)
 	_store.remember_done(intention.intention_id.value, subjects, kinds, purpose)
 	if purpose == Purpose.LEISURE:
 		_store.leisure_age = 0.0
@@ -138,7 +144,12 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 			return []
 		return triggers + [ReconsiderationGate.Trigger.ACTION_OR_INTENTION_COMPLETION] if over else []
 	if ended:
-		_store.give(_moments_for(arrived))
+		var after: Array = _moments_for(arrived)
+		# Having sat or lain down, he gets up before anything else.
+		if not _rise.is_empty():
+			after.push_front({"kind": StringName(_rise["moment"]), "left": float(_rise["seconds"]), "subject": null})
+			_rise = {}
+		_store.give(after)
 	elif (moved or noticed) and not _executor.is_acting():
 		_store.give(_moments_for(false))
 		if holds():

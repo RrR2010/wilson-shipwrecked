@@ -5,8 +5,6 @@ extends "res://src/application/simulation/motion_port.gd"
 ## otherwise a requested move arrives on the next tick.
 
 const STEP_SECONDS := preload("res://src/application/simulation/autonomy_composition.gd").STEP_SECONDS
-## Metres per second, the speed the living scene's motion adapter binds by default.
-const WALK_SPEED := 3.0
 
 ## WorldQuery, read only; null moves without points.
 var _world
@@ -59,7 +57,7 @@ func tick() -> void:
 		return
 	var destination = null if _point == null else _world.get_runtime_point(_target)
 	if destination != null:
-		_point = _point.move_toward(destination, WALK_SPEED * STEP_SECONDS)
+		_point = _point.move_toward(destination, speed * STEP_SECONDS)
 		if _point != destination:
 			return
 	_status = MotionStatus.ARRIVED

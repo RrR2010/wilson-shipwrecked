@@ -13,7 +13,6 @@
 		"run_speed": 3.0
 	},
 	"idle": {"neutral": "idle_neutral", "happy": "idle_happy", "low": "idle_low"},
-	"urgent": {"feelings": {"fear": 0.3}, "need": 0.8, "acts": ["chase"]},
 	"mood": {
 		"happy": {"joy": 1.0, "wonder": 0.8, "serenity": 0.6},
 		"low": {"sadness": 1.0, "longing": 1.0, "frustration": 0.8, "anger": 0.6, "fear": 0.6},
@@ -77,7 +76,9 @@
 		"pain": {"clip": "frustrated"},
 		"sickness": {"clip": "nauseous"},
 		"embarrassment": {"clip": "idle_low", "cycle": true},
-		"look": {"clip": "look_closer"}
+		"look": {"clip": "look_closer"},
+		"get_up": {"chain": ["lie_down", "sit_down"], "reverse": true},
+		"stand_up": {"clip": "sit_down", "reverse": true}
 	},
 	"events": {"felt_sick": {"clip": "nauseous", "mouth_o": 0.3}},
 	"poses": {

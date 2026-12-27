@@ -17,6 +17,9 @@ enum MotionStatus {
 	CANCELLED,
 }
 
+## Metres per second; the composition sets it where content says how fast he goes.
+var speed := 3.0
+
 func request_move(_actor_ref: RuntimeWorldRef, _target_ref: RuntimeWorldRef) -> bool:
 	push_error("MotionPort.request_move() is abstract")
 	return false

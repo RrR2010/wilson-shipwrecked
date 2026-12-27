@@ -62,6 +62,8 @@ var _thoughts
 ## AttentionService and HappeningService; null where nothing paces him.
 var _attention
 var _happenings
+## BoredomService, or null.
+var _boredom
 var _malformed_candidate_reported := false
 
 
@@ -106,7 +108,8 @@ func _init(
 	episodic_memory = null,
 	thoughts = null,
 	attention = null,
-	happenings = null
+	happenings = null,
+	boredom = null
 ) -> void:
 	assert(world_advance != null, "SimulationOrchestrator requires world advance service")
 	assert(action_execution != null, "SimulationOrchestrator requires action execution")
@@ -185,6 +188,7 @@ func _init(
 	_thoughts = thoughts
 	_attention = attention
 	_happenings = happenings
+	_boredom = boredom
 
 
 func advance(step):
@@ -357,6 +361,8 @@ func advance(step):
 	if _learning.has_method("advance"):
 		expectation_stale = bool(_learning.advance(step.elapsed))
 	trace.record_result(&"belief_expectation_stale", expectation_stale)
+	if _boredom != null:
+		trace.record_result(&"boredom_relief", _boredom.step(step.elapsed, perception_result, recorded))
 
 	if _decision_commit.has_method("advance_agenda"):
 		_decision_commit.advance_agenda(step.elapsed)

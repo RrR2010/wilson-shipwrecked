@@ -110,8 +110,9 @@ func _moods_and_hurry(figure) -> void:
 	_expect(cues.mood(calm).neutral == 1.0 and not cues.urgent(calm), "nothing felt is neutral and calm")
 	_expect(cues.mood(calm.merged({"affect": {"joy": 0.9}}, true)).happy == 1.0, "joy is happy")
 	_expect(cues.mood(calm.merged({"needs": {"stimulation": 0.95}}, true)).low > 0.8, "boredom bows him")
-	_expect(cues.urgent(calm.merged({"affect": {"fear": 0.6}}, true)), "a fright hurries him")
-	_expect(cues.urgent(calm.merged({"needs": {"thirst": 0.9}}, true)), "a strong need hurries him")
+	_expect(cues.urgent(calm.merged({"hurried": true}, true)), "he looks hurried when the simulation says so")
+	var rise: Dictionary = figure.cues.look["moments"]["get_up"]
+	_expect(Cues.clip_at(rise, figure.body.lengths, 0.0) == ["lie_down", figure.body.lengths["lie_down"]], "getting up starts where lying down ended")
 	for view in [calm, calm.merged({"affect": {"joy": 0.3, "sadness": 0.2}}, true)]:
 		var weights: Dictionary = cues.mood(view)
 		_expect(is_equal_approx(weights.neutral + weights.happy + weights.low, 1.0), "mood weights sum to 1")
@@ -130,7 +131,7 @@ func _feet_keep_to_the_ground_covered(figure) -> void:
 	var expected := roundi(30.0 / stride * 2.0)
 	_expect(absi(figure.footfalls - before - expected) <= 1, "footfalls follow the ground: %d for %d" % [figure.footfalls - before, expected])
 	_expect(figure.playing == "gait:walk", "calm, he walks")
-	var hurried := view.merged({"affect": {"fear": 0.8}}, true)
+	var hurried := view.merged({"affect": {"fear": 0.8}, "hurried": true}, true)
 	figure.cue(hurried, hurried, 0.0)
 	figure.show_as(&"stand", Vector2(0, 1), 3.0, 0.01)
 	_expect(figure.playing == "gait:run", "frightened, he runs")

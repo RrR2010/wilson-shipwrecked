@@ -4,9 +4,13 @@ extends SceneTree
 ## thing leads to the next, how far apart they are, what he carries, and whether he is
 ## well. Each line is one run; the last is their mean.
 ##   <godot> --headless --path . --script res://tools/experience_trace/measure_behaviour.gd -- \
-##     --pack=res://content/<pack>.json [--profile=explorer] [--seeds=3] [--first=1] [--seconds=600] [--list=1]
+##     --pack=res://content/<pack>.json [--profile=explorer] [--seeds=3] [--first=1] [--seconds=900] [--list=1]
 ## The ground is read from <pack>_ground.json beside the pack.
 ## `--list=1` also prints every activity with its times.
+## Boredom, places and exposure: boredom (mean, share above 0.8, mean per fifth of the
+## run), first visit of each place in seconds, share of activities never done before
+## with such things, share of the time in rain with nothing over him, discomfort,
+## share of the time walking, hunger and body.
 
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
 const ScenarioLayoutLoader = preload("res://src/infrastructure/content_loading/scenario_layout_loader.gd")
@@ -15,6 +19,9 @@ const GroundPlan = preload("res://src/infrastructure/spatial/ground_plan.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
+const Exposure = preload("res://src/application/simulation/need_exposure_service.gd")
+const MotionPort = preload("res://src/application/simulation/motion_port.gd")
+const Explore = preload("res://src/domain/cognition/explore_candidate_source.gd")
 
 ## Metres within which two activities are in one spot.
 const NEAR := 10.0
@@ -26,7 +33,7 @@ var _list := false
 
 
 func _init() -> void:
-	var options := {"pack": "", "profile": "", "seeds": "3", "first": "1", "seconds": "600", "list": "0"}
+	var options := {"pack": "", "profile": "", "seeds": "3", "first": "1", "seconds": "900", "list": "0"}
 	for argument in OS.get_cmdline_user_args():
 		var pair := argument.trim_prefix("--").split("=")
 		if pair.size() == 2:
@@ -76,6 +83,8 @@ func _measure(rig, seconds: float) -> Dictionary:
 	var happened := {}
 	var felt := {"was": {}}
 	var steps := int(seconds / ExperienceRig.STEP_SECONDS)
+	var lived := {"boredom": [0.0, 0.0, 0.0, 0.0, 0.0], "bored": 0, "first": {}, "walking": 0, "wet": 0, "comfort": 0.0, "hunger": 0.0, "near": 0}
+	var exposure = Exposure.new(rig.owners.environment, rig.owners.wilson_world_state, rig.runtime.world_query, rig.owners.entities, rig.content)
 	for index in steps:
 		var started := Time.get_ticks_usec()
 		var trace = rig.step()
@@ -102,6 +111,7 @@ func _measure(rig, seconds: float) -> Dictionary:
 		if rig.owners.drives.value(&"thirst") > 0.95 or rig.owners.drives.value(&"hunger") > 0.95:
 			parched += 1
 		weakest = minf(weakest, rig.owners.wilson_body_state.vitality)
+		_live(rig, lived, exposure, now, index * 5 / steps)
 	var pairs := {"thing": 0, "kind": 0, "why": 0, "near": 0, "any": 0, "apart": 0.0, "gap": 0.0, "instant": 0, "unrelated_far": 0}
 	var repeats := 0
 	var longest := 0
@@ -127,8 +137,13 @@ func _measure(rig, seconds: float) -> Dictionary:
 			print("%7.1f-%7.1f %-16s %-45s %-24s (%.0f, %.0f)" % [item.from, item.until, item.act,
 				", ".join(item.about.map(func(one): return String(one[0]))), item.why, item.at.x, item.at.y])
 	var acts := {}
+	var tried := {}
 	for item in done:
 		acts[item.act] = int(acts.get(item.act, 0)) + 1
+		var kinds: Array = item.about.map(func(one): return String(one[1]) if one[1] != "@" else String(one[0]))
+		kinds.sort()
+		tried["%s %s" % [item.act, kinds]] = true
+	var fifths: Array = lived.boredom.map(func(total): return "%.2f" % (total / (steps / 5.0)))
 	took.sort()
 	var of := maxf(1.0, done.size() - 1.0)
 	return {
@@ -137,8 +152,33 @@ func _measure(rig, seconds: float) -> Dictionary:
 		"at_once": pairs.instant / of, "held_mean": held_total / float(steps), "held_most": float(held_most), "idle": idle / float(steps),
 		"thirst_most": highest[&"thirst"], "hunger_most": highest[&"hunger"], "parched": parched / float(steps), "body_least": weakest,
 		"longest_repeat": float(longest), "ms": took.reduce(func(total, each): return total + each, 0.0) / took.size(),
-		"ms95": took[int(took.size() * 0.95)], "acts": acts, "happened": happened, "felt": felt.count,
+		"ms95": took[int(took.size() * 0.95)],
+		"boredom": lived.boredom.reduce(func(total, each): return total + each, 0.0) / steps, "bored": lived.bored / float(steps),
+		"new_share": tried.size() / maxf(1.0, done.size()), "places": float(lived.first.size()), "walking": lived.walking / float(steps),
+		"wet": lived.wet / float(steps), "discomfort": lived.comfort / steps, "hunger": lived.hunger / steps, "body_end": rig.owners.wilson_body_state.vitality,
+		"near_cave": lived.near / float(steps), "boredom_fifths": fifths, "first_visit": lived.first,
+		"acts": acts, "happened": happened, "felt": felt.count,
 	}
+
+
+## One step of what only a life shows: boredom, places, rain, walking.
+func _live(rig, lived: Dictionary, exposure, now: float, fifth: int) -> void:
+	var boredom := 0.0
+	for need_id in rig.content.need_set().boredom_ids():
+		boredom = maxf(boredom, rig.owners.drives.value(need_id))
+	lived.boredom[mini(fifth, 4)] += boredom
+	lived.bored += int(boredom > 0.8)
+	lived.comfort += rig.owners.drives.value(&"comfort")
+	lived.hunger += rig.owners.drives.value(&"hunger")
+	lived.walking += int(rig.motion.get_status(RuntimeWorldRef.wilson()) == MotionPort.MotionStatus.MOVING)
+	lived.wet += int(exposure.rates({}).get(&"comfort", 0.0) > 0.0)
+	var at = rig.owners.wilson_world_state.point
+	if at == null:
+		return
+	for definition in rig.content.place_definitions():
+		if definition.point != null and at.distance_to(definition.point) <= Explore.VISIT_RADIUS:
+			lived.first.get_or_add(String(definition.id.value), roundi(now))
+			lived.near += int(definition.id.value == &"cave_mouth")
 
 
 ## Events by name, those of others apart, and blows by who got them; and each emotion

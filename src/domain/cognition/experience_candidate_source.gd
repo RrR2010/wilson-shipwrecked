@@ -869,6 +869,9 @@ func _add_need_reasons(reasons: Array, action: StringName, known: Dictionary) ->
 		var need_pressure: float = _drives.pressure(need_id)
 		if need_pressure <= 0.0:
 			continue
+		# Bored, an act he never tried is worth trying for that alone.
+		if own == null and _content.boredom != null and boredom.has(need_id):
+			_add(reasons, Rules.Term.BOREDOM_RELIEF, need_pressure * _content.boredom.untried, &"novelty", need_id, {})
 		var effect := ExperienceLedger.FEELS + String(need_id)
 		var chance: float = known.chances.get(need_id, -1.0)
 		if chance < 0.0:

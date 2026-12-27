@@ -5,7 +5,8 @@ extends RefCounted
 ## data: {id, file, path, category, label, min, max, step}. Each lives at `path` in the
 ## loaded data of `file`; its default is what that file holds, and a change is written
 ## into the same loaded data, so that whoever reads it live needs no code. Those who
-## copy a value once give a hook for their file. Nothing of the simulation is here.
+## copy a value once give a hook for their file. A value of the simulation tuned here
+## changes how the run goes on from then.
 
 const DEFINITIONS := "res://content/tunables.json"
 const SAVED := "user://tuning.json"

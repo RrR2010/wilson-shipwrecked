@@ -36,6 +36,13 @@ var watching = null
 var intent := {"of": "", "purpose": ""}
 ## Seconds since he last just looked at the world.
 var leisure_age := 3600.0
+## The spot he keeps to, or null without points, and the seconds he has kept to it.
+var stay_at = null
+var stay_seconds := 0.0
+## The place he was last found in, by id name.
+var place := ""
+## "place|id" or "thing|kind" -> times met. Bounded by what content holds.
+var _met: Dictionary = {}
 
 
 func moment():
@@ -78,6 +85,26 @@ func advance(elapsed: float) -> void:
 		_tries[what][1] += elapsed
 		if _tries[what][1] >= TRY_SECONDS:
 			_tries.erase(what)
+
+
+## He is at `point`: the same spot while within `metres` of it.
+func stay(point, elapsed: float, metres: float) -> void:
+	if point != null and (stay_at == null or stay_at.distance_to(point) > metres):
+		stay_at = point
+		stay_seconds = 0.0
+	else:
+		stay_seconds = minf(3600.0, stay_seconds + elapsed)
+
+
+## How often he had met it before now; counts this time.
+func meet(what: String) -> int:
+	var before: int = _met.get(what, 0)
+	_met[what] = mini(before + 1, 1000)
+	return before
+
+
+func has_met(what: String) -> bool:
+	return _met.has(what)
 
 
 ## The latest first. Read-only use.
@@ -138,6 +165,8 @@ func snapshot_entries() -> Dictionary:
 		"moments": _moments.duplicate(true), "trail": _trail.duplicate(true), "tries": _tries.keys().map(func(what): return [what, _tries[what][0], _tries[what][1]]),
 		"seen": _seen.keys().map(func(what): return [what, _seen[what]]), "leisure_age": leisure_age,
 		"watching": watching, "intent": intent.duplicate(),
+		"stay_at": stay_at, "stay_seconds": stay_seconds, "place": place,
+		"met": _met.keys().map(func(what): return [what, _met[what]]),
 	}
 
 
@@ -155,3 +184,9 @@ func restore(entries: Dictionary) -> void:
 	leisure_age = entries.leisure_age
 	watching = entries.watching
 	intent = entries.intent
+	stay_at = entries.stay_at
+	stay_seconds = entries.stay_seconds
+	place = entries.place
+	_met = {}
+	for pair in entries.met:
+		_met[pair[0]] = pair[1]

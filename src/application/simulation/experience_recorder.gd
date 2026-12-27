@@ -79,8 +79,8 @@ func record(perception_result, outcome_execution_id: StringName, drive_result, e
 		var cut: Array = []
 		if drive_result != null and drive_result.ok and observed.execution_id == outcome_execution_id:
 			for applied in drive_result.value:
-				if applied["delta"] < 0.0:
-					relief[applied["drive_id"]] = -applied["delta"]
+				if applied["whole"] < 0.0:
+					relief[applied["drive_id"]] = -applied["whole"]
 					if applied["cut"]:
 						cut.append(applied["drive_id"])
 				else:

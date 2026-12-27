@@ -12,6 +12,10 @@ var per_second: float
 var unless_capability: StringName
 ## Fall per second while nothing exposes him to this need; 0 never falls.
 var recover_per_second: float
+## Empty, or how cover eases it: {property: a number on things that give cover,
+## metres: how near they cover, urge: how much the weather alone makes cover worth,
+## held_capability and held_share: a thing in hand, held_action: covering himself}.
+var cover: Dictionary = {}
 
 
 func _init(p_need_id: StringName, p_condition_id: StringName, p_per_second: float, p_unless_capability: StringName, p_recover_per_second: float = 0.0) -> void:

@@ -819,6 +819,23 @@ Contract: `DOMAIN_OPERATIONS.md` §15, `DOMAIN_MODEL.md` §7.
 
 A line of thought counts an act on a thing as `REPEATED` when it is anywhere in the activities he remembers, not only the last: eating and shaking in turn at one plant had each counted as new.
 
+## 11.21 Boredom, cover and pace (calibration starts)
+
+Content declares (`content/catalogue.json`, `boredom`, `exposures[].cover`, `movement`); content without a block keeps the earlier behaviour.
+
+| Value | Meaning |
+|---|---|
+| `stay_metres` 6, `stay_seconds` 90, `stay_gain` 1.0 | keeping to one spot this long, or to one kind of thing for the last activities, makes boredom rise twice as fast |
+| `continuity_loss` 0.8, `far_discount` 0.7 | at full boredom: share of the line of thought and of the walking effort lost |
+| `untried` 0.3, `unvisited` 0.9 | what an act never tried, and a place never seen, are worth to a fully bored mind |
+| `new_place` 0.35, `new_thing` 0.03, `new_result` 0.2, `first_try` 0.2 | relief of boredom by discovering; a place again gives less each time |
+| `cover.metres` 5, `urge` 0.6 | how near a thing with `canopy` covers; what rain alone makes cover worth |
+| `held_share` 0.7 | what a covering thing in his hand keeps off |
+| `walk` 1.5, `run` 3.0 | metres per second; he runs on fear 0.3, a bodily need of 0.65 or an act in `hurried_acts` |
+| `rises` | seconds he takes getting up after `rest` (3.5) and `sit` (1.5) |
+
+**Repeating loses its fun** is one rule, `Novelty.worth_left(times) = 1 / (1 + times)`: the relief of a repeated act, its expected worth and coming back to a place all use it. It is the place to swap in the measure of importance (`design-reviews/2026-12-26-long-term-fun-and-content.md` §4.1). The line of thought keeps its own `REPEATED`/`ENOUGH` shares (§11.19): they bound continuity, not relief.
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.

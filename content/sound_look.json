@@ -17,7 +17,7 @@
 		"rock": {"step": ["step_rock"], "hit": ["hit_sand"]},
 		"cliff": {"step": ["step_rock"], "hit": ["hit_sand"]}
 	},
-	"step": {"db": -10.0, "pitch": 0.08, "gap": 0.22},
+	"step": {"db": -15.0, "pitch": 0.08, "gap": 0.22},
 	"events": {
 		"ate": [{"groups": ["eat_crunch"]}, {"groups": ["voice_satisfied_short"], "voice": true, "delay": 1.0, "chance": 0.5}],
 		"nibbled": [{"groups": ["eat_crunch"], "db": -6.0}],
@@ -60,10 +60,10 @@
 		"sickness": {"groups": ["voice_disgust_short", "voice_frustrated_short"]},
 		"embarrassment": {"groups": ["voice_sad_short"]}
 	},
-	"weight": {"long_from": 0.75, "first_from": 0.55, "long_gap": 45.0},
+	"weight": {"long_from": 0.75, "first_from": 0.55, "long_gap": 30.0},
 	"remembered_db": -4.0,
 	"repeat_gap": 6.0,
-	"voice_gap": 7.0,
+	"voice_gap": 4.5,
 	"thinking_aloud": {"groups": ["voice_neutral_short", "voice_curious_short"], "chance": 0.5, "gap": 240.0},
 	"quiet": {
 		"moments": ["look", "look_around", "watch"],

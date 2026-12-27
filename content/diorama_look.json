@@ -44,8 +44,8 @@
 			"falls": true
 		}
 	},
-	"view": {"height": 17.0, "tilt": 38.0, "lens": 55.0},
-	"balloon": {"scale": 0.62},
+	"view": {"height": 10.0, "tilt": 30.0, "lens": 55.0},
+	"balloon": {"scale": 0.36},
 	"on_head": ["balance_on_head", "drape_on_head"],
 	"poses": {
 		"rest": "lie",

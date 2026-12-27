@@ -52,6 +52,8 @@ const NeedExposureService = preload("res://src/application/simulation/need_expos
 const SiteProjectProgressService = preload("res://src/domain/projects/site_project_progress_service.gd")
 const SmellPerceptionSource = preload("res://src/application/simulation/smell_perception_source.gd")
 const AreaSense = preload("res://src/domain/world/area_sense.gd")
+const BoredomService = preload("res://src/application/simulation/boredom_service.gd")
+const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 
 const STEP_SECONDS := 0.5
@@ -93,8 +95,12 @@ var ideas
 var router
 var recorder
 var executor
+## Whether he is running; the motion port's speed follows it.
+var hurried := false
 ## His needs over time, weather and shelter included.
 var needs
+## Staying and discovering; null in content that says nothing of boredom.
+var boredom = null
 var commit
 var emotions
 var appraisal
@@ -120,6 +126,7 @@ func _init(p_content, p_owners, p_runtime, p_motion, view = null, impact_rules: 
 	runtime = p_runtime
 	motion = p_motion
 	_wire(view, impact_rules)
+	_set_pace()
 
 
 ## One simulation step, with the host's physical observations since the last one.
@@ -134,7 +141,27 @@ func step(observations: Array = []):
 	orchestrator.advance(SimulationStepContext.new(
 		StringName("step_%d" % clock), STEP_SECONDS, clock * STEP_SECONDS, null, triggers, observations
 	))
+	_set_pace()
 	return _sink.last
+
+
+## He walks, or runs while something hurries him. Read from what a save holds, so
+## a restored run goes on at the same speed.
+func _set_pace() -> void:
+	if content.movement == null:
+		return
+	var affect := {}
+	for state in owners.emotions.active():
+		var name := String(state.emotion)
+		affect[name] = maxf(affect.get(name, 0.0), state.intensity())
+	var boredom_needs: Array = content.need_set().boredom_ids()
+	var need := 0.0
+	for need_id in owners.drives.need_ids():
+		if not boredom_needs.has(need_id):
+			need = maxf(need, owners.drives.value(need_id))
+	var current = owners.current_intention.current()
+	hurried = content.movement.hurried(affect, need, &"" if current == null else current.intention_id.value)
+	motion.speed = content.movement.run if hurried else content.movement.walk
 
 
 ## What a run carries from step to step and no owner holds: the step counter (it
@@ -155,12 +182,26 @@ func restore_session_state(state: Dictionary) -> void:
 	if located != null:
 		located.restore_memory_state(state["sight"])
 	motion.restore_state(state["motion"])
+	_set_pace()
 
 
 ## The one way new evidence revises what he believes.
 static func learning_for(beliefs, in_view = null) -> BeliefLearningCoordinator:
 	var learner = BeliefLearningService.new()
 	return BeliefLearningCoordinator.new(learner, beliefs, BeliefReconciliationService.new(learner), in_view)
+
+
+## Repeating loses its fun: what an act he has been doing lately still relieves of boredom.
+func _boredom_share(need_id: StringName, outcome) -> float:
+	if not content.need_set().boredom_ids().has(need_id):
+		return 1.0
+	var believed = BelievedWorld.of(owners.beliefs)
+	var kinds := {}
+	for role in outcome.bindings.role_names():
+		if role != &"actor":
+			kinds[role] = believed.kind_of(outcome.bindings.get_subject(role))
+	var entry = owners.experience.entry(outcome.action_id.value, kinds)
+	return 1.0 if entry == null else entry.freshness()
 
 
 static func _remembers_locations(p_content, p_owners) -> bool:
@@ -221,14 +262,19 @@ func _wire(view, impact_rules: Array) -> void:
 	ideas = decisions.ideas
 	project_source = decisions.project_source
 	explore = decisions.explore
-	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(), NeedExposureService.new(
+	var exposure = NeedExposureService.new(
 		owners.environment, owners.wilson_world_state, runtime.world_query, owners.entities, content
-	))
+	)
+	if content.boredom != null:
+		boredom = BoredomService.new(content.boredom, owners.attention, owners.drives, owners.beliefs,
+				runtime.world_query, content.need_set().boredom_ids(), exposure)
+		exposure = boredom
+	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(), exposure)
 	progress = SiteProjectProgressService.new(
 		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
 		owners.beliefs, decisions.hands, ideas
 	)
-	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random, decisions.hands)
+	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random, decisions.hands, decisions.cover)
 	emotions = owners.emotions
 	appraisal = EmotionAppraisalService.new(
 		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects,
@@ -294,11 +340,15 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.additional_candidate_sources = [source, explore]
 	if content.attention != null:
 		parts.additional_candidate_sources.append(decisions.leisure)
+	if decisions.cover_source != null:
+		parts.additional_candidate_sources.append(decisions.cover_source)
 	parts.passive_perception_source = passive
 	parts.selected_intention_executor = executor
 	parts.grounded_drive_consequence = GroundedDriveConsequenceService.new(
-		owners.drives, content.need_relief_definitions(), runtime.world_query
+		owners.drives, content.need_relief_definitions(), runtime.world_query,
+		Callable() if boredom == null else _boredom_share
 	)
+	parts.boredom = boredom
 	parts.experience_recorder = recorder
 	parts.body_weakening = weakening
 	parts.emotion_appraisal = appraisal
