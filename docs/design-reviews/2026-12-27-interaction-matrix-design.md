@@ -1,32 +1,21 @@
 Status: OPEN
 
-# Interaction matrix, exploratory learning and the "how did it end" look
+# Interaction matrix and the "how did it end" look
 
-> Advisory design, docs only. Extends §3.3 of `2026-12-27-needs-ambition-and-works-design.md` and takes it out of block B4b. Facts were read in `main` at `a382f46`. Numbers marked *start* are proposals, not simulated.
+> Advisory design, docs only. How he learns is in `2026-12-27-memory-v2-design.md`; the two are one system. Extends §3.3 of `2026-12-27-needs-ambition-and-works-design.md` and takes it out of block B4b. Facts were read in `main` at `a382f46`. Numbers marked *start* are proposals, not simulated.
 
 ## 0. Resumo em português
 
-São três partes de um sistema só: a **matriz** diz o que pode acontecer, o **olhar** mostra que ele reparou, e o **aprendizado** guarda o que ele concluiu.
+São três partes de um sistema só: a **matriz** diz o que pode acontecer, o **olhar** mostra que ele reparou, e a **memória** guarda o que ele concluiu. A memória tem documento próprio.
 
 **Exemplos**
 
 - **Bater no coco.** Na 1ª vez ele olha, mesmo sem quebrar. Na 2ª, com o mesmo resultado, não olha. Quando quebra, olha de novo e aprende: "bater abre".
 - **Chacoalhar o coco duas vezes.** Pode chacoalhar de novo, mas sem olhar.
 - **Sentar no coco.** Parece banco, ele senta com confiança, o coco rola e ele cai. Na próxima vez já desconfia.
-- **Quer água de coco.** Já funciona hoje em um passo: com sede e sabendo que bater abre, ele busca a pedra e bate. Falta valer também para peças de obra e aparecer melhor no balão.
-- **O "ué".** Ele viu cair coco duas vezes e tem certeza. Chacoalha, nada cai, e ele abre as mãos: "ué?". A certeza vira dúvida.
-- **Desfazer a dúvida.** Depois ele nota que o maduro cai e o verde não. A dúvida vira uma certeza melhor: "maduro cai".
-
-**Como a confiança anda**
-
-| O que ele viu | Estado | Confiança |
-|---|---|---|
-| 1 vez | palpite | cerca de 65% |
-| 2 vezes, sempre igual | certeza | 95% |
-| depois falhou uma vez | dúvida | cerca de 59% |
-| achou a condição que explica | certeza com condição | volta a 95% |
-
-Uso 95%, e não 100%, para que um fato novo sempre possa mudar a ideia dele.
+- **Quer água de coco.** Com sede e sabendo que bater abre, ele já busca a pedra e bate. A sequência inteira, da palmeira ao gole, está no documento de memória.
+- **O "ué".** Ele já viu cair coco e conta com isso. Chacoalha, nada cai, e ele abre as mãos: "ué?". A memória perde peso.
+- **Entender o porquê.** Depois ele nota que o maduro cai e o verde não. A memória ganha um ramo: "verde, quase nunca".
 
 **O que descobri**
 
@@ -38,13 +27,11 @@ Uso 95%, e não 100%, para que um fato novo sempre possa mudar a ideia dele.
 
 | # | Pergunta | Recomendo |
 |---|---|---|
-| 1 | Certeza de 95% ou 100%? | 95% |
-| 2 | Coco maduro cai mais fácil que o verde? Hoje a chance é igual, então não haveria condição a descobrir. | Sim, com cuidado para não faltar comida |
-| 3 | A árvore de aprendizado bloqueia ações? | Não. É só um retrato do que ele sabe |
-| 4 | Gesto do "ué" | Pedir ao Duet; até lá, balão, som e rosto |
-| 5 | Planos longos (machadinha, cortar, abrir, beber)? | Um passo por vez, sem planejador |
+| 1 | Coco maduro cai mais fácil que o verde? Hoje a chance é igual, então não haveria condição a descobrir. | Sim, com cuidado para não faltar comida |
+| 2 | A árvore de aprendizado bloqueia ações? | Não. É só um retrato do que ele sabe |
+| 3 | Gesto do "ué" | Pedir ao Duet; até lá, balão, som e rosto |
 
-**Entrega:** um bloco, um implementador, um PR, logo depois da A2 e antes da A3 e da contemplação.
+**Entrega:** um bloco, um implementador, um PR, logo depois da A2. Em seguida vêm a memória nova (dois PRs), a A3 e a contemplação.
 
 ## 1. What exists and what is missing
 
@@ -53,10 +40,10 @@ Uso 95%, e não 100%, para que um fato novo sempre possa mudar a ideia dele.
 | Consequences by trait | 28 rules, 15 stimuli, 21 effects over form, material and state | few acts send a stimulus |
 | Acts | 42 + `sit`; requirements are capabilities | a requirement is both "looks fit" and "works", so an act can hardly fail |
 | Failure | `strike`, `balance_on_head`, `drink`, `eat`, `haft`, `chop` | every other act has one outcome |
-| Case memory | `ExperienceLedger`: outcomes and effects per act and kinds | no certainty or doubt |
+| Case memory | `ExperienceLedger`: outcomes and effects per act and kinds | no fading and no conditions: memory v2 |
 | Hunches | `HunchTable`: weights per perceived feature, not per object; count as one try | none for reading the state of what hangs |
 | Expectation | `Lesson.effects` holds expected, occurred and surprise | negative surprise changes liking but shows nothing |
-| Chained want | `OneStepConsequence`; `consequence_activity_test` passes | §6 |
+| Chained want | `OneStepConsequence`; `consequence_activity_test` passes | longer chains and preference: memory v2 |
 | Reports | `capability_interaction_report.gd` and its CLI | no act x thing view |
 
 Counted with a throwaway script over `first_island.json` (65 things, 32 acts with a target; the thing's own requirements only, states and tools ignored): distinct answers by trait are 13 for `balance_on_head`, 6 for `kick`, 5 for `strike`, 2 for `shake`, and 1 for the other 28. Fifteen acts have neither a World effect nor a stimulus: `admire`, `dance_at`, `drape_on_head`, `drive_in`, `gaze_at`, `lash`, `lick`, `look_closer`, `look_into`, `set_out`, `shout_at`, `sit`, `spread`, `talk_to`, `tap`. Some are rightly quiet; the tool must let content say so.
@@ -115,7 +102,7 @@ Danger or an urgent body need cuts it. He guesses from hunches; with none, the b
 
 ### 3.1 The "huh?"
 
-**When:** an effect expected at 0.60 or more does not come. Its strength is the size of the surprise times freshness, so a repeated miss fades, and doubt lowers the expectation anyway.
+**When:** an effect expected at 0.60 or more does not come. Its strength is the size of the surprise times freshness, so a repeated miss fades, and each miss lowers the expectation anyway. This block uses the expected chance of today's ledger; memory v2 replaces the number, not the rule.
 
 | Part | Exists | Missing |
 |---|---|---|
@@ -152,89 +139,46 @@ The ledger already returns "this outcome is new" and the lesson carries the surp
 | breaks again | no, or a short one if he did not expect it |
 | shaken twice | the first time only |
 
-## 5. Learning: hunch, certainty, doubt
+## 5. Learning sits on memory v2
 
-### 5.1 Levels
+**Owner of the rules: `2026-12-27-memory-v2-design.md`.** Learning is a memory with a weight that rises, falls and fades; a strong contradiction with a visible difference makes a branch. There are no stored or derived labels of certainty and doubt.
 
-Derived from counts the ledger already has, per act, kinds and effect. Never stored.
+What each side gives the other:
 
-| Level | Condition | Chance used |
-|---|---|---|
-| unknown | no try, no hunch | 0 |
-| guess | only a hunch from features | the hunch |
-| **hunch** | came once in one fair test | today's formula: 0.65 |
-| **certain** | came in every fair test, two or more | at least 0.95 |
-| **doubt** | came in some tests, not all | today's formula |
+| Matrix gives memory | Memory gives matrix |
+|---|---|
+| more different results, each with a visible cause | the expected chance, for the "huh?" and the look |
+| the visible features of what took part | whether this act is new to him |
+| outcomes that can fail | what he wants to try next |
 
-Today's formula is `(hunch + times it came) / (1 + fair tests)`. By hand, from no prior hunch, learning rate 0.30:
+**A condition must be true in the World.** Today `let_fall` uses a flat share of 0.8, whatever the ripeness, so there is nothing to discover. Proposal, built with memory v2: the share may depend on a state band, as data. *Start:* green 0.4, turning 0.9, dry 1.0. This cuts early food, so check hunger before keeping it.
 
-| Seen | Formula | With levels |
-|---|---|---|
-| came | 0.65 | 0.65 |
-| came, came | 0.84 | **0.95** |
-| came, came, missed | 0.59 | 0.59 |
-| came, came, missed, came | 0.71 | 0.71 |
-
-So the operator's curve is almost there; only the certainty step is new.
-
-- **Contradiction always wins.** Certainty is a reading of the counts, so one fair miss ends it at once. It never reaches 1.0.
-- A long record bends less: 20 hits and one miss still give about 0.94. That is "almost always", not a crisis.
-- **Wrong beliefs stay possible.** Two lucky results make him certain of something false.
-- **Fair tests only**, as today: shaking a palm with nothing hanging teaches nothing.
-- Starting knowledge stays a hunch. He begins with 0.9 for "shaking brings things down", so the first miss already earns a "huh?".
-
-### 5.2 Resolving a doubt
-
-He looks for the visible condition that separates the hits from the misses.
-
-- The features already compete inside `HunchTable`, so "ripe" can gain weight and "green" lose it. But the counts are per kind and ignore state, so after a few tries they drown that signal.
-- **Addition:** for an effect in doubt, the entry also counts results per visible state (`ripe`, `wet`, `full`). At most four per effect, least used goes first.
-- When one state has two or more tests, all equal, the level is read **for that state**: certain with ripe, doubt with green.
-- This also needs the state of **what hangs** as a feature. Today only the features of the palm count.
-- Curiosity: a doubt with an untested visible state adds a small bonus to trying it. That is the experiment "and this one, which is dry?".
-- When a condition settles, he gets one "aha": the existing `idea` icon and a look.
-
-**The condition must be true in the World.** Today `let_fall` uses a flat share of 0.8, whatever the ripeness, so there is nothing to discover. Proposal: the share may depend on a state band, as data. *Start:* green 0.4, turning 0.9, dry 1.0. This cuts early food, so check hunger before keeping it.
-
-### 5.3 The learning tree
-
-What he knows already forms a graph; it only needs to be drawn:
+**The learning tree** is a drawing of what he knows, never a gate:
 
 ```text
-thirst <- drink <- "drinkable" <- strike (coconut + something hard)   [certain]
-                               <- strike (round, brittle thing)       [guess]
-hunger <- eat   <- "edible"    <- shake (palm), when ripe             [certain, with condition]
+thirst <- drink <- "drinkable" <- strike (coconut + something hard)   0.89
+                               <- strike (round, brittle thing)       hunch only
+hunger <- eat   <- "edible"    <- shake (palm)                        0.80
+                                    when green                        0.35
 ```
 
-- Nodes: needs, goal parts, capabilities. Edges: an act and what it was done with, with its level.
-- **It is a projection of ledger and hunches.** Nothing is unlocked, nothing is forbidden, no points. He may try an act he knows nothing about.
-- Two views: what the World allows (from content) and what he believes (from a save). A wrong belief shows as an edge the World does not have.
+Nodes are needs, work parts and capabilities; edges are an act and what it was done with. Nothing is unlocked and nothing is forbidden. Two views: what the World allows (from content) and what he believes (from a save). A wrong belief shows as an edge the World does not have.
 
 ## 6. Chained want
 
-**It works today for one step.** For each act, `chance that it gives X x value of X for a pressing need x 0.8`. With thirst and the learned hunch, `strike` on the coconut wins, fetching the stone included. Two special cases also exist: making a tool he has used, and bringing down what hangs.
-
-| Missing | In this block |
-|---|---|
-| Only bodily needs pull | yes: the same term for a **missing part of an open work**, valued by the work's `GOAL` pull (A2) |
-| The balloon shows thirst and the coconut, not that he is after the water | yes: show what it gives, already in the reason's detail |
-| Unsure means rarely tried | yes: levels feed the chance |
-| The want can be lost between steps | only through the existing open want; no new memory |
-| Two productions in a row (chop, then open, then drink) | **no**. He decides again after each act; each step pulls the next once its result is in view |
-
-The limit stays: **three fetches and one act**. No planner. If lives show him stuck between known steps, a second discounted link limited to *certain* edges is the next thing to consider.
+One step works today, fetching the stone included, and shaking a palm for a coconut already counts what the coconut would give. This block changes nothing here except that the balloon shows what the act is for, already in the reason's detail. Longer chains, preference and a work's missing part belong to memory v2 (§5 there). The limit of three fetches and one act stays.
 
 ## 7. The tool
 
 `tools/content/interaction_matrix.gd`, run without a window:
 
 ```text
-godot --headless --path . --script tools/content/interaction_matrix.gd -- --pack=<json> --out=<file.html> [--save=<file>] [--strict]
+godot --headless --path . --script tools/content/interaction_matrix.gd -- --pack=<json> --out=<file.html> [--strict]
 ```
 
 - One domain class, `InteractionMatrixReport`, builds the data. The tool writes it as JSON and as one self-contained HTML page. The in-game view, later, with the object inspector, reads the same class.
 - **It asks the real code** (requirements, outcomes, composition rules), never a copy of them. The throwaway page being made now may lend its layout only.
-- Page: acts by things; filter by family, trait and gap; a cell opens into looks fit, works, outcomes, rules that answer, what it can teach. Second tab: the learning tree. With `--save`, both are coloured by what he believes.
+- Page: acts by things; filter by family, trait and gap; a cell opens into looks fit, works, outcomes, rules that answer, what it can teach. The learning tree tab and `--save`, which colours both by what he believes, come with memory v2.
 - States are sampled by band, at most one changed at a time from the initial one. Odds are shown, not rolled.
 - The page is never committed. GitHub builds it on each merge and keeps it as an artifact.
 
@@ -267,27 +211,25 @@ Counts live in a baseline file that may only shrink, like the architecture guard
 ## 8. Authority, restore, canon
 
 - World decides outcomes; the ledger only learns from what he perceived. The matrix and the tree are projections and are never read by the decision.
-- Saved: results per visible state in the ledger entry, and the expectation of an attempt under way. That needs one snapshot version. Levels, tree and matrix are rebuilt.
+- Saved: only the expectation of an attempt under way. That needs one snapshot version. Tree and matrix are rebuilt.
 - Engine independent; the HTML writer stays in `tools/`.
-- When built, update `DOMAIN_MODEL.md` §15 (levels, state counts), `DOMAIN_OPERATIONS.md` §13 (looks fit, goal parts) and §15 (`load`, share by state), `GUARDS_AND_CALIBRATION.md` §11.7 and the attention limits.
+- When built, update `DOMAIN_OPERATIONS.md` §13 (looks fit) and §15 (`load`), and the attention limits in `GUARDS_AND_CALIBRATION.md` §11.19.
 
 ## 9. Delivery
 
-**Block A2b, one implementer, one PR, after A2 (#260) merges.** In this order, so that the end can be cut:
+**Block A2b, one implementer, one PR, after A2 (#260, merged).** In this order, so that the end can be cut:
 
 | Commit | Contents | Focused test |
 |---|---|---|
-| 1 | look rule, `confusion` moment, face, fallback | the table of §4; a miss at 0.95 shows it, a miss at 0.3 does not |
-| 2 | levels and expectation kept with the attempt | the table of §5.1; one miss ends a certainty; restore mid-act |
-| 3 | report, page, gap baseline | a new thing by data only gets its row; one bad fixture per flag |
-| 4 | `family`, `looks_fit`, `load`, failure outcomes | round thing throws him, flat one holds; an unfit-looking thing is never offered |
-| 5 | goal-part motive, first encounter | a missing part makes him strike; an urgent need cuts the encounter |
-| 6 | state counts, share by state, learning tree tab | ripe and green separate; an old certainty can still fall |
+| 1 | look rule, `confusion` moment, face, fallback; expectation kept with the attempt | the table of §4; a miss expected at 0.9 shows it, one at 0.3 does not; restore mid-act |
+| 2 | report, page, gap baseline | a new thing by data only gets its row; one bad fixture per flag |
+| 3 | `family`, `looks_fit`, `load`, failure outcomes | round thing throws him, flat one holds; an unfit-looking thing is never offered |
+| 4 | first encounter | an urgent need cuts it; a familiar thing never triggers it |
 
-If time runs short, commit 6 becomes its own small PR. Commit 1 alone answers the current complaint.
+Commit 1 alone answers the current complaint. If time runs short, commit 4 can wait.
 
+- **Then memory v2**, in two PRs (§8 there), then A3 and contemplation.
 - **Leaves B4b:** all of §3.3 (trying, expectation, first encounter). **B4b keeps:** trials (§4.9), workmanship, wear, weather, their signs and lines. Trials then reuse expectation and `confusion`.
-- **Contemplation** comes after A3 and reuses the first encounter.
 - **Separate lane:** the `shrug` clip.
 
 ## 10. How to measure
@@ -300,15 +242,12 @@ If time runs short, commit 6 becomes its own small PR. Commit 1 alone answers th
 | Acts with more than one answer by trait | 4 of 32 | 12 or more |
 | Different mishaps in 15 minutes | not measured | 3 |
 | "Huh?" moments in 15 minutes | 0 | 1 to 3 |
-| Certain, doubtful and conditional effects at the end of a life | not measured | all three appear |
-| Hunger with ripeness affecting the fall | baseline of A2 | no worse by more than 0.05 |
+| Average hunger and thirst | baseline of A2 | no worse by more than 0.05 |
 
 Nine lives, same seeds before and after, plus 15 minutes watched by the operator.
 
 ## 11. Risks
 
 - **Empty time.** Removing the look frees about 7% of the run. If it becomes idling, the cause is lack of things to do; do not refill it with looks.
-- **Too many falls.** Failure needs a trait that causes it, and his own doubt lowers repeats.
-- **Certain too soon.** Two results may be few in noisy acts. The number is one constant.
-- **Overconfidence changes the balance.** 0.95 raises the pull of known acts, eating included. Compare commit 2 alone.
-- **Block size.** Commits 4 and 6 touch the World. The cut line is above.
+- **Too many falls.** Failure needs a trait that causes it, and his own memory lowers repeats.
+- **Block size.** Commit 3 touches the World and many acts. The cut line is above.
