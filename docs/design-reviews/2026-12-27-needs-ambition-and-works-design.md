@@ -219,13 +219,13 @@ Mood is at most **six marks**, held by a new `MoodStore`: `{cause (event, subjec
 
 ### 3.3 Trying, failing and first encounters
 
-One general rule, never a scene per object.
+One general rule, never a scene per object. Detailed in `2026-12-27-interaction-rules-design.md`, which moves this section from B4b to block A2b.
 
 - **Trying is not succeeding.** An act is offered when the thing *looks* fit for it, by what he perceives and believes. The World then decides by its real traits. A round coconut looks like a seat; it rolls.
 - **Expectation.** The chance he believed in is kept with the attempt. Surprise = the distance between it and the result, and it enters `zest`. A confident fall is therefore a bigger moment than a doubtful one, and an unexpected success a bigger joy.
 - **First encounter:** stop, look, guess, test, react. It uses the existing attention moments, hunches and `look_closer`. Its length follows how unlike known things it is: seconds for a variation, the full sequence for an anchor. Danger or an urgent body need cuts it short.
 - A failure teaches through the ordinary ledger; the same mishap soon fades by freshness.
-- No act that looks unfit is offered for the sake of a joke.
+- No act is inserted for the sake of a joke. Senseless tries may come from his own boredom, whim or wrong belief, and cost next to nothing.
 
 ## 4. Goals
 
@@ -787,15 +787,19 @@ If scripting ever comes, it adds *words* (a requirement, effect or function) beh
 
 ## 11. Delivery
 
-**Three waves, one implementer each. Waves A and C are one PR each, with one commit per block; wave B is three PRs, each from the merged main, and the operator watches between them.** Only the focused tests listed, plus the tests of what changed. The full suite runs on GitHub after each merge.
+**Three waves, one implementer each. Wave A is one PR per block, in the order of the table; wave C is one PR with one commit per block; wave B is three PRs, each from the merged main, and the operator watches between them.** Only the focused tests listed, plus the tests of what changed. The full suite runs on GitHub after each merge.
 
 | Wave / block | Contents | What the operator sees in 15 minutes | Focused tests |
 |---|---|---|---|
 | **A1. Day and meals** | day clock and light, sleep, rates, meals, bands in the decision | a proper meal, long free stretches, a night of sleep | band table (6 cases); long step equals short steps for the clock |
 | **A2. Goals that matter** | `GOAL` pull, the record keyed by requirement (only `part` yet), idea expiry, several per kind, joy at finishing, functions `rests` (bed) and `dries` (rack) | he starts and finishes a minor work | pull table (4.3); idea expires; second instance restores |
+| **A2b. Interaction rules** (own PR) | `2026-12-27-interaction-rules-design.md`: (the World part of `2026-12-27-interaction-experience-memory-engine-design.md`) the look rule, what occurs to him, acts in groups, rules by trait with an effect on Wilson and on the target, odd attempts and rare mishaps, first encounters, the tool that draws the matrix | he looks only at what is new, cuts his hand, falls off something round, and once in a while a coconut bursts | listed in §9 of that design |
+| **M1. Memory by features** (own PR) | `2026-12-27-memory-v2-design.md`: act and features linked to effects by one shared error, fading, emotion by surprise, the "huh?" | he blames the wrong thing, shows which, and later corrects it | listed in §9 of that design |
+| **M2. Wants and taste** (own PR) | same design: flavour, preference, value across known acts, the thread of a want, a work's missing part as an end | he shakes a palm, breaks the coconut and drinks, with the spring near | listed in §9 of that design |
 | **A3. Goal sheets** | the format of 10.2; requirements `part`, `visit`, `know`; effects `makes`, `serves`, `inspires`; templates; functions `marks`, `repels`, `fences`; validator; the six current works migrated and the pack converted by script; three new works, the hatchet and `see_it_all` by data only | three works that did not exist, and one goal with no parts | the validator over all content; one bad sheet per refusal group; a goal without parts opens, ends and restores |
+| **Contemplation** (own PR) | `2026-12-27-contemplation-design.md` | long pauses that show a mind at work | listed in §7 of that design |
 | **B4. Importance and mood** (PR a) | importance, freshness shared with boredom, marks, sadness, history of goals, effects `feels` and `remembers` | he celebrates little, grieves a loss, and it lasts | the seven cases; six-mark bound; restore |
-| **B4b. Trying, trials and first encounters** (PR a) | sections 3.3 and 4.9: `loose`, `wear`, `unfit`, `wet`, `weather`, `extras`, `practice`; their signs on screen; lines | three different mishaps, a work that passes or fails its first use, and he studies something new before touching it | an act that looks fit is offered and fails by the World; a sound work always holds; every failure names a cause seen before it; no line names what is absent |
+| **B4b. Trials** (PR a) | section 4.9, on the expectation of M1: `loose`, `wear`, `unfit`, `wet`, `weather`, `extras`, `practice`; their signs on screen; lines | a work that passes or fails its first use, for a cause seen before | a sound work always holds; every failure names a cause seen before it; no line names what is absent |
 | **B5. Stores and promises** (PR b) | `put_in`, `take_out`, room, requirements `stock` and `collect`, promises, taking apart, effect `changes`, losses, factors `exposed` and `animal` | after a hungry spell he fills a crate and something raids it | room refusal; a promise breaks only under urgency; raid chance by situation; three-day wait |
 | **B6. Ambition** (PR b) | themes, requirement `goal`, ambition sheets, hints, repair; all six meanings as data | drawings in the sand, then works that match them | life-cycle table; same seed, same ambition; restore |
 | **B-fire** (PR c) | section 5.1; `goes_out` | sparks, a campfire at dusk, something cooked or burnt | wet tinder never catches; fire never passes without an act; burning restores exactly |

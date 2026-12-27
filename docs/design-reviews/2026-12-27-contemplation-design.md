@@ -84,7 +84,7 @@ Nothing here teaches a World fact. Seeing has already taught him the colour; a c
 
 **Limits against noise and brooding:** the existing waits of recall (300 s a memory, 120 s a thing); one painful recall a pause; one goal idea every 600 s, as today; a rest of about 240 s between long pauses. A thought never leaves a mood mark and never feeds a theme, so thinking cannot feed itself.
 
-**First encounter** (3.3 of the needs design) uses the same parts: look is `notice`, guess is `connect`, test is the act on his mind. B4b then adds only the expectation and the length.
+**First encounter** (3.3 of the needs design) uses the same parts: look is `notice`, guess is `connect`, test is the act on his mind. Block A2b (`2026-12-27-interaction-rules-design.md`) builds the first encounter before this one; contemplation then enriches its look and its guess. Memory v2 (`2026-12-27-memory-v2-design.md`, before A3) brings "on his mind" and the learned lines that `recall` and `connect` read.
 
 ## 4. What the viewer sees
 
@@ -125,7 +125,7 @@ The service emits a `Thought` with ids only. A missing picture changes nothing i
 |---|---|---|
 | **A2** (under way) | familiar things stop triggering celebration | its own |
 | **Own PR after A3** | pause chain, `notice`, `recall`, `connect`, `dream` for goals, on his mind, balloon rows, statistics | no thought without its change; same seed, same chain, also after a restore in the middle; a familiar scene falls silent; a threat cuts it |
-| **B4, B4b** | mood weight; first encounters reuse the parts | with their blocks |
+| **B4** | mood weight | with its block |
 | **B6** | ambition born and hinted in a pause; the night dream | with its block |
 
 After A3 because `connect` and `dream` need idea expiry (A2) and requirements (A3); today one open idea blocks all others for life. If the operator wants it sooner, `notice` and `recall` can come alone after A2.
