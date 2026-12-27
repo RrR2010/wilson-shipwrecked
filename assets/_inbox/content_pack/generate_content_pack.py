@@ -77,7 +77,9 @@ checked by `tools/content_pack/check_import.gd`.
 - campfire, smudge_pit, signal_pyre have no flame until the engine adds one at ANCHOR_FIRE.
 - Origin: a lone pebble or clod a hair below the rest used to count as the whole ground contact, which left 12 GLBs up
   to 0.64 m off their middle. The generator is fixed (`common.origin_of`) and those GLBs had their node positions
-  moved without Blender, so their .blend files keep the old origin until the generator is run again.
+  moved without Blender and their .blend files were regenerated afterwards: in the .blend the shift is baked into the
+  `body` vertices, in those GLBs it is the `body` node position (same world geometry). nest_ladder sits on the 3 cm
+  threshold of `origin_of`: a fresh generator run moves it 3 cm.
 
 ## Choices
 
