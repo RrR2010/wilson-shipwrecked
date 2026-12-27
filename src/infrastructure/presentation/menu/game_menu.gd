@@ -21,6 +21,8 @@ const INK := Color("#2B2320")
 const PAPER := Color(1.0, 0.99, 0.96, 0.95)
 const ACCENT := Color("#EBC23C")
 const WIDTH := 380.0
+## A window lower than this (a phone held sideways) gets a tighter card.
+const LOW_WINDOW := 500.0
 ## One slider each: "" is the master volume, else the audio bus it turns.
 const CATEGORIES: Array[String] = ["", "World", "Voice", "Ambience"]
 
@@ -38,9 +40,11 @@ var _text: Dictionary = {}
 var _home: StringName = &"title"
 var _held_speed := 1.0
 var _shade := ColorRect.new()
+var _frame := MarginContainer.new()
 var _card := PanelContainer.new()
 var _open: Button
 var _mute_box: CheckButton
+var _low := false
 
 
 func _ready() -> void:
@@ -65,14 +69,11 @@ func _ready() -> void:
 	_shade.mouse_force_pass_scroll_events = false
 	_shade.theme = theme
 	layer.add_child(_shade)
-	var frame := MarginContainer.new()
-	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in ["left", "top", "right", "bottom"]:
-		frame.add_theme_constant_override("margin_" + side, 32)
-	_shade.add_child(frame)
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.add_child(_frame)
 	_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	frame.add_child(_card)
+	_frame.add_child(_card)
 	open_title()
 
 
@@ -116,15 +117,18 @@ func show_page(id: StringName) -> void:
 	_shade.visible = true
 	_open.visible = false
 	sliders.clear()
+	_low = get_viewport().get_visible_rect().size.y < LOW_WINDOW
+	for side in ["left", "top", "right", "bottom"]:
+		_frame.add_theme_constant_override("margin_" + side, 10 if _low else 32)
 	_card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if _home == &"title" else Control.SIZE_SHRINK_CENTER
 	for child in _card.get_children():
 		_card.remove_child(child)
 		child.queue_free()
 	var column := VBoxContainer.new()
 	column.custom_minimum_size.x = WIDTH
-	column.add_theme_constant_override(&"separation", 10)
+	column.add_theme_constant_override(&"separation", 5 if _low else 10)
 	_card.add_child(column)
-	_label(column, _text["menu"][String(id)], 28)
+	_label(column, _text["menu"][String(id)], 22 if _low else 28)
 	# 2. What each page holds.
 	match id:
 		&"title":
@@ -145,8 +149,9 @@ func show_page(id: StringName) -> void:
 			_button(column, "quit", get_tree().quit)
 	else:
 		_button(column, "back", show_page.bind(_home))
-	# 4. The keyboard starts on the first button.
-	_focus.call_deferred(column.find_children("*", "Button", true, false)[0])
+	# 4. The keyboard starts on the first control.
+	var reachable := column.find_children("*", "Control", true, false).filter(func(control): return control.focus_mode == Control.FOCUS_ALL)
+	_focus.call_deferred(reachable[0])
 
 
 ## The volume of a category of CATEGORIES, 0 to 1.
@@ -191,10 +196,10 @@ func _shortcut_input(event: InputEvent) -> void:
 		show_page(_home)
 
 
-## Deferred: another page may have replaced this button by then.
-func _focus(button) -> void:
-	if is_instance_valid(button) and button.is_visible_in_tree():
-		button.grab_focus()
+## Deferred: another page may have replaced this control by then.
+func _focus(control) -> void:
+	if is_instance_valid(control) and control.is_visible_in_tree():
+		control.grab_focus()
 
 
 ## Stops time and the camera's keys, keeping the speed to return to.
@@ -220,7 +225,7 @@ func _fill_settings(column: VBoxContainer) -> void:
 		var slider := HSlider.new()
 		slider.max_value = 100.0
 		slider.step = 5.0
-		slider.custom_minimum_size = Vector2(160, 36)
+		slider.custom_minimum_size = Vector2(160, 30 if _low else 36)
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		slider.set_value_no_signal(volume_of(category) * 100.0)
@@ -243,7 +248,7 @@ func _fill_controls(column: VBoxContainer) -> void:
 	# A list that scrolls in a low window: per group, keys beside what they do.
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(560, clampf(get_viewport().get_visible_rect().size.y - 240.0, 160.0, 420.0))
+	scroll.custom_minimum_size = Vector2(560, clampf(get_viewport().get_visible_rect().size.y - 240.0, 180.0, 420.0))
 	column.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -270,7 +275,7 @@ func _label(into: Node, text: String, size: int) -> Label:
 func _button(into: Node, word: String, pressed: Callable) -> Button:
 	var button := Button.new()
 	button.text = _text["menu"][word]
-	button.custom_minimum_size = Vector2(88, 44)
+	button.custom_minimum_size = Vector2(88, 36 if _low else 44)
 	button.pressed.connect(pressed)
 	into.add_child(button)
 	return button
@@ -279,7 +284,7 @@ func _button(into: Node, word: String, pressed: Callable) -> Button:
 static func _theme() -> Theme:
 	var theme := Theme.new()
 	var paper := _box(PAPER, 14)
-	paper.set_content_margin_all(24)
+	paper.set_content_margin_all(16)
 	theme.set_stylebox(&"panel", &"PanelContainer", paper)
 	for state in [[&"normal", Color("#F1E9DA")], [&"hover", Color("#FFF6E0")], [&"pressed", ACCENT]]:
 		theme.set_stylebox(state[0], &"Button", _box(state[1], 8))
@@ -291,7 +296,28 @@ static func _theme() -> Theme:
 		theme.set_color(colour, &"Button", INK)
 		theme.set_color(colour, &"CheckButton", INK)
 	theme.set_color(&"font_color", &"Label", INK)
+	for part in [[&"slider", Color(INK, 0.15)], [&"grabber_area", ACCENT], [&"grabber_area_highlight", ACCENT]]:
+		var track := _box(part[1], 3)
+		track.set_content_margin_all(3)
+		theme.set_stylebox(part[0], &"HSlider", track)
+	for knob in [[&"grabber", INK], [&"grabber_highlight", Color("#B4573C")]]:
+		theme.set_icon(knob[0], &"HSlider", _dot(knob[1]))
 	return theme
+
+
+## A round knob of `colour`.
+static func _dot(colour: Color) -> GradientTexture2D:
+	var shades := Gradient.new()
+	shades.offsets = PackedFloat32Array([0.85, 1.0])
+	shades.colors = PackedColorArray([colour, Color(colour, 0.0)])
+	var dot := GradientTexture2D.new()
+	dot.gradient = shades
+	dot.width = 20
+	dot.height = 20
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(0.5, 0.0)
+	return dot
 
 
 static func _box(colour: Color, radius: int) -> StyleBoxFlat:
