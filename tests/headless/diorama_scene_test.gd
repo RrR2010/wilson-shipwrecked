@@ -103,7 +103,7 @@ func _the_camera_answers(scene) -> void:
 	_expect(_height_seen(eye) > scene.eye.everything.size.y * 0.8, "the wide view shows the whole map")
 	eye.follow()
 	eye.place_now()
-	_expect(eye.following and eye.distance() > 0.0 and eye.height == eye.HEIGHT, "one key brings it back")
+	_expect(eye.following and eye.distance() > 0.0 and eye.height == eye.home_height, "one key brings it back")
 
 
 ## Scenery the look file strews is fixed and only for the eye.
