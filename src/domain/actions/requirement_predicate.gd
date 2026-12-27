@@ -13,6 +13,7 @@ enum Kind {
 	PROPERTY_COMPARE,
 	HAS_RELATION,
 	QUANTITY_AT_LEAST,
+	HELD_IF,
 }
 
 enum CompareOp {
@@ -84,6 +85,15 @@ static func has_relation(p_subject_role: StringName, relation_type_id, p_object_
 	node.role_name = p_subject_role
 	node.other_role_name = p_object_role
 	node.semantic_id = relation_type_id
+	return node
+
+
+## What can be carried must be in the actor's hand; what cannot (it lacks the capability,
+## or is fixed into something) is acted on where it is. Children: [capability, held_by].
+static func held_if(p_role_name: StringName, capability_id, relation_type_id, p_object_role: StringName):
+	var node = new(Kind.HELD_IF)
+	node.role_name = p_role_name
+	node.children = [has_capability(p_role_name, capability_id), has_relation(p_role_name, relation_type_id, p_object_role)]
 	return node
 
 

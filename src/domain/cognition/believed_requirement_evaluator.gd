@@ -46,6 +46,11 @@ func evaluate(predicate, bindings, assumed: Dictionary = {}) -> int:
 			return any
 		RequirementPredicate.Kind.NOT:
 			return Truth.TRUE - evaluate(predicate.children[0], bindings, assumed)
+		RequirementPredicate.Kind.HELD_IF:
+			# Not known to be carried, or fixed into something: nothing to take first.
+			if evaluate(predicate.children[0], bindings) != Truth.TRUE or _believed.is_bound(bindings.get_subject(predicate.role_name)):
+				return Truth.TRUE
+			return evaluate(predicate.children[1], bindings, assumed)
 		RequirementPredicate.Kind.HAS_CAPABILITY:
 			return _boolean(bindings, predicate.role_name, predicate.semantic_id.value)
 		RequirementPredicate.Kind.PROPERTY_COMPARE:
