@@ -168,6 +168,7 @@ Conflicts are decisions to resolve, not silently overwrite. When accepted, updat
 4. Specify executable headless domain algorithms and tests.
 5. Run simulation validation and qualitative experience review at scale.
 6. Add spatial, temporal and sensory engine adapter fidelity incrementally.
-7. Conduct human playtests and calibrate experience assumptions.
-8. Integrate presentation and assets after behavioral contracts remain stable.
-9. Adopt accepted decisions into canonical documents in small, traceable changes.
+7. Profile actual runtime costs, define owner-level scheduling contracts and introduce adaptive fidelity incrementally.
+8. Conduct human playtests and calibrate experience assumptions.
+9. Integrate presentation and assets after behavioral contracts remain stable.
+10. Adopt accepted decisions into canonical documents in small, traceable changes.
