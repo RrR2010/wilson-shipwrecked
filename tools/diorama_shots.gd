@@ -68,7 +68,7 @@ func _take(options: Dictionary) -> void:
 ## One near picture of each kind of moment and purpose met until `--moments` seconds.
 func _moments(options: Dictionary) -> void:
 	var seen := {}
-	_scene.eye.lens = eye.LENS
+	_scene.eye.lens = _scene.eye.LENS
 	_scene.eye.height = 9.0
 	while _scene.view.seconds < float(options.moments):
 		_scene.step_now()
