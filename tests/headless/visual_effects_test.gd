@@ -4,7 +4,7 @@ extends SceneTree
 ## fall raises dust once, the fire goes out, and the particle budget holds.
 
 const Effects = preload("res://src/infrastructure/presentation/effects/diorama_effects.gd")
-const Campfire = preload("res://src/infrastructure/presentation/effects/campfire.tscn")
+const Fire = preload("res://src/infrastructure/presentation/effects/fire.tscn")
 const Things = preload("res://src/infrastructure/presentation/diorama/diorama_things.gd")
 const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look.gd")
 
@@ -50,7 +50,7 @@ func _a_fall_lands_once() -> void:
 
 
 func _fire_goes_out_and_budget_holds() -> void:
-	var fire := Campfire.instantiate()
+	var fire := Fire.instantiate()
 	var effects := Effects.new()
 	root.add_child(fire)
 	root.add_child(effects)

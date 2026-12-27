@@ -2,27 +2,32 @@ extends SceneTree
 
 ## Pictures of the effects inside the game: the spring, rain over it and over the
 ## camera's usual view, and the dust of a landing near him.
-##   <godot> --path . --script res://tools/effects_shots.gd -- --out=temp/vfx
-
-const SCENE := "res://scenes/first_island.tscn"
+##   <godot> --path . --script res://tools/effects_shots.gd -- --scene=<scene.tscn> --out=temp/vfx
+## `--thing=<id>` names the water to look at.
 
 
 func _initialize() -> void:
-	var out := "temp/vfx"
+	var options := {"scene": "", "out": "temp/vfx", "thing": "spring_1"}
 	for argument in OS.get_cmdline_user_args():
-		if argument.begins_with("--out="):
-			out = argument.trim_prefix("--out=")
-	_take(out)
+		var pair := argument.trim_prefix("--").split("=")
+		if pair.size() == 2:
+			options[pair[0]] = pair[1]
+	if DisplayServer.get_name() == "headless" or options.scene == "":
+		push_error("Needs a renderer and --scene")
+		quit(1)
+		return
+	_take(options)
 
 
-func _take(out: String) -> void:
+func _take(options: Dictionary) -> void:
+	var out: String = options.out
 	await process_frame
 	root.size = Vector2i(1280, 720)
-	var scene = load(SCENE).instantiate()
+	var scene = load(options.scene).instantiate()
 	root.add_child(scene)
 	scene.set_process(false)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
-	var spring: Vector2 = scene.view.things["spring_1"].at
+	var spring: Vector2 = scene.view.things[options.thing].at
 	var wilson: Vector2 = scene.view.at
 	# [name, looked at, metres of the picture's height, weather]
 	for shot in [["game_spring", spring, 4.0, &""], ["game_rain_spring", spring, 8.0, &"rain"],

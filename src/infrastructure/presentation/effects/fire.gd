@@ -5,7 +5,7 @@ extends Node3D
 ## shadows. 52 particles.
 ##
 ## Example:
-##   var fire := preload("res://src/infrastructure/presentation/effects/campfire.tscn").instantiate()
+##   var fire := preload("res://src/infrastructure/presentation/effects/fire.tscn").instantiate()
 ##   add_child(fire)
 ##   fire.set_lit(false)  # put it out; what is in the air fades by itself
 
