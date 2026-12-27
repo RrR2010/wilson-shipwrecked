@@ -1,5 +1,6 @@
 extends SceneTree
-## Foot slide measurement of Wilson's gaits, run inside a throwaway Godot project that imported the GLB.
+## Foot slide measurement of Wilson's clips, run inside a throwaway Godot project that imported the GLB.
+## Gaits are moved forward at their speed; every other clip is played in place, where a planted sole must not move.
 ##
 ## Setup and run (from an empty folder):
 ##   copy wilson_anim.glb and this file there, create an empty project.godot, then
@@ -48,6 +49,9 @@ func _run() -> void:
 	print("sole vertices: ", _soles.size())
 	for clip: String in SPEEDS:
 		_measure(clip, SPEEDS[clip])
+	for clip: String in names:
+		if not SPEEDS.has(clip) and clip != "RESET":
+			_measure(clip, 0.0)
 	quit()
 
 
@@ -93,7 +97,9 @@ func _skinned(vertex: Dictionary) -> Vector3:
 func _measure(clip: String, speed: float) -> void:
 	var length: float = _player.get_animation(clip).length
 	_player.play(clip)
-	var steps: int = roundi(length * 2.0 * RATE)
+	# Gaits run two cycles; a clip in place runs once, up to (not past) its last frame.
+	var cycles: float = 2.0 if speed > 0.0 else 1.0
+	var steps: int = roundi(length * cycles * RATE) - (0 if speed > 0.0 else 1)
 	var anchor: Array[Variant] = []
 	anchor.resize(_soles.size())
 	var previous: Array[Vector3] = []
@@ -130,7 +136,11 @@ func _measure(clip: String, speed: float) -> void:
 				falls[foot].append("%.3f" % fmod(time, length))
 			down[foot] = touching[foot]
 			samples_down[foot] += int(touching[foot])
-	var slide_speed: float = path / time_down
+	var slide_speed: float = path / maxf(time_down, 0.001)
+	if speed == 0.0:
+		print("PLACE %-16s len %.3f s | max drift L %.1f mm R %.1f mm | mean slide %.3f m/s | lowest sole %.1f mm" % [
+			clip, length, drift[0] * 1000.0, drift[1] * 1000.0, slide_speed, lowest * 1000.0])
+		return
 	print("SLIDE %-13s len %.3f s | max drift L %.1f mm R %.1f mm | mean slide %.3f m/s = %.1f %% of %.1f m/s | lowest sole %.1f mm | footfalls L [%s] R [%s] | on ground L %.0f %% R %.0f %%" % [
 		clip, length, drift[0] * 1000.0, drift[1] * 1000.0, slide_speed, 100.0 * slide_speed / speed, speed,
 		lowest * 1000.0, ", ".join(falls[0]), ", ".join(falls[1]),
