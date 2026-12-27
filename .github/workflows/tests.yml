@@ -4,7 +4,7 @@ name: tests
 # No secrets are used: the private audio repository is absent and the game is silent.
 on:
   push:
-    branches: [main]
+    branches: [main, tooling/faster-tests]  # temporary: first run, before the merge
   workflow_dispatch:
 
 permissions:
