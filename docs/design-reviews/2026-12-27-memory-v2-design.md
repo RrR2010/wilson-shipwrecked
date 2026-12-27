@@ -91,7 +91,7 @@ line   act (or occurrence) -> effect
            at              when it was last used
 ```
 
-- **Cues:** the act itself, kind, form, material, colour, size, states, traits of the tool, and, for unexplained occurrences, what he just did. Only what he perceives.
+- **Cues:** the act itself, kind, material, colour, shape in plain words (sharp, round, hollow, flat, thin), states, the tool's material, "how it looks" (the first guess), and, for unexplained occurrences, what he just did. Only what he perceives and what can be shown on screen: size and internal form names are not cues.
 - **Effects,** closed list: `feels:<need>`, `hurts`, `sickens`, `gives:<capability or kind>`, and `pleases` (signed: how good it was).
 - **Expectation** = sum of the weights of the cues present, held between 0 and 1.
 
@@ -190,6 +190,7 @@ liking        = the line "pleases", moving towards how good it really was
 | Kind of effect | Floor *start* | Result |
 |---|---|---|
 | pain, sickness, bad taste | 0.35 | still winces the tenth time, no longer shocked |
+| relief of a need | 0.50 | water in great thirst is good even when sure |
 | pleasure of taste and rest | 0.20 | a quiet smile |
 | discovery, breaking, falling things | 0 | fades to nothing |
 

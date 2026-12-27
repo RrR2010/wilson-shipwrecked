@@ -19,15 +19,23 @@ Status: OPEN
 
 | Situação | O que sente | Lembrança |
 |---|---|---|
-| Quebra um coco, tranquilo | surpresa boa 0,53, alegria 0,17 | perde metade da força em 5 dias |
-| Quebra um coco, com muita sede | **alegria 0,75**, alívio 0,39 | em 16 dias, e vira momento marcante |
-| Coco na cabeça, tudo em ordem | frustração 0,27, raiva 0,19, até ri um pouco | 8 dias |
-| Coco na cabeça, tudo ruim | **raiva 0,52**, medo 0,46, sem graça nenhuma | **17 dias**, e gosta menos da palmeira |
-| Coco passa raspando, de bom humor | **diversão 0,63** | 5 dias, sem rancor |
+| Quebra um coco, tranquilo | alegria 0,33, surpresa boa 0,20 | perde metade da força em 6 dias |
+| Quebra um coco, com muita sede | **alegria 0,77**, alívio 0,40 | em 15 dias, e vira momento marcante |
+| Coco na cabeça, tudo em ordem | frustração 0,27, raiva 0,19 | 8 dias |
+| Coco na cabeça, tudo ruim | **raiva 0,52**, medo 0,46 | **17 dias**, e gosta menos da palmeira |
+| Coco passa raspando, de bom humor | **diversão 0,60** | 5 dias, sem rancor |
 
 **O rancor não cresce sem fim.** Depois de 100 cocos na cabeça, no pior estado possível, o gosto para em -0,78, e a raiva de cada pancada cai, porque ele já espera.
 
-**Para os Haiku:** está pronto um script que recebe uma combinação e mostra efeitos, emoções, memória e gosto. Vai junto um guia de notas. Eles julgam **pares** (a mesma situação, mudando só um modificador) e não mexem nos números.
+**Os Haiku julgaram 385 casos e acharam defeitos reais.** O que muda na tela depois da correção:
+
+- Ele culpa "redondo", "afiado" ou "casca", e nunca mais um código interno.
+- Comer, beber e abrir coisas dão alegria, e não espanto. Espanto fica para o que é estranho.
+- Tentar, com sede, e não conseguir já frustra.
+- Mais fome faz sacudir a palmeira **mais**, e uma pancada não o faz desistir da única água.
+- Dançar ou chutar bola entediado dá mais alegria. No escuro, o trovão assusta mais.
+
+**Não mexi** no que os juízes pediram só por nota: diversão alta em todo caso, cogumelo menos perigoso, calor mudando a dor de um coco. O detalhe está na seção 8.
 
 **Decisões para você**
 
@@ -36,7 +44,7 @@ Status: OPEN
 | 1 | Estado dele nunca muda a física, só o cansaço, a habilidade e o escuro mudam a chance | Sim |
 | 2 | Rir de algo diminui o rancor? | Sim |
 | 3 | Fome extrema faz ideias ruins parecerem boas? | Sim, é o que o faz arriscar o cogumelo que já fez mal |
-| 4 | Rodar os Haiku antes de programar? | Sim: 6 lotes de uns 60 casos |
+| 4 | Repetir os Haiku depois da correção? | Só os lotes 1, 4 e 5: a nota nova é minha, e eu sou o autor |
 
 ## 1. The engine in one page
 
@@ -48,7 +56,7 @@ K = what he knows                                      memory
 0  offer      can(x, body, hands, skills)  and  occurs(looks, K, m)
               -> the existing weighted draw picks one
 1  world      facts   = Rules(x, physical part of m, keyed draw)
-2  expect     s_i     = |came_i - expected_i(K)| x gain_surprise(m)
+2  expect     s_i     = |came_i - expected_i| x gain_surprise(m)      expected = K, or what its look promises
 3  felt       G, B    = saturate( gain(m) x sum( size_i x relevance_i(m) x (floor_i + (1 - floor_i) x s_i) ) )
 4  emotion    e_j     = Table_j(G, B, pain, who did it, loss, goal, m)
 5  strength   M       = gain_memory(arousal, m)
@@ -80,12 +88,15 @@ Three filters, kept apart. The first is truth, the second is appearance, the thi
 
 ```text
 looks'  = looks ^ (1 - 0.5 x distress)               in need, less fitting things look possible
-hope    = sum( known result, or a guess x looks' when never tried ) x worth of it now
-occurs  = hope + 0.35 x curiosity x looks' + 0.25 x boredom x (1 - looks') + habit + taste
-          - 0.8 x expected harm x (1 - 0.6 x distress)
+hope    = sum( known result, or a guess x looks' ) x worth of it now
+occurs  = hope + 0.35 x curiosity x looks' x (1 - hope) + 0.25 x boredom x (1 - looks') + habit + taste
+          - (0.5 x expected pain or 0.8 x expected illness) x (1 - 0.7 x distress)
 ```
 
-- Curiosity and whim fade with distress. Eating and drinking are never whims.
+- Need narrows curiosity instead of killing it: what may serve the need keeps it, the rest fades. A better mood raises curiosity and whims, darkness lowers curiosity. Eating and drinking are never whims.
+- **A want adds to the need**, `1 - (1 - need) x (1 - 0.8)`, so more hunger always pulls more.
+- **Expected harm never rules out relief of a great need** (0.75 or more): such an act stays at 0.10 or more. One blow makes him hesitate, not die of thirst.
+- Tiredness puts him off by degrees, never at a hard cut. It also makes sitting attractive.
 - Acts at 0.05 or more, at most six per thing, go to today's decision. This stage makes candidates; **it does not decide**.
 - *What he knows* enters twice: techniques open acts (can), and lessons change hope and fear (occurs). An act with a known result needs no fitting look.
 - Failing "can" for lack of a tool is useful: it is what makes him want one (M2).
@@ -94,35 +105,38 @@ occurs  = hope + 0.35 x curiosity x looks' + 0.25 x boredom x (1 - looks') + hab
 
 | Moment | Comes to mind |
 |---|---|
-| Stone in hand, calm, never tried | strike 0.28, slam 0.26, tap 0.23, kick 0.22, throw 0.20: all curiosity |
-| Very thirsty, knows it opens | **strike 0.77**, slam 0.32, tap 0.18 |
-| Very thirsty, empty hands | slam 0.32, tap 0.18; strike impossible: nothing in hand |
-| Ship bell, bored | throw, balance, kick, shake, sit, all near 0.19: whims |
+| Stone in hand, calm, never tried | strike 0.27, slam 0.25, tap 0.23, kick 0.22, throw 0.20: all curiosity |
+| Very thirsty, knows it opens | **strike 0.89**, slam 0.45, tap 0.33 |
+| Very thirsty, empty hands | slam 0.45, tap 0.33; strike impossible: nothing in hand |
+| Ship bell, bored | **tap 0.50**, because it looks like it rings; throw, balance and kick near 0.25 |
 
-A red mushroom that made him ill: calm, eating it does not occur to him; starving, it is the first idea (0.31).
+A red mushroom that made him ill: calm, eating it does not occur to him; starving, it is the first idea (0.35).
+
+**The guess is a lesson too.** What the look promises (this seat rests, this water quenches, this edge cuts) is the first expectation. It is kept as one more cue, "how it looks", so it shares the error and is corrected by experience. Without it, everything done for the first time was a total surprise.
 
 ## 3. His state: what each modifier may touch
 
 | Modifier | Offer | World chance | Felt | Emotion | Memory strength | Blame |
 |---|---|---|---|---|---|---|
 | **Needs** | yes | **never** | relevance of what relieves them; `distress` amplifies the bad | anger up, amusement down | up | |
-| **Mood** | | **never** | good up, bad down; and the reverse | amusement | | |
+| **Mood** | curiosity, whims | **never** | good up, bad down; and the reverse | amusement | | |
 | **Expectation** (from memory) | hope, fear | **never** | through surprise | "huh?", wonder | through the error | known cues are drawn more |
 | **Goal or want** | yes | **never** | reaching or missing it | joy, frustration | through arousal | |
 | **What he finds useful now** | yes | **never** | relevance | | | |
 | **Attention** | curiosity | **never** | surprise | | up | |
 | **Fatigue** | effort | **lowers success, raises mishaps** | bad up, good down | | down | |
 | **Skill** | known techniques | **raises success** | | | | |
-| **Darkness** | | **as fatigue** | | | | |
-| **Company** | | **never** | good up, bad softer | embarrassment | | |
+| **Darkness** | curiosity | **as fatigue** | | fear | | |
+| **Company** | | **never** | good up, bad softer | embarrassment up, fear down | | |
 | **Fear, alert** | | **never** | surprise | fear | | |
-| **Boredom** | whims | **never** | | | | |
+| **Boredom** | whims, fun | **never** | relevance of fun | joy | | |
+| **Liking** of the thing | taste | **never** | good up; and the reverse for bad | | | |
 | **Superstition** (profile) | | **never** | | | | flattens the draw |
 | **Familiarity** | | | not a modifier: it is expectation plus firmness | | | |
 
 - `distress = 1 - product(1 - 0.7 x need^1.5)` over hunger, thirst and tiredness. All at 0.2 gives 0.18; all at 0.8 gives 0.88.
 - `relevance = 0.25 + 0.75 x worth now`. The body's facts, such as pain, always count in full.
-- **One exception,** already in the rules design: a costly rare mishap is blocked in great need. It is a kindness of the rules, not his feelings.
+- **One exception,** already in the rules design: a costly rare mishap is blocked in great need. The blow then simply does not break it: the other chances stay the same. It is a kindness of the rules, not his feelings.
 - **World truth stays apart.** Stage 1 never sees mood, needs or memory. Stages 2 to 7 see only what he perceived, and never write to the World.
 
 ## 4. Emotion
@@ -132,15 +146,18 @@ Each emotion is one base, times a bracket of modifiers, held between 0 and 1.
 | Emotion | Base | Raised by | Lowered by |
 |---|---|---|---|
 | pain, disgust | the body fact | | repetition, down to the floor |
-| **anger** | bad | who did it (animal 0.55, thing 0.25, unknown 0.15, weather 0.10, himself 0.05), distress, a blocked goal | |
+| **anger** | bad x who did it (animal 0.40, thing 0.25, unknown 0.15, weather or himself 0.10) | distress (up to three times), a blocked goal | |
 | **frustration** | bad x 0.5 | blocked goal, loss | distress (it turns into anger), disgust |
 | sadness | bad | loss | someone to blame |
-| fear | pain or startle x surprise | distress, alert | |
-| joy, relief | good | goal reached; distress, for relief | |
-| wonder | something new | | bad, distress |
-| **amusement** | something odd x surprise | mood | bad, distress |
+| fear | pain or startle x surprise | distress, alert, darkness | company |
+| joy | good | goal reached | bad |
+| relief | good that eased a need | distress | bad |
+| wonder | an unexpected result that is not plain need relief or pain | | good, bad, distress |
+| **amusement** | something odd x surprise | mood | bad, distress, a fright |
 | embarrassment | a fall | company | pain |
 | confusion ("huh?") | expected 0.60 or more, did not come | | bad |
+
+**Success at something uncertain pleases by itself** (0.5 x surprise), and fades once he is sure. **Trying for what he wants and failing** counts as bad even without a firm expectation.
 
 The strongest one sets sound and gesture: under 0.3 only the face, from 0.3 short, from 0.75 long.
 
@@ -157,15 +174,15 @@ V       = good - bad + 0.5 x amusement      (without the discount for surprise)
 
 *Attention here runs from -1 to 1.* With `M = 1` this is exactly the memory document's rule.
 
-- **Blame** is drawn by how well each cue fits the effect. What it fell from counts most. Above 0.8 of arousal only **two** cues are drawn and the strong ones weigh more: a shock is remembered more narrowly, and so is learned harder.
+- **Blame** is drawn by how well each cue fits the effect. What it fell from counts most, and an event is its own first suspect. Cues are only what can be shown: kind, material, colour, state, tool, place, and shape in five plain words (sharp, round, hollow, flat, thin). Common colours and materials count less than rare ones. Size is never a cue. Above 0.8 of arousal only **two** cues are drawn and the strong ones weigh more: a shock is remembered more narrowly, and so is learned harder.
 - **What made him laugh is held against nobody.** The grazing coconut ends slightly liked.
 - **Liking uses the state of the moment.** Coconut water drunk in great thirst is loved more, for ever a little.
 
 **Why no grudge runs away**
 
 1. Every update moves *towards* a value inside -1 to 1, by a step of at most 0.9. It cannot pass it.
-2. The second blow surprises less, so it is felt less and teaches less: "bad" falls from 0.75 to 0.27 in ten blows, anger from 0.52 to 0.18.
-3. Mood moves by at most 0.15 per event and returns to rest. It changes the bad by at most 28%, so bad mood does not feed itself.
+2. The second blow surprises less, so it is felt less and teaches less: "bad" falls from 0.75 to 0.29 in ten blows, anger from 0.52 to 0.20.
+3. Mood moves by at most 0.15 per event and returns to rest. It changes the bad by at most 50%, and moves by a seventh of what he felt, so bad mood does not feed itself.
 4. Half-life stops at 40 days. With no new blow, any grudge fades.
 
 After 100 blows in the worst state, liking rests at -0.78. The script also checks 4,000 random combinations, six times each: all stay in bounds, and repeat exactly.
@@ -176,29 +193,29 @@ From `engine-evaluator/examples.jsonl`. "Good / bad" is stage 3.
 
 | Case | Good / bad | Strongest emotions | Memory (M, half-life) | Liking |
 |---|---|---|---|---|
-| Opens coconut, calm | 0.25 / 0 | wonder 0.53, joy 0.17 | 1.06, 5 d | +0.09 |
-| Opens coconut, **very thirsty** | 0.75 / 0 | joy 0.75, relief 0.39 | 1.97, 16 d | +0.34 |
-| Opens another, sure of it | 0.07 / 0 | none | 0.53 | +0.04 |
-| Sure it opens, **it bursts** | 0 / 0.88 | frustration 0.79, "huh?" 0.62, sadness 0.42 | 2.00 | -0.40 |
-| Coconut on the head, **needs met** | 0 / 0.57 | pain 0.48, frustration 0.27, anger 0.19, amusement 0.19 | 1.42, 8 d | -0.22 |
-| Coconut on the head, **needs low** | 0 / 0.75 | anger 0.52, pain 0.48, fear 0.46 | 2.00, 17 d | -0.34 |
-| Grazes him, good mood | 0 / 0.22 | amusement 0.63, wonder 0.33 | 1.04, 5 d | +0.03 |
+| Opens coconut, calm | 0.47 / 0 | joy 0.33, wonder 0.20 | 1.15, 6 d | +0.24 |
+| Opens coconut, **very thirsty** | 0.77 / 0 | joy 0.77, relief 0.40 | 1.89, 15 d | +0.40 |
+| Opens another, sure of it | 0.10 / 0 | none | 0.64 | +0.13 |
+| Sure it opens, **it bursts** | 0 / 0.89 | frustration 0.81, "huh?" 0.61, sadness 0.42 | 2.00 | -0.40 |
+| Coconut on the head, **needs met** | 0 / 0.57 | pain 0.49, fear 0.33, frustration 0.27, anger 0.19 | 1.42, 8 d | -0.26 |
+| Coconut on the head, **needs low** | 0 / 0.75 | anger 0.52, pain 0.49, fear 0.46 | 2.00, 17 d | -0.34 |
+| Grazes him, good mood | 0 / 0.21 | amusement 0.60, wonder 0.34 | 1.03, 5 d | +0.03 |
 | Grazes him, needs low, bad mood | 0 / 0.40 | fear 0.38, anger 0.27 | 1.55, 10 d | -0.18 |
 | Licks rotten, sick | 0 / 0.78 | disgust 1.00 | 1.72, 12 d | -0.35 |
 | The same, distracted and tired | 0 / 0.80 | disgust 1.00 | 0.84, 4 d | -0.24 |
-| Slaps a glass shard | 0 / 0.42 | pain 0.48, fear 0.27 | 1.24, 7 d | -0.17 |
-| Fifth slap on it | 0 / 0.19 | pain 0.19 | 0.64 | -0.29 |
-| Sits on a coconut, alone | 0 / 0.39 | amusement 0.37, embarrassment 0.27 | 1.21, 6 d | -0.08 |
+| Slaps a glass shard | 0 / 0.36 | pain 0.39, frustration 0.17 | 1.05, 5 d | -0.14 |
+| Fifth slap on it | 0 / 0.20 | pain 0.19 | 0.65 | -0.30 |
+| Sits on a coconut, alone | 0 / 0.39 | amusement 0.28, embarrassment 0.27 | 1.21, 6 d | -0.10 |
 | The same, with company, hungry, tired | 0 / 0.48 | embarrassment 0.67, no amusement | 1.17, 6 d | -0.18 |
-| Rain, thirsty, had just danced | 0.51 / 0.18 | joy 0.36, relief 0.23; the dance may get credit | 1.66, 11 d | +0.15 |
+| Rain, thirsty, had just danced | 0.51 / 0.18 | joy 0.32, relief 0.19; the dance may get credit | 1.66, 11 d | +0.15 |
 | Rain on an open work | 0.25 / 0.73 | frustration 0.48, sadness 0.34 | 1.74, 12 d | -0.22 |
-| Gull steals food, hungry | 0 / 0.80 | anger 0.66, frustration 0.47 | 1.99, 17 d | -0.36 |
-| Spring water, very thirsty | 0.33 / 0 | joy 0.33, relief 0.17 | 0.92 | +0.24 |
-| Coconut water, very thirsty | 0.89 / 0 | joy 0.89, relief 0.46 | 2.00, 17 d | +0.40 |
-| Taps the ship bell | 0 / 0.32 | amusement 0.44, fear 0.28 | 1.14, 6 d | -0.04 |
-| Shakes a trusted palm, nothing falls | 0 / 0.45 | "huh?" 0.70, frustration 0.30 | 1.31 | 0 |
+| Gull steals food, hungry | 0 / 0.80 | anger 0.68, frustration 0.47 | 1.99, 17 d | -0.36 |
+| Spring water, very thirsty, sure of it | 0.52 / 0 | joy 0.52, relief 0.27 | 1.22 | +0.36 |
+| Coconut water, very thirsty | 0.76 / 0 | joy 0.76, relief 0.39 | 1.98, 17 d | +0.43 |
+| Taps the ship bell | 0.58 / 0.32 | joy 0.33, amusement 0.29, fear 0.28 | 1.62, 10 d | +0.25 |
+| Shakes a trusted palm, nothing falls | 0 / 0.49 | "huh?" 0.68, frustration 0.33 | 1.37 | 0 |
 
-Half-life is left out where he already knew the thing. **The palm itself:** over 500 draws it is blamed in about 80% of the blows either way; its mean weight is 0.25 with needs met and 0.36 with needs low, and the second lasts twice as long.
+Half-life is left out where he already knew the thing. **The palm itself:** over 500 draws it is blamed in 80% of the blows with needs met and 72% with needs low, where only two cues are drawn; its mean weight is 0.24 against 0.32, and the second lasts twice as long.
 
 **Chance, by the physical modifiers only:** opening a coconut is 0.58 by default, 0.97 skilled, 0.25 tired and in the dark. Bursting it is 3%, 1.8% and 6.7%.
 
@@ -222,7 +239,38 @@ Read in search results and abstracts, not full papers.
 - **Rubric:** World, Body, Emotion, Modifier, Memory, Offer and Fun, 0 to 2 each, plus flags such as `GRUDGE`, `FLAT` and `NONSENSE`.
 - **Pairs, always.** A judge compares two cases that differ in one modifier. "Is 0.52 right?" has no answer; "should he be angrier than there?" does.
 - **Judges do not tune.** They report patterns; one person changes the tables and reruns everything.
-- **Six batches of about 60**, with ten shared cases to see whether judges agree.
+- Pairs meet the **same luck**: the draw is keyed by the crossing, not by the case.
+
+**First round** (six Haiku judges, 385 cases). "After" is the same files rerun and rescored **by me, the author**: read it as a guide, not as a pass. Cases whose result did not change keep the judge's score.
+
+| Batch | World | Body | Emotion | Modifier | Memory | Fun is 2 |
+|---|---|---|---|---|---|---|
+| 1 senses | 2.00 -> 2.00 | 1.60 -> 1.82 | 1.24 -> 1.47 | 0.65 -> 0.95 | 0.50 -> 0.90 | 1% -> 1% |
+| 2 hitting | 1.94 -> 2.00 | 1.63 -> 1.81 | 1.37 -> 1.71 | 1.50 -> 1.88 | 1.37 -> 1.71 | 6% -> 6% |
+| 3 eating, shaking | 1.82 -> 1.97 | 1.67 -> 1.87 | 1.10 -> 1.72 | 1.71 -> 1.80 | 1.50 -> 1.81 | 2% -> 2% |
+| 4 posture, voice | 1.89 -> 1.98 | 1.38 -> 1.86 | 0.89 -> 1.53 | 0.71 -> 0.91 | 1.18 -> 1.85 | 11% -> 5% |
+| 5 occurrences | 1.95 -> 1.98 | 1.94 -> 2.00 | 1.82 -> 1.92 | 1.11 -> 1.38 | 1.65 -> 1.88 | 6% -> 6% |
+| 6 offers | 1.73 -> 1.97 | | | 1.41 -> 1.63 | | 10% -> 7% |
+
+Offer: batch 3 1.25 -> 1.75, batch 4 1.40 -> 2.00, batch 6 1.85 -> 1.98. Counted by script: internal codes among the blamed cues 26% -> 0; wonder in the top two of a first moment 54% -> 33%; impossible offers 66 -> 0. **Fun still fails everywhere, and Modifier fails in batches 1, 4 and 5.**
+
+| Fault of | What was wrong |
+|---|---|
+| **The equation** | no first guess, so all was surprise; relief depended on surprise; boredom, dark and liking touched too little; anger grew with no one to blame; a want hid the real need; harm could rule out survival; size and form codes as cues |
+| **The stand-in rules** | no balance, dry cover, shout, bell as fun, wet touch, sharp graze; every falling thing hurt alike; no check of what an act can be done to |
+| **The script** | the act ignored the need for a tool; thirst moved the opening chance from 0.58 to 0.60; the draw depended on the case name; "food" and "hunger eased" counted as two things; rare cues were not favoured |
+
+**Where I disagree with the judges**
+
+- *Every modifier should show in every case.* No. Heat does not change a falling coconut, nor hurt legs a theft. Most remaining `SAME` flags are of this kind.
+- *Fun in 10% of any batch.* Drinking and sniffing are the quiet that makes the rest funny. Judge fun on a mixed day of play, not by group of acts.
+- *Red mushrooms and rotten meals make him ill too often.* That is their point, and the content sets it (0.8). One lesson is enough to stop him while calm.
+- *Eating a rock.* The thing is a rock of mussels, and he eats the mussels. The rock's stone is no longer blamed.
+- *No coconut in nine slams at 35%.* Plain bad luck, about 2%. The draw was tested over 27,000 values: 0.358 under 0.35.
+- *Rot should change the offer.* He has not smelled it yet.
+
+**Still open:** loneliness is not a need here, so a lonely Wilson is not drawn to Gerald more; talking while sad only cheers him less.
+
 - After the block is built, the game's own tool (rules design, §7) reads the real rules, and this script is deleted.
 
 ## 9. Delivery
@@ -231,7 +279,7 @@ No new block. The engine is built inside the planned ones.
 
 | Block | Stages |
 |---|---|
-| Before A2b | Haiku batches; tables corrected once |
+| Before A2b | Haiku batches: first round done, tables corrected once |
 | **A2b** | 0 (can, looks fit, whim), 1, and 2 to 4 on today's expectation |
 | **M1** | 5, 6, and expectation from the new memory |
 | **M2** | 7, and hope along several steps |
@@ -242,8 +290,8 @@ No new block. The engine is built inside the planned ones.
 
 ## 10. Risks
 
-- **Many tables, few eyes.** About 90 numbers. The pairs exist so that nobody tunes them one by one.
+- **Many tables, few eyes.** About 120 numbers. The pairs exist so that nobody tunes them one by one.
 - **The script judges single moments.** Rhythm, repetition over a day and long chains only show in the game.
-- **Its rules are a stand-in**, about 40 of them. A strange World answer may be the stand-in's fault: flag `MISSING_RULE`.
+- **Its rules are a stand-in**, 58 of them. A strange World answer may be the stand-in's fault: flag `MISSING_RULE`.
 - **Everything memorable.** `M` starts near 1 for a calm lesson. If batches show most above 1.5, lower the arousal term first.
 - **Anger at objects may read as cruelty.** Keep it as gesture and words; no act of revenge is added here.

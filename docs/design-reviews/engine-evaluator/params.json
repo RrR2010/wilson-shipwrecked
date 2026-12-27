@@ -1,7 +1,7 @@
 {
  "gain": {
-  "good":     {"mood": 0.25, "company": 0.15, "fatigue": -0.25},
-  "bad":      {"mood": -0.25, "company": -0.20, "fatigue": 0.25, "distress": 0.70},
+  "good":     {"mood": 0.40, "company": 0.15, "fatigue": -0.25, "liking": 0.30},
+  "bad":      {"mood": -0.40, "company": -0.20, "liking": -0.20, "fatigue": 0.25, "distress": 0.70},
   "surprise": {"attention": 0.30, "fear": 0.30},
   "memory":   {"attention": 0.40, "fatigue": -0.30, "distress": 0.35, "arousal": 1.50}
  },
@@ -10,37 +10,40 @@
  "saturation": 1.5,
  "need_curve": 1.5, "distress_per_need": 0.7,
  "relevance": [0.25, 0.75],
+ "careless": "chance of a mishap or a rare result uses the same row, the other way round",
  "chance": {"skill": 0.5, "fatigue": -0.4, "dark": -0.4},
  "rare_cost_need_limit": 0.75,
- "size": {"hurt": 4.0, "sicken": 0.7, "taste": 0.6, "wet": 0.3, "throw_down": 0.25, "startle": 0.3, "soothe": 0.5, "relief": 2.0, "gives": 0.6, "loses": 0.8, "goal": 0.4, "blocked": 0.4},
- "floor": {"hurt": 0.35, "sicken": 0.35, "taste": 0.35, "relief": 0.2, "gives": 0.2, "soothe": 0.2, "goal": 0.2, "wet": 0.2, "loses": 0.2, "blocked": 0.2, "throw_down": 0.0, "startle": 0.0},
+ "size": {"hurt": 4.0, "sicken": 0.7, "taste": 0.6, "wet": 0.3, "throw_down": 0.25, "startle": 0.3, "soothe": 0.5, "relief": 2.0, "gives": 0.6, "loses": 0.8, "goal": 0.4, "blocked": 0.4, "mastery": 0.5},
+ "floor": {"hurt": 0.35, "sicken": 0.35, "taste": 0.35, "relief": 0.5, "gives": 0.2, "soothe": 0.2, "goal": 0.2, "wet": 0.2, "loses": 0.2, "blocked": 0.2, "throw_down": 0.0, "startle": 0.0, "mastery": 0.0},
  "emotion": {
   "pain":          {"of": "pain",     "base": 1.0},
-  "anger":         {"of": "bad",      "base": 0.0, "agent": 1.0, "distress": 0.5, "blocked": 0.2},
+  "anger":         {"of": "bad", "times": "agent", "base": 1.0, "distress": 2.0, "blocked": 0.5},
   "frustration":   {"of": "bad",      "base": 0.5, "blocked": 0.3, "loss": 0.2, "distress": -0.2, "disgust": -0.3},
   "disgust":       {"of": "disgust",  "base": 1.0},
   "sadness":       {"of": "bad",      "base": 0.0, "loss": 0.5, "agent": -0.3},
-  "fear":          {"of": "threat",   "base": 0.5, "distress": 0.3, "fear": 0.4},
-  "joy":           {"of": "good",     "base": 0.7, "goal": 0.3},
-  "relief":        {"of": "good",     "base": 0.0, "distress": 0.8},
-  "wonder":        {"of": "novel",    "base": 0.6, "bad": -0.9, "distress": -0.4},
-  "amusement":     {"of": "violation","base": 0.9, "bad": -1.0, "distress": -0.8, "mood": 0.2},
+  "fear":          {"of": "threat",   "base": 0.5, "distress": 0.3, "fear": 0.4, "dark": 0.3, "company": -0.2},
+  "joy":           {"of": "good",     "base": 0.7, "goal": 0.3, "bad": -0.4},
+  "relief":        {"of": "eased",    "base": 0.0, "distress": 0.8, "bad": -0.4},
+  "wonder":        {"of": "novel",    "base": 0.6, "bad": -0.9, "good": -0.4, "distress": -0.4},
+  "amusement":     {"of": "violation","base": 0.9, "bad": -1.0, "distress": -0.8, "mood": 0.4, "threat": -0.3},
   "embarrassment": {"of": "fall",     "base": 0.3, "company": 0.4, "pain": -0.5},
   "confusion":     {"of": "missed",   "base": 1.0, "bad": -0.4}
  },
- "agent": {"animal": 0.55, "thing": 0.25, "unknown": 0.15, "nature": 0.10, "self": 0.05},
+ "agent": {"animal": 0.40, "thing": 0.25, "unknown": 0.15, "nature": 0.10, "self": 0.10},
  "learn": {"rate": 0.65, "rate_firm": 0.5, "rate_cap": 0.9, "firm": 0.3, "firm_power": 1.25, "liking": 0.5, "half_life_days": 2, "half_life_base": 20, "cues": 3, "cues_narrow": 2, "narrow_at": 0.8, "episode_at": 0.6, "mood_step": 0.15},
  "laugh_softens": 0.5,
  "impact": {"short": 0.3, "long": 0.75},
  "salience": {
-  "hurts":    {"source": 3.0, "act": 0.6, "material": 0.8, "form": 1.0, "kind": 0.7, "state": 0.3, "tool": 0.4, "size": 0.2, "colour": 0.2, "weather": 0.1, "just_did": 0.1},
-  "startles": {"source": 3.0, "act": 0.5, "material": 0.4, "form": 0.8, "kind": 0.8, "state": 0.4, "tool": 0.2, "size": 0.3, "colour": 0.2, "weather": 0.4, "just_did": 0.4},
-  "sickens":  {"source": 0.3, "act": 0.3, "material": 0.5, "form": 0.1, "kind": 1.0, "state": 1.0, "tool": 0.05, "size": 0.1, "colour": 0.4, "weather": 0.05, "just_did": 0.1},
-  "tastes":   {"source": 0.2, "act": 0.3, "material": 0.8, "form": 0.1, "kind": 1.0, "state": 1.0, "tool": 0.05, "size": 0.1, "colour": 0.4, "weather": 0.05, "just_did": 0.05},
-  "gives":    {"source": 0.8, "act": 0.8, "material": 0.7, "form": 0.7, "kind": 1.0, "state": 0.4, "tool": 0.7, "size": 0.2, "colour": 0.2, "weather": 0.1, "just_did": 0.1},
-  "feels":    {"source": 0.4, "act": 0.6, "material": 0.4, "form": 0.4, "kind": 1.0, "state": 0.6, "tool": 0.1, "size": 0.2, "colour": 0.2, "weather": 0.3, "just_did": 0.4},
-  "pleases":  {"source": 3.0, "act": 0.4, "material": 0.5, "form": 0.4, "kind": 1.0, "state": 0.5, "tool": 0.2, "size": 0.1, "colour": 0.4, "weather": 0.2, "just_did": 0.3}
+  "hurts":    {"source": 3.0, "act": 0.6, "material": 0.8, "shape": 1.0, "kind": 0.7, "state": 0.3, "tool": 0.4, "colour": 0.2, "weather": 0.1, "look": 0.6, "just_did": 0.1},
+  "startles": {"source": 3.0, "act": 0.5, "material": 0.4, "shape": 0.8, "kind": 0.8, "state": 0.4, "tool": 0.2, "colour": 0.2, "weather": 0.4, "look": 0.6, "just_did": 0.4},
+  "sickens":  {"source": 0.3, "act": 0.3, "material": 0.5, "shape": 0.1, "kind": 1.0, "state": 1.0, "tool": 0.05, "colour": 0.4, "weather": 0.05, "look": 0.6, "just_did": 0.1},
+  "tastes":   {"source": 0.2, "act": 0.3, "material": 0.8, "shape": 0.1, "kind": 1.0, "state": 1.0, "tool": 0.05, "colour": 0.4, "weather": 0.05, "look": 0.6, "just_did": 0.05},
+  "gives":    {"source": 0.8, "act": 0.8, "material": 0.7, "shape": 0.7, "kind": 1.0, "state": 0.4, "tool": 0.7, "colour": 0.2, "weather": 0.1, "look": 0.6, "just_did": 0.1},
+  "feels":    {"source": 0.4, "act": 0.6, "material": 0.4, "shape": 0.4, "kind": 1.0, "state": 0.6, "tool": 0.1, "colour": 0.2, "weather": 0.3, "look": 0.6, "just_did": 0.4},
+  "pleases":  {"source": 3.0, "act": 0.4, "material": 0.5, "shape": 0.4, "kind": 1.0, "state": 0.5, "tool": 0.2, "colour": 0.4, "weather": 0.2, "look": 0.6, "just_did": 0.3}
  },
- "occurs": {"show_from": 0.05, "at_most": 6, "need": 1.0, "curiosity": 0.35, "whim": 0.25, "dread": 0.8, "habit": 0.3},
- "worth": {"water": "thirst", "food": "hunger", "rest": "energy"}
+ "occurs": {"show_from": 0.05, "at_most": 6, "need": 1.0, "curiosity": 0.35, "whim": 0.25, "dread_hurt": 0.5, "dread_sick": 0.8, "habit": 0.3, "guess_after_trying": 0.7, "last_resort": 0.1},
+ "worth": {"water": "thirst", "food": "hunger", "rest": "rest", "fun": "boredom", "cool": "heat"},
+ "want_lifts": 0.8,
+ "blocked_at_least": 0.5
 }

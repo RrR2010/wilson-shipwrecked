@@ -12,7 +12,7 @@ python evaluate.py --check                 # bounds, repeatability, direction of
 
 | Field | Meaning |
 |---|---|
-| `id` | unique; also part of the random key |
+| `id` | unique. The draw does not use it: two cases with the same act, target, tool and state meet the same luck |
 | `act` or `occurrence` | an act of `rules.json`, or `falls_on_head`, `grazes_head`, `rain`, `thunder`, `gull_steals` |
 | `offer: true` | also (or only) show what he can do and what occurs to him |
 | `target`, `tool` | a kind from the content, or `{"traits": {...}, "cues": {...}}` |
@@ -51,4 +51,8 @@ A dull result is not a failure when the crossing is dull. Fun may be 0 for most 
 
 **Suggested batches** (about 60 cases each, a different judge per batch, 10 cases shared by all to compare judges): senses; hitting; handling and eating; posture and voice; occurrences; offers. If two judges differ by 2 on a shared case, the rubric is unclear there: say so.
 
-**Known limits:** one crossing at a time; no fading between steps; the last part of a chain is not simulated; `rules.json` covers about half of the crossings of the rules design.
+**When he cannot** do the act (no tool, too heavy, nothing to drink) the result is only "he cannot". Score World, leave the rest blank.
+
+**Do not mark `SAME`** when the modifier has no reason to matter (heat and a falling coconut). Say why it should matter, or leave it.
+
+**Known limits:** one crossing at a time; between repeats only needs and boredom move, and nothing fades; the last part of a chain is not simulated; `rules.json` covers about half of the crossings of the rules design.
