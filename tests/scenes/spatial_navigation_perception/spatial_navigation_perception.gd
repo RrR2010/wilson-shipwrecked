@@ -74,6 +74,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _run_smoke() -> void:
 	await _physics_frames(3)
+	# The regions can reach the map later than that on a loaded machine: wait, up to 120
+	# frames, for a path; _prove_navigation still fails when none comes.
+	for _frame in range(120):
+		if not NavigationServer3D.map_get_path(wilson_agent.get_navigation_map(), wilson.global_position, target.global_position, true).is_empty():
+			break
+		await get_tree().physics_frame
 	_setup_runtime_adapters()
 	await _checkpoint(&"SCENE_READY", {
 		"instruction": "Capture the full scene before movement. Press Space to continue.",
