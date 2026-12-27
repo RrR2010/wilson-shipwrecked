@@ -37,6 +37,7 @@ Domains cooperate through typed facts, stimuli, evidence, proposals, intentions 
 |---|---|---|
 | Foundation | System architecture, semantic vocabulary, content definition | What concepts and definitions can the simulation express? |
 | World | World state, physical/spatial, processes, causality/scheduling | What is true and how does it change? |
+| Runtime coordination | Simulation orchestration, adaptive performance/scheduling | When and at what fidelity should bounded work run? |
 | Perception and cognition | Sensory/perception, evidence, cognition/memory, appraisal/emotion, learning/personality | What can each observer detect, know, remember and learn? |
 | Behavior | Needs/drives, motivation/valuation, goals/ambitions/works, curiosity/leisure, attention/salience | What matters to an actor and why? |
 | Opportunity and choice | Director/opportunities, decision/intentions, agenda/continuity | What can be considered, chosen and continued? |
@@ -82,6 +83,7 @@ Domains cooperate through typed facts, stimuli, evidence, proposals, intentions 
 - [EFFECT_MODEL.md](EFFECT_MODEL.md)
 - [ANIMAL_BEHAVIOR_MODEL.md](ANIMAL_BEHAVIOR_MODEL.md)
 - [SIMULATION_ORCHESTRATION_MODEL.md](SIMULATION_ORCHESTRATION_MODEL.md)
+- [SIMULATION_PERFORMANCE_AND_SCHEDULING_MODEL.md](SIMULATION_PERFORMANCE_AND_SCHEDULING_MODEL.md)
 - [PERSISTENCE_AND_RECONSTRUCTION_MODEL.md](PERSISTENCE_AND_RECONSTRUCTION_MODEL.md)
 - [PRESENTATION_AND_ENGINE_INTEGRATION_MODEL.md](PRESENTATION_AND_ENGINE_INTEGRATION_MODEL.md)
 - [CONTENT_PACK_AND_MODDING_MODEL.md](CONTENT_PACK_AND_MODDING_MODEL.md)
@@ -120,7 +122,7 @@ Player-facing presentation and experience review span the lifecycle;
 they do not grant hidden knowledge or mutate domain truth.
 ```
 
-This is a conceptual lifecycle, not a mandatory single call stack. The orchestrator schedules bounded domain work and preserves causality. Not every cycle must run every model.
+This is a conceptual lifecycle, not a mandatory single call stack. The orchestrator and adaptive scheduler schedule bounded domain work, select safe fidelity and preserve causality under a resource budget. Not every cycle must run every model.
 
 ## Non-negotiable distinctions
 
@@ -134,7 +136,9 @@ This is a conceptual lifecycle, not a mandatory single call stack. The orchestra
 - Candidate generation ≠ decision ≠ execution.
 - Effect proposal ≠ authoritative mutation.
 - Actor satisfaction/activity ≠ player enjoyment.
-- Simulation time ≠ render frame ≠ animation time.
+- Simulation time ≠ execution cadence ≠ computational fidelity ≠ presentation cadence.
+- Scheduling priority ≠ domain authority or behavior policy.
+- Deferred computation ≠ stopped simulation time.
 - Wilson's cognition ≠ animal behavior in general.
 - Data-driven content ≠ arbitrary executable mod code.
 
