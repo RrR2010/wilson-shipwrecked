@@ -148,7 +148,7 @@ def build(parts: Sequence[tuple[str, Mesh]], *extra: Node, ground: bool = True) 
     pts = c.world(nodes).v
     low = min(p.z for p in pts)
     contact = [p for p in pts if p.z - low <= 0.002]
-    shift = Vector([(min(p[i] for p in contact) + max(p[i] for p in contact)) / 2 for i in range(2)] + [low])
+    shift = Vector([*origin_of(pts, contact), low])
     for n in nodes:
         # Parts modelled in asset space move their vertices, placed nodes and empties move their location.
         if n.parent:
@@ -158,6 +158,18 @@ def build(parts: Sequence[tuple[str, Mesh]], *extra: Node, ground: bool = True) 
         else:
             n.loc = n.loc - shift
     return nodes
+
+
+def origin_of(points: Sequence[Vector], contact: Sequence[Vector]) -> list[float]:
+    """X, Y of the origin: middle of the ground contact, or of the footprint when the two are over 3 cm apart.
+
+    A single pebble or clod a hair below the rest used to be the whole "contact", which left the origin on it.
+    """
+    def middle(of: Sequence[Vector]) -> list[float]:
+        return [(min(p[i] for p in of) + max(p[i] for p in of)) / 2 for i in range(2)]
+
+    near, whole = middle(contact), middle(points)
+    return near if max(abs(a - b) for a, b in zip(near, whole)) <= 0.03 else whole
 
 
 def size_of(nodes: list[Node]) -> tuple[float, float, float]:
@@ -171,8 +183,7 @@ def check(name: str, nodes: list[Node], tier: str, required: str) -> dict[str, o
     every = c.world(nodes)
     size = size_of(nodes)
     biggest = max(size)
-    contact = [p for p in every.v if p.z <= 0.002]
-    mid = [(min(p[i] for p in contact) + max(p[i] for p in contact)) / 2 for i in range(2)]
+    mid = origin_of(every.v, [p for p in every.v if p.z <= 0.002])
     names, mats, clean, doc = c.glb_report(ROOT / "glb" / f"{name}.glb")
     bad = any(n.lower().endswith(tuple(s + x for s in "-_$" for x in c.FORBIDDEN) + ("loop", "cycle")) or ".0" in n
               for n in names + mats)
