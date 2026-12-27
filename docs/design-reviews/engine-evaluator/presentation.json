@@ -1,0 +1,49 @@
+{
+ "note": "What the viewer gets. Checked by reading on 2026-12-27: content/wilson_look.json, content/sound_look.json and assets/icons/thought/icon_map.json of main at 6e409a5, and the sound files in the private audio repository. now = in the game; like X = the game shows X in its place; missing = nothing yet. The engine itself is not in the game: 'now' is about the picture and the sound only.",
+ "seconds": {"short": 2.0, "long": 3.5, "look": 1.5, "take": 1.0, "walk": 1.2, "run": 3.0, "quiet": 7.0, "pause": 30.0, "notice": 1.0},
+ "acts": {
+  "look":    [2.0, "look_closer, now", "now", ""],
+  "sniff":   [1.5, "like look_closer", "missing", "missing"],
+  "lick":    [1.0, "like eat", "like eat", "missing"],
+  "touch":   [1.0, "like take", "missing", "missing"],
+  "tap":     [1.0, "like strike", "now", "like a thud on sand"],
+  "strike":  [2.0, "strike, now", "now", "effort voice, now; blow is like a thud on sand"],
+  "slam":    [2.0, "like strike", "missing", "effort voice, now; blow is like a thud on sand"],
+  "kick":    [1.0, "kick, now", "like tap", "missing"],
+  "throw":   [1.0, "missing", "missing", "missing"],
+  "step":    [1.0, "like walk", "missing", "step, now"],
+  "shake":   [1.5, "shake, now", "like look", "leaves and effort voice, now"],
+  "eat":     [2.0, "eat, now", "now", "crunch, now"],
+  "drink":   [2.0, "drink, now", "now", "sip, now"],
+  "sit":     [4.8, "sit_down and sit_idle, now", "now", "missing"],
+  "balance": [2.0, "balance_on_head, now", "like dance", "missing"],
+  "drape":   [2.0, "like balance_on_head", "like dance", "leaves, now"],
+  "talk":    [2.0, "idle_happy with moving mouth, now", "now", "curious or joy voice, now"],
+  "shout":   [1.0, "frustrated, now", "like talk", "frustrated voice, now"],
+  "dance":   [1.0, "like cheer", "now", "joy voice, now"]
+ },
+ "results": {
+  "rings": "bell sound missing", "shell_splits": "halves, now; crack is like a thud on sand", "shell_splits_on_ground": "halves, now; crack is like a thud on sand",
+  "shell_bursts": "missing", "shell_bursts_base": "missing", "brittle_shatters": "missing", "tool_shatters": "missing",
+  "fruit_drops": "coconut falls with leaves and thud, now", "a_leaf_falls": "missing", "drop_hits_him": "blow to the head missing",
+  "falls_on_head": "blow to the head missing", "falls_on_head_unseen": "blow to the head missing", "grazes_head": "missing",
+  "round_seat": "tumble missing", "weak_seat": "tumble missing", "slip": "tumble missing", "sharp_cuts": "blood mark missing",
+  "rain_starts": "rain and sound, now", "thunder": "far thunder, now", "gull_steals": "like Gerald snatching", "ball_returns": "missing"
+ },
+ "columns": "face | balloon sign | short gesture | short voice | long gesture | long voice",
+ "emotions": {
+  "joy":           ["now", "now", "cheer, now", "joy, now", "cheer, now", "joy aloud, now"],
+  "relief":        ["like serenity", "like serenity", "like idle_happy", "satisfied, now", "like idle_happy", "missing"],
+  "wonder":        ["now", "now", "look_closer, now", "curious, now", "look_closer, now", "curious aloud, now"],
+  "amusement":     ["like delight", "like joy", "laugh missing", "laugh missing", "laugh missing", "laugh missing"],
+  "fear":          ["now", "now", "startled, now", "like surprise", "startled, now", "missing"],
+  "anger":         ["now", "now", "frustrated, now", "frustrated, now", "frustrated, now", "frustrated aloud, now"],
+  "frustration":   ["now", "now", "frustrated, now", "frustrated, now", "frustrated, now", "frustrated aloud, now"],
+  "pain":          ["now", "now", "like frustrated", "like surprise", "like frustrated", "like frustrated aloud"],
+  "disgust":       ["like sickness", "like hurt", "nauseous, now", "like frustrated", "nauseous, now", "like frustrated"],
+  "sadness":       ["now", "now", "idle_low, now", "missing", "idle_low, now", "missing"],
+  "embarrassment": ["now", "like broken", "like idle_low", "missing", "like idle_low", "missing"],
+  "confusion":     ["missing", "now", "shrug missing", "curious, now", "shrug missing", "curious, now"]
+ },
+ "blame": "balloon with what he blames: missing"
+}

@@ -37,6 +37,10 @@ Status: OPEN
 
 **Não mexi** no que os juízes pediram só por nota: diversão alta em todo caso, cogumelo menos perigoso, calor mudando a dor de um coco. O detalhe está na seção 8.
 
+**O juiz agora vê o que o jogador vê:** gesto, balão, som, rosto e segundos de cada momento, com o que já existe e o que falta. Alegria, surpresa boa, raiva e frustração estão completas hoje. **Falta riso, "ué", dor na cabeça, tombo e o balão que mostra o que ele culpou**: é justamente a parte engraçada.
+
+**E julga o ritmo.** Exemplo de uma sequência: com muita sede, sacode a palmeira, cai um coco; sacode de novo, nada; bate no chão, nada; busca a pedra, abre e bebe, em 30 segundos. Se já levou um coco na cabeça, quase sempre corre para a nascente.
+
 **Decisões para você**
 
 | # | Pergunta | Recomendo |
@@ -44,7 +48,7 @@ Status: OPEN
 | 1 | Estado dele nunca muda a física, só o cansaço, a habilidade e o escuro mudam a chance | Sim |
 | 2 | Rir de algo diminui o rancor? | Sim |
 | 3 | Fome extrema faz ideias ruins parecerem boas? | Sim, é o que o faz arriscar o cogumelo que já fez mal |
-| 4 | Repetir os Haiku depois da correção? | Só os lotes 1, 4 e 5: a nota nova é minha, e eu sou o autor |
+| 4 | Repetir os Haiku depois da correção? | Sim, 5 lotes: 1, 4 e 5 de novo, e dois de **sequências com relógio** |
 
 ## 1. The engine in one page
 
@@ -182,7 +186,7 @@ V       = good - bad + 0.5 x amusement      (without the discount for surprise)
 
 1. Every update moves *towards* a value inside -1 to 1, by a step of at most 0.9. It cannot pass it.
 2. The second blow surprises less, so it is felt less and teaches less: "bad" falls from 0.75 to 0.29 in ten blows, anger from 0.52 to 0.20.
-3. Mood moves by at most 0.15 per event and returns to rest. It changes the bad by at most 50%, and moves by a seventh of what he felt, so bad mood does not feed itself.
+3. Mood moves by at most 0.15 per event, **less the further it already is** (`x (1 - |mood|)` in the same direction), and returns to rest. It counts what he felt, not the bare result, so familiar pleasures stop lifting it. The first version had neither, and the sequences showed it: mood reached its maximum in six ordinary minutes. Now it ends near 0.4.
 4. Half-life stops at 40 days. With no new blow, any grudge fades.
 
 After 100 blows in the worst state, liking rests at -0.78. The script also checks 4,000 random combinations, six times each: all stay in bounds, and repeat exactly.
@@ -260,6 +264,11 @@ Offer: batch 3 1.25 -> 1.75, batch 4 1.40 -> 2.00, batch 6 1.85 -> 1.98. Counted
 | **The stand-in rules** | no balance, dry cover, shout, bell as fun, wet touch, sharp graze; every falling thing hurt alike; no check of what an act can be done to |
 | **The script** | the act ignored the need for a tool; thirst moved the opening chance from 0.58 to 0.60; the draw depended on the case name; "food" and "hunger eased" counted as two things; rare cues were not favoured |
 
+**Second round, prepared and not run.** The README has the plan: batches 1, 4 and 5 again, and two batches of sequences. Two things are new:
+
+- **What the viewer gets.** Every step prints gesture, balloon, sound, face and seconds, marked `now`, `like X` or `missing`. Complete today, picture and sound: joy, wonder, anger, frustration. With no gesture or voice of their own: amusement, confusion ("huh?"), pain, embarrassment. A laugh is wholly missing.
+- **Sequences.** Ten scenes on the real island, 2 to 6 minutes. My first look, 40 seeds a scene, counts only: about 5 to 6 acts a minute; **half of the time walking**; 5 to 13% reacting (the operator's run before A1 had 36%); a longest gap without a strong reaction of about 80 s in the scenes of a day. The judges say whether that is dull or restful.
+
 **Where I disagree with the judges**
 
 - *Every modifier should show in every case.* No. Heat does not change a falling coconut, nor hurt legs a theft. Most remaining `SAME` flags are of this kind.
@@ -291,7 +300,7 @@ No new block. The engine is built inside the planned ones.
 ## 10. Risks
 
 - **Many tables, few eyes.** About 120 numbers. The pairs exist so that nobody tunes them one by one.
-- **The script judges single moments.** Rhythm, repetition over a day and long chains only show in the game.
+- **Rhythm is judged on a stand-in.** `sequence.py` chains steps with a clock, but its chooser is not the game's. A whole day only shows in the game.
 - **Its rules are a stand-in**, 58 of them. A strange World answer may be the stand-in's fault: flag `MISSING_RULE`.
 - **Everything memorable.** `M` starts near 1 for a calm lesson. If batches show most above 1.5, lower the arousal term first.
 - **Anger at objects may read as cruelty.** Keep it as gesture and words; no act of revenge is added here.

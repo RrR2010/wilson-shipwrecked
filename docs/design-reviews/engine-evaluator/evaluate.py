@@ -10,7 +10,7 @@ import hashlib, json, math, pathlib, sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 load = lambda p: json.loads(p.read_text(encoding="utf-8"))
-P, R = load(HERE / "params.json"), load(HERE / "rules.json")
+P, R, SHOW = (load(HERE / f"{f}.json") for f in ("params", "rules", "presentation"))
 CORE = load(ROOT / "content/core_composition.json")
 FORMS = {f["id"]: f["traits"] for f in CORE["forms"]}
 MATS = {m["id"]: m["traits"] for m in CORE["materials"]}
@@ -38,6 +38,7 @@ def thing(spec, state=None, tasting=False):
         part = parts[0]
         if tasting and part and not R["extra_traits"].get(spec, {}).get("closed"):  # the part his mouth meets
             part = next((q for q in parts if MATS[q["material"]].get("food")), part)
+        n["size"] = SIZE[part["size"]] if part else 1.0  # room to sit; never a cue
         n["weight"] = 1.0  # things with no parts are places or animals; extra_traits says otherwise
         if part:
             f, m = FORMS[part["form"]], MATS[part["material"]]
@@ -190,7 +191,7 @@ def offers(case):
         looks = looks_fit(a, sc) if case.get("target") else .3
         looks = looks ** (1 - .5 * d) if looks else 0.0
         known = case.get("knows_acts", {}).get(act, {})
-        tried = act in case.get("knows_acts", {})
+        tried = act in case.get("knows_acts", {}) and not known.get("new")
         promises = hopes(a, sc)
         guess = lambda x, h: h * looks * (q["guess_after_trying"] if tried else 1)
         hope = sum((known["gives:" + x] if "gives:" + x in known else guess(x, h)) * worth(x, case, p) for x, h in promises.items())
@@ -320,6 +321,8 @@ def live(case, mind, m, p, sc, cues, n):
     v_raw = clamp(v_raw + P["laugh_softens"] * emo["amusement"], -1, 1)  # what made him laugh is held against nobody
     emo = {k: round(v, 2) for k, v in sorted(emo.items(), key=lambda kv: -kv[1]) if v >= .1}
     top = max(emo.values() or [0]); arousal = 1 - (1 - good_shown) * (1 - bad_shown) * (1 - .4 * s_all)
+    v_shown = clamp(good_shown - bad_shown + P["laugh_softens"] * emo.get("amusement", 0), -1, 1)
+    mood_change = P["learn"]["mood_step"] * v_shown * (1 - max(0, m["mood"] * (1 if v_shown > 0 else -1)))  # what he feels, and less the further he already is
     M = gain("memory", m, arousal=arousal - P["arousal_centre"])
     # memory: one shared error per effect, spread over the cues that caught his attention
     q, learned = P["learn"], {}
@@ -353,7 +356,7 @@ def live(case, mind, m, p, sc, cues, n):
             "good": round(good_shown, 2), "bad": round(bad_shown, 2), "emotions": emo,
             "impact": "long" if top >= P["impact"]["long"] else "short" if top >= P["impact"]["short"] else "face only" if top else "none",
             "memory_strength": round(M, 2), "episode": arousal >= q["episode_at"], "learned": learned,
-            "liking": [round(before_like, 2), round(mind.expect("pleases", present), 2)], "mood_change": round(q["mood_step"] * v_raw, 2)}
+            "liking": [round(before_like, 2), round(mind.expect("pleases", present), 2)], "mood_change": round(mood_change, 2)}
 
 
 def evaluate(case):
@@ -371,6 +374,27 @@ def evaluate(case):
     return out
 
 
+def viewer(case, s, first):
+    """What reaches the viewer for one step, and how long it holds him. 'first' = first try of this act on this kind."""
+    sec, act = SHOW["seconds"], case.get("act")
+    out, secs = {}, {"act": SHOW["acts"][act][0] if act else 0.0, "react": 0.0, "look": 0.0}
+    if act: _, clip, sign, sound = SHOW["acts"][act]; out["act"] = f"gesture: {clip}; balloon: {sign}" + (f"; sound: {sound}" if sound else "")
+    seen = [SHOW["results"][x] for x in s["happened"] if x in SHOW["results"]]
+    if seen: out["result"] = "; ".join(seen)
+    level = s["impact"]
+    if s["emotions"]:
+        top = next(iter(s["emotions"])); face, sign, *rest = SHOW["emotions"][top]
+        out["feeling"] = f"{top} ({level}) face: {face}"
+        if level != "face only":
+            secs["react"] = sec[level]; i = 0 if level == "short" else 2
+            out["feeling"] += f"; balloon: {sign}; gesture: {rest[i]}; voice: {rest[i + 1]}"
+    if s["episode"]: out["blame"] = SHOW["blame"]
+    # the look at the result: only for something new, and a stronger moment replaces it
+    look = 0 if secs["react"] or "confusion" in s["emotions"] else sec["look"] * (1 if s["surprise"] >= .4 else .5) if first else sec["look"] * s["surprise"] if s["surprise"] >= .5 else 0
+    if look >= .4: secs["look"] = round(look, 1); out["look"] = "looks at the result: look_closer, now"
+    return out, secs
+
+
 def text(case, r):
     L = [f"## {r['id']}", "case: " + json.dumps({k: v for k, v in case.items() if k != "id"}), f"distress {r['distress']}"]
     if "offer" in r:
@@ -381,6 +405,8 @@ def text(case, r):
         L += [f"[{s['n']}] happened: {', '.join(s['happened'])}   chances {s['chances']}", f"    on target: {s['on_target']}  on Wilson: {s['on_wilson']}  gives {s['gives']}  loses {s['loses']}",
               f"    surprise {s['surprise']}  good {s['good']}  bad {s['bad']}  -> {s['emotions']}  [{s['impact']}]", f"    memory x{s['memory_strength']}{'  kept as a moment' if s['episode'] else ''}"]
         L += [f"      {e}: " + "; ".join(f"{c} {v['weight']:+} (firm {v['firm']}, {v['half_life_days']} d)" for c, v in cs.items()) for e, cs in s["learned"].items()]
+        show, secs = viewer(case, s, s["n"] == 1 and not case.get("knows"))
+        L += [f"    viewer, {sum(secs.values()):.1f} s (act {secs['act']}, reaction {secs['react']}, look {secs['look']})"] + [f"      {k}: {v}" for k, v in show.items()]
         L.append(f"    liking {s['liking'][0]} -> {s['liking'][1]}   mood {s['mood_change']:+}")
     return "\n".join(L)
 
