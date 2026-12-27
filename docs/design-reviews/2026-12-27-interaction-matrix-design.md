@@ -1,253 +1,336 @@
 Status: OPEN
 
-# Interaction matrix and the "how did it end" look
+# Interaction rules: what acts, things and the world do to each other
 
-> Advisory design, docs only. How he learns is in `2026-12-27-memory-v2-design.md`; the two are one system. Extends §3.3 of `2026-12-27-needs-ambition-and-works-design.md` and takes it out of block B4b. Facts were read in `main` at `a382f46`. Numbers marked *start* are proposals, not simulated.
+> Advisory design, docs only. Third version: rebuilt on the operator's model (acts x traits, two effects per crossing). It holds the **truth of the World**. What Wilson concludes from it is in `2026-12-27-memory-v2-design.md`. Extends §3.3 of the needs design and takes it out of block B4b. Read from `main` at `6e409a5`. Numbers marked *start* are not simulated in the game.
 
 ## 0. Resumo em português
 
-São três partes de um sistema só: a **matriz** diz o que pode acontecer, o **olhar** mostra que ele reparou, e a **memória** guarda o que ele concluiu. A memória tem documento próprio.
+**Você tem razão sobre a matriz.** Ação x objeto dá cerca de 2.080 células, quase todas inúteis, e cresce a cada objeto novo. Ação x característica cresce só quando surge uma característica nova.
+
+**O que fica do seu modelo**
+
+- Ações em árvore: sentidos, movimentos, postura, voz.
+- O outro lado são forma, material, estado e ocorrências do mundo.
+- Cada cruzamento tem dois lados: **efeito no Wilson** e **efeito no alvo**.
+- O mesmo cruzamento pode dar resultados diferentes, por chance.
+
+**O que eu mudo, e por quê**
+
+| No seu modelo | Proponho | Motivo |
+|---|---|---|
+| Uma matriz para preencher | Uma **lista de regras**; a matriz vira uma visão gerada | Seriam cerca de 3.500 células, a grande maioria vazia |
+| Um cruzamento com uma característica | A regra pode pedir **várias** | "Forma caco" sozinha faria um caco de folha cortar a mão. Precisa ser afiado **e** duro |
+| Emoção escrita na célula | A célula diz o que o corpo sente (dor, gosto, enjoo). A **emoção é calculada** | Chuva alegra quem tem sede e irrita quem está construindo. O dado é o mesmo |
 
 **Exemplos**
 
-- **Bater no coco.** Na 1ª vez ele olha, mesmo sem quebrar. Na 2ª, com o mesmo resultado, não olha. Quando quebra, olha de novo e aprende: "bater abre".
-- **Chacoalhar o coco duas vezes.** Pode chacoalhar de novo, mas sem olhar.
-- **Sentar no coco.** Parece banco, ele senta com confiança, o coco rola e ele cai. Na próxima vez já desconfia.
-- **Quer água de coco.** Com sede e sabendo que bater abre, ele já busca a pedra e bate. A sequência inteira, da palmeira ao gole, está no documento de memória.
-- **O "ué".** Ele já viu cair coco e conta com isso. Chacoalha, nada cai, e ele abre as mãos: "ué?". A memória perde peso.
-- **Entender o porquê.** Depois ele nota que o maduro cai e o verde não. A memória ganha um ramo: "verde, quase nunca".
+- **Lamber algo podre:** gosto ruim e chance de enjoo. Nada muda no alvo.
+- **Tapa num caco de vidro:** corta e dói; o caco fica sujo de sangue.
+- **Bater com pedra no coco:** quebra ou não, por chance.
+- **Sentar no coco:** ele rola e Wilson cai.
+- **Jogar o coco no chão:** pode abrir sem ferramenta. Ação nova, regra que já existe.
 
-**O que descobri**
+Escrevi 40 cruzamentos e conferi no papel (seção 3). 14 já saem das regras e resultados de hoje, 18 de regras gerais novas, 5 precisam de dado próprio e 3 estão certos em não fazer nada.
 
-- O "Vendo o que deu" aparece tanto porque o código o coloca depois de **toda** ação sem emoção forte. Não há teste de novidade. A correção é pequena.
-- Das 32 ações com alvo, só 4 têm resposta diferente conforme o objeto (equilibrar, chutar, bater, chacoalhar). 15 não mudam nada no mundo. É por isso que a ilha parece rasa.
-- O "ué" já tem ícone e som. Faltam o gesto e a expressão do rosto.
+**Humor**
 
-**Decisões para você** (minha recomendação já está no texto)
+- **Tentativa sem sentido:** ele faz por tédio, capricho ou superstição. O pior que acontece é um susto, uma careta ou um "ué".
+- **Azar raro:** o coco se despedaça e ele perde tudo. Cerca de 3 em 100 em condição normal, mais com uma pedra pesada demais. Assim o motivo aparece na tela, e ele pode aprender.
+- **Raro é engraçado; frequente irrita.** Proponho no máximo um azar que custa algo por dia do jogo, e nunca quando ele está em apuros.
+
+**O "Vendo o que deu"** é a primeira correção deste bloco: hoje o código o coloca depois de toda ação sem emoção forte, sem perguntar se algo foi novo.
+
+**Decisões para você**
 
 | # | Pergunta | Recomendo |
 |---|---|---|
-| 1 | Coco maduro cai mais fácil que o verde? Hoje a chance é igual, então não haveria condição a descobrir. | Sim, com cuidado para não faltar comida |
-| 2 | A árvore de aprendizado bloqueia ações? | Não. É só um retrato do que ele sabe |
-| 3 | Gesto do "ué" | Pedir ao Duet; até lá, balão, som e rosto |
+| 1 | Emoção calculada, e não escrita na regra? | Sim |
+| 2 | Ações novas | Cheirar e bater no chão agora, porque dá para aproveitar gestos prontos. Jogar, pisar, escorar, tocar e abraçar depois, com animação |
+| 3 | Sangue ou sujeira nas coisas? | Sim, como "sujo", leve e lavável |
+| 4 | Coco maduro cai mais fácil que o verde? | Sim, conferindo a fome |
+| 5 | No máximo um azar que custa algo por dia? | Sim, e nenhum com fome ou sede forte |
+| 6 | Gesto do "ué" | Pedir ao Duet; até lá, balão, som e rosto |
 
-**Entrega:** um bloco, um implementador, um PR, logo depois da A2. Em seguida vêm a memória nova (dois PRs), a A3 e a contemplação.
+## 1. What exists
 
-## 1. What exists and what is missing
+The World side of the operator's model is already half built. `core_composition.json` has 28 rules of exactly this kind: a stimulus, a condition on form, material or state, and effects. An act or a natural event sends the stimulus.
 
-| Piece | Today | Gap |
+| Operator's idea | Today | Missing |
 |---|---|---|
-| Consequences by trait | 28 rules, 15 stimuli, 21 effects over form, material and state | few acts send a stimulus |
-| Acts | 42 + `sit`; requirements are capabilities | a requirement is both "looks fit" and "works", so an act can hardly fail |
-| Failure | `strike`, `balance_on_head`, `drink`, `eat`, `haft`, `chop` | every other act has one outcome |
-| Case memory | `ExperienceLedger`: outcomes and effects per act and kinds | no fading and no conditions: memory v2 |
-| Hunches | `HunchTable`: weights per perceived feature, not per object; count as one try | none for reading the state of what hangs |
-| Expectation | `Lesson.effects` holds expected, occurred and surprise | negative surprise changes liking but shows nothing |
-| Chained want | `OneStepConsequence`; `consequence_activity_test` passes | longer chains and preference: memory v2 |
-| Reports | `capability_interaction_report.gd` and its CLI | no act x thing view |
+| Effect on the target | 28 rules, 21 effects, by trait | few acts send a stimulus |
+| Effect on Wilson | `hit_back`, `felt_sick`, `knocked`, need relief | a general column; most acts do nothing to him |
+| Tree of acts | flat list of 42 + `sit` | groups with shared behaviour |
+| World occurrences | rain, dry air, time, falls | no effect on Wilson beyond exposure and blows |
+| Several outcomes by chance | odds in some acts; near-limit draw in the rules | every other act always succeeds |
 
-Counted with a throwaway script over `first_island.json` (65 things, 32 acts with a target; the thing's own requirements only, states and tools ignored): distinct answers by trait are 13 for `balance_on_head`, 6 for `kick`, 5 for `strike`, 2 for `shake`, and 1 for the other 28. Fifteen acts have neither a World effect nor a stimulus: `admire`, `dance_at`, `drape_on_head`, `drive_in`, `gaze_at`, `lash`, `lick`, `look_closer`, `look_into`, `set_out`, `shout_at`, `sit`, `spread`, `talk_to`, `tap`. Some are rightly quiet; the tool must let content say so.
+Counted with a throwaway script over 65 things and 32 acts with a target: only `balance_on_head`, `kick`, `strike` and `shake` answer differently by trait, and 15 acts change nothing.
 
-## 2. The matrix is derived, never written
+## 2. The rule
 
 ```text
-cell(act, thing) = looks fit? -> works? -> what the World answers -> what it can teach
+rule = act (or occurrence) + conditions  ->  effects on Wilson, effects on the target, chance
 ```
 
-| Layer | Source | Read by |
-|---|---|---|
-| Looks fit | new optional `looks_fit` on the act, over **perceivable** traits; absent = the requirements | what he is offered |
-| Works | the act's outcomes, over **real** traits, state and odds | the World, at commit |
-| Answer | the outcome's stimulus, then the composition rules | the World |
-| Teaches | seen outcome, `feels`, `hurts`, `gives` | the ledger |
+```json
+{"id": "sharp_things_cut", "stimulus": ["touch", "slap", "load", "step"],
+ "receiver": {"derived": {"sharp": {"min": 0.5}}},
+ "chance": {"from": "stimulus.strength", "to": "receiver.sharp"},
+ "wilson": [{"effect": "hurt", "amount": 0.08}],
+ "target": [{"effect": "stain", "amount": 0.3}]}
+```
 
-`looks_fit` widens only what he tries. Physical impossibility (out of reach, hand full) stays an attempt condition.
+**Acts are a tree.** A leaf inherits from its group and overrides only what differs.
 
-**Family.** Each act names one `family`, a closed list. The family gives the default stimulus and the default ways to fail; an act overrides only what differs.
-
-| Family | Acts | Default stimulus | Ways to fail, by real trait |
+| Group | Leaves | Sends | Strength |
 |---|---|---|---|
-| `hit` | strike, tap, kick, chop | `impact` by strength | too hard: hurts the hand or foot; brittle tool breaks; miss |
-| `load` | sit | new `load` | rolls: throws him; soft or brittle: gives way |
-| `shake` | shake | `shaking_out` | nothing comes; too heavy to move |
-| `hold` | take, put_down | `dropped` on a slip | wet or heavy: slips |
-| `wear` | balance, drape | `dropped`, `fall` | slips; covers his eyes |
-| `taste` | lick, drink, eat | none | bad taste; sick |
-| `join` | drive_in, lash, haft, spread, set_out, installs | `impact` for driving, else none | splits, comes loose. Workmanship stays in B4b |
-| `look` | look_closer, look_into, gaze_at, admire, sea, sky | none | none; teaches traits only |
-| `social` | talk, shout, dance, chase | none | an animal answers by its own traits; a thing stays quiet |
-| `rest` | rest, sleep | none | none in this block |
-| `animal` | snatch, nibble | none | outside his matrix |
+| **Senses** | look closer, *sniff*, lick, *touch* | `look`, `sniff`, `taste`, `touch` | tiny |
+| **Movements: hit** | tap (hand), strike (tool), kick, *slam on the ground*, *throw*, *step on* | `slap`, `impact`, `kicked`, `fall`, `step` | 0.15 hand, 0.2 kick, 0.6 tool, 0.8 slam |
+| **Movements: handle** | take, put down, shake, eat, drink | `shaking_out`, `dropped`, `taste` | |
+| **Posture** | sit, lie, *lean*, balance, drape, *hug* | `load`, `worn` | body weight |
+| **Voice** | talk, shout, dance | `noise` | |
+| **Making** | lash, drive in, spread, haft, installs | `impact` for driving | workmanship: B4b |
+| **None** | rain, thunder, a fall, an animal, time | as today | |
 
-- `load` is the only new stimulus. Its rules read `rolls`, brittleness and softness, so a barrel, a buoy and a coconut answer without being named.
-- Only these outcomes are new: `threw_him`, `gave_way`, `slipped`, `hurt_himself`, `nothing_came`. One word each, for all things.
-- **A failure needs a cause in the World that can be seen, before or after.** Odds only settle values near a limit, as `InteractionReactor` does today.
-- A quiet cell is legal only when the act or family says `"quiet": true`. The act still relieves boredom, by freshness.
+*Italic = new act.* Hearing and seeing stay passive perception; they are not chosen acts.
 
-## 3. Try, expect, react
+**Conditions.** Form, material, state, size and weight of the part that is touched, and of the tool. Any number may be joined.
 
-1. **Before the act** the expected chance of each effect is kept with the attempt, so later learning cannot rewrite it.
-2. **At commit** the World decides.
-3. **After**, `surprise = occurred - expected` per effect, as today. It feeds the look (§4), the ledger (§5) and, from B4, importance.
+- What two traits make together gets a name once, as a derived trait: `sharp` = edge or point x hardness, `slippery` = wet x smooth. It keeps rules short, as `rolls` and `brittle` already do.
+- **The part touched counts.** Licking a closed coconut licks husk, not pulp.
 
-**First encounter**, one rule for all things. `unlike` = the share of its perceived features he has never met.
+**Effects on Wilson**, a closed list: `hurt`, `sicken`, `taste` (-1 to 1), `wet`, `throw_down`, `startle`, `soothe`, need changes. They are **facts of the body**. No rule names an emotion.
 
-| `unlike` *start* | What he does |
+**Effects on the target:** today's list plus `stain`, `squash` and `ring`.
+
+**When several rules fit**
+
+| Case | Result |
 |---|---|
-| under 0.3 | nothing special |
-| 0.3 to 0.7 | stops and looks, 1 to 2 s |
-| over 0.7 | stops, `look_closer`, a guess in the balloon, then his best-guess act competes with a curiosity bonus |
+| Same group (cracks or shatters) | the most specific one, as today |
+| Different groups | all apply |
+| Body effects add up | limited to 0.20 of health per act *start* |
+| Chance | one keyed draw per group, at commit |
 
-Danger or an urgent body need cuts it. He guesses from hunches; with none, the balloon shows "?". Contemplation later reuses this and adds nothing to the rule.
+**Offer is separate.** A rule existing does not make the act tempting. He is offered what *looks* fit (perceivable traits), by the act's `looks_fit`; absent, the requirements. That is what stops him from eating stones, and what lets him sit on a coconut.
 
-### 3.1 The "huh?"
+**World and belief never touch.** Rules are read only by the World, at commit. He learns from what he perceived. The rule table is never read by the decision, the memory or the balloon.
 
-**When:** an effect expected at 0.60 or more does not come. Its strength is the size of the surprise times freshness, so a repeated miss fades, and each miss lowers the expectation anyway. This block uses the expected chance of today's ledger; memory v2 replaces the number, not the rule.
+## 3. Forty crossings, checked on paper
 
-| Part | Exists | Missing |
+Source: **E** = answered by today's rules or outcomes; **G** = a new general rule; **A** = needs its own data. "May wrongly blame" is what the memory could pick up.
+
+| # | Crossing | Wilson | Target | May wrongly blame | |
+|---|---|---|---|---|---|
+| 1 | lick + rotten | taste -0.8, sick 35% | | metal, colour | G |
+| 2 | lick + salty material | taste -0.3, a little thirst | | shape | G |
+| 3 | lick + sweet flesh | taste +0.5 | | colour | G |
+| 4 | lick + iron, brass | taste -0.2 | | rust colour | G |
+| 5 | lick + sharp edge | small cut | stained | glass being clear | G |
+| 6 | sniff + rotten | bad smell; learns it is rotten | | | G |
+| 7 | sniff + stone | | | | quiet, correct |
+| 8 | look into + shine | sees himself | | | E |
+| 9 | touch + sharp point | prick | | | G |
+| 10 | tap + sharp glass shard | cut, pain | stained | dry, clear, shard | G |
+| 11 | tap + stone | pain, small | | grey, round | G |
+| 12 | tap + cloth | | | | quiet, correct |
+| 13 | strike with stone + coconut | | splits, or not | the stone's shape | E |
+| 14 | strike + full bottle | | shatters, spills | green | E |
+| 15 | strike + brass bell | startle, small | rings; animals look | shine | G |
+| 16 | strike with a glass tool + stone | cut | the **tool** shatters | the stone | G |
+| 17 | strike with an edge + young palm | | falls after some blows | | E |
+| 18 | kick + leather ball | | flies and rolls | colour | E |
+| 19 | kick + big stone | toe hurts | | | E |
+| 20 | kick + crab | pinched 30% | runs | red | A |
+| 21 | shake + palm with coconuts | blow on the head, sometimes | falls, by ripeness | the weather | E |
+| 22 | shake + soaked cloth | a little wet | sheds water | | E, Wilson side G |
+| 23 | shake + full closed crate | hears something inside | | | G |
+| 24 | slam + coconut | | splits, or not | | E, new act |
+| 25 | slam + cloth | | | | quiet, correct |
+| 26 | throw stone + gull | | flies off, or a miss | | A |
+| 27 | throw coconut + rock | | the coconut takes the blow | | E, new act |
+| 28 | step on + sharp shell | cut foot | stained | beach | G |
+| 29 | step on + wet and smooth | slips, falls | | the leaf | G |
+| 30 | step on + ripe fruit | | squashed | | G |
+| 31 | sit + coconut | thrown down | rolls away | green | G |
+| 32 | sit + sound crate | rests | | | E |
+| 33 | sit + thin or rotten board | thrown down | breaks | its colour | G |
+| 34 | balance + wet or full | drops it, maybe on his toe | falls | | E |
+| 35 | drape + soaked cloth | wet: soothing in heat, bad in cold | | the cloth's colour | G |
+| 36 | talk + buoy | soothes, by attachment | | | A |
+| 37 | shout + gull | | flies off | | A |
+| 38 | eat + red mushroom | sick, by toxicity | eaten | red (often right!) | E |
+| 39 | none + rain starts | wet | wets, fills | **the dance he just did** | E |
+| 40 | none + thunder | startle | | the place | A |
+
+Totals: 14 E, 18 G, 5 A (20, 26, 36, 37, 40) and 3 rightly quiet (7, 12, 25), which need only a mark.
+
+**Where the plain model gives nonsense**
+
+| Nonsense | Cause | Guard |
 |---|---|---|
-| Icon | `doubt.svg`, used by `Thought.CONFUSION` for refused attempts | show it for a failed expectation |
-| Sound | `confusion` in `sound_look.json` (short curious voice) | it is played by moment, and no moment has this kind |
-| Moment | none | `confusion`, 1.2 s *start* |
-| Face | none | one row: brows up, small frown |
-| Gesture | no shrug among Wilson's 26 clips | a `shrug` clip, hands open, about 1.2 s. Until then `idle_low`, never a freeze |
+| A shard of leaf cuts | one trait decides alone | derived traits; joined conditions |
+| Kicking a pebble breaks his toe | no size or weight | weight in the condition (exists) |
+| He licks pulp through a closed husk | traits of the whole thing | the part touched |
+| Rotten + salty + iron = unbearable lick | effects just add | limit per act |
+| Rain always irritates | emotion fixed in the cell | emotion calculated |
+| He tries to eat a stone, 1,700 ways to waste a day | every crossing is an offer | `looks_fit` |
+| Barefoot or in a boot, the same cut | Wilson's own state ignored | not now; a condition on `wilson` can come later |
+| A slap opens a coconut one day | chance with no floor | near-limit draw only, as today |
 
-`confusion` is a moment, not a new stored emotion. If a real emotion is stronger (pain, a laugh), that one shows. Repeated misses still lead to the existing frustration.
+**Verdict:** the form is sound. Today's rules and new general ones cover 32 of the 40. The 5 with their own data are animals, company and thunder, which are not about matter.
 
-## 4. The "how did it end" look
+## 4. Emotion comes from body, surprise and situation
 
-**Cause of the complaint.** `AttentionService._moments_for` adds a `look` of 1.5 s whenever an act ends with no fresh emotion above the threshold. It never asks whether anything was new. A2 makes familiar emotions weaker, so without this fix the look would show up **more**.
-
-**New rule.** One look, only if one of these is true:
-
-| Case | Weight |
+| Input | Example |
 |---|---|
-| First try of this act with these kinds | 1.0, or 0.5 when a hunch already covers it |
-| An outcome never seen from this act and kinds | 1.0 |
-| Surprise of 0.5 or more, either way | the surprise x freshness |
-| Anything else | 0: he goes straight on |
+| What the body felt | pain, bad taste, wet |
+| How unexpected it was | the memory's expectation |
+| What he wanted | thirst, a work under way |
+| Who caused it | an animal, himself, nobody |
 
-`seconds = look_seconds x largest weight`; under 0.4 s it is dropped. A failed expectation shows `confusion` instead of the look, never both. A big happening still uses `watch`. The arrival glance (`look_around`) is separate and unchanged.
+Rain + thirst = joy. Rain + open work = frustration. Rain + neither = little. The existing `EmotionAppraisalService` already works this way; it needs body effects as input instead of event names. Strength, and how it fades with repetition, is in the memory design (§4).
 
-The ledger already returns "this outcome is new" and the lesson carries the surprise. The service only has to read them.
+**Impact drives sound and gesture.** Below 0.3 only the face; from 0.3 a short sound and gesture; from 0.75 the long ones. The sound side already has this split (`weight` in `sound_look.json`).
 
-| Coconut | Look |
+### 4.1 The "huh?"
+
+When something expected at 0.60 or more does not come. Icon (`doubt.svg`) and sound (`confusion`) exist. The moment, one row for the face and a `shrug` clip do not. Until the clip exists: icon, sound and face over `idle_low`. A stronger emotion replaces it.
+
+## 5. The "how did it end" look
+
+**Cause.** `AttentionService._moments_for` adds a 1.5 s look whenever an act ends with no fresh emotion. It never asks whether anything was new. A2 weakens familiar emotions, so it would now show up more.
+
+| Case | Look |
 |---|---|
-| hit, nothing breaks (1st) | yes |
-| hit, nothing breaks (2nd) | no |
-| hit, it breaks | yes: new outcome |
-| breaks again | no, or a short one if he did not expect it |
-| shaken twice | the first time only |
+| First try of this act on this kind | full; half if he already had a good guess |
+| A result he never saw from it | full |
+| Surprise of 0.5 or more | in proportion |
+| Anything else | none: he goes straight on |
 
-## 5. Learning sits on memory v2
+Under 0.4 s it is dropped. A "huh?" replaces it. The arrival glance is separate and unchanged.
 
-**Owner of the rules: `2026-12-27-memory-v2-design.md`.** Learning is a memory with a weight that rises, falls and fades; a strong contradiction with a visible difference makes a branch. There are no stored or derived labels of certainty and doubt.
+Coconut: hit and nothing breaks (1st) **looks**; again, no; it breaks, **looks**; breaks again, no. Shaken twice: only the first.
 
-What each side gives the other:
+**First encounter.** By the share of a thing's features he has never met (*start*): under 0.3 nothing; up to 0.7 he stops and looks; above, he stops, senses it (look closer, sniff) and tries his best guess. Senses first, because they are cheap and reveal traits such as rotten. Danger or an urgent need cuts it.
 
-| Matrix gives memory | Memory gives matrix |
-|---|---|
-| more different results, each with a visible cause | the expected chance, for the "huh?" and the look |
-| the visible features of what took part | whether this act is new to him |
-| outcomes that can fail | what he wants to try next |
+## 6. Humour
 
-**A condition must be true in the World.** Today `let_fall` uses a flat share of 0.8, whatever the ripeness, so there is nothing to discover. Proposal, built with memory v2: the share may depend on a state band, as data. *Start:* green 0.4, turning 0.9, dry 1.0. This cuts early food, so check hunger before keeping it.
+One theory says people laugh when something is [wrong and harmless at the same time](https://leeds-faculty.colorado.edu/mcgrawp/pdf/mcgraw.warren.2010.pdf). So the loss must be real enough to see and small enough to forgive.
 
-**The learning tree** is a drawing of what he knows, never a gate:
+### 6.1 Odd crossings
 
-```text
-thirst <- drink <- "drinkable" <- strike (coconut + something hard)   0.89
-                               <- strike (round, brittle thing)       hunch only
-hunger <- eat   <- "edible"    <- shake (palm)                        0.80
-                                    when green                        0.35
-```
+An act on a thing where no useful answer exists. He gets there for his own reasons: boredom, a whim, or a wrong belief (memory v2). It is never inserted for a joke.
 
-Nodes are needs, work parts and capabilities; edges are an act and what it was done with. Nothing is unlocked and nothing is forbidden. Two views: what the World allows (from content) and what he believes (from a save). A wrong belief shows as an edge the World does not have.
+| Case | General rule | Result |
+|---|---|---|
+| Nothing answers | the act group's one small fallback | a shrug, or nothing when marked quiet |
+| It rings, rolls or squashes | the rules of §2 | a fright, then a laugh |
+| He expected something | the "huh?" | hands open |
+| It touches the body harmlessly | `taste`, `wet`, `throw_down` | a face, embarrassment |
 
-## 6. Chained want
+- An odd crossing costs at most 0.02 of health.
+- Freshness dulls the act he has just done, so a gag does not repeat. *Start:* at most one odd act in ten.
+- Examples: licks the bell; sits on the conch, which honks; talks to the coconut before breaking it; balances the boot; dances for the buoy; looks for the sea inside an empty bottle.
 
-One step works today, fetching the stone included, and shaking a palm for a coconut already counts what the coconut would give. This block changes nothing here except that the balloon shows what the act is for, already in the reason's detail. Longer chains, preference and a work's missing part belong to memory v2 (§5 there). The limit of three fetches and one act stays.
+### 6.2 Rare outcomes
+
+An outcome may be marked `rare`. It has a base chance and a **cause that raises it**, read from the situation.
+
+| Act | Rare result | Cause that raises it | Base -> with cause *start* |
+|---|---|---|---|
+| strike a coconut | bursts, all lost | blow far above what the shell bears | 3% -> 15% |
+| strike with a tool | the tool breaks | tool more brittle than the target | 1% -> 10% |
+| shake a palm | everything falls at once | many hanging, all ripe | 3% -> 15% |
+| kick a ball | comes back in his face | a wall or trunk ahead | 3% -> 20% |
+| carry something full | trips and spills | running, tired, dark | 1% -> 6% |
+| sit on a crate | the lid gives way | damp or old wood | 2% -> 15% |
+| eat fruit | a bad bite | nearly stale | 2% -> 10% |
+
+**How rare is funny.** Chance of seeing it at least once:
+
+| Chance per try | in 6 tries | in 12 tries | in 40 tries |
+|---|---|---|---|
+| 1% | 6% | 11% | 33% |
+| 3% | 17% | 31% | 70% |
+| 5% | 26% | 46% | 87% |
+| 10% | 47% | 72% | 99% |
+| 20% | 74% | 93% | 100% |
+
+If he opens about 6 coconuts a day (a guess), 3% is once in five or six days: a story. At 20% it is nearly every day: a nuisance. So 3% is the base, and higher only when the viewer can see why.
+
+**Limits**
+
+- **One costly rare result a day** (food, drink, a tool or a part lost). Harmless ones are limited only by freshness.
+- None that costs while hunger or thirst is above 0.75, nor on the last food or water around. The World rule checks this; the Director may also hold one back, and never causes one.
+- The draw is the ordinary keyed draw. The time of the last costly one is saved.
+- With no visible cause, a rare result may only be harmless or keep its base chance.
+- **It feeds memory.** A coconut lost to a heavy stone may teach "big stones waste it", or wrongly blame the rain. His high expectation makes that loss a strong "huh?".
 
 ## 7. The tool
 
-`tools/content/interaction_matrix.gd`, run without a window:
+`tools/content/interaction_matrix.gd`, run without a window, writes one HTML page and its JSON from the content, using the real rule code.
 
-```text
-godot --headless --path . --script tools/content/interaction_matrix.gd -- --pack=<json> --out=<file.html> [--strict]
-```
+- **View 1:** acts (tree) x traits, two effects per cell, empty rows folded. This is the operator's matrix, generated.
+- **View 2:** pick a thing: everything it answers, with the rule that did it.
+- **View 3**, with memory v2: what a Wilson believes, from a save, beside the truth.
+- One domain class builds the data, so the in-game inspector can reuse it. The page is not committed; GitHub builds it on each merge.
 
-- One domain class, `InteractionMatrixReport`, builds the data. The tool writes it as JSON and as one self-contained HTML page. The in-game view, later, with the object inspector, reads the same class.
-- **It asks the real code** (requirements, outcomes, composition rules), never a copy of them. The throwaway page being made now may lend its layout only.
-- Page: acts by things; filter by family, trait and gap; a cell opens into looks fit, works, outcomes, rules that answer, what it can teach. The learning tree tab and `--save`, which colours both by what he believes, come with memory v2.
-- States are sampled by band, at most one changed at a time from the initial one. Odds are shown, not rolled.
-- The page is never committed. GitHub builds it on each merge and keeps it as an artifact.
-
-### New content, by data only
-
-| New | Gets its cells from | Must bring |
-|---|---|---|
-| Thing | form + material + size + state | its parts; nothing about acts |
-| Act | family + `looks_fit` + requirements | family, its own outcomes, words, a clip or the default |
-| Material or form | existing rules over its numbers | its numbers |
-| Rule | every thing that fits | a stimulus and an effect that exist |
-
-A new **family**, stimulus kind or effect operation still needs code.
-
-### Gaps it flags
+**New content by data only:** a thing brings its parts and inherits every rule; a material or form brings its numbers; an act names its group. A new kind of stimulus or effect needs code.
 
 | Flag | Meaning |
 |---|---|
-| `silent_cell` | offered, nothing happens, not marked `quiet` |
-| `flat_act` | same answer for every thing, not marked `quiet` |
-| `poor_thing` | fewer than 3 cells with an answer of their own (6 for an anchor) |
-| `dead_outcome` | no thing in the pack can produce it |
-| `never_fails` | `looks_fit` wider than the requirements, but no failure outcome |
-| `unseen_cause` | a failure depends on a trait he can never perceive |
-| `unteachable` | an answer that gives him nothing to learn |
-| `no_words` | outcome without text; missing clip or sound is a notice |
+| `silent_act` | an act that does nothing to anyone, not marked quiet |
+| `flat_act` | same answer for every thing, not marked quiet |
+| `poor_thing` | fewer than 3 answers of its own |
+| `dead_rule` | no thing in the pack fits it |
+| `hidden_cause` | an effect depends on a trait he can never perceive |
+| `untouched_trait` | a trait no rule reads |
+| `no_words` | effect without text; missing clip or sound is a notice |
 
-Counts live in a baseline file that may only shrink, like the architecture guard. A new thing or act may not add a gap.
+The count per flag may only shrink.
 
-## 8. Authority, restore, canon
+## 8. Authority, save, canon
 
-- World decides outcomes; the ledger only learns from what he perceived. The matrix and the tree are projections and are never read by the decision.
-- Saved: only the expectation of an attempt under way. That needs one snapshot version. Tree and matrix are rebuilt.
-- Engine independent; the HTML writer stays in `tools/`.
-- When built, update `DOMAIN_OPERATIONS.md` §13 (looks fit) and §15 (`load`), and the attention limits in `GUARDS_AND_CALIBRATION.md` §11.19.
+- Effects on Wilson go through the existing body and need owners, after commit. Rules mutate nothing themselves.
+- Save: `stained` as one more state, and the time of the last costly rare result; one snapshot version.
+- Canon when built: `DOMAIN_OPERATIONS.md` §13 (looks fit, act groups) and §15 (Wilson side, new stimuli), `DOMAIN_PROCEDURAL_COMPOSITION.md` (derived traits), `GUARDS_AND_CALIBRATION.md` §11.19 and §11.20.
 
 ## 9. Delivery
 
-**Block A2b, one implementer, one PR, after A2 (#260, merged).** In this order, so that the end can be cut:
+**Block A2b, one implementer, one PR.** In this order, so that the end can be cut:
 
 | Commit | Contents | Focused test |
 |---|---|---|
-| 1 | look rule, `confusion` moment, face, fallback; expectation kept with the attempt | the table of §4; a miss expected at 0.9 shows it, one at 0.3 does not; restore mid-act |
-| 2 | report, page, gap baseline | a new thing by data only gets its row; one bad fixture per flag |
-| 3 | `family`, `looks_fit`, `load`, failure outcomes | round thing throws him, flat one holds; an unfit-looking thing is never offered |
-| 4 | first encounter | an urgent need cuts it; a familiar thing never triggers it |
+| 1 | look rule, on the surprise the ledger already gives; M1 later replaces only the number | the four cases of §5 |
+| 2 | act groups, the Wilson side of a rule, limits | several rules on one act; one draw per group; limit holds |
+| 3 | the G rules of §3 for acts that exist, plus `sniff` and `slam`; `looks_fit` | crossings 1, 10, 11, 31, 33; a leaf shard does not cut; stones are not offered as food |
+| 4 | odd crossings and rare outcomes (§6) | the cause raises the chance; one costly a day; none in need; restore keeps the time |
+| 5 | the tool, views 1 and 2, flags | a new thing by data gets its answers; one bad fixture per flag |
+| 6 | first encounter | an urgent need cuts it |
 
-Commit 1 alone answers the current complaint. If time runs short, commit 4 can wait.
-
-- **Then memory v2**, in two PRs (§8 there), then A3 and contemplation.
-- **Leaves B4b:** all of §3.3 (trying, expectation, first encounter). **B4b keeps:** trials (§4.9), workmanship, wear, weather, their signs and lines. Trials then reuse expectation and `confusion`.
-- **Separate lane:** the `shrug` clip.
+- **Then** memory v2 in two PRs, A3, contemplation. The "huh?" comes with the first of them, because it needs a good expectation.
+- **B4b keeps** trials (§4.9 of the needs design), workmanship, wear and their signs.
+- **Other lanes:** `shrug`, throw, step, lean, touch and hug clips; those acts then enter by data.
 
 ## 10. How to measure
 
 | Measure | Today | Target *start* |
 |---|---|---|
 | Time in "Vendo o que deu" | 7% (operator's 33 min run) | under 2% |
-| Looks after a repeat with the same, expected result | nearly all | 0 |
-| First tries followed by a look or a reaction | not measured | all, except when cut by danger |
-| Acts with more than one answer by trait | 4 of 32 | 12 or more |
-| Different mishaps in 15 minutes | not measured | 3 |
-| "Huh?" moments in 15 minutes | 0 | 1 to 3 |
+| Looks after a repeat with the expected result | nearly all | 0 |
+| Acts with more than one answer by trait | 4 of 32 | 14 or more |
+| Different body effects in 15 minutes | not measured | 4 |
+| Odd acts, out of all acts | not measured | 3% to 10% |
+| Costly rare results per game day | not measured | 0.2 to 1 |
+| The same gag twice within 10 minutes | not measured | 0 |
+| Health lost to experiments per day | not measured | under 0.15 |
 | Average hunger and thirst | baseline of A2 | no worse by more than 0.05 |
-
-Nine lives, same seeds before and after, plus 15 minutes watched by the operator.
 
 ## 11. Risks
 
-- **Empty time.** Removing the look frees about 7% of the run. If it becomes idling, the cause is lack of things to do; do not refill it with looks.
-- **Too many falls.** Failure needs a trait that causes it, and his own memory lowers repeats.
-- **Block size.** Commit 3 touches the World and many acts. The cut line is above.
+- **A painful island.** More rules hurt than please. Add taste and soothing in the same PR, and watch health.
+- **Too many small reactions.** The impact thresholds of §4 decide what is worth showing.
+- **Rules that surprise the author.** That is the point, but each one needs view 2 of the tool to be explained.
+- **Humour that wears out.** Few gags seen often are worse than none. Judge by the repeats, not by the count.
+- **Empty time.** Removing the look frees 7% of the run. If it turns into idling, do not refill it with looks.
