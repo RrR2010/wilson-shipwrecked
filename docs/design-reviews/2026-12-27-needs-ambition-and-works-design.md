@@ -515,7 +515,7 @@ Vocabulary, all in `content/core_composition.json`:
 | Duplicate | same capabilities, states and reactions as another, unless `variation` |
 | Work | no function; a slot fewer than three objects fill; a slot naming an object; an essential part that never arrives; `knows` that cannot be learned; wrong part count; nothing undoes it |
 | Ambition | a condition no content can meet; fewer than two paths to it |
-| Pack | layer shares off by more than 10 points; a meaning with fewer than three works; more than 200 things active in the starting layout |
+| Pack | layer shares off by more than 10 points; a meaning with fewer than three works |
 
 It warns, without refusing, when more than 30% of a kit needs a new model, or when a work's estimate (parts, arrival rates, distances) falls outside the range of its scale. The estimate is a check on content; the game never reads it.
 

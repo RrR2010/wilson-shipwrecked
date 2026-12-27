@@ -282,7 +282,7 @@ Para cada regra nova pedida pelos rascunhos, minha recomendação. "Incluir" sig
 
 ### Outras decisões
 
-- **A. Ordem de carga.** Recomendo carregar primeiro **Costa e Horta** (25 objetos), como o relatório sugeria. O pacote inteiro somado em `at_once` dá 302 coisas possíveis, acima do limite de 200 itens ativos do validador: os kits precisam entrar por etapas e com chegadas espaçadas.
+- **A. Ordem de carga.** Recomendo carregar primeiro **Costa e Horta** (25 objetos), como o relatório sugeria. O pacote inteiro somado em `at_once` dá 302 coisas possíveis. Decisão do operador (2026-12-26): **não há limite de 200 coisas ativas**; o mundo deve ser rico, e o desempenho é otimizado depois se for preciso. A carga em etapas é só ordem de trabalho.
 - **B. Maestria e partir são nível 4, mas há obras pequenas com esses sentidos** (bancada de lascar, tear, alvo de pontaria). O desenho liga nível 4 a "sonho". Recomendo: deixar as pequenas existirem e só as de sonho virarem ambição.
 - **C. Modelos novos passam de 30% em seis dos oito kits** (todos menos costa e caverna). O validador vai avisar. Recomendo aceitar: a silhueta própria é o que faz o objeto ser reconhecido.
 - **D. Condições de vaga.** `capability: structural_member` aceita tanto tábua quanto graveto. Se quiser obras com cara mais fiel (cama só de pano, parede só de tábua), precisamos de mais condições. Recomendo ver na tela antes.
