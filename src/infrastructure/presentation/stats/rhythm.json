@@ -1,0 +1,18 @@
+{
+	"rules": {
+		"asleep_acts": ["sleep"], "looking_acts": ["gaze_at", "look_into", "look_closer"], "plain_moments": ["get_up", "stand_up"],
+		"one_activity_acts": ["eat", "drink", "sit", "rest", "sleep"], "body_needs": ["hunger", "thirst", "energy", "comfort"],
+		"body_need": 0.45, "long_walk_seconds": 15, "hole_seconds": 40, "long_hole_seconds": 60, "rise": 0.1,
+		"walk_target": 0.35, "repeat_target": 0.03
+	},
+	"words": {
+		"tab_rhythm": "Ritmo", "walking_awake": "Andando acordado (meta {walk}%)", "little_walks": "Caminhadas longas à toa",
+		"quiet_holes": "Sem reação por {hole} s+", "holes_value": "{holes} ({long} acima de {over} s)",
+		"repeat_share": "Atos repetidos (meta {repeat}%)", "on_screen": "Emoções que apareceram", "of_total": "{part} de {total}",
+		"screen_title": "Vezes em que cada emoção apareceu na tela",
+		"little_title": "Caminhadas de {long} s+ por pouco (sem necessidade, obra, perigo ou lugar novo)",
+		"quiet_title": "Maiores trechos sem nenhuma reação", "repeat_title": "Mesmo ato na mesma coisa, em sequência",
+		"repeat_line": "{repeats} repetidos em {acts} atos; {thirds} séries de 3+; {stale} sem resultado novo",
+		"streak_line": "{act}: até {times} seguidas"
+	}
+}

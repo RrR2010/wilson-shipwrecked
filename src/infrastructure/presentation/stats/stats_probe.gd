@@ -11,6 +11,7 @@ extends RefCounted
 ## Example: var sample := StatsProbe.read(run, run.step(), view, before)
 
 const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.gd")
+const ThoughtRow = preload("res://src/infrastructure/presentation/thought_row.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 
 ## Metres walked in one step under which he counts as standing.
@@ -26,6 +27,9 @@ static func read(run, trace, view: Dictionary, before: Dictionary) -> Dictionary
 		"affect": view.affect, "feelings": view.feelings, "weather": String(view.weather),
 		"place": String(run.owners.wilson_world_state.place_id.value),
 		"running": _running(run), "outcomes": [], "events": [], "works": _works(run.owners.projects),
+		# What the screen tells and why he goes where he goes.
+		"balloon": _balloon(view.thought), "moment": view.moment.get("kind", ""),
+		"purpose": view.why.get("purpose", ""), "hurried": view.hurried,
 	}
 	# 2. The outcome his act gave in this step; a refused commit counts below, as an event.
 	var progress = results.get(&"action_progress")
@@ -33,6 +37,7 @@ static func read(run, trace, view: Dictionary, before: Dictionary) -> Dictionary
 		var commit = results.get(&"world_commit")
 		var outcome = progress.new_outcome
 		sample.outcomes.append({"id": String(outcome.execution_id), "act": String(outcome.action_id.value),
+			"target": _target(outcome.bindings),
 			"result": String(outcome.event_type.value) if commit != null and commit.ok else ""})
 	# 3. Acts that could not start or were refused by the World.
 	var advance = results.get(&"intention_execution_progression")
@@ -56,12 +61,28 @@ static func activity(view: Dictionary) -> String:
 	return "idle" if view.moment.is_empty() else "moment:" + String(view.moment.kind)
 
 
-## {id, act} of his execution under way, or empty.
+## {id, act, target} of his execution under way, or empty.
 static func _running(run) -> Dictionary:
 	for state in run.runtime.action_execution.active_states():
 		if state.bindings.has(&"actor") and state.bindings.get_subject(&"actor").equals(RuntimeWorldRef.wilson()):
-			return {"id": String(state.execution_id), "act": String(state.action_definition.id.value)}
+			return {"id": String(state.execution_id), "act": String(state.action_definition.id.value), "target": _target(state.bindings)}
 	return {}
+
+
+## The one thing or place an act is aimed at, or "".
+static func _target(bindings) -> String:
+	return String(bindings.get_subject(&"target").sort_key()) if bindings.has(&"target") else ""
+
+
+## {id, mode, emotion} of the thought over his head as the balloon draws it, or empty.
+static func _balloon(thought: Dictionary) -> Dictionary:
+	if thought.is_empty():
+		return {}
+	var emotion := ""
+	for item in ThoughtRow.of(thought):
+		if item.family == "emotion":
+			emotion = item.key
+	return {"id": thought.thought_id, "mode": thought.mode, "emotion": emotion}
 
 
 ## work id -> {state: see RunView.work_state, parts: contributions so far}.

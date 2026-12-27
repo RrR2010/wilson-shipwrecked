@@ -37,7 +37,8 @@ ASSETS: dict[str, tuple[Callable[[], list], str, str]] = {
 NOTES: str = """# Content pack models: notes
 
 33 new objects and 6 work moulds of docs/design-reviews/content-pack/README.md. Blender {version}, run through the
-`bpy` module (Python). The `blender --background --python` command line and the Godot import were NOT tested.
+`bpy` module (Python). The `blender --background --python` command line was NOT tested. The Godot 4.7.2 import is
+checked by `tools/content_pack/check_import.gd`.
 
 | Asset | Triangles | X x Y x Z (m) | Tier | Materials | Parts besides `body` | Anchors and sockets |
 |---|---|---|---|---|---|---|
@@ -67,12 +68,16 @@ NOTES: str = """# Content pack models: notes
 - previews/camp.png: a camp at the game's starting framing (17 m high, 1920 x 1080); previews/in_hand.png: the small
   pieces beside Wilson. The camera and light are copied from the code into Blender: not a Godot screenshot.
 
-## Weak points seen in works.png (one fixed layout per mould)
+## In Godot (previews/godot/)
 
-- raft: the sail lies on the deck; the roof socket of the platform is taken by the second cover only.
-- gerald_table: the stool lands on the table top. stone_wall: the thatch top reads as a roof, not a capstone.
-- cliff_ladder, weaving_frame: the binding knots sit high on the posts instead of running along them.
+- catalogue.png, works.png, game.png and game_near.png come from `tools/content_pack/shots.gd`: the game's camera, day
+  light and paint. works_before.png is the same before the hand placements.
+- One arrangement per mould does not serve every work, so the ones that read badly are placed by hand in
+  `assets/models/drafts/content_pack/work_layouts.json`; the others stay on the mould's sockets.
 - campfire, smudge_pit, signal_pyre have no flame until the engine adds one at ANCHOR_FIRE.
+- Origin: a lone pebble or clod a hair below the rest used to count as the whole ground contact, which left 12 GLBs up
+  to 0.64 m off their middle. The generator is fixed (`common.origin_of`) and those GLBs had their node positions
+  moved without Blender, so their .blend files keep the old origin until the generator is run again.
 
 ## Choices
 

@@ -74,7 +74,7 @@ func _the_file_names_clips_the_model_has(figure) -> void:
 func _loops_are_set_on_import(figure) -> void:
 	var model: Node = load(figure.cues.look["model"]).instantiate()
 	var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
-	for clip in ["idle_neutral", "idle_happy", "idle_low", "walk_neutral", "walk_happy", "walk_low", "walk_carry", "run", "sit_idle", "sleep", "balance_on_head"]:
+	for clip in ["idle_neutral", "idle_happy", "idle_low", "walk_neutral", "walk_happy", "walk_low", "walk_carry", "run", "sit_idle", "sleep", "balance_on_head", "dance"]:
 		_expect(player.get_animation(clip).loop_mode == Animation.LOOP_LINEAR, "%s loops" % clip)
 	_expect(player.get_animation("take").loop_mode == Animation.LOOP_NONE, "take does not loop")
 	model.free()
