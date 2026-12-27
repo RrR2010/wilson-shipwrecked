@@ -7,6 +7,7 @@ extends SceneTree
 ## Example: godot --headless --path . --script tests/headless/game_menu_test.gd
 
 const SCENE := "res://scenes/game.tscn"
+const Scale = preload("res://src/infrastructure/presentation/menu/screen_scale.gd")
 const SoundStage = preload("res://src/infrastructure/presentation/sound/sound_stage.gd")
 
 var _failures: Array[String] = []
@@ -63,8 +64,24 @@ func _run() -> void:
 	_expect(menu.page == &"title" and menu.started, "the title offers to go on")
 	menu.play()
 	_expect(game.speed == 1.0 and game.panel.visible, "and goes on")
+	await _a_phone_gets_a_readable_size(game)
 	game.settle()
 	menu.free()
+
+
+## A computer is left alone; a phone gets its density, and the card stays below the buttons.
+func _a_phone_gets_a_readable_size(game) -> void:
+	_expect(is_equal_approx(Scale.factor_for(Vector2(2400, 1080), 2.625), 2.625), "a phone held sideways gets its density")
+	_expect(is_equal_approx(Scale.factor_for(Vector2(1600, 720), 2.0), 1.8), "a small one keeps the room the panels need")
+	Scale.follow(root, false, 3.0)
+	_expect(root.content_scale_factor == 1.0, "a computer is left as it is")
+	root.size = Vector2i(2400, 1080)
+	Scale.follow(root, true, 2.625)
+	for frame in 5:
+		await process_frame
+	_expect(is_equal_approx(root.content_scale_factor, 2.625), "the window takes the factor")
+	var card: Rect2 = game.panel._why.get_global_rect()
+	_expect(card.position.y >= 62.0, "the card stays below the menu button, not at %d" % card.position.y)
 
 
 func _the_volumes_apply(menu) -> void:

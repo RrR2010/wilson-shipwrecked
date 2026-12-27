@@ -17,6 +17,8 @@ const INK := Color("#2B2320")
 const FOR := Color("#5E8A4A")
 const AGAINST := Color("#B4573C")
 const NEED_WIDTH := 92.0
+## The room kept at the top for the buttons, above the card that says why.
+const TOP_ROOM := 70.0
 
 var balloon
 var balloon_scale := 0.62
@@ -123,9 +125,16 @@ func show_view(view: Dictionary, names: Callable) -> void:
 
 ## The thought goes with his head, inside the picture.
 func place_balloon(head: Vector2, seen: Vector2) -> void:
+	_fit_why(seen)
 	balloon.scale = Vector2.ONE * balloon_scale
 	var extent: Vector2 = balloon.size * balloon_scale
 	balloon.position = (head - Vector2(extent.x * 0.5, extent.y)).clamp(Vector2(8, 8), (seen - extent - Vector2(8, 8)).max(Vector2(8, 8)))
+
+
+## Shrinks the card from its foot when it would reach the top buttons (a low screen).
+func _fit_why(seen: Vector2) -> void:
+	_why.pivot_offset = Vector2(0, _why.size.y)
+	_why.scale = Vector2.ONE * minf(1.0, (seen.y - 18.0 - TOP_ROOM) / maxf(_why.size.y, 1.0))
 
 
 func _told(what: Dictionary, names: Callable) -> String:

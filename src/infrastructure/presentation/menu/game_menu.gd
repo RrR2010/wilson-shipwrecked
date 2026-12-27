@@ -16,6 +16,7 @@ extends Node
 ##   menu.show_page(&"settings")
 
 const Game = preload("res://src/infrastructure/presentation/diorama/diorama.gd")
+const Scale = preload("res://src/infrastructure/presentation/menu/screen_scale.gd")
 const WORDS := "res://src/infrastructure/presentation/menu/menu_words.json"
 const INK := Color("#2B2320")
 const PAPER := Color(1.0, 0.99, 0.96, 0.95)
@@ -48,6 +49,8 @@ var _low := false
 
 
 func _ready() -> void:
+	# 0. The size of the interface first: the camera and the pages measure the window.
+	Scale.follow(get_window())
 	# 1. The game first; if its run did not start there is nothing to put a menu on.
 	game = game_scene.instantiate()
 	add_child(game)
