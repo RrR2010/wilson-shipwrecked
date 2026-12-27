@@ -125,12 +125,17 @@ func _what_does_not_hold_draws_him_less() -> void:
 	if before.is_empty():
 		return
 	var pull := func(offer): return offer.reasons.filter(func(reason): return reason.term == Rules.Term.GOAL)[0].value
+	# Two works may take the same stone: each offer is compared with its own earlier self.
+	var work_of := func(offer): return offer.reasons.filter(func(reason): return reason.term == Rules.Term.GOAL)[0].key
+	var earlier := {}
+	for offer in before:
+		earlier[[work_of.call(offer), offer.bindings.stable_key()]] = pull.call(offer)
 	var key: String = before[0].bindings.stable_key()
 	for index in 2:
 		rig.owners.attention.count_try(AttentionStore.try_of(&"raise", before[0].bindings))
 	for offer in offers.call():
 		if offer.bindings.stable_key() == key:
-			_expect(is_equal_approx(pull.call(offer), pull.call(before[0]) * AttentionStore.HOPE_AFTER_TRY), "twice in vain: %s" % pull.call(offer))
+			_expect(is_equal_approx(pull.call(offer), earlier.get([work_of.call(offer), key], 0.0) * AttentionStore.HOPE_AFTER_TRY), "twice in vain: %s" % pull.call(offer))
 
 
 func _what_is_finished_stays_so_and_what_waits_shows_it() -> void:
@@ -209,7 +214,9 @@ func _savour(rig, food, kinds: Dictionary, fresh: float) -> float:
 		"action": &"eat", "kinds": kinds, "bindings": bindings, "outcome": &"ate", "relief": {&"hunger": 0.5}, "harm": 0.0,
 		"times": 1, "failures": 0, "new": false, "fresh": fresh, "lesson": Lesson.new(),
 	}], 0.0)
-	return rig.emotions.strongest()
+	# Only the savouring fades with familiarity: relief of a pressing need shows every time (A2b).
+	var savoured: Array = rig.emotions.active().filter(func(state): return state.appraisal == Emotion.SAVOURED)
+	return savoured.reduce(func(most, state): return maxf(most, state.intensity()), 0.0)
 
 
 func _a_bed_gives_better_sleep() -> void:
