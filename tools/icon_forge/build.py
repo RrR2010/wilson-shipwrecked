@@ -13,6 +13,7 @@ import json
 import sys
 from pathlib import Path
 
+from acts import ACT_OF, ACTS
 from kit import HUE, svg
 from objects import OBJECTS
 from signs import SIGNS
@@ -62,13 +63,14 @@ def write_icons(objects: dict, works: dict) -> None:
     for name, drawn, wanted in (("object", OBJECTS, objects), ("work", WORKS, works)):
         assert set(drawn) == set(wanted), f"{name}: missing {sorted(set(wanted) - set(drawn))}, extra {sorted(set(drawn) - set(wanted))}"
     # Step 2: signs live beside the other thought icons; objects and works in folders named by id.
-    for folder, drawings in (("thought", SIGNS), ("objects", OBJECTS), ("works", WORKS)):
+    for folder, drawings in (("thought", SIGNS | ACTS), ("objects", OBJECTS), ("works", WORKS)):
         (ICONS / folder).mkdir(exist_ok=True)
         for name, body in drawings.items():
             (ICONS / folder / f"{name}.svg").write_text(svg(body), encoding="utf-8", newline="\n")
     # Step 3: merge into the map without touching an existing key (dump keeps its tab layout).
     data = json.loads(MAP.read_text(encoding="utf-8"))
     data.update(sections())
+    data["intent"].update(ACT_OF)
     used = {o["properties"].get("colour") for o in objects.values()} - {None}
     assert used <= set(HUE), f"colour without a value: {sorted(used - set(HUE))}"
     data["colours"].update({name: HUE[name] for name in sorted(used) if name not in data["colours"]})
@@ -120,6 +122,13 @@ def sheets(folder: Path, objects: dict, works: dict) -> None:
     chosen = sections()
     grid("Parecido e traços", [(labels[s], [(f"thought/{name}", key) for key, name in chosen[s].items()]) for s in labels], "tracos.png")
     grid("Obras (imagem do objetivo no balão de sonho)", [("Obras", [(f"works/{i}", w["name_pt"]) for i, w in works.items()])], "obras.png")
+    # The new act icons next to the pictures the same acts used before, for comparison.
+    words = json.loads((ROOT / "content/words_pt.json").read_text(encoding="utf-8"))["acts"]
+    grid("Atos (96 px e 32 px)",
+         [("Novos", [(f"thought/{icon_name}", words[act]) for act, icon_name in ACT_OF.items()]),
+          ("Antes, emprestados de outros atos", [("thought/tap", "Chutar (batia)"), ("thought/dance", "Equilibrar (dançava)"),
+                                                 ("thought/build", "Estender (construía)"), ("thought/dance", "Pôr na cabeça (dançava)")])],
+         "atos.png", 4)
 
     # Balloon mock-up: same proportions as thought_balloon.gd (icon 96, gap 14, pad 26), drawn with pillow.
     stories = [("reparar: a coisa e o traço", "#FFFDF7", ["objects/sea_glass", "thought/trait_shine"]),
@@ -145,7 +154,7 @@ def sheets(folder: Path, objects: dict, works: dict) -> None:
     mock.save(folder / "balao.png", optimize=True)
 
     # Small-size check: at 32 px on balloon paper, list the closest pairs of the whole set.
-    paths = [f"objects/{i}" for i in OBJECTS] + [f"works/{i}" for i in WORKS] + [f"thought/{i}" for i in SIGNS]
+    paths = [f"objects/{i}" for i in OBJECTS] + [f"works/{i}" for i in WORKS] + [f"thought/{i}" for i in SIGNS | ACTS]
     tiny = {p: Image.alpha_composite(Image.new("RGBA", (32, 32), paper), icon(p, 32)).convert("RGB") for p in paths}
     gaps = sorted((sum(ImageStat.Stat(ImageChops.difference(tiny[a], tiny[b])).mean) / 3, a, b) for a, b in itertools.combinations(paths, 2))
     print(f"{len(paths)} icons; closest pairs at 32 px (mean channel difference 0-255):")
@@ -156,6 +165,6 @@ def sheets(folder: Path, objects: dict, works: dict) -> None:
 if __name__ == "__main__":
     found_objects, found_works = catalogue()
     write_icons(found_objects, found_works)
-    print(f"{len(OBJECTS)} objects, {len(WORKS)} works, {len(SIGNS)} signs written")
+    print(f"{len(OBJECTS)} objects, {len(WORKS)} works, {len(SIGNS)} signs and {len(ACTS)} act icons written")
     if "--sheets" in sys.argv:
         sheets(Path(sys.argv[sys.argv.index("--sheets") + 1]), found_objects, found_works)
