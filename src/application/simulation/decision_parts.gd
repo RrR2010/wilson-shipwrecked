@@ -13,6 +13,8 @@ const SiteProjectCandidateSource = preload("res://src/domain/projects/site_proje
 const DecisionCoreRouter = preload("res://src/application/simulation/decision_core_router.gd")
 const LeisureCandidateSource = preload("res://src/domain/cognition/leisure_candidate_source.gd")
 const ExploreCandidateSource = preload("res://src/domain/cognition/explore_candidate_source.gd")
+const CoverKnowledge = preload("res://src/domain/cognition/cover_knowledge.gd")
+const CoverCandidateSource = preload("res://src/domain/cognition/cover_candidate_source.gd")
 
 
 ## What Wilson holds is his own state, not a remembered fact.
@@ -78,6 +80,9 @@ var source
 var ideas
 var project_source
 var explore
+## Shelter as he knows it, and the walk to it; null in content that says nothing of cover.
+var cover = null
+var cover_source = null
 ## Strolling and looking at the world; null for a mind without attention.
 var leisure = null
 
@@ -102,6 +107,9 @@ func _init(content, mind: Mind, world_query) -> void:
 		mind.beliefs, mind.experience, mind.drives, content, hands, mind.environment, source,
 		mind.traits.curiosity, mind.traits.risk_tolerance, mind.body, mind.agenda, mind.associations, mind.projects
 	)
+	if content.need_exposure_definitions().any(func(definition): return not definition.cover.is_empty()) and mind.environment != null:
+		cover = CoverKnowledge.new(mind.beliefs, mind.drives, content, mind.environment, hands, mind.traits.risk_tolerance)
+		cover_source = CoverCandidateSource.new(cover, mind.beliefs, mind.drives, content, hands, mind.body)
 	if mind.attention != null:
 		leisure = LeisureCandidateSource.new(
 			mind.beliefs, mind.drives, content, hands, mind.run_random, mind.attention, mind.traits.dreaminess
@@ -110,11 +118,12 @@ func _init(content, mind: Mind, world_query) -> void:
 
 ## `agenda` is the CurrentIntentionStore, or null when no wants are carried.
 ## `run_random` is the counter the draws come from.
-static func router(content, mind: Mind, action_execution, agenda, run_random, self_state = null) -> DecisionCoreRouter:
+static func router(content, mind: Mind, action_execution, agenda, run_random, self_state = null, cover = null) -> DecisionCoreRouter:
 	var result = DecisionCoreRouter.new(
 		mind.drives, mind.experience, run_random, action_execution,
 		mind.traits.curiosity, content.need_set(), agenda, mind.emotions, content
 	)
 	if content.attention != null and mind.attention != null:
 		result.follow_thoughts(mind.attention, mind.beliefs, self_state, mind.traits.steadiness)
+	result.cover = cover
 	return result

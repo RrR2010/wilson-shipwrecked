@@ -40,7 +40,8 @@
 		"thread:nearby": "já está por perto",
 		"window": "é agora ou nunca",
 		"effort": "dá trabalho",
-		"danger": "pode dar errado"
+		"danger": "pode dar errado",
+		"danger:exposure": "vai pegar o tempo ruim"
 	},
 	"acts": {
 		"rest": "Descansar", "take": "Pegar", "drink": "Beber", "eat": "Comer", "strike": "Golpear", "tap": "Bater de leve", "talk_to": "Conversar",
@@ -48,7 +49,7 @@
 		"drive_in": "Fincar", "spread": "Estender", "lash": "Amarrar", "set_out": "Arrumar", "raise": "Erguer", "fix": "Firmar", "lay_first": "Forrar",
 		"lay_over": "Cobrir", "knot_first": "Dar o primeiro nó", "knot_on": "Dar um nó", "set_down": "Pôr no chão", "set_in": "Encaixar", "hang_first": "Pendurar",
 		"hang_on": "Pendurar", "chase": "Correr atrás", "shout_at": "Gritar", "shout_at_sky": "Gritar para o céu", "dance_at": "Dançar", "look_closer": "Olhar de perto",
-		"gaze_at": "Contemplar", "snatch": "Roubar", "nibble": "Mordiscar", "haft": "Encabar", "chop": "Cortar", "sit": "Sentar", "put_down": "Largar", "stroll": "Passear", "look_at_sea": "Olhar o mar", "look_at_sky": "Olhar o céu", "admire": "Admirar",
+		"gaze_at": "Contemplar", "snatch": "Roubar", "nibble": "Mordiscar", "haft": "Encabar", "chop": "Cortar", "sit": "Sentar", "put_down": "Largar", "stroll": "Passear", "take_cover": "Abrigar-se", "look_at_sea": "Olhar o mar", "look_at_sky": "Olhar o céu", "admire": "Admirar",
 		"go_look": "Explorar", "search_place": "Procurar", "idle": "À toa", "keep_away": "Manter distância", "work_on": "Trabalhar"
 	},
 	"things": {

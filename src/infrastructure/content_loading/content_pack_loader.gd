@@ -1047,15 +1047,27 @@ func _load_exposures(records, registry) -> MutationResult:
 	if not (records is Array): return _shape_failure("exposures must be an Array")
 	for record in records:
 		if not (record is Dictionary) or not record.has_all(EXPOSURE_KEYS) \
-				or record.keys().any(func(key): return not EXPOSURE_KEYS.has(String(key)) and String(key) != "recover_per_second") \
+				or record.keys().any(func(key): return not EXPOSURE_KEYS.has(String(key)) and not ["recover_per_second", "cover"].has(String(key))) \
 				or (record.has("recover_per_second") and not _positive(record["recover_per_second"])) \
 				or not ["need", "condition", "unless_capability"].all(func(key): return _is_name(record[key])) \
 				or not _positive(record["per_second"]):
 			return _shape_failure("exposure requires need, condition, a positive per_second and unless_capability[, a positive recover_per_second]")
-		var result = registry.register_need_exposure_definition(NeedExposureDefinition.new(
+		var cover = record.get("cover", {})
+		if record.has("cover") and not (cover is Dictionary and cover.size() == 6
+				and ["property", "held_capability", "held_action"].all(func(key): return cover.has(key) and _is_name(cover[key]))
+				and ["metres", "urge", "held_share"].all(func(key): return cover.has(key) and _positive(cover[key]))
+				and float(cover["urge"]) <= 1.0 and float(cover["held_share"]) <= 1.0):
+			return _shape_failure("exposure cover requires property, metres, urge, held_capability, held_share and held_action")
+		var definition = NeedExposureDefinition.new(
 			StringName(record["need"]), StringName(record["condition"]), float(record["per_second"]),
 			StringName(record["unless_capability"]), float(record.get("recover_per_second", 0.0))
-		))
+		)
+		definition.cover = {} if cover.is_empty() else {
+			"property": StringName(cover["property"]), "metres": float(cover["metres"]), "urge": float(cover["urge"]),
+			"held_capability": StringName(cover["held_capability"]), "held_share": float(cover["held_share"]),
+			"held_action": StringName(cover["held_action"]),
+		}
+		var result = registry.register_need_exposure_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_exposures_loaded")
 

@@ -227,6 +227,13 @@ func _from_cover(point: Vector2) -> float:
 		var entry = _beliefs.location_entry(subject)
 		if entry != null and entry.point != null and not entry.missing:
 			nearest = minf(nearest, point.distance_to(entry.point) / full_distance())
+	for subject in believed.known_subjects():
+		for definition in _content.need_exposure_definitions():
+			if definition.cover.is_empty() or believed.property_value(subject, definition.cover.property) == null:
+				continue
+			var entry = _beliefs.location_entry(subject)
+			if entry != null and entry.point != null and not entry.missing:
+				nearest = minf(nearest, point.distance_to(entry.point) / full_distance())
 	return nearest
 
 

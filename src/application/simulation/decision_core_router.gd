@@ -32,6 +32,8 @@ var _attention = null
 var _beliefs
 var _self_state
 var _steadiness := 0.5
+## CoverKnowledge, or null: weather weighs on the offers.
+var cover = null
 ## Trace of the last decision.
 var last_record = null
 
@@ -105,7 +107,7 @@ func resolve(candidates: Array, current = null) -> DecisionSelectionResult:
 		if not AgendaPolicy.serves(offers, overwhelming) or (overcome and not AgendaPolicy.answers_emotion(offers)):
 			change.refused[candidate.stable_key()] = true
 	var own_offers: Array = candidates + AgendaPolicy.reminders(kept, offered)
-	var offers: Array = own_offers + _thread(candidates)
+	var offers: Array = own_offers + _thread(candidates) + ([] if cover == null else cover.offers(candidates))
 	var left_recently := AgendaPolicy.just_left(kept, offered)
 
 	if current == null:

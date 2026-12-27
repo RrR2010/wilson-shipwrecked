@@ -5,6 +5,7 @@
 		{"id": "satiety", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "toxicity", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "integrity", "family": "number", "min": 0.0, "max": 1.0},
+		{"id": "canopy", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "hardness", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "unsteadiness", "family": "number", "min": 0.0, "max": 1.0},
 		{"id": "colour", "family": "symbol"},
@@ -361,7 +362,7 @@
 		{"id": "worn_part_gives_way", "relation": "attached_to", "monitored_property": "integrity", "threshold": 0.5, "compare": "<="}
 	],
 	"exposures": [
-		{"need": "comfort", "condition": "rain", "per_second": 0.01, "recover_per_second": 0.003, "unless_capability": "covering"}
+		{"need": "comfort", "condition": "rain", "per_second": 0.01, "recover_per_second": 0.003, "unless_capability": "covering", "cover": {"property": "canopy", "metres": 5, "urge": 0.6, "held_capability": "covering", "held_share": 0.7, "held_action": "drape_on_head"}}
 	],
 	"actors": [
 		{"id": "gull_thief", "default_mode": "idle", "acts": [{"id": "gull_pecks_food", "resolution": "snatch_default", "wants": ["edible", "graspable"], "every": 45.0}]},

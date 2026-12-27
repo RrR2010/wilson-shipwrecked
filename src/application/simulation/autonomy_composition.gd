@@ -238,14 +238,19 @@ func _wire(view, impact_rules: Array) -> void:
 	ideas = decisions.ideas
 	project_source = decisions.project_source
 	explore = decisions.explore
-	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(), NeedExposureService.new(
+	var exposure = NeedExposureService.new(
 		owners.environment, owners.wilson_world_state, runtime.world_query, owners.entities, content
-	))
+	)
+	if content.boredom != null:
+		boredom = BoredomService.new(content.boredom, owners.attention, owners.drives, owners.beliefs,
+				runtime.world_query, content.need_set().boredom_ids(), exposure)
+		exposure = boredom
+	needs = DriveProgressionService.new(owners.drives, content.need_set().rates(), exposure)
 	progress = SiteProjectProgressService.new(
 		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
 		owners.beliefs, decisions.hands, ideas
 	)
-	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random, decisions.hands)
+	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random, decisions.hands, decisions.cover)
 	emotions = owners.emotions
 	appraisal = EmotionAppraisalService.new(
 		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects,
@@ -311,6 +316,8 @@ func _wire(view, impact_rules: Array) -> void:
 	parts.additional_candidate_sources = [source, explore]
 	if content.attention != null:
 		parts.additional_candidate_sources.append(decisions.leisure)
+	if decisions.cover_source != null:
+		parts.additional_candidate_sources.append(decisions.cover_source)
 	parts.passive_perception_source = passive
 	parts.selected_intention_executor = executor
 	parts.grounded_drive_consequence = GroundedDriveConsequenceService.new(
