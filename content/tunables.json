@@ -18,6 +18,15 @@
 		{"id": "view_height", "file": "content/diorama_look.json", "path": "view.height", "category": "Câmera e balão", "label": "Zoom (metros na tela)", "min": 5, "max": 60, "step": 0.5},
 		{"id": "view_tilt", "file": "content/diorama_look.json", "path": "view.tilt", "category": "Câmera e balão", "label": "Inclinação (graus)", "min": 18, "max": 85, "step": 1},
 		{"id": "view_lens", "file": "content/diorama_look.json", "path": "view.lens", "category": "Câmera e balão", "label": "Perspectiva (lente)", "min": 4, "max": 55, "step": 1},
-		{"id": "balloon_scale", "file": "content/diorama_look.json", "path": "balloon.scale", "category": "Câmera e balão", "label": "Tamanho do balão", "min": 0.3, "max": 1.2, "step": 0.02}
+		{"id": "balloon_scale", "file": "content/diorama_look.json", "path": "balloon.scale", "category": "Câmera e balão", "label": "Tamanho do balão", "min": 0.3, "max": 1.2, "step": 0.02},
+		{"id": "boredom_stay", "file": "content/catalogue.json", "path": "boredom.stay_gain", "category": "Tédio e passo", "label": "Tédio ao ficar parado (quanto acelera)", "min": 0, "max": 4, "step": 0.1},
+		{"id": "boredom_stay_seconds", "file": "content/catalogue.json", "path": "boredom.stay_seconds", "category": "Tédio e passo", "label": "Segundos até enjoar do lugar", "min": 10, "max": 600, "step": 5},
+		{"id": "boredom_unvisited", "file": "content/catalogue.json", "path": "boredom.unvisited", "category": "Tédio e passo", "label": "Vontade de ir a lugar novo", "min": 0, "max": 1, "step": 0.05},
+		{"id": "boredom_far", "file": "content/catalogue.json", "path": "boredom.far_discount", "category": "Tédio e passo", "label": "Tédio encurta distâncias", "min": 0, "max": 1, "step": 0.05},
+		{"id": "boredom_place", "file": "content/catalogue.json", "path": "boredom.new_place", "category": "Tédio e passo", "label": "Alívio ao chegar num lugar", "min": 0, "max": 1, "step": 0.05},
+		{"id": "boredom_result", "file": "content/catalogue.json", "path": "boredom.new_result", "category": "Tédio e passo", "label": "Alívio de resultado novo", "min": 0, "max": 1, "step": 0.05},
+		{"id": "walk", "file": "content/catalogue.json", "path": "movement.walk", "category": "Tédio e passo", "label": "Andar (m/s)", "min": 0.5, "max": 3, "step": 0.1},
+		{"id": "run", "file": "content/catalogue.json", "path": "movement.run", "category": "Tédio e passo", "label": "Correr (m/s)", "min": 1.5, "max": 6, "step": 0.1},
+		{"id": "hurried_need", "file": "content/catalogue.json", "path": "movement.hurried_need", "category": "Tédio e passo", "label": "Necessidade que faz correr", "min": 0.3, "max": 1, "step": 0.05}
 	]
 }

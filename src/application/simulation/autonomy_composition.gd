@@ -95,6 +95,8 @@ var ideas
 var router
 var recorder
 var executor
+## Whether he is running; the motion port's speed follows it.
+var hurried := false
 ## His needs over time, weather and shelter included.
 var needs
 ## Staying and discovering; null in content that says nothing of boredom.
@@ -124,6 +126,7 @@ func _init(p_content, p_owners, p_runtime, p_motion, view = null, impact_rules: 
 	runtime = p_runtime
 	motion = p_motion
 	_wire(view, impact_rules)
+	_set_pace()
 
 
 ## One simulation step, with the host's physical observations since the last one.
@@ -138,7 +141,27 @@ func step(observations: Array = []):
 	orchestrator.advance(SimulationStepContext.new(
 		StringName("step_%d" % clock), STEP_SECONDS, clock * STEP_SECONDS, null, triggers, observations
 	))
+	_set_pace()
 	return _sink.last
+
+
+## He walks, or runs while something hurries him. Read from what a save holds, so
+## a restored run goes on at the same speed.
+func _set_pace() -> void:
+	if content.movement == null:
+		return
+	var affect := {}
+	for state in owners.emotions.active():
+		var name := String(state.emotion)
+		affect[name] = maxf(affect.get(name, 0.0), state.intensity())
+	var boredom_needs: Array = content.need_set().boredom_ids()
+	var need := 0.0
+	for need_id in owners.drives.need_ids():
+		if not boredom_needs.has(need_id):
+			need = maxf(need, owners.drives.value(need_id))
+	var current = owners.current_intention.current()
+	hurried = content.movement.hurried(affect, need, &"" if current == null else current.intention_id.value)
+	motion.speed = content.movement.run if hurried else content.movement.walk
 
 
 ## What a run carries from step to step and no owner holds: the step counter (it
@@ -159,6 +182,7 @@ func restore_session_state(state: Dictionary) -> void:
 	if located != null:
 		located.restore_memory_state(state["sight"])
 	motion.restore_state(state["motion"])
+	_set_pace()
 
 
 ## The one way new evidence revises what he believes.

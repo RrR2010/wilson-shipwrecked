@@ -19,6 +19,7 @@ const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const Novelty = preload("res://src/domain/cognition/novelty.gd")
 const BoredomDefinition = preload("res://src/domain/content/boredom_definition.gd")
 const BoredomService = preload("res://src/application/simulation/boredom_service.gd")
+const MovementDefinition = preload("res://src/domain/content/movement_definition.gd")
 
 const RECORD := {
 	"stay_metres": 5, "stay_seconds": 10, "stay_gain": 1.0, "continuity_loss": 0.5, "far_discount": 0.5,
@@ -57,6 +58,7 @@ func _run() -> void:
 	_rule_and_definition()
 	_stays_and_discovers()
 	_repeating_relieves_less()
+	_hurries_only_when_urgent()
 	_completed = true
 
 
@@ -116,6 +118,18 @@ func _repeating_relieves_less() -> void:
 	var applied = service.apply_grounded(ActionOutcome.new(&"one", act, bindings, [], done), WorldCommitResult.new(true, [], []))
 	_expect(is_equal_approx(drives.value(&"stimulation"), 0.4), "a repeated act relieves its share")
 	_expect(is_equal_approx(applied.value[0]["whole"], -0.4), "and is felt as worth what it gives when fresh")
+
+
+## Boredom alone never makes him run.
+func _hurries_only_when_urgent() -> void:
+	var movement = MovementDefinition.new(
+			{"walk": 1.5, "run": 3.0, "hurried_fear": 0.3, "hurried_need": 0.8, "hurried_acts": ["chase"],
+			"rises": {"rest": {"moment": "get_up", "seconds": 3.5}}})
+	_expect(movement.rise_after(&"rest").get("moment") == "get_up" and movement.rise_after(&"drink").is_empty(), "he gets up only after lying")
+	_expect(not movement.hurried({}, 0.5, &"drink"), "a calm errand is walked")
+	_expect(movement.hurried({"fear": 0.6}, 0.0, &""), "a fright hurries him")
+	_expect(movement.hurried({}, 0.9, &"drink"), "a strong need hurries him")
+	_expect(movement.hurried({}, 0.0, &"chase"), "a chase is run")
 
 
 func _expect(condition: bool, message: String) -> void:

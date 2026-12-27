@@ -158,17 +158,20 @@ func _start() -> String:
 	eye.watched = _on_ground(view.at)
 	add_child(eye)
 	eye.current = true
-	_tune(heard)
+	_tune(heard, pack)
 	set_speed(1.0)
 	return ""
 
 
-## The developer's panel over the data of the picture and of the sounds. What was saved
-## from it applies here, except without a screen, where no one tuned anything.
-func _tune(heard: Dictionary) -> void:
+## The developer's panel over the data of the picture, of the sounds and of how he
+## behaves (`pack`, whose blocks the run reads live). What was saved from it applies
+## here, except without a screen, where no one tuned anything.
+func _tune(heard: Dictionary, pack: Dictionary) -> void:
 	var definitions := Tunables.read_definitions()
 	tunables.add_file(sound_path.trim_prefix("res://"), heard, definitions, sound.retune)
 	tunables.add_file(look_path.trim_prefix("res://"), look.data, definitions, _show_tuning)
+	if pack.has_all(["boredom", "movement"]):
+		tunables.add_file("content/catalogue.json", pack, definitions)
 	if DisplayServer.get_name() != "headless":
 		tunables.load_saved()
 	_show_tuning()

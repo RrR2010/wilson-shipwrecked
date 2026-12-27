@@ -36,17 +36,9 @@ func mood(view: Dictionary) -> Dictionary:
 	return {"neutral": 1.0 - happy - low, "happy": happy, "low": low}
 
 
-## Whether he should look hurried: a fright, a strong need or an act that is one.
+## Whether he should look hurried: what the simulation says he is.
 func urgent(view: Dictionary) -> bool:
-	var rules: Dictionary = look["urgent"]
-	var affect: Dictionary = view.get("affect", {})
-	for emotion in rules["feelings"]:
-		if float(affect.get(emotion, 0.0)) >= float(rules["feelings"][emotion]):
-			return true
-	for need in view.get("needs", {}):
-		if view["needs"][need] >= float(rules["need"]):
-			return true
-	return rules["acts"].has(view.get("doing", {}).get("act", ""))
+	return view.get("hurried", false)
 
 
 func carrying(view: Dictionary) -> bool:
@@ -87,6 +79,15 @@ func of_act(act: String) -> Dictionary:
 ## time, given the act's `duration` and `commit` share, is played so that the contact
 ## falls on the commit. `lengths` is clip -> seconds.
 static func clip_at(entry: Dictionary, lengths: Dictionary, elapsed: float, duration := 0.0, commit := 0.0) -> Array:
+	# Getting up: the clips that took him down, each played back, in the order given.
+	if entry.get("reverse", false):
+		var clips: Array = entry.get("chain", [entry.get("clip")])
+		var into := elapsed
+		for name in clips:
+			if into < lengths[name]:
+				return [name, lengths[name] - into]
+			into -= lengths[name]
+		return [clips[-1], 0.0]
 	if entry.has("chain"):
 		var chain: Array = entry["chain"]
 		var left := elapsed

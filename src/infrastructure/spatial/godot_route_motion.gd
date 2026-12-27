@@ -13,7 +13,6 @@ const STEP_SECONDS := preload("res://src/application/simulation/autonomy_composi
 const EntityInstance = preload("res://src/domain/world/entity_instance.gd")
 
 ## Metres per second.
-const WALK_SPEED := 3.0
 ## How far short of a thing he stops, and from how far he still reaches one that
 ## nobody can stand beside.
 const STOP_SHORT := 0.6
@@ -108,7 +107,7 @@ func tick() -> void:
 	if to != _goal and not _lead_to(to):
 		return
 	_walked.append(_route[0])
-	var left := WALK_SPEED * STEP_SECONDS
+	var left := speed * STEP_SECONDS
 	while left > 0.0 and _route.size() > 1:
 		var stretch := _route[0].distance_to(_route[1])
 		if stretch > left:

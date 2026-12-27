@@ -49,6 +49,7 @@ const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
 const KnockDefinition = preload("res://src/domain/content/knock_definition.gd")
 const AttentionDefinition = preload("res://src/domain/content/attention_definition.gd")
 const BoredomDefinition = preload("res://src/domain/content/boredom_definition.gd")
+const MovementDefinition = preload("res://src/domain/content/movement_definition.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const WeakeningDefinition = preload("res://src/domain/content/weakening_definition.gd")
 const NeedExposureDefinition = preload("res://src/domain/content/need_exposure_definition.gd")
@@ -88,7 +89,7 @@ const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
 	"actions", "actors", "assemblies", "attention", "boredom", "composition", "dynamic_processes", "emotions",
-	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "knocks", "materials",
+	"entities", "environmental_responses", "events", "exposures", "growth", "hands", "knocks", "materials", "movement",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
 	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
@@ -203,6 +204,11 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 		if problem != "":
 			return _shape_failure(problem)
 		registry.boredom = BoredomDefinition.new(pack["boredom"])
+	if pack.has("movement"):
+		var problem: String = MovementDefinition.problem(pack["movement"])
+		if problem != "":
+			return _shape_failure(problem)
+		registry.movement = MovementDefinition.new(pack["movement"])
 	if pack.has("knocks"):
 		var problem: String = KnockDefinition.problem(pack["knocks"])
 		if problem != "":
