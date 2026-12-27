@@ -3,24 +3,30 @@
 **Status: OPEN — proposal.**
 
 ## Responsibility
-Make correctness, coherence, performance and emergent failures observable and reproducible.
+Make correctness, coherence, performance and emergent failures observable and reproducible, and evaluate whether valid simulation behavior can support worthwhile player experiences.
 
 ## Validation layers
 1. Schema and content validation.
 2. Unit and contract tests for each domain.
 3. Property-based and metamorphic tests.
 4. Curated causal/narrative scenarios.
-5. Combinatorial interaction coverage.
+5. Combinatorial interaction and sensory coverage.
 6. Long-running seeded population simulations.
-7. Save/load and replay tests.
+7. Save/load and replay tests, including durable memory continuity.
 8. Engine adapter conformance and differential tests.
-9. Human review of representative traces and player experience.
+9. LLM-assisted qualitative experience review.
+10. Human review and playtests of representative, borderline and disputed cases.
+
+Correctness, experience potential and demonstrated player experience are separate claims. Passing one layer does not imply passing the next.
 
 ## Required diagnostics
-Causal trace, state diff, owner mutation log, process lifecycle, candidate provenance, decision explanation, perception evidence, intention transitions, opportunity lifecycle, random seed and content versions.
+Causal trace, state diff, owner mutation log, process lifecycle, candidate provenance, decision explanation, sensory detection/evidence, memory encoding/retrieval/update explanation, intention transitions, opportunity lifecycle, player command/outcome, random seed and content/prompt/model versions.
 
 ## Quality dimensions
-Correctness, determinism, liveness, fairness, bounded resource use, plausibility, variety, goal continuity, recovery, accessibility and presentation synchronization.
+Correctness, determinism, liveness, fairness, bounded resource use, plausibility, variety, goal continuity, recovery, accessibility, sensory legibility, memory continuity, agency, experience breadth and presentation synchronization.
+
+## Experience review signals
+Repeated event/action sequences, long periods without meaningful player-facing change, excessive decision churn or inactivity, goal/project stagnation, opportunity scarcity or overload, player interventions with no observable consequence, and high event volume with low variety. These are diagnostic signals, not direct measures of enjoyment.
 
 ## Failure taxonomy
-Hard invariant violation, contract mismatch, deadlock/stall, livelock/oscillation, starvation, runaway chain, impossible plan, hidden knowledge leak, save divergence, balance drift, engine adapter mismatch and undesirable but technically valid emergent behavior.
+Hard invariant violation, contract mismatch, deadlock/stall, livelock/oscillation, starvation, runaway chain, impossible plan, hidden knowledge leak, sensory omniscience, memory corruption or implausible forgetting, save divergence, balance drift, engine adapter mismatch, inaccessible/opaque interaction and undesirable but technically valid emergent behavior.
