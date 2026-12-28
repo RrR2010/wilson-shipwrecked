@@ -466,7 +466,9 @@ def skull() -> Mesh:
             ids.append(mesh.vert((u * width, y + CURVE * (u * width / .06) ** 2, z), w, (u, side, strength)))
         return ids
 
+    # The third loop is a dark rim around the slit, so that a closed mouth still reads as a line from afar.
     loops_m = [edge, lip_loop(LIP_W + .004, .013, .015, MOUTH_Y - .003, .75, .0035),
+               lip_loop(LIP_W + .001, .0032, .0032, MOUTH_Y - .0006, 1.0, .0062),
                lip_loop(LIP_W, .0011, .0011, MOUTH_Y, 1.0, .0062),
                lip_loop(LIP_W + .004, .018, .019, MOUTH_Y + .022, .55, .002),
                lip_loop(LIP_W - .012, .013, .014, MOUTH_Y + .048, .35)]
@@ -474,7 +476,7 @@ def skull() -> Mesh:
         mesh.f[edge[i]] = (path[i][0], path[i][1], 0.6)
     for i in (0, 1, 7, 8, 14, 15):
         mesh.f[edge[i]] = (path[i][0], path[i][1], 0.25)
-    for k, mat in enumerate((SKIN, SKIN, MOUTH, MOUTH)):
+    for k, mat in enumerate((SKIN, SKIN, MOUTH, MOUTH, MOUTH)):
         mesh.band(loops_m[k], loops_m[k + 1], mat)
     mesh.face(loops_m[-1], MOUTH)
     return labelled(mesh, "skull")

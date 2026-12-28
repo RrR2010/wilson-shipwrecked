@@ -1,4 +1,4 @@
-"""Render the expressions of ``faces.json`` as the interface face camera sees them.
+"""Render the expressions of ``content/wilson_look.json`` as the interface face camera sees them.
 
     python face_sheets.py --before OLD_TILES   # sheets and GIF in previews/ (OLD_TILES: PNGs of the old model)
     python face_sheets.py --only joy,anger --out DIR   # loose tiles only, for quick iteration
@@ -22,6 +22,7 @@ from math import exp, radians
 from pathlib import Path
 
 ROOT: Path = Path(__file__).resolve().parent
+LOOK: Path = ROOT.parents[2] / "content" / "wilson_look.json"
 sys.path.insert(0, str(ROOT))
 import bpy
 import numpy as np
@@ -45,6 +46,7 @@ LABELS: dict[str, str] = {
     "thinking": "pensando", "focused": "concentrado", "suspicious": "desconfiado", "confused": "confuso",
     "mischief": "aprontando", "wink": "piscadela", "playful": "careta", "effort": "fazendo força",
     "determined": "decidido", "bored": "entediado", "chewing": "mastigando", "shy": "tímido"}
+OLD_FACES = 20
 # The GIF: (expression, seconds it is held, blink in the middle).
 STORY = (("neutral", 1.0, True), ("surprise_soft", .7, False), ("delight", .9, False), ("joy_strong", 1.0, False),
          ("thinking", 1.1, True), ("mischief", .9, False), ("effort", .9, False), ("sadness_strong", 1.2, False),
@@ -152,8 +154,7 @@ def main() -> None:
     args.add_argument("--out", type=Path, default=None)
     args.add_argument("--before", type=Path, default=None)
     opts = args.parse_args()
-    groups = json.loads((ROOT / "faces.json").read_text())
-    every = {name: values for group in groups.values() for name, values in group.items()}
+    every = json.loads(LOOK.read_text())["faces"]
     names = opts.only.split(",") if opts.only else list(every)
     tmp = Path(tempfile.mkdtemp())
     out = opts.out or tmp
@@ -166,11 +167,12 @@ def main() -> None:
     if opts.only:
         return
     previews = ROOT / "previews"
-    current = list(groups["current"])
+    # LABELS lists the faces the game already had first, then the intensities and the new ones.
+    order = list(LABELS)
+    current, new = order[:OLD_FACES], order[OLD_FACES:]
     if opts.before:
         sheet([(f"{i}. {LABELS[n]}: antes | depois", [opts.before / f"{n}.png", out / f"{n}.png"])
                for i, n in enumerate(current, 1)], 4, 300, previews / "faces_1_antes_depois.png")
-    new = [n for group, faces in groups.items() if group != "current" for n in faces]
     sheet([(f"{i}. {LABELS[n]}", [out / f"{n}.png"]) for i, n in enumerate(new, len(current) + 1)], 5, 360,
           previews / "faces_2_novas.png")
     gif(rig, parts["body"], every, tmp, previews / "faces.gif")
