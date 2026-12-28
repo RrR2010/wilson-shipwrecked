@@ -96,7 +96,14 @@ func _rigged(root: Node3D, kind: String, variant: int) -> void:
 
 ## Shows of a thing what its quantity says is there.
 static func show_quantity(shown: Node3D, quantity) -> void:
-	for piece in shown.get_children():
+	# A rigged thing keeps its parts as joints, the others as children marked with their part.
+	var parts: Array = shown.get_children()
+	if shown.has_meta("joints"):
+		var joints: Dictionary = shown.get_meta("joints")
+		parts = joints.keys().map(func(name: String) -> Node:
+			joints[name].node.set_meta("part", name)
+			return joints[name].node)
+	for piece in parts:
 		var part := String(piece.get_meta("part", ""))
 		if part.begins_with(UNIT_PART):
 			piece.visible = quantity == null or float(quantity) >= float(part.trim_prefix(UNIT_PART).to_int())
