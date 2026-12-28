@@ -39,7 +39,7 @@ func _run() -> void:
 	_expect(speech.pick("shake").id != first, "not the same line twice in a row")
 	_expect(Speech.read("res://content/none.json").keys().is_empty(), "without the files the service is empty")
 	# The idle moments: rules by hour, need and feeling, and no line left without a way to be heard.
-	var reached := ["thinking"] + speech.routes["acts"].values() + speech.routes["events"].values()
+	var reached: Array = ["thinking"] + speech.routes["acts"].values() + speech.routes["events"].values()
 	for rule in speech.routes["idle"]["rules"]:
 		reached.append_array(rule["keys"])
 	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/sound_look.json"))
