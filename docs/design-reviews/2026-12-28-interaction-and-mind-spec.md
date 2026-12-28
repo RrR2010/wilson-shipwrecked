@@ -480,8 +480,8 @@ plan(want):
 | Raft, stake 0.55 | Chain of expected results | c = 0 | c = 0.5 |
 |---|---|---|---|
 | push a log to the shore | 1.0 | 0.55 | 0.55 |
-| chop the young palm | 0.6, 1.0 | 0.30 | 0.42 |
-| haft a hatchet | 0.8, 0.6, 1.0 | 0.21 | 0.37 |
+| chop the young palm | 0.6, 1.0 | 0.29 | 0.41 |
+| haft a hatchet | 0.8, 0.6, 1.0 | 0.21 | 0.36 |
 | knap a stone | 0.5, 0.8, 0.6, 1.0 | 0.10 (never starts) | 0.29 |
 
 **From want to candidate.** The planner's output is today's `WorthCandidate` with `WorthReason`s: the term is the source (`bodily_need`, `curiosity`, `goal`...), the reason's `key` is the condition. Today's merge then does the rest: two conditions served by one act add up; the same condition from two sources counts once.
@@ -602,4 +602,63 @@ Repetition arises from the world, not from a script: the gull remembers where it
 | Cost | a lookup by (result, partner) |
 | Save | nothing |
 | Code | `emotion_appraisal_service.gd` (recurrence), `actor_act_service.gd` (`react`), `attention_service.gd` (caught looking); presentation only maps |
+
+## 4. Three stories, with numbers
+
+The story events are chosen by hand. The worth and draw shares come from the formulas of 3.5 and 3.6, computed by a throwaway script that reuses the game's constants. **Nothing here ran in the game.** "Draw" is the share among the options listed.
+
+### 4.1 The clothes line: a goal makes a small act interesting
+
+| Day | What happens | Numbers |
+|---|---|---|
+| 1 | It rains. His husk cloth soaks; wearing it wets him. A vine hangs by the camp; he has no reason to touch it | tug the vine **0.12** (curiosity 0.35 x 0.60 x 0.55): under the floor. Play with a shell 77%, idle 23% |
+| 1, night | The cloth is still wet; he wakes chilled (`chill` on his body) | remembered shortage of dry cover |
+| 2 | He sees the cloth on a branch drying: idea `clothes_line`. Stake 0.38. No line gives a tie, so the gap asks him to investigate what looks like binding (looks 0.7) | tug the vine: (0.12 + 0.16) x band 0.85 - effort 0.03 = **0.21, 62%**. Shell 25%, idle 12% |
+| 2 | The vine is dry and brittle: it breaks and he lands on his back. The crab watched | lesson "dry vine breaks"; embarrassment; he looks at the crab, the crab taps a claw |
+| 3 | A stormy night tide leaves rope from the wreck. A gull is near | fetch: 0.41 x 0.72 + window 0.14 - effort 0.15 = **0.28, 83%**; eat (hunger 0.52) 0.17, 17% |
+| 4 | Posts in, rope tied. First rain is the trial: it dries | pride; impatience reset; line "tied cloth dries" |
+| 6 | Gust: leaves rustle 8 s, one knot was tied while tired (loose). The cloth flies into the pool | one part, visible cause; repair is offered; he may blame the clouds, not the knot |
+
+Without the goal, day 3's rope is one more object: curiosity 0.12, no fetch.
+
+### 4.2 The raft: a discovery creates an ambition
+
+| Day | What happens | Numbers |
+|---|---|---|
+| 2 | He drops a plank into the pool while kicking it about. It floats, with the crab on top | discovery "wood floats": importance = size 0.8 x zest 1.0 = **0.80** |
+| 2, pause | Milestone rule (3.6 B): ambition `leave` is born. On screen: he looks at the sea; balloon with a raft. A sketch in the sand | ambition lends 0.15; raft stake **0.55** |
+| 3 | Plans backwards: raft ← logs ← a felled palm ← a hatchet ← handle + knapped stone + tie | values with c = 0.5: log 0.55, chop 0.41, haft 0.36, knap 0.29. With c = 0, knap is 0.10: he would never start |
+| 3 | Knocks two stones; learns which one flakes | line `strike stone + flint → gives:edge` |
+| 4 | Thirst 0.40 (not yet asking). Handle and stone in hand | haft: 0.36 x 0.75 - effort 0.06 = **0.21**; stroll to the sea 0.07, under the floor |
+| 5 | Chops the young palm. It falls; a coconut lands beside Gerald, who shrieks and imitates the thud for the rest of the day | repetition by Gerald; 3rd imitation: Wilson shouts |
+| 6-7 | Drags one log, then another, to the shore. The high water lifts a loose one and drops it back | one window, one setback, both with the tide visible |
+| 8 | The crab moves into the knot of his rope. Third time this week: he does not shout; he sighs and waits | 4th recurrence: x0.7 |
+| about 10 | Departure attempt (needs design): the sea returns him and some logs | the ambition closes as reached; a story, not an ending |
+
+### 4.3 Never hungry again: the long term against hunger
+
+| Day | What happens | Numbers |
+|---|---|---|
+| 1 | A storm strips the palms; he goes hungry (0.86) | shortage of level 3: theme `plenty` +0.28 = **0.28** |
+| 2 | Hungry again, and the gull takes a half coconut | 0.28 x 0.79 (half-life 3 days) + 0.28 = **0.50** |
+| 3 | Third shortage | 0.50 x 0.79 + 0.28 = **0.68 ≥ 0.6**: ambition "never go hungry again"; pantry stake 0.69 |
+| 3, hunger 0.55 | | set a pantry part **0.42, 72%**; fetch coconuts, eat one and keep one 0.30, 28%; only eat 0.20, 0% |
+| 4, hunger 0.60, impatience 0.6 | | part 0.43, 56%; eat and keep 0.35, 32%; eat 0.26, 12% |
+| 4, hunger 0.72 | | part 0.35, 19%; **eat and keep 0.48, 51%**; eat 0.40, 30% |
+| 4, hunger 0.85, impatience 1.0 | urgent: the guard closes pure goal work | **eat and keep 0.64, 58%**; eat 0.58, 42%; part 0.25, 0% |
+| 5 | The crab takes from the open pantry, three times | 1st surprise; 2nd he stares at the crab; 3rd he throws his hat at it. Then: `safe_from:crab`, a lid |
+| 6 | Lid on. The crab sits on the lid. Gerald watches | he looks at Gerald, Gerald at him |
+
+### 4.4 A check over many days
+
+The same formulas, 200 seeds of 5 days each, choosing between eating, drinking, a goal step, play and idling. The goal step is offered 6 times in 10 (a part is not always at hand).
+
+| Food at | Model | Goal steps a day | Time on the goal | Time on body | Time with a need at 0.80 or more |
+|---|---|---|---|---|---|
+| 25 m | today-like | 6.8 | 39% | 43% | 0.0% |
+| 25 m | proposed | 9.1 | 52% | 39% | 0.8% |
+| 45 m | today-like | 6.0 | 35% | 50% | 0.2% |
+| 45 m | proposed | 9.0 | 52% | 39% | 0.7% |
+
+Read it only as a direction. The toy has no sleep, reactions, walking for play or waiting, so its shares are far above the needs design's target of 8 to 18% for dreams. What it shows: the goal advances more, the body is still served, and urgency stays under 1% of the time. The impatience and ambition weights must be calibrated in the game.
 
