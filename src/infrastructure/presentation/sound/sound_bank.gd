@@ -13,6 +13,8 @@ var folder := ""
 ## Groups asked for and not there, for whoever makes the sounds.
 var missing: Dictionary = {}
 var _groups: Dictionary = {}
+## id -> file, for whoever wants one sound and not one of its group.
+var _clips: Dictionary = {}
 var _streams: Dictionary = {}
 
 
@@ -51,6 +53,7 @@ func _init(at: String = "", manifests: Array = []) -> void:
 			if not _groups.has(group):
 				_groups[group] = []
 			_groups[group].append(file)
+			_clips[entry["id"]] = file
 		for group in _groups:
 			_groups[group].sort()
 		return
@@ -88,7 +91,15 @@ func stream(group: String, number: int, loops := false) -> AudioStream:
 	var files: Array = _groups.get(group, [])
 	if files.is_empty():
 		return null
-	var file: String = files[posmod(number, files.size())]
+	return _read(files[posmod(number, files.size())], loops)
+
+
+## The sound with this id, or null.
+func clip(id: String) -> AudioStream:
+	return _read(_clips[id], false) if _clips.has(id) else null
+
+
+func _read(file: String, loops: bool) -> AudioStream:
 	if not _streams.has(file):
 		var read: AudioStream = null
 		if file.get_extension() == "ogg":

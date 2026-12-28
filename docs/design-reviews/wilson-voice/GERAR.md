@@ -11,9 +11,10 @@ Guia para acrescentar ou mudar falas sem quebrar o que já existe. O texto das f
 | `intencoes.txt` | falas de ação, com um 4º campo: o ícone em `assets/icons/thought/` | fala de intenção |
 | `expressao.txt` | por grupo: tag de tom dos graus 1, 2 e 3, e um item `grau[:som]` por fala | grau, tag ou som |
 | `build.py` | confere tudo e escreve `README.md` e `falas.json` | regra nova |
+| `content/wilson_lines.json` | catálogo do jogo, também escrito por `build.py` | não editar |
 | `importar.py` | baixa os áudios prontos e registra no repositório privado | mudança no fluxo de áudio |
 
-`README.md` e `falas.json` são gerados: não editar à mão.
+`README.md`, `falas.json` e `content/wilson_lines.json` são gerados: não editar à mão.
 
 ## Regras da língua
 
@@ -62,6 +63,11 @@ Para refazer só uma fala ruim, gere a linha de novo e, antes de importar, apagu
 
 Uso comercial pede plano pago na hora de gerar. A voz é de um terceiro: o dono pode retirá-la (o que foi gerado antes continua utilizável) e a ElevenLabs pode removê-la. Os detalhes estão em `LICENSES.md` no repositório privado.
 
-## O que falta para tocar no jogo
+## O serviço de fala e pensamento no jogo
 
-Os arquivos entram no manifesto como grupos `line_<grupo>`, mas `content/sound_look.json` ainda não pede nenhum deles, e o balão ainda não mostra o texto. Ligar as duas coisas é uma tarefa de apresentação à parte; `falas.json` tem a cara, o grau, o texto e o ícone de cada id.
+- `content/wilson_lines.json`: o catálogo do jogo, gerado por `build.py` (id, chave, grau, pensamento, ícone). Chave é a cara ou a ação; o grau já diz se é leve ou forte.
+- `content/wilson_speech.json`: a ligação, editada à mão. `acts` e `events` dizem que chave cada ação e acontecimento usa, `aliases` dá outro nome a uma chave, e há o corte dos graus e a frequência das falas de intenção.
+- `src/infrastructure/presentation/speech/speech_lines.gd`: o serviço. `pick(nome, força)` devolve uma fala ou `{}`; nome sem fala não diz nada e o jogo segue como antes, com o grunhido.
+- No jogo: `sound.say("joy", 0.9)` faz o Wilson falar; o sinal `sound.said` entrega a linha a quem quiser escrevê-la (hoje, a legenda sobre a cabeça).
+
+Para uma emoção ou ação nova: acrescente as falas, rode `build.py`, gere o áudio e, se o nome do jogo for diferente do da chave, inclua-o em `acts`, `events` ou `aliases`. Sem áudio, a legenda já aparece.

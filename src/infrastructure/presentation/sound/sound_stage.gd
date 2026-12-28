@@ -4,6 +4,11 @@ extends Node3D
 ## Plays what the picture shows: the cues of each view, his footfalls, and layers of
 ## ambience that follow weather and daylight. World sounds are placed; his voice and
 ## the weather are not. It reads views and the drawing; nothing reads it back.
+## With a speech service, his voice says one of his lines where it has one, and `said`
+## tells whoever writes it, with or without the recorded sound.
+
+## A line of his was said or thought: {id, key, grade, pt, icon}.
+signal said(line: Dictionary)
 
 const Bank = preload("res://src/infrastructure/presentation/sound/sound_bank.gd")
 const Resolver = preload("res://src/infrastructure/presentation/sound/cue_resolver.gd")
@@ -17,6 +22,11 @@ const LAYER_SPACING := 4.0
 
 var bank
 var resolver
+## A SpeechLines, or null: then only the grunts of the look sound.
+var speech
+## The intention or act last weighed for a line, and when the next such line may come.
+var _meant := ""
+var _act_free := 0.0
 var muted := false
 ## 0 to 1.
 var volume := 0.8
@@ -124,6 +134,8 @@ func hear(before: Dictionary, view: Dictionary) -> void:
 	_view = view
 	var cues: Array = resolver.cues(before, view, _surface_at)
 	for cue in cues:
+		if speech != null and cue.voice:
+			_mean(cue, view)
 		_weigh(cue)
 		if _draw.randf() <= cue.chance:
 			_waiting.append(cue)
@@ -132,7 +144,54 @@ func hear(before: Dictionary, view: Dictionary) -> void:
 			and resolver.shown_reaction(view) == "" and view.get("moment", {}).is_empty():
 		_aloud_free = _clock + float(aloud["gap"])
 		if _draw.randf() <= float(aloud["chance"]):
-			_waiting.append({"groups": aloud["groups"], "at": null, "delay": 0.0, "voice": true, "chance": 1.0, "db": -3.0, "kind": Resolver.QUIET, "tone": ""})
+			_waiting.append({"groups": aloud["groups"], "at": null, "delay": 0.0, "voice": true, "chance": 1.0, "db": -3.0, "kind": Resolver.QUIET, "tone": "",
+				"line": "" if speech == null else _first_key(speech.key_of_act(_act_of(view)), "thinking")})
+	if speech != null:
+		_intend(cues, view)
+
+
+## For any other system: has him say or think something about `name` (a key, alias of
+## SpeechLines), if his voice is free. False when there is no line or no room for it.
+func say(name: String, strength := 0.5) -> bool:
+	if speech == null or speech.key_of(name) == "" or _clock < _voice_free:
+		return false
+	_say({"groups": [], "db": 0.0, "kind": Resolver.PLAIN, "tone": "", "line": name, "force": strength})
+	return true
+
+
+## What a voice cue of the picture is about, for the lines: what happened, else the
+## feeling it sounds like, else what he is quietly after.
+func _mean(cue: Dictionary, view: Dictionary) -> void:
+	var name: String = speech.key_of_event(cue.get("event", ""))
+	cue["line"] = _first_key(name, cue.tone if cue.tone != "" else speech.key_of_act(_act_of(view)))
+	cue["force"] = float(view.get("feelings", {}).get(cue.tone, {}).get("strength", 0.5))
+
+
+## A new intention or act is put into words now and then, when nothing else speaks.
+func _intend(cues: Array, view: Dictionary) -> void:
+	var act := _act_of(view)
+	if act == _meant:
+		return
+	_meant = act
+	var name: String = speech.key_of_act(act)
+	if name == "" or _clock < _act_free or cues.any(func(cue): return cue.voice) or resolver.shown_reaction(view) != "":
+		return
+	if _draw.randf() > float(speech.routes.get("act_chance", 0.6)):
+		return
+	_act_free = _clock + float(speech.routes.get("act_gap", 20.0))
+	_waiting.append({"groups": [], "at": null, "delay": 0.0, "voice": true, "chance": 1.0, "db": -3.0, "kind": Resolver.PLAIN, "tone": "", "line": name})
+
+
+## The intention his balloon shows, else the act under way, or "".
+static func _act_of(view: Dictionary) -> String:
+	var thought: Dictionary = view.get("thought", {})
+	if thought.get("mode", "") == "thinking" and thought.has("intent"):
+		return String(thought.intent)
+	return String(view.get("doing", {}).get("act", ""))
+
+
+static func _first_key(name: String, other: String) -> String:
+	return other if name == "" else name
 
 
 ## Read after the data it was built from has changed: levels apply at once.
@@ -254,10 +313,17 @@ func _say(cue: Dictionary) -> void:
 	elif sounding or _clock < _voice_free or (cue.kind == Resolver.QUIET and _clock < _quiet_free):
 		return
 	var long: bool = cue.get("big", false) and _clock - _long_at >= float(_look.get("weight", {}).get("long_gap", 45.0))
-	var group: String = bank.first(cue["long"] + cue.groups if long else cue.groups)
-	if long and cue["long"].has(group):
-		_long_at = _clock
-	if group == "":
+	# His own line comes first; its recorded sound when there is one, else the grunt.
+	var line: Dictionary = {} if speech == null else speech.pick(cue.get("line", ""), float(cue.get("force", 0.5)))
+	var stream: AudioStream = null if line.is_empty() else bank.clip(line.id)
+	var group := ""
+	if stream == null:
+		group = bank.first(cue["long"] + cue.groups if long else cue.groups)
+		if long and cue["long"].has(group):
+			_long_at = _clock
+		if group != "":
+			stream = bank.stream(group, _pick(group))
+	if stream == null and line.is_empty():
 		# A voice that says something else must not stand in for the missing one.
 		if shown and sounding and _tone != cue.tone:
 			_voice.stop()
@@ -267,15 +333,22 @@ func _say(cue: Dictionary) -> void:
 	_kind = cue.kind
 	if shown:
 		_voiced_at[cue.tone] = _clock
-	_voice.stream = bank.stream(group, _pick(group))
-	_voice.volume_db = cue.db
-	_voice.play()
-	var length: float = _voice.stream.get_length()
+	# Without any sound the line still takes the time it takes to read.
+	var length := 0.0
+	if stream != null:
+		_voice.stream = stream
+		_voice.volume_db = cue.db
+		_voice.play()
+		length = stream.get_length()
+	else:
+		length = clampf(String(line.pt).length() * 0.07, 2.0, 6.0)
 	_voice_until = _clock + length
 	_voice_free = _clock + maxf(length, float(_look.get("voice_gap", 7.0)))
 	if cue.kind == Resolver.QUIET:
 		_quiet_free = _clock + float(_look.get("quiet", {}).get("gap", 30.0))
-	spoken.append(group)
+	spoken.append(group if group != "" or line.is_empty() else String(line.id))
+	if not line.is_empty():
+		said.emit(line)
 
 
 func _play(groups: Array, point, db: float, pitch: float) -> void:

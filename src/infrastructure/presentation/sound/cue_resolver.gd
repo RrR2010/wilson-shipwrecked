@@ -36,6 +36,7 @@ func cues(before: Dictionary, view: Dictionary, surface_at: Callable) -> Array:
 			if delay is String:
 				delay = _fall_left(view, event.thing)
 			var cue := _cue(_filled(recipe["groups"], event, surface), null if recipe.get("voice", false) else at, float(delay), recipe)
+			cue["event"] = event.event
 			if recipe.has("long"):
 				cue["long"] = recipe["long"]
 				cue["about"] = "%s|%s" % [event.event, view.get("things", {}).get(event.thing, {}).get("kind", "")]
