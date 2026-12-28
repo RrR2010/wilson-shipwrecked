@@ -10,11 +10,12 @@ import random
 
 from PIL import Image, ImageChops, ImageFilter, ImageOps
 
-from hud import NEEDS, face
+from hud import face
 from kit import HAND, HEAD, INK, WORK, icon, label, picture, render, svg, torn
 
 OUT, SHOTS = WORK / "out", WORK / "shots"
 LEAD, RED_PENCIL = "#4A443E", "#B4432F"
+NEEDS = (("Comida", "hunger"), ("Água", "thirst"), ("Fôlego", "sleep"), ("Conforto", "rest"), ("Ânimo", "fun"))
 
 
 def sketch() -> Image.Image:

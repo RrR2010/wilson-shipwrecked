@@ -1,8 +1,8 @@
-"""The pieces of the "patched sail" HUD: life-buoy portrait, need bottles, knot speed rope,
-day board, round cork buttons and the three thought balloons.
+"""The pieces of the "patched sail" HUD that sit on the screen edges: the face camera, the knot
+speed rope, the day board, the round buttons and the three thought balloons.
 
 Example:
-    body = buoy(120, 700, 90, "happy") + bottle(300, 640, "Água", "thirst", 0.2)
+    body = face_cam(0, 660, 270, 240, "day_wonder") + knots(1336, 826, 1, 0.72)
 """
 from __future__ import annotations
 
@@ -10,68 +10,29 @@ import math
 
 from PIL import Image
 
-from kit import (BODY, CANVAS, HAND, HEAD, INK, RED, ROPE, STITCH, SUN, TEAL, WORK, icon, label, picture,
-                 plank, rope, sail)
-
-# Liquid colour of each need's bottle.
-LIQUID = {"hunger": "#E59A3A", "thirst": "#3FA7D6", "sleep": "#F2CC4D", "rest": "#7FB35A", "fun": "#B96FBE"}
-NEEDS = (("Comida", "hunger"), ("Água", "thirst"), ("Fôlego", "sleep"), ("Conforto", "rest"), ("Ânimo", "fun"))
+from kit import (CANVAS, HAND, HEAD, INK, ROPE, SHADE, STITCH, SUN, TEAL, WOOD, WORK, icon, label, picture,
+                 plank, rope)
 
 
 def face(name: str) -> Image.Image:
-    """The real Wilson model's head with one of its faces, cut square."""
+    """The Wilson model's head alone with one of its faces (used by the alternative styles)."""
     return Image.open(WORK / f"shots/face_{name}.png").crop((66, 44, 446, 424))
 
 
-def buoy(cx: float, cy: float, r: float, mood: str, uid: str = "b", badge: str = "") -> str:
-    """Portrait inside a life buoy: the sea behind him, red and white ring, rope loops."""
-    inner = r * 0.74
-    out = [f'<circle cx="{cx + 4}" cy="{cy + 7}" r="{r}" fill="#000" opacity="0.28"/>',
-           f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{CANVAS}" stroke="{INK}" stroke-width="4"/>']
-    # 1. The four red bands of the ring.
-    for start in (20, 110, 200, 290):
-        a, b = math.radians(start), math.radians(start + 42)
-        out.append(f'<path d="M{cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f}A{r} {r} 0 0 1 '
-                   f'{cx + r * math.cos(b):.1f} {cy + r * math.sin(b):.1f}L{cx + inner * math.cos(b):.1f} '
-                   f'{cy + inner * math.sin(b):.1f}A{inner} {inner} 0 0 0 {cx + inner * math.cos(a):.1f} '
-                   f'{cy + inner * math.sin(a):.1f}Z" fill="{RED}" stroke="{INK}" stroke-width="2.5"/>')
-    # 2. The window with the sea and his face.
-    out.append(f'<clipPath id="{uid}"><circle cx="{cx}" cy="{cy}" r="{inner}"/></clipPath>'
-               f'<g clip-path="url(#{uid})"><rect x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" fill="#A9DDE0"/>'
-               f'<path d="M{cx - r} {cy + r * .34}q{r * .25} -{r * .14} {r * .5} 0t{r * .5} 0t{r * .5} 0t{r * .5} 0V{cy + r}H{cx - r}Z" fill="{TEAL}"/>'
-               f'{picture(face(mood), cx - inner * 1.12, cy - inner * 1.02, inner * 2.24, inner * 2.24)}</g>'
-               f'<circle cx="{cx}" cy="{cy}" r="{inner}" fill="none" stroke="{INK}" stroke-width="4"/>')
-    # 3. The rope tied around the outside.
-    loops = "".join(f'{"M" if i == 0 else "Q"}' + (
-        f'{cx + (r + 4) * math.cos(math.radians(-25)):.1f} {cy + (r + 4) * math.sin(math.radians(-25)):.1f}' if i == 0 else
-        f'{cx + (r + 17) * math.cos(math.radians(i * 90 - 70)):.1f} {cy + (r + 17) * math.sin(math.radians(i * 90 - 70)):.1f} '
-        f'{cx + (r + 4) * math.cos(math.radians(i * 90 - 25)):.1f} {cy + (r + 4) * math.sin(math.radians(i * 90 - 25)):.1f}') for i in range(5))
-    out.append(rope(loops, 4))
-    # 4. A badge with the emotion's own icon, readable even when the face is tiny.
-    if badge:
-        out.append(f'<circle cx="{cx + r * .72}" cy="{cy - r * .72}" r="{r * .3}" fill="{CANVAS}" stroke="{INK}" stroke-width="3"/>'
-                   + icon(badge, cx + r * .5, cy - r * .94, r * .44))
-    return "".join(out)
-
-
-def bottle(x: float, y: float, title: str, need: str, level: float, s: float = 1.0, names: bool = True) -> str:
-    """A corked bottle 56 by 82 whose liquid is what is left of a need; low turns red."""
-    low = level < 0.25
-    shape = "M20 14H36V24C36 30 54 30 54 44V72Q54 82 44 82H12Q2 82 2 72V44C2 30 20 30 20 24Z"
-    surface = 80 - 46 * max(level, 0.07)
-    colour = RED if low else LIQUID[need]
-    out = [f'<g transform="translate({x} {y}) scale({s})"><path d="{shape}" fill="#000" opacity="0.2" transform="translate(3 5)"/>',
-           f'<path d="{shape}" fill="#EAF7F4"/><clipPath id="c{need}{int(x)}{int(y)}"><path d="{shape}"/></clipPath>',
-           f'<path clip-path="url(#c{need}{int(x)}{int(y)})" d="M0 {surface}q14 -6 28 0t28 0V84H0Z" fill="{colour}"/>',
-           f'<path d="{shape}" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/>',
-           f'<rect x="19" y="4" width="18" height="12" rx="3" fill="#C08A55" stroke="{INK}" stroke-width="3"/>',
-           f'<path d="M10 46V66" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.85"/>',
-           f'<circle cx="29" cy="58" r="16" fill="{CANVAS}" stroke="{INK}" stroke-width="2"/>{icon(need, 16, 45, 26)}']
-    if low:
-        out.append(f'<path d="M-6 30l-8 -6M62 30l8 -6M28 -4v-10" stroke="{RED}" stroke-width="4" stroke-linecap="round"/>')
-    out.append("</g>")
-    if names:
-        out.append(label(x + 28 * s, y + 101 * s, title, 16 * s, RED if low else INK, HAND, 400, "middle"))
+def face_cam(x: float, y: float, w: float, h: float, shot: str, frame: float = 11) -> str:
+    """The second camera on his face, in a wooden frame glued to the bottom left of what holds it."""
+    # 1. The live picture, cut to the frame's shape without stretching.
+    image = Image.open(WORK / f"shots/cam_{shot}.png")
+    want = w / h
+    cut_x = int(max(0.0, image.width - image.height * want) / 2)
+    cut_y = int(max(0.0, image.height - image.width / want) / 2)
+    out = [picture(image.crop((cut_x, cut_y, image.width - cut_x, image.height - cut_y)), x, y, w, h)]
+    # 2. Only the two sides away from the screen edge need a frame, tied with a bit of rope.
+    edge = f"M{x} {y}H{x + w}V{y + h}"
+    out += [f'<path d="{edge}" fill="none" stroke="{INK}" stroke-width="{frame + 7}" stroke-linejoin="round"/>',
+            f'<path d="{edge}" fill="none" stroke="{WOOD}" stroke-width="{frame}" stroke-linejoin="round"/>',
+            rope(f"M{x + w - 34} {y - 8}L{x + w + 4} {y + 32}", 5), rope(f"M{x + w - 48} {y - 8}L{x + w + 4} {y + 46}", 5),
+            f'<circle cx="{x + 16}" cy="{y}" r="4.5" fill="#6E6A66" stroke="{INK}" stroke-width="2"/>']
     return "".join(out)
 
 
@@ -98,7 +59,7 @@ def knots(x: float, y: float, on: int = 1, s: float = 1.0) -> str:
 
 def day_board(x: float, y: float, day: int, moment: str, weather: str, hour: float, s: float = 1.0) -> str:
     """The days scratched on drift wood in groups of five, with a sun or moon on its way."""
-    out = [f'<g transform="translate({x} {y}) scale({s})">', plank(0, 0, 330, 94, 5, -1.5)]
+    out = [f'<g transform="translate({x} {y}) scale({s})">', plank(0, 0, 330, 94, 5, 0)]
     night = moment == "noite"
     out.append(f'<circle cx="62" cy="47" r="33" fill="{"#25355C" if night else "#A9DDE0"}" stroke="{INK}" stroke-width="3.5"/>'
                f'<path d="M30 56q16 -8 32 0t32 0A33 33 0 0 1 30 56Z" fill="{TEAL}" stroke="{INK}" stroke-width="2.5"/>')
@@ -124,13 +85,20 @@ def cork(cx: float, cy: float, kind: str, name: str = "", r: float = 34, on: boo
         "sound": '<path d="M-16 10Q-20 -16 0 -17Q20 -16 16 10L6 16H-6Z" fill="#F2B8A0"/><path d="M0 16V-15M-6 15L-13 -9M6 15L13 -9" fill="none"/>',
         "menu": '<circle r="12" fill="none"/><circle r="3" fill="#2B2320"/><path d="M0 -19V19M-19 0H19M-13.5 -13.5L13.5 13.5M13.5 -13.5L-13.5 13.5" fill="none"/>',
     }
-    out = (f'<circle cx="{cx + 3}" cy="{cy + 6}" r="{r}" fill="#000" opacity="0.28"/>'
+    out = (f'<circle cx="{cx + 2}" cy="{cy + 4}" r="{r}" fill="#000" opacity="0.28"/>'
            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{SUN if on else CANVAS}" stroke="{INK}" stroke-width="3.5"/>'
-           f'<circle cx="{cx}" cy="{cy}" r="{r - 7}" fill="none" stroke="{STITCH}" stroke-width="1.8" stroke-dasharray="6 6"/>'
+           f'<circle cx="{cx}" cy="{cy}" r="{r - 6}" fill="none" stroke="{STITCH}" stroke-width="1.6" stroke-dasharray="5 5"/>'
            f'<g transform="translate({cx} {cy}) scale({r / 34})" stroke="{INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{signs[kind]}</g>')
     if name:
         out += label(cx, cy + r + 21, name, 18, CANVAS, HAND, 400, "middle", f'stroke="{INK}" stroke-width="4" paint-order="stroke"')
     return out
+
+
+def speech(x: float, y: float, text: str) -> str:
+    """What he says, caught by the face camera: a paper scrap pointing back at the frame."""
+    width = max(118, 48 + len(text) * 11)
+    return (f'<path d="M{x} {y - 26}H{x + width}Q{x + width + 14} {y} {x + width} {y + 24}H{x + 22}L{x - 16} {y + 40}L{x + 2} {y + 10}Q{x - 8} {y - 12} {x} {y - 26}Z" '
+            f'fill="#FFFDF4" stroke="{INK}" stroke-width="3.5" stroke-linejoin="round"/>' + label(x + 20, y + 8, f"“{text}”", 26, INK, HAND, 400))
 
 
 def balloon(x: float, y: float, mode: str, icons: tuple[str, ...], s: float = 1.0) -> str:
@@ -148,14 +116,14 @@ def balloon(x: float, y: float, mode: str, icons: tuple[str, ...], s: float = 1.
     elif mode == "remember":
         # A faded photograph held with tape, a little askew.
         out.append(f'<g transform="rotate(-3 {x} {top + h / 2})"><rect x="{left - 12}" y="{top - 10}" width="{w + 24}" height="{h + 30}" '
-                   f'fill="#FBF5E6" stroke="{INK}" stroke-width="3.5"/><rect x="{left}" y="{top}" width="{w}" height="{h}" fill="#E6D3AC"/>'
+                   f'fill="#FBF5E6" stroke="{INK}" stroke-width="3.5"/><rect x="{left}" y="{top}" width="{w}" height="{h}" fill="{SHADE}"/>'
                    f'<rect x="{x - 30}" y="{top - 22}" width="60" height="22" fill="#F0E2B6" opacity="0.85" transform="rotate(4 {x} {top - 11})"/></g>'
                    f'<circle cx="{x}" cy="{y - 4}" r="6" fill="#FBF5E6" stroke="{INK}" stroke-width="3"/>')
     else:
         # A splash with points, filled with the colour of what he feels.
         cx, cy, n = x, top + h / 2, 22
-        points = [(cx + math.cos(i / n * 6.2832) * (w / 2 + (30 if i % 2 == 0 else 8)),
-                   cy + math.sin(i / n * 6.2832) * (h / 2 + (24 if i % 2 == 0 else 6))) for i in range(n)]
+        points = [(cx + math.cos(i / n * math.tau) * (w / 2 + (30 if i % 2 == 0 else 8)),
+                   cy + math.sin(i / n * math.tau) * (h / 2 + (24 if i % 2 == 0 else 6))) for i in range(n)]
         out.append(f'<path d="M{x - 12} {top + h - 6}L{x} {y}L{x + 16} {top + h}Z" fill="#FFD9C9" stroke="{INK}" stroke-width="4"/>'
                    f'<path d="M{"L".join(f"{a:.0f} {b:.0f}" for a, b in points)}Z" fill="#FFD9C9" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
     out += [icon(name, left + 17 + i * 62, top + 14, 52) for i, name in enumerate(icons)]
