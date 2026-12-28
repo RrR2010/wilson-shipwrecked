@@ -51,9 +51,9 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 | id | tarefa | depende de | status |
 |---|---|---|---|
 | 3.1 | Animais costeiros novos (ex.: tartaruga, peixe de poça, lagarto, rato-do-mato). Lista de espécies pelo dono. | 1.1 | a fazer |
-| 3.2 | Vegetação da mata: arbustos, flores, cogumelos, folhagem, samambaia. | 1.1 | a fazer |
-| 3.3 | Cenário da caverna e do ninhal (mata-caverna e ninho em penhasco, já descritos em `docs/design-reviews/content-pack/`). | 1.1 | a fazer |
-| 3.4 | Marcas de passagem sem simulação: pegadas, riscos na areia, cinza de fogueira, restos de comida. | – | a fazer |
+| 3.2 | Vegetação da mata: arbustos, flores, cogumelos, folhagem, samambaia. | 1.1 | em revisão (PR 286) |
+| 3.3 | Cenário da caverna e do ninhal (mata-caverna e ninho em penhasco, já descritos em `docs/design-reviews/content-pack/`). | 1.1 | em revisão (PR 286) |
+| 3.4 | Marcas de passagem sem simulação: pegadas, riscos na areia, cinza de fogueira, restos de comida. | – | em revisão (PR 286) |
 
 ## Bloco 4: Animações
 
