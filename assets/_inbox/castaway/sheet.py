@@ -24,7 +24,9 @@ PT: dict[str, str] = {
     "food_skewer": "espeto", "cooking_grate_support": "grelha", "coconut_meat_piece": "pedaço de coco",
     "fish_food_small_medium": "peixe", "food_piece_generic": "porção de comida", "tool_improvised_hammer": "martelo",
     "tool_handle_prepared": "cabo", "tool_head_heavy_stone": "pedra pesada", "digging_stick": "vara de cavar",
-    "sleeping_mat": "esteira", "stool_crude": "banquinho", "bench_simple": "banco", "display_shelf": "prateleira"}
+    "sleeping_mat": "esteira", "stool_crude": "banquinho", "bench_simple": "banco", "display_shelf": "prateleira",
+    "bone_flute": "flauta de osso", "husk_ball": "bola de casca", "conch_horn": "concha que soa", "log_long": "tronco longo",
+    "post_wood": "poste", "beam_wood": "viga", "brace_wood": "escora"}
 
 
 def main(stem: str, names: list[str]) -> None:
@@ -37,7 +39,7 @@ def main(stem: str, names: list[str]) -> None:
         cs.shot(cs.corners(placed), file, (440, 330), 0.86)
         x, y, z = pack.common.size_of(pack.ASSETS[name][0]())
         cells.append((file, PT.get(name, name), f"{name} · {x:.2f} × {y:.2f} × {z:.2f} m"))
-    cs.grid(cells, min(4, len(cells)), f"Tarefa 2.1, {stem}: câmera do jogo, cada objeto de perto", ROOT / "previews" / f"{stem}.png")
+    cs.grid(cells, min(4, len(cells)), f"Bloco 2, {stem}: câmera do jogo, cada objeto de perto", ROOT / "previews" / f"{stem}.png")
     # Scale picture: everything on the sand around Wilson, big things behind.
     cs.new_scene()
     placed, x, far = [], 0.6, -2.6

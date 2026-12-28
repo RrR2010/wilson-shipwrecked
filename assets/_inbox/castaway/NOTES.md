@@ -1,4 +1,4 @@
-# Castaway objects (side task 2.1): notes
+# Castaway objects (side tasks 2.1, 2.3, 2.4): notes
 
 Models of the objects in docs/asset-catalog/INVENTORY.md that had none, built with the content pack helpers.
 Blender 5.2.1 LTS, run through the `bpy` module (Python); the `blender --background --python` command line was NOT
@@ -31,6 +31,13 @@ tested. Delivered in batches.
 | stool_crude | 466 | 0.503 x 0.528 x 0.466 | M | mat_fiber, mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_SIT, ANCHOR_APPROACH |
 | bench_simple | 340 | 1.360 x 0.506 x 0.481 | L | mat_fiber, mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_SIT, ANCHOR_APPROACH |
 | display_shelf | 742 | 1.020 x 0.422 x 1.036 | M | mat_fiber, mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_APPROACH, SOCKET_CONTENT_01, SOCKET_CONTENT_02, SOCKET_CONTENT_03 |
+| bone_flute | 500 | 0.346 x 0.129 x 0.069 | S | mat_bone, mat_bone_dark, mat_leather | - | ANCHOR_GRIP |
+| husk_ball | 1064 | 0.291 x 0.277 x 0.269 | S | mat_fiber, mat_husk, mat_husk_light | - | ANCHOR_GRIP |
+| conch_horn | 818 | 0.348 x 0.286 x 0.249 | S | mat_fiber, mat_shell, mat_shell_pink | - | ANCHOR_GRIP |
+| log_long | 696 | 2.216 x 0.391 x 0.448 | L | mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_GRIP, ANCHOR_GRIP_02, SOCKET_ATTACHMENT_01, SOCKET_ATTACHMENT_02 |
+| post_wood | 344 | 1.623 x 0.238 x 0.163 | L | mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_GRIP, ANCHOR_GRIP_02, SOCKET_ATTACHMENT_01, SOCKET_ATTACHMENT_02 |
+| beam_wood | 354 | 2.113 x 0.173 x 0.166 | L | mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_GRIP, ANCHOR_GRIP_02, SOCKET_ATTACHMENT_01, SOCKET_ATTACHMENT_02 |
+| brace_wood | 140 | 1.015 x 0.100 x 0.178 | M | mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_GRIP, ANCHOR_GRIP_02, SOCKET_ATTACHMENT_01, SOCKET_ATTACHMENT_02 |
 
 ## Checks (computed by the script)
 
@@ -50,5 +57,7 @@ tested. Delivered in batches.
   picks one by state, so no node has to be hidden.
 - `suitcase_luggage`: `PART_LID` hangs from `SOCKET_LID` (hinge, axis x, 0 to 105 degrees).
 - `bucket`: `PART_FILL_WATER` is a separate node, hidden to show it empty.
+- 2.3 and 2.4: `leather_ball`, `spinning_top`, `rope` and `thatch_panel_a/b` already existed; only the missing
+  shapes were modelled.
 - Previews: previews/*.png, game camera and day light copied into Blender (content_pack/contact_sheet.py); they are not
   Godot screenshots.

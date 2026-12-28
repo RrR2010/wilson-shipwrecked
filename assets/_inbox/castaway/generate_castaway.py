@@ -1,4 +1,4 @@
-"""Generate the castaway objects of side task 2.1: .blend, .glb, checks and NOTES.md.
+"""Generate the castaway objects of side tasks 2.1, 2.3 and 2.4: .blend, .glb, checks and NOTES.md.
 
 Target: Blender 5.2.1 LTS, run either as
     blender --background --python generate_castaway.py
@@ -24,11 +24,13 @@ from kit import ROOT, c, common  # noqa: E402  (bpy is imported in there)
 import comfort  # noqa: E402
 import finds  # noqa: E402
 import kitchen  # noqa: E402
+import play  # noqa: E402
+import timber  # noqa: E402
 import tools  # noqa: E402
 
-ASSETS: dict[str, tuple[Callable[[], list], str, str]] = {**finds.KIT, **kitchen.KIT, **tools.KIT, **comfort.KIT}
+ASSETS: dict[str, tuple[Callable[[], list], str, str]] = {**finds.KIT, **kitchen.KIT, **tools.KIT, **comfort.KIT, **play.KIT, **timber.KIT}
 
-NOTES: str = """# Castaway objects (side task 2.1): notes
+NOTES: str = """# Castaway objects (side tasks 2.1, 2.3, 2.4): notes
 
 Models of the objects in docs/asset-catalog/INVENTORY.md that had none, built with the content pack helpers.
 Blender {version}, run through the `bpy` module (Python); the `blender --background --python` command line was NOT
@@ -51,6 +53,8 @@ tested. Delivered in batches.
   picks one by state, so no node has to be hidden.
 - `suitcase_luggage`: `PART_LID` hangs from `SOCKET_LID` (hinge, axis x, 0 to 105 degrees).
 - `bucket`: `PART_FILL_WATER` is a separate node, hidden to show it empty.
+- 2.3 and 2.4: `leather_ball`, `spinning_top`, `rope` and `thatch_panel_a/b` already existed; only the missing
+  shapes were modelled.
 - Previews: previews/*.png, game camera and day light copied into Blender (content_pack/contact_sheet.py); they are not
   Godot screenshots.
 """
