@@ -1,4 +1,5 @@
-"""Things the sea gave back: suitcase_luggage, umbrella_found (a open and torn, b furled) and bucket.
+"""Things the sea gave back: suitcase_luggage, umbrella_found (a open and torn, b furled), bucket,
+sealed_metal_container, sign_panel, metal_scrap, garment_cloth_basic and bowling_ball_rare.
 
 Example: export one model
     python -c "import kit, finds; kit.c.export('bucket', finds.bucket())"
@@ -132,7 +133,130 @@ def bucket() -> list[Node]:
                  empty("SOCKET_CONTENT", 0, 0, 0.045), empty("SOCKET_CONTENT_FULL", 0, 0, 0.24))
 
 
+def sealed_metal_container() -> list[Node]:
+    """Dented rusty drum with rolled rims, two swaged bands and a clamped lid still sealed."""
+    rng = Random("sealed_metal_container")
+    body = lathe(rng, [(0.165, 0), (0.182, 0.02), (0.17, 0.04), (0.172, 0.14), (0.186, 0.16), (0.172, 0.18), (0.17, 0.28),
+                       (0.186, 0.30), (0.172, 0.32), (0.17, 0.40), (0.184, 0.42)], 12, "mat_metal:rust", 0.02)
+    # Dents push a few vertices towards the axis; darker flakes are random facets.
+    for angle, z, depth in ((60, 0.23, 0.045), (205, 0.10, 0.03)):
+        hit = around(angle, 0.175, z)
+        body = body.moved(lambda q, hit=hit, depth=depth:
+                          q - Vector((q.x, q.y, 0)).normalized() * depth * max(0.0, 1 - (q - hit).length / 0.13))
+    body.m = ["mat_metal_rust_dark" if rng.random() < 0.14 else m for m in body.m]
+    lid = lathe(rng, [(0.19, 0.415), (0.196, 0.44), (0.175, 0.452), (0.06, 0.462)], 12, "mat_metal_rust_dark", 0.015)
+    # Clamp lever over the rim at the front, wax seal and a faded label band.
+    lid.add(rope([Vector((0, y, z)) for y, z in ((0.10, 0.462), (0.20, 0.458), (0.222, 0.40), (0.205, 0.36))], 0.016,
+                 "mat_brass_light", 5))
+    lid.add(blob(rng, Vector((0, 0.205, 0.352)), 0.032, 0.018, 0.032, 12, "mat_paint", 0.15))
+    body.add(lid)
+    return build([("body", body)], empty("ANCHOR_GRIP", 0.19, 0, 0.30), empty("ANCHOR_GRIP_02", -0.19, 0, 0.30),
+                 empty("ANCHOR_HIT", 0, 0.19, 0.23))
+
+
+def sign_panel() -> list[Node]:
+    """Weathered three board sign, one corner snapped off, painted arrow, battens and nails."""
+    rng = Random("sign_panel")
+    # Leans back so the painted face reads from the game camera.
+    body = Mesh()
+    for k, (z, left, right) in enumerate(((0.035, -0.40, 0.41), (0.165, -0.42, 0.39), (0.295, -0.39, 0.27))):
+        cuts = [(left, z - 0.060), (right, z - 0.060), (right + (0.06 if k == 2 else 0.008), z + 0.058), (left - 0.008, z + 0.062)]
+        body.add(panel([Vector((x, 0.02, h)) for x, h in cuts], 0.04, "mat_wood" if k % 2 == 0 else "mat_wood_light", Y))
+    for x in (-0.32, 0.20):
+        body.add(block(Vector((x, 0.034, 0.165)), (0.06, 0.032, 0.34), "mat_wood_dark", 0.008, rng, 0.006))
+        for z in (0.04, 0.29):
+            body.add(blob(rng, Vector((x, 0.055, z)), 0.018, 0.012, 0.018, 9, "mat_wood_light", 0.1))
+    # Arrow: shaft and head, proud of the boards.
+    body.add(panel([Vector((x, 0.062, z)) for x, z in ((-0.26, 0.145), (0.10, 0.145), (0.10, 0.19), (-0.26, 0.19))], 0.045,
+                   "mat_paint", Y))
+    body.add(panel([Vector((x, 0.062, z)) for x, z in ((0.09, 0.095), (0.25, 0.168), (0.09, 0.24))], 0.045, "mat_paint", Y))
+    lean = Matrix.Rotation(radians(24), 3, "X")
+    body = body.moved(lambda q: lean @ q)
+    return build([("body", body)], empty("ANCHOR_GRIP", *(lean @ Vector((-0.36, 0.02, 0.17)))))
+
+
+def metal_scrap() -> list[Node]:
+    """Three torn hull plates: a bent sheet with rivets, a sharp sliver and a short bent pipe."""
+    rng = Random("metal_scrap")
+    flat = lambda points: [Vector(q) for q in points]
+    body = panel(flat(((-0.16, -0.10, 0.02), (0.05, -0.13, 0.018), (0.07, 0.09, 0.022), (-0.13, 0.11, 0.02))), 0.018,
+                 "mat_metal:rust")
+    # The bent half stands up from the same seam; its edge is torn.
+    body.add(panel(flat(((0.05, -0.13, 0.018), (0.17, -0.08, 0.11), (0.14, -0.01, 0.085), (0.07, 0.09, 0.022))), 0.018,
+                   "mat_metal:rust"))
+    body.add(panel(flat(((0.14, -0.01, 0.085), (0.19, 0.04, 0.14), (0.07, 0.09, 0.022))), 0.016, "mat_metal_rust_dark"))
+    for x, y in ((-0.12, -0.07), (-0.10, 0.07), (-0.02, -0.09), (0.01, 0.06)):
+        body.add(blob(rng, Vector((x, y, 0.022)), 0.017, 0.017, 0.012, 9, "mat_metal_rust_dark", 0.08))
+    # A jagged bright sliver lying across the plate and a length of pipe with its rolled ends.
+    for tri in (((-0.17, 0.03, 0.05), (0.02, 0.0, 0.048), (-0.05, 0.075, 0.052)), ((-0.05, 0.075, 0.052), (0.02, 0.0, 0.048), (0.12, 0.13, 0.046))):
+        body.add(panel(flat(tri), 0.02, "mat_metal_edge"))
+    pipe = flat(((-0.20, -0.14, 0.032), (-0.06, -0.15, 0.04), (0.09, -0.09, 0.06)))
+    body.add(rope(pipe, 0.028, "mat_metal_rust_dark", 7))
+    for end, step in ((pipe[0], pipe[1] - pipe[0]), (pipe[2], pipe[1] - pipe[2])):
+        body.add(rope([end, end + step.normalized() * 0.022], 0.038, "mat_metal_rust_dark", 7))
+    return build([("body", body)], empty("ANCHOR_GRIP", -0.14, 0, 0.02), empty("ANCHOR_HIT", 0.19, 0.04, 0.14))
+
+
+def garment_cloth_basic() -> list[Node]:
+    """Striped shirt dropped on the sand: rumpled body, two sleeves, open collar and a patch."""
+    rng = Random("garment_cloth_basic")
+    body = Mesh()
+
+    def fold(x: float, y: float) -> Vector:
+        """Point of the cloth, raised by soft wrinkles."""
+        return Vector((x, y, 0.034 + 0.016 * sin(x * 23 + y * 9) + 0.012 * cos(y * 31) + rng.uniform(-0.003, 0.003)))
+
+    # Trunk of the shirt as horizontal stripes, three cells across so it can wrinkle.
+    xs, ys = (-0.15, -0.05, 0.05, 0.15), (-0.22, -0.16, -0.09, -0.02, 0.05, 0.12, 0.19)
+    grid = [[fold(x * (1.06 if j == 0 else 1.0), y) for x in xs] for j, y in enumerate(ys)]
+    for j in range(len(ys) - 1):
+        for i in range(3):
+            a, b, d, e = grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]
+            if not (j == 5 and i == 1):
+                body.add(merge(panel([a, b, d], 0.014, "mat_cloth" if j % 2 else "mat_paint"),
+                               panel([a, d, e], 0.014, "mat_cloth" if j % 2 else "mat_paint")))
+    # Sleeves, one flung wider than the other, and the collar around the neck gap.
+    for s, drop in ((-1, 0.02), (1, -0.09)):
+        root_top, root_low = grid[6][0 if s < 0 else 3], grid[4][0 if s < 0 else 3]
+        end_top, end_low = fold(s * 0.30, 0.17 + drop), fold(s * 0.29, 0.07 + drop)
+        body.add(merge(panel([root_low, end_low, end_top], 0.014, "mat_cloth"), panel([root_low, end_top, root_top], 0.014, "mat_cloth")))
+        # Cuff: a red band lying on the end of the sleeve.
+        inner = Vector((-s * 0.035, 0, 0))
+        band = [end_low + Z * 0.008, end_top + Z * 0.008, end_top + inner + Z * 0.008, end_low + inner + Z * 0.008]
+        body.add(panel(band, 0.012, "mat_paint"))
+    for side in (grid[6][1], grid[6][2]):
+        # Open collar: two flat points folded down towards the middle.
+        flap = [side + Z * 0.01, fold(0, 0.12) + Z * 0.01, fold(side.x * 1.3, 0.13) + Z * 0.01]
+        body.add(panel(flap, 0.012, "mat_paint"))
+    body.add(panel([fold(x, y) + Z * 0.012 for x, y in ((0.03, -0.14), (0.11, -0.13), (0.10, -0.06), (0.035, -0.065))], 0.012,
+                   "mat_cloth_patch"))
+    return build([("body", body)], empty("ANCHOR_GRIP", 0, 0, 0.06))
+
+
+def bowling_ball_rare() -> list[Node]:
+    """The one absurd find: a glossy blue ball with a pale stripe and three finger holes turned to the camera."""
+    rng = Random("bowling_ball_rare")
+    r, centre = 0.11, Vector((0, 0, 0.11))
+    body = blob(rng, centre, r, r, r, 90, "mat_paint:blue", 0.0)
+    # Stripe: the facets inside a thin tilted band; holes: dark plugs a hair above the surface.
+    normal = Vector((1.0, 0.0, 0.35)).normalized()
+    body.m = ["mat_salt" if abs((sum((body.v[i] for i in t), Vector()) / 3 - centre).dot(normal) + 0.040) < 0.019 else m
+              for t, m in zip(body.t, body.m)]
+    for dx, dz in ((-0.20, 0.02), (0.14, 0.05), (-0.01, -0.24)):
+        out = Vector((dx, 0.72, 0.62 + dz)).normalized()
+        u = out.orthogonal().normalized()
+        v = out.cross(u)
+        ring = lambda radius, height: [centre + out * height + (u * cos(a) + v * sin(a)) * radius
+                                       for a in (pi * k / 4 for k in range(8))]
+        body.add(hull(ring(0.017, r - 0.012) + ring(0.017, r + 0.003), "mat_char"))
+    return build([("body", body)], empty("ANCHOR_GRIP", 0.11, 0, 0.11), empty("ANCHOR_GRIP_02", -0.11, 0, 0.11))
+
+
 KIT = {"suitcase_luggage": (suitcase_luggage, "M", "SOCKET_LID SOCKET_CONTENT ANCHOR_GRIP"),
        "umbrella_found_a": (umbrella_found_a, "M", "ANCHOR_GRIP SOCKET_ATTACHMENT_01 SOCKET_ATTACHMENT_04"),
        "umbrella_found_b": (umbrella_found_b, "M", "ANCHOR_GRIP"),
-       "bucket": (bucket, "M", "ANCHOR_GRIP SOCKET_CONTENT SOCKET_CONTENT_FULL")}
+       "bucket": (bucket, "M", "ANCHOR_GRIP SOCKET_CONTENT SOCKET_CONTENT_FULL"),
+       "sealed_metal_container": (sealed_metal_container, "M", "ANCHOR_GRIP ANCHOR_HIT"),
+       "sign_panel": (sign_panel, "M", "ANCHOR_GRIP"), "metal_scrap": (metal_scrap, "M", "ANCHOR_GRIP ANCHOR_HIT"),
+       "garment_cloth_basic": (garment_cloth_basic, "M", "ANCHOR_GRIP"),
+       "bowling_ball_rare": (bowling_ball_rare, "S", "ANCHOR_GRIP ANCHOR_GRIP_02")}

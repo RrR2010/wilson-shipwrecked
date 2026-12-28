@@ -18,7 +18,9 @@ import generate_castaway as pack  # noqa: E402
 
 PT: dict[str, str] = {
     "suitcase_luggage": "mala", "umbrella_found_a": "guarda-chuva aberto", "umbrella_found_b": "guarda-chuva fechado",
-    "bucket": "balde", "spoon_utensil": "colher", "tool_improvised_knife": "faca improvisada", "hammock": "rede"}
+    "bucket": "balde", "spoon_utensil": "colher", "tool_improvised_knife": "faca improvisada", "hammock": "rede",
+    "sealed_metal_container": "lata lacrada", "sign_panel": "placa", "metal_scrap": "sucata", "garment_cloth_basic": "roupa",
+    "bowling_ball_rare": "bola de boliche"}
 
 
 def main(stem: str, names: list[str]) -> None:

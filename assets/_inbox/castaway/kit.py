@@ -27,6 +27,8 @@ from common import (X, Y, Z, Mesh, Matrix, Node, Vector, arc, blob, block, build
 common.ROOT = c.ROOT = ROOT
 # Light steel for cutting edges (art convention: the edge is lighter and thinner than the blade).
 c.MATERIALS["mat_metal_edge"] = ((0.420, 0.450, 0.480), 0.35, 1)
+# Glossy blue paint of the bowling ball.
+c.MATERIALS["mat_paint:blue"] = ((0.030, 0.100, 0.300), 0.20, 1)
 
 
 def panel(corners: Sequence[Vector], thick: float, mat: str, down: Vector = Z) -> Mesh:
