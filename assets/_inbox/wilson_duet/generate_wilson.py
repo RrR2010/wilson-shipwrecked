@@ -12,7 +12,9 @@ How it works and how it was kept compact (step by step):
 3. clothes are the SAME ring functions with a larger radius and the same weights, closed into thin solids, so
    they follow the body when it bends;
 4. small forms (nose, ears, brows, hair curls, pockets, toes) are convex ``hull`` shells;
-5. mouth shape keys are one function of (side position, upper or lower lip, strength) stored per vertex;
+5. mouth shape keys are one function of (side position, upper or lower lip, strength) stored per vertex, and the
+   rest of the face (lids, gaze, brows, cheeks, nose, effects) is one function of (part label, position), see
+   ``face_shapes.py``: every expression is then a plain set of shape key values;
 6. poses and expressions of the previews are set through the bones only, the same way the engine would;
 7. the checklist is measured from the objects and the re-imported GLB, and written into NOTES.md.
 """
@@ -33,6 +35,10 @@ import bmesh
 import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+
+# The sibling module must be importable however the script is run.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import face_shapes
 
 # Output folders live next to this script, so the run does not depend on the current directory.
 ROOT: Path = Path(__file__).resolve().parent
@@ -91,6 +97,7 @@ class Mesh:
         self.w: list[W] = []
         self.f: list[Tag | None] = []
         self.h: list[bool] = []
+        self.l: list[str] = []
         self.t: list[tuple[int, int, int]] = []
         self.m: list[str] = []
 
@@ -100,6 +107,7 @@ class Mesh:
         self.w.append(dict(w))
         self.f.append(tag)
         self.h.append(False)
+        self.l.append("")
         return len(self.v) - 1
 
     def ring(self, points: Sequence[Vector], w: W | Sequence[W], tags: Sequence[Tag | None] | None = None) -> list[int]:
@@ -127,6 +135,7 @@ class Mesh:
         self.w += other.w
         self.f += other.f
         self.h += other.h
+        self.l += other.l
         self.t += [(a + base, b + base, c + base) for a, b, c in other.t]
         self.m += other.m
         return self
@@ -165,6 +174,12 @@ def shell(outer: Mesh, inner: Mesh) -> Mesh:
 def headed(mesh: Mesh) -> Mesh:
     """Mark every vertex as part of the head, so it is fitted with the head scale."""
     mesh.h = [True] * len(mesh.v)
+    return mesh
+
+
+def labelled(mesh: Mesh, label: str) -> Mesh:
+    """Name the face part all vertices of the mesh belong to, for the face shape keys."""
+    mesh.l = [label] * len(mesh.v)
     return mesh
 
 
@@ -399,6 +414,8 @@ HEAD = ((1.268, .034, .100, -.040), (1.285, .060, .116, .010), (1.305, .072, .11
         (1.548, .120, .122, .146), (1.605, .118, .114, .142), (1.655, .099, .090, .118), (1.688, .064, .056, .082))
 ANGLES = (0, 16, 33, 52, 68, 90, 118, 150, 180, -150, -118, -90, -68, -52, -33, -16)
 MOUTH_Z, MOUTH_Y, LIP_W, CURVE = 1.335, -0.119, 0.063, 0.030
+# Lateral angles of the lid sheets (degrees): dense enough for slanted and arched lid edges.
+LID_LATERALS = (-89, -62, -38, -13, 13, 38, 62, 89)
 EYE, EYE_R = V((0.050, -0.071, 1.486)), 0.0405
 
 
@@ -460,7 +477,7 @@ def skull() -> Mesh:
     for k, mat in enumerate((SKIN, SKIN, MOUTH, MOUTH)):
         mesh.band(loops_m[k], loops_m[k + 1], mat)
     mesh.face(loops_m[-1], MOUTH)
-    return mesh
+    return labelled(mesh, "skull")
 
 
 def teeth_and_tongue() -> Mesh:
@@ -474,7 +491,7 @@ def teeth_and_tongue() -> Mesh:
                          mat, {bone: 1}, ((a + b) / 2 / LIP_W, side * 2, 1.0)))
     out.add(hull([(x, y, z) for x, y, z in ((-.022, -.090, 1.316), (.022, -.090, 1.316), (0, -.096, 1.317),
                                              (-.020, -.075, 1.322), (.020, -.075, 1.322), (0, -.089, 1.326),
-                                             (0, -.087, 1.310))], MOUTH, {"Jaw": 1}, (0, -2, 0.8)))
+                                             (0, -.087, 1.310))], RED, {"Jaw": 1}, (0, -2, 0.8)))
     return out
 
 
@@ -484,6 +501,33 @@ def shape_offset(key: str, tag: Tag, p: Vector) -> Vector:
     u = max(-1.3, min(1.3, u))
     mid, corner = max(0.0, 1 - u * u), min(1.0, u * u)
     teeth, side = abs(side) > 1.5, max(-1.0, min(1.0, side))
+    # The tongue is the only "teeth" tagged piece with a softer strength.
+    tongue = teeth and side < 0 and u == 0
+    if key == "tongue_out":
+        if tongue:
+            # The tip goes out and hangs, the root stays: a tongue and not a loose lump.
+            reach = max(0.0, min(1.0, (-.075 - p.y) / .021))
+            return V((.7 * p.x * reach, -.004 - .052 * reach, -.003 - .019 * reach))
+        if teeth:
+            return V((0, 0, -.004)) if side < 0 else V((0, 0, 0))
+        return V((0, -.003 * mid, -.014 * mid * k)) if side < 0 else V((0, 0, 0))
+    if key == "mouth_wide":
+        # Stretched and bared: corners out, lips part and the lower teeth come up to meet the upper ones.
+        if teeth:
+            return V((0, -.002, .0055)) if side < 0 else V((0, -.002, 0))
+        dz = .009 * mid if side > 0 else -.010 * mid if side < 0 else 0.0
+        return V((.020 * u * corner * k, .004 * corner * k, (dz - .006 * corner) * k))
+    if key == "mouth_press":
+        return V((0, 0, 0)) if teeth else V((-.012 * u * corner * k, .004 * k, -side * .0012 * k - .002 * corner * k))
+    if key in ("mouth_smirk_l", "mouth_smirk_r"):
+        # One corner goes up and out; the other one barely moves down.
+        toward = u if key.endswith("_l") else -u
+        if teeth:
+            return V((0, 0, 0))
+        up = max(0.0, toward) ** 2
+        return V((.014 * u * up * k, .004 * up, (.032 * up - .004 * max(0.0, -toward) ** 2) * k))
+    if key == "mouth_side":
+        return V((.020 * k * (1 - .25 * corner), 0, .005 * u * k))
     if key == "mouth_open":
         if teeth:
             return V((0, 0, -.006)) if side > 0 else V((0, .008 * k, -.024 * k))
@@ -492,7 +536,7 @@ def shape_offset(key: str, tag: Tag, p: Vector) -> Vector:
     if key == "mouth_smile":
         if teeth:
             return V((0, 0, -.004))
-        return V((.015 * u * corner, .005 * corner, (.027 * corner - (.007 * mid if side < 0 else 0)) * k))
+        return V((.018 * u * corner, .005 * corner, (.032 * corner - (.009 * mid if side < 0 else 0)) * k))
     if key == "mouth_frown":
         return V((0, 0, 0)) if teeth else V((.003 * u * corner, 0, (-.028 * corner + .007 * mid) * k))
     # mouth_o: narrow, round and slightly pushed out.
@@ -506,10 +550,10 @@ def features() -> Mesh:
     """Big nose and ears."""
     out = Mesh()
     head = {"Head": 1.0}
-    out.add(hull([(0, -.106, 1.512), (-.011, -.104, 1.500), (.011, -.104, 1.500), (-.013, -.138, 1.445),
+    out.add(labelled(hull([(0, -.106, 1.512), (-.011, -.104, 1.500), (.011, -.104, 1.500), (-.013, -.138, 1.445),
                   (.013, -.138, 1.445), (0, -.146, 1.448), (0, -.176, 1.400), (-.020, -.160, 1.386),
                   (.020, -.160, 1.386), (-.031, -.124, 1.392), (.031, -.124, 1.392), (0, -.140, 1.374),
-                  (-.022, -.095, 1.375), (.022, -.095, 1.375), (-.012, -.085, 1.500), (.012, -.085, 1.500)], SKIN, head))
+                  (-.022, -.095, 1.375), (.022, -.095, 1.375), (-.012, -.085, 1.500), (.012, -.085, 1.500)], SKIN, head), "nose"))
     for s in (1, -1):
         out.add(hull([(s * x, y, z) for x, y, z in
                       ((.098, -.004, 1.482), (.098, .000, 1.418), (.100, .030, 1.470), (.146, .016, 1.515),
@@ -535,25 +579,37 @@ def eyes_and_brows() -> Mesh:
             return c + V((sin(a) * cos(e), -cos(a) * cos(e), sin(e))) * r
 
         ball = {n + "Eye": 1.0}
-        out.add(hull([on_eye(el, az, EYE_R) for el in (-58, -29, 0, 29, 58) for az in range(0, 360, 30)]
-                     + [c + V((0, 0, EYE_R)), c - V((0, 0, EYE_R))], WHITE, ball))
+        out.add(labelled(hull([on_eye(el, az, EYE_R) for el in (-58, -29, 0, 29, 58) for az in range(0, 360, 30)]
+                              + [c + V((0, 0, EYE_R)), c - V((0, 0, EYE_R))], WHITE, ball), "ball"))
         # Iris, pupil and glint are shallow caps just above the ball (below the lid radius).
-        for ang, lift, mat, off in ((23, .0009, DARK, (0, 0)), (11.5, .0016, HAIR, (0, 0)), (4.2, .0022, WHITE, (7, 8))):
-            pts = [on_eye(off[0] + ang * sin(2 * pi * i / 8), -s * 4 + off[1] + ang * cos(2 * pi * i / 8), EYE_R + lift)
+        for ang, lift, mat, off in ((25.5, .0012, DARK, (0, 0)), (13, .0019, HAIR, (0, 0)), (5.4, .0026, WHITE, (8, 9))):
+            pts = [on_eye(off[0] + ang * sin(2 * pi * i / 8), -s * 2.5 + off[1] + ang * cos(2 * pi * i / 8), EYE_R + lift)
                    for i in range(8)]
-            centre = on_eye(off[0], -s * 4 + off[1], EYE_R + lift + .0003)
-            out.add(hull(pts + [centre] + [c + (p - c) * .93 for p in pts], mat, ball))
-        for lid, els in (("Upper", (38, 66, 100, 140)), ("Lower", (-140, -100, -72, -48))):
+            centre = on_eye(off[0], -s * 2.5 + off[1], EYE_R + lift + .0003)
+            # A middle ring keeps the flat facets of the cap above the eye ball when the gaze turns.
+            half = [on_eye(off[0] + .55 * ang * sin(2 * pi * (i + .5) / 8),
+                           -s * 2.5 + off[1] + .55 * ang * cos(2 * pi * (i + .5) / 8), EYE_R + lift + .0002) for i in range(8)]
+            out.add(labelled(hull(pts + half + [centre] + [c + (p - c) * .93 for p in pts], mat, ball), "iris" + n))
+        for lid, els in (("Upper", (33, 62, 98, 140)), ("Lower", (-140, -100, -72, -48))):
             sheets = []
-            for r in (EYE_R * 1.15, EYE_R * 1.055):
+            for r in (EYE_R * 1.17, EYE_R * 1.065):
                 sheet = Mesh()
-                loops = [[sheet.vert(lid_point(el, lat, r), {n + "Lid" + lid: 1}) for lat in (-89, -54, -18, 18, 54, 89)]
+                loops = [[sheet.vert(lid_point(el, lat, r), {n + "Lid" + lid: 1}) for lat in LID_LATERALS]
                          for el in els]
                 for a, b in zip(loops, loops[1:]):
-                    for i in range(5):
+                    for i in range(len(LID_LATERALS) - 1):
                         sheet.face([a[i], a[i + 1], b[i + 1], b[i]], SKIN)
                 sheets.append(sheet)
-            out.add(shell(*sheets))
+            out.add(labelled(shell(*sheets), "lid" + lid + n))
+        lash = []
+        for r in (EYE_R * 1.20, EYE_R * 1.16):
+            sheet = Mesh()
+            low, high = [[sheet.vert(lid_point(el, lat, r), {n + "LidUpper": 1}) for lat in LID_LATERALS[1:-1]]
+                         for el in (31.5, 39)]
+            for i in range(len(low) - 1):
+                sheet.face([low[i], low[i + 1], high[i + 1], high[i]], MOUTH)
+            lash.append(sheet)
+        out.add(labelled(shell(*lash), "lidUpper" + n))
         # Brow: four cross sections give the thick arched stroke.
         brow = Mesh()
         last = None
@@ -567,7 +623,35 @@ def eyes_and_brows() -> Mesh:
                 brow.face(ring, HAIR)
             last = ring
         brow.face(last, HAIR)
-        out.add(brow)
+        out.add(labelled(brow, "brow" + n))
+    return out
+
+
+def face_marks(face: Mesh) -> Mesh:
+    """Cartoon marks laid on the skin: two tears, a sweat drop and blush strokes (hidden until their key)."""
+    skin = BVHTree.FromPolygons(face.v, face.t)
+
+    def on_skin(x: float, z: float, lift: float) -> Vector:
+        """Point ``lift`` in front of the face surface at (x, z)."""
+        hit = skin.ray_cast(V((x, -1.0, z)), V((0, 1, 0)))[0]
+        return V((x, (hit.y if hit else -.09) - lift, z))
+
+    def drop(x: float, z: float, w: float, h: float, lift: float) -> Mesh:
+        """Faceted drop with the tip up."""
+        c = on_skin(x, z, lift)
+        return hull([c + V(p) for p in ((0, .001, h), (-w, 0, 0), (w, 0, 0), (-w * .72, 0, -w * .75),
+                                        (w * .72, 0, -w * .75), (0, 0, -w * 1.05), (0, -w * .8, -w * .1),
+                                        (0, w * .7, 0))], WHITE, {"Head": 1.0})
+
+    out = Mesh()
+    for s in (1, -1):
+        out.add(labelled(drop(s * .068, 1.418, .012, .030, .012), "tear"))
+        for i in range(3):
+            x, z = s * (.052 + .012 * i), 1.412 - .001 * i
+            pts = [on_skin(x + s * dx, z + dz, lift) for dx, dz in ((-.0028, -.011), (.0026, -.011), (.0095, .010), (.0041, .010))
+                   for lift in (.0035, -.002)]
+            out.add(labelled(hull(pts, RED, {"Head": 1.0}), "blush"))
+    out.add(labelled(drop(-.090, 1.600, .012, .030, .016), "sweat"))
     return out
 
 
@@ -775,7 +859,7 @@ def material(name: str) -> bpy.types.Material:
 def to_object(name: str, mesh: Mesh, rig: bpy.types.Object, keys: Sequence[str] = ()) -> bpy.types.Object:
     """Create the skinned mesh object: materials, outward flat normals, vertex groups and shape keys."""
     data = bpy.data.meshes.new(name)
-    data.from_pydata([fit(p, h) for p, h in zip(mesh.v, mesh.h)], [], mesh.t)
+    data.from_pydata([fit(face_shapes.rest(p, label), h) for p, h, label in zip(mesh.v, mesh.h, mesh.l)], [], mesh.t)
     used = [m for m in MATERIALS if m in mesh.m]
     for m in used:
         data.materials.append(material(m))
@@ -797,15 +881,23 @@ def to_object(name: str, mesh: Mesh, rig: bpy.types.Object, keys: Sequence[str] 
         obj.shape_key_add(name="Basis", from_mix=False)
         for key in keys:
             block = obj.shape_key_add(name=key, from_mix=False)
-            for i, tag in enumerate(mesh.f):
-                if tag:
-                    block.data[i].co = fit(mesh.v[i] + shape_offset(key, tag, mesh.v[i]), mesh.h[i])
+            for i, (tag, label) in enumerate(zip(mesh.f, mesh.l)):
+                if key in face_shapes.EFFECTS and label == key:
+                    block.data[i].co = fit(mesh.v[i], mesh.h[i])
+                    continue
+                move = face_shapes.offset(key, label, mesh.v[i])
+                if tag and key in MOUTH_KEYS:
+                    move += shape_offset(key, tag, mesh.v[i])
+                if move.length_squared > 0:
+                    block.data[i].co = block.data[i].co + move * HEAD_SCALE
     obj.parent = rig
     obj.modifiers.new("skin", "ARMATURE").object = rig
     return obj
 
 
-KEYS = ("mouth_open", "mouth_smile", "mouth_frown", "mouth_o")
+MOUTH_KEYS = ("mouth_open", "mouth_smile", "mouth_frown", "mouth_o", "mouth_wide", "mouth_press", "mouth_smirk_l",
+              "mouth_smirk_r", "mouth_side", "tongue_out")
+KEYS = MOUTH_KEYS + face_shapes.KEYS
 SOCKETS = {"SOCKET_HAND_L": ("LeftHand", (.780, -.008, ARM_Z - .050)), "SOCKET_HAND_R": ("RightHand", (-.780, -.008, ARM_Z - .050)),
            "SOCKET_HEAD": ("Head", None), "SOCKET_MOUTH": ("Head", (0, -.132, MOUTH_Z))}
 
@@ -834,7 +926,9 @@ def build() -> tuple[bpy.types.Object, dict[str, bpy.types.Object]]:
             bone.parent = arm.edit_bones[parent]
     bpy.ops.object.mode_set(mode="OBJECT")
     body = body_frame().add(fingers(1)).add(fingers(-1)).add(foot(1)).add(foot(-1))
-    body.add(headed(skull().add(teeth_and_tongue()).add(features()).add(eyes_and_brows())))
+    face = skull()
+    marks = face_marks(face)
+    body.add(headed(face.add(teeth_and_tongue()).add(features()).add(eyes_and_brows()).add(marks)))
     parts = {"body": to_object("body", body, rig, KEYS),
              "PART_HAIR": to_object("PART_HAIR", headed(hair()), rig),
              "PART_SCARF": to_object("PART_SCARF", scarf(), rig),
