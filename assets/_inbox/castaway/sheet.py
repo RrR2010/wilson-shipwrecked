@@ -20,7 +20,11 @@ PT: dict[str, str] = {
     "suitcase_luggage": "mala", "umbrella_found_a": "guarda-chuva aberto", "umbrella_found_b": "guarda-chuva fechado",
     "bucket": "balde", "spoon_utensil": "colher", "tool_improvised_knife": "faca improvisada", "hammock": "rede",
     "sealed_metal_container": "lata lacrada", "sign_panel": "placa", "metal_scrap": "sucata", "garment_cloth_basic": "roupa",
-    "bowling_ball_rare": "bola de boliche"}
+    "bowling_ball_rare": "bola de boliche",
+    "food_skewer": "espeto", "cooking_grate_support": "grelha", "coconut_meat_piece": "pedaço de coco",
+    "fish_food_small_medium": "peixe", "food_piece_generic": "porção de comida", "tool_improvised_hammer": "martelo",
+    "tool_handle_prepared": "cabo", "tool_head_heavy_stone": "pedra pesada", "digging_stick": "vara de cavar",
+    "sleeping_mat": "esteira", "stool_crude": "banquinho", "bench_simple": "banco", "display_shelf": "prateleira"}
 
 
 def main(stem: str, names: list[str]) -> None:
