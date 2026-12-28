@@ -1,0 +1,14 @@
+{
+	"needs": {
+		"hunger": ["Comida", "com fome!", "fish"], "thirst": ["Água", "com sede!", "cup"], "energy": ["Descanso", "com sono!", "eye"],
+		"comfort": ["Conforto", "desconforto!", "hut"], "stimulation": ["Ânimo", "que tédio!", "ball"]
+	},
+	"speech": {
+		"surprise": "Ué!", "wonder": "Ohh!", "serenity": "Ahhh...", "delight": "Hmmm!", "pride": "Ihá!", "pain": "Ai!",
+		"sickness": "Urgh...", "embarrassment": "Ops...", "disgust": "Eca!", "amusement": "Hehe!", "relief": "Ufa!",
+		"joy": "Ihá!", "frustration": "Argh!", "anger": "Grrr!", "fear": "Aaah!", "sadness": "Ai, ai...",
+		"longing": "Ah...", "look": "Hmm?", "notice": "Hmm?"
+	},
+	"speed_names": ["Parar", "1×", "2×", "4×"],
+	"buttons": {"follow": "Seguir", "everything": "Ilha toda", "sound": "Som", "muted": "Mudo", "why": "Por quê?", "menu": "Menu"}
+}
