@@ -22,6 +22,10 @@ const TOP_ROOM := 70.0
 
 var balloon
 var balloon_scale := 0.62
+## What he says or thinks, in words, and how long it still stays.
+var _caption := PanelContainer.new()
+var _caption_text := Label.new()
+var _caption_left := 0.0
 var _words
 var _why := PanelContainer.new()
 var _lines := VBoxContainer.new()
@@ -59,6 +63,26 @@ func build(words, library, studio, needs: Array, markers: Dictionary = {}) -> vo
 	_condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_condition.add_theme_font_size_override(&"font_size", 13)
 	add_child(_controls(theme))
+	_caption.theme = theme
+	_caption.add_theme_stylebox_override(&"panel", _paper(8))
+	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caption.add_child(_caption_text)
+	_caption.hide()
+	add_child(_caption)
+
+
+## Shows a line of his above his head for as long as it takes to read.
+func show_line(text: String) -> void:
+	_caption_text.text = text
+	_caption_left = clampf(text.length() * 0.09, 2.5, 7.0)
+	_caption.show()
+	_caption.reset_size()
+
+
+func _process(delta: float) -> void:
+	_caption_left -= delta
+	if _caption_left <= 0.0:
+		_caption.hide()
 
 
 func toggle_why() -> void:
@@ -129,6 +153,12 @@ func place_balloon(head: Vector2, seen: Vector2) -> void:
 	balloon.scale = Vector2.ONE * balloon_scale
 	var extent: Vector2 = balloon.size * balloon_scale
 	balloon.position = (head - Vector2(extent.x * 0.5, extent.y)).clamp(Vector2(8, 8), (seen - extent - Vector2(8, 8)).max(Vector2(8, 8)))
+	# Above the balloon (or his head); below the balloon when there is no room above.
+	var top: float = balloon.position.y if balloon.visible else head.y
+	var at := Vector2(head.x - _caption.size.x * 0.5, top - _caption.size.y - 6.0)
+	if at.y < 8.0:
+		at.y = top + (extent.y if balloon.visible else 0.0) + 6.0
+	_caption.position = at.clamp(Vector2(8, 8), (seen - _caption.size - Vector2(8, 8)).max(Vector2(8, 8)))
 
 
 ## Shrinks the card from its foot when it would reach the top buttons (a low screen).

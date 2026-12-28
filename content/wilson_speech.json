@@ -1,0 +1,29 @@
+{
+	"lines": "res://content/wilson_lines.json",
+	"grades": [0.4, 0.8],
+	"act_chance": 0.6,
+	"act_gap": 20.0,
+	"aliases": {"confusion": "confused"},
+	"idle": {"after": 8.0, "every": 40.0, "chance": 0.7, "rules": [
+		{"keys": ["yawn"], "need": "energy", "from": 0.6},
+		{"keys": ["low"], "affect": ["sadness", "longing", "frustration", "anger", "fear"], "from": 0.3},
+		{"keys": ["bored"], "need": "stimulation", "from": 0.45},
+		{"keys": ["happy", "playful", "wink"], "affect": ["joy", "wonder", "serenity", "delight", "amusement"], "from": 0.3},
+		{"keys": ["yawn", "suspicious", "neutral"], "daylight": ["dusk", "night"]},
+		{"keys": ["neutral", "focused", "determined", "mischief", "shy", "playful", "suspicious"]}
+	]},
+	"events": {"ate": "chewing", "felt_sick": "sickness", "did_not_stay": "frustration", "set_out_done": "pride", "talked": "talk",
+		"struck_hard": "effort", "chopped": "effort", "shaken": "effort", "driven_in": "effort", "item_taken": "effort"},
+	"acts": {
+		"shake": "shake", "look_into": "inside", "sniff": "smell",
+		"strike": "strike", "tap": "strike", "slam": "strike", "kick": "strike", "chop": "strike", "drive_in": "strike",
+		"eat": "food", "nibble": "food", "lick": "food", "drink": "drink",
+		"take": "carry", "snatch": "carry", "put_down": "carry", "set_down": "carry",
+		"spread": "build", "lash": "build", "set_out": "build", "raise": "build", "fix": "build", "haft": "build", "work_on": "build",
+		"lay_first": "build", "lay_over": "build", "knot_first": "build", "knot_on": "build", "set_in": "build", "hang_first": "build", "hang_on": "build",
+		"balance_on_head": "play", "drape_on_head": "play", "dance_at": "play", "chase": "play",
+		"look_closer": "discover", "gaze_at": "discover", "go_look": "discover", "search_place": "discover",
+		"talk_to": "talk", "look_at_sea": "sea", "look_at_sky": "weather", "shout_at_sky": "weather", "take_cover": "weather",
+		"stroll": "places", "sleep": "asleep", "rest": "tired", "sit": "tired", "shout_at": "anger", "keep_away": "fear", "admire": "pride"
+	}
+}
