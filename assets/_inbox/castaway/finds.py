@@ -56,36 +56,44 @@ def suitcase_luggage() -> list[Node]:
 
 
 def umbrella_found_a() -> list[Node]:
-    """Open umbrella resting on rim and hook: eight red and cream gores, one torn, with a bent rib."""
+    """Open umbrella resting on rim and hook: eight gores (one torn, one rib bent), each on its own fold joint.
+
+    Joints: ``SOCKET_STAND`` lays the whole thing flat when closed, ``SOCKET_RIB_nn`` folds one gore to the shaft.
+    """
     rng = Random("umbrella_found")
-    apex, mid_r, mid_z, rim_r = Vector((0, 0, 0.23)), 0.33, 0.16, 0.56
-    body, torn = Mesh(), 5
-    for i in range(8):
-        a0, a1, mat = i * 45 + 67.5, i * 45 + 112.5, "mat_paint" if i % 2 else "mat_cloth"
-        m0, m1 = around(a0, mid_r, mid_z), around(a1, mid_r, mid_z)
-        r0, r1 = around(a0, rim_r), around(a1, rim_r)
-        scallop = around((a0 + a1) / 2, rim_r * 0.86, 0.045)
-        body.add(panel([apex, m0, m1], 0.009, mat))
-        if i == torn:
-            # What is left of the torn gore: a ragged flap hanging from one rib.
-            body.add(panel([m0, m1, m0.lerp(r0, 0.35)], 0.009, mat))
-            body.add(panel([m0, r0.lerp(m0, 0.2), r0.lerp(scallop, 0.55) - Z * 0.07], 0.009, mat))
-        else:
-            body.add(panel([m0, r0, scallop], 0.009, mat))
-            body.add(panel([m0, scallop, m1], 0.009, mat))
-            body.add(panel([m1, scallop, r1], 0.009, mat))
-        # Rib along the seam, with a tip past the cloth; the one next to the tear is bent upwards.
-        tip = around(a0, rim_r + 0.035, 0.11 if i == torn else -0.008)
-        body.add(rope([apex + Z * 0.006, m0 + Z * 0.008, r0 + Z * 0.008, tip], 0.0075, "mat_metal", 4, 0.7))
-    body.add(lathe(rng, [(0.035, 0.225), (0.016, 0.262), (0.009, 0.31)], 6, "mat_metal"))
-    body.add(rope([Vector((0, 0, 0.23)), Vector((0, 0, -0.36))], 0.017, "mat_wood", 7))
-    hook = [Vector((0, 0, -0.33))] + [Vector((0.06 - 0.06 * cos(t), 0, -0.40 - 0.06 * sin(t))) for t in (pi * k / 6 for k in range(7))]
-    body.add(rope(hook, 0.027, "mat_wood", 7))
-    # Lean the whole thing forward until the front rim and the hook touch the ground together.
+    apex, mid_r, mid_z, rim_r, top = Vector((0, 0, 0.0)), 0.33, -0.07, 0.56, 0.23
     lean = Matrix.Rotation(radians(-38), 3, "X")
-    body = body.moved(lambda p: lean @ p + Vector((0, 0, 0.36)))
     place = lambda p: lean @ p + Vector((0, 0, 0.36))
-    return build([("body", body)], empty("ANCHOR_GRIP", *place(Vector((0, 0, -0.33)))),
+    pivot = place(Vector((0, 0, -0.40)))
+
+    def gore(i: int) -> Mesh:
+        """One eighth of the canopy and its rib, around the apex and centred on +Y."""
+        mat, torn = "mat_paint" if i % 2 else "mat_cloth", i == 5
+        m0, m1 = around(67.5, mid_r, mid_z), around(112.5, mid_r, mid_z)
+        r0, r1 = around(67.5, rim_r, -0.23), around(112.5, rim_r, -0.23)
+        scallop = around(90, rim_r * 0.86, -0.185)
+        cloth = panel([apex, m0, m1], 0.009, mat)
+        # A torn gore keeps a ragged flap hanging from one rib.
+        for tri in ((m0, m1, m0.lerp(r0, 0.35)), (m0, r0.lerp(m0, 0.2), r0.lerp(scallop, 0.55) - Z * 0.07)) if torn else \
+                ((m0, r0, scallop), (m0, scallop, m1), (m1, scallop, r1)):
+            cloth.add(panel(list(tri), 0.009, mat))
+        tip = around(67.5, rim_r + 0.035, -0.12 if torn else -0.238)
+        cloth.add(rope([apex + Z * 0.006, m0 + Z * 0.008, r0 + Z * 0.008, tip], 0.0075, "mat_metal", 4, 0.7))
+        return cloth
+
+    # Shaft, ferrule and hook stay rigid.
+    shaft = lathe(rng, [(0.035, 0.225), (0.016, 0.262), (0.009, 0.31)], 6, "mat_metal")
+    shaft.add(rope([Vector((0, 0, top)), Vector((0, 0, -0.36))], 0.017, "mat_wood", 7))
+    hook = [Vector((0, 0, -0.33))] + [Vector((0.06 - 0.06 * cos(t), 0, -0.40 - 0.06 * sin(t))) for t in (pi * k / 6 for k in range(7))]
+    shaft.add(rope(hook, 0.027, "mat_wood", 7))
+    nodes = [empty("SOCKET_STAND", *pivot, motion="fold", axis="x", from_deg=-52, from_lift=0.06, rain_opens=True),
+             Node("PART_SHAFT", shaft.moved(lambda p: place(p) - pivot), parent="SOCKET_STAND")]
+    for i in range(8):
+        socket = empty(f"SOCKET_RIB_0{i + 1}", *(place(Vector((0, 0, top))) - pivot), lean @ Matrix.Rotation(radians(i * 45), 3, "Z"),
+                       motion="fold", axis="x", from_deg=-58, squeeze=0.22)
+        socket.parent = "SOCKET_STAND"
+        nodes += [socket, Node(f"PART_GORE_0{i + 1}", gore(i), parent=socket.name)]
+    return build([], *nodes, empty("ANCHOR_GRIP", *place(Vector((0, 0, -0.33)))),
                  *(empty(f"SOCKET_ATTACHMENT_0{k + 1}", *place(around(k * 90 + 45, rim_r, 0))) for k in range(4)))
 
 
@@ -126,10 +134,13 @@ def bucket() -> list[Node]:
         body.add(blob(rng, Vector((s * 0.172, 0, 0.262)), 0.022, 0.03, 0.03, 10, "mat_metal:rust", 0.1))
     # Bail leaning back over the mouth, with a turned wooden grip.
     bail = [Vector((0.176 * cos(t), -0.09 * sin(t), 0.265 + 0.19 * sin(t))) for t in (pi * k / 12 for k in range(13))]
-    body.add(rope(bail, 0.011, "mat_metal:rust", 5))
-    body.add(rope([bail[5], bail[6], bail[7]], 0.025, "mat_wood_dark", 7))
+    handle = rope(bail, 0.011, "mat_metal:rust", 5)
+    handle.add(rope([bail[5], bail[6], bail[7]], 0.025, "mat_wood_dark", 7))
+    # The bail swings on the line through the two ears.
+    pivot = Vector((0, 0, 0.265))
     water = lathe(rng, [(0.132, 0.225), (0.14, 0.24)], 12, "mat_water", 0.0)
-    return build([("body", body), ("PART_FILL_WATER", water)], empty("ANCHOR_GRIP", *bail[6]),
+    return build([("body", body), ("PART_FILL_WATER", water)], empty("SOCKET_HANDLE", *pivot, motion="swing", axis="x", max_deg=55),
+                 Node("PART_HANDLE", handle.moved(lambda p: p - pivot), parent="SOCKET_HANDLE"), empty("ANCHOR_GRIP", *bail[6]),
                  empty("SOCKET_CONTENT", 0, 0, 0.045), empty("SOCKET_CONTENT_FULL", 0, 0, 0.24))
 
 

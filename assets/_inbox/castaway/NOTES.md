@@ -7,9 +7,9 @@ tested. Delivered in batches.
 | Asset | Triangles | X x Y x Z (m) | Tier | Materials | Parts besides `body` | Anchors and sockets |
 |---|---|---|---|---|---|---|
 | suitcase_luggage | 970 | 0.660 x 0.507 x 0.227 | M | mat_brass_light, mat_cloth, mat_leather, mat_wood_dark | PART_LID | SOCKET_LID, SOCKET_CONTENT, ANCHOR_GRIP |
-| umbrella_found_a | 636 | 1.105 x 0.873 x 0.816 | M | mat_cloth, mat_metal, mat_paint, mat_wood | - | ANCHOR_GRIP, SOCKET_ATTACHMENT_01, SOCKET_ATTACHMENT_02, SOCKET_ATTACHMENT_03, SOCKET_ATTACHMENT_04 |
+| umbrella_found_a | 636 | 1.105 x 0.873 x 0.816 | M | mat_cloth, mat_metal, mat_paint, mat_wood | PART_SHAFT, PART_GORE_01, PART_GORE_02, PART_GORE_03, PART_GORE_04, PART_GORE_05, PART_GORE_06, PART_GORE_07, PART_GORE_08 | SOCKET_STAND, SOCKET_RIB_01, SOCKET_RIB_02, SOCKET_RIB_03, SOCKET_RIB_04, SOCKET_RIB_05, SOCKET_RIB_06, SOCKET_RIB_07, SOCKET_RIB_08, ANCHOR_GRIP, SOCKET_ATTACHMENT_01, SOCKET_ATTACHMENT_02, SOCKET_ATTACHMENT_03, SOCKET_ATTACHMENT_04 |
 | umbrella_found_b | 466 | 0.909 x 0.226 x 0.185 | M | mat_cloth, mat_metal, mat_paint, mat_wood | - | ANCHOR_GRIP |
-| bucket | 724 | 0.384 x 0.351 x 0.479 | M | mat_metal, mat_water, mat_wood, mat_wood_dark | PART_FILL_WATER | ANCHOR_GRIP, SOCKET_CONTENT, SOCKET_CONTENT_FULL |
+| bucket | 724 | 0.384 x 0.351 x 0.479 | M | mat_metal, mat_water, mat_wood, mat_wood_dark | PART_FILL_WATER, PART_HANDLE | SOCKET_HANDLE, ANCHOR_GRIP, SOCKET_CONTENT, SOCKET_CONTENT_FULL |
 | sealed_metal_container | 408 | 0.387 x 0.434 x 0.476 | M | mat_brass_light, mat_metal, mat_metal_rust_dark, mat_paint | - | ANCHOR_GRIP, ANCHOR_GRIP_02, ANCHOR_HIT |
 | sign_panel | 198 | 0.846 x 0.215 x 0.365 | M | mat_paint, mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_GRIP |
 | metal_scrap | 190 | 0.393 x 0.307 x 0.144 | M | mat_metal, mat_metal_edge, mat_metal_rust_dark | - | ANCHOR_GRIP, ANCHOR_HIT |
@@ -26,7 +26,7 @@ tested. Delivered in batches.
 | tool_handle_prepared | 450 | 0.454 x 0.086 x 0.082 | M | mat_fiber, mat_wood_dark, mat_wood_light | - | ANCHOR_GRIP |
 | tool_head_heavy_stone | 218 | 0.218 x 0.159 x 0.144 | S | mat_stone, mat_stone_dark | - | ANCHOR_GRIP, ANCHOR_HIT |
 | digging_stick | 344 | 1.142 x 0.161 x 0.082 | M | mat_char, mat_fiber, mat_wood, mat_wood_dark | - | ANCHOR_GRIP, ANCHOR_HIT |
-| hammock | 1576 | 2.328 x 0.740 x 1.034 | L | mat_cloth, mat_cloth_patch, mat_fiber, mat_wood | - | ANCHOR_SIT, ANCHOR_APPROACH, SOCKET_ATTACHMENT_01, SOCKET_ATTACHMENT_02 |
+| hammock | 1576 | 2.328 x 0.740 x 1.133 | L | mat_cloth, mat_cloth_patch, mat_fiber, mat_wood | PART_SLING, PART_BED | SOCKET_SWING, SOCKET_BED, ANCHOR_SIT, ANCHOR_APPROACH, SOCKET_ATTACHMENT_01, SOCKET_ATTACHMENT_02 |
 | sleeping_mat | 3444 | 1.842 x 0.836 x 0.192 | L | mat_fiber, mat_fiber_dark, mat_leaf_moss | - | ANCHOR_APPROACH |
 | stool_crude | 466 | 0.503 x 0.528 x 0.466 | M | mat_fiber, mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_SIT, ANCHOR_APPROACH |
 | bench_simple | 340 | 1.360 x 0.506 x 0.481 | L | mat_fiber, mat_wood, mat_wood_dark, mat_wood_light | - | ANCHOR_SIT, ANCHOR_APPROACH |
@@ -57,6 +57,8 @@ tested. Delivered in batches.
   picks one by state, so no node has to be hidden.
 - `suitcase_luggage`: `PART_LID` hangs from `SOCKET_LID` (hinge, axis x, 0 to 105 degrees).
 - `bucket`: `PART_FILL_WATER` is a separate node, hidden to show it empty.
+- Working parts: the sockets carry glTF extras ("motion": hinge, fold, swing or sag, with limits) on
+  `suitcase_luggage`, `umbrella_found_a`, `bucket` and `hammock`; diorama_working.gd reads them.
 - 2.3 and 2.4: `leather_ball`, `spinning_top`, `rope` and `thatch_panel_a/b` already existed; only the missing
   shapes were modelled.
 - Previews: previews/*.png, game camera and day light copied into Blender (content_pack/contact_sheet.py); they are not

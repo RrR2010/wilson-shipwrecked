@@ -257,6 +257,30 @@
 		"ledge_b": {
 			"models": ["res://assets/models/drafts/rocks/flat_rock_b.glb"]
 		},
+		"suitcase_luggage": {
+			"models": ["res://assets/models/drafts/castaway/suitcase_luggage.glb"],
+			"rig": true,
+			"works": true,
+			"idle": []
+		},
+		"umbrella_found": {
+			"models": ["res://assets/models/drafts/castaway/umbrella_found_a.glb"],
+			"rig": true,
+			"works": true,
+			"idle": []
+		},
+		"bucket": {
+			"models": ["res://assets/models/drafts/castaway/bucket.glb"],
+			"rig": true,
+			"works": true,
+			"idle": []
+		},
+		"hammock": {
+			"models": ["res://assets/models/drafts/castaway/hammock.glb"],
+			"rig": true,
+			"works": true,
+			"idle": []
+		},
 		"crate": {
 			"models": ["res://assets/models/drafts/crate/crate.glb"]
 		},

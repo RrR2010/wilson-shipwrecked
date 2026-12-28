@@ -53,6 +53,8 @@ tested. Delivered in batches.
   picks one by state, so no node has to be hidden.
 - `suitcase_luggage`: `PART_LID` hangs from `SOCKET_LID` (hinge, axis x, 0 to 105 degrees).
 - `bucket`: `PART_FILL_WATER` is a separate node, hidden to show it empty.
+- Working parts: the sockets carry glTF extras ("motion": hinge, fold, swing or sag, with limits) on
+  `suitcase_luggage`, `umbrella_found_a`, `bucket` and `hammock`; diorama_working.gd reads them.
 - 2.3 and 2.4: `leather_ball`, `spinning_top`, `rope` and `thatch_panel_a/b` already existed; only the missing
   shapes were modelled.
 - Previews: previews/*.png, game camera and day light copied into Blender (content_pack/contact_sheet.py); they are not

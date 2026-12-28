@@ -13,6 +13,7 @@ signal landed(at: Vector3, size: float)
 const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.gd")
 const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look.gd")
 const Rig = preload("res://src/infrastructure/presentation/diorama/diorama_rig.gd")
+const Working = preload("res://src/infrastructure/presentation/diorama/diorama_working.gd")
 ## A thing that moved farther than this in one step was put there, not walking.
 const WALKED := 3.0
 ## Shown on his head; only this picture knows of it.
@@ -30,6 +31,8 @@ var _head: Node3D
 var _happenings: Dictionary = {}
 ## Seconds seen, for what moves on its own; still while time is.
 var _time := 0.0
+## What Wilson is at, for the things whose parts work.
+var _busy := {"target": "", "act": "", "pose": &"stand", "walking": false, "raining": false}
 ## id -> {"node", "kind", "from", "to", "shows"}
 var _held: Dictionary = {}
 
@@ -59,6 +62,8 @@ func show_view(view: Dictionary, next: Dictionary) -> void:
 			held = {"node": _look.build(thing.kind, _variant(id)), "kind": thing.kind, "from": thing.at, "to": thing.at, "shows": &"", "facing": hash(id) % 360 / 360.0 * TAU}
 			_held[id] = held
 			add_child(held.node)
+			if _look.of(thing.kind).get("works", false) and held.node.has_meta("joints"):
+				held["works"] = Working.new(held.node.get_meta("joints"), held.node)
 			built.emit(held.node, thing.kind, float(_look.of(thing.kind).get("scale", 1.0)))
 			if _look.of(thing.kind).has("facing"):
 				held.facing = deg_to_rad(_look.of(thing.kind)["facing"])
@@ -97,6 +102,9 @@ func show_between(share: float, delta: float) -> void:
 		var held: Dictionary = _held[id]
 		if held.node.has_meta("joints"):
 			Rig.pose(held.node.get_meta("joints"), _look.of(held.kind).get("idle", []), _time + _variant(id) % 97 * 0.31)
+		if held.has("works"):
+			held.works.drive(id == _busy.target, _busy.act, _busy.pose, held.shows == RunView.HAND, _busy.walking, _busy.raining, _happenings.has(id))
+			held.works.advance(delta)
 		if held.shows == WORN:
 			# It teeters but stays on.
 			held.node.rotation = Vector3(sin(_time * 3.1) * 0.08, 0, sin(_time * 4.4 + 1.0) * 0.14)
@@ -147,10 +155,24 @@ func _unfold(held: Dictionary, happening: Dictionary, share: float) -> void:
 	held.node.rotation = Vector3((1.0 - done) * way.length() * 4.0, held.facing, 0)
 
 
+## What Wilson does now and to which thing, and whether it rains on him.
+func tend(target: String, act: String, pose: StringName, walking: bool, raining: bool) -> void:
+	_busy = {"target": target, "act": act, "pose": pose, "walking": walking, "raining": raining}
+
+
+## The middle of a thing that gives under weight, at the height it has gone down to, or null.
+func hollow_of(id: String):
+	var held = _held.get(id)
+	var seat = seat_of(id) if held != null and held.has("works") and held.works.bears() else null
+	return null if seat == null else Vector3(held.node.position.x, seat.y, held.node.position.z)
+
+
 ## Where he sits on this thing, or null.
 func seat_of(id: String):
 	var held = _held.get(id)
 	var seat = null if held == null or held.shows != RunView.GROUND else _look.seat(held.kind, _variant(id))
+	if seat != null and held.has("works"):
+		seat.y -= held.works.seat_drop(seat.y)
 	return null if seat == null else held.node.transform * seat
 
 
