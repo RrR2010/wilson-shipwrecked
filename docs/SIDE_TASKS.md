@@ -40,7 +40,7 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 | id | tarefa | depende de | status |
 |---|---|---|---|
 | 2.1 | Primeira leva de objetos de náufrago que ainda não têm modelo (lista escolhida pelo dono). | 1.1 | a fazer |
-| 2.2 | Estados de superfície (molhado, podre, sujo, queimado, gasto) como camadas de textura sobre os modelos existentes, sem criar um modelo por estado; testar em vários objetos e ajustá-los. Textura procedural do Blender não vai sozinha no GLB: precisa ser gerada em imagem ou refeita como material no Godot. Modelo novo só quando a forma muda (quebrado, brotando). | 1.1 | a fazer |
+| 2.2 | Imagens de superfície de uso geral (molhado, podre, sujo, queimado, gasto) que sirvam para qualquer modelo, sem criar um modelo por estado; os modelos existentes servem só de teste. Textura procedural do Blender precisa virar imagem ou material no Godot. Modelo novo só quando a forma muda (quebrado, brotando). | 1.1 | a fazer |
 | 2.3 | Objetos de brincadeira e enfeite (bola, pião, concha que soa, flauta de osso). | 1.1 | a fazer |
 | 2.4 | Peças de construção que faltam: apoios, cordas, travessas, cobertura de palha. | 1.1 | a fazer |
 
@@ -81,7 +81,7 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 
 | id | tarefa | depende de | status |
 |---|---|---|---|
-| 6.1 | Propor opções de estilo de interface: três direções, com exemplos e prós e contras. Só propostas, sem implementar. | – | a fazer |
+| 6.1 | Estilo da interface com liberdade criativa: surpreender o dono com um visual marcante que combine com a proposta do jogo (náufrago, diorama vivo, assistido no canto da tela). Entregar uma proposta principal caprichada, em imagens, e se quiser até duas alternativas. Implementar só depois da aprovação. | – | a fazer |
 | 6.2 | Barra inferior com o estado de Wilson (necessidades, humor, ação atual). Ideia do dono, no espírito de jogos de vida, sem copiar nenhum jogo. | 6.1 | a fazer |
 | 6.3 | Avatar de Wilson na barra: retrato que mostra o estado e a expressão. | 6.1, 6.2 | a fazer |
 | 6.4 | Melhorar menu e pausa já existentes no estilo escolhido; controle de velocidade do tempo na tela. | 6.1 | a fazer |
