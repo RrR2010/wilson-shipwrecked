@@ -118,6 +118,8 @@ INTRO = """# Wilson: falas de pensamento, língua inventada e custo
 
 Status: **proposta**. Fonte: `lexico.txt`, `falas.txt`, `intencoes.txt`, `expressao.txt`; este arquivo sai de `build.py`.
 
+Como gerar e estender: [GERAR.md](GERAR.md).
+
 Cada linha tem o pensamento em português (vai ao lado do avatar), a fala que vai para o ElevenLabs (com tags e sons), o grau e a intenção. A "tradução" é de sentido, não palavra por palavra.
 
 ## Graus
@@ -226,6 +228,11 @@ def main() -> None:
         seen[l.key] = seen.get(l.key, 0) + 1
         items.append({"id": f"line_{l.key}_{seen[l.key]:02d}", "face" if l.kind == "emotion" else "interaction": l.key,
                       "grade": l.grade, "intent": l.intent, "pt": l.pt, "prompt": l.prompt, "icon": l.icon or None})
+    # Step 10: say which recorded ids changed text or vanished, so their audio is redone.
+    if (HERE / "falas.json").exists():
+        new = {i["id"]: i["prompt"] for i in items}
+        if changed := [i["id"] for i in json.loads((HERE / "falas.json").read_text(encoding="utf-8"))["lines"] if new.get(i["id"]) != i["prompt"]]:
+            print(f"changed or removed since the last build (redo their audio): {', '.join(changed)}")
     (HERE / "falas.json").write_text(json.dumps({**VOICE, "lines": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (HERE / "README.md").write_text(markdown(lines, lexicon), encoding="utf-8")
     if sys.argv[1:]:

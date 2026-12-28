@@ -2,6 +2,8 @@
 
 Status: **proposta**. Fonte: `lexico.txt`, `falas.txt`, `intencoes.txt`, `expressao.txt`; este arquivo sai de `build.py`.
 
+Como gerar e estender: [GERAR.md](GERAR.md).
+
 Cada linha tem o pensamento em português (vai ao lado do avatar), a fala que vai para o ElevenLabs (com tags e sons), o grau e a intenção. A "tradução" é de sentido, não palavra por palavra.
 
 ## Graus
