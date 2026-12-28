@@ -57,7 +57,33 @@ func grade_of(strength: float) -> int:
 	return 1 + int(strength >= float(cuts[0])) + int(strength >= float(cuts[1]))
 
 
-# 3) Keep the lines nearest to the wanted grade, drop the one just given, draw one.
+# 3) Idle rules are read in order: the first whose hour and feeling or need fit wins.
+## The passing thought of an idle moment in `view`: {name, strength}, or {} with no rule.
+func idle_of(view: Dictionary) -> Dictionary:
+	for rule in routes.get("idle", {}).get("rules", []):
+		if rule.has("daylight") and not rule["daylight"].has(String(view.get("daylight", ""))):
+			continue
+		# A rule without a need or a feeling takes any grade.
+		var strength := _draw.randf()
+		if rule.has("need"):
+			strength = _strongest(view.get("needs", {}), [rule["need"]])
+		elif rule.has("affect"):
+			strength = _strongest(view.get("affect", {}), rule["affect"])
+		if rule.has("from") and strength < float(rule["from"]):
+			continue
+		return {"name": String(rule["keys"][_draw.randi_range(0, rule["keys"].size() - 1)]), "strength": strength}
+	return {}
+
+
+static func _strongest(values: Dictionary, names: Array) -> float:
+	var best := 0.0
+	for name in values:
+		if names.has(String(name)):
+			best = maxf(best, float(values[name]))
+	return best
+
+
+# 4) Keep the lines nearest to the wanted grade, drop the one just given, draw one.
 ## A line of `name` at the nearest grade to `strength`; {} when there is none.
 func pick(name: String, strength := 0.5) -> Dictionary:
 	var key := key_of(name)

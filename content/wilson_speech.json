@@ -4,6 +4,14 @@
 	"act_chance": 0.6,
 	"act_gap": 20.0,
 	"aliases": {"confusion": "confused"},
+	"idle": {"after": 8.0, "every": 40.0, "chance": 0.7, "rules": [
+		{"keys": ["yawn"], "need": "energy", "from": 0.6},
+		{"keys": ["low"], "affect": ["sadness", "longing", "frustration", "anger", "fear"], "from": 0.3},
+		{"keys": ["bored"], "need": "stimulation", "from": 0.45},
+		{"keys": ["happy", "playful", "wink"], "affect": ["joy", "wonder", "serenity", "delight", "amusement"], "from": 0.3},
+		{"keys": ["yawn", "suspicious", "neutral"], "daylight": ["dusk", "night"]},
+		{"keys": ["neutral", "focused", "determined", "mischief", "shy", "playful", "suspicious"]}
+	]},
 	"events": {"ate": "chewing", "felt_sick": "sickness", "did_not_stay": "frustration", "set_out_done": "pride", "talked": "talk",
 		"struck_hard": "effort", "chopped": "effort", "shaken": "effort", "driven_in": "effort", "item_taken": "effort"},
 	"acts": {

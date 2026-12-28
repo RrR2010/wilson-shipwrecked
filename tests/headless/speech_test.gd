@@ -38,8 +38,19 @@ func _run() -> void:
 	var first: String = speech.pick("shake").id
 	_expect(speech.pick("shake").id != first, "not the same line twice in a row")
 	_expect(Speech.read("res://content/none.json").keys().is_empty(), "without the files the service is empty")
-	# 3) The stage, with no recorded sound at all: the line is still said, in words.
+	# The idle moments: rules by hour, need and feeling, and no line left without a way to be heard.
+	var reached := ["thinking"] + speech.routes["acts"].values() + speech.routes["events"].values()
+	for rule in speech.routes["idle"]["rules"]:
+		reached.append_array(rule["keys"])
 	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/sound_look.json"))
+	reached.append_array(look["reactions"].keys().map(func(name): return speech.key_of(name)))
+	var unheard: Array = speech.keys().filter(func(key): return not reached.has(key))
+	_expect(unheard.is_empty(), "every key can come up: %s" % [unheard])
+	_expect(speech.idle_of({"needs": {&"energy": 0.9}, "daylight": &"day"}).name == "yawn", "a tired idle moment yawns")
+	_expect(speech.idle_of({"needs": {&"stimulation": 0.7}}).name == "bored", "a dull one is bored")
+	_expect(speech.idle_of({"affect": {"sadness": 0.6}}).name == "low", "a sad one is low")
+	_expect(speech.idle_of({"daylight": &"night"}).name in ["yawn", "suspicious", "neutral"], "night has its own")
+	# 3) The stage, with no recorded sound at all: the line is still said, in words.
 	var stage = Stage.new()
 	root.add_child(stage)
 	stage.build(look, "", GroundPlan.read("res://content/first_island_ground.json"), func(_point: Vector2) -> String: return "sand")
@@ -54,6 +65,13 @@ func _run() -> void:
 	stage.hear(calm, calm.merged({"moment": {"kind": "fear", "target": ""}}, true))
 	stage.advance(0.1, 1.0, Vector3.ZERO, 10.0, 0.0)
 	_expect(heard.size() == 2 and heard[1].key == "fear", "a feeling shown is put into words: %s" % [heard])
+	# Standing still long enough, he thinks of something on his own.
+	speech.routes["idle"]["chance"] = 1.0
+	stage.hear(calm, calm)
+	stage.advance(30.0, 1.0, Vector3.ZERO, 10.0, 0.0)
+	_expect(heard.size() == 3, "an idle moment is put into words: %s" % [heard])
+	stage.advance(5.0, 1.0, Vector3.ZERO, 10.0, 0.0)
+	_expect(heard.size() == 3, "and not again at once")
 	stage.queue_free()
 	_completed = true
 

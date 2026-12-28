@@ -27,6 +27,9 @@ var speech
 ## The intention or act last weighed for a line, and when the next such line may come.
 var _meant := ""
 var _act_free := 0.0
+## Since when he stands with nothing to do, and when the next idle thought may come.
+var _still_since := 0.0
+var _idle_free := 0.0
 var muted := false
 ## 0 to 1.
 var volume := 0.8
@@ -182,6 +185,25 @@ func _intend(cues: Array, view: Dictionary) -> void:
 	_waiting.append({"groups": [], "at": null, "delay": 0.0, "voice": true, "chance": 1.0, "db": -3.0, "kind": Resolver.PLAIN, "tone": "", "line": name})
 
 
+## Standing with nothing to do or to show, now and then a passing thought.
+func _idle() -> void:
+	var idle: Dictionary = speech.routes.get("idle", {})
+	if idle.is_empty() or _view.is_empty():
+		return
+	if not _view.get("doing", {}).is_empty() or not _view.get("moment", {}).is_empty() or _view.get("way", []).size() > 1 \
+			or resolver.shown_reaction(_view) != "":
+		_still_since = _clock
+		return
+	if _clock - _still_since < float(idle.get("after", 8.0)) or _clock < _idle_free or _clock < _voice_free:
+		return
+	_idle_free = _clock + float(idle.get("every", 40.0))
+	if _draw.randf() > float(idle.get("chance", 0.7)):
+		return
+	var found: Dictionary = speech.idle_of(_view)
+	if not found.is_empty():
+		say(found.name, found.strength)
+
+
 ## The intention his balloon shows, else the act under way, or "".
 static func _act_of(view: Dictionary) -> String:
 	var thought: Dictionary = view.get("thought", {})
@@ -238,6 +260,8 @@ func advance(delta: float, speed: float, focus: Vector3, height: float, turn: fl
 				_say(cue)
 			else:
 				_play(cue.groups, cue.at, cue.db, 0.04)
+	if speech != null and speed > 0.0:
+		_idle()
 	for layer in _layers:
 		_sound_layer(layer, delta)
 	if not _paused:

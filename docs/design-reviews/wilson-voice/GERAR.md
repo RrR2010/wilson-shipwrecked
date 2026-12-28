@@ -66,7 +66,7 @@ Uso comercial pede plano pago na hora de gerar. A voz é de um terceiro: o dono 
 ## O serviço de fala e pensamento no jogo
 
 - `content/wilson_lines.json`: o catálogo do jogo, gerado por `build.py` (id, chave, grau, pensamento, ícone). Chave é a cara ou a ação; o grau já diz se é leve ou forte.
-- `content/wilson_speech.json`: a ligação, editada à mão. `acts` e `events` dizem que chave cada ação e acontecimento usa, `aliases` dá outro nome a uma chave, e há o corte dos graus e a frequência das falas de intenção.
+- `content/wilson_speech.json`: a ligação, editada à mão. `acts` e `events` dizem que chave cada ação e acontecimento usa, `idle` diz o que ele pensa parado (regras em ordem, por hora, necessidade ou emoção), `aliases` dá outro nome a uma chave, e há o corte dos graus e a frequência das falas de intenção.
 - `src/infrastructure/presentation/speech/speech_lines.gd`: o serviço. `pick(nome, força)` devolve uma fala ou `{}`; nome sem fala não diz nada e o jogo segue como antes, com o grunhido.
 - No jogo: `sound.say("joy", 0.9)` faz o Wilson falar; o sinal `sound.said` entrega a linha a quem quiser escrevê-la (hoje, a legenda sobre a cabeça).
 
