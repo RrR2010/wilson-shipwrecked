@@ -1,0 +1,257 @@
+# "@key|audio tag|title" opens a group; "intent|portuguese|invented[|icon]" is one line.
+@neutral|calm|Neutro
+olhar em volta|O que tem de novo hoje?|Ke popi na sia ti?
+rotina|Mais um dia na ilha.|Mo mi sia ti ilu.
+plano|Primeiro eu vejo, depois eu faço.|Mi miru na, nomaru mi mako.
+mar|O mar está calmo hoje.|Momo lomi na sia.
+vazio|Hum... nada por aqui.|Hmm... ka mabo ti.
+ideia|Talvez eu vá por ali.|Peru mi wapa sa.
+lembrança|Onde eu deixei aquilo?|Mi tela sa mabo ke?
+amigo|O Geru anda sumido.|Geru ka nene na.
+@happy|cheerful|Contente
+bom dia|Bom dia, ilha!|Tiki sia, ilu!
+andar|Que dia bonito pra andar.|Lili sia, noma mi wapa.
+cantar|Vou cantar um pouquinho.|Mi kanta mikalu.
+amigo|Oi, amiguinho!|Oh, bibilu!
+gratidão|Até que aqui não é ruim.|Noma ti ilu ka pelata.
+plano|Hoje eu consigo!|Na sia mi tikela!
+sol|Que sol gostoso.|Lomi rana lomi.
+@low|downcast|Desanimado
+peso|Hoje não tô pra nada.|Na sia ka, ka nu.
+corpo|As pernas estão pesadas.|Mi paki mo mo moa.
+resignação|Tá... vamos indo.|Lomi... mi wapa.
+dúvida|Pra quê, mesmo?|Ketiba ru ke?
+solidão|Ninguém pra conversar.|Ka bibi, mi sonu.
+consolo|Amanhã melhora.|Nomaru tikela, peru.
+@joy|excited|Alegria
+conquista|Consegui! Consegui!|Tikela! Tikela!
+achado|Olha o que eu achei!|Miru, mi kopa mabo!
+comemorar|Eu sou um gênio!|Mi baru ru kapi!
+partilhar|Gerald, você viu isso?!|Geru, ni miru ti ke?!
+antecipar|Hoje vai ter festa!|Na muna baru kanta!
+sorte|A maré me trouxe um presente!|Momo ru toka mi popi mabo!
+comida|Coco! Muito coco!|Koko! Mo mo koko!
+dançar|Ninguém me segura!|Ka mabo kopa mi!
+@joy_soft|happily|Alegria leve
+pequeno sucesso|Olha, deu certo.|Noma, ti tikela.
+agrado|Gostei disso.|Mi pima ti.
+companhia|Bom te ver, amiguinho.|Tiki miru ni, bibilu.
+memória|Lembrei de uma coisa boa.|Mi lena tiki mabolu.
+@joy_strong|ecstatic, laughing|Alegria máxima
+explosão|Consegui! Eu consegui mesmo!|Tikela! Mi tikela, tikela nu!
+grito|Uhuuu! Melhor dia da ilha!|Wee hoo! Baru sia ti ilu!
+incrédulo|Não acredito! Funcionou!|Ka nu muri! Ti tikela!
+dança|Olha meus pés dançando!|Miru mi paki ru kanta!
+@surprise|surprised|Surpresa
+susto bom|Opa! De onde veio isso?|Oh! Ti mabo wapa ke?
+barulho|Que barulho foi esse?|Ketiba pako sa ke?
+mudança|Isso não estava aqui!|Ti mabo ka ti nu!
+sumiço|Ué, cadê a coisa?|Ha? Mabo na ke?
+visita|Uma gaivota! Agora?|Kiki, kiki! Na nu ke?
+reação|Essa eu não esperava.|Ti mi ka muri nu.
+@surprise_soft|mildly surprised|Surpresa leve
+notar|Ué, que é isso?|Ha, ti mabo ke?
+olhar|Olha só...|Miru nu...
+curioso|Isso é novo.|Ti mabo popi.
+@surprise_strong|shocked, gasps|Surpresa forte
+choque|Pelas barbas do coqueiro!|Baruke ru ramu koko!
+queda|Caiu do céu?! Do céu!|Nulu toka?! Nulu nu!
+navio|Um navio?! Um navio!|Nabu?! Ti nabu nu!
+grito|Não pode ser! Não pode!|Ka nu baru! Ka nu nu!
+@wonder|amazed|Encanto
+descoberta|Então é assim que funciona!|Noma ti mako tikela!
+beleza|Que coisa mais linda.|Ti mabo mo lili.
+céu|Olha quantas estrelas.|Miru nulu mo mo lu.
+mistério|O que será que isso guarda?|Ti mabo boto tela ke?
+brilho|Tá brilhando pra mim.|Rana lu boto mi.
+mar|O mar não acaba nunca.|Momo rolo, ka tipa.
+pequeno|Que bichinho esperto.|Lili rako lu tikela.
+@serenity|softly, content|Calma
+descanso|Aqui tá tão bom.|Ti lomi, lomi nu.
+mar|Só eu e as ondas.|Mi ru momo lomi.
+noite|A noite está quietinha.|Muna lomi mikalu.
+sombra|Sombra, brisa e nada mais.|Ramu lomi ru ka mo mabo.
+gratidão|Dá pra viver assim.|Mi nana ti, tikela.
+fogo|O fogo faz companhia.|Piro lu bibi mi.
+@fear|scared|Medo
+alerta|Tem alguma coisa ali...|Ti mabo nene sa...
+fuga|Melhor sair daqui!|Mi rapi na rolo!
+noite|Tá escuro demais.|Muna mo mo pelata.
+trovão|Não gostei desse trovão.|Mi ka pima tiri pako.
+pedido|Fica longe de mim!|Ni wapa rolo mi!
+coragem|Calma, Wilson. Calma.|Lomi, Wilson. Lomi.
+@fear_soft|nervous|Receio
+dúvida|Será que é seguro?|Peru ti lomi ke?
+hesitar|Vai você primeiro, Gerald.|Ni wapa na nu, Geru.
+ouvir|Ouviu isso?|Ni miru ti ke?
+@fear_strong|terrified, screaming|Pavor
+pânico|Socorro! Socorro!|Ka nu! Ka nu!
+correr|Corre, Wilson, corre!|Rapi, Wilson, rapi!
+tempestade|O céu vai cair na minha cabeça!|Nulu baru pelu mi kapi!
+esconder|Não me viu! Não me viu!|Ka miru mi! Ka miru!
+@anger|angry|Raiva
+roubo|Ei! Isso é meu!|Ha! Ti mabo mi!
+bronca|Larga já, seu caranguejo!|Toka na, ni rako pelata!
+injustiça|De novo não!|Mopo ka nu!
+ameaça|Você me paga, gaivota!|Mi pako ni, kiki raka!
+objeto|Coisa teimosa!|Mabo pelata nu!
+chega|Agora chega!|Na tipa nu!
+@anger_soft|annoyed|Irritação
+resmungo|Ah, para com isso.|Ha, ka ti mopo.
+pedra|Pedra no caminho de novo.|Tomo ti paki mopo.
+barulho|Dá pra fazer silêncio?|Ni lomi mika ke?
+@anger_strong|furious, shouting|Fúria
+explosão|Chega dessa porcaria toda!|Tipa nu ti pelata baru!
+céu|Qual é a sua, céu?!|Ketiba ni ke, nulu?!
+quebrar|Eu vou jogar tudo no mar!|Mi toka mabo mo momo!
+grito|Aaargh! Não! Não! Não!|Arrgh! Ka nu! Ka nu! Ka nu!
+@frustration|frustrated, groans|Frustração
+falha|Quase! Foi quase!|Mika! Ti mika!
+repetir|Três vezes e nada.|Mopo, mopo, ka mabo.
+desabar|Desmontou tudo outra vez.|Mi mako mabo pelu mopo.
+ferramenta|Não dá com a mão.|Ka tikela ru mani.
+desistir|Deixa pra lá.|Lomi... toka ti.
+pensar|Tem que ter outro jeito.|Peru popi mako nira.
+nó|Esse nó não fica!|Ti lira ka tela nu!
+@sadness|sad, sighs|Tristeza
+perda|Quebrou... eu gostava dele.|Pelu... mi pima ti lu.
+solidão|Ninguém vem me buscar.|Ka nabu wapa mi.
+chuva|Até o céu tá triste.|Nulu lu umu na.
+amigo|Cadê você, amiguinho?|Ni na ke, bibilu?
+cansaço|Não sei se eu aguento.|Mi ka muri, peru.
+quietude|Só quero ficar quieto.|Mi nira nana lomi.
+@sadness_soft|wistful, quiet|Melancolia
+suspiro|Que pena...|Umu lu...
+objeto|Ele era tão bonitinho.|Ti mabo lili mika.
+tarde|O dia já vai embora.|Sia na wapa rolo.
+@sadness_strong|crying|Choro
+desabafo|Eu quero ir pra casa!|Mi nira wapa hopo!
+perda|Tudo que eu fiz se foi!|Mi mako mabo ti pelu!
+só|Não me deixa sozinho!|Ka toka mi sonu!
+@longing|wistful, sighs|Saudade
+casa|Lá em casa tinha café.|Mi hopo sa lupa lomi.
+gente|Saudade de gente falando.|Mi lena bibi ru kanta.
+horizonte|Um dia passa um navio.|Sia nomaru nabu wapa.
+comida|Que saudade de pão quentinho.|Mi nira muni piro lu lomi.
+música|Como era aquela música?|Sa kanta lena ketiba?
+mar|Será que alguém me procura?|Peru bibi pari mi ke?
+@delight|delighted|Gosto
+comida|Que delícia!|Lomi muni!
+água|Água fresquinha!|Wami mo lomi!
+cheiro|Que cheiro bom!|Lomi sumo!
+textura|Macio que só.|Lomi, lomi lu.
+repetir|Quero mais um.|Mi nira mo lu.
+@pride|proud|Orgulho
+obra|Olha o que eu fiz!|Miru, mi mako ti!
+abrigo|Isso sim é uma casa.|Ti nu ru baru hopo.
+exibir|Pode olhar, Gerald.|Miru nu, miru, Geru.
+habilidade|Sou bom nisso, né?|Tikela mi, ke?
+troféu|Vai ficar na minha coleção.|Ti mabo tela mi hopo.
+melhoria|Ficou melhor que o outro.|Ti mo lili ru sa mabo.
+@pain|in pain|Dor
+pancada|Ai! Minha cabeça!|Au! Mi kapi!
+dedo|Meu dedinho do pé!|Au! Mi paki lu!
+pinça|Larga, larga, caranguejo!|Toka, toka, rako pelata!
+queda|Essa doeu de verdade.|Ti pako baru pelata nu.
+fogo|Quente! Quente!|Piro! Piro!
+@sickness|nauseous, groaning|Enjoo
+comeu mal|Isso não caiu bem.|Ti muni ka tikela.
+barriga|Minha barriga está virando.|Mi bubu tumi mo mo.
+arrependimento|Nunca mais como isso.|Ka nu muni ti mopo.
+pedido|Preciso deitar um pouco.|Mi nira nana mika lu.
+@disgust|disgusted|Nojo
+gosto|Eca! Que gosto é esse?|Bleh! Ti muni ketiba?
+cheiro|Isso aqui fede.|Ti sumo pelata.
+podre|Tá podre, podre.|Pelata, pelata nu.
+recusa|Nem pensar em comer isso.|Ka nu, ka muni ti pelata.
+gosma|Grudou na minha mão!|Ti mabo tela mi mani!
+@amusement|chuckling|Graça
+bicho|Olha o jeito dele andar!|Miru ti rako ru wapa!
+piada|Essa foi boa, Gerald.|Ti tikela nu, Geru.
+ironia|Claro, caiu em mim.|Aya, pelu mi kapi.
+próprio|Eu pareço um bobo.|Mi mako mi lu kiki.
+riso|Ha! De novo, de novo!|Ha! Mopo, mopo nu!
+@relief|relieved, exhales|Alívio
+susto|Era só um coco.|Haa... koko lu nu.
+achado|Ufa, tá aqui.|Haa, ti ti nu.
+chuva|A chuva parou, enfim.|Tiri tipa, rana mopo.
+obra|Aguentou firme.|Mi hopo tela.
+corpo|Agora sim, melhorei.|Na nu, mi lomi mopo.
+@embarrassment|embarrassed|Vergonha
+queda|Ninguém viu, né?|Ka bibi miru, ke?
+erro|Era pra ser assim mesmo.|Mi nira mako ti nu, aya.
+flagra|Para de me olhar, Gerald.|Ka miru mi mo, Geru.
+bobagem|Eu falando com um coco...|Mi kanta ru koko lu...
+@confused|confused|Confusão
+não entender|Ué, não entendi nada.|Ha? Mi ka muri mabo.
+duas vias|Isso entra onde?|Ti boto wapa ke?
+mapa|Esse mapa tá de cabeça pra baixo?|Ti mabo kapi paki paki ke?
+memória|O que eu ia fazer mesmo?|Mi nira mako ke nu?
+@thinking|thoughtful, mumbling|Pensando
+hipótese|Se eu juntar isso com aquilo...|Peru mi kopa ti ru sa...
+avaliar|Hmm, será que aguenta?|Hmm, peru tela ke?
+lembrar|Já vi isso em algum lugar.|Mi miru ti mabo sa.
+plano|Primeiro a madeira, depois a corda.|Na boko ru, nomaru lira.
+contar|Um, dois... quantos faltam?|Mabo, mabo... mo mabo ke?
+@focused|focused, whispering|Concentrado
+cuidado|Devagar... devagarinho...|Lomi... lomi lomi lu...
+nó|Passa por baixo e puxa.|Lira wapa boto, kopa.
+equilíbrio|Não mexe, não mexe...|Ka tumi, ka tumi...
+quase|Mais um pouquinho só.|Mo mika mika lu.
+@suspicious|suspicious, low voice|Desconfiado
+acusar|Foi você, não foi?|Ti ni nu, aya ke?
+sumiço|Alguém andou mexendo aqui.|Bibi ka bibi kopa ti.
+gaivota|Tô de olho em você, gaivota.|Mi miru ni nu, kiki.
+cheiro|Isso tá me cheirando mal.|Ti sumo ka tikela.
+@mischief|mischievous|Travessura
+esconder|Ele nem vai perceber.|Geru ka muri miru.
+pegar|Só vou pegar emprestado.|Mi kopa lu, nomaru tela.
+susto|Vou assustar aquele bicho.|Mi mako buru sa rako.
+riso|Hehe... boa ideia.|Hehe... tikela muri.
+@wink|playful, winking|Piscadela
+cumplicidade|Fica entre nós.|Mi ru ni, lomi.
+exibir|Viu? Fácil.|Miru? Tikela.
+charme|De nada, viu?|Aya, bibilu.
+@playful|playful, laughing|Brincalhão
+convite|Quer brincar comigo?|Ni nira toka ru mi?
+desafio|Duvido você me pegar!|Ni ka kopa mi paki!
+bola|Lá vai, pega!|Mi toka, kopa!
+chapéu|Olha meu chapéu novo!|Miru mi popi kapi!
+@effort|straining, grunting|Esforço
+peso|Que coisa pesada!|Mabota pelata!
+puxar|Vem... vem... vem!|Wapa... wapa... hup!
+golpe|Abre, sua teimosa!|Bini, ni mabo raka!
+empurrar|Só mais um empurrão!|Mo mabo pako lu!
+@determined|determined|Decidido
+tentar|Dessa vez vai.|Na mopo tikela.
+desafio|Você não me vence, coco.|Ni ka pako mi, koko.
+obra|Vou terminar isso hoje.|Mi mako tipa na sia.
+persistir|Não saio daqui sem abrir.|Mi ka wapa ka bini ti.
+@bored|bored, flat|Entediado
+nada|Não tem nada pra fazer.|Ka mabo mako, ka nu.
+contar|Já contei todas as pedras.|Mi muri tomo mo mo lu.
+chamar|Gerald, faz alguma coisa.|Geru, ni mako mabo lu.
+suspiro|Que tédio...|Moa mabo...
+@tired|tired, sighs|Cansado
+corpo|Minhas costas não aguentam.|Mi moa, moa mo mo moa.
+parar|Chega por hoje.|Tipa na sia.
+sentar|Só um minutinho sentado.|Mi nana mika mikalu.
+carregar|Cada tronco pesa mais.|Boko mo mabota mopo.
+@yawn|yawns|Bocejo
+sono|Que sono... que sono...|Haa... nana... nana...
+noite|Já escureceu?|Na muna ke?
+cama|Cadê minha cama?|Mi hopo lu ke?
+@asleep|sleepy mumbling|Dormindo
+sonho bom|Mais um pedaço de bolo...|Mo muni lomi lu...
+sonho bicho|Sai, caranguejo... é meu...|Wapa, rako... ti mi...
+sonho navio|Ei, navio... me espera...|Nabu... ni kopa mi...
+ronco|Zzz... coco... zzz...|Mm... koko... mm...
+@chewing|mouth full, chewing|Mastigando
+aprovar|Hum, tá bom isso.|Mm, ti muni lomi.
+oferecer|Quer um pedaço?|Ni nira muni ke?
+julgar|Um pouco duro.|Mika tomo lu.
+repetir|Nham, mais um.|Mm, mm, mo lu.
+@shy|shy, soft|Tímido
+elogio|Ah, para, não foi nada.|Ha, ka, ka mabo nu.
+apresentar|Oi... eu sou o Wilson.|Oh... mi nu Wilson.
+presente|Isso é... pra você.|Ti mabo... ru ni.

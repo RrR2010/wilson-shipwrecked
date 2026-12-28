@@ -1,0 +1,86 @@
+# word | meaning (pt) | origin: h = heard in the approved/recorded lines, n = new
+mabo|coisa, isso aí|h
+mabolu|coisinha (mabo + -lu)|h
+noma|então, mas|h
+nomaru|e aí, depois|h
+ru|e, de (ligação)|h
+ti|isso, aqui|h
+lu|pequeno, querido; "ti lu" = deixa eu ver|h
+tikela|deu certo, que bom, achei|h
+tikanu|que estranho|h
+tipa|pronto, resolvido ("ru tipa" = e pronto)|h
+ka|não|h
+nu|mesmo, nem (ênfase); "ka nu" = nem pensar|h
+pelata|droga, porcaria|h
+pelu|quebrou, caiu, perdi|h
+lomi|calma, gostoso, tá bom|h
+ketiba|como assim? por quê?|h
+ke|o quê? (pergunta, no fim da frase)|h
+baru|viva!, grande|h
+baruke|que é isso tudo?!|h
+peru|talvez, será|h
+mi|eu, meu|n
+ni|você, teu|n
+sa|aquilo, lá|n
+mo|mais; "mo mo" = muito|n
+mopo|de novo|n
+na|agora, já|n
+aya|sim|n
+mika|um pouco, quase|n
+kopa|pegar, segurar|n
+muni|comer, comida|n
+wami|água|n
+lupa|beber|n
+nana|dormir, descansar|n
+moa|cansado|n
+pako|bater, golpear|n
+tumi|sacudir, chacoalhar|n
+miru|ver, olhar|n
+bini|abrir|n
+boto|dentro|n
+sumo|cheirar|n
+lami|lamber|n
+toka|jogar, chutar|n
+mako|fazer, construir|n
+tela|guardar|n
+pari|procurar|n
+wapa|ir, andar|n
+rapi|correr|n
+kanta|cantar|n
+muri|pensar|n
+lena|lembrar|n
+nira|querer|n
+pima|gostar|n
+buru|medo|n
+raka|raiva|n
+tiki|feliz|n
+umu|triste|n
+lili|bonito|n
+popi|novo, surpresa|n
+sonu|sozinho|n
+rolo|longe|n
+nene|perto|n
+bubu|barriga|n
+kapi|cabeça|n
+mani|mão|n
+paki|pé|n
+bibi|amigo|n
+momo|mar|n
+tiri|chuva|n
+rana|sol|n
+muna|noite|n
+sia|dia|n
+nulu|céu|n
+ramu|árvore, palmeira|n
+koko|coco|n
+piku|peixe|n
+rako|caranguejo|n
+kiki|pássaro, gaivota|n
+tomo|pedra|n
+boko|madeira|n
+lira|corda, cipó|n
+hopo|casa, abrigo|n
+nabu|navio|n
+ilu|ilha|n
+piro|fogo|n
+Geru|Gerald (nome)|n
