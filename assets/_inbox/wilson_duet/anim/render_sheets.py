@@ -23,7 +23,7 @@ TILE, LABEL = (300, 340), 210
 # Camera azimuth per clip (0 = front, 90 = from his left side); gaits and ground poses read better from the side.
 AZIMUTH = {"walk": 62, "run": 70, "take": 50, "put": 50, "strike": 48, "kick": 66, "shake": 58, "look": 62,
            "sit": 55, "lie": 66, "sleep": 66, "eat": 24, "drink": 30, "stand_up": 55, "get_up": 58, "tumble": 55, "throw": 52,
-           "slam": 58, "touch": 52, "sniff": 55, "stand": 55, "get": 58}
+           "slam": 58, "touch": 52, "pinched": 42, "stumble": 62, "hug": 48, "lean": 14, "crouch": 40, "sniff": 55, "stand": 55, "get": 58}
 SHEETS = (("keyframes_1_locomotion", ("idle_neutral", "idle_happy", "idle_low", "walk_neutral", "walk_happy",
                                       "walk_low", "walk_carry", "run")),
           ("keyframes_2_actions", ("take", "put_down", "strike", "kick", "shake", "drink", "eat", "look_closer",
@@ -34,7 +34,8 @@ SHEETS = (("keyframes_1_locomotion", ("idle_neutral", "idle_happy", "idle_low", 
                                          "embarrassed", "relief")),
           ("keyframes_5_new_actions", ("throw", "sniff", "touch", "slam", "dance", "stand_up", "get_up")),
           ("keyframes_6_variations", ("idle_neutral_b", "idle_neutral_c", "sit_idle_b", "sit_idle_c", "look_closer_b",
-                                      "drink_b", "eat_b", "shake_b")))
+                                      "drink_b", "eat_b", "shake_b")),
+          ("keyframes_7_side_task", ("pinched", "stumble_carry", "hug", "lean", "crouch_look")))
 
 
 def show(rig: bpy.types.Object, name: str, at: float) -> None:
