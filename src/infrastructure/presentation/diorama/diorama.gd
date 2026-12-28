@@ -89,8 +89,6 @@ var _sky := Environment.new()
 var _light_now: Dictionary = {}
 var effects := Effects.new()
 var _gloom := 0.0
-## The moment and the idea already marked.
-var _felt: Array = ["", ""]
 
 
 func _ready() -> void:
@@ -271,6 +269,10 @@ func _stand(state: Dictionary) -> void:
 	if not is_same(state, _heard):
 		sound.hear(_heard, state)
 		_heard = state
+
+
+## The moment and the idea already marked.
+var _felt: Array = ["", ""]
 
 
 ## A new moment or a new idea leaves its mark at his head.
