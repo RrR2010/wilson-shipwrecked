@@ -103,10 +103,10 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 
 | id | tarefa | depende de | status |
 |---|---|---|---|
-| 8.1 | Fechar a lista da primeira onda de ambiente (mar, vento, mata, nascente, chuva): duração e prioridade, só em texto. | plano de som | a fazer |
-| 8.2 | Lista de sons de ação: passos, impactos, comer, beber, quebrar. | plano de som | a fazer |
-| 8.3 | Lista de resmungos e "pensar alto" de Wilson (voz sem palavras, já aprovada). | plano de som | a fazer |
-| 8.4 | Simular o custo em créditos (quantidade, duração, total por onda) e levar ao dono para aprovar antes de gerar qualquer som. | 8.1 a 8.3 | a fazer |
+| 8.1 | Fechar a lista da primeira onda de ambiente (mar, vento, mata, nascente, chuva): duração e prioridade, só em texto. | plano de som | em revisão (PR 287) |
+| 8.2 | Lista de sons de ação: passos, impactos, comer, beber, quebrar. | plano de som | em revisão (PR 287) |
+| 8.3 | Lista de resmungos e "pensar alto" de Wilson (voz sem palavras, já aprovada). | plano de som | em revisão (PR 287) |
+| 8.4 | Simular o custo em créditos (quantidade, duração, total por onda) e levar ao dono para aprovar antes de gerar qualquer som. | 8.1 a 8.3 | em revisão (PR 287) |
 
 ## Bloco 9: Inspetor de objeto (só leitura)
 
