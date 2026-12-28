@@ -47,7 +47,7 @@
 | 0:00 | weather storm; the tie was set while energy was low: `loose` | intention: eat; goal `clothes_line` reached |
 | 0:04 | occurrence `gust`, warning 8 s | hears it |
 | 0:12 | rule `gust_takes_loose_cloth`: unrelate, move | |
-| 0:15 | `taint` none; cloth soaked | frustration 0.4; blames `weather`, not the knot |
+| 0:15 | the cloth is soaked | frustration 0.4; blames `weather`, not the knot |
 | 0:30 | tie holds | repair offered by the goal; stake 0.38 |
 
 **Hypothesis:** the player sees the weather coming, sees what gave way, and wonders whether he will notice it was the knot.

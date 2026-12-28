@@ -708,7 +708,7 @@ Without the goal, day 3's rope is one more object: curiosity alone, at or under 
 | 4 | Thirst 0.40 (not yet asking). Handle and stone in hand | haft: 0.36 x 0.75 - effort 0.06 = **0.21**; stroll to the sea 0.07, under the floor |
 | 5 | Chops the young palm. It falls; a coconut lands beside Gerald, who shrieks and imitates the thud for the rest of the day | repetition by Gerald; 3rd imitation: Wilson shouts |
 | 6-7 | Drags one log, then another, to the shore. The high water lifts a loose one and drops it back | one window, one setback, both with the tide visible |
-| 8 | The crab moves into the knot of his rope. Third time this week: he does not shout; he sighs and waits | 4th recurrence: x0.7 |
+| 8 | The crab keeps getting into the knot of his rope. The fourth time in ten minutes, he does not shout; he sighs and waits | 4th recurrence: x0.7 |
 | about 10 | Departure attempt (needs design): the sea returns him and some logs | the ambition closes as reached; a story, not an ending |
 
 ### 4.3 Never hungry again: the long term against hunger
