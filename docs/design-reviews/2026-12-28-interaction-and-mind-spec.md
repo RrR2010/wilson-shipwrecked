@@ -314,3 +314,292 @@ Effects already name an event and the senses that can catch it. Two additions:
 | Save | nothing new (pending events resolve within the step) |
 | Code | `world_event.gd` (`origin`), `perception_access_resolver.gd` (hearing) |
 
+## 3. Mind core
+
+### 3.1 Pieces, turned on by species
+
+A mind is a set of pieces. A species turns on only what it uses, in data. No piece knows a species by name.
+
+| Piece | Holds | Owner | Wilson | Gerald (parrot) | Gull | Crab |
+|---|---|---|---|---|---|---|
+| Body | parts, lasting states | World | yes | yes | yes | yes |
+| Senses | ranges by sense | content + perception | sight, hearing, smell, touch, taste | sight, hearing | sight, smell | touch, sight (short) |
+| Needs | bars and lacks | Cognition (`DriveState`) | 5 bars + lacks | hunger, stimulation, company | hunger, safety | hunger, safety |
+| Emotion | current emotions, mood | `EmotionStore`, `MoodStore` | full table | fear, joy, curiosity | fear, anger | fear |
+| Memory | lines, episodes, places | Cognition stores | 160 lines, episodes, places | 24 lines, 4 places | 12 lines, 3 places | 6 lines, home |
+| Decision | how it picks | derived | `full` | `opportunity` | `opportunity` | `reactive` |
+| Continuity | what it goes back to | intention, goals, habits | intention, agenda, goals, ambition | home, habits, one target | home, habits | home |
+| Expression | how it shows | content | balloon, face, voice | call, imitate, stare | call, hop, stare | claw tap, freeze, stare |
+
+| Tier | How it chooses |
+|---|---|
+| `reactive` | a stimulus or event triggers an act from a weighted list; no planning |
+| `opportunity` | wants from needs and emotion + the planner at depth 1 (one act on something it senses) |
+| `full` | all wants, the planner at depth 3, goals and ambition |
+
+```json
+{"id": "crab", "body": {"parts": [{"role": "shell", "form": "chunk", "material": "shell", "size": "S"}], "moves": ["walk", "dig"]},
+ "mind": {"senses": {"touch": 0.2, "sight": 3}, "needs": ["hunger", "safety"], "emotions": ["fear"],
+          "memory": {"lines": 6, "places": 1}, "decision": "reactive", "home": "burrow", "react": ["claw_tap", "stare"]},
+ "acts": [{"id": "crab_takes_cloth", "on": "seen_loose", "wants": ["covering"], "may_take": ["loose"], "then": "to_home"},
+          {"id": "crab_cuts_cord", "on": "in_reach", "wants": ["binding_component"], "stimulus": "pinch"}]}
+
+{"id": "gull_thief", "body": {"parts": [{"role": "body", "form": "chunk", "material": "feather", "size": "S"}], "moves": ["walk", "fly"]},
+ "mind": {"senses": {"sight": 14, "smell": 6}, "needs": ["hunger", "safety"], "emotions": ["fear", "anger"],
+          "memory": {"lines": 12, "places": 3}, "decision": "opportunity", "habits": true, "react": ["call", "hop_away", "stare"]},
+ "acts": [{"id": "gull_takes_food", "wants": ["edible", "graspable"], "on": "seen_unattended", "may_take": ["loose", "hanging", "held"]}]}
+```
+
+| Item | Value |
+|---|---|
+| In | evidence, its own body facts |
+| Out | at most one intention |
+| Cost | `reactive` costs nothing between events; `opportunity` decides on its timer or on an event |
+| Save | per being: needs, emotions, lines, places, intention. One snapshot version |
+| Code | `actor_profile_definition.gd` (the `mind` block), `actor_act_definition.gd` (`on`, `may_take`; `every` stays as one trigger), `actor_act_service.gd`, `actor_runtime_state.gd`; `actor_behavior_rule.gd` goes with the old scene |
+
+Non-Wilson state stays apart from Wilson's stores (`ActorRelationshipStore` is not `AssociationStore`), as `AGENTS.md` requires.
+
+**Open choice: what animals remember.** (A) nothing: simplest, no habits. (B) **small lines** (recommended): the same memory structure, capped, so a gull returns where it once ate and learns to fear a shout. (C) Wilson's full memory: cost and no gain on screen.
+
+### 3.2 Body and senses
+
+| | Body | Senses |
+|---|---|---|
+| State owner | World (2.6) | none: ranges are content; what was sensed is evidence |
+| In | effects | stimuli, events, world queries |
+| Out | felt facts; visible states | `PerceptualEvidence` per observer |
+| Data | `{"body": ...}` | `{"senses": {"sight": 14, "hearing": 10}}` |
+| Cost | slow groups | sight and smell exist; hearing runs only on events that declare `hear` |
+| Save | state axes | nothing |
+| Code | 2.6 | `perception_access_resolver.gd`, a hearing source beside `smell_perception_source.gd` |
+
+### 3.3 Needs, emotion, mood
+
+Unchanged in shape. Needs and lacks follow the needs design (bands, meals, lacks); emotion follows `FeltEquation`.
+
+| | Needs | Emotion and mood |
+|---|---|---|
+| State owner | `DriveState` | `EmotionStore`, new `MoodStore` |
+| In | time, grounded consequences | felt facts, surprise, goal progress, appraisals |
+| Out | pressure per need | emotions; pressures from mood |
+| Example | hunger 0.60 → pressure 0.60^1.5 = 0.46 | coconut on the head: pain 0.49, fear 0.33 (engine design §6) |
+| Cost | constant | per felt occurrence |
+| Save | exists | exists; + mood marks (at most 6) |
+| Code | `core_needs.json` | `emotion_appraisal_service.gd` (world as agent; care) |
+
+One emotion-born want is new: **care**. A being in distress that he perceives (a bird in a net, a fish stranded) raises a want to free it, worth `0.35 x expressiveness x (0.5 + 0.5 x relationship)`.
+
+### 3.4 Memory
+
+Memory v2 as designed, with two settled points.
+
+**Mapping onto the blueprint's families** (the gap analysis left it open):
+
+| Blueprint family | Here | Owner |
+|---|---|---|
+| Working | attention moments, "on his mind" | `AttentionStore` |
+| Episodic | episodes | `EpisodeStore` |
+| Semantic, facts | beliefs, places | `BeliefStore`, location memory |
+| Semantic, causal | **memory v2 lines** (cue → effect) | `ExperienceLedger` with `HunchTable` as main store |
+| Associative and affective | `pleases` lines; attachment to one thing or animal | the same lines; `AssociationStore` |
+| Procedural | habits; skills | `HabitStore`; new `GrowthStore` |
+
+**Lines are the planner's operators.** A line `strike + round + husk → gives:water (0.75, firm 0.5)` is read forwards to expect and backwards to plan. A wrong line makes a wrong plan, and that is wanted.
+
+```json
+{"act": "strike", "effect": "breaks", "cues": {"shape:round": {"weight": 0.46, "firm": 0.5}, "material:husk": {"weight": 0.38, "firm": 0.4}, "tool:stone": {"weight": 0.2, "firm": 0.2}}}
+{"act": "occurrence:sea", "effect": "brings:binding", "cues": {"place:shore": {"weight": 0.4, "firm": 0.2}}}
+```
+
+| Item | Value |
+|---|---|
+| In | perceived outcomes only |
+| Out | expectation, surprise, operators, liking |
+| Cost | 160 lines x 12 cues; budget 0.5 ms a decision (to be measured) |
+| Save | memory v2's sections |
+| Code | as memory v2 §7 |
+
+No starting knowledge is designed here (operator decision: none for now). Today's birth memories and survival links stay as they are.
+
+### 3.5 One currency and one planner
+
+This is the centre of the design: short and long term are not two systems.
+
+**A want** is what anything that wants something hands to the planner. It is derived at each decision and stored by nobody.
+
+```json
+{"condition": "relieved:hunger", "stake": 0.46, "band": 1, "commitment": 0.0, "source": "need"}
+{"condition": "filled:clothes_line/tie", "stake": 0.38, "band": 2, "commitment": 0.5, "source": "goal"}
+{"condition": "holds:capability:binding_component", "stake": 0.16, "band": 2, "commitment": 0.0, "source": "curiosity", "perishes_in": 120}
+```
+
+**Unit of the currency:** today's worth. 1.0 is the full relief of a need that presses as hard as it can. Effort, danger, the idle floor (0.12) and the draw do not change.
+
+**Who states wants** (the state never moves):
+
+| Source | State owner | Condition | Stake | Commitment |
+|---|---|---|---|---|
+| Need | `DriveState` | `relieved:<need>` | pressure x share of deficit x believed chance (today) | 0 |
+| Emotion | `EmotionStore` | `away_from`, `confronted`, `freed` | 0.75 x intensity x fit (today); care as 3.3 | 0 |
+| Curiosity | ledger (tried) | `knows:<kind>` | 0.35 x curiosity x unknown (today) | 0 |
+| Boredom | `DriveState`, ledger | `relieved:stimulation` | today's | 0 |
+| Liking, habit | lines, `HabitStore` | the liked act | today's | 0 |
+| Goal | `ProjectStore` | its unmet requirements | see below | 0.5 |
+| Ambition | `ProjectStore` (+ `ThemeStore`) | its required goals | lends 0.15 to them | 0.5 |
+| Attention | `AttentionStore` | what is on his mind | up to +0.08 (contemplation) | - |
+| Suggestion | player state | the suggested act | today's | 0 |
+
+**A goal's stake** (today's `goal_value` plus one input):
+
+```text
+V = 0.35 interest + 0.10 stage + 0.15 lack it answers + 0.15 serves ambition + 0.15 impatience     (at most 0.75)
+```
+
+**The planner** works backwards from a condition. It replaces `OneStepConsequence` and its two sisters, and the separate path derivation of goals.
+
+```text
+plan(want):
+  operators = known lines that give the condition
+            | requirement words (part: fetch+install, stock: fetch+put_in, visit, practise, know)
+            | moves (walk, take, put down)
+            | if none: investigate what looks fit (look, touch, try)          <- the gap
+  value(first act) = stake x (c + (1 - c) x product(expected)) x (0.9 + 0.1 c)^(k - 1)
+  only the first act becomes a candidate; it is chosen or not by today's draw
+```
+
+| Bound | Value |
+|---|---|
+| Depth | 3 known acts (memory v2); committed plan stays 3 fetches + 1 act |
+| Beyond the first act | only lines expected at 0.5 or more, except a goal's own requirements |
+| Wants considered | 12, highest stake first |
+| Cache | until a line, a need band, a goal or a known thing changes |
+
+`c` is the commitment: how much of the stake survives doubt. With c = 0 a long chain of doubtful steps is worth little, which is right for a hungry man. With c = 0.5 he keeps at a goal he adopted:
+
+| Raft, stake 0.55 | Chain of expected results | c = 0 | c = 0.5 |
+|---|---|---|---|
+| push a log to the shore | 1.0 | 0.55 | 0.55 |
+| chop the young palm | 0.6, 1.0 | 0.30 | 0.42 |
+| haft a hatchet | 0.8, 0.6, 1.0 | 0.21 | 0.37 |
+| knap a stone | 0.5, 0.8, 0.6, 1.0 | 0.10 (never starts) | 0.29 |
+
+**From want to candidate.** The planner's output is today's `WorthCandidate` with `WorthReason`s: the term is the source (`bodily_need`, `curiosity`, `goal`...), the reason's `key` is the condition. Today's merge then does the rest: two conditions served by one act add up; the same condition from two sources counts once.
+
+| Item | Value |
+|---|---|
+| State owner | none: derived |
+| In | wants, lines, beliefs, places, requirement words |
+| Out | candidates with reasons and the chain, shown in the why-panel |
+| Cost | 12 wants x about 12 lines x 12 things; memory v2 estimated 5,000 look-ups and 0.5 ms; to be measured |
+| Save | nothing |
+| Code | new `want.gd`, `want_projection.gd`, `backward_planner.gd` in `domain/cognition`; retires `one_step_consequence.gd`, `lesson_consequences.gd` uses; `drive_candidate_source.gd`, `site_project_candidate_source.gd`, `believed_opportunity_candidate_source.gd` become want sources; `decision_core.gd` unchanged |
+
+**Open choice: commitment.** (A) c = 0 for all: nothing long ever starts. (B) **c = 0.5 for adopted goals** (recommended). (C) c = 1: he pursues hopeless chains and never doubts.
+
+### 3.6 How the two horizons meet
+
+**A goal makes a small act interesting.** When no operator gives a requirement, the gap becomes a reason to investigate: `V x looks fit x 0.6`. A vine he would not bother to tug (curiosity 0.12, under the floor) is worth 0.21 when a clothes line needs a tie (story 1).
+
+**Chance advances a goal**, three ways:
+1. *A window.* Something that meets an open condition appears near and may not stay (a rope left by the tide, gulls about): +0.20 in today's `window` term, and the effort of a fetch is small.
+2. *Done by accident.* A requirement is a state of the world or of his record, however it came about. A coconut that falls and splits counts for "open it in one go" only if he did it; a plank the sea leaves on the site counts when he sets it.
+3. *A lesson.* The accident teaches a line, and the line is a new operator: after a coconut breaks on a rock by itself, "drop it on a rock" can be planned.
+
+**A discovery creates an ambition.** The needs design raises theme weights by importance (size x zest) until a theme reaches 0.6. That stays. One addition:
+
+| Option | Rule |
+|---|---|
+| A. Accumulation only | a single great discovery cannot found a dream |
+| B. **Milestone** (recommended) | a discovery of importance 0.75 or more that a sheet lists in `lived.discovery` founds that ambition at once; it is born on screen at the next pause |
+
+**The long term does not always lose to hunger.**
+
+| Mechanism | Effect | Where from |
+|---|---|---|
+| A band never weighs zero | at hunger pressure 0.72 a band-4 want still weighs 0.46 | today |
+| Meals go on to 0.15 | long stretches with no body want | needs design |
+| One act, two wants | a fetch that feeds him and fills the pantry adds both | today's merge + planner |
+| Effort counts 0.4 on the way to an ambition | the far part is still worth going for | needs design |
+| **Impatience** (new) | +0.25 per waking day without progress while hunger and thirst are under 0.45; x0.3 on progress; adds up to 0.15 to the goal | owner `ProjectStore`, saved |
+| He goes back | suspended intention, agenda, line of thought | today |
+| **Guard: urgent is urgent** | with a body need at 0.80 or more, goal and curiosity reasons count only on acts that also relieve it (desperation curiosity kept) | today's `URGENT_ENTER` |
+
+**Open choice: impatience.** (A) per goal (recommended): the neglected one calls. (B) one global drive to dream: simpler, but nothing says which dream. (C) none: rely on the other six.
+
+### 3.7 Decision
+
+| Item | Value |
+|---|---|
+| State owner | `CurrentIntentionStore`; the run's decision counter |
+| In | candidates with reasons, the mind's band weights |
+| Out | one intention; a record that explains it |
+| Data | unchanged |
+| Cost | at most 64 candidates (today) |
+| Save | unchanged |
+| Code | `decision_core.gd` keeps both questions, rungs, floors and draw. `decision_rules.gd` gains the urgent guard. The frozen `decision_router.gd` is deleted as already planned |
+
+### 3.8 Continuity: intention, goals, ambition
+
+One goal model (needs design §4): `goal = meaning + requirements + [trial] + effects`. Platforms, traps and clothes lines are **works** in this model (operator decision), not free relations.
+
+```json
+{"id": "clothes_line", "name_pt": "varal", "meaning": "safety", "scale": "minor", "answers": "dry_cover",
+ "requires": [{"id": "posts", "part": {"role": "support", "count": 2, "fits": {"capability": "structural_member"}}},
+              {"id": "tie", "part": {"role": "line", "count": 1, "fits": {"capability": "binding_component"}}}],
+ "structure": "lashing", "site": {"near": "camp"}, "undone_by": ["gust", "wear"],
+ "idea_from": ["soaked_through", "binding_component"],
+ "leaves": [{"serves": "dries"}],
+ "trial": {"risks": [{"cause": "loose", "slot": "tie", "effect": "part_falls"}]}}
+```
+
+| Item | Value |
+|---|---|
+| State owner | `ProjectStore` (goals, ambition, impatience), `ThemeStore` (theme weights), `CurrentIntentionStore`, agenda |
+| In | grounded commits, perception, importance |
+| Out | wants |
+| Cost | per goal, per decision; at most 1 active + 2 shelved with parts, 1 without, 1 ambition |
+| Save | `projects` section + requirements met, impatience; new `themes` |
+| Code | `project_instance.gd`, `project_store.gd`, `site_project_definition.gd` (requirement words), new `theme_store.gd`, one ambition service |
+
+### 3.9 How something gets funny
+
+Nothing is inserted as a joke. Comedy comes from three things the model already produces, made visible.
+
+| Ingredient | Mechanism | Numbers |
+|---|---|---|
+| **Error with a visible cause** | a wrong belief or a rare result raised by something on screen; surprise from memory; amusement = odd x surprise (today's table) | rare 3% → 15% with its cause (rules design §6.2) |
+| **Repetition** | a count of the same (result, partner) in the last 10 minutes, derived from episodes and the ledger | below |
+| **Audience** | a being that perceives it reacts; if he sees it looking, that is one more beat | below |
+
+**The third time.** Repetition changes the size and then the plan:
+
+| Time | What he does | Intensity |
+|---|---|---|
+| 1st | surprise | x1.0 |
+| 2nd | recognition: looks at the partner before anything else | x1.15 |
+| 3rd | the big reaction: shout, throw down, laugh | x1.4 |
+| 4th and on | resignation: a shrug, and the planner moves: avoid it, guard against it (`safe_from`), or a goal (a lid) | x0.7 |
+
+Repetition arises from the world, not from a script: the gull remembers where it ate, round things keep rolling, his superstition keeps him trying.
+
+**Audience.** An animal with `react` answers events it perceives with one of its acts (stare, call, imitate, claw tap). If Wilson perceives the watcher within 2 s: a short exchange of looks (an attention moment), and after a fall `embarrassment` grows with company (today's table). A witness changes no outcome.
+
+**Presentation.** A gag is staged (gesture, sound, balloon, camera nudge) only when its cause was perceived (`cause_seen`, 2.8). An unseen cause shows as a plain mishap.
+
+| Guard | Value |
+|---|---|
+| Costly rare results | 1 a game day |
+| Same gag shown big | at most 2 in 10 minutes |
+| Odd acts, of all acts | under 10% |
+| Health lost to experiments | under 0.15 a day |
+
+| Item | Value |
+|---|---|
+| State owner | none new: recurrence is derived from episodes and ledger |
+| In | events with `cause_seen`, witnesses |
+| Out | intensity multiplier, reaction acts, staging hints |
+| Cost | a lookup by (result, partner) |
+| Save | nothing |
+| Code | `emotion_appraisal_service.gd` (recurrence), `actor_act_service.gd` (`react`), `attention_service.gd` (caught looking); presentation only maps |
+
