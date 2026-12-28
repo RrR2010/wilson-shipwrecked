@@ -1,6 +1,6 @@
 # Sound lists (side tasks 8.1 to 8.4)
 
-Status: OPEN. Text only: nothing was generated and no credit was spent writing this. Generating any sound still needs the owner's approval.
+Status: GENERATED (2026-12-28), not listened to. The owner approved the paid set: 124 files from ElevenLabs, one take each, about 1,370 credits. The rows marked local synthesis or CC0 pack were synthesised without credits (86 files, `assets/generators/audio/free_sounds.py`; `amb_wind` comes from side task 8 wind, PR 289). Audio is in the private repository (draft PR 3). The "state" column and the costs below are the plan as it stood before that.
 
 It builds on the [sound design plan](../2026-12-26-sound-design-plan.md) and `assets/generators/audio/elevenlabs_catalogue.json`, and adds what exists today. Wave 1 of the ElevenLabs catalogue is already generated (82 files, 798 credits as reported), kept in the private audio repository.
 

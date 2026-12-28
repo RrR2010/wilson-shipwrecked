@@ -29,7 +29,7 @@ BED_LOUD = -24.0
 CEILING, BED_CEILING = -1.5, -3.0
 SEAM_SECONDS = 2.0
 # Bank name -> loops.
-LOOPS = re.compile(r"^(amb_|rain_|spring_)")
+LOOPS = re.compile(r"^(amb_|rain_|spring_|tide_|cave_)")
 # Ids the operator listened to and wants as they are: they only change level.
 AS_IS = {"step_sand_05"}
 
@@ -80,9 +80,11 @@ def main():
         if loop:
             gain = BED_LOUD - integrated
             length = seconds(source)
-            graph = (f"[0]volume={gain:.2f}dB,{limit(BED_CEILING)},asplit[a][b];[a]atrim=start={SEAM_SECONDS},asetpts=PTS-STARTPTS[main];"
-                     f"[b]atrim=end={SEAM_SECONDS}[head];[main][head]acrossfade=d={SEAM_SECONDS}:c1=qsin:c2=qsin")
-            run("ffmpeg", "-y", "-v", "error", "-i", str(source), "-filter_complex", graph, *encode(target), str(target))
+            level = f"volume={gain:.2f}dB,{limit(BED_CEILING)}"
+            # The file is opened twice: splitting one input gave ffmpeg 6.1 an empty crossfade on a 20 s loop.
+            graph = (f"[0]{level},atrim=start={SEAM_SECONDS},asetpts=PTS-STARTPTS[main];"
+                     f"[1]{level},atrim=end={SEAM_SECONDS}[head];[main][head]acrossfade=d={SEAM_SECONDS}:c1=qsin:c2=qsin")
+            run("ffmpeg", "-y", "-v", "error", "-i", str(source), "-i", str(source), "-filter_complex", graph, *encode(target), str(target))
             note = f"gain {gain:+.1f} dB, {SEAM_SECONDS:g} s loop seam ({length:.1f} s to {seconds(target):.1f} s)"
         else:
             gain = wanted - momentary
