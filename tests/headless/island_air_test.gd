@@ -41,11 +41,35 @@ func _initialize() -> void:
 	_expect(air.tremor() != 0.0, "a fright shakes him")
 	air.tick(1.0)
 	_expect(air.tremor() == 0.0, "and it passes")
+	_marks_what_became_of_things(air)
 	effects.free()
 	for failure in _failures:
 		push_error(failure)
 	print("PASS island_air_test" if _failures.is_empty() else "FAIL island_air_test: %d failure(s)" % _failures.size())
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _marks_what_became_of_things(air) -> void:
+	var ground := func(point: Vector2) -> Vector3: return Vector3(point.x, 0.0, point.y)
+	var thing := func(kind: String, wet := false, quantity = null) -> Dictionary:
+		return {"kind": kind, "at": Vector2.ZERO, "shows": &"ground", "wet": wet, "quantity": quantity}
+	var cases := {
+		"a thing left in pieces": [{"a": thing.call("whole")}, {"b": thing.call("half"), "c": thing.call("half")}],
+		"a thing turned into another": [{"a": thing.call("whole")}, {"a": thing.call("half")}],
+		"a wet thing dried": [{"a": thing.call("cloth", true)}, {"a": thing.call("cloth")}],
+		"a mushroom sprouted": [{"a": thing.call("cloth")}, {"a": thing.call("cloth"), "b": thing.call("mushroom")}],
+		"roots came back": [{"a": thing.call("root_patch", false, 0)}, {"a": thing.call("root_patch", false, 2)}],
+	}
+	for what in cases:
+		air.tick(5.0)
+		var before: int = air.count()
+		air.changes(cases[what][0], cases[what][1], ground)
+		_expect(air.count() > before, "%s leaves a mark" % what)
+	air.tick(5.0)
+	var quiet: int = air.count()
+	air.changes({}, {"a": thing.call("mushroom")}, ground)
+	air.changes({"a": thing.call("cloth")}, {"a": thing.call("cloth")}, ground)
+	_expect(air.count() == quiet, "the first picture and an unchanged one leave none")
 
 
 func _expect(held: bool, what: String) -> void:

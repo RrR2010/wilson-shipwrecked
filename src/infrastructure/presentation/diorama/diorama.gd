@@ -267,6 +267,7 @@ func _stand(state: Dictionary) -> void:
 	panel.show_view(state, _name)
 	markers.show_view(state)
 	if not is_same(state, _heard):
+		effects.air.changes(_heard.get("things", {}), state.things, func(point: Vector2) -> Vector3: return Vector3(point.x, plan.height_at(point), point.y))
 		sound.hear(_heard, state)
 		_heard = state
 

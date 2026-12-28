@@ -2,7 +2,8 @@ extends "res://src/infrastructure/presentation/effects/flecks.gd"
 
 ## What goes on around the island and around him: waves breaking on the shore, leaves
 ## coming off the crowns, streaks of breeze, and the short marks of a discovery, an idea
-## or a fright. Kinds, colours and which moment shows which mark are in effects.json.
+## or a fright, and what becomes of things: broken apart, dried or sprouted. Kinds, colours and
+## which moment shows which mark are in effects.json.
 ## It only draws; the numbers it rolls are its own and never the run's.
 ##
 ## Example:
@@ -19,6 +20,8 @@ const SURF := 1.6
 ## Only what is this near the watched point is drawn.
 const NEAR := 16.0
 const TREMBLE_SECONDS := 0.7
+## New things this near to one that is gone are its pieces, metres.
+const PIECES := 0.7
 
 var data: Dictionary = {}
 var shore := PackedVector3Array()
@@ -38,6 +41,7 @@ var _leaf := _diamond(0.46, 0.2)
 var _streak := _diamond(1.6, 0.05)
 var _gem := Kit.puff(0.07)
 var _ray := _diamond(0.3, 0.07)
+var _vapour := _ball(0.07)
 
 
 func _init(numbers: Dictionary = {}) -> void:
@@ -130,6 +134,61 @@ func moment(kind: String, head: Vector3) -> void:
 							{"turn": Vector3(0, 0, side * (0.7 - 1.4 * bend)), "side": Vector3(0.03, 0, 0), "beat": 9.0, "from": 0.8, "to": 0.8})
 
 
+## Compares the things of two pictures of the view and marks what became of them. `ground`
+## turns a point of the map into a place in the world.
+func changes(before: Dictionary, after: Dictionary, ground: Callable) -> void:
+	if before.is_empty():
+		return
+	var gone: Array = before.keys().filter(func(id): return not after.has(id) and before[id].shows == &"ground")
+	var sprouts: Array = data.get("sprouts", [])
+	for id in after:
+		var now: Dictionary = after[id]
+		if now.shows != &"ground":
+			continue
+		var was = before.get(id)
+		var at: Vector3 = ground.call(now.at)
+		if was == null:
+			var left: Array = gone.filter(func(old): return before[old].at.distance_to(now.at) < PIECES)
+			if not left.is_empty():
+				# One burst for each thing that came apart, however many pieces it left.
+				gone = gone.filter(func(old): return not left.has(old))
+				change("broke", at)
+			elif sprouts.has(now.kind):
+				change("sprouted", at)
+		elif was.kind != now.kind:
+			change("broke", at)
+		elif was.get("wet", false) and not now.get("wet", false):
+			change("dried", at)
+		elif sprouts.has(now.kind) and was.get("quantity") == 0 and now.get("quantity", 0) != 0:
+			change("sprouted", at)
+
+
+## The mark of one change at `at`: "broke", "dried" or "sprouted".
+func change(what: String, at: Vector3) -> void:
+	match what:
+		"broke":
+			# Splinters jump out, fall and lie for a moment.
+			for index in 14:
+				var out := Vector3.RIGHT.rotated(Vector3.UP, index * TAU / 14.0) * _dice.randf_range(0.35, 0.85)
+				add(_drop if index % 3 == 0 else _ray, Color("#8A5A30") if index % 2 == 0 else Color("#F0D9A8"), at + Vector3.UP * 0.15, 1.2,
+					{"move": out + Vector3.UP * _dice.randf_range(1.2, 2.2), "pull": Vector3(0, -7.0, 0), "floor": at.y + 0.03,
+					"spin": Vector3(5, 3, 7), "from": 1.3, "to": 1.3})
+		"dried":
+			# Pale puffs of vapour rise, swell and thin away.
+			for index in 7:
+				var off := Vector3(_dice.randf_range(-0.2, 0.2), 0.1 + 0.05 * index, _dice.randf_range(-0.2, 0.2))
+				add(_vapour, Color(0.97, 0.99, 1.0, 0.4), at + off, 1.6,
+					{"move": Vector3(0, 0.45, 0), "side": Vector3(0.07, 0, 0.05), "beat": 0.9, "from": 0.6, "to": 1.6})
+		"sprouted":
+			# Young leaves open outwards from the ground, with a few gold specks.
+			for index in 6:
+				var angle := index * TAU / 6.0
+				var out := Vector3.RIGHT.rotated(Vector3.UP, angle)
+				add(_leaf, Color("#7FB53A") if index % 2 == 0 else Color("#A9D65C"), at + out * 0.08 + Vector3.UP * 0.05, 1.3,
+					{"move": out * 0.25 + Vector3.UP * 0.35, "turn": Vector3(0.5, -angle, 0.7), "from": 0.3, "to": 1.1})
+				add(_gem, Color("#FFE68A"), at + out * 0.2 + Vector3.UP * 0.2, 0.9, {"move": Vector3.UP * 0.6, "from": 0.4, "to": 0.4})
+
+
 ## Foam and a few drops at a point of the shore near what is watched.
 func _wave() -> void:
 	var near := _near(shore)
@@ -166,6 +225,16 @@ func _gust() -> void:
 
 func _near(points: PackedVector3Array) -> Array:
 	return Array(points).filter(func(point: Vector3): return Vector2(point.x - _watched.x, point.z - _watched.z).length() < NEAR)
+
+
+## A coarse ball: a puff of vapour.
+static func _ball(radius: float) -> Mesh:
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 7
+	mesh.rings = 3
+	return mesh
 
 
 ## A flat pointed shape along x: a leaf, a ray or a streak.
