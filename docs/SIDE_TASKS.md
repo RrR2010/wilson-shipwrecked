@@ -30,8 +30,8 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 
 | id | tarefa | depende de | status |
 |---|---|---|---|
-| 1.1 | Cruzar `assets/_inbox/`, `assets/models/drafts/` e `docs/asset-catalog/`. Listar o que tem modelo, o que é só rascunho e o que falta. | – | a fazer |
-| 1.2 | Listar ícones sem objeto correspondente e objetos sem ícone (objetos, obras, lugares). | – | a fazer |
+| 1.1 | Cruzar `assets/_inbox/`, `assets/models/drafts/` e `docs/asset-catalog/`. Listar o que tem modelo, o que é só rascunho e o que falta. | – | em revisão (PR) |
+| 1.2 | Listar ícones sem objeto correspondente e objetos sem ícone (objetos, obras, lugares). | – | em revisão (PR) |
 
 ## Bloco 2: Objetos 3D
 
