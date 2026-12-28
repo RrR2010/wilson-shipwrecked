@@ -1,4 +1,4 @@
-"""Icons of the castaway objects of side task 2.1, one per catalogue id (task 7.1).
+"""Icons of the castaway objects of side tasks 2.1 and 2.3 that had none, one per id (task 7.1).
 
 Kept apart from ``objects.py`` because ``build.py`` requires that table to match the content pack exactly.
 
@@ -85,6 +85,9 @@ CASTAWAY: dict[str, str] = {
     "display_shelf": T("M22 118V8", H["wood"], 10) + T("M106 118V8", H["wood"], 10) + R(8, 46, 112, 12, H["tan"], 3)
     + R(8, 90, 112, 12, H["tan"], 3) + C(48, 34, 12, H["blue"], w=5) + P("M70 44C70 24 96 24 96 44Z", H["pink"], w=5)
     + P("M42 90L50 68H66L74 90Z", H["clay"], w=5),
+    "conch_horn": P("M8 66L22 56C34 30 62 20 88 28L116 44L122 66L104 88C82 108 46 104 30 86L12 76Z", H["cream"])
+    + P("M44 74C62 62 92 62 110 74C96 100 62 100 44 74Z", H["pink"]) + L("M34 50C48 62 48 74 40 86M62 30C76 40 80 50 76 62", INK, 5)
+    + P("M64 26L72 6L82 26Z", H["cream"], w=5) + P("M90 32L108 18L106 42Z", H["cream"], w=5) + T("M18 58L24 80", H["straw"], 6),
 }
 
 
@@ -103,7 +106,7 @@ def sheet(file: Path) -> None:
         return Image.alpha_composite(Image.new("RGBA", (size, size), paper), Image.open(io.BytesIO(png)).convert("RGBA"))
 
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
-    page = Image.new("RGBA", (6 * 170, 4 * 150), paper)
+    page = Image.new("RGBA", (6 * 170, (len(CASTAWAY) + 5) // 6 * 150), paper)
     pen = ImageDraw.Draw(page)
     for i, name in enumerate(CASTAWAY):
         x, y = (i % 6) * 170, (i // 6) * 150
