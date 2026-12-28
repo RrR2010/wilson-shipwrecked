@@ -7,8 +7,8 @@ How it works and how it was kept compact (step by step):
 2. gusts are a few slow sines with a whole number of cycles per loop, so they repeat too;
 3. a wind is a table of layers (centre frequency, width, gain, how hard it follows the gusts), so a new
    kind of wind is one more row of `WINDS`;
-4. with the private audio repository as the folder, files go to assets/audio/ambience and the manifest
-   gets their entries; anywhere else they are plain WAV files. Audio is never committed to the game.
+4. with the private audio repository as the folder, files go to assets/audio/ambience as Ogg (ffmpeg) and
+   the manifest gets their entries; anywhere else they are plain WAV files. Audio is never committed to the game.
 
 Example:
     python assets/generators/audio/wind.py /tmp/wind && ffplay /tmp/wind/amb_wind_01.wav
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 import wave
 from pathlib import Path
@@ -83,13 +84,18 @@ def main(folder: Path) -> None:
     for name, spec in WINDS.items():
         path = target / f"{name}_01.wav"
         save(path, wind(spec))
+        if manifest:
+            # Same quality as the other copies made by tools/audio/process_sounds.py.
+            wav, path = path, path.with_suffix(".ogg")
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-c:a", "libvorbis", "-q:a", "5", str(path)], check=True)
+            wav.unlink()
         print(path)
         if manifest:
             entry = {"file": path.relative_to(folder).as_posix(), "id": name, "kind": "effect", "source": "local", "generator": "assets/generators/audio/wind.py",
                      "settings": spec, "duration_s": float(SECONDS), "credits_reported": 0, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
             manifest["files"] = [e for e in manifest["files"] if e["file"] != entry["file"]] + [entry]
     if manifest:
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
