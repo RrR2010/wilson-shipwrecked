@@ -89,6 +89,8 @@ var _sky := Environment.new()
 var _light_now: Dictionary = {}
 var effects := Effects.new()
 var _gloom := 0.0
+## The moment and the idea already marked.
+var _felt: Array = ["", ""]
 
 
 func _ready() -> void:
@@ -141,6 +143,7 @@ func _start() -> String:
 	add_child(effects)
 	# Rain lands on the island's ground, and on the sea beyond its edge.
 	effects.rain.ground_at = func(point: Vector2): return plan.height_at(point) if ground.surface_at(point) != "sea" else Ground.SEA_LEVEL
+	effects.air.lay(plan.outline, plan.scenery, Ground.SEA_LEVEL)
 	things.built.connect(effects.dress)
 	things.landed.connect(func(at: Vector3, size: float): effects.land(at, ground.surface_at(Vector2(at.x, at.z)), size))
 	add_child(things)
@@ -262,11 +265,21 @@ func _take_next(wait := false) -> bool:
 func _stand(state: Dictionary) -> void:
 	_standing = state
 	things.show_view(state, view)
+	_mark_moments(state)
 	panel.show_view(state, _name)
 	markers.show_view(state)
 	if not is_same(state, _heard):
 		sound.hear(_heard, state)
 		_heard = state
+
+
+## A new moment or a new idea leaves its mark at his head.
+func _mark_moments(state: Dictionary) -> void:
+	var felt: Array = [String(state.moment.get("kind", "")), "idea" if state.thought.get("purpose", "") == "idea" else ""]
+	for index in felt.size():
+		if felt[index] != _felt[index]:
+			effects.air.moment(felt[index], figure.head_top.global_position if figure.is_inside_tree() else figure.position + HEAD)
+	_felt = felt
 
 
 ## The words for {"thing" or "place": id} of the view.
@@ -308,6 +321,7 @@ func _draw_between(share: float, delta: float) -> void:
 		var acted: String = busy.get("target", "") if busy.has("act") else view.doing.get("target", "")
 		figure.cue(_standing, view, _shown, _middle_of(acted))
 	figure.show_as(pose, heading, pace, delta * maxf(speed, 0.0))
+	figure.rotation.z = effects.air.tremor()
 	eye.watched = figure.position + Vector3(0, 0.8, 0)
 	look.clear_view(eye.global_position if eye.is_inside_tree() else Vector3.UP, figure.position + Vector3(0, 0.9, 0), 0.0 if eye.wide else CLEARING)
 	if eye.is_inside_tree():

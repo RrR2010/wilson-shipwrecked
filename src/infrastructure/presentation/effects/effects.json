@@ -6,6 +6,11 @@
 		"faller": "res://assets/models/drafts/coconut/green_coconut_a.glb",
 		"water": {"kind": "spring", "model": "res://assets/models/drafts/landscape/spring.glb", "scale": 1.9, "facing": 200}
 	},
+	"air": {
+		"moments": {"wonder": "discovery", "delight": "discovery", "idea": "idea", "surprise": "fright", "fear": "fright"},
+		"crowns": {"tree": 2.6, "tall_palm": 3.8, "coconut_palm": 3.6, "frond_palm": 3.0, "big_palm": 5.0, "shrub": 0.9},
+		"leaves": ["#3F6B2B", "#C08A35", "#9A6A2C", "#E0B145"]
+	},
 	"dust": {
 		"sand": "#E3CC97", "wet": "#C7AD7E", "trail": "#C9A878", "rock": "#B4B0A8", "cliff": "#B4B0A8",
 		"forest": "#96A06A", "grove": "#AEB574", "belt": "#BDB576", "sea": "#E4F6FA", "other": "#D2BE90"
