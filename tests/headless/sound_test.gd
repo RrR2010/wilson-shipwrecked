@@ -78,9 +78,11 @@ func _run() -> void:
 	var stormy: Dictionary = calm.merged({"weather": "storm"}, true)
 	var levels: Dictionary = stage.layer_levels(calm)
 	_expect(levels.rain_leaves <= Stage.SILENT and levels.amb_surf_near > Stage.SILENT, "no rain in clear weather")
+	_expect(levels.amb_wind > Stage.SILENT and levels.amb_wind_strong <= Stage.SILENT, "a breeze in clear weather")
 	_expect(levels.spring_water <= Stage.SILENT, "no spring, no sound of it")
 	levels = stage.layer_levels(stormy)
 	_expect(levels.rain_leaves > Stage.SILENT and levels.amb_forest_life <= Stage.SILENT, "a storm is heard and quiets the creatures")
+	_expect(levels.amb_wind <= Stage.SILENT and levels.amb_wind_strong > Stage.SILENT, "a storm blows hard")
 
 	stage.hear({}, stormy)
 	stage.advance(0.1, 1.0, Vector3.ZERO, 17.0, 0.0)
