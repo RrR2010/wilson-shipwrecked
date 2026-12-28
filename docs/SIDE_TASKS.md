@@ -115,7 +115,7 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 | id | tarefa | depende de | status |
 |---|---|---|---|
 | 9.1 | Tela que mostra, para um objeto escolhido, forma, material, estado e as propriedades que o objeto tem. Só leitura. | 1.1 | a fazer |
-| 9.2 | Tela de checagem de assets: lista os objetos sem modelo, sem ícone ou sem ponto de encaixe. | 1.1, 1.2 | a fazer |
+| 9.2 | Tela de checagem de assets: lista os objetos sem modelo, sem ícone ou sem ponto de encaixe. | 1.1, 1.2 | em revisão (PR 288) |
 
 ---
 
