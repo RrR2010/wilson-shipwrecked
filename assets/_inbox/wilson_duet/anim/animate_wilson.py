@@ -728,6 +728,7 @@ def clips(rig: Rig) -> dict[str, tuple[float, bool, Clip, tuple[float, ...]]]:
                           (0.68, "out", sick(22, True, 0)), (0.82, "smooth", sick(20, False, 10)), (1.0, "smooth", stand())],
         shown=(0, 0.15, 0.3, 0.4, 0.58, 0.82))
     moves.add_all(rig, out, add, one)
+    moves_extra.add_all(rig, one)
     return out
 
 
@@ -855,6 +856,7 @@ def main() -> tuple[Rig, dict[str, tuple[float, bool, Clip, tuple[float, ...]]],
 if __name__ == "__main__":
     sys.modules["animate_wilson"] = sys.modules[__name__]
 import moves  # noqa: E402
+import moves_extra  # noqa: E402
 
 if __name__ == "__main__":
     main()

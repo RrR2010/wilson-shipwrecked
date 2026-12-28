@@ -278,10 +278,13 @@ def rises(rig: Rig, one: Adder) -> None:
     yawn = chest_hand(rig, yawn)
     rub = [at_head(rig, dict(sitting(14, 10, -4), elbR=vec(-1, -0.4, -0.5), hdirR=vec(0.5, 0.2, 0.9), palmR=vec(0, 0, 0), curlR=60.0),
                    "R", vec(-0.19 + d, -0.30, 1.40)) for d in (0.03, -0.03)]
+    # Half way between the planted hands and the yawn: without it the arms cross a quarter turn in one frame.
+    spread_ = chest_hand(rig, dict(groggy, hdirL=vec(0, 0, 0), hdirR=vec(0, 0, 0), palmL=vec(0, 0, 0), palmR=vec(0, 0, 0)),
+                         cL=vec(0.55, -0.12, 0.90), cR=vec(-0.55, -0.12, 0.90))
     one("get_up", 3.5, [(0, "smooth", bed), (0.08, "smooth", dict(bed, head=vec(14, -10, 0))), (0.13, "smooth", wide), (0.18, "smooth", stretch),
-                        (0.25, "smooth", dict(stretch)), (0.29, "smooth", dict(wide)), (0.34, "smooth", crunch), (0.43, "out", groggy), (0.52, "smooth", yawn),
-                        (0.58, "smooth", dict(yawn)), (0.605, "smooth", dict(rub[0], handL=vec(0.55, 0.12, 0.55), elbL=vec(1, 0.2, -0.3))),
-                        (0.63, "smooth", rub[0]), (0.66, "smooth", rub[1]), (0.69, "smooth", rub[0]),
+                        (0.25, "smooth", dict(stretch)), (0.29, "smooth", dict(wide)), (0.34, "smooth", crunch), (0.42, "out", groggy), (0.47, "smooth", spread_), (0.53, "smooth", yawn),
+                        (0.575, "smooth", dict(yawn)), (0.61, "smooth", spread_),
+                        (0.645, "smooth", rub[0]), (0.667, "smooth", rub[1]), (0.69, "smooth", rub[0]),
                         (0.715, "smooth", loose), (0.74, "smooth", lean), (0.78, "smooth", draw), (0.82, "smooth", push), (0.86, "smooth", butt),
                         (0.90, "smooth", knees), (0.95, "over", tall), (1.0, "smooth", stand())],
         shown=(0, 0.18, 0.43, 0.52, 0.66, 0.86))

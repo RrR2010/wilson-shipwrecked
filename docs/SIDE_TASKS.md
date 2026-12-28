@@ -61,9 +61,9 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 
 | id | tarefa | depende de | status |
 |---|---|---|---|
-| 4.1 | Gestos que ainda faltam (beliscão do caranguejo, tropeço carregando algo, abraçar, encostar, agachar para observar) e conferir em movimento os 49 já feitos. | – | a fazer |
-| 4.2 | Movimentos de animal: andar, bicar, voar (gaivota), pinça (caranguejo), balançar (papagaio). | 3.1 para espécies novas | a fazer |
-| 4.3 | Movimento sem esqueleto: palmeira ao vento, folhas, objeto boiando, objeto quicando. | – | a fazer |
+| 4.1 | Gestos que ainda faltam (beliscão do caranguejo, tropeço carregando algo, abraçar, encostar, agachar para observar) e conferir em movimento os 49 já feitos. | – | em revisão (PR) |
+| 4.2 | Movimentos de animal: andar, bicar, voar (gaivota), pinça (caranguejo), balançar (papagaio). | 3.1 para espécies novas | em revisão para as espécies atuais (PR) |
+| 4.3 | Movimento sem esqueleto: palmeira ao vento, folhas, objeto boiando, objeto quicando. | – | em revisão (PR) |
 
 ## Bloco 5: Efeitos visuais
 

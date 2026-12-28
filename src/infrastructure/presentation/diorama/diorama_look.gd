@@ -8,8 +8,10 @@ extends RefCounted
 ## File: {"kinds": {kind: {"models": [paths] or "shape": [solids], "scale", "sway",
 ## "seat": [x, y, z], "perch": [x, y, z], "always": [parts no quantity hides]}},
 ## A kind with "rig": true keeps the nodes of its model, turned by "turn" degrees, so
-## that named joints can move: "idle": [{"nodes", "move": "look"|"beat"|"burst"|"blink",
-## "axis", "deg", "every" (seconds)}].
+## that named joints can move: "idle": [{"nodes", "move": "look"|"beat"|"burst"|"blink"|
+## "wave"|"dips"|"teeter", "axis", "deg", "every" (seconds), "base", "phase"}], and
+## "moving": the same for while it walks. "sidle": degrees it turns from its way,
+## "flight": {"lift", "open", "folded"}, "floats": rides the sea, "flutter": falls like a leaf.
 ## "water": [names of materials or colours that move as water], "colours": {name: "#hex"},
 ## "perches": [starts of the names of anchors on which another thing may rest or hang,
 ## the preferred first], ...}
@@ -31,6 +33,7 @@ var _paints: Dictionary = {}
 ## kind|variant -> [{"part", "mesh", "at": Transform3D}]
 var _pieces: Dictionary = {}
 var _anchors: Dictionary = {}
+var _wind := 1.0
 
 
 ## `studio` gives plain_shape(kind) for kinds without a look.
@@ -164,6 +167,15 @@ func _anchors_of(kind: String, variant: int) -> Array:
 	return _anchors["%s|%d" % [kind, posmod(variant, of(kind).get("models", [1]).size())]]
 
 
+## How hard the wind bends what sways; 1 is a clear day.
+func blow(strength: float) -> void:
+	if is_equal_approx(strength, _wind):
+		return
+	_wind = strength
+	for paint_of in _paints.values():
+		paint_of.set_shader_parameter(&"wind", strength)
+
+
 ## Lets the eye through to `watched` from `camera`, `clearing` metres wide; 0 for none.
 func clear_view(camera: Vector3, watched: Vector3, clearing: float) -> void:
 	for paint in _paints.values():
@@ -179,6 +191,7 @@ func paint(tint: Color, sway: float = 0.0) -> ShaderMaterial:
 		made.shader = Paint
 		made.set_shader_parameter(&"paint", tint)
 		made.set_shader_parameter(&"sway", sway)
+		made.set_shader_parameter(&"wind", _wind)
 		_paints[key] = made
 	return _paints[key]
 
