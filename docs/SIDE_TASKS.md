@@ -81,7 +81,7 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 
 | id | tarefa | depende de | status |
 |---|---|---|---|
-| 6.1 | Estilo da interface com liberdade criativa: surpreender o dono com um visual marcante que combine com a proposta do jogo (náufrago, diorama vivo, assistido no canto da tela). Entregar uma proposta principal caprichada, em imagens, e se quiser até duas alternativas. Implementar só depois da aprovação. | – | aguardando aprovação |
+| 6.1 | Estilo da interface com liberdade criativa: surpreender o dono com um visual marcante que combine com a proposta do jogo (náufrago, diorama vivo, assistido no canto da tela). Entregar uma proposta principal caprichada, em imagens, e se quiser até duas alternativas. Implementar só depois da aprovação. | – | aprovada (PR 279) |
 | 6.2 | Barra inferior com o estado de Wilson (necessidades, humor, ação atual). Ideia do dono, no espírito de jogos de vida, sem copiar nenhum jogo. | 6.1 | a fazer |
 | 6.3 | Avatar de Wilson na barra: retrato que mostra o estado e a expressão. | 6.1, 6.2 | a fazer |
 | 6.4 | Melhorar menu e pausa já existentes no estilo escolhido; controle de velocidade do tempo na tela. | 6.1 | a fazer |
