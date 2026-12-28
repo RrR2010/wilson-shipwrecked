@@ -21,7 +21,7 @@ ROOT: Path = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "content_pack"))
 import common  # noqa: E402  (bpy is imported in there, before mathutils)
 from common import (X, Y, Z, Mesh, Matrix, Node, Vector, arc, blob, block, build, c, dome, empty, hull, jitter,  # noqa: E402,F401
-                    lathe, leaf, merge, rope)
+                    lathe, leaf, loft, merge, outward, rope)
 
 # Exports and checks read this global, so they write here.
 common.ROOT = c.ROOT = ROOT
