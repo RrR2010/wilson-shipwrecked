@@ -14,6 +14,7 @@ const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.
 const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look.gd")
 const Rig = preload("res://src/infrastructure/presentation/diorama/diorama_rig.gd")
 const Working = preload("res://src/infrastructure/presentation/diorama/diorama_working.gd")
+const Surface = preload("res://src/infrastructure/presentation/diorama/surface_state.gd")
 ## A thing that moved farther than this in one step was put there, not walking.
 const WALKED := 3.0
 ## Shown on his head; only this picture knows of it.
@@ -73,6 +74,10 @@ func show_view(view: Dictionary, next: Dictionary) -> void:
 		held.shows = thing.shows
 		held.node.visible = thing.shows != RunView.HIDDEN
 		Look.show_quantity(held.node, thing.quantity)
+		var surface: Array = view.get("surfaces", {}).get(id, [&"", 0.0])
+		if surface != held.get("surface", [&"", 0.0]):
+			Surface.lay(held.node, surface[0], surface[1])
+			held["surface"] = surface
 		# Some acts have what they are aimed at on his head, while they last.
 		var worn: bool = _head != null and view.get("doing", {}).get("target", "") == id \
 				and _look.data.get("on_head", []).has(view.doing.act) and thing.shows != RunView.HIDDEN

@@ -40,7 +40,7 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 | id | tarefa | depende de | status |
 |---|---|---|---|
 | 2.1 | Primeira leva de objetos de náufrago que ainda não têm modelo (lista escolhida pelo dono). | 1.1 | em revisão (PR 282) |
-| 2.2 | Imagens de superfície de uso geral (molhado, podre, sujo, queimado, gasto) que sirvam para qualquer modelo, sem criar um modelo por estado; os modelos existentes servem só de teste. Textura procedural do Blender precisa virar imagem ou material no Godot. Modelo novo só quando a forma muda (quebrado, brotando). | 1.1 | a fazer |
+| 2.2 | Imagens de superfície de uso geral (molhado, podre, sujo, queimado, gasto) que sirvam para qualquer modelo, sem criar um modelo por estado; os modelos existentes servem só de teste. Textura procedural do Blender precisa virar imagem ou material no Godot. Modelo novo só quando a forma muda (quebrado, brotando). | 1.1 | em revisão (PR 282) |
 | 2.3 | Objetos de brincadeira e enfeite (bola, pião, concha que soa, flauta de osso). | 1.1 | em revisão (PR 282) |
 | 2.4 | Peças de construção que faltam: apoios, cordas, travessas, cobertura de palha. | 1.1 | em revisão (PR 282) |
 
