@@ -95,7 +95,7 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 |---|---|---|---|
 | 7.1 | Ícones dos objetos da leva 2.1 e 2.3 (mesmo padrão dos ícones que já existem). | 2.1, 2.3 | a fazer |
 | 7.2 | Ícones de necessidade e de estado para a barra da 6.2. | 6.1 | a fazer |
-| 7.3 | Ícones de lugares que faltam na ilha, a partir do resultado da 1.2. | 1.2 | a fazer |
+| 7.3 | Ícones de lugares que faltam na ilha, a partir do resultado da 1.2. | 1.2 | em revisão (PR) |
 
 ## Bloco 8: Sons (só lista, nada gerado)
 
