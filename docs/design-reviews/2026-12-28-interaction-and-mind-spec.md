@@ -7,7 +7,56 @@ Status: OPEN
 - **Rule of precedence:** the base is the format the game already has, extended. The blueprint is direction. Where this document and a 2026-12-27 design disagree, this document says so.
 - **Reuses:** [interaction rules](2026-12-27-interaction-rules-design.md), [experience engine](2026-12-27-interaction-experience-memory-engine-design.md), [memory v2](2026-12-27-memory-v2-design.md), [needs, ambition and works](2026-12-27-needs-ambition-and-works-design.md), [contemplation](2026-12-27-contemplation-design.md).
 
-<!-- PARA-O-OPERADOR -->
+## 0. Para o operador
+
+**O que é:** a especificação única dos dois núcleos, o de interação (o mundo) e o da mente. Só documento: nada de código nem conteúdo, e nada rodou no jogo.
+
+### A ideia em quatro linhas
+
+1. **Tudo o que age manda um estímulo.** Mão, pinça, coco caindo, maré e fogo falam a mesma língua.
+2. **Tudo o que sofre ação é feito de partes e material,** inclusive Wilson e os bichos.
+3. **Tudo o que quer alguma coisa diz do mesmo jeito:** qual condição e quanto vale. Fome, curiosidade, emoção, objetivo e ambição usam a mesma moeda.
+4. **Um só planejador** anda de trás para frente, da condição até o primeiro ato. Cada dono continua guardando o seu estado.
+
+### Curto e longo prazo
+
+| Pergunta | Resposta |
+|---|---|
+| Como um objetivo torna interessante um ato pequeno? | Falta um requisito e ele não sabe como conseguir: passa a investigar o que parece servir. O cipó vale 0,115 sem o varal e 0,21 com ele |
+| Como o acaso ajuda? | A maré deixa a corda (janela), algo dá certo sem querer, ou um acidente ensina um caminho novo |
+| Como nasce uma ambição? | Pelo acúmulo de momentos, como no desenho de obras, ou de uma vez por uma grande descoberta |
+| Por que o longo prazo não perde sempre para a fome? | Uma ida serve às duas coisas, o objetivo parado passa a chamar (impaciência) e ele volta ao que fazia. Com necessidade em 0,80 ou mais, a urgência vence |
+
+As três histórias com números estão na seção 4. Elas são contas no papel, não o jogo.
+
+### As 160 situações
+
+**132 cabem, 21 em parte, 7 não** (hoje: 12 acontecem, 17 cabem, 131 não). "Cabe" quer dizer que o modelo consegue expressar com dados depois de construído, não que já aconteça. Não cabem: escrever, contar no papel, dar nome e fazer funeral, resposta numa garrafa, fogo se espalhando e mesa torta.
+
+### Graça e avaliação
+
+- **A graça vem de três coisas,** sem cena roteirizada: erro com causa visível, repetição (na terceira vez ele explode, na quarta desiste ou se protege) e plateia (um bicho olha, ele percebe).
+- **Portão de diversão:** três avaliadores independentes, o que se vê separado do porquê, sequências e comparação de duas versões. Há modelo do pacote, instruções e um exemplo em `experience-gate/`.
+- **Para você:** 20 comparações em [experience-gate/operator-cases.md](experience-gate/operator-cases.md), para calibrar os avaliadores. Não abra o arquivo de gabarito antes.
+
+### Escolhas para você
+
+| # | Pergunta | Recomendo |
+|---|---|---|
+| 1 | O fogo se espalha? | Não, por enquanto (como você já tinha aceito) |
+| 2 | Formato da regra com mais participantes | Acrescentar uma lista `with` à regra de hoje |
+| 3 | O que os bichos lembram | Linhas pequenas: a gaivota volta, aprende a temer um grito |
+| 4 | Quanto ele insiste num objetivo adotado, apesar da dúvida | Meio termo (0,5) |
+| 5 | Uma grande descoberta funda um sonho sozinha? | Sim |
+| 6 | Impaciência por objetivo ou uma só | Por objetivo |
+| 7 | Planejador ou memória v2 primeiro | Planejador |
+| 8 | Vento com direção | Oito direções, só para fumaça e coisas à deriva |
+| 9 | Maré | Duas por dia, mais alta conforme o clima |
+
+### Riscos
+
+- **Desempenho:** o passo já custa mais que o orçamento com muitas coisas na ilha. A etapa de desempenho deve vir antes do vento, da maré e dos bichos.
+- **Calibração:** no modelo de papel, o objetivo toma muito mais tempo que a meta. Os pesos de impaciência e ambição precisam ser ajustados no jogo.
 
 ## 1. The whole in one page
 
@@ -60,6 +109,11 @@ Three ideas hold it together.
 Occurrences and processes are **sources**, never receivers. There is no `World` participant: every stimulus names what sent it, so a cause can always be shown.
 
 **Relations** keep today's list (`held_by`, `carried_by`, `attached_to`, `inside`, `on_top_of`, `hangs_from`, `at_place`) plus one: **`tied_to`** (traits `bound`, `touches`, `seen_with_other_end`), which holds a thing against gust, tide and theft. A being may be the subject of `inside`, `on_top_of` and `hangs_from` (a gull in a basket, a crab on his foot, Wilson upside down in a failed swing).
+
+```json
+{"relation_type": "tied_to", "subject": "sail_1", "object": "post_2"}
+{"relation_type": "inside", "subject": "gull_thief", "object": "wicker_basket_1"}
+```
 
 | Item | Value |
 |---|---|
@@ -180,6 +234,10 @@ A stimulus today is `{stimulus, strength, source, target, doer, bindings}`. It g
 | The same rule on the same target within one origin | once | refused: this is what breaks A → B → A |
 | Waiting with `due` | 128 | the oldest harmless one is dropped and logged |
 
+```json
+{"stimulus": "fall", "strength": 0.8, "source": "coconut_4", "target": "crab_1", "origin": "occurrence:gust:day3:1", "depth": 2, "due": 2051.5}
+```
+
 **Two kinds of "later".** Seconds: `emits` takes `after` (the branch cracks, then falls 2 s later). Hours and days: a **state axis** that changes with `passing_time` and emits on entering a band, as decay does today. Rot in a post, a wound that festers and a rope that weakens in the sun are axes, not timers. Delivery reads conditions then, so a consequence whose cause was removed does not happen.
 
 **Counting is a state.** "The third blow" is `strain += 0.34`; the band `broken` emits. No rule counts.
@@ -217,6 +275,15 @@ A stimulus today is `{stimulus, strength, source, target, doer, bindings}`. It g
 {"id": "taint", "applies_when": {"capability": "liquid_container"}, "bands": [{"id": "clean", "from": 0}, {"id": "foul", "from": 0.5}]}
 {"id": "fruit_fouls_water", "stimulus": "foulness", "receiver": {"form": {"cavity": {"min": 0.4}}, "stock": true}, "effects": [{"effect": "taint", "amount": 0.1}]}
 ```
+
+| Item | Value |
+|---|---|
+| State owner | World: the state is on the thing |
+| In | state changes |
+| Out | stimuli to the area, to what touches, or to the holder |
+| Cost | only things in a band that gives off; today's 10 slow groups |
+| Save | states are persisted today |
+| Code | `state_axis_definition.gd` (`to`), `interaction_reactor.gd` (`_advance_group`, contacts index) |
 
 **Open choice: does fire spread?** The operator accepted "fire never spreads" (needs design 5.1).
 
@@ -304,6 +371,10 @@ Effects already name an event and the senses that can catch it. Two additions:
 
 - **Cause chain.** An event keeps `origin`. Diagnostics and the presentation read it. A mind never does: it gets only what it perceived.
 - **Visible cause.** Perception marks an event `cause_seen` when the same observer also perceived the source within 2 s. Blame (memory) and comedy (3.9) use it.
+
+```json
+{"event": "blown_away", "target": "sail_1", "origin": "occurrence:gust:day6:1", "perceived_by": ["look"], "cause_seen": true}
+```
 
 | Item | Value |
 |---|---|
@@ -499,7 +570,7 @@ plan(want):
 
 ### 3.6 How the two horizons meet
 
-**A goal makes a small act interesting.** When no operator gives a requirement, the gap becomes a reason to investigate: `V x looks fit x 0.6`. A vine he would not bother to tug (curiosity 0.12, under the floor) is worth 0.21 when a clothes line needs a tie (story 1).
+**A goal makes a small act interesting.** When no operator gives a requirement, the gap becomes a reason to investigate: `V x looks fit x 0.6`. A vine he would not bother to tug (curiosity 0.115, under the floor) is worth 0.21 when a clothes line needs a tie (story 1).
 
 **Chance advances a goal**, three ways:
 1. *A window.* Something that meets an open condition appears near and may not stay (a rope left by the tide, gulls about): +0.20 in today's `window` term, and the effort of a fetch is small.
@@ -587,6 +658,11 @@ Repetition arises from the world, not from a script: the gull remembers where it
 
 **Presentation.** A gag is staged (gesture, sound, balloon, camera nudge) only when its cause was perceived (`cause_seen`, 2.8). An unseen cause shows as a plain mishap.
 
+```json
+{"recurrence": {"window_seconds": 600, "intensity": [1.0, 1.15, 1.4, 0.7]}}
+{"id": "gerald_parrot", "react": [{"to": "thing_shattered", "act": "imitate_sound"}, {"to": "thrown_down", "act": "call"}]}
+```
+
 | Guard | Value |
 |---|---|
 | Costly rare results | 1 a game day |
@@ -611,15 +687,15 @@ The story events are chosen by hand. The worth and draw shares come from the for
 
 | Day | What happens | Numbers |
 |---|---|---|
-| 1 | It rains. His husk cloth soaks; wearing it wets him. A vine hangs by the camp; he has no reason to touch it | tug the vine **0.12** (curiosity 0.35 x 0.60 x 0.55): under the floor. Play with a shell 77%, idle 23% |
+| 1 | It rains. His husk cloth soaks; wearing it wets him. A vine hangs by the camp; he has no reason to touch it | tug the vine **0.115** (curiosity 0.35 x 0.60 x 0.55): under the floor of 0.12. Play with a shell 77%, idle 23% |
 | 1, night | The cloth is still wet; he wakes chilled (`chill` on his body) | remembered shortage of dry cover |
 | 2 | He sees the cloth on a branch drying: idea `clothes_line`. Stake 0.38. No line gives a tie, so the gap asks him to investigate what looks like binding (looks 0.7) | tug the vine: (0.12 + 0.16) x band 0.85 - effort 0.03 = **0.21, 62%**. Shell 25%, idle 12% |
 | 2 | The vine is dry and brittle: it breaks and he lands on his back. The crab watched | lesson "dry vine breaks"; embarrassment; he looks at the crab, the crab taps a claw |
-| 3 | A stormy night tide leaves rope from the wreck. A gull is near | fetch: 0.41 x 0.72 + window 0.14 - effort 0.15 = **0.28, 83%**; eat (hunger 0.52) 0.17, 17% |
+| 3 | A stormy night tide leaves rope from the wreck. A gull is near | fetch: goal 0.41 x 0.72 + window 0.20 x 0.72 - effort 0.15 = **about 0.28, 83%**; eat (hunger 0.52) 0.17, 17% |
 | 4 | Posts in, rope tied. First rain is the trial: it dries | pride; impatience reset; line "tied cloth dries" |
 | 6 | Gust: leaves rustle 8 s, one knot was tied while tired (loose). The cloth flies into the pool | one part, visible cause; repair is offered; he may blame the clouds, not the knot |
 
-Without the goal, day 3's rope is one more object: curiosity 0.12, no fetch.
+Without the goal, day 3's rope is one more object: curiosity alone, at or under the floor, and no fetch.
 
 ### 4.2 The raft: a discovery creates an ambition
 
@@ -918,4 +994,4 @@ Each row is one or a few PRs from `main`. A step that adds saved state bumps the
 - Ground points are assumed able to carry a height for the tide.
 - That blocks A1, A2 and A2b of the needs design are built is read from the files present, not from a run.
 - Costs are estimates, except the 216 ms figure, which the needs design measured.
-- The blueprint was read for this document model by model, except the performance, content pack, scenario, validation, player and presentation documents, which were not read in full.
+- The blueprint was read model by model, except the performance, content pack, scenario, pre-engine strategy, validation, player interaction, presentation and agent workflow documents, which were not read for this document.
