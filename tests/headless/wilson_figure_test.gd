@@ -41,6 +41,8 @@ func _run() -> void:
 	_an_unknown_act_still_shows(figure)
 	_holders_follow_the_body(figure)
 	_the_face_shows_the_feeling(figure)
+	_every_face_can_be_worn(figure)
+	_he_sleeps_cries_and_blinks(figure)
 	_the_arm_reaches(figure)
 	figure.free()
 	_expect(Figure.make("res://content/no_such_look.json") == null, "without its file there is no figure")
@@ -184,6 +186,38 @@ func _the_face_shows_the_feeling(figure) -> void:
 	for step in 40:
 		figure.show_as(&"stand", Vector2.ZERO, 0.0, 0.05)
 	_expect(figure.body.shape("mouth_frown") > 0.6 and figure.body.shape("mouth_smile") < 0.1, "sadness does not")
+
+
+func _every_face_can_be_worn(figure) -> void:
+	var look: Dictionary = figure.cues.look
+	for name in look["faces"]:
+		for key in look["faces"][name]:
+			_expect(key in ["brow_lift", "brow_tilt"] or figure.body._body.find_blend_shape_by_name(key) >= 0,
+					"the face %s asks for %s, which the model lacks" % [name, key])
+	var named: Array = look["clip_faces"].values()
+	named.append_array(look["need_faces"].values().map(func(rule): return rule["face"]))
+	for group in ["acts", "events", "poses"]:
+		named.append_array(look[group].values().filter(func(entry): return entry.has("face")).map(func(entry): return entry["face"]))
+	named.append_array(look["flourish"]["happy"] + look["flourish"]["neutral"])
+	for name in named:
+		_expect(look["faces"].has(name), "there is a face %s" % name)
+
+
+func _he_sleeps_cries_and_blinks(figure) -> void:
+	var cues = figure.cues
+	var view := {"seconds": 9.0, "affect": {"sadness": 0.9}, "needs": {}, "things": {}, "doing": {}, "moment": {}, "events": []}
+	_expect(cues.face(view, "").get("tear", 0.0) == 1.0, "great sadness cries")
+	_expect(cues.face(view, "", {}, "sleep").get("blink_l", 0.0) == 1.0, "asleep the eyes are shut")
+	view = view.merged({"affect": {}}, true)
+	figure.cue(view, view, 0.0)
+	var shut := 0.0
+	var open := 1.0
+	for step in 300:
+		figure.show_as(&"stand", Vector2.ZERO, 0.0, 0.03)
+		if step > 60:
+			shut = maxf(shut, figure.body.shape("blink_l"))
+			open = minf(open, figure.body.shape("blink_l"))
+	_expect(shut > 0.8 and open < 0.1, "he blinks and looks again")
 
 
 func _the_arm_reaches(figure) -> void:
