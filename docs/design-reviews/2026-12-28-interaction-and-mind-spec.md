@@ -662,3 +662,260 @@ The same formulas, 200 seeds of 5 days each, choosing between eating, drinking, 
 
 Read it only as a direction. The toy has no sleep, reactions, walking for play or waiting, so its shares are far above the needs design's target of 8 to 18% for dreams. What it shows: the goal advances more, the body is still served, and urgency stays under 1% of the time. The impatience and ambition weights must be calibrated in the game.
 
+## 5. Paper test against the 160 situations
+
+**Criterion, as in the gap analysis:** the class judges the link from cause to effect in the world, plus Wilson only where the situation is mostly his behaviour. **yes** means the model can express it with data once the parts are built; it does not mean the content exists or that it happens. The thought a line puts in his head ("as if it had betrayed him") is shown only as gesture and balloon. **partly** means the core link fits and a part of the line does not. One reader, one pass, nothing run.
+
+Letters in **Uses**: R rules with more participants, L relations, O occurrences, S states that reach others, N created things, B bodies, C state and counting axes, A animal minds, G goals and works, W wants and planner, M memory lines, F comedy (reaction, audience), K stock.
+
+**Totals:** yes **132**, partly **21**, no **7** (today: 12 happen, 17 fit the format, 131 do not).
+
+### A. Wilson and things
+
+| # | Fit | Uses | What does not fit, or a remark |
+|---|---|---|---|
+| A1 | yes | R M F |  |
+| A2 | yes | R S | matches are content; fire starts by spark |
+| A3 | yes | A L F | the gull's "present" is not an intention he states |
+| A4 | yes | C L M |  |
+| A5 | yes | L O G A |  |
+| A6 | partly | O G L | water covers the path, but a raft built on the spot does not fit: a dream takes days; he waits or wades |
+| A7 | yes | O L F |  |
+| A8 | yes | O L M |  |
+| A9 | partly | A M F | a bowl cannot go inside itself |
+| A10 | yes | O G W |  |
+| A11 | yes | N R F |  |
+| A12 | no | S | needs spread (2.5, option B) |
+| A13 | yes | R |  |
+| A14 | yes | S R K |  |
+| A15 | yes | A M |  |
+| A16 | yes | R B G |  |
+| A17 | partly | L R | he can always lift what he lifted |
+| A18 | yes | O N S G | the boat is a new occurrence |
+| A19 | yes | R C K |  |
+| A20 | yes | C K M G |  |
+| A21 | partly | A R F | feigning not to see is not modelled |
+| A22 | yes | O G | the platform is a work |
+| A23 | yes | A F | needs an imitate act |
+| A24 | yes | S N L |  |
+| A25 | yes | L R |  |
+| A26 | yes | C R M | the mark is his memory, not a sign |
+| A27 | yes | G C L |  |
+| A28 | yes | M |  |
+| A29 | yes | R A F |  |
+| A30 | yes | B S R |  |
+| A31 | yes | G L F |  |
+| A32 | partly | K M W | he saves when stocks look low; no rationing rule and no tally on the stone |
+| A33 | yes | O G M |  |
+| A34 | yes | O M W |  |
+| A35 | yes | R F |  |
+| A36 | yes | A L |  |
+| A37 | yes | O L S F |  |
+| A38 | yes | R S |  |
+| A39 | yes | A L F |  |
+| A40 | partly | R G | no inventory or counting of goods; compost does fit |
+| A41 | yes | G M |  |
+| A42 | yes | R M | writing it down does not fit |
+| A43 | yes | S R F |  |
+| A44 | yes | O A S |  |
+| A45 | yes | O L G |  |
+| A46 | yes | B O S |  |
+| A47 | yes | G C L |  |
+| A48 | yes | O C N |  |
+| A49 | yes | A F |  |
+| A50 | yes | A L G |  |
+| A51 | yes | R |  |
+| A52 | yes | W K |  |
+| A53 | yes | S R B |  |
+| A54 | partly | G | collects and builds from the wreck; sorting into piles as such does not |
+| A55 | yes | O L F |  |
+| A56 | partly | O S G | smoke follows the wind; moving a built fireplace is take apart and build again |
+| A57 | yes | N A G |  |
+| A58 | yes | O W |  |
+| A59 | yes | G A L |  |
+| A60 | yes | O L A W | release is a care want |
+| A61 | yes | A F |  |
+| A62 | partly | G | the line dries; guiding him in a storm needs getting lost, which is not modelled |
+| A63 | yes | R F |  |
+| A64 | no |  | a table is not level or unlevel |
+| A65 | yes | R A F |  |
+| A66 | yes | S R |  |
+| A67 | yes | O L F |  |
+| A68 | yes | S R C |  |
+| A69 | yes | R K |  |
+| A70 | yes | O C G |  |
+| A71 | yes | G C L F |  |
+| A72 | partly | L M | he keeps the bottle; reading and writing do not fit |
+| A73 | yes | S R M |  |
+| A74 | yes | B G N | salt is a new need in data |
+| A75 | yes | A L F |  |
+| A76 | yes | N S W |  |
+| A77 | partly | R L A | the fall and the fish fit; offering as an apology is only a care want |
+| A78 | partly | G M | he plans and retries; making a list does not fit |
+| A79 | no |  | naming stones and holding a funeral: no names, no rites |
+| A80 | no |  | writing a tally: no marks that mean something |
+
+### B. The living island
+
+| # | Fit | Uses | What does not fit, or a remark |
+|---|---|---|---|
+| B1 | yes | R | a moving thing now hits others |
+| B2 | yes | C |  |
+| B3 | yes | O L |  |
+| B4 | yes | A L F |  |
+| B5 | yes | A M |  |
+| B6 | yes | O L |  |
+| B7 | partly | O M | he can suspect an agent only through the presence work, not designed here |
+| B8 | yes | L A F |  |
+| B9 | yes | O B A |  |
+| B10 | yes | C |  |
+| B11 | yes | A C |  |
+| B12 | yes | A F |  |
+| B13 | partly | O S | the spring fouls; digging a new one does not fit |
+| B14 | no | S | needs spread |
+| B15 | yes | A L F |  |
+| B16 | yes | A |  |
+| B17 | yes | O S |  |
+| B18 | yes | O R |  |
+| B19 | yes | A |  |
+| B20 | partly | O A | animals go to light; danger to him from them is not modelled |
+| B21 | yes | O C |  |
+| B22 | yes | C L A |  |
+| B23 | yes | A L F |  |
+| B24 | yes | S R |  |
+| B25 | yes | O B R |  |
+| B26 | partly | A | needs a territory habit; blocking him from a side of the beach is only his fear |
+| B27 | yes | A C | the shelter tilts; there is no door to jam |
+| B28 | yes | O A F |  |
+| B29 | yes | R B |  |
+| B30 | yes | O L M G |  |
+| B31 | yes | A L M |  |
+| B32 | yes | O L S |  |
+| B33 | yes | R M |  |
+| B34 | yes | A L F |  |
+| B35 | yes | S K B |  |
+| B36 | yes | O | a sight that moves away as he goes to it |
+| B37 | yes | C O |  |
+| B38 | yes | A L |  |
+| B39 | no | S | needs spread |
+| B40 | yes | S R N |  |
+| B41 | yes | A M F |  |
+| B42 | yes | A |  |
+| B43 | yes | C |  |
+| B44 | partly | M O | learning the gull as a rain sign fits; missing its absence does not |
+| B45 | yes | C R |  |
+| B46 | partly | A | the crab keeps the shell; offering a trade does not fit |
+| B47 | yes | O A |  |
+| B48 | partly | A M | no debts or favours between beings |
+| B49 | yes | S |  |
+| B50 | yes | A L |  |
+| B51 | yes | O A M |  |
+| B52 | yes | C O B |  |
+| B53 | yes | C R G |  |
+| B54 | yes | A L F |  |
+| B55 | yes | O K |  |
+| B56 | partly | O L | the tide wipes the marks; counting days does not fit |
+| B57 | yes | A |  |
+| B58 | yes | A S |  |
+| B59 | yes | O A |  |
+| B60 | yes | S B |  |
+| B61 | yes | O L C |  |
+| B62 | yes | A L F |  |
+| B63 | yes | S B |  |
+| B64 | yes | A L |  |
+| B65 | yes | S C |  |
+| B66 | yes | A L |  |
+| B67 | yes | O A |  |
+| B68 | yes | S B K |  |
+| B69 | no |  | a written reply needs another author |
+| B70 | yes | A L B F |  |
+| B71 | yes | O L |  |
+| B72 | yes | S C M |  |
+| B73 | yes | C |  |
+| B74 | yes | A L C |  |
+| B75 | yes | O A F |  |
+| B76 | yes | O C A |  |
+| B77 | yes | O L |  |
+| B78 | yes | A L |  |
+| B79 | partly | O G | by the operator's decision a cyclone takes one part at a time, not the whole shelter |
+| B80 | yes | A |  |
+
+### What does not fit yet
+
+| Missing | Situations | Would take |
+|---|---|---|
+| Marks that mean something: writing, tallying, inventory, naming, rites, letters | no: A79, A80, B69; partly: A40, A72, A78, B56 | a representation system; nothing here leads to it |
+| Fire spreading | no: A12, B14, B39 | option B of 2.5, one rule |
+| Exchange, debt and apology between beings | partly: A77, B46, B48 | a social ledger per relationship |
+| Feigning; suspecting an unseen agent | partly: A21, B7 | expression choices; the presence work |
+| Acting on the spot what is a days-long work; moving a built thing | partly: A6, A56 | small "improvised" works; relocation |
+| Getting lost; a level or unlevel table | partly: A62; no: A64 | disorientation; surface levelness. Neither seems worth a system |
+| Animals dangerous to him; territory; reading an absence | partly: B20, B26, B44 | animal attack acts; a territory habit; memory of what stopped happening |
+| Digging a new spring; rationing | partly: B13, A32 | terrain water sources; a "spend less" preference |
+| Literal limits | partly: A9, A17 | none: physics says no |
+| By decision | partly: B79 | a cyclone takes one part at a time |
+
+## 6. Judging the fun
+
+The gate is defined in [experience-gate/](experience-gate/README.md): three independent evaluators (spectator, critic who argues against, repetition and long run), evidence that separates what is seen from why, sequences rather than lone events, two versions compared, 20 comparisons judged by the operator to calibrate the evaluators, and numbers only as alarms. It comes with a template, the three instructions and a filled example.
+
+Each step of section 7 that changes what is on screen passes it once: paper sequences before building, recorded ones after.
+
+## 7. Migration, with the game always running
+
+Each row is one or a few PRs from `main`. A step that adds saved state bumps the snapshot version (32 today), and older saves are refused as they are now. "Golden" means: the same seed gives the same events as before the step.
+
+| # | Step | Why the game keeps running | Check | What the operator sees |
+|---|---|---|---|---|
+| 0 | Record the baseline: golden events and step cost | nothing changes | measurement tools that exist | nothing |
+| 1 | Rules: `with`, `on`, `body`; `relate`, `unrelate`, `create`; `tied_to` | every key is optional; 57 rules untouched | golden; one test per clause | then, by data: stacks fall, weights hold lids |
+| 2 | Queue: origin, depth, delay, cycle limit | same behaviour while nothing chains deeper | golden; a rule pair that would loop stops | nothing |
+| 3 | Bodies for beings; lasting states | no rule reaches a body until content says so | a blow reaches a crab | wounds, chill, animals that flinch |
+| 4 | Occurrences: gust first, then high water, then harm to works | each is one data entry; remove it to switch off | guards: one part, one costly loss a day, warning first | wind and tide with signs |
+| 5 | Animal minds, one species at a time: crab, gull, Gerald | `every` stays as one trigger | each species alone on the island | animals that answer, take, return |
+| 6 | Wants and planner, first in shadow | it computes beside today's sources and only logs; switch source by source: needs, goals, curiosity | shadow and live agree on need-only cases | then: small acts that serve a goal |
+| 7 | Memory v2 (M1, then M2) | the planner reads lines through one interface | memory v2's own tests | the blamed cue on screen |
+| 8 | Goals: requirement words; clothes line, platform, trap; impatience | goals are new sheets | pull table; a neglected goal returns | works that call him back |
+| 9 | Themes, ambition, milestone birth, mood | no sheet, no ambition | birth days over many seeds | dreams, hinted in pauses |
+| 10 | States that reach others; fire | new axes and rules | nothing spreads | smoke, warmth, foul water |
+| 11 | Recurrence, audience, cause seen; contemplation | presentation hints and intensity only | same gag cap; golden for World | running gags |
+
+- **Cost first.** The needs design measured 216 ms a step with about 390 things, against 125 ms at 4x. Its performance block should land before steps 4 and 5, which add moving parts.
+- **Order choice.** Steps 6 and 7 can swap. Planner first (recommended): it proves the currency on today's ledger. Memory first: the planner is born with better operators, but two large changes wait on each other.
+- **No mod work.** Nothing here prepares for mods beyond what good data already gives: stable ids, typed and validated records, no behaviour keyed to a name.
+- **Canon to update as each step lands:** `DOMAIN_MODEL.md`, `DOMAIN_OPERATIONS.md` §13 to §15, `DOMAIN_CATALOGS.md` §18, `MUTATION_AUTHORITY.md` (occurrences, themes), `GUARDS_AND_CALIBRATION.md`, `STATE_REQUIREMENTS.md`.
+
+## 8. Choices for the operator
+
+| # | Choice | Options | Recommended | Section |
+|---|---|---|---|---|
+| 1 | Does fire spread? | no; only to touching tinder; freely | no, for now | 2.5 |
+| 2 | Rule format | `with` clauses; second rule kind; full blueprint roles | `with` | 2.2 |
+| 3 | What animals remember | nothing; small lines; everything | small lines | 3.1 |
+| 4 | Commitment to an adopted goal | 0; 0.5; 1 | 0.5 | 3.5 |
+| 5 | Can one great discovery found a dream? | no; yes | yes | 3.6 |
+| 6 | Impatience | per goal; one global; none | per goal | 3.6 |
+| 7 | Planner or memory v2 first | planner; memory | planner | 7 |
+| 8 | Wind direction | none; eight directions | eight, for smoke and drift only | 2.7 |
+| 9 | Tide | two a day, raised by weather; only by weather | two a day, raised by weather | 2.7 |
+
+## 9. Where this changes the 2026-12-27 designs
+
+| Design | Change |
+|---|---|
+| Interaction rules | the receiver is no longer the only participant; `wilson` effects reach any body |
+| Experience engine | stage 0 stays; its `hope` is now the planner's value |
+| Memory v2 | §5 (value flowing back) becomes the planner of 3.5, with commitment; lines unchanged |
+| Needs and works | impatience is a fifth input of the goal pull; the lack is paid through the goal that answers it; a milestone can found an ambition |
+| Contemplation | unchanged; "on his mind" is one more want source |
+
+## 10. Verified and assumed
+
+**Verified by reading `main` at `b08973f`:** the rule, effect, stimulus and state formats; the reactor's delivery, grouping, chance and limits; the worth formula, merge, floors and draw; needs and their rates; actors and how they pick a target; occurrence-like weather and day data; the save version.
+
+**Assumed or not checked:**
+- Nothing ran. All numbers of section 4 are from a paper model.
+- Ground points are assumed able to carry a height for the tide.
+- That blocks A1, A2 and A2b of the needs design are built is read from the files present, not from a run.
+- Costs are estimates, except the 216 ms figure, which the needs design measured.
+- The blueprint was read for this document model by model, except the performance, content pack, scenario, validation, player and presentation documents, which were not read in full.
