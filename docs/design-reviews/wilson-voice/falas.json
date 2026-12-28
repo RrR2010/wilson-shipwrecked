@@ -8,7 +8,7 @@
    "face": "neutral",
    "intent": "olhar em volta",
    "pt": "O que tem de novo hoje?",
-   "prompt": "[calm] Ke popi na sia ti?",
+   "prompt": "[calm] Ke popi na sia ina?",
    "icon": null
   },
   {
@@ -16,7 +16,7 @@
    "face": "neutral",
    "intent": "rotina",
    "pt": "Mais um dia na ilha.",
-   "prompt": "[calm] Mo mi sia ti ilu.",
+   "prompt": "[calm] Mo sia ina ilu.",
    "icon": null
   },
   {
@@ -40,7 +40,7 @@
    "face": "neutral",
    "intent": "vazio",
    "pt": "Hum... nada por aqui.",
-   "prompt": "[calm] Hmm... ka mabo ti.",
+   "prompt": "[calm] Hmm... ka mabo ina.",
    "icon": null
   },
   {
@@ -48,7 +48,7 @@
    "face": "neutral",
    "intent": "ideia",
    "pt": "Talvez eu vá por ali.",
-   "prompt": "[calm] Peru mi wapa sa.",
+   "prompt": "[calm] Peru mi wapa sana.",
    "icon": null
   },
   {
@@ -104,7 +104,7 @@
    "face": "happy",
    "intent": "gratidão",
    "pt": "Até que aqui não é ruim.",
-   "prompt": "[cheerful] Noma ti ilu ka pelata.",
+   "prompt": "[cheerful] Noma ina ilu ka pelata.",
    "icon": null
   },
   {
@@ -112,7 +112,7 @@
    "face": "happy",
    "intent": "plano",
    "pt": "Hoje eu consigo!",
-   "prompt": "[cheerful] Na sia mi tikela!",
+   "prompt": "[cheerful] Na sia mi dapi!",
    "icon": null
   },
   {
@@ -120,7 +120,7 @@
    "face": "happy",
    "intent": "sol",
    "pt": "Que sol gostoso.",
-   "prompt": "[cheerful] Lomi rana lomi.",
+   "prompt": "[cheerful] Nami, nami rana.",
    "icon": null
   },
   {
@@ -176,7 +176,7 @@
    "face": "joy",
    "intent": "conquista",
    "pt": "Consegui! Consegui!",
-   "prompt": "[excited] Tikela! Tikela!",
+   "prompt": "[excited] Dapi! Dapi!",
    "icon": null
   },
   {
@@ -184,7 +184,7 @@
    "face": "joy",
    "intent": "achado",
    "pt": "Olha o que eu achei!",
-   "prompt": "[excited] Miru, mi kopa mabo!",
+   "prompt": "[excited] Miru, mi koti mabo!",
    "icon": null
   },
   {
@@ -192,7 +192,7 @@
    "face": "joy",
    "intent": "comemorar",
    "pt": "Eu sou um gênio!",
-   "prompt": "[excited] Mi baru ru kapi!",
+   "prompt": "[excited] Mi baru kapi!",
    "icon": null
   },
   {
@@ -216,7 +216,7 @@
    "face": "joy",
    "intent": "sorte",
    "pt": "A maré me trouxe um presente!",
-   "prompt": "[excited] Momo ru toka mi popi mabo!",
+   "prompt": "[excited] Momo toka mi popi mabo!",
    "icon": null
   },
   {
@@ -240,7 +240,7 @@
    "face": "joy_soft",
    "intent": "pequeno sucesso",
    "pt": "Olha, deu certo.",
-   "prompt": "[happily] Noma, ti tikela.",
+   "prompt": "[happily] Noma, ti dapi.",
    "icon": null
   },
   {
@@ -272,7 +272,7 @@
    "face": "joy_strong",
    "intent": "explosão",
    "pt": "Consegui! Eu consegui mesmo!",
-   "prompt": "[ecstatic, laughing] Tikela! Mi tikela, tikela nu!",
+   "prompt": "[ecstatic, laughing] Dapi! Mi dapi, dapi nu!",
    "icon": null
   },
   {
@@ -280,7 +280,7 @@
    "face": "joy_strong",
    "intent": "grito",
    "pt": "Uhuuu! Melhor dia da ilha!",
-   "prompt": "[ecstatic, laughing] Wee hoo! Baru sia ti ilu!",
+   "prompt": "[ecstatic, laughing] Wee hoo! Baru sia ina ilu!",
    "icon": null
   },
   {
@@ -288,7 +288,7 @@
    "face": "joy_strong",
    "intent": "incrédulo",
    "pt": "Não acredito! Funcionou!",
-   "prompt": "[ecstatic, laughing] Ka nu muri! Ti tikela!",
+   "prompt": "[ecstatic, laughing] Ka nu muri! Ti dapi!",
    "icon": null
   },
   {
@@ -296,7 +296,7 @@
    "face": "joy_strong",
    "intent": "dança",
    "pt": "Olha meus pés dançando!",
-   "prompt": "[ecstatic, laughing] Miru mi paki ru kanta!",
+   "prompt": "[ecstatic, laughing] Miru mi paki lalo!",
    "icon": null
   },
   {
@@ -304,7 +304,7 @@
    "face": "surprise",
    "intent": "susto bom",
    "pt": "Opa! De onde veio isso?",
-   "prompt": "[surprised] Oh! Ti mabo wapa ke?",
+   "prompt": "[surprised] Oh! Ti mabo bena ke?",
    "icon": null
   },
   {
@@ -312,7 +312,7 @@
    "face": "surprise",
    "intent": "barulho",
    "pt": "Que barulho foi esse?",
-   "prompt": "[surprised] Ketiba pako sa ke?",
+   "prompt": "[surprised] Ketiba sa bumu ke?",
    "icon": null
   },
   {
@@ -320,7 +320,7 @@
    "face": "surprise",
    "intent": "mudança",
    "pt": "Isso não estava aqui!",
-   "prompt": "[surprised] Ti mabo ka ti nu!",
+   "prompt": "[surprised] Ti mabo ka ina nu!",
    "icon": null
   },
   {
@@ -384,7 +384,7 @@
    "face": "surprise_strong",
    "intent": "queda",
    "pt": "Caiu do céu?! Do céu!",
-   "prompt": "[shocked, gasps] Nulu toka?! Nulu nu!",
+   "prompt": "[shocked, gasps] Nulu pelu?! Nulu nu!",
    "icon": null
   },
   {
@@ -408,7 +408,7 @@
    "face": "wonder",
    "intent": "descoberta",
    "pt": "Então é assim que funciona!",
-   "prompt": "[amazed] Noma ti mako tikela!",
+   "prompt": "[amazed] Noma kana ti mako dapi!",
    "icon": null
   },
   {
@@ -440,7 +440,7 @@
    "face": "wonder",
    "intent": "brilho",
    "pt": "Tá brilhando pra mim.",
-   "prompt": "[amazed] Rana lu boto mi.",
+   "prompt": "[amazed] Rana lu bena mi.",
    "icon": null
   },
   {
@@ -455,16 +455,16 @@
    "id": "line_wonder_07",
    "face": "wonder",
    "intent": "pequeno",
-   "pt": "Que bichinho esperto.",
-   "prompt": "[amazed] Lili rako lu tikela.",
+   "pt": "Que bichinho bonito.",
+   "prompt": "[amazed] Lili rako lu nu.",
    "icon": null
   },
   {
    "id": "line_serenity_01",
    "face": "serenity",
    "intent": "descanso",
-   "pt": "Aqui tá tão bom.",
-   "prompt": "[softly, content] Ti lomi, lomi nu.",
+   "pt": "Aqui tá tão calmo.",
+   "prompt": "[softly, content] Ina lomi, lomi nu.",
    "icon": null
   },
   {
@@ -496,7 +496,7 @@
    "face": "serenity",
    "intent": "gratidão",
    "pt": "Dá pra viver assim.",
-   "prompt": "[softly, content] Mi nana ti, tikela.",
+   "prompt": "[softly, content] Mi nana ina, tikela.",
    "icon": null
   },
   {
@@ -512,7 +512,7 @@
    "face": "fear",
    "intent": "alerta",
    "pt": "Tem alguma coisa ali...",
-   "prompt": "[scared] Ti mabo nene sa...",
+   "prompt": "[scared] Mabo nene sana...",
    "icon": null
   },
   {
@@ -576,7 +576,7 @@
    "face": "fear_soft",
    "intent": "ouvir",
    "pt": "Ouviu isso?",
-   "prompt": "[nervous] Ni miru ti ke?",
+   "prompt": "[nervous] Ni lani ti ke?",
    "icon": null
   },
   {
@@ -584,7 +584,7 @@
    "face": "fear_strong",
    "intent": "pânico",
    "pt": "Socorro! Socorro!",
-   "prompt": "[terrified, screaming] Ka nu! Ka nu!",
+   "prompt": "[terrified, screaming] Bibi! Bibi!",
    "icon": null
   },
   {
@@ -647,8 +647,8 @@
    "id": "line_anger_05",
    "face": "anger",
    "intent": "objeto",
-   "pt": "Coisa teimosa!",
-   "prompt": "[angry] Mabo pelata nu!",
+   "pt": "Coisa ruim!",
+   "prompt": "[angry] Mabo pelata!",
    "icon": null
   },
   {
@@ -672,7 +672,7 @@
    "face": "anger_soft",
    "intent": "pedra",
    "pt": "Pedra no caminho de novo.",
-   "prompt": "[annoyed] Tomo ti paki mopo.",
+   "prompt": "[annoyed] Tomo ina paki mopo.",
    "icon": null
   },
   {
@@ -704,7 +704,7 @@
    "face": "anger_strong",
    "intent": "quebrar",
    "pt": "Eu vou jogar tudo no mar!",
-   "prompt": "[furious, shouting] Mi toka mabo mo momo!",
+   "prompt": "[furious, shouting] Mi toka mo mabo momo!",
    "icon": null
   },
   {
@@ -719,8 +719,8 @@
    "id": "line_frustration_01",
    "face": "frustration",
    "intent": "falha",
-   "pt": "Quase! Foi quase!",
-   "prompt": "[frustrated, groans] Mika! Ti mika!",
+   "pt": "Por pouco! Por tão pouco!",
+   "prompt": "[frustrated, groans] Mika! Ti mo mika!",
    "icon": null
   },
   {
@@ -744,7 +744,7 @@
    "face": "frustration",
    "intent": "ferramenta",
    "pt": "Não dá com a mão.",
-   "prompt": "[frustrated, groans] Ka tikela ru mani.",
+   "prompt": "[frustrated, groans] Ka dapi ru mani.",
    "icon": null
   },
   {
@@ -768,7 +768,7 @@
    "face": "frustration",
    "intent": "nó",
    "pt": "Esse nó não fica!",
-   "prompt": "[frustrated, groans] Ti lira ka tela nu!",
+   "prompt": "[frustrated, groans] Ti lira ka moka nu!",
    "icon": null
   },
   {
@@ -776,7 +776,7 @@
    "face": "sadness",
    "intent": "perda",
    "pt": "Quebrou... eu gostava dele.",
-   "prompt": "[sad, sighs] Pelu... mi pima ti lu.",
+   "prompt": "[sad, sighs] Taka... mi pima ti lu.",
    "icon": null
   },
   {
@@ -784,7 +784,7 @@
    "face": "sadness",
    "intent": "solidão",
    "pt": "Ninguém vem me buscar.",
-   "prompt": "[sad, sighs] Ka nabu wapa mi.",
+   "prompt": "[sad, sighs] Ka nabu bena mi.",
    "icon": null
   },
   {
@@ -816,7 +816,7 @@
    "face": "sadness",
    "intent": "quietude",
    "pt": "Só quero ficar quieto.",
-   "prompt": "[sad, sighs] Mi nira nana lomi.",
+   "prompt": "[sad, sighs] Mi nira moka lomi.",
    "icon": null
   },
   {
@@ -832,7 +832,7 @@
    "face": "sadness_soft",
    "intent": "objeto",
    "pt": "Ele era tão bonitinho.",
-   "prompt": "[wistful, quiet] Ti mabo lili mika.",
+   "prompt": "[wistful, quiet] Ti mabo mo mo lili lu.",
    "icon": null
   },
   {
@@ -856,7 +856,7 @@
    "face": "sadness_strong",
    "intent": "perda",
    "pt": "Tudo que eu fiz se foi!",
-   "prompt": "[crying] Mi mako mabo ti pelu!",
+   "prompt": "[crying] Mi mako mabo nupi!",
    "icon": null
   },
   {
@@ -872,7 +872,7 @@
    "face": "longing",
    "intent": "casa",
    "pt": "Lá em casa tinha café.",
-   "prompt": "[wistful, sighs] Mi hopo sa lupa lomi.",
+   "prompt": "[wistful, sighs] Sana hopo, lupa nami.",
    "icon": null
   },
   {
@@ -880,7 +880,7 @@
    "face": "longing",
    "intent": "gente",
    "pt": "Saudade de gente falando.",
-   "prompt": "[wistful, sighs] Mi lena bibi ru kanta.",
+   "prompt": "[wistful, sighs] Mi lena bibi ru tala.",
    "icon": null
   },
   {
@@ -888,7 +888,7 @@
    "face": "longing",
    "intent": "horizonte",
    "pt": "Um dia passa um navio.",
-   "prompt": "[wistful, sighs] Sia nomaru nabu wapa.",
+   "prompt": "[wistful, sighs] Sia nomaru nabu bena.",
    "icon": null
   },
   {
@@ -896,7 +896,7 @@
    "face": "longing",
    "intent": "comida",
    "pt": "Que saudade de pão quentinho.",
-   "prompt": "[wistful, sighs] Mi nira muni piro lu lomi.",
+   "prompt": "[wistful, sighs] Mi nira muni piro lu nami.",
    "icon": null
   },
   {
@@ -904,7 +904,7 @@
    "face": "longing",
    "intent": "música",
    "pt": "Como era aquela música?",
-   "prompt": "[wistful, sighs] Sa kanta lena ketiba?",
+   "prompt": "[wistful, sighs] Sa kanta lena, kana ke?",
    "icon": null
   },
   {
@@ -920,7 +920,7 @@
    "face": "delight",
    "intent": "comida",
    "pt": "Que delícia!",
-   "prompt": "[delighted] Lomi muni!",
+   "prompt": "[delighted] Nami muni!",
    "icon": null
   },
   {
@@ -928,7 +928,7 @@
    "face": "delight",
    "intent": "água",
    "pt": "Água fresquinha!",
-   "prompt": "[delighted] Wami mo lomi!",
+   "prompt": "[delighted] Wami mo nami!",
    "icon": null
   },
   {
@@ -936,14 +936,14 @@
    "face": "delight",
    "intent": "cheiro",
    "pt": "Que cheiro bom!",
-   "prompt": "[delighted] Lomi sumo!",
+   "prompt": "[delighted] Nami sumo!",
    "icon": null
   },
   {
    "id": "line_delight_04",
    "face": "delight",
    "intent": "textura",
-   "pt": "Macio que só.",
+   "pt": "Tão calminho.",
    "prompt": "[delighted] Lomi, lomi lu.",
    "icon": null
   },
@@ -968,7 +968,7 @@
    "face": "pride",
    "intent": "abrigo",
    "pt": "Isso sim é uma casa.",
-   "prompt": "[proud] Ti nu ru baru hopo.",
+   "prompt": "[proud] Ti nu, baru hopo.",
    "icon": null
   },
   {
@@ -1039,7 +1039,7 @@
    "id": "line_pain_05",
    "face": "pain",
    "intent": "fogo",
-   "pt": "Quente! Quente!",
+   "pt": "Fogo! Fogo!",
    "prompt": "[in pain] Piro! Piro!",
    "icon": null
   },
@@ -1095,8 +1095,8 @@
    "id": "line_disgust_03",
    "face": "disgust",
    "intent": "podre",
-   "pt": "Tá podre, podre.",
-   "prompt": "[disgusted] Pelata, pelata nu.",
+   "pt": "Tá ruim, ruim.",
+   "prompt": "[disgusted] Pelata nu.",
    "icon": null
   },
   {
@@ -1112,7 +1112,7 @@
    "face": "disgust",
    "intent": "gosma",
    "pt": "Grudou na minha mão!",
-   "prompt": "[disgusted] Ti mabo tela mi mani!",
+   "prompt": "[disgusted] Ti mabo kili mi mani!",
    "icon": null
   },
   {
@@ -1120,7 +1120,7 @@
    "face": "amusement",
    "intent": "bicho",
    "pt": "Olha o jeito dele andar!",
-   "prompt": "[chuckling] Miru ti rako ru wapa!",
+   "prompt": "[chuckling] Miru, ti rako wapa!",
    "icon": null
   },
   {
@@ -1168,7 +1168,7 @@
    "face": "relief",
    "intent": "achado",
    "pt": "Ufa, tá aqui.",
-   "prompt": "[relieved, exhales] Haa, ti ti nu.",
+   "prompt": "[relieved, exhales] Haa, ti ina nu.",
    "icon": null
   },
   {
@@ -1184,7 +1184,7 @@
    "face": "relief",
    "intent": "obra",
    "pt": "Aguentou firme.",
-   "prompt": "[relieved, exhales] Mi hopo tela.",
+   "prompt": "[relieved, exhales] Mi hopo moka.",
    "icon": null
   },
   {
@@ -1224,7 +1224,7 @@
    "face": "embarrassment",
    "intent": "bobagem",
    "pt": "Eu falando com um coco...",
-   "prompt": "[embarrassed] Mi kanta ru koko lu...",
+   "prompt": "[embarrassed] Mi tala ru koko lu...",
    "icon": null
   },
   {
@@ -1232,7 +1232,7 @@
    "face": "confused",
    "intent": "não entender",
    "pt": "Ué, não entendi nada.",
-   "prompt": "[confused] Ha? Mi ka muri mabo.",
+   "prompt": "[confused] Ha? Mi ka roku mabo.",
    "icon": null
   },
   {
@@ -1272,7 +1272,7 @@
    "face": "thinking",
    "intent": "avaliar",
    "pt": "Hmm, será que aguenta?",
-   "prompt": "[thoughtful, mumbling] Hmm, peru tela ke?",
+   "prompt": "[thoughtful, mumbling] Hmm, peru moka ke?",
    "icon": null
   },
   {
@@ -1280,7 +1280,7 @@
    "face": "thinking",
    "intent": "lembrar",
    "pt": "Já vi isso em algum lugar.",
-   "prompt": "[thoughtful, mumbling] Mi miru ti mabo sa.",
+   "prompt": "[thoughtful, mumbling] Mi miru ti mabo sana.",
    "icon": null
   },
   {
@@ -1288,7 +1288,7 @@
    "face": "thinking",
    "intent": "plano",
    "pt": "Primeiro a madeira, depois a corda.",
-   "prompt": "[thoughtful, mumbling] Na boko ru, nomaru lira.",
+   "prompt": "[thoughtful, mumbling] Na boko, nomaru lira.",
    "icon": null
   },
   {
@@ -1311,7 +1311,7 @@
    "id": "line_focused_02",
    "face": "focused",
    "intent": "nó",
-   "pt": "Passa por baixo e puxa.",
+   "pt": "Passa por dentro e puxa.",
    "prompt": "[focused, whispering] Lira wapa boto, kopa.",
    "icon": null
   },
@@ -1344,7 +1344,7 @@
    "face": "suspicious",
    "intent": "sumiço",
    "pt": "Alguém andou mexendo aqui.",
-   "prompt": "[suspicious, low voice] Bibi ka bibi kopa ti.",
+   "prompt": "[suspicious, low voice] Bibi tumi mabo ina.",
    "icon": null
   },
   {
@@ -1368,7 +1368,7 @@
    "face": "mischief",
    "intent": "esconder",
    "pt": "Ele nem vai perceber.",
-   "prompt": "[mischievous] Geru ka muri miru.",
+   "prompt": "[mischievous] Geru ka roku nu.",
    "icon": null
   },
   {
@@ -1407,7 +1407,7 @@
    "id": "line_wink_02",
    "face": "wink",
    "intent": "exibir",
-   "pt": "Viu? Fácil.",
+   "pt": "Viu? Bom, né?",
    "prompt": "[playful, winking] Miru? Tikela.",
    "icon": null
   },
@@ -1424,7 +1424,7 @@
    "face": "playful",
    "intent": "convite",
    "pt": "Quer brincar comigo?",
-   "prompt": "[playful, laughing] Ni nira toka ru mi?",
+   "prompt": "[playful, laughing] Ni nira poli ru mi?",
    "icon": null
   },
   {
@@ -1448,7 +1448,7 @@
    "face": "playful",
    "intent": "chapéu",
    "pt": "Olha meu chapéu novo!",
-   "prompt": "[playful, laughing] Miru mi popi kapi!",
+   "prompt": "[playful, laughing] Miru mi popi tapu!",
    "icon": null
   },
   {
@@ -1464,7 +1464,7 @@
    "face": "effort",
    "intent": "puxar",
    "pt": "Vem... vem... vem!",
-   "prompt": "[straining, grunting] Wapa... wapa... hup!",
+   "prompt": "[straining, grunting] Bena... bena... hup!",
    "icon": null
   },
   {
@@ -1479,7 +1479,7 @@
    "id": "line_effort_04",
    "face": "effort",
    "intent": "empurrar",
-   "pt": "Só mais um empurrão!",
+   "pt": "Só mais uma batida!",
    "prompt": "[straining, grunting] Mo mabo pako lu!",
    "icon": null
   },
@@ -1488,7 +1488,7 @@
    "face": "determined",
    "intent": "tentar",
    "pt": "Dessa vez vai.",
-   "prompt": "[determined] Na mopo tikela.",
+   "prompt": "[determined] Na mopo dapi.",
    "icon": null
   },
   {
@@ -1528,7 +1528,7 @@
    "face": "bored",
    "intent": "contar",
    "pt": "Já contei todas as pedras.",
-   "prompt": "[bored, flat] Mi muri tomo mo mo lu.",
+   "prompt": "[bored, flat] Mi kuta tomo mo mo lu.",
    "icon": null
   },
   {
@@ -1568,7 +1568,7 @@
    "face": "tired",
    "intent": "sentar",
    "pt": "Só um minutinho sentado.",
-   "prompt": "[tired, sighs] Mi nana mika mikalu.",
+   "prompt": "[tired, sighs] Mi moka mika mikalu.",
    "icon": null
   },
   {
@@ -1600,7 +1600,7 @@
    "face": "yawn",
    "intent": "cama",
    "pt": "Cadê minha cama?",
-   "prompt": "[yawns] Mi hopo lu ke?",
+   "prompt": "[yawns] Mi nana mabo ke?",
    "icon": null
   },
   {
@@ -1608,7 +1608,7 @@
    "face": "asleep",
    "intent": "sonho bom",
    "pt": "Mais um pedaço de bolo...",
-   "prompt": "[sleepy mumbling] Mo muni lomi lu...",
+   "prompt": "[sleepy mumbling] Mo muni nami lu...",
    "icon": null
   },
   {
@@ -1624,7 +1624,7 @@
    "face": "asleep",
    "intent": "sonho navio",
    "pt": "Ei, navio... me espera...",
-   "prompt": "[sleepy mumbling] Nabu... ni kopa mi...",
+   "prompt": "[sleepy mumbling] Nabu... moka, kopa mi...",
    "icon": null
   },
   {
@@ -1640,7 +1640,7 @@
    "face": "chewing",
    "intent": "aprovar",
    "pt": "Hum, tá bom isso.",
-   "prompt": "[mouth full, chewing] Mm, ti muni lomi.",
+   "prompt": "[mouth full, chewing] Mm, ti muni nami.",
    "icon": null
   },
   {
@@ -1688,7 +1688,7 @@
    "face": "shy",
    "intent": "presente",
    "pt": "Isso é... pra você.",
-   "prompt": "[shy, soft] Ti mabo... ru ni.",
+   "prompt": "[shy, soft] Ti mabo... ni.",
    "icon": null
   },
   {
@@ -1720,7 +1720,7 @@
    "interaction": "discover",
    "intent": "origem",
    "pt": "De onde isso veio?",
-   "prompt": "[curious] Ti mabo wapa ke?",
+   "prompt": "[curious] Ti mabo bena ke?",
    "icon": "sea"
   },
   {
@@ -1743,7 +1743,7 @@
    "id": "line_discover_07",
    "interaction": "discover",
    "intent": "perigo",
-   "pt": "Será que morde?",
+   "pt": "Será que me come?",
    "prompt": "[curious] Peru muni mi ke?",
    "icon": "doubt"
   },
@@ -1752,7 +1752,7 @@
    "interaction": "discover",
    "intent": "achado na praia",
    "pt": "A maré deixou um presente.",
-   "prompt": "[curious] Momo tela popi mabolu.",
+   "prompt": "[curious] Momo toka popi mabolu.",
    "icon": "sea"
   },
   {
@@ -1768,7 +1768,7 @@
    "interaction": "shake",
    "intent": "escutar",
    "pt": "Tem barulho aí dentro.",
-   "prompt": "[curious] Ti boto pako lu.",
+   "prompt": "[curious] Ti boto bumu lu.",
    "icon": "wonder"
   },
   {
@@ -1784,7 +1784,7 @@
    "interaction": "shake",
    "intent": "nada",
    "pt": "Não faz barulho nenhum.",
-   "prompt": "[curious] Ka pako, ka mabo nu.",
+   "prompt": "[curious] Ka bumu, ka mabo nu.",
    "icon": "empty"
   },
   {
@@ -1800,7 +1800,7 @@
    "interaction": "inside",
    "intent": "abrir",
    "pt": "Como é que abre isso?",
-   "prompt": "[curious] Ketiba bini ti ke?",
+   "prompt": "[curious] Kana bini ti ke?",
    "icon": "open"
   },
   {
@@ -1824,7 +1824,7 @@
    "interaction": "inside",
    "intent": "prêmio",
    "pt": "Tem coisa boa aqui!",
-   "prompt": "[curious] Boto tikela mabo!",
+   "prompt": "[curious] Ina tikela mabo!",
    "icon": "wonder"
   },
   {
@@ -1840,7 +1840,7 @@
    "interaction": "strike",
    "intent": "pedra",
    "pt": "Com uma pedra deve ir.",
-   "prompt": "[determined] Ru tomo, peru tikela.",
+   "prompt": "[determined] Tomo, peru dapi.",
    "icon": "break"
   },
   {
@@ -1856,7 +1856,7 @@
    "interaction": "strike",
    "intent": "rachou",
    "pt": "Rachou! Rachou!",
-   "prompt": "[determined] Pelu! Bini, bini!",
+   "prompt": "[determined] Taka! Taka!",
    "icon": "broken"
   },
   {
@@ -1888,7 +1888,7 @@
    "interaction": "smell",
    "intent": "salgado",
    "pt": "Salgado... muito salgado.",
-   "prompt": "[curious, sniffing] Momo... mo mo momo.",
+   "prompt": "[curious, sniffing] Sapi... mo mo sapi.",
    "icon": "sea"
   },
   {
@@ -1912,15 +1912,15 @@
    "interaction": "food",
    "intent": "fome",
    "pt": "Minha barriga roncou.",
-   "prompt": "[hopeful] Mi bubu kanta baru.",
+   "prompt": "[hopeful] Mi bubu bumu baru.",
    "icon": "hunger"
   },
   {
    "id": "line_food_02",
    "interaction": "food",
    "intent": "procurar",
-   "pt": "Cadê o coco maduro?",
-   "prompt": "[hopeful] Tikela koko na ke?",
+   "pt": "Cadê o coco gostoso?",
+   "prompt": "[hopeful] Nami koko ina ke?",
    "icon": "search"
   },
   {
@@ -1928,7 +1928,7 @@
    "interaction": "food",
    "intent": "alto",
    "pt": "Tá lá em cima...",
-   "prompt": "[hopeful] Ti nulu ramu...",
+   "prompt": "[hopeful] Sana nulu ramu...",
    "icon": "sky"
   },
   {
@@ -1968,7 +1968,7 @@
    "interaction": "drink",
    "intent": "nascente",
    "pt": "Tem água ali!",
-   "prompt": "[thirsty] Wami sa nu!",
+   "prompt": "[thirsty] Wami sana nu!",
    "icon": "find_out"
   },
   {
@@ -2016,7 +2016,7 @@
    "interaction": "carry",
    "intent": "largar",
    "pt": "Fica aí um pouco.",
-   "prompt": "[effort] Ni nana ti mika.",
+   "prompt": "[effort] Ni moka ina mika.",
    "icon": "put_down"
   },
   {
@@ -2056,7 +2056,7 @@
    "interaction": "build",
    "intent": "cortar",
    "pt": "Vou cortar este aqui.",
-   "prompt": "[focused] Mi pako bini ti boko.",
+   "prompt": "[focused] Mi kata ti boko.",
    "icon": "cut"
   },
   {
@@ -2072,7 +2072,7 @@
    "interaction": "build",
    "intent": "conferir",
    "pt": "Será que fica de pé?",
-   "prompt": "[focused] Peru tela paki ke?",
+   "prompt": "[focused] Peru moka paki ke?",
    "icon": "doubt"
   },
   {
@@ -2096,7 +2096,7 @@
    "interaction": "play",
    "intent": "equilibrar",
    "pt": "Aposto que fica na cabeça.",
-   "prompt": "[playful] Peru ti tela mi kapi.",
+   "prompt": "[playful] Peru ti moka mi kapi.",
    "icon": "balance"
   },
   {
@@ -2104,7 +2104,7 @@
    "interaction": "play",
    "intent": "vestir",
    "pt": "Que tal este chapéu?",
-   "prompt": "[playful] Ketiba mi popi kapi?",
+   "prompt": "[playful] Kana mi popi tapu?",
    "icon": "drape"
   },
   {
@@ -2120,7 +2120,7 @@
    "interaction": "play",
    "intent": "dançar",
    "pt": "Dança comigo!",
-   "prompt": "[playful] Kanta ru mi!",
+   "prompt": "[playful] Lalo ru mi!",
    "icon": "dance"
   },
   {
@@ -2128,7 +2128,7 @@
    "interaction": "play",
    "intent": "perseguir",
    "pt": "Volta aqui, seu danado!",
-   "prompt": "[playful] Wapa ti, rako pelata!",
+   "prompt": "[playful] Bena ina, rako pelata!",
    "icon": "chase"
   },
   {
@@ -2136,7 +2136,7 @@
    "interaction": "talk",
    "intent": "Gerald",
    "pt": "E aí, Gerald, tudo bem?",
-   "prompt": "[friendly] Nomaru, Geru, tiki ke?",
+   "prompt": "[friendly] Oh, Geru, tiki ke?",
    "icon": "talk"
   },
   {
@@ -2144,7 +2144,7 @@
    "interaction": "talk",
    "intent": "objeto",
    "pt": "Você também veio do mar?",
-   "prompt": "[friendly] Ni wapa momo mopo ke?",
+   "prompt": "[friendly] Ni bena momo mopo ke?",
    "icon": "talk"
   },
   {
@@ -2152,7 +2152,7 @@
    "interaction": "talk",
    "intent": "segredo",
    "pt": "Só você me entende.",
-   "prompt": "[friendly] Ni nu muri mi lu.",
+   "prompt": "[friendly] Ni nu roku mi.",
    "icon": "fond"
   },
   {
@@ -2160,7 +2160,7 @@
    "interaction": "talk",
    "intent": "discussão",
    "pt": "Não me olhe assim.",
-   "prompt": "[friendly] Ka miru mi ti.",
+   "prompt": "[friendly] Ka miru mi, ka nu.",
    "icon": "talk"
   },
   {
@@ -2192,7 +2192,7 @@
    "interaction": "sea",
    "intent": "chamar",
    "pt": "Ei! Aqui! Estou aqui!",
-   "prompt": "[wistful] Ha! Ti! Mi ti nu!",
+   "prompt": "[wistful] Ha! Ina! Mi ina nu!",
    "icon": "sea"
   },
   {
@@ -2208,7 +2208,7 @@
    "interaction": "weather",
    "intent": "chuva chegando",
    "pt": "Vem chuva aí.",
-   "prompt": "[reacting] Tiri wapa nene.",
+   "prompt": "[reacting] Tiri bena nene.",
    "icon": "sky"
   },
   {
@@ -2216,7 +2216,7 @@
    "interaction": "weather",
    "intent": "abrigar",
    "pt": "Corre pro abrigo!",
-   "prompt": "[reacting] Rapi mo mi hopo!",
+   "prompt": "[reacting] Rapi mi hopo!",
    "icon": "flee"
   },
   {
@@ -2224,7 +2224,7 @@
    "interaction": "weather",
    "intent": "frio",
    "pt": "Brr, que friozinho.",
-   "prompt": "[reacting] Brr, muna mika lu.",
+   "prompt": "[reacting] Brr, brr, mika lu.",
    "icon": "sky"
   },
   {
@@ -2240,7 +2240,7 @@
    "interaction": "weather",
    "intent": "amanhecer",
    "pt": "Lá vem o sol.",
-   "prompt": "[reacting] Rana wapa nu.",
+   "prompt": "[reacting] Rana bena nu.",
    "icon": "sky"
   },
   {
@@ -2248,7 +2248,7 @@
    "interaction": "places",
    "intent": "ir",
    "pt": "Vou ver o que tem lá.",
-   "prompt": "[curious] Mi wapa miru sa nu.",
+   "prompt": "[curious] Mi wapa miru sana nu.",
    "icon": "explore"
   },
   {
@@ -2256,7 +2256,7 @@
    "interaction": "places",
    "intent": "caverna",
    "pt": "Essa gruta me chama.",
-   "prompt": "[curious] Sa boto muna pari mi.",
+   "prompt": "[curious] Sa boto muna nira mi.",
    "icon": "explore"
   },
   {
@@ -2264,7 +2264,7 @@
    "interaction": "places",
    "intent": "procurar",
    "pt": "Deve ter algo por aqui.",
-   "prompt": "[curious] Peru mabo nene ti.",
+   "prompt": "[curious] Peru mabo nene ina.",
    "icon": "search"
   },
   {

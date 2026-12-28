@@ -93,8 +93,9 @@ Cada linha tem o pensamento em português (vai ao lado do avatar), a fala que o 
 - **Sílabas:** abertas (consoante + vogal). Nada de encontros consonantais, fora interjeições (`brr`, `arrgh`, `bleh`).
 - **Tônica:** na penúltima sílaba (ti-KE-la, MA-bo).
 - **Por que soa bem:** muita vogal, muito m/n/l, palavras de 1 a 3 sílabas e repetição.
+- **Um sentido por palavra.** Verbo e substantivo da mesma ideia dividem a palavra (`muni` é comer e comida); `mi` e `ni` antes de um nome indicam posse; palavras juntas somam os sentidos (`toka paki`, chutar).
 - **Sufixos:** `-lu` pequeno ou querido (`mabolu`, `bibilu`); `-ta` grande ou forte (`mabota`).
-- **Repetir** intensifica (`lomi lomi`, `mo mo`). `ka` antes nega. `ke` no fim pergunta. `nu` no fim dá ênfase. `ru` liga duas ideias.
+- **Repetir** intensifica (`lomi lomi`, `mo mo`). `ka` antes nega. `ke` no fim pergunta. `nu` no fim dá ênfase. `ru` é "e".
 - **Ordem:** quem, o quê, ação (`Mi ti mabo kopa`), com folga: a melodia vale mais que a gramática.
 - **Para o ElevenLabs:** a voz pode puxar para o inglês (`me`, `no`, `to`). Teste 10 falas antes do lote; se sair torto, escreva a sílaba com hífen.
 """
@@ -164,7 +165,10 @@ def main() -> None:
     """Load, check, and write the outputs; stop if any check fails."""
     lexicon = {r.split("|")[0]: tuple(r.split("|")[1:3]) for r in (HERE / "lexico.txt").read_text(encoding="utf-8").splitlines() if r and r[0] != "#"}
     lines = load("falas.txt", "emotion") + load("intencoes.txt", "intent")
-    problems = check(lines, lexicon) + [f"missing icon {l.icon}" for l in lines if l.icon and not (ICONS / f"{l.icon}.svg").exists()]
+    # One meaning per word: a gloss lists no alternatives and no two words share it.
+    meanings = [m for m, _ in lexicon.values()]
+    problems = [f"two meanings: {w} = {m}" for w, (m, _) in lexicon.items() if set(",;/") & set(m) or meanings.count(m) > 1]
+    problems += check(lines, lexicon) + [f"missing icon {l.icon}" for l in lines if l.icon and not (ICONS / f"{l.icon}.svg").exists()]
     if problems:
         sys.exit("\n".join(problems))
     # Step 6: ids follow the group, numbered in file order.
