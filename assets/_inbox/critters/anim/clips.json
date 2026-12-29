@@ -12,7 +12,7 @@
      0.25,
      0.75
     ],
-    "db": -9,
+    "db": -17,
     "pitch": 0.75
    }
   },
@@ -40,8 +40,9 @@
      0.25,
      0.75
     ],
-    "db": -14,
-    "pitch": 1.7
+    "db": -23,
+    "pitch": 1.7,
+    "bank": "soft_step"
    }
   },
   "startle": {
@@ -121,15 +122,23 @@
   }
  },
  "snake": {
-  "idle": {
-   "seconds": 4.0,
-   "loop": true
-  },
   "move": {
    "seconds": 1.6,
    "loop": true,
    "sound": "critter_snake_slither",
    "sound_at": 0.0
+  },
+  "uncoil": {
+   "seconds": 2.6,
+   "loop": false,
+   "sound": "critter_snake_slither",
+   "sound_at": 0.25
+  },
+  "coil": {
+   "seconds": 3.2,
+   "loop": false,
+   "sound": "critter_snake_slither",
+   "sound_at": 0.3
   },
   "startle": {
    "seconds": 2.5,
@@ -142,6 +151,10 @@
    "loop": false,
    "sound": "critter_snake_hiss_soft",
    "sound_at": 0.45
+  },
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
   }
  },
  "puffer": {

@@ -244,37 +244,9 @@ def boar() -> dict[str, Clip]:
 
 
 def snake() -> dict[str, Clip]:
-    """More surprised than dangerous. The coil is one piece, so it sways instead of slithering."""
-    def flick(p: float, *at: float) -> Pose:
-        """Tongue kept in, darting out and trembling around each moment in ``at``."""
-        out = max(hold(p, t, t + 0.06, 0.03) for t in at)
-        return {"dy": -0.092 * (1 - out), "x": 12 * wave(p, 24) * out}
-
-    scare = (lambda p: keys(p, (0.02, 0), (0.12, 1), (0.55, 1), (0.85, 0)))
-    nose = (lambda p: hold(p, 0.06, 0.86, 0.12))
-    tilt = (lambda p: keys(p, (0.08, 0), (0.22, 1), (0.42, 1), (0.56, -1), (0.76, -1), (0.92, 0)))
-    return {
-        "idle": (4.0, True, 0.7, {
-            "PART_NECK": lambda p, s, i: {"z": 14 * wave(p), "x": 4 * wave(p, 2)},
-            "PART_HEAD": lambda p, s, i: {"z": -9 * wave(p), "y": 7 * wave(p, 1, 0.25)},
-            "PART_TONGUE": lambda p, s, i: flick(p, 0.18, 0.27, 0.68),
-            "PART_LID_*": lambda p, s, i: {"lid": blink(p, 0.5)}}),
-        "move": (1.6, True, 0.0, {
-            "body": lambda p, s, i: {"z": 7 * wave(p), "dx": 0.014 * wave(p, 1, 0.25), "dz": 0.004 * abs(wave(p, 2))},
-            "PART_NECK": lambda p, s, i: {"z": -12 * wave(p, 1, 0.1), "x": -5 + 4 * wave(p, 2)},
-            "PART_HEAD": lambda p, s, i: {"z": 6 * wave(p, 1, 0.2)},
-            "PART_TONGUE": lambda p, s, i: flick(p, 0.45)}),
-        "startle": (2.5, False, 0.08, {
-            "body": lambda p, s, i: {"dz": keys(p, (0, 0), (0.08, 0.05), (0.18, 0))},
-            "PART_NECK": lambda p, s, i: {"x": 30 * scare(p), "z": 7 * wave(p, 12) * hold(p, 0.14, 0.44)},
-            "PART_HEAD": lambda p, s, i: {"x": -26 * scare(p), "y": 8 * wave(p, 12) * hold(p, 0.14, 0.44)},
-            "PART_TONGUE": lambda p, s, i: {"dy": -0.092 * (1 - scare(p)), "x": 16 * wave(p, 22) * scare(p)},
-            "PART_LID_*": lambda p, s, i: {"lid": keys(p, (0, 0), (0.08, -0.6), (0.6, -0.6), (0.85, 0.3), (1, 0))}}),
-        "curious": (3.0, False, 0.45, {
-            "PART_NECK": lambda p, s, i: {"x": -22 * nose(p), "z": 10 * tilt(p)},
-            "PART_HEAD": lambda p, s, i: {"x": 14 * nose(p), "y": 32 * tilt(p)},
-            "PART_TONGUE": lambda p, s, i: flick(p, 0.34, 0.66),
-            "PART_LID_*": lambda p, s, i: {"lid": blink(p, 0.49, 0.1)}})}
+    """Skinned, so it lives in ``animate_snake.py``; here only its times for the clip table."""
+    import animate_snake
+    return {name: (seconds, loop, cue, {}) for name, (seconds, loop, cue, _) in animate_snake.CLIPS.items()}
 
 
 def puffer() -> dict[str, Clip]:
@@ -376,7 +348,11 @@ def rest_as_modelled(made: Path, model: Path) -> None:
 
 
 def animate(animal: str, out: Path = HERE / "glb") -> tuple[list[str], float]:
-    """Write ``<animal>.glb`` with its four clips; returns the clip names and the largest ground lift (m)."""
+    """Write ``<animal>.glb`` with its clips; returns the clip names and the largest ground lift (m)."""
+    if animal == "snake":
+        import animate_snake
+        out.mkdir(parents=True, exist_ok=True)
+        return animate_snake.animate(out)
     c.a.land.empty_scene()
     nodes = c.a.land.ASSETS[animal]()
     objects = c.a.assemble(animal, nodes)
@@ -438,16 +414,19 @@ SOUNDS: dict[str, dict[str, str]] = {
     "hermit": {"startle": "critter_hermit_knock", "wave": "crab_snip"},
     "monkey": {"idle": "critter_monkey_calm", "steal": "critter_monkey_happy", "laugh": "critter_monkey_happy"},
     "boar": {"idle": "critter_boar_calm", "grumpy": "critter_boar_angry", "startle": "critter_boar_scared"},
-    "snake": {"move": "critter_snake_slither", "startle": "critter_snake_hiss", "curious": "critter_snake_hiss_soft"},
+    "snake": {"move": "critter_snake_slither", "uncoil": "critter_snake_slither", "coil": "critter_snake_slither",
+              "startle": "critter_snake_hiss", "curious": "critter_snake_hiss_soft"},
     "puffer": {"puff": "critter_puffer_gulp"}}
 # The two animals whose voice changes with the mood: feeling -> bank (two takes each).
 MOODS: dict[str, dict[str, str]] = {
     animal: {mood: f"critter_{animal}_{mood}" for mood in moods.split()}
     for animal, moods in (("monkey", "calm happy angry scared"), ("boar", "calm content angry scared"))}
 # Walks sound with Wilson's step of the ground under them: when a foot lands (share of the clip), how much
-# louder than his step (dB) and at which pitch (small animals higher).
+# louder than his step (dB) and at which pitch (small animals higher). "bank" swaps `step_` for another family:
+# the crab's `soft_step_` are Wilson's takes faded in and out (soft_steps.py).
 STEPS: dict[str, dict] = {
-    "turtle": {"at": [0.25, 0.75], "db": -9, "pitch": 0.75}, "hermit": {"at": [0.25, 0.75], "db": -14, "pitch": 1.7},
+    "turtle": {"at": [0.25, 0.75], "db": -17, "pitch": 0.75},
+    "hermit": {"at": [0.25, 0.75], "db": -23, "pitch": 1.7, "bank": "soft_step"},
     "monkey": {"at": [0.5], "db": -8, "pitch": 1.2}, "boar": {"at": [0.25, 0.75], "db": -5, "pitch": 0.85}}
 
 
@@ -474,12 +453,15 @@ def main() -> None:
 NOTES = """# Critter animations (side task 3.1, part two)
 
 Four clips per animal as node animations: no skeleton, models and rest poses of `../glb/` unchanged, except that
-the puffer's rest pose hides `PART_BODY_PUFFED` by scale. Written by `animate_critters.py`; `shoot_critters.gd`
+the puffer's rest pose hides `PART_BODY_PUFFED` by scale. **The snake is different**: a skinned body on a bone chain
+(`animate_snake.py`), with six clips: coiled `idle`, `startle`, `curious`; stretched out `move` (slithering);
+`uncoil` from coiled to stretched and `coil` back. It is about 1.9 m long stretched; both states are centred on
+the origin, so the engine can swap clips without moving the node. Written by `animate_critters.py`; `shoot_critters.gd`
 renders them in Godot with their sounds. `clips.json` says which clips loop, which sound goes with each and when;
 most clips have none, as the real animal is quiet there. Walks use Wilson's `step_*` banks of the ground they are
-on (`steps`), and `_moods` names the monkey's and the boar's calls per feeling. **Nothing in the game creates or plays these yet**: that needs content and code, outside this asset batch.
+on (`steps`; the hermit's `bank` is `soft_step`, faded copies made by `soft_steps.py`), and `_moods` names the monkey's and the boar's calls per feeling. **Nothing in the game creates or plays these yet**: that needs content and code, outside this asset batch.
 
-Limits: the snake's coil is one mesh, so it sways and does not slither; the hermit's home does not collide with
+Limits: the snake's lids and tongue are bones, not `PART_*` nodes; the hermit's home does not collide with
 anything; loop modes have to be set in the engine. Each clip keeps only what it moves once imported: the editor's
 default import handles that, but loading with `GLTFDocument.generate_scene` needs `remove_immutable_tracks` off,
 or a joint one clip leaves alone drops to zero in it. The sounds are the `critter_*` banks in the private
