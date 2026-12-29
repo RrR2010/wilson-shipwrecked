@@ -1,10 +1,15 @@
 {
 	"plants": ["shrub", "fern", "tuft"],
 	"presence": {
-		"fireflies": {"day": 0.0, "dusk": 0.6, "night": 1.0, "dawn": 0.3},
+		"fireflies": {"day": 0.0, "dusk": 0.0, "night": 1.0, "dawn": 0.0},
 		"butterflies": {"day": 1.0, "dusk": 0.4, "night": 0.0, "dawn": 0.6}
 	},
-	"fireflies": {"count": 60, "lights": 4, "glow": "#ccff47"},
+	"seconds": {
+		"fireflies": {"come": 30, "go": 8, "falls": 1.5},
+		"butterflies": {"come": 6, "go": 6, "falls": 1.5}
+	},
+	"fireflies": {"count": 18, "lights": 3, "glow": "#ccff47"},
+	"butterfly_size": 1.0,
 	"butterflies": [
 		{"wing": "#f28a1e", "rim": "#2a1a10"},
 		{"wing": "#f7d63a", "rim": "#5a3a12"},

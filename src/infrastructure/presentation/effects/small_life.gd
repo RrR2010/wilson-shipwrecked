@@ -12,7 +12,8 @@ extends Node3D
 ##
 ## Step by step:
 ##   1. lay() turns the scenery into "perches" (plant tops) and the edge into "shallows".
-##   2. tick() eases how present each kind is (hour of the day, falling water).
+##   2. tick() eases how present each kind is (hour of the day, falling water), at the
+##      paces of the data file; fireflies come out one by one.
 ##   3. Creatures whose home is out of sight move home near what is watched, so a few
 ##      dozen of them are enough for the whole map.
 ## How it is kept compact: every creature is one dictionary and its motion a formula of
@@ -23,8 +24,6 @@ const DATA := "res://src/infrastructure/presentation/effects/small_life.json"
 const NEAR := 15.0
 ## Metres kept free around him, so that he reads well even very small.
 const PERSONAL := 1.1
-## Seconds to come and go when the hour or the weather changes.
-const FADE := 6.0
 ## Metres from the edge out to the middle of a school.
 const OUT := 2.1
 const JUMP_SECONDS := 0.9
@@ -113,7 +112,11 @@ func tick(step: float, watched: Vector3, him: Vector3, daylight: StringName, fal
 		_seen.clear()
 	for kind: String in presence:
 		var wanted: float = 0.0 if falls else float(data.presence[kind].get(String(daylight), 0.0))
-		presence[kind] = wanted if presence[kind] < 0.0 else move_toward(presence[kind], wanted, step / FADE)
+		# The first picture: fireflies still start from none, the rest is just there.
+		if presence[kind] < 0.0:
+			presence[kind] = 0.0 if kind == "fireflies" else wanted
+		var pace := "falls" if falls else ("come" if wanted > presence[kind] else "go")
+		presence[kind] = move_toward(presence[kind], wanted, step / float(data.seconds[kind][pace]))
 	_fly(watched, him)
 	_flutter(step, watched, him)
 	_swim(step, watched)
@@ -139,7 +142,7 @@ func _build_flies() -> void:
 	_cores = _swarm(core, count)
 	_halos = _swarm(soft, count)
 	for index in count:
-		_flies.append({"home": Vector3.INF, "phase": _dice.randf() * TAU, "period": _dice.randf_range(2.2, 4.6), "pace": _dice.randf_range(0.25, 0.6)})
+		_flies.append({"home": Vector3.INF, "phase": _dice.randf() * TAU, "period": _dice.randf_range(2.2, 4.6), "pace": _dice.randf_range(0.25, 0.6), "shown": 0.0})
 	for index in int(data.fireflies.lights):
 		var lamp := OmniLight3D.new()
 		lamp.light_color = glow
@@ -166,7 +169,9 @@ func _fly(watched: Vector3, him: Vector3) -> void:
 		# Lit for the first 55% of its period, fast up and slow down; an ember otherwise.
 		var u := fposmod(_clock / fly.period + fly.phase / TAU, 1.0) / 0.55
 		var lit: float = 0.25 + (0.75 * sin(PI * pow(u, 0.6)) if u < 1.0 else 0.0)
-		var shown: float = lit * here
+		# One by one: each has its own share of the arrival and leaves in the reverse order.
+		var shown: float = lit * clampf((here * (_flies.size() + 2) - index) * 0.5, 0.0, 1.0)
+		fly.shown = shown
 		var place := Transform3D(Basis.from_scale(Vector3.ONE * (1.0 if shown > 0.0 else 0.0)), at)
 		_cores.set_instance_transform(index, place)
 		_halos.set_instance_transform(index, place)
@@ -174,7 +179,7 @@ func _fly(watched: Vector3, him: Vector3) -> void:
 		_halos.set_instance_color(index, Color(glow, minf(1.0, shown)))
 		if index < _lamps.size():
 			_lamps[index].position = at
-			_lamps[index].light_energy = shown * 1.3
+			_lamps[index].light_energy = shown * 0.6
 			_lamps[index].visible = shown > 0.01
 
 
@@ -250,7 +255,7 @@ func _flutter(step: float, watched: Vector3, him: Vector3) -> void:
 		var beat: float = sin(_clock * 38.0 + wing.phase) * 0.95 + 0.25 if flying else 0.75 + sin(_clock * 2.6 + wing.phase) * 0.6
 		for index in 2:
 			wing.sides[index].rotation.z = beat if index == 0 else -beat
-		node.scale = Vector3.ONE * maxf(here * 1.7, 0.001)
+		node.scale = Vector3.ONE * maxf(here * float(data.butterfly_size), 0.001)
 		node.visible = here > 0.02
 
 
