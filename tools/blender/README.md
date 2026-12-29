@@ -300,6 +300,22 @@ The export manifest records repository-relative source/config paths and GLB SHA-
 
 ---
 
+# `check_mesh.py`
+
+Measures an exported GLB (read only). Run it after export, next to the visual review.
+
+```text
+check_mesh.py -- assets/models/drafts/coconut/coconut_palm_a.glb --class vegetation
+check_mesh.py -- --self-test
+```
+
+Errors (exit code 1): zero-area faces, loose geometry, inside-out shells, undeclared open edges (`--sheet`), more than one root or a non-identity root, not resting on z = 0 (`--no-ground`), Godot import suffixes, `.001` names, too many materials, bad skin weights, missing `--require` nodes.
+Warnings: triangle range for `--class`, edges with 3+ faces, parts that touch nothing, embedded images.
+
+It reports suspects: assets made before these checks may fail on purpose-built geometry. It never repairs anything.
+
+---
+
 # Review environment
 
 Canonical review lighting is deliberately neutral:
