@@ -8,17 +8,18 @@ How it works and how it was kept compact (step by step):
 1. the body is one polyline of BONES equal segments, tail to head; every pose is just where its joints are;
 2. coiled is the modelled coil and neck resampled; stretched is a serpenoid curve (the heading swings as a wave
    running to the tail), so it slithers without changing length;
-3. coiling and uncoiling are head first: the body is a window sliding along a path (straight into the spiral, or
-   off the spiral and away), blended with the start and end poses;
+3. coiling and uncoiling are head first: the body is a window sliding along a path (the slithering curve into the
+   spiral, or off the spiral onto that curve), starting or ending at the speed and wave phase of "move";
 4. after any blend the joints are re-spaced from the head, so the body never stretches;
-5. one bone per segment (no parents, so a pose is a list of matrices) plus head, two lids and tongue; ring
+5. the clips stay on the origin; how far the animal really moves is exported ("travel", "speed") for the engine;
+6. one bone per segment (no parents, so a pose is a list of matrices) plus head, two lids and tongue; ring
    vertices blend between neighbouring bones, which bends smoothly.
 
 Example, through the batch script:  python -c "import animate_critters as a; a.animate('snake')"
 """
 from __future__ import annotations
 
-from math import atan2, cos, pi, radians, sin
+from math import atan2, ceil, cos, pi, radians, sin
 from pathlib import Path
 from random import Random
 
@@ -29,6 +30,12 @@ from mathutils import Matrix, Quaternion, Vector
 
 BONES: int = 34
 SIDES: int = 7
+# Slithering: length of one wave (m), how far the heading swings, speed along the body (one wave per "move" loop).
+WAVE: float = 0.95
+SWING: float = radians(48)
+SPEED: float = WAVE / 1.6
+# Ground speed of "move" (m/s): the speed along the body times the mean forward share of the curve.
+FORWARD: float = SPEED * sum(cos(SWING * sin(2 * pi * k / 100)) for k in range(100)) / 100
 # Height of the bone chain in the bind pose; only the bind, never seen.
 BIND_Z: float = 0.1
 Points = list[Vector]
@@ -76,6 +83,8 @@ def window(path: Points, start: float, segment: float) -> Points:
 POSED: Points = [*COIL, *NECK]
 LENGTH: float = measure(POSED)[-1]
 SEGMENT: float = LENGTH / BONES
+# Where the head is along the slithering curve when "uncoil" ends: whole waves, so "move" takes over in phase.
+HEAD_END: float = WAVE * round(LENGTH / WAVE)
 COILED: Points = window(POSED, 0.0, SEGMENT)
 
 
@@ -108,12 +117,26 @@ def mix(a: Points, b: Points, u: float) -> Points:
     return [p + drift for p in out]
 
 
+def heading(sigma: float) -> float:
+    """Direction (radians off +Y) of the slithering curve ``sigma`` metres along it."""
+    return -SWING * sin(2 * pi * sigma / WAVE)
+
+
+def trail(anchor: Vector, length: float, back: bool = False, step: float = 0.02) -> Points:
+    """The fixed curve a slithering body follows, ``length`` metres from ``anchor``, ahead of it or behind it."""
+    out, sign = [anchor.copy()], -1 if back else 1
+    for k in range(1, ceil(length / step) + 1):
+        turn = heading(sign * (k - 0.5) * step)
+        out.append(out[-1] + Vector((sin(turn), cos(turn), 0)) * step * sign)
+    return out[::-1] if back else out
+
+
 def stretched(p: float) -> Points:
     """Slithering on the spot, head to +Y, centred: ``p`` runs one wave down the body."""
     points = [Vector()] * (BONES + 1)
     for i in range(BONES - 1, -1, -1):
         back = (BONES - i - 0.5) * SEGMENT
-        swing = radians(48) * min(0.3 + back / 0.45, 1.0) * sin(2 * pi * (back / 0.95 - p))
+        swing = SWING * min(0.3 + back / 0.45, 1.0) * sin(2 * pi * (back / WAVE - p))
         points[i] = points[i + 1] - Vector((sin(swing), cos(swing), 0)) * SEGMENT
     middle = sum(points, Vector()) / len(points)
     # The head is carried a little off the ground.
@@ -128,34 +151,55 @@ def centre(points: Points) -> Vector:
     return Vector((middle.x, middle.y, 0))
 
 
-def coiling(u: float) -> Points:
-    """Head first into the spiral: a wavy approach, the coil laid from the outside in, then the neck rises."""
-    spiral = coil_points(14)
-    way = (spiral[1] - spiral[0]).normalized()
-    way.z = 0
-    side = Vector((-way.y, way.x, 0))
-    path = [spiral[0] - way * d + side * 0.09 * sin(2 * pi * d / 0.95) for d in
-            (LENGTH * (1 - k / 24) for k in range(24))] + spiral
-    moving = window(path, LENGTH * base.keys(u, (0.08, 0), (0.78, 1)), SEGMENT)
-    shift = -centre(moving) * (1 - base.keys(u, (0.3, 0), (0.8, 1)))
-    pose = mix(stretched(0.0), [q + shift for q in moving], u / 0.22)
-    return spaced(mix(pose, COILED, (u - 0.66) / 0.34))
+def hermite(u: float, distance: float, seconds: float, leaving: bool) -> float:
+    """Metres slid after share ``u``: from rest to slithering speed (``leaving``), or from that speed to rest."""
+    u = min(max(u, 0.0), 1.0)
+    ramp = (u ** 3 - u ** 2) if leaving else (u ** 3 - 2 * u ** 2 + u)
+    return distance * u * u * (3 - 2 * u) + SPEED * seconds * ramp
 
 
-def uncoiling(u: float) -> Points:
-    """Head first out of the coil: the neck comes down, the head leads away over the rings, the body follows."""
-    spiral = coil_points(14)
-    start = spiral[-1]
-    # A smooth bend from the inner end of the coil, then a wave towards +Y as soon as it clears the rings.
-    bend = [start.lerp(Vector((0.02, 0.24, 0.10)), k / 6) for k in range(1, 7)]
-    away = [Vector((0.02 * (1 - min(k / 4, 1.0)) + 0.125 * min(k / 3, 1.0) * sin(2 * pi * 0.1 * k / 0.72),
-                    0.24 + 0.092 * k, max(0.10 - 0.016 * k, 0.04))) for k in range(1, 31)]
-    path = spiral + bend + away
-    moving = window(path, (LENGTH + 0.55) * base.keys(u, (0.05, 0), (0.86, 1)), SEGMENT)
-    # Held in the middle of the picture as it goes.
-    shift = -centre(moving) * base.keys(u, (0.1, 0), (0.6, 1))
-    pose = mix(COILED, [q + shift for q in moving], u / 0.24)
-    return spaced(mix(pose, stretched(0.0), (u - 0.74) / 0.26))
+def slid(name: str, u: float) -> tuple[Points, float, Vector]:
+    """A change of state at share ``u``: the body on its way (seen from the coil), its wave phase, and how far the
+    whole animal has moved from the coil (the pose is drawn without it, so it stays on the origin)."""
+    spiral, seconds = coil_points(14), CLIPS[name][0]
+    if name == "uncoil":
+        # Off the inner end of the coil, a short bend to +Y, then the slithering curve.
+        bend = [spiral[-1].lerp(Vector((0.02, 0.24, 0.10)), k / 6) for k in range(1, 7)]
+        away = trail(bend[-1], HEAD_END + 0.1)[1:]
+        for k, q in enumerate(away):
+            q.z = max(0.04, 0.10 - 0.004 * k)
+        distance = measure(spiral + bend)[-1] + HEAD_END - LENGTH
+        gone = hermite((u - 0.03) / 0.97, distance, 0.97 * seconds, True)
+        world = window(spiral + bend + away, gone, SEGMENT)
+        return world, (HEAD_END - distance + gone) / WAVE, centre(world) * base.keys(u, (0.1, 0), (0.6, 1))
+    # Along the slithering curve into the outer end of the coil, and round it.
+    approach = trail(spiral[0], LENGTH, True)
+    gone = hermite(u, LENGTH, seconds, False)
+    world = window(approach[:-1] + spiral, measure(approach)[-1] - LENGTH + gone, SEGMENT)
+    return world, gone / WAVE, centre(world) * (1 - base.keys(u, (0.3, 0), (0.8, 1)))
+
+
+def uncoiling(u: float) -> tuple[Points, float]:
+    """Head first out of the coil, ending exactly on the first frame of "move", already at its speed."""
+    world, phase, shift = slid("uncoil", u)
+    pose = mix(COILED, [q - shift for q in world], u / 0.24)
+    return spaced(mix(pose, stretched(phase), (u - 0.7) / 0.3)), phase
+
+
+def coiling(u: float) -> tuple[Points, float]:
+    """From the first frame of "move", still at its speed, head first into the spiral; then the neck rises."""
+    world, phase, shift = slid("coil", u)
+    pose = mix(stretched(phase), [q - shift for q in world], u / 0.25)
+    return spaced(mix(pose, COILED, (u - 0.66) / 0.34)), phase
+
+
+def travel(name: str, every: float = 0.1) -> list[list[float]]:
+    """[seconds, x, z] (Godot axes, metres from where the clip starts): move the node by this while it plays."""
+    seconds = CLIPS[name][0]
+    times = [min(k * every, seconds) for k in range(round(seconds / every) + 1)]
+    start = slid(name, 0.0)[2]
+    moves = [slid(name, t / seconds)[2] - start for t in times]
+    return [[round(t, 2), round(m.x, 3) + 0.0, round(-m.y, 3) + 0.0] for t, m in zip(times, moves)]
 
 
 def raised(sway: float, lean: float) -> Points:
@@ -207,13 +251,17 @@ def curious(p: float) -> dict:
 
 
 def uncoil(p: float) -> dict:
-    """From coiled to stretched out."""
-    return frame(uncoiling(p), (0, 0, 0), flick(p, 0.3), base.blink(p, 0.6))
+    """From coiled to stretched out; the head picks up the sway of "move" as it arrives."""
+    points, phase = uncoiling(p)
+    return frame(points, (0, 9 * base.wave(phase, 1, 0.3) * base.keys(p, (0.7, 0), (1, 1)), 0),
+                 flick(p, 0.3), base.blink(p, 0.6))
 
 
 def coil(p: float) -> dict:
     """From stretched out to coiled."""
-    return frame(coiling(p), (0, 0, 0), flick(p, 0.85), base.blink(p, 0.9))
+    points, phase = coiling(p)
+    return frame(points, (0, 9 * base.wave(phase, 1, 0.3) * base.keys(p, (0, 1), (0.3, 0)), 0),
+                 flick(p, 0.85), base.blink(p, 0.9))
 
 
 # name -> (seconds, loops, sound cue in seconds, pose function). "idle" comes last: its first frame is the rest pose.

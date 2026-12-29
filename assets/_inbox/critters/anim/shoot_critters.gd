@@ -10,7 +10,7 @@ extends SceneTree
 ##    or a joint that one clip does not move would fall to zero in it);
 ## 2. clips.json is the whole timeline: a looping clip is repeated until it has run for MIN_SECONDS;
 ## 3. the sound folder (assets/game/actors of the audio repository) holds <bank>_NN.wav or .ogg files; walks use
-##    the takes of `step_sand` (or of the animal's own step family) in turn; with no folder the film is silent.
+##    the takes of the animal's own `<animal>_step_sand` in turn, played as they are; with no folder it is silent.
 
 const DIR: String = "res://assets/_inbox/critters/anim/"
 const MIN_SECONDS: float = 3.2
@@ -61,8 +61,6 @@ func _run() -> void:
 		var folder: String = args[1] if args.size() > 1 else ""
 		var steps: Dictionary = data.get("steps", {})
 		var cues: Array = steps.get("at", [data.sound_at / data.seconds] if data.has("sound") else [])
-		speaker.volume_db = steps.get("db", 0.0)
-		speaker.pitch_scale = steps.get("pitch", 1.0)
 		player.play(clip)
 		var each: int = roundi(data.seconds * 30.0)
 		var frames: Array = cues.map(func(share: float) -> int: return roundi(share * each) % each)
@@ -70,7 +68,7 @@ func _run() -> void:
 		for frame: int in each * times + 9:
 			# A looping clip sounds again at each turn; a walk takes the next take of the sand step each time.
 			if frame < each * times and frame % each in frames:
-				speaker.stream = _sound(folder, steps.get("bank", "step") + "_sand" if steps else str(data.sound), played % 5 + 1 if steps else 1)
+				speaker.stream = _sound(folder, steps.bank + "_sand" if steps else str(data.sound), played % 5 + 1 if steps else 1)
 				played += 1
 				if speaker.stream != null:
 					speaker.play()
