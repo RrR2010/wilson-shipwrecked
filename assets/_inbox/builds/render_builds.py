@@ -28,10 +28,10 @@ from mathutils import Matrix, Vector  # noqa: E402
 
 FPS: int = 12
 SIZE: tuple[int, int] = (480, 576)
-# Construction -> (camera distance, height of the point looked at, where the pile of parts is).
-VIEWS: dict[str, tuple[float, float, tuple[float, float]]] = {
-    "drying_rack": (5.3, 0.75, (-1.9, -0.7)), "campfire": (5.2, 0.45, (-1.8, -0.5)),
-    "rain_catch": (6.2, 0.75, (-2.0, -0.7)), "hut": (7.4, 0.7, (-2.2, -0.8))}
+# Construction -> (camera distance, height looked at, pile of parts, where Wilson ends to admire the work).
+VIEWS: dict[str, tuple[float, float, tuple[float, float], tuple[float, float]]] = {
+    "drying_rack": (5.3, 0.75, (-1.9, -0.7), (1.15, 0.35)), "campfire": (6.3, 0.45, (-1.8, -0.5), (1.2, 0.6)),
+    "rain_catch": (6.2, 0.75, (-2.0, -0.7), (1.3, 0.7)), "hut": (7.4, 0.7, (-2.2, -0.8), (1.65, 0.25))}
 SKIP = ("ANCHOR_", "SOCKET_")
 
 
@@ -92,7 +92,7 @@ def stage(key: str) -> bpy.types.Object:
     world.use_nodes = True
     back = world.node_tree.nodes["Background"]
     back.inputs[0].default_value, back.inputs[1].default_value = (0.50, 0.66, 0.85, 1), 0.75
-    dist, height, _ = VIEWS[key]
+    dist, height = VIEWS[key][:2]
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     s.collection.objects.link(cam)
     s.camera = cam
@@ -252,7 +252,7 @@ def film(out: Path, recipes: dict, key: str, only: set[int] | None = None) -> No
             shoot(text)
         carry(Vector(), face, 1.0)
     # Hold the finished construction, with Wilson stepping aside to admire it.
-    side = Vector((-px * 0.8, 0.55, 0))
+    side = Vector((*VIEWS[key][3], 0))
     face = atan2(-side.y, -side.x)
     for i in range(FPS * 2):
         wilson.pose("cheer" if i < FPS else "idle_happy", i / FPS, side, face)
