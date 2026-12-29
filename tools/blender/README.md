@@ -309,7 +309,7 @@ check_mesh.py -- assets/models/drafts/coconut/coconut_palm_a.glb --class vegetat
 check_mesh.py -- --self-test
 ```
 
-Errors (exit code 1): zero-area faces, loose geometry, inside-out shells, undeclared open edges (`--sheet`), more than one root or a non-identity root, not resting on z = 0 (`--no-ground`), Godot import suffixes, `.001` names, too many materials, bad skin weights, missing `--require` nodes.
+Errors (exit code 1): zero-area faces, loose geometry, inside-out shells, undeclared open edges (`--sheet`), more than one root or a non-identity root, not resting on z = 0 (`--no-ground`), Godot import suffixes, `.001` names, too many materials, bad skin weights, missing `--require` nodes (repeat the option or separate names with commas), and a `SOCKET_*` hinge (extras `motion: hinge`) whose moving part cuts a still mesh somewhere in `min_deg`..`max_deg`. Faces on the hinge axis (pins) and contacts present at rest are allowed; `PART_*` hinges of animals are not swept.
 Warnings: triangle range for `--class`, edges with 3+ faces, parts that touch nothing, embedded images.
 
 It reports suspects: assets made before these checks may fail on purpose-built geometry. It never repairs anything.

@@ -12,12 +12,14 @@ Exit code 0 means no errors (warnings are allowed), 1 means at least one error.
 # 2. Weld vertices per object, because glTF splits them at flat edges; topology checks need them joined.
 # 3. Split each mesh into connected shells once; volume, open-edge and floating-part checks reuse them.
 # 4. Every check appends to one `Report`, so there is a single place for counting and printing.
-# 5. The self-test reuses the same `check_file` entry point on small generated examples.
+# 5. Hinged sockets (glTF extras of MODELING_CONVENTIONS.md, section 3) are rotated over their range in steps.
+# 6. The self-test reuses the same `check_file` entry point on small generated examples.
 from __future__ import annotations
 
 import argparse
 import fnmatch
 import json
+import math
 import re
 import sys
 import tempfile
@@ -36,6 +38,8 @@ CLASSES: dict[str, tuple[int, int]] = {"small": (20, 300), "common": (100, 1000)
 # Godot import suffixes (docs/art/MODELING_CONVENTIONS.md, section 1): `loop`/`cycle` need no separator.
 SUFFIX = re.compile(r"([-_$](col|convcol|colonly|convcolonly|rigid|navmesh|occ|occonly|vehicle|wheel|noimp|alpha|vcol)|loop|cycle)$")
 TOLERANCE_GROUND, TOLERANCE_GAP, WELD = 0.002, 0.005, 1e-5
+# Hinge sweep: angle step in degrees, and how close to the axis a still face counts as the pin itself.
+SWEEP_STEP, PIVOT_CLEAR = 5, 0.02
 
 
 @dataclass
@@ -109,6 +113,40 @@ def check_weights(obj: bpy.types.Object, report: Report) -> None:
             report.errors[problem].append(f"{obj.name}#{vertex.index}")
 
 
+def sweep(objects: list[bpy.types.Object], report: Report) -> None:
+    """Rotate every `SOCKET_*` tagged `motion: hinge` (about its local X) and report where it newly cuts still meshes."""
+    meshes = [o for o in objects if o.type == "MESH"]
+    # Only object sockets: rig-like `PART_*` hinges (eyelids, legs, wings) overlap the body by design.
+    for hinge in (o for o in objects if o.get("motion") == "hinge" and o.name.startswith("SOCKET_")):
+        moving = [o for o in meshes if hinge in ancestors(o)]
+        still = [(o, tree_of(o, Matrix())) for o in meshes if o not in moving]
+        origin, axis = hinge.matrix_world.translation, hinge.matrix_world.to_3x3().col[0].normalized()
+        # Faces on the axis are pins or knuckles: the moving part is meant to turn around them.
+        pins = {(o.name, p.index) for o, _ in still for p in o.data.polygons if (o.matrix_world @ p.center - origin).cross(axis).length <= PIVOT_CLEAR}
+
+        def crossed(angle: int) -> set[tuple[str, int]]:
+            """Still faces cut by the moving parts at this angle."""
+            turn = hinge.matrix_world @ Matrix.Rotation(math.radians(angle), 4, "X") @ hinge.matrix_world.inverted()
+            return {(o.name, pair[1]) for part in moving for o, tree in still for pair in tree_of(part, turn).overlap(tree)}
+
+        # Contact that already exists at rest (a latch sitting on the box) is intended too.
+        allowed = pins | crossed(0)
+        hits = [a for a in range(int(hinge.get("min_deg", 0)), int(hinge.get("max_deg", 0)) + 1, SWEEP_STEP) if crossed(a) - allowed]
+        if hits:
+            report.errors["moving part crosses a still one"].append(f"{hinge.name}: {len(hits)} angles from {hits[0]} to {hits[-1]} deg")
+
+
+def ancestors(obj: bpy.types.Object) -> list[bpy.types.Object]:
+    """Parents of an object, nearest first."""
+    return [obj.parent, *ancestors(obj.parent)] if obj.parent else []
+
+
+def tree_of(obj: bpy.types.Object, move: Matrix) -> BVHTree:
+    """BVH of a mesh object in world space, after applying `move`."""
+    matrix = move @ obj.matrix_world
+    return BVHTree.FromPolygons([matrix @ v.co for v in obj.data.vertices], [list(p.vertices) for p in obj.data.polygons])
+
+
 def check_file(path: Path, args: argparse.Namespace) -> Report:
     """Run every check on one GLB."""
     report = Report(str(path))
@@ -175,7 +213,9 @@ def check_file(path: Path, args: argparse.Namespace) -> Report:
         report.warnings["embedded images"] += [i.name for i in bpy.data.images]
     if meshes and not args.no_ground and abs(lowest) > TOLERANCE_GROUND:
         report.errors["not resting on the ground (z = 0)"].append(f"lowest point {lowest:.4f} m")
-    missing = sorted(set(args.require) - {o.name for o in objects})
+    sweep(objects, report)
+    required = {name for item in args.require for name in item.split(",") if name}
+    missing = sorted(required - {o.name for o in objects})
     if missing:
         report.errors["missing required node"] += missing
     low, high = CLASSES.get(args.asset_class, (0, sys.maxsize))
@@ -203,6 +243,14 @@ def self_test(parser: argparse.ArgumentParser) -> int:
         bm.to_mesh(obj.data)
         bm.free()
 
+    def swing(low: int, high: int) -> None:
+        body, bar = cube("body"), cube("PART_BAR", (0, 0, 0))
+        bar.data.transform(Matrix.Translation((0, 0.45, 0)) @ Matrix.Diagonal((0.1, 0.9, 0.1, 1)))
+        hinge = bpy.data.objects.new("SOCKET_LID", None)
+        bpy.context.scene.collection.objects.link(hinge)
+        hinge.parent, hinge.location, bar.parent = body, (0, 0, 1.053), hinge
+        hinge["motion"], hinge["min_deg"], hinge["max_deg"] = "hinge", low, high
+
     # example name -> (builder, expected error or warning; None means it must pass clean)
     cases = {
         "good": (lambda: cube(), None),
@@ -211,6 +259,8 @@ def self_test(parser: argparse.ArgumentParser) -> int:
         "suffix": (lambda: cube("box_col"), "suffix"),
         "floating": (lambda: cube(at=(0, 0, 0.8)), "ground"),
         "two_parts": (lambda: setattr(cube("lid", (3, 0, 0.5)), "parent", cube()), "touch nothing"),
+        "hinge_free": (lambda: swing(0, 90), None),
+        "hinge_crossing": (lambda: swing(-90, 0), "crosses"),
     }
     failed = 0
     with tempfile.TemporaryDirectory() as folder:
@@ -218,7 +268,7 @@ def self_test(parser: argparse.ArgumentParser) -> int:
             bpy.ops.wm.read_factory_settings(use_empty=True)
             build()
             path = Path(folder) / f"{name}.glb"
-            bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB")
+            bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_extras=True)
             report = check_file(path, parser.parse_args([]))
             found = list(report.errors) + list(report.warnings)
             ok = not found if expected is None else any(expected in item for item in found)
@@ -234,7 +284,7 @@ def main() -> int:
     parser.add_argument("--class", dest="asset_class", choices=tuple(CLASSES), default="")
     parser.add_argument("--max-materials", type=int, help="default: 4, or 9 for the character class")
     parser.add_argument("--sheet", action="append", default=[], help="object name pattern allowed to have open edges")
-    parser.add_argument("--require", action="append", default=[], help="node name that must exist, e.g. ANCHOR_GRIP")
+    parser.add_argument("--require", action="append", default=[], help="node names that must exist: repeat or separate by commas")
     parser.add_argument("--no-ground", action="store_true", help="for things that do not rest on z = 0")
     parser.add_argument("--allow-textures", action="store_true")
     parser.add_argument("--json", type=Path, help="also write the findings to this file")

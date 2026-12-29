@@ -19,5 +19,6 @@ Read `docs/art/MODELING_CONVENTIONS.md` first; it wins over this file.
 
 - Removing a part leaves no hole.
 - Mating faces are identical: compare numbers between the two parts, never a part with itself.
-- Moving parts sweep their full range without crossing anything.
+- Moving parts sweep their full range without crossing anything. Give each hinge its extras (`motion`, `axis`, `min_deg`, `max_deg`, on the `SOCKET_*` node) so `check_mesh.py` can sweep it; without them nothing is checked.
+- Give a swinging part clearance over the whole arc, not only at rest and at the two ends: put the hinge above the rim or widen the arc.
 - Nothing floats: every part touches what holds it.
