@@ -18,7 +18,7 @@ on the first open.
 ## How the engine can use them
 
 1. `glb/site_<id>.glb` is the mark on the ground: scratched outline and pebbles, plus one `SOCKET_<ROLE>_NN` per step
-   and one `ANCHOR_APPROACH_NN` where Wilson stops (behind or beside the part).
+   and one `ANCHOR_APPROACH_NN` where Wilson stops (just outside the finished footprint, behind or beside it).
 2. `recipes.json` lists the steps in order: `part` (GLB name), `socket`, `approach`, `needs` (earlier steps the part
    touches), optional `scale`, `slot` (the slot of `content/catalogue.json` it corresponds to) and `with` (small parts
    placed in the same step, like the cord of a fish).

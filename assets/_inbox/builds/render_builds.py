@@ -154,8 +154,12 @@ class Wilson:
 
     def __init__(self) -> None:
         objs = load(g.ASSETS / "models" / "characters" / "wilson" / "wilson.glb")
-        self.root = next(o for o in objs if o.parent is None)
         self.rig = next(o for o in objs if o.type == "ARMATURE")
+        self.root = self.rig.parent or self.rig
+        # The importer adds a helper shape for the bones: it is not part of the character.
+        for o in [o for o in objs if o.parent is None and o is not self.root]:
+            objs.remove(o)
+            bpy.data.objects.remove(o)
         self.hands = [o for o in objs if o.name.startswith("SOCKET_HAND")]
         self.rig.animation_data_create()
         self.root.rotation_mode = "XYZ"
@@ -173,8 +177,8 @@ class Wilson:
         frame = first + (seconds * rate) % max(last - first, 1)
         bpy.context.scene.frame_set(int(frame), subframe=frame % 1)
         self.root.location = position
-        # The model faces +Y in Blender axes.
-        self.root.rotation_euler = (0, 0, heading - pi / 2)
+        # The imported model faces -Y in Blender axes.
+        self.root.rotation_euler = (0, 0, heading + pi / 2)
         bpy.context.view_layer.update()
         return sum((h.matrix_world.translation for h in self.hands), Vector()) / len(self.hands)
 
@@ -184,7 +188,7 @@ class Wilson:
         return (last - first) / bpy.context.scene.render.fps
 
 
-def film(out: Path, recipes: dict, key: str) -> None:
+def film(out: Path, recipes: dict, key: str, only: set[int] | None = None) -> None:
     """Numbered frames of one construction plus a text file saying which step each frame shows."""
     build = recipes[key]
     stage(key)
@@ -196,7 +200,8 @@ def film(out: Path, recipes: dict, key: str) -> None:
 
     def shoot(text: str) -> None:
         nonlocal frames
-        render(out / f"{key}_{frames:04d}.jpg")
+        if only is None or frames in only:
+            render(out / f"{key}_{frames:04d}.jpg")
         labels.append(text)
         frames += 1
 
@@ -259,4 +264,6 @@ if __name__ == "__main__":
     mode, target = sys.argv[1], Path(sys.argv[2])
     target.mkdir(parents=True, exist_ok=True)
     data = json.loads((ROOT / "recipes.json").read_text(encoding="utf-8"))
-    stills(target, data) if mode == "stills" else film(target, data, sys.argv[3])
+    # A list of frame numbers after the id renders just those, to check the staging quickly.
+    only = {int(n) for n in sys.argv[4:]} or None
+    stills(target, data) if mode == "stills" else film(target, data, sys.argv[3], only)

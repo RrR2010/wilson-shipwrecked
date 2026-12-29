@@ -496,20 +496,14 @@ def touches(a: tuple[BVHTree, list[Vector]], b: tuple[BVHTree, list[Vector]]) ->
     return any(one[0].find_nearest(p, TOUCH)[0] is not None for one, other in ((a, b), (b, a)) for p in other[1])
 
 
-def approach(step: Step, placed: list[tuple[BVHTree, list[Vector]]]) -> Vector:
-    """Ground point where Wilson stops: behind or beside the part, clear of what already stands."""
-    low, high = bounds(step.points())
-    centre = Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, 0))
-    # Prefer the back of the site (-Y), so that in the game's view he does not hide what already stands.
-    out = Vector((centre.x, -abs(centre.y) - 0.45, 0)).normalized()
-    boxes = [bounds(v) for _, v in placed]
-    reach = 0.55
-    while reach < 2.0:
-        p = centre + out * reach
-        if not any(h.z > 0.12 and l.x - 0.25 < p.x < h.x + 0.25 and l.y - 0.25 < p.y < h.y + 0.25 for l, h in boxes):
-            break
-        reach += 0.1
-    return centre + out * reach
+def approach(step: Step, low: Vector, high: Vector) -> Vector:
+    """Ground point where Wilson stops: just outside the finished footprint, on the closest side that keeps the
+    front (+Y, the viewer) clear: behind it, or to a side."""
+    l, h = bounds(step.points())
+    x, y = (l.x + h.x) / 2, (l.y + h.y) / 2
+    sides = [(Vector((x, low.y - 0.3, 0)), y - low.y), (Vector((high.x + 0.3, y, 0)), high.x - x),
+             (Vector((low.x - 0.3, y, 0)), x - low.x + 0.4)]
+    return min(sides, key=lambda s: s[1])[0]
 
 
 def main() -> None:
@@ -528,16 +522,18 @@ def main() -> None:
         placed: list[tuple[BVHTree, list[Vector]]] = []
         nodes = [Node("body", body)]
         rows: list[dict] = []
+        # Footprint of the finished construction (seats and other loose things aside).
+        low, high = bounds([p for s in steps if s.role != "SEAT" for p in s.points()])
         count: dict[str, int] = {}
         for i, step in enumerate(steps, 1):
             here = tree_of(step)
             needs = [j + 1 for j, other in enumerate(placed) if touches(here, other)]
-            low, high = bounds(here[1])
-            grounded = low.z <= TOUCH
+            lowest = bounds(here[1])[0].z
+            grounded = lowest <= TOUCH
             if not (grounded or needs):
-                problems.append(f"{key} step {i} ({step.part}) floats at z={low.z:.2f}")
+                problems.append(f"{key} step {i} ({step.part}) floats at z={lowest:.2f}")
             count[step.role] = count.get(step.role, 0) + 1
-            socket, stand = f"SOCKET_{step.role}_{count[step.role]:02d}", approach(step, placed)
+            socket, stand = f"SOCKET_{step.role}_{count[step.role]:02d}", approach(step, low, high)
             nodes += [empty(socket, *step.pos, step.rot), empty(f"ANCHOR_APPROACH_{i:02d}", *stand)]
             row = {"step": i, "part": step.part, "socket": socket, "approach": f"ANCHOR_APPROACH_{i:02d}",
                    "needs": needs, "label": step.label}
