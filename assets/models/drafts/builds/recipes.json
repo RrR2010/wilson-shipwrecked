@@ -1,0 +1,873 @@
+{
+ "drying_rack": {
+  "title": "Varal de secagem",
+  "site": "site_drying_rack",
+  "work": "food_rack",
+  "steps": [
+   {
+    "step": 1,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_01",
+    "approach": "ANCHOR_APPROACH_01",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.6
+   },
+   {
+    "step": 2,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_02",
+    "approach": "ANCHOR_APPROACH_02",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.6
+   },
+   {
+    "step": 3,
+    "part": "post_wood",
+    "socket": "SOCKET_SUPPORT_01",
+    "approach": "ANCHOR_APPROACH_03",
+    "needs": [
+     1
+    ],
+    "label": "Fincar a forquilha",
+    "slot": "rack_leg_a"
+   },
+   {
+    "step": 4,
+    "part": "post_wood",
+    "socket": "SOCKET_SUPPORT_02",
+    "approach": "ANCHOR_APPROACH_04",
+    "needs": [
+     2
+    ],
+    "label": "Fincar a forquilha",
+    "slot": "rack_leg_b"
+   },
+   {
+    "step": 5,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_03",
+    "approach": "ANCHOR_APPROACH_05",
+    "needs": [
+     3,
+     4
+    ],
+    "label": "Travar com um graveto longo"
+   },
+   {
+    "step": 6,
+    "part": "vine_line_a",
+    "socket": "SOCKET_BINDING_01",
+    "approach": "ANCHOR_APPROACH_06",
+    "needs": [
+     3,
+     4
+    ],
+    "label": "Esticar o cipó",
+    "slot": "rack_line"
+   },
+   {
+    "step": 7,
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_02",
+    "approach": "ANCHOR_APPROACH_07",
+    "needs": [
+     3,
+     5
+    ],
+    "label": "Amarrar a trava"
+   },
+   {
+    "step": 8,
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_03",
+    "approach": "ANCHOR_APPROACH_08",
+    "needs": [
+     4,
+     5
+    ],
+    "label": "Amarrar a trava"
+   },
+   {
+    "step": 9,
+    "part": "fish_food_small_medium",
+    "socket": "SOCKET_FOOD_01",
+    "approach": "ANCHOR_APPROACH_09",
+    "needs": [
+     6
+    ],
+    "label": "Pendurar um peixe",
+    "with": [
+     {
+      "part": "cord_tie_a",
+      "socket": "SOCKET_FOOD_01_1"
+     }
+    ]
+   },
+   {
+    "step": 10,
+    "part": "fish_food_small_medium",
+    "socket": "SOCKET_FOOD_02",
+    "approach": "ANCHOR_APPROACH_10",
+    "needs": [
+     6
+    ],
+    "label": "Pendurar um peixe",
+    "with": [
+     {
+      "part": "cord_tie_a",
+      "socket": "SOCKET_FOOD_02_1"
+     }
+    ]
+   },
+   {
+    "step": 11,
+    "part": "fish_food_small_medium",
+    "socket": "SOCKET_FOOD_03",
+    "approach": "ANCHOR_APPROACH_11",
+    "needs": [
+     6
+    ],
+    "label": "Pendurar um peixe",
+    "with": [
+     {
+      "part": "cord_tie_a",
+      "socket": "SOCKET_FOOD_03_1"
+     }
+    ]
+   }
+  ]
+ },
+ "campfire": {
+  "title": "Fogueira com espeto",
+  "site": "site_campfire",
+  "work": "",
+  "steps": [
+   {
+    "step": 1,
+    "part": "round_stone_b",
+    "socket": "SOCKET_BASE_01",
+    "approach": "ANCHOR_APPROACH_01",
+    "needs": [],
+    "label": "Colocar uma pedra do círculo",
+    "scale": 0.68
+   },
+   {
+    "step": 2,
+    "part": "round_stone_a",
+    "socket": "SOCKET_BASE_02",
+    "approach": "ANCHOR_APPROACH_02",
+    "needs": [],
+    "label": "Colocar uma pedra do círculo",
+    "scale": 0.85
+   },
+   {
+    "step": 3,
+    "part": "round_stone_b",
+    "socket": "SOCKET_BASE_03",
+    "approach": "ANCHOR_APPROACH_03",
+    "needs": [],
+    "label": "Colocar uma pedra do círculo",
+    "scale": 0.68
+   },
+   {
+    "step": 4,
+    "part": "round_stone_a",
+    "socket": "SOCKET_BASE_04",
+    "approach": "ANCHOR_APPROACH_04",
+    "needs": [],
+    "label": "Colocar uma pedra do círculo",
+    "scale": 0.85
+   },
+   {
+    "step": 5,
+    "part": "round_stone_b",
+    "socket": "SOCKET_BASE_05",
+    "approach": "ANCHOR_APPROACH_05",
+    "needs": [],
+    "label": "Colocar uma pedra do círculo",
+    "scale": 0.68
+   },
+   {
+    "step": 6,
+    "part": "round_stone_a",
+    "socket": "SOCKET_BASE_06",
+    "approach": "ANCHOR_APPROACH_06",
+    "needs": [],
+    "label": "Colocar uma pedra do círculo",
+    "scale": 0.85
+   },
+   {
+    "step": 7,
+    "part": "round_stone_b",
+    "socket": "SOCKET_BASE_07",
+    "approach": "ANCHOR_APPROACH_07",
+    "needs": [],
+    "label": "Colocar uma pedra do círculo",
+    "scale": 0.68
+   },
+   {
+    "step": 8,
+    "part": "round_stone_a",
+    "socket": "SOCKET_BASE_08",
+    "approach": "ANCHOR_APPROACH_08",
+    "needs": [],
+    "label": "Colocar uma pedra do círculo",
+    "scale": 0.85
+   },
+   {
+    "step": 9,
+    "part": "coir_tuft",
+    "socket": "SOCKET_FUEL_01",
+    "approach": "ANCHOR_APPROACH_09",
+    "needs": [],
+    "label": "Pôr a isca de fibra"
+   },
+   {
+    "step": 10,
+    "part": "stick_short_a",
+    "socket": "SOCKET_FUEL_02",
+    "approach": "ANCHOR_APPROACH_10",
+    "needs": [
+     1,
+     9
+    ],
+    "label": "Armar a lenha em cone"
+   },
+   {
+    "step": 11,
+    "part": "stick_short_a",
+    "socket": "SOCKET_FUEL_03",
+    "approach": "ANCHOR_APPROACH_11",
+    "needs": [
+     3,
+     9,
+     10
+    ],
+    "label": "Armar a lenha em cone"
+   },
+   {
+    "step": 12,
+    "part": "stick_short_a",
+    "socket": "SOCKET_FUEL_04",
+    "approach": "ANCHOR_APPROACH_12",
+    "needs": [
+     5,
+     9,
+     10,
+     11
+    ],
+    "label": "Armar a lenha em cone"
+   },
+   {
+    "step": 13,
+    "part": "stick_short_a",
+    "socket": "SOCKET_FUEL_05",
+    "approach": "ANCHOR_APPROACH_13",
+    "needs": [
+     7,
+     9,
+     10,
+     11,
+     12
+    ],
+    "label": "Armar a lenha em cone"
+   },
+   {
+    "step": 14,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_09",
+    "approach": "ANCHOR_APPROACH_14",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.1
+   },
+   {
+    "step": 15,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_10",
+    "approach": "ANCHOR_APPROACH_15",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.1
+   },
+   {
+    "step": 16,
+    "part": "stick_fork_a",
+    "socket": "SOCKET_SUPPORT_01",
+    "approach": "ANCHOR_APPROACH_16",
+    "needs": [
+     14
+    ],
+    "label": "Fincar a forquilha"
+   },
+   {
+    "step": 17,
+    "part": "stick_fork_a",
+    "socket": "SOCKET_SUPPORT_02",
+    "approach": "ANCHOR_APPROACH_17",
+    "needs": [
+     15
+    ],
+    "label": "Fincar a forquilha"
+   },
+   {
+    "step": 18,
+    "part": "stick_a",
+    "socket": "SOCKET_SUPPORT_03",
+    "approach": "ANCHOR_APPROACH_18",
+    "needs": [
+     16,
+     17
+    ],
+    "label": "Apoiar o espeto"
+   },
+   {
+    "step": 19,
+    "part": "fish_food_small_medium",
+    "socket": "SOCKET_FOOD_01",
+    "approach": "ANCHOR_APPROACH_19",
+    "needs": [
+     18
+    ],
+    "label": "Espetar um peixe"
+   },
+   {
+    "step": 20,
+    "part": "fish_food_small_medium",
+    "socket": "SOCKET_FOOD_02",
+    "approach": "ANCHOR_APPROACH_20",
+    "needs": [
+     18
+    ],
+    "label": "Espetar um peixe"
+   },
+   {
+    "step": 21,
+    "part": "chopping_block",
+    "socket": "SOCKET_SEAT_01",
+    "approach": "ANCHOR_APPROACH_21",
+    "needs": [],
+    "label": "Trazer um toco para sentar"
+   }
+  ]
+ },
+ "rain_catch": {
+  "title": "Coletor de chuva",
+  "site": "site_rain_catch",
+  "work": "rain_catch",
+  "steps": [
+   {
+    "step": 1,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_01",
+    "approach": "ANCHOR_APPROACH_01",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.4
+   },
+   {
+    "step": 2,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_02",
+    "approach": "ANCHOR_APPROACH_02",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.4
+   },
+   {
+    "step": 3,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_03",
+    "approach": "ANCHOR_APPROACH_03",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.4
+   },
+   {
+    "step": 4,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_04",
+    "approach": "ANCHOR_APPROACH_04",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.4
+   },
+   {
+    "step": 5,
+    "part": "post_wood",
+    "socket": "SOCKET_SUPPORT_01",
+    "approach": "ANCHOR_APPROACH_05",
+    "needs": [
+     1
+    ],
+    "label": "Fincar o poste alto (atrás)",
+    "slot": "collector_post"
+   },
+   {
+    "step": 6,
+    "part": "post_wood",
+    "socket": "SOCKET_SUPPORT_02",
+    "approach": "ANCHOR_APPROACH_06",
+    "needs": [
+     2
+    ],
+    "label": "Fincar o poste alto (atrás)"
+   },
+   {
+    "step": 7,
+    "part": "stick_fork_a",
+    "socket": "SOCKET_SUPPORT_03",
+    "approach": "ANCHOR_APPROACH_07",
+    "needs": [
+     3
+    ],
+    "label": "Fincar o poste baixo (frente)"
+   },
+   {
+    "step": 8,
+    "part": "stick_fork_a",
+    "socket": "SOCKET_SUPPORT_04",
+    "approach": "ANCHOR_APPROACH_08",
+    "needs": [
+     4
+    ],
+    "label": "Fincar o poste baixo (frente)"
+   },
+   {
+    "step": 9,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_05",
+    "approach": "ANCHOR_APPROACH_09",
+    "needs": [
+     5,
+     7
+    ],
+    "label": "Apoiar uma vara lateral"
+   },
+   {
+    "step": 10,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_06",
+    "approach": "ANCHOR_APPROACH_10",
+    "needs": [
+     6,
+     8
+    ],
+    "label": "Apoiar uma vara lateral"
+   },
+   {
+    "step": 11,
+    "part": "cloth_funnel_a",
+    "socket": "SOCKET_COVER_01",
+    "approach": "ANCHOR_APPROACH_11",
+    "needs": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "label": "Estender o pano em funil",
+    "slot": "collector_funnel"
+   },
+   {
+    "step": 12,
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_01",
+    "approach": "ANCHOR_APPROACH_12",
+    "needs": [
+     5,
+     9,
+     11
+    ],
+    "label": "Amarrar um canto",
+    "scale": 0.95
+   },
+   {
+    "step": 13,
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_02",
+    "approach": "ANCHOR_APPROACH_13",
+    "needs": [
+     6,
+     10,
+     11
+    ],
+    "label": "Amarrar um canto",
+    "scale": 0.95
+   },
+   {
+    "step": 14,
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_03",
+    "approach": "ANCHOR_APPROACH_14",
+    "needs": [
+     7,
+     9
+    ],
+    "label": "Amarrar um canto",
+    "scale": 0.55
+   },
+   {
+    "step": 15,
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_04",
+    "approach": "ANCHOR_APPROACH_15",
+    "needs": [
+     8,
+     10
+    ],
+    "label": "Amarrar um canto",
+    "scale": 0.55
+   },
+   {
+    "step": 16,
+    "part": "clay_pot",
+    "socket": "SOCKET_VESSEL_01",
+    "approach": "ANCHOR_APPROACH_16",
+    "needs": [],
+    "label": "Pôr o pote embaixo da goteira",
+    "slot": "collector_vessel"
+   }
+  ]
+ },
+ "hut": {
+  "title": "Cabana de palha",
+  "site": "site_hut",
+  "work": "rain_shelter",
+  "steps": [
+   {
+    "step": 1,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_01",
+    "approach": "ANCHOR_APPROACH_01",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.7
+   },
+   {
+    "step": 2,
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_02",
+    "approach": "ANCHOR_APPROACH_02",
+    "needs": [],
+    "label": "Abrir o buraco",
+    "scale": 1.7
+   },
+   {
+    "step": 3,
+    "part": "post_wood",
+    "socket": "SOCKET_SUPPORT_01",
+    "approach": "ANCHOR_APPROACH_03",
+    "needs": [
+     1
+    ],
+    "label": "Fincar o esteio",
+    "slot": "shelter_post_a"
+   },
+   {
+    "step": 4,
+    "part": "post_wood",
+    "socket": "SOCKET_SUPPORT_02",
+    "approach": "ANCHOR_APPROACH_04",
+    "needs": [
+     2
+    ],
+    "label": "Fincar o esteio",
+    "slot": "shelter_post_b"
+   },
+   {
+    "step": 5,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_03",
+    "approach": "ANCHOR_APPROACH_05",
+    "needs": [
+     3,
+     4
+    ],
+    "label": "Apoiar a cumeeira nas forquilhas"
+   },
+   {
+    "step": 6,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_04",
+    "approach": "ANCHOR_APPROACH_06",
+    "needs": [
+     5
+    ],
+    "label": "Deitar um caibro"
+   },
+   {
+    "step": 7,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_05",
+    "approach": "ANCHOR_APPROACH_07",
+    "needs": [
+     5
+    ],
+    "label": "Deitar um caibro"
+   },
+   {
+    "step": 8,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_06",
+    "approach": "ANCHOR_APPROACH_08",
+    "needs": [
+     3,
+     5
+    ],
+    "label": "Deitar um caibro"
+   },
+   {
+    "step": 9,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_07",
+    "approach": "ANCHOR_APPROACH_09",
+    "needs": [
+     4,
+     5,
+     6
+    ],
+    "label": "Deitar um caibro"
+   },
+   {
+    "step": 10,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_08",
+    "approach": "ANCHOR_APPROACH_10",
+    "needs": [
+     5,
+     7
+    ],
+    "label": "Deitar um caibro"
+   },
+   {
+    "step": 11,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_09",
+    "approach": "ANCHOR_APPROACH_11",
+    "needs": [
+     5,
+     8
+    ],
+    "label": "Deitar um caibro"
+   },
+   {
+    "step": 12,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_10",
+    "approach": "ANCHOR_APPROACH_12",
+    "needs": [
+     6,
+     7,
+     8
+    ],
+    "label": "Atravessar uma ripa"
+   },
+   {
+    "step": 13,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_11",
+    "approach": "ANCHOR_APPROACH_13",
+    "needs": [
+     6,
+     7
+    ],
+    "label": "Atravessar uma ripa"
+   },
+   {
+    "step": 14,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_12",
+    "approach": "ANCHOR_APPROACH_14",
+    "needs": [
+     9,
+     10,
+     11
+    ],
+    "label": "Atravessar uma ripa"
+   },
+   {
+    "step": 15,
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_13",
+    "approach": "ANCHOR_APPROACH_15",
+    "needs": [
+     9,
+     10,
+     11
+    ],
+    "label": "Atravessar uma ripa"
+   },
+   {
+    "step": 16,
+    "part": "thatch_panel_a",
+    "socket": "SOCKET_COVER_01",
+    "approach": "ANCHOR_APPROACH_16",
+    "needs": [
+     12
+    ],
+    "label": "Cobrir com palha (de baixo para cima)",
+    "slot": "shelter_roof"
+   },
+   {
+    "step": 17,
+    "part": "thatch_panel_b",
+    "socket": "SOCKET_COVER_02",
+    "approach": "ANCHOR_APPROACH_17",
+    "needs": [
+     12,
+     16
+    ],
+    "label": "Cobrir com palha (de baixo para cima)"
+   },
+   {
+    "step": 18,
+    "part": "thatch_panel_a",
+    "socket": "SOCKET_COVER_03",
+    "approach": "ANCHOR_APPROACH_18",
+    "needs": [
+     14
+    ],
+    "label": "Cobrir com palha (de baixo para cima)"
+   },
+   {
+    "step": 19,
+    "part": "thatch_panel_b",
+    "socket": "SOCKET_COVER_04",
+    "approach": "ANCHOR_APPROACH_19",
+    "needs": [
+     14,
+     18
+    ],
+    "label": "Cobrir com palha (de baixo para cima)"
+   },
+   {
+    "step": 20,
+    "part": "thatch_panel_b",
+    "socket": "SOCKET_COVER_05",
+    "approach": "ANCHOR_APPROACH_20",
+    "needs": [
+     13,
+     16,
+     17
+    ],
+    "label": "Cobrir com palha (de baixo para cima)"
+   },
+   {
+    "step": 21,
+    "part": "thatch_panel_a",
+    "socket": "SOCKET_COVER_06",
+    "approach": "ANCHOR_APPROACH_21",
+    "needs": [
+     16,
+     17,
+     20
+    ],
+    "label": "Cobrir com palha (de baixo para cima)"
+   },
+   {
+    "step": 22,
+    "part": "thatch_panel_b",
+    "socket": "SOCKET_COVER_07",
+    "approach": "ANCHOR_APPROACH_22",
+    "needs": [
+     15,
+     18,
+     19
+    ],
+    "label": "Cobrir com palha (de baixo para cima)"
+   },
+   {
+    "step": 23,
+    "part": "thatch_panel_a",
+    "socket": "SOCKET_COVER_08",
+    "approach": "ANCHOR_APPROACH_23",
+    "needs": [
+     15,
+     18,
+     19,
+     22
+    ],
+    "label": "Cobrir com palha (de baixo para cima)"
+   },
+   {
+    "step": 24,
+    "part": "palm_frond_a",
+    "socket": "SOCKET_COVER_09",
+    "approach": "ANCHOR_APPROACH_24",
+    "needs": [
+     20
+    ],
+    "label": "Fechar a cumeeira com folhas"
+   },
+   {
+    "step": 25,
+    "part": "palm_frond_a",
+    "socket": "SOCKET_COVER_10",
+    "approach": "ANCHOR_APPROACH_25",
+    "needs": [
+     21,
+     24
+    ],
+    "label": "Fechar a cumeeira com folhas"
+   },
+   {
+    "step": 26,
+    "part": "palm_frond_a",
+    "socket": "SOCKET_COVER_11",
+    "approach": "ANCHOR_APPROACH_26",
+    "needs": [
+     22
+    ],
+    "label": "Fechar a cumeeira com folhas"
+   },
+   {
+    "step": 27,
+    "part": "palm_frond_a",
+    "socket": "SOCKET_COVER_12",
+    "approach": "ANCHOR_APPROACH_27",
+    "needs": [
+     23,
+     26
+    ],
+    "label": "Fechar a cumeeira com folhas"
+   },
+   {
+    "step": 28,
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_01",
+    "approach": "ANCHOR_APPROACH_28",
+    "needs": [
+     3,
+     8
+    ],
+    "label": "Amarrar o esteio",
+    "slot": "shelter_tie"
+   },
+   {
+    "step": 29,
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_02",
+    "approach": "ANCHOR_APPROACH_29",
+    "needs": [
+     4,
+     9
+    ],
+    "label": "Amarrar o esteio"
+   },
+   {
+    "step": 30,
+    "part": "sleeping_mat",
+    "socket": "SOCKET_SURFACE_01",
+    "approach": "ANCHOR_APPROACH_30",
+    "needs": [],
+    "label": "Estender a esteira",
+    "scale": 0.72
+   }
+  ]
+ }
+}

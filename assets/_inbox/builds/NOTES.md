@@ -4,7 +4,9 @@ Four test constructions where the thing does not morph between stages: separate 
 its own socket, in an order where every part already rests on something. Wilson carries the part and places it.
 Presentation and assets only: nothing in `src/` or `content/` changed.
 
-Blender 5.2.1 LTS through the `bpy` module (Python). The Godot import of these files was NOT run locally.
+Blender 5.2.1 LTS through the `bpy` module (Python). Runtime copies of the GLBs and of `recipes.json` are in
+`assets/models/drafts/builds/` (Godot ignores `assets/_inbox`). `.import` files are not committed: Godot writes them
+on the first open.
 
 | Id (recipes.json) | Name | Parts placed | Game work it could dress |
 |---|---|---|---|
@@ -45,7 +47,7 @@ slot, or more slots) is a design decision that was left open.
   placed before its support.
 - The new parts are closed shells with outward normals.
 - Not checked: interpenetration depth between parts, Wilson's walking path between parts, reach height of each
-  placement, and the Godot import.
+  placement, and how it looks in the Godot renderer.
 
 ## Run
 

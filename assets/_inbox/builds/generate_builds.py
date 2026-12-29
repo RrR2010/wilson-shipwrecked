@@ -19,6 +19,7 @@ Example: rebuild parts, marks and recipes.json
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from dataclasses import dataclass, field
 from math import atan2, cos, pi, radians, sin
@@ -554,6 +555,11 @@ def main() -> None:
         recipes[key] = {"title": title, "site": site, "work": work, "steps": rows}
         print(f"{key}: {len(rows)} steps, {sum(not r['needs'] for r in rows)} rest on the ground alone")
     (ROOT / "recipes.json").write_text(json.dumps(recipes, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # Runtime copies: assets/_inbox is hidden from Godot, the engine only imports what is under assets/models.
+    runtime = ASSETS / "models" / "drafts" / "builds"
+    runtime.mkdir(parents=True, exist_ok=True)
+    for path in (*sorted((ROOT / "glb").glob("*.glb")), ROOT / "recipes.json"):
+        shutil.copy2(path, runtime / path.name)
     print("PROBLEMS:", *problems or ["none"], sep="\n  ")
 
 
