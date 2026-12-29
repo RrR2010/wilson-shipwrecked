@@ -1,0 +1,181 @@
+{
+ "turtle": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 2.0,
+   "loop": true,
+   "steps": {
+    "at": [
+     0.25,
+     0.75
+    ],
+    "db": -9,
+    "pitch": 0.75
+   }
+  },
+  "startle": {
+   "seconds": 3.0,
+   "loop": false,
+   "sound": "critter_turtle_hiss",
+   "sound_at": 0.05
+  },
+  "happy": {
+   "seconds": 2.5,
+   "loop": false
+  }
+ },
+ "hermit": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true,
+   "steps": {
+    "at": [
+     0.25,
+     0.75
+    ],
+    "db": -14,
+    "pitch": 1.7
+   }
+  },
+  "startle": {
+   "seconds": 3.0,
+   "loop": false,
+   "sound": "critter_hermit_knock",
+   "sound_at": 0.05
+  },
+  "wave": {
+   "seconds": 2.0,
+   "loop": false,
+   "sound": "crab_snip",
+   "sound_at": 0.25
+  }
+ },
+ "monkey": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true,
+   "sound": "critter_monkey_calm",
+   "sound_at": 2.0
+  },
+  "walk": {
+   "seconds": 0.8,
+   "loop": true,
+   "steps": {
+    "at": [
+     0.5
+    ],
+    "db": -8,
+    "pitch": 1.2
+   }
+  },
+  "steal": {
+   "seconds": 3.0,
+   "loop": false,
+   "sound": "critter_monkey_happy",
+   "sound_at": 0.75
+  },
+  "laugh": {
+   "seconds": 2.5,
+   "loop": false,
+   "sound": "critter_monkey_happy",
+   "sound_at": 0.2
+  }
+ },
+ "boar": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true,
+   "sound": "critter_boar_calm",
+   "sound_at": 1.0
+  },
+  "walk": {
+   "seconds": 0.8,
+   "loop": true,
+   "steps": {
+    "at": [
+     0.25,
+     0.75
+    ],
+    "db": -5,
+    "pitch": 0.85
+   }
+  },
+  "grumpy": {
+   "seconds": 3.0,
+   "loop": false,
+   "sound": "critter_boar_angry",
+   "sound_at": 0.3
+  },
+  "startle": {
+   "seconds": 2.0,
+   "loop": false,
+   "sound": "critter_boar_scared",
+   "sound_at": 0.1
+  }
+ },
+ "snake": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "move": {
+   "seconds": 1.6,
+   "loop": true,
+   "sound": "critter_snake_slither",
+   "sound_at": 0.0
+  },
+  "startle": {
+   "seconds": 2.5,
+   "loop": false,
+   "sound": "critter_snake_hiss",
+   "sound_at": 0.08
+  },
+  "curious": {
+   "seconds": 3.0,
+   "loop": false,
+   "sound": "critter_snake_hiss_soft",
+   "sound_at": 0.45
+  }
+ },
+ "puffer": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "swim": {
+   "seconds": 1.2,
+   "loop": true
+  },
+  "puff": {
+   "seconds": 3.5,
+   "loop": false,
+   "sound": "critter_puffer_gulp",
+   "sound_at": 0.4
+  },
+  "happy": {
+   "seconds": 2.0,
+   "loop": false
+  }
+ },
+ "_moods": {
+  "monkey": {
+   "calm": "critter_monkey_calm",
+   "happy": "critter_monkey_happy",
+   "angry": "critter_monkey_angry",
+   "scared": "critter_monkey_scared"
+  },
+  "boar": {
+   "calm": "critter_boar_calm",
+   "content": "critter_boar_content",
+   "angry": "critter_boar_angry",
+   "scared": "critter_boar_scared"
+  }
+ }
+}
