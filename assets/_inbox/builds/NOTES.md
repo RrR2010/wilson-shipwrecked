@@ -13,7 +13,7 @@ on the first open.
 | drying_rack | Varal de secagem | 11 | `food_rack` |
 | campfire | Fogueira com espeto | 21 | none yet |
 | rain_catch | Coletor de chuva | 16 | `rain_catch` |
-| hut | Cabana de palha (A frame) | 30 | `rain_shelter` |
+| hut | Cabana de palha (A frame, 2.9 x 2.5 m, 1.7 m high) | 30 | `rain_shelter` |
 
 ## How the engine can use them
 
@@ -41,6 +41,16 @@ slot, or more slots) is a design decision that was left open.
 
 `cloth_funnel_a` is shaped for the four posts of the rain catcher; it is not a general cloth.
 
+## Going into the hut (`wilson_enter.py`)
+
+He walks to the door, turns, crouches, backs in, sits, lies down and sleeps. Three clips are new and live only in that
+script: `crouch_down`, `crouch_walk` (played backwards) and `crouch_sit`. The game's Wilson does not have them.
+
+- Checked: on every film frame (12 per second) his skinned mesh crosses no part of the finished hut; the mat and the
+  mounds are what he stands and lies on, and are left out.
+- Not checked: foot sliding of the new crouched walk, the joins between clips in Godot, and his eyelids while asleep
+  (the preview keeps the face as it is).
+
 ## Checks (run by `generate_builds.py`)
 
 - Every step's part touches the ground or a part placed before it (within 2.5 cm): nothing floats and nothing is
@@ -54,3 +64,5 @@ slot, or more slots) is a design decision that was left open.
     python generate_builds.py            # parts, marks, recipes.json
     python render_builds.py film OUT ID  # frames of Wilson building one construction
     python render_builds.py stills OUT   # one picture per step
+    python wilson_enter.py check         # does he get into the hut without crossing it
+    python wilson_enter.py film OUT      # frames of the way in

@@ -28,10 +28,10 @@ from mathutils import Matrix, Vector  # noqa: E402
 
 FPS: int = 12
 SIZE: tuple[int, int] = (480, 576)
-# Construction -> (camera distance, height looked at, pile of parts, where Wilson ends to admire the work).
-VIEWS: dict[str, tuple[float, float, tuple[float, float], tuple[float, float]]] = {
+# Construction -> (camera distance, height looked at, pile of parts, where Wilson ends[, azimuth, tilt]).
+VIEWS: dict[str, tuple] = {
     "drying_rack": (5.3, 0.75, (-1.9, -0.7), (1.15, 0.35)), "campfire": (6.3, 0.45, (-1.8, -0.5), (1.2, 0.6)),
-    "rain_catch": (6.2, 0.75, (-2.0, -0.7), (1.3, 0.7)), "hut": (7.4, 0.7, (-2.2, -0.8), (1.65, 0.25))}
+    "rain_catch": (6.2, 0.75, (-2.0, -0.7), (1.3, 0.7)), "hut": (9.4, 0.8, (-2.7, -1.0), (2.2, 0.5))}
 SKIP = ("ANCHOR_", "SOCKET_")
 
 
@@ -98,7 +98,8 @@ def stage(key: str) -> bpy.types.Object:
     s.camera = cam
     cam.data.lens = 55
     # The front of a construction is +Y: look from there, a bit to the side and from above.
-    azimuth, tilt = radians(24), radians(28)
+    # A view may carry its own angles (degrees); looking into a doorway needs a lower, more frontal camera.
+    azimuth, tilt = (radians(v) for v in (VIEWS[key][4:] or (24, 28)))
     target = Vector((0, 0, height))
     cam.location = target + Vector((-dist * cos(tilt) * sin(azimuth), dist * cos(tilt) * cos(azimuth),
                                     dist * sin(tilt)))

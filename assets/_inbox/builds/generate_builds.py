@@ -330,48 +330,59 @@ def lay(part: str, centre: Vector, along: Vector, up: Vector, **kw: object) -> S
     rot = Matrix((ex, ey, ez)).transposed()
     low, high = bounds(mesh_of(part)[0])
     mid = Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, low.z))
-    return Step(part, centre - rot @ mid, rot, **kw)
+    return Step(part, centre - rot @ (mid * float(kw.get("scale", 1.0))), rot, **kw)
+
+
+# Hut: half width at the ground, height where the rafters cross, half length. Sized for Wilson (1.8 m) to crouch in
+# and lie down (1.8 x 0.9 m) with room to spare.
+HUT_W, HUT_H, HUT_L = 1.45, 1.70, 1.25
 
 
 def hut() -> list[Step]:
-    """A frame hut: two forked posts, a ridge pole, rafters, battens, thatch from the ground up and a bed."""
-    half, ridge = 0.8, 1.40
-    spots = [(0.0, half), (0.0, -half)]
-    steps = mounds(spots, 1.7)
-    # Turned 90 degrees the fork prongs spread in X, so they hold a ridge pole that runs along Y.
-    steps += [upright("post_wood", x, y, -0.11, 90, role="SUPPORT", label="Fincar o esteio", slot=s)
-              for (x, y), s in zip(spots, ("shelter_post_a", "shelter_post_b"))]
-    steps.append(span("stick_long_a", Vector((0, -1.05, ridge - 0.02)), Vector((0, 1.05, ridge - 0.02)), role="SUPPORT",
-                      label="Apoiar a cumeeira nas forquilhas"))
+    """A frame hut with a clear doorway: crossed rafter pairs carry the ridge, then rafters, battens, thatch, bed."""
+    ends = (HUT_L - 0.06, -(HUT_L - 0.06))
     slopes = []
     for side in (-1, 1):
-        foot, head = Vector((side * 1.05, 0, 0.0)), Vector((0, 0, ridge + 0.02))
-        up = (head - foot).normalized()
-        normal = Vector((side * up.z, 0, abs(up.x))).normalized()
-        slopes.append((side, foot, up, normal))
-    for side, foot, up, normal in slopes:
-        # Each pair of rafters is a little offset in Y so they cross at the top instead of colliding.
-        steps += [span("stick_long_a", foot + Y * (y + 0.035 * side) + Z * 0.02, foot + Y * (y + 0.035 * side) + up * 2.04,
-                       role="SUPPORT", label="Deitar um caibro") for y in (-0.92, 0.0, 0.92)]
-    for side, foot, up, normal in slopes:
-        steps += [span("stick_long_a", foot + up * s + normal * 0.07 - Y, foot + up * s + normal * 0.07 + Y,
-                       role="SUPPORT", label="Atravessar uma ripa") for s in (0.45, 1.2)]
-    # Thatch from the bottom row up, each row overlapping the one below, like real roofing.
+        foot, apex = Vector((side * HUT_W, 0, 0.02)), Vector((0, 0, HUT_H))
+        up = (apex - foot).normalized()
+        slopes.append((side, foot, up, Vector((side * up.z, 0, abs(up.x))).normalized(), (apex - foot).length + 0.24))
+    steps = mounds([(side * HUT_W, y) for y in ends for side in (-1, 1)], 1.2, "Abrir o apoio no chão")
+
+    def rafter(y: float, slope: tuple, **kw: object) -> Step:
+        """One rafter; the two of a pair are a little apart in Y so they cross instead of colliding."""
+        side, foot, up, _, length = slope
+        at_y = foot + Y * (y + 0.048 * side)
+        return span("stick_long_a", at_y, at_y + up * length, role="SUPPORT", scale=length / 2.1, **kw)
+
+    slots = iter(("shelter_post_a", "shelter_post_b", "", ""))
+    for y, where in zip(ends, ("da frente", "de trás")):
+        steps += [rafter(y, slope, label=f"Armar a tesoura {where}", slot=next(slots)) for slope in slopes]
+    # The cord wraps each crossing: its ring lies in the XZ plane.
+    across = Matrix.Rotation(radians(90), 3, "X")
+    steps += [Step("lashing_a", Vector((0, y, HUT_H)), across, "BINDING", "Amarrar o cruzamento", 1.15,
+                   "shelter_tie" if y > 0 else "") for y in ends]
+    reach = HUT_L + 0.2
+    steps.append(span("stick_long_a", Vector((0, -reach, HUT_H + 0.085)), Vector((0, reach, HUT_H + 0.085)),
+                      role="SUPPORT", scale=2 * reach / 2.1, label="Apoiar a cumeeira no cruzamento"))
+    steps += [rafter(0.0, slope, label="Deitar um caibro do meio") for slope in slopes]
+    for side, foot, up, normal, _ in slopes:
+        steps += [span("stick_long_a", foot + up * s + normal * 0.072 - Y * HUT_L, foot + up * s + normal * 0.072 + Y * HUT_L,
+                       role="SUPPORT", scale=2 * HUT_L / 2.1, label="Atravessar uma ripa") for s in (0.55, 1.4)]
+    # Thatch from the bottom row up, each row overlapping the one below, like real roofing. Bigger panels keep the
+    # number of pieces the same as the roof grows.
     first = True
-    for row, s in enumerate((0.40, 1.08)):
-        for side, foot, up, normal in slopes:
-            for col, y in enumerate((-0.5, 0.5)):
-                centre = foot + up * s + normal * (0.105 + 0.028 * row) + Y * y
+    for row, s in enumerate((0.48, 1.28)):
+        for side, foot, up, normal, _ in slopes:
+            for col, y in enumerate((-HUT_L / 2, HUT_L / 2)):
+                centre = foot + up * s + normal * (0.112 + 0.032 * row) + Y * y
                 steps.append(lay("thatch_panel_a" if (row + col) % 2 == 0 else "thatch_panel_b", centre, Y * side, up,
-                                 role="COVER", label="Cobrir com palha (de baixo para cima)",
+                                 role="COVER", scale=HUT_L, label="Cobrir com palha (de baixo para cima)",
                                  slot="shelter_roof" if first else ""))
                 first = False
-    for side, foot, up, normal in slopes:
-        steps += [lay("palm_frond_a", foot + up * 1.55 + normal * 0.19 + Y * y, Y * (1 if y < 0 else -1), up, role="COVER",
-                      label="Fechar a cumeeira com folhas") for y in (-0.5, 0.5)]
-    steps += [at("lashing_a", 0.0, y, ridge - 0.17, role="BINDING", label="Amarrar o esteio",
-                 slot="shelter_tie" if y > 0 else "") for y in (half, -half)]
-    steps.append(at("sleeping_mat", -0.64, 0.0, 0.0, 90, role="SURFACE", scale=0.72, label="Estender a esteira"))
+    for side, foot, up, normal, _ in slopes:
+        steps += [lay("palm_frond_a", foot + up * 1.87 + normal * 0.215 + Y * y, Y * (1 if y < 0 else -1), up, role="COVER",
+                      scale=HUT_L, label="Fechar a cumeeira com folhas") for y in (-HUT_L / 2, HUT_L / 2)]
+    steps.append(at("sleeping_mat", 0.0, -0.18, 0.0, 90, role="SURFACE", label="Estender a esteira"))
     return steps
 
 
@@ -463,7 +474,8 @@ BUILDS: dict[str, tuple] = {
     "rain_catch": (rain_catch, "rain_catch", "Coletor de chuva",
                    lambda: mark("rain", rect(0.82, 0.75), [(-0.62, -0.55), (0.62, -0.55), (-0.62, 0.55), (0.62, 0.55)])),
     "hut": (hut, "rain_shelter", "Cabana de palha",
-            lambda: mark("hut", rect(1.15, 1.05), [(0.0, 0.8), (0.0, -0.8)])),
+            lambda: mark("hut", rect(HUT_W + 0.22, HUT_L + 0.2),
+                         [(x, y) for x in (-HUT_W, HUT_W) for y in (-(HUT_L - 0.06), HUT_L - 0.06)])),
 }
 
 

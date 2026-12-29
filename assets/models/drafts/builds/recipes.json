@@ -545,8 +545,8 @@
     "socket": "SOCKET_BASE_01",
     "approach": "ANCHOR_APPROACH_01",
     "needs": [],
-    "label": "Abrir o buraco",
-    "scale": 1.7
+    "label": "Abrir o apoio no chão",
+    "scale": 1.2
    },
    {
     "step": 2,
@@ -554,310 +554,335 @@
     "socket": "SOCKET_BASE_02",
     "approach": "ANCHOR_APPROACH_02",
     "needs": [],
-    "label": "Abrir o buraco",
-    "scale": 1.7
+    "label": "Abrir o apoio no chão",
+    "scale": 1.2
    },
    {
     "step": 3,
-    "part": "post_wood",
-    "socket": "SOCKET_SUPPORT_01",
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_03",
     "approach": "ANCHOR_APPROACH_03",
-    "needs": [
-     1
-    ],
-    "label": "Fincar o esteio",
-    "slot": "shelter_post_a"
+    "needs": [],
+    "label": "Abrir o apoio no chão",
+    "scale": 1.2
    },
    {
     "step": 4,
-    "part": "post_wood",
-    "socket": "SOCKET_SUPPORT_02",
+    "part": "post_mound_a",
+    "socket": "SOCKET_BASE_04",
     "approach": "ANCHOR_APPROACH_04",
-    "needs": [
-     2
-    ],
-    "label": "Fincar o esteio",
-    "slot": "shelter_post_b"
+    "needs": [],
+    "label": "Abrir o apoio no chão",
+    "scale": 1.2
    },
    {
     "step": 5,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_03",
+    "socket": "SOCKET_SUPPORT_01",
     "approach": "ANCHOR_APPROACH_05",
     "needs": [
-     3,
-     4
+     1
     ],
-    "label": "Apoiar a cumeeira nas forquilhas"
+    "label": "Armar a tesoura da frente",
+    "scale": 1.1710531864369944,
+    "slot": "shelter_post_a"
    },
    {
     "step": 6,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_04",
+    "socket": "SOCKET_SUPPORT_02",
     "approach": "ANCHOR_APPROACH_06",
     "needs": [
+     2,
      5
     ],
-    "label": "Deitar um caibro"
+    "label": "Armar a tesoura da frente",
+    "scale": 1.1710531864369944,
+    "slot": "shelter_post_b"
    },
    {
     "step": 7,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_05",
+    "socket": "SOCKET_SUPPORT_03",
     "approach": "ANCHOR_APPROACH_07",
     "needs": [
-     5
+     3
     ],
-    "label": "Deitar um caibro"
+    "label": "Armar a tesoura de trás",
+    "scale": 1.1710531864369944
    },
    {
     "step": 8,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_06",
+    "socket": "SOCKET_SUPPORT_04",
     "approach": "ANCHOR_APPROACH_08",
     "needs": [
-     3,
-     5
+     4,
+     7
     ],
-    "label": "Deitar um caibro"
+    "label": "Armar a tesoura de trás",
+    "scale": 1.1710531864369944
    },
    {
     "step": 9,
-    "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_07",
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_01",
     "approach": "ANCHOR_APPROACH_09",
     "needs": [
-     4,
      5,
      6
     ],
-    "label": "Deitar um caibro"
+    "label": "Amarrar o cruzamento",
+    "scale": 1.15,
+    "slot": "shelter_tie"
    },
    {
     "step": 10,
-    "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_08",
+    "part": "lashing_a",
+    "socket": "SOCKET_BINDING_02",
     "approach": "ANCHOR_APPROACH_10",
     "needs": [
-     5,
-     7
+     7,
+     8
     ],
-    "label": "Deitar um caibro"
+    "label": "Amarrar o cruzamento",
+    "scale": 1.15
    },
    {
     "step": 11,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_09",
+    "socket": "SOCKET_SUPPORT_05",
     "approach": "ANCHOR_APPROACH_11",
     "needs": [
      5,
-     8
+     6,
+     7,
+     8,
+     9,
+     10
     ],
-    "label": "Deitar um caibro"
+    "label": "Apoiar a cumeeira no cruzamento",
+    "scale": 1.380952380952381
    },
    {
     "step": 12,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_10",
+    "socket": "SOCKET_SUPPORT_06",
     "approach": "ANCHOR_APPROACH_12",
     "needs": [
-     6,
-     7,
-     8
+     11
     ],
-    "label": "Atravessar uma ripa"
+    "label": "Deitar um caibro do meio",
+    "scale": 1.1710531864369944
    },
    {
     "step": 13,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_11",
+    "socket": "SOCKET_SUPPORT_07",
     "approach": "ANCHOR_APPROACH_13",
     "needs": [
-     6,
-     7
+     11,
+     12
     ],
-    "label": "Atravessar uma ripa"
+    "label": "Deitar um caibro do meio",
+    "scale": 1.1710531864369944
    },
    {
     "step": 14,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_12",
+    "socket": "SOCKET_SUPPORT_08",
     "approach": "ANCHOR_APPROACH_14",
     "needs": [
-     9,
-     10,
-     11
+     5,
+     7,
+     12
     ],
-    "label": "Atravessar uma ripa"
+    "label": "Atravessar uma ripa",
+    "scale": 1.1904761904761905
    },
    {
     "step": 15,
     "part": "stick_long_a",
-    "socket": "SOCKET_SUPPORT_13",
+    "socket": "SOCKET_SUPPORT_09",
     "approach": "ANCHOR_APPROACH_15",
     "needs": [
-     9,
-     10,
-     11
+     7,
+     12
     ],
-    "label": "Atravessar uma ripa"
+    "label": "Atravessar uma ripa",
+    "scale": 1.1904761904761905
    },
    {
     "step": 16,
-    "part": "thatch_panel_a",
-    "socket": "SOCKET_COVER_01",
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_10",
     "approach": "ANCHOR_APPROACH_16",
     "needs": [
-     12
+     6,
+     8,
+     13
     ],
-    "label": "Cobrir com palha (de baixo para cima)",
-    "slot": "shelter_roof"
+    "label": "Atravessar uma ripa",
+    "scale": 1.1904761904761905
    },
    {
     "step": 17,
-    "part": "thatch_panel_b",
-    "socket": "SOCKET_COVER_02",
+    "part": "stick_long_a",
+    "socket": "SOCKET_SUPPORT_11",
     "approach": "ANCHOR_APPROACH_17",
     "needs": [
-     12,
-     16
+     6,
+     8,
+     13
     ],
-    "label": "Cobrir com palha (de baixo para cima)"
+    "label": "Atravessar uma ripa",
+    "scale": 1.1904761904761905
    },
    {
     "step": 18,
     "part": "thatch_panel_a",
-    "socket": "SOCKET_COVER_03",
+    "socket": "SOCKET_COVER_01",
     "approach": "ANCHOR_APPROACH_18",
     "needs": [
      14
     ],
-    "label": "Cobrir com palha (de baixo para cima)"
+    "label": "Cobrir com palha (de baixo para cima)",
+    "scale": 1.25,
+    "slot": "shelter_roof"
    },
    {
     "step": 19,
     "part": "thatch_panel_b",
-    "socket": "SOCKET_COVER_04",
+    "socket": "SOCKET_COVER_02",
     "approach": "ANCHOR_APPROACH_19",
     "needs": [
      14,
      18
     ],
-    "label": "Cobrir com palha (de baixo para cima)"
+    "label": "Cobrir com palha (de baixo para cima)",
+    "scale": 1.25
    },
    {
     "step": 20,
-    "part": "thatch_panel_b",
-    "socket": "SOCKET_COVER_05",
+    "part": "thatch_panel_a",
+    "socket": "SOCKET_COVER_03",
     "approach": "ANCHOR_APPROACH_20",
     "needs": [
-     13,
-     16,
-     17
+     16
     ],
-    "label": "Cobrir com palha (de baixo para cima)"
+    "label": "Cobrir com palha (de baixo para cima)",
+    "scale": 1.25
    },
    {
     "step": 21,
-    "part": "thatch_panel_a",
-    "socket": "SOCKET_COVER_06",
+    "part": "thatch_panel_b",
+    "socket": "SOCKET_COVER_04",
     "approach": "ANCHOR_APPROACH_21",
     "needs": [
      16,
-     17,
      20
     ],
-    "label": "Cobrir com palha (de baixo para cima)"
+    "label": "Cobrir com palha (de baixo para cima)",
+    "scale": 1.25
    },
    {
     "step": 22,
     "part": "thatch_panel_b",
-    "socket": "SOCKET_COVER_07",
+    "socket": "SOCKET_COVER_05",
     "approach": "ANCHOR_APPROACH_22",
     "needs": [
      15,
      18,
      19
     ],
-    "label": "Cobrir com palha (de baixo para cima)"
+    "label": "Cobrir com palha (de baixo para cima)",
+    "scale": 1.25
    },
    {
     "step": 23,
     "part": "thatch_panel_a",
-    "socket": "SOCKET_COVER_08",
+    "socket": "SOCKET_COVER_06",
     "approach": "ANCHOR_APPROACH_23",
     "needs": [
-     15,
      18,
      19,
      22
     ],
-    "label": "Cobrir com palha (de baixo para cima)"
+    "label": "Cobrir com palha (de baixo para cima)",
+    "scale": 1.25
    },
    {
     "step": 24,
-    "part": "palm_frond_a",
-    "socket": "SOCKET_COVER_09",
+    "part": "thatch_panel_b",
+    "socket": "SOCKET_COVER_07",
     "approach": "ANCHOR_APPROACH_24",
     "needs": [
-     20
+     17,
+     20,
+     21
     ],
-    "label": "Fechar a cumeeira com folhas"
+    "label": "Cobrir com palha (de baixo para cima)",
+    "scale": 1.25
    },
    {
     "step": 25,
-    "part": "palm_frond_a",
-    "socket": "SOCKET_COVER_10",
+    "part": "thatch_panel_a",
+    "socket": "SOCKET_COVER_08",
     "approach": "ANCHOR_APPROACH_25",
     "needs": [
+     17,
+     20,
      21,
      24
     ],
-    "label": "Fechar a cumeeira com folhas"
+    "label": "Cobrir com palha (de baixo para cima)",
+    "scale": 1.25
    },
    {
     "step": 26,
     "part": "palm_frond_a",
-    "socket": "SOCKET_COVER_11",
+    "socket": "SOCKET_COVER_09",
     "approach": "ANCHOR_APPROACH_26",
     "needs": [
      22
     ],
-    "label": "Fechar a cumeeira com folhas"
+    "label": "Fechar a cumeeira com folhas",
+    "scale": 1.25
    },
    {
     "step": 27,
     "part": "palm_frond_a",
-    "socket": "SOCKET_COVER_12",
+    "socket": "SOCKET_COVER_10",
     "approach": "ANCHOR_APPROACH_27",
     "needs": [
      23,
      26
     ],
-    "label": "Fechar a cumeeira com folhas"
+    "label": "Fechar a cumeeira com folhas",
+    "scale": 1.25
    },
    {
     "step": 28,
-    "part": "lashing_a",
-    "socket": "SOCKET_BINDING_01",
+    "part": "palm_frond_a",
+    "socket": "SOCKET_COVER_11",
     "approach": "ANCHOR_APPROACH_28",
     "needs": [
-     3,
-     8
+     24
     ],
-    "label": "Amarrar o esteio",
-    "slot": "shelter_tie"
+    "label": "Fechar a cumeeira com folhas",
+    "scale": 1.25
    },
    {
     "step": 29,
-    "part": "lashing_a",
-    "socket": "SOCKET_BINDING_02",
+    "part": "palm_frond_a",
+    "socket": "SOCKET_COVER_12",
     "approach": "ANCHOR_APPROACH_29",
     "needs": [
-     4,
-     9
+     25,
+     28
     ],
-    "label": "Amarrar o esteio"
+    "label": "Fechar a cumeeira com folhas",
+    "scale": 1.25
    },
    {
     "step": 30,
@@ -865,8 +890,7 @@
     "socket": "SOCKET_SURFACE_01",
     "approach": "ANCHOR_APPROACH_30",
     "needs": [],
-    "label": "Estender a esteira",
-    "scale": 0.72
+    "label": "Estender a esteira"
    }
   ]
  }
