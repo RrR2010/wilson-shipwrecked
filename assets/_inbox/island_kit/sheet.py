@@ -19,7 +19,8 @@ import generate_island_kit as kit  # noqa: E402
 
 # id -> (Portuguese label, x, y, turn) of the group picture.
 LAYOUT: dict[str, tuple[str, float, float, float]] = {
-    "fishing_rod": ("vara de pesca", -1.9, 1.0, 180), "spear": ("lança", -1.8, 0.35, 190), "shovel": ("pá", -1.25, -0.35, 195),
+    "fishing_rod": ("vara de pesca", -1.9, 1.0, 180), "fishing_float": ("boia", -0.75, 0.55, 200),
+    "spear": ("lança", -1.8, 0.35, 190), "shovel": ("pá", -1.25, -0.35, 195),
     "stone_knife": ("faca de pedra", -0.5, -0.5, 200), "leaf_bed": ("cama de folhas", 1.7, 0.95, 195),
     "oar": ("remo", 1.75, 0.05, 185), "broken_guitar": ("violão quebrado", 1.15, -0.55, 200)}
 
@@ -35,7 +36,7 @@ def main() -> None:
         x, y, z = kit.common.size_of(kit.ASSETS[name][0]())
         cells.append((file, label, f"{name} · {x:.2f} × {y:.2f} × {z:.2f} m"))
     (ROOT / "previews").mkdir(exist_ok=True)
-    cs.grid(cells, 2, "Ilha: 7 objetos novos (câmera do jogo)", ROOT / "previews" / "kit.png")
+    cs.grid(cells, 2, "Ilha: objetos novos (câmera do jogo)", ROOT / "previews" / "kit.png")
     cs.new_scene()
     placed = [o for name, (_, x, y, turn) in LAYOUT.items() for o in cs.put(name, cs.facing(x, y, turn))]
     placed += cs.wilson(0.0, 0.0, 20)

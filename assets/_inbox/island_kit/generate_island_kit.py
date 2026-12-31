@@ -1,11 +1,11 @@
-"""Generate seven island objects: tools, a leaf bed and two sea finds (.blend, .glb, checks and NOTES.md).
+"""Generate the island kit: tools (with a fishing float), a leaf bed and two sea finds (.blend, .glb, checks and NOTES.md).
 
 Target: Blender 5.x through the ``bpy`` module: ``python generate_island_kit.py`` (or
 ``blender --background --python generate_island_kit.py``).
 
 How it works and how it was kept compact (step by step):
 1. materials, primitives, export and checks are imported from the content pack, nothing is copied;
-2. five local helpers (``slab``, ``knapped``, ``smooth``, ``wraps``, ``leaves``) cover what the seven models repeat;
+2. six local helpers (``anchor``, ``slab``, ``knapped``, ``smooth``, ``wraps``, ``leaves``) cover what the models repeat;
 3. each model is one function returning its nodes; ``ASSETS`` holds its size tier and required empties;
 4. ``main`` exports every asset twice (the two GLB must be byte equal), checks it and writes NOTES.md.
 
@@ -25,10 +25,17 @@ sys.dont_write_bytecode = True
 ROOT: Path = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "content_pack"))
 import common  # noqa: E402  (bpy is imported in there, before mathutils)
-from common import (X, Y, Z, Mesh, Node, Vector, arc, blob, block, build, c, empty, hull, leaf, rope)  # noqa: E402
+from common import (X, Y, Z, Matrix, Mesh, Node, Vector, arc, blob, block, build, c, empty, hull, leaf, rope)  # noqa: E402
 
 # Exports and checks read this global, so they write here.
 common.ROOT = c.ROOT = ROOT
+
+
+def anchor(name: str, at: Sequence[float], tip: Vector = X, face: Vector = Y) -> Node:
+    """Oriented empty: local +Z points to the useful end, local +Y to the working face (MODELING_CONVENTIONS, 2)."""
+    z = tip.normalized()
+    y = (face - z * face.dot(z)).normalized()
+    return empty(name, *at, rot=Matrix((y.cross(z), y, z)).transposed())
 
 
 def slab(outline: Sequence[tuple[float, float]], z: float, thick: float, mat: str) -> Mesh:
@@ -73,22 +80,25 @@ def leaves(rng: Random, body: Mesh, count: int, z: float, rise: float) -> None:
 
 
 def fishing_rod() -> list[Node]:
-    """Bent pole with wrapped grip, loose line on the sand, a cork float and a bone hook."""
-    rng = Random("fishing_rod")
+    """Bent pole with wrapped grip and guide rings. The line is drawn by the engine from SOCKET_ATTACHMENT_01."""
     body = rope([Vector(p) for p in ((-1.0, 0, 0.036), (-0.45, 0.012, 0.034), (0.15, 0.0, 0.040),
                                      (0.65, -0.01, 0.062), (1.0, -0.02, 0.095))], 0.032, "mat_wood", 7, 0.36)
     body.add(wraps([-0.93 + 0.036 * i for i in range(7)], 0.034, 0.036, 0.011, "mat_fiber_dark"))
-    for x, r, z in ((-0.45, 0.028, 0.034), (0.15, 0.023, 0.040), (0.65, 0.019, 0.062)):
+    for x, r, z in ((-0.45, 0.028, 0.034), (0.15, 0.023, 0.040), (0.65, 0.019, 0.062), (0.97, 0.013, 0.092)):
         body.add(wraps((x,), r, z, 0.009, "mat_fiber_dark"))
-    # Spare line wound behind the grip, then the free line falling from the tip to the sand.
+    # Spare line wound behind the grip.
     body.add(wraps((-0.66, -0.638, -0.616), 0.034, 0.035, 0.008, "mat_fiber_dark"))
-    body.add(rope([Vector(p) for p in ((1.0, -0.02, 0.095), (1.07, -0.09, 0.05), (1.04, -0.2, 0.009), (0.84, -0.27, 0.009),
-                                       (0.58, -0.22, 0.009), (0.36, -0.29, 0.009), (0.128, -0.25, 0.010))],
-                  0.008, "mat_fiber_dark", 4))
-    body.add(blob(rng, Vector((0.58, -0.22, 0.045)), 0.07, 0.045, 0.045, 24, "mat_paint", 0.06))
-    body.add(blob(rng, Vector((0.645, -0.22, 0.046)), 0.026, 0.036, 0.036, 16, "mat_bone", 0.05))
-    body.add(rope(arc(Vector((0.13, -0.215, 0.011)), 0.035, 270, 45, 9, X, Y), 0.011, "mat_bone", 5, 0.2))
-    return build([("body", body)], empty("ANCHOR_GRIP", -0.82, 0, 0.036), empty("ANCHOR_HIT", 1.0, -0.02, 0.095))
+    return build([("body", body)], anchor("ANCHOR_GRIP", (-0.82, 0.004, 0.035), X, -Z),
+                 anchor("SOCKET_ATTACHMENT_01", (1.0, -0.02, 0.095), Z, X))
+
+
+def fishing_float() -> list[Node]:
+    """Cork float with a painted top and a bone cap; the line ties to SOCKET_ATTACHMENT_01 on the cap."""
+    rng = Random("fishing_float")
+    body = blob(rng, Vector((0, 0, 0.040)), 0.042, 0.042, 0.040, 26, "mat_wood_light", 0.05)
+    body.add(blob(rng, Vector((0, 0, 0.082)), 0.036, 0.036, 0.030, 20, "mat_paint", 0.05))
+    body.add(rope([Vector((0, 0, 0.10)), Vector((0.004, 0, 0.145))], 0.011, "mat_bone", 6, 0.6))
+    return build([("body", body)], anchor("ANCHOR_GRIP", (0, 0, 0.05), Z, Y), anchor("SOCKET_ATTACHMENT_01", (0.004, 0, 0.145), Z, Y))
 
 
 def spear() -> list[Node]:
@@ -103,7 +113,7 @@ def spear() -> list[Node]:
     for side in (-1, 1):
         body.add(rope([Vector((0.57, side * 0.032, 0.05)), Vector((0.645, -side * 0.036, 0.058))], 0.009, "mat_fiber", 4))
     body.add(wraps([-0.20 + 0.028 * i for i in range(6)], 0.029, 0.033, 0.009))
-    return build([("body", body)], empty("ANCHOR_GRIP", -0.13, 0, 0.033), empty("ANCHOR_HIT", 0.93, 0, 0.034))
+    return build([("body", body)], anchor("ANCHOR_GRIP", (-0.13, 0, 0.033)), anchor("ANCHOR_HIT", (0.93, 0, 0.034), X, Z))
 
 
 def shovel() -> list[Node]:
@@ -120,8 +130,8 @@ def shovel() -> list[Node]:
     for y in (-0.11, -0.05, 0.06, 0.115):
         body.add(blob(rng, Vector((0.56 + abs(y) * 0.1, y, 0.040)), 0.014, 0.014, 0.009, 9, "mat_metal:rust", 0.1))
     body.add(wraps((0.20, 0.226, 0.252), 0.036, 0.05, 0.012))
-    return build([("body", body)], empty("ANCHOR_GRIP", -0.47, 0, 0.055), empty("ANCHOR_GRIP_02", -0.02, 0, 0.05),
-                 empty("ANCHOR_HIT", 0.655, 0, 0.02))
+    return build([("body", body)], anchor("ANCHOR_GRIP", (-0.47, 0, 0.055), X, Z), anchor("ANCHOR_GRIP_02", (-0.09, 0, 0.051), X, Z),
+                 anchor("ANCHOR_HIT", (0.655, 0, 0.02), X, Z))
 
 
 def stone_knife() -> list[Node]:
@@ -133,7 +143,7 @@ def stone_knife() -> list[Node]:
                   0.022, "mat_wood", 7, 1.1))
     body.add(wraps((0.008, -0.008, -0.024, -0.040), 0.025, 0.022, 0.008))
     body.add(wraps((-0.138,), 0.025, 0.024, 0.008))
-    return build([("body", body)], empty("ANCHOR_GRIP", -0.09, 0, 0.023), empty("ANCHOR_HIT", 0.175, -0.006, 0.022))
+    return build([("body", body)], anchor("ANCHOR_GRIP", (-0.09, 0.002, 0.023)), anchor("ANCHOR_HIT", (0.175, -0.006, 0.022), X, Z))
 
 
 def leaf_bed() -> list[Node]:
@@ -166,8 +176,8 @@ def oar() -> list[Node]:
     body.add(rope([Vector((0.28, 0, 0.042)), Vector((0.50, 0.0, 0.036))], 0.022, "mat_wood", 6, 0.55))
     for x0, x1, mat in ((0.66, 0.74, "mat_paint"), (0.77, 0.82, "mat_wood_paint")):
         body.add(slab(((x0, -0.106), (x1, -0.107), (x1 + 0.008, 0.108), (x0, 0.108)), 0.004, 0.036, mat))
-    return build([("body", body)], empty("ANCHOR_GRIP", -0.85, 0, 0.032), empty("ANCHOR_GRIP_02", -0.35, 0, 0.032),
-                 empty("ANCHOR_HIT", 0.96, 0.04, 0.02))
+    return build([("body", body)], anchor("ANCHOR_GRIP", (-0.85, 0, 0.032), X, Z), anchor("ANCHOR_GRIP_02", (-0.35, 0, 0.032), X, Z),
+                 anchor("ANCHOR_HIT", (0.96, 0.04, 0.02), X, Z))
 
 
 def broken_guitar() -> list[Node]:
@@ -192,29 +202,31 @@ def broken_guitar() -> list[Node]:
     body.add(block(Vector((0.335, 0.0, 0.070)), (0.19, 0.062, 0.036), "mat_wood_dark", 0.008))
     for y, long, z in ((-0.020, 0.075, 0.07), (0.004, 0.045, 0.082), (0.022, 0.06, 0.064)):
         body.add(rope([Vector((0.42, y, z)), Vector((0.43 + long, y * 1.5, z + 0.012))], 0.012, "mat_wood_light", 4, 0.15))
-    a, b = Vector((0.47, 0.085, 0.024)), Vector((0.66, 0.19, 0.024))
+    a, b = Vector((0.425, 0.008, 0.062)), Vector((0.64, 0.135, 0.028))
     along = (b - a).normalized()
-    side = Z.cross(along)
+    side = Z.cross(along).normalized()
     body.add(rope([a, b], 0.030, "mat_wood_dark", 6, 0.92))
-    body.add(rope([a - along * 0.06 + side * 0.012, a + along * 0.01], 0.014, "mat_wood_light", 4, 3.0))
-    head = [b - side * 0.038, b + side * 0.038, b + along * 0.13 + side * 0.052, b + along * 0.135 - side * 0.05]
+    body.add(rope([a - along * 0.05 + side * 0.012, a + along * 0.02], 0.014, "mat_wood_light", 4, 3.0))
+    head = [b + flat * side * 0.038 + along.xy.to_3d().normalized() * long for flat, long in ((-1, 0), (1, 0), (1.35, 0.13), (-1.3, 0.135))]
     body.add(slab([(p.x, p.y) for p in head], 0.004, 0.040, "mat_wood_dark"))
     for s in (-1, 1):
         for d in (0.035, 0.095):
-            root = b + along * d + side * s * 0.040
+            root = b + along * d + side * s * 0.040 - Z * 0.005
             body.add(rope([root, root + side * s * 0.038], 0.009, "mat_metal", 4))
             body.add(blob(rng, root + side * s * 0.048, 0.017, 0.017, 0.015, 10, "mat_wood_light", 0.08))
-    for y, path in ((-0.028, ((0.20, -0.028, 0.109), (0.40, -0.05, 0.095), (0.50, -0.13, 0.03), (0.42, -0.19, 0.006),
-                              (0.34, -0.15, 0.03))),
-                    (0.000, ((0.20, 0.0, 0.109), (0.44, 0.012, 0.10), (0.62, -0.04, 0.035), (0.70, 0.02, 0.006))),
-                    (0.028, ((0.20, 0.028, 0.109), (0.36, 0.09, 0.12), (0.42, 0.19, 0.06), (0.34, 0.24, 0.006)))):
-        body.add(rope(smooth([Vector((-0.17, y, 0.122)), *(Vector(p) for p in path)], 3), 0.0046, "mat_metal", 4))
-    return build([("body", body)], empty("ANCHOR_GRIP", 0.33, 0, 0.07))
+    # Two strings still reach the head (slack); one snapped and curls beside the body.
+    bridge = lambda y: Vector((-0.17, y, 0.122))
+    for y, path in ((-0.028, ((0.20, -0.028, 0.109), (0.41, -0.035, 0.100), (0.55, 0.030, 0.075), (0.66, 0.125, 0.050))),
+                    (0.028, ((0.20, 0.028, 0.109), (0.40, 0.040, 0.103), (0.52, 0.095, 0.078), (0.67, 0.160, 0.050))),
+                    (0.000, ((0.20, 0.000, 0.109), (0.30, -0.020, 0.112), (0.30, -0.110, 0.070), (0.20, -0.135, 0.010)))):
+        body.add(rope(smooth([bridge(y), *(Vector(p) for p in path)], 3), 0.0046, "mat_metal", 4))
+    return build([("body", body)], anchor("ANCHOR_GRIP", (0.33, 0, 0.07), -X, Y))
 
 
 # id -> (builder, size tier, required empties).
 ASSETS: dict[str, tuple[Callable[[], list], str, str]] = {
-    "fishing_rod": (fishing_rod, "L", "ANCHOR_GRIP"),
+    "fishing_rod": (fishing_rod, "L", "ANCHOR_GRIP SOCKET_ATTACHMENT_01"),
+    "fishing_float": (fishing_float, "S", "ANCHOR_GRIP SOCKET_ATTACHMENT_01"),
     "spear": (spear, "L", "ANCHOR_GRIP ANCHOR_HIT"),
     "shovel": (shovel, "M", "ANCHOR_GRIP ANCHOR_HIT"),
     "stone_knife": (stone_knife, "S", "ANCHOR_GRIP ANCHOR_HIT"),
@@ -246,11 +258,12 @@ def main() -> None:
     sys.exit(1 if failed or not same else 0)
 
 
-NOTES: str = """# Island kit: seven objects (draft)
+NOTES: str = """# Island kit: eight models (draft)
 
 Bench, table, fish drying rack, old suitcase and torn umbrella were in the same request but already exist as drafts
 (PR 79 and PR 282), so they were not modelled again. The stone knife differs from `tool_improvised_knife` (metal scrap)
 and the leaf bed differs from `sleeping_mat` (woven mat).
+The fishing line is not modelled: the engine draws it from the rod's `SOCKET_ATTACHMENT_01` to the float's.
 
 Generated by `generate_island_kit.py` with Blender {version} through the `bpy` module. Not wired into the game.
 
@@ -260,11 +273,13 @@ Generated by `generate_island_kit.py` with Blender {version} through the `bpy` m
 
 - Failed checks of the content pack helper (size tier, origin, closed shells, materials, anchors, GLB names): {flags}.
 - Two exports of every asset give the same GLB bytes: {same}.
-- Anchor empties are not rotated, as in the other script batches.
+- `ANCHOR_GRIP` / `_02`: local +Z runs along the handle to the useful end, local +Y is the working face. `ANCHOR_HIT`:
+  +Z is the surface normal. Tried on Wilson with `hold_test.py` (`previews/hold*.png`); the game itself does not read
+  these anchors yet (`diorama_things.gd` hangs the model origin under the hand).
 - `tools/blender/check_mesh.py` (PR 295, run by hand, not part of this branch): every model passes. Expected warnings:
-  triangle ranges; the snapped neck half of the guitar touches nothing on purpose; three leaves of the bed do not touch
+  triangle ranges; three leaves of the bed do not touch
   the others; 21 edges of the guitar body are shared by more than two faces after welding (not fixed).
-- Godot 4.7 headless import of the seven GLB in an empty probe project: no error, node names, anchors, four surfaces
+- Godot 4.7 headless import of the eight GLB in an empty probe project: no error, node names, anchors, four surfaces
   and size kept, lowest point at y = 0. Not tested inside the game.
 - Previews (`previews/`) use the game camera and day light copied into Blender; they are not Godot screenshots.
 """
