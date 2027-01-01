@@ -14,7 +14,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | Part | Contents (spec) | Needs | Done when |
 |---|---|---|---|
 | [x] **1. Motives** | `Motive`; `MotiveProjection` for needs and emotions, with the quotas (3.4); `condition` on `WorthReason`, one condition counts once across terms (3.5) | - | `motive_projection_test` |
-| [ ] **2. What he expects of an act** | one read interface over the ledger for the planner: which acts he believes give a condition, chance `p`, firmness, leading cue; authored requirements as conditions (3.3, 3.5) | 1 | every believed act for a condition in stable order; nothing hidden from the World |
+| [x] **2. What he expects of an act** | one read interface over the ledger for the planner: which acts he believes give a condition, chance `p`, firmness, leading cue; authored requirements as conditions (3.3, 3.5) | 1 | every believed act for a condition in stable order; nothing hidden from the World (`act_expectations_test`) |
 | [ ] **3. Backward planner** | `backward_planner.gd`: OR/AND over conditions, 0.9 a step, insistence, one doubt once, 4 acts, 48 conditions, no cycles; the formula table of 3.5 as test cases (3.5) | 2 | table values; 4.3 row 1 (equal to 1e-6) and 15 |
 | [ ] **4. Shadow run** | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states |
 | [ ] **5. Prepared scene** | the scenario of section 4 as a bootstrap definition, with its one-change variants | - | loads and restores; may run beside 2 and 3, and is used by 4 |
@@ -48,3 +48,19 @@ of the live game: the planner runs beside today's sources and only logs.
   the "things only" limit.
 - `WorthReason.with_value` keeps condition and band when a source weighs a reason again. Before, a
   band set on a reason would have been lost there (no source sets one today).
+- Part 2 is `act_expectations.gd` (`ActExpectations`), one instance for each decision. No live code
+  uses it yet. Conditions map to the ledger's effects: `relieved:<need>` is `feels:`, `given:<feature>`
+  is `gives:` (so `given:what_hangs` is "what hangs comes down"). A requirement uses the same words,
+  so what opening gives is what eating asks for.
+- **Firmness, a choice made here:** today's ledger has none. `firm = 1 - 0.7^n`, with memory v2's rate;
+  n is the fair tests with these kinds, or the lessons of the whole line for an imagined thing. So a
+  new kind opens the question again, and told but never tried is not sure at all. Memory v2 replaces it.
+- The leading cue is the strongest positive one present, a feature before the act on a tie. The base cue
+  is named with its act (`act:strike`), or every pair of acts would seem to share one doubt.
+- For part 3: a `held_by:` condition has no act in `acts_giving`; it is reached by fetching, as today.
+  A requirement with an empty condition (a measure, a category, an absence, his own nature) can be asked
+  of no act. One with `ways` is an OR. Chances are before daylight, place firmness and freshness, which
+  today's source multiplies in afterwards.
+- For part 3: two readings of `OneStepConsequence` have no condition yet, a tool of a kind he would
+  make (`tool_motives`) and its worth from his own tries only (`_from_tries`).
+- For part 4: `confronted:` gives no acts here, since the ledger cannot tell. It comes from `confront` data.
