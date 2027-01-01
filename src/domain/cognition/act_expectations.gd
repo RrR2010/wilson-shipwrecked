@@ -35,6 +35,8 @@ class Expectation:
 	var size: float = 0.0
 	## The feature the chance rests on most. Two steps with the same one share a doubt.
 	var leading_cue: String = ""
+	## Fair tests with these kinds when it never once came; 0 otherwise.
+	var vain: int = 0
 
 
 class Requirement:
@@ -98,7 +100,8 @@ func expect(action: StringName, condition: StringName, kinds: Dictionary = {}, c
 		tests = 0 if own == null else own.tests_of(effect)
 	elif line != null:
 		tests = line.uses
-	result.firm = 1.0 - pow(1.0 - FIRMING, tests)
+	result.firm = _firm(tests)
+	result.vain = tests if own != null and int(own.occurred.get(effect, 0)) == 0 else 0
 	if effect.begins_with(ExperienceLedger.FEELS):
 		var need_id := StringName(effect.trim_prefix(ExperienceLedger.FEELS))
 		var hoped: float = _ledger.hunch_size(action, effect)
@@ -114,19 +117,52 @@ func expect(action: StringName, condition: StringName, kinds: Dictionary = {}, c
 	return result
 
 
+## That what he sets in a place stays there: he takes it for granted until his own
+## tries with these kinds say otherwise.
+func expect_to_stay(action: StringName, kinds: Dictionary, fitted: StringName, failed: StringName) -> Expectation:
+	var result := Expectation.new()
+	var own = _ledger.entry(action, kinds)
+	var came: int = 0 if own == null else int(own.outcomes.get(fitted, 0))
+	var tests: int = came + (0 if own == null else int(own.outcomes.get(failed, 0)))
+	result.chance = (1.0 + came) / (1.0 + tests)
+	result.firm = _firm(tests)
+	result.vain = tests if came == 0 else 0
+	result.leading_cue = _own_cue(action)
+	return result
+
+
+## How settled it is that an act on that kind gives this.
+func firmness(action: StringName, kinds: Dictionary, condition: StringName) -> float:
+	var own = _ledger.entry(action, kinds)
+	return 0.0 if own == null else _firm(own.tests_of(effect_of(condition)))
+
+
+static func _firm(tests: int) -> float:
+	return 1.0 - pow(1.0 - FIRMING, tests)
+
+
+## Whether the kind looks as if this were in it.
+func hinted(kind_id: StringName, feature: StringName) -> bool:
+	var kind = null if kind_id == &"" else _content.get_entity_definition(DomainId.entity_type(kind_id))
+	return kind != null and kind.composition != null and kind.composition.hints.has(feature)
+
+
 ## Whether what he sees of the kind is a sign that forcing it may give this.
 func _hinted(action: StringName, effect: String, kinds: Dictionary) -> bool:
-	if not effect.begins_with(ExperienceLedger.GIVES) or kinds.get(TARGET, &"") == &"":
+	if not effect.begins_with(ExperienceLedger.GIVES):
 		return false
 	var definition = _content.get_action_definition_by_name(action)
-	var kind = _content.get_entity_definition(DomainId.entity_type(kinds[TARGET]))
-	return definition != null and definition.forces and kind != null and kind.composition != null \
-			and kind.composition.hints.has(StringName(effect.trim_prefix(ExperienceLedger.GIVES)))
+	return definition != null and definition.forces and hinted(kinds.get(TARGET, &""), StringName(effect.trim_prefix(ExperienceLedger.GIVES)))
 
 
 ## All that the act requires, each to be true. `evaluator` holds his beliefs.
 func requirements(action, bindings, evaluator) -> Array:
 	return _required(action.requirements, bindings, evaluator)
+
+
+## The same of a requirement that stands by itself, as that of a slot.
+func asked_of(predicate, bindings, evaluator) -> Array:
+	return _required(predicate, bindings, evaluator)
 
 
 func _required(predicate, bindings, evaluator) -> Array:

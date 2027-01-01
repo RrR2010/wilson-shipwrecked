@@ -17,6 +17,7 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
+const GoalMotives = preload("res://src/domain/projects/goal_motives.gd")
 const Progress = preload("res://src/domain/projects/site_project_progress_service.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
@@ -79,6 +80,11 @@ func generate(_perception_result = null) -> Array:
 		founded[assembly_key] = true
 		result.append_array(_work(definition, null, 1.0, 1.0, believed))
 	return result
+
+
+## What the work under way still asks for, for the backward planner.
+func wanted() -> Dictionary:
+	return GoalMotives.of(_projects, _content, _ideas, _drives, _believed())
 
 
 ## The first of a kind he may always think of; another only while what it answers is

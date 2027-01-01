@@ -14,6 +14,8 @@ const SOURCES: Array[StringName] = [NEED, GOAL, CURIOSITY, EMOTION, SUGGESTION]
 
 const RELIEVED := "relieved"
 const CONFRONTED := "confronted"
+## "filled:<work>/<slot>": a part stands in that slot.
+const FILLED := "filled"
 
 var condition: StringName
 var pressure: float

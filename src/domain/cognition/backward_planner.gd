@@ -7,6 +7,9 @@ extends RefCounted
 ## (the owner set the step at 1.0), and of two plans worth the same the shorter stays. Each
 ## missing part offers its own first act. Changes nothing, and knows only what his
 ## expectations and his view of the surroundings say. Make one for each decision.
+## For a goal alone he also hopes: an act he has tried in vain three times is left when
+## nothing else leads there (the goal is then `blocked`), and where he knows no way at
+## all he looks into what resembles the thing he lacks.
 
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
@@ -31,11 +34,18 @@ const STEP := 1.0
 ## What an answer is worth on what it is wasted on: shouting at a thing relieves him,
 ## but less than laying hands on it.
 const WASTED := 0.5
+## Vain tries after which a way no longer leads to a goal.
+const VAIN_TRIES := 3
+## What finding out is worth beside a way he knows, and how alike a thing must look.
+const INVESTIGATE := 0.6
+const LOOKS_ALIKE := 0.5
 const TERMS := {
 	Motive.NEED: Rules.Term.BODILY_NEED, Motive.GOAL: Rules.Term.GOAL,
 	Motive.CURIOSITY: Rules.Term.CURIOSITY, Motive.EMOTION: Rules.Term.EMOTION,
 	Motive.SUGGESTION: Rules.Term.SUGGESTION,
 }
+## Names the role a part takes in an install, and a thing he compares.
+const PART: StringName = &"component"
 ## "given:what_hangs/<kind>": one of that kind comes within reach.
 const DOWN := ActExpectations.GIVEN + ":" + String(ExperienceLedger.HANGING)
 
@@ -64,6 +74,7 @@ class Way:
 	var cue := ""
 	var gain := 1.0
 	var light := 1.0
+	var vain := 0
 
 	func towards(expected) -> Way:
 		var result := Way.new()
@@ -78,6 +89,7 @@ class Way:
 		result.chance = expected.chance
 		result.firm = expected.firm
 		result.cue = expected.leading_cue
+		result.vain = expected.vain
 		return result
 
 
@@ -132,6 +144,8 @@ class Plan:
 ## The work of the last plan: conditions opened, those left out, cue look-ups, and
 ## expectations left unasked for want of them.
 var counts := {"opened": 0, "dropped": 0, "looked_up": 0, "unasked": 0}
+## Conditions of goals that every way he knows has failed him for.
+var blocked: Array[StringName] = []
 
 var _mind
 var _content
@@ -152,16 +166,22 @@ var _down_subjects: Dictionary = {}
 ## condition -> [Way]
 var _ways: Dictionary = {}
 var _plans: Dictionary = {}
+## keys of _plans that are empty because what leads there was tried in vain
+var _stuck: Dictionary = {}
 var _expected: Dictionary = {}
 var _showing: Dictionary = {}
 var _fitting: Dictionary = {}
 var _firmness: Dictionary = {}
+## "thing|feature" -> how much it looks as if it would give it
+var _alike: Dictionary = {}
+var _examples: Dictionary = {}
+var _seen: Dictionary = {}
 
 
 ## `view`, each part optional: `evaluator` of his beliefs, the things `present`, those
 ## `hung` out of reach as [thing, key of what it hangs from], `firmness` of where a
 ## thing is, `hope` in an act with its bindings, whether an act is `possible` for him,
-## and the phase of `daylight`. `drives` may be null without needs.
+## the phase of `daylight`, and what `fills` the slots of his work (GoalMotives). `drives` may be null without needs.
 func _init(mind, content, drives, view: Dictionary, actor_role: StringName = &"actor") -> void:
 	assert(mind != null and content != null, "BackwardPlanner requires expectations and content")
 	_mind = mind
@@ -177,7 +197,7 @@ func _init(mind, content, drives, view: Dictionary, actor_role: StringName = &"a
 ## its rung, bindings and steps stay as they are.
 func plan(motives: Array, offers: Array) -> Array:
 	counts = {"opened": 0, "dropped": 0, "looked_up": 0, "unasked": 0}
-	for kept in [_fitting, _offered_of, _starts, _lacking, _down, _down_subjects, _ways, _plans, _expected, _showing, _firmness]:
+	for kept in [_fitting, _offered_of, _starts, _lacking, _down, _down_subjects, _ways, _plans, _stuck, blocked, _expected, _showing, _firmness, _alike, _examples, _seen]:
 		kept.clear()
 	_offers = offers.filter(func(offer): return not offer.odd)
 	_offers.sort_custom(func(a, b): return a.stable_key() < b.stable_key())
@@ -188,6 +208,8 @@ func plan(motives: Array, offers: Array) -> Array:
 	var reasons := {}  # offer -> [WorthReason]
 	for motive in wanted:
 		var found := _plans_for(motive.condition, MAX_ACTS, motive.insistence)
+		if _stuck.has(_plan_key(motive.condition, MAX_ACTS, motive.insistence)):
+			blocked.append(motive.condition)
 		for start in found:
 			var reason = _reason(motive, found[start])
 			if reason != null:
@@ -237,19 +259,22 @@ func _starts_of(action: StringName) -> Array:
 	var result: Array = []
 	var definition = _content.get_action_definition_by_name(action)
 	for index in [] if definition == null else _offered_of.get(action, []):
-		var offer = _offers[index]
-		# A place bound only to walk to is no part of the act.
-		var bindings = RoleBinding.new()
-		for role in definition.roles:
-			if offer.bindings.has(role):
-				bindings.bind(role, offer.bindings.get_subject(role))
-		var way := _way(definition, bindings)
-		way.start = index
-		if _view.has("hope"):
-			way.trust["hope:" + way.key] = _view.hope.call(action, bindings)
-		result.append(way)
+		result.append(_start_with(index, definition))
 	_starts[action] = result
 	return result
+
+
+func _start_with(index: int, definition) -> Way:
+	# A place bound only to walk to is no part of the act.
+	var bindings = RoleBinding.new()
+	for role in definition.roles:
+		if _offers[index].bindings.has(role):
+			bindings.bind(role, _offers[index].bindings.get_subject(role))
+	var way := _way(definition, bindings)
+	way.start = index
+	if _view.has("hope"):
+		way.trust["hope:" + way.key] = _view.hope.call(way.action, bindings)
+	return way
 
 
 ## What a thing can do for him, as conditions.
@@ -329,6 +354,8 @@ static func _conditions_in(needs: Array, result: Array) -> void:
 func _ways_to(condition: StringName, further: bool) -> Array:
 	if String(condition).begins_with(Motive.CONFRONTED + ":"):
 		return _confrontations(String(condition).trim_prefix(Motive.CONFRONTED + ":"))
+	if String(condition).begins_with(Motive.FILLED + ":"):
+		return _fillings(condition, further)
 	var down = _down.get(condition)
 	var asked: Array = [condition] if down == null else [StringName(DOWN)] + down.features
 	var ways := {}  # key -> Way, the likeliest reading of it
@@ -372,6 +399,137 @@ func _confrontations(whom: String) -> Array:
 		way.cue = "act:%s" % way.action
 		result.append(way)
 	return result
+
+
+## Setting a part in the slot: one he could fetch now or, while none will do, one that
+## hangs out of reach or that he has yet to come by.
+func _fillings(condition: StringName, further: bool) -> Array:
+	var fill = _view.get("fills", {}).get(condition)
+	if fill == null:
+		return []
+	var result: Array = []
+	for way in _starts_of(fill.action):
+		if way.subjects.any(func(subject): return subject.equals(fill.site)):
+			result.append(_staying(way, fill))
+	if not further or result.any(func(way): return way.vain < VAIN_TRIES):
+		return result
+	var definition = _content.get_action_definition_by_name(fill.action)
+	for down in _down:
+		var bindings = RoleBinding.new()
+		bindings.bind(PART, _down_subjects[down])
+		if not _serves(fill, bindings):
+			continue
+		bindings.bind(Responses.TARGET, fill.site)
+		var way := _way(definition, bindings)
+		way.key += "|" + down
+		way.needs = [down]
+		result.append(_staying(way, fill))
+	var needs: Array = _part_needs(fill)
+	if not needs.is_empty():
+		var way := Way.new()
+		way.action = fill.action
+		way.key = "%s|?" % way.action
+		way.needs = needs
+		result.append(_staying(way, fill))
+	return result
+
+
+func _staying(way: Way, fill: Dictionary) -> Way:
+	return way.towards(_mind.expect_to_stay(way.action, way.kinds, fill.fitted, fill.failed))
+
+
+func _serves(fill: Dictionary, bindings) -> bool:
+	if fill.feature != "":
+		return FeatureCues.labels(PART, _believed.features_of(bindings.get_subject(PART)), _content).has(fill.feature)
+	return _view.evaluator.evaluate(fill.asked, bindings) == Evaluator.Truth.TRUE
+
+
+## What a part he does not have must be able to do.
+func _part_needs(fill: Dictionary) -> Array:
+	if fill.feature != "":
+		var feature := StringName(fill.feature.trim_prefix(FeatureCues.label(PART, &"")))
+		return [Motive.condition_of(ActExpectations.GIVEN, String(feature))] if _content.knows_capability(feature) else []
+	var needs = _needs(_mind.asked_of(fill.asked, RoleBinding.new(), _view.get("evaluator")), RoleBinding.new())
+	return [] if needs == null else needs
+
+
+## Where he knows no way to a feature, finding out is the way: with each thing that
+## looks as if it had it in it, or like things he knows to have it. What he tried on
+## the kind already is worth less.
+func _investigations(condition: StringName) -> Dictionary:
+	var feature := _feature(condition)
+	var result := {}
+	if feature == &"" or _believed == null or String(condition).begins_with(DOWN):
+		return result
+	for index in range(_offers.size()):
+		var offer = _offers[index]
+		var definition = _content.get_action_definition_by_name(offer.intention_id.value)
+		if definition == null or not definition.roles.has(Responses.TARGET) or not offer.bindings.has(Responses.TARGET) \
+				or definition.expressive and not definition.responses.has(EmotionDefinition.EXAMINE):
+			continue
+		var subject = offer.bindings.get_subject(Responses.TARGET)
+		var fit := _looks_fit(subject, feature)
+		if fit <= 0.0:
+			continue
+		var way := _start_with(index, definition)
+		var found := Plan.new()
+		found.start = index
+		found.doubts = {"look:%s" % _believed.kind_of(subject): fit * INVESTIGATE * (1.0 - _mind.firmness(way.action, way.kinds, condition))}
+		found.trust = way.trust
+		found.acts = {way.key: way.action}
+		found.through = {condition: true}
+		found.weigh()
+		_keep(result, found)
+	return result
+
+
+## How much a thing looks as if it would give the feature: 1 when its look hints at it,
+## else what it has in common with the thing he knows that is most like it and shows it.
+func _looks_fit(subject, feature: StringName) -> float:
+	var key := "%s|%s" % [subject.key(), feature]
+	if not _alike.has(key):
+		var fit := 0.0
+		if _believed.property_value(subject, feature) != true:
+			if _mind.hinted(_believed.kind_of(subject), feature):
+				fit = 1.0
+			else:
+				for cues in _examples_of(feature):
+					fit = maxf(fit, _in_common(_seen_in(subject), cues, FeatureCues.label(PART, feature)))
+				fit = fit if fit >= LOOKS_ALIKE else 0.0
+		_alike[key] = fit
+	return _alike[key]
+
+
+## What the things he knows to have it look like, each kind once.
+func _examples_of(feature: StringName) -> Array:
+	if not _examples.has(feature):
+		var looks := {}
+		for other in _believed.known_subjects():
+			var kind: StringName = _believed.kind_of(other)
+			if not looks.has(kind) and _believed.property_value(other, feature) == true:
+				looks[kind] = _seen_in(other)
+		_examples[feature] = looks.values()
+	return _examples[feature]
+
+
+## {cue: true} for what he perceives of it.
+func _seen_in(subject) -> Dictionary:
+	if not _seen.has(subject.key()):
+		var cues := {}
+		for cue in FeatureCues.labels(PART, _believed.features_of(subject), _content):
+			cues[cue] = true
+		_seen[subject.key()] = cues
+	return _seen[subject.key()]
+
+
+## Share of what either shows that both do; `apart_from` is what the one lacks.
+static func _in_common(a: Dictionary, b: Dictionary, apart_from: String) -> float:
+	var both := 0
+	for cue in a:
+		if b.has(cue) and cue != apart_from:
+			both += 1
+	var all: int = a.size() + b.size() - int(a.has(apart_from)) - int(b.has(apart_from)) - both
+	return 0.0 if all == 0 else float(both) / all
 
 
 ## With one in front of him that shows it already there is nothing to gain.
@@ -572,10 +730,18 @@ func _needs(required: Array, bindings):
 func _plans_for(condition: StringName, acts_left: int, insistence: float) -> Dictionary:
 	if acts_left < 1 or not _ways.has(condition):
 		return {}
-	var key := "%s|%d|%s" % [condition, acts_left, insistence]
+	var key := _plan_key(condition, acts_left, insistence)
 	if not _plans.has(key):
 		var result := {}
-		for way in _ways[condition]:
+		var stuck := false
+		var ways: Array = _ways[condition]
+		if insistence > 0.0:
+			ways = ways.filter(func(way): return way.vain < VAIN_TRIES) + ways.filter(func(way): return way.vain >= VAIN_TRIES)
+		for way in ways:
+			# What failed him every time leads to a goal only beside another way.
+			if insistence > 0.0 and way.vain >= VAIN_TRIES and result.is_empty():
+				stuck = true
+				break
 			var chance: float = way.chance + insistence * (1.0 - way.firm) * (1.0 - way.chance)
 			if chance <= 0.0 or way.gain <= 0.0:
 				continue
@@ -592,11 +758,27 @@ func _plans_for(condition: StringName, acts_left: int, insistence: float) -> Dic
 				_keep(result, last)
 				continue
 			var before := _all_of(way.needs, acts_left - 1, insistence)
+			if insistence > 0.0 and before.is_empty():
+				stuck = stuck or _is_stuck(way.needs, acts_left - 1, insistence)
 			for start in before:
 				if not before[start].through.has(condition):
 					_keep(result, last.with(before[start]))
+		if insistence > 0.0 and result.is_empty():
+			if stuck:
+				_stuck[key] = true
+			else:
+				result = _investigations(condition)
 		_plans[key] = result
 	return _plans[key]
+
+
+static func _plan_key(condition: StringName, acts_left: int, insistence: float) -> String:
+	return "%s|%d|%s" % [condition, acts_left, insistence]
+
+
+func _is_stuck(needs: Array, acts_left: int, insistence: float) -> bool:
+	return needs.any(func(need): return _stuck.has(_plan_key(need, acts_left, insistence)) if need is StringName \
+			else need.any(func(alternative): return _is_stuck(alternative, acts_left, insistence)))
 
 
 ## Plans that bring about all of these, by the offer they begin with; the other

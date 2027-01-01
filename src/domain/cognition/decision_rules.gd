@@ -76,6 +76,14 @@ const GOAL_AMBITION := 0.15
 ## What the way to a step of his ambition counts for.
 const AMBITION_EFFORT_SHARE := 0.4
 const PAUSED_PROJECT_SHARE := 0.5
+## How a work left alone draws him, by the seconds since its last progress: as ever for
+## a while, more from day to day, then less until nothing is left of it. The times are
+## the days of GUARDS_AND_CALIBRATION.md §11.11. Read by the backward planner only.
+const PULL_STEADY := 300.0
+const PULL_FULL := 960.0
+const PULL_FALLS := 1600.0
+const PULL_GONE := 1920.0
+const PULL_MOST := 1.25
 ## Effort of one fetch, and of acting while exhausted.
 const EFFORT_PER_FETCH := 0.05
 const EFFORT_TIRED := 0.10
@@ -130,6 +138,21 @@ static func liking_value(habit: float, association: float) -> float:
 
 static func goal_value(interest: float, stage_done: float, lack: float = 0.0, ambition: float = 0.0) -> float:
 	return GOAL_INTEREST * _unit(interest) + GOAL_STAGE * _unit(stage_done) + GOAL_LACK * _unit(lack) + GOAL_AMBITION * _unit(ambition)
+
+
+static func goal_pull(idle_seconds: float) -> float:
+	assert(is_finite(idle_seconds) and idle_seconds >= 0.0, "Idle seconds must be finite and >= 0")
+	if idle_seconds <= PULL_FULL:
+		return lerpf(1.0, PULL_MOST, clampf((idle_seconds - PULL_STEADY) / (PULL_FULL - PULL_STEADY), 0.0, 1.0))
+	return PULL_MOST * (1.0 - clampf((idle_seconds - PULL_FALLS) / (PULL_GONE - PULL_FALLS), 0.0, 1.0))
+
+
+## goal_value with the call of what was left alone. Nothing is left once the pull is gone.
+static func goal_pressure(interest: float, stage_done: float, lack: float, idle_seconds: float, ambition: float = 0.0) -> float:
+	var pull := goal_pull(idle_seconds)
+	if pull <= 0.0:
+		return 0.0
+	return minf(TERM_MAX[Term.GOAL], GOAL_INTEREST * pull * _unit(interest) + goal_value(0.0, stage_done, lack, ambition))
 
 
 static func emotion_value(intensity: float, fit: float) -> float:

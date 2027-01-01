@@ -2,6 +2,7 @@
 	"pack": "res://content/scenarios/coconut_scene.json",
 	"variant": "hurt",
 	"gate_thing": "green_coconut",
+	"goal_step": "shake target=frond_palm",
 	"planned": true,
 	"profiles_path": "res://content/wilson_profiles.json",
 	"profiles": ["explorer", "cautious", "stubborn"],

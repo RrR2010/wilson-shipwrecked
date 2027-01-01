@@ -18,7 +18,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **3. Backward planner** | `backward_planner.gd`: OR/AND over conditions, a step factor (1.0), insistence, one doubt once, 4 acts, 48 conditions, no cycles; the formula table of 3.5 as test cases (3.5) | 2 | table values; 4.3 row 1 (equal to 1e-6) met; row 15: counts met, the 5 ms only typically (see below) (`backward_planner_test`) |
 | [x] **4. Shadow run**: gate accepted by the owner | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states, with row 2 at 65%: see "Gate of part 4, accepted" |
 | [x] **5. Prepared scene** | the scenario of section 4 as a bootstrap definition, with its one-change variants | - | loads and restores; may run beside 2 and 3, and is used by 4 (`prepared_scene_test`) |
-| [ ] **6. Goal motives** | open requirements of the active project as `filled:` motives with insistence 0.5; `pull(t)` as a pure function (3.7); `blocked` derived, not yet saved | 3 | 4.3 row 5 |
+| [x] **6. Goal motives** | open requirements of the active project as `filled:` motives with insistence 0.5; `pull(t)` as a pure function (3.7); `blocked` derived, not yet saved | 3 | 4.3 row 5: met (`goal_motives_test`, `gate_rows.gd`) |
 | [ ] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12 |
 | [ ] **8. Sign and pause** | `sign` on needs, arming, the two moments; pause after relief (3.2, 3.7) | - | 4.3 row 11, first half |
 | [ ] **9. Venting** | an anger ends for a reason, halving, sweeter joy after vain tries (3.2); 4.3 row 9 unchanged | - | its own test, with 4.3 row 9 |
@@ -110,6 +110,22 @@ of the live game: the planner runs beside today's sources and only logs.
   were only "in the grove". Maps made before this may lack options that depend on it.
 - Before part 13: a blow in anger does not yet cost a tired body more, as a kick does today; emotions
   about no body stay with today's source; anger and frustration about one thing count once.
+
+- Part 6 is `goal_motives.gd` (`GoalMotives`), read by the planner only. One motive for each open slot of the stage he works
+  on; two slots filled by one act are one motive. The work under way only: a shelved one and founding keep today's reasons.
+- A part at hand is worth exactly today's goal reason. With none at hand, the act that gets one carries it, as
+  shake then lay_over. That a part stays up is taken for granted until his own tries say otherwise.
+- **Blocked** is derived at each decision: three fair tests with those kinds without one success, and no other way. The
+  ledger keeps no order, so "in a row" is read as "never once". A new act or a new kind opens it again by itself.
+  Shelving a blocked work is part 11's.
+- **No way known:** he looks into a thing whose look hints at the feature, or that shares at least half of what he
+  perceives with a thing he knows to have it (**0.5 is a choice made here**).
+- **Mended in part 4's code:** the shadow dropped what the last part of a work is worth to comfort. It now keeps it.
+- **Row 5** (`roof_hangs`: the roof hangs from a palm he can shake): 81.0%, 83.4% and 82.4% on seeds 1 to 3 with the goal, 0.0%
+  without, all else equal. Rows 2 to 4 did not move.
+- **Cost:** where he knows no way at all, a decision with 70 offers takes about 12 ms for one such part and 24 ms for four (median, this
+  machine). It belongs to the open item on row 15, to be settled before part 13.
+- The goal reason of the planner is keyed by work and slot, not by the kind of work: the words for it come with part 13.
 
 ## Gate of part 4: rows 2 to 4 are missed
 

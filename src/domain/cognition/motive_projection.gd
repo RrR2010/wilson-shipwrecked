@@ -21,8 +21,8 @@ const QUOTAS: Array = [
 ]
 
 
-static func project(drives, emotions, content) -> Array:
-	return choose(of_needs(drives, content.need_set()) + of_emotions(emotions, content))
+static func project(drives, emotions, content, goals: Array = []) -> Array:
+	return choose(of_needs(drives, content.need_set()) + goals + of_emotions(emotions, content))
 
 
 ## One per bodily need that presses. Boredom has no condition an act could be

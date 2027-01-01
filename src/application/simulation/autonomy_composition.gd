@@ -171,7 +171,7 @@ func _set_pace() -> void:
 ## The switch of the shadow run: from now on each choice is also asked of the backward
 ## planner and noted in what this returns. What he does stays the same.
 func decide_in_shadow() -> ShadowDecisions:
-	router.shadow = ShadowDecisions.new(source, DecisionParts.Mind.of(owners), content)
+	router.shadow = ShadowDecisions.new(source, project_source, DecisionParts.Mind.of(owners), content)
 	return router.shadow
 
 

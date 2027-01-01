@@ -1,13 +1,15 @@
 class_name PlannedOffers
 extends RefCounted
 
-## The offers of one decision with their reasons of need and confrontation thought of
+## The offers of one decision with their reasons of need, confrontation and the work
+## under way (`goals`, `fills` and `site` of the view, see GoalMotives) thought of
 ## backwards from what he wants, as new candidates: the ones given are not touched. Every
 ## other reason, the steps and the goals stay. An odd act serves no plan. What is new pulls
 ## him less while a need or a strong emotion has hold of him; a need leaves him curious
 ## about what may serve it, an emotion about nothing.
 
 const ActExpectations = preload("res://src/domain/cognition/act_expectations.gd")
+const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const BackwardPlanner = preload("res://src/domain/cognition/backward_planner.gd")
 const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 const Motive = preload("res://src/domain/cognition/motive.gd")
@@ -19,6 +21,8 @@ const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 ## Sources of ExperienceCandidateSource whose reasons of need the planner gives instead.
 const REPLACED: Array[StringName] = [&"knowledge", &"ledger", &"consequence", &"bringing_down"]
 
+## Source of the pull of a work in SiteProjectCandidateSource.
+const WORK: StringName = &"project"
 ## Reasons of what is new, beside all of Term.CURIOSITY.
 const NOVEL: Array[StringName] = [&"novelty", &"explore"]
 ## What a strong emotion calls for when it takes him up; one that makes him look closer does not.
@@ -28,7 +32,7 @@ const GRIPPING: Array[StringName] = [EmotionDefinition.CONFRONT, EmotionDefiniti
 static func of(candidates: Array, ledger, drives, emotions, content, view: Dictionary) -> Array:
 	var planner = BackwardPlanner.new(ActExpectations.new(ledger, content), content, drives, view)
 	var planned := {}
-	for found in planner.plan(MotiveProjection.project(drives, emotions, content), candidates):
+	for found in planner.plan(MotiveProjection.project(drives, emotions, content, view.get("goals", [])), candidates):
 		planned[found.stable_key()] = found.reasons
 	var with_body := {}
 	for state in emotions.active():
@@ -38,7 +42,17 @@ static func of(candidates: Array, ledger, drives, emotions, content, view: Dicti
 	var serving := Rules.novelty_left(0.0, held[1])
 	return candidates.map(func(candidate):
 		var reasons: Array = planned.get(candidate.stable_key(), [])
-		return _thought_over(candidate, reasons, with_body, serving if _serves(reasons, drives) else aside))
+		var install := _installs(candidate, content)
+		var of_goal: bool = install and view.get("site") != null and candidate.bindings.role_names().any(
+				func(role): return candidate.bindings.get_subject(role).equals(view.site))
+		return _thought_over(candidate, reasons, with_body, serving if _serves(reasons, drives) else aside, install, of_goal))
+
+
+## Whether it ends in setting a part in a site.
+static func _installs(candidate, content) -> bool:
+	return candidate.steps.any(func(step):
+		var resolution = content.get_action_resolution_definition(step.resolution_id) if step.kind == ActivityStep.Kind.ACT else null
+		return resolution != null and resolution.installs_slot != null)
 
 
 ## Whether it is a step of a plan for a need that asks. A walk that might also turn up
@@ -63,13 +77,16 @@ static func gripped(drives, emotions, content) -> Array:
 	return [need, grip]
 
 
-static func _thought_over(candidate, planned: Array, with_body: Dictionary, novelty: float):
+static func _thought_over(candidate, planned: Array, with_body: Dictionary, novelty: float, install: bool, of_goal: bool):
 	var reasons: Array = []
 	for reason in candidate.reasons:
 		if novelty < 1.0 and (reason.term == Rules.Term.CURIOSITY or reason.term == Rules.Term.BOREDOM_RELIEF and NOVEL.has(reason.source)):
 			reasons.append(reason.with_value(reason.value * novelty, reason.detail.merged({"novelty_left": novelty})))
 			continue
-		if reason.term == Rules.Term.BODILY_NEED and REPLACED.has(reason.source):
+		if of_goal and reason.term == Rules.Term.GOAL and reason.source == WORK:
+			continue
+		# What the last part of a work is worth is the work's own reason.
+		if reason.term == Rules.Term.BODILY_NEED and REPLACED.has(reason.source) and not install:
 			continue
 		if reason.term == Rules.Term.EMOTION and reason.detail.get("response", &"") == EmotionDefinition.CONFRONT and with_body.get(reason.key, false):
 			continue

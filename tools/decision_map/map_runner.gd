@@ -299,11 +299,15 @@ func _state_of(point: Point) -> Dictionary:
 
 
 ## The offers as today's source gives them, or as the backward planner thinks of them
-## when the map is asked for that (`planned`).
-func _as_planned(offers: Array, mind, content, source) -> Array:
+## when the map is asked for that (`planned`); `without_goal` takes away what the work
+## under way is worth and leaves all else.
+func _as_planned(offers: Array, mind, content, source, projects) -> Array:
 	if not config.get("planned", false):
 		return offers
-	return PlannedOffers.of(offers, mind.experience, mind.drives, mind.emotions, content, source.surroundings())
+	var wanted: Dictionary = projects.wanted()
+	if config.get("without_goal", false):
+		wanted.goals = []
+	return PlannedOffers.of(offers, mind.experience, mind.drives, mind.emotions, content, source.surroundings().merged(wanted))
 
 
 func _evaluate(point: Point) -> String:
@@ -358,7 +362,7 @@ func _evaluate(point: Point) -> String:
 		)
 		var repeated := reuse and record != null and candidates == asked
 		if not repeated:
-			planned = _as_planned(candidates, mind, content, source)
+			planned = _as_planned(candidates, mind, content, source, projects)
 			router.resolve(planned)
 			record = router.last_record
 			asked = candidates

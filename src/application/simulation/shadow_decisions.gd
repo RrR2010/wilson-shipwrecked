@@ -16,20 +16,22 @@ var leads := false
 var asked := 0
 var differed := 0
 var _source
+var _works
 var _mind
 var _content
 
 
-## `source` is the ExperienceCandidateSource, `mind` the DecisionParts.Mind it reads.
-func _init(source, mind, content) -> void:
-	assert(source != null and mind != null and content != null, "ShadowDecisions requires a source, a mind and content")
+## `source` is the ExperienceCandidateSource, `works` the SiteProjectCandidateSource, `mind` the DecisionParts.Mind it reads.
+func _init(source, works, mind, content) -> void:
+	assert(source != null and works != null and mind != null and content != null, "ShadowDecisions requires its sources, a mind and content")
 	_source = source
+	_works = works
 	_mind = mind
 	_content = content
 
 
 func offers(candidates: Array) -> Array:
-	return PlannedOffers.of(candidates, _mind.experience, _mind.drives, _mind.emotions, _content, _source.surroundings())
+	return PlannedOffers.of(candidates, _mind.experience, _mind.drives, _mind.emotions, _content, _source.surroundings().merged(_works.wanted()))
 
 
 func note(decision: int, live, shadow) -> void:

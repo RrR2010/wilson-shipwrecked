@@ -1,12 +1,13 @@
 extends SceneTree
 
-# Rows 2 to 4 of the first slice's gate (2026-12-28-interaction-and-mind-spec.md §4.3),
+# Rows 2 to 5 of the first slice's gate (2026-12-28-interaction-and-mind-spec.md §4.3),
 # as exact chances over the states of the scene's map.
 #
 #   godot --headless --path . --script tools/decision_map/gate_rows.gd -- --config=res://path.json [--live] [--seed=N]
 #
 # --seed draws another 30 states than those the gate is judged on.
 # The config says which kind of thing he is angry at (`gate_thing`). --live reads today's options instead of the planned ones. Exit 1 when a row is missed.
+# Row 5 is how often he takes the step `goal_step` names, beside how often without the goal.
 
 const MapRunner = preload("res://tools/decision_map/map_runner.gd")
 const HUNGRY: Array = [0.6, 0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.7, 0.71, 0.72, 0.73, 0.74, 0.75]
@@ -15,6 +16,7 @@ const NEED: StringName = &"hunger"
 ## balloon would show; a walk to an unseen place that might also feed him is not.
 const SEARCHES: Array[String] = ["go_look", "search_place"]
 const SHOWN := 7
+const RISES := 3.0
 
 
 func _init() -> void:
@@ -31,20 +33,25 @@ func _init() -> void:
 		print("USAGE: -- --config=res://path.json [--live] [--seed=N]")
 		quit(2)
 		return
+	if planned:
+		var shares: Array = []
+		for without in [false, true]:
+			var config := _config(path, "roof_hangs", true, states, false)
+			config["without_goal"] = without
+			var found := _points(config)
+			if not found.failure.is_empty():
+				print("ERROR %s" % found.failure)
+				quit(3)
+				return
+			shares.append(_share_of(found.points, config["goal_step"]))
+		var risen: bool = shares[0] >= RISES * shares[1] and shares[0] > 0.0
+		met = risen
+		print("row 5: %.1f%% with the goal, %.1f%% without (asked %d times or more) %s" % [100.0 * shares[0], 100.0 * shares[1], int(RISES), "met" if risen else "MISSED"])
 	for row in [[2, "hungry", 0.65, 1.0], [3, "other_food", 0.25, 0.50], [4, "hurt", 0.60, 1.0]]:
-		var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-		config["variant"] = row[1]
-		config["planned"] = planned
-		if states > 0:
-			config["random"]["seed"] = states
+		var config := _config(path, row[1], planned, states, row[0] == 4)
 		if row[0] != 4:
-			config["axes"] = config["axes"].filter(func(axis): return axis["kind"] != "emotion")
 			config["axes"].filter(func(axis): return axis["id"] == String(NEED))[0]["values"] = HUNGRY
-		var runner = MapRunner.new()
-		var failure: String = runner.prepare(config)
-		var found := {"points": [], "failure": failure}
-		if failure.is_empty():
-			found = runner.evaluate_range(0, runner.total())
+		var found := _points(config)
 		if not found.failure.is_empty():
 			print("ERROR %s" % found.failure)
 			quit(3)
@@ -55,6 +62,32 @@ func _init() -> void:
 		print("row %d: %.1f%% (asked %d to %d%%) %s | %s" % [row[0], 100.0 * got.share, 100 * row[2], 100 * row[3], "met" if passed else "MISSED", got.also])
 		print("   " + got.most)
 	quit(0 if met else 1)
+
+
+func _config(path: String, variant: String, planned: bool, states: int, angry: bool) -> Dictionary:
+	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	config["variant"] = variant
+	config["planned"] = planned
+	if states > 0:
+		config["random"]["seed"] = states
+	if not angry:
+		config["axes"] = config["axes"].filter(func(axis): return axis["kind"] != "emotion")
+	return config
+
+
+func _points(config: Dictionary) -> Dictionary:
+	var runner = MapRunner.new()
+	var failure: String = runner.prepare(config)
+	return {"points": [], "failure": failure} if not failure.is_empty() else runner.evaluate_range(0, runner.total())
+
+
+func _share_of(points: Array, step: String) -> float:
+	var total := 0.0
+	for point in points:
+		for label in point.choices:
+			if label.begins_with(step):
+				total += point.choices[label].p
+	return total / points.size()
 
 
 func _read(row: int, points: Array, thing: String) -> Dictionary:

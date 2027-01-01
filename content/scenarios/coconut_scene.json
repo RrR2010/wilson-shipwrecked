@@ -43,7 +43,11 @@
 				"emotions": [{"emotion": "anger", "appraisal": "felt", "intensity": 0.52, "fade_seconds": 90, "about": "coconut_1"}]
 			},
 			"no_stone": {"without": ["stone_1"]},
-			"no_roof": {"without": ["frond_1"]}
+			"no_roof": {"without": ["frond_1"]},
+			"roof_hangs": {"without": ["frond_1"], "with": [
+				{"id": "palm_2", "type": "frond_palm", "place": "grove", "point": [1, 14]},
+				{"id": "frond_2", "type": "palm_frond", "place": "grove", "point": [1, 14], "related": {"relation": "hangs_from", "to": "palm_2"}}
+			]}
 		}
 	}
 }

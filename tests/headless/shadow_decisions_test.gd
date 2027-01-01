@@ -140,7 +140,7 @@ func _words_are_wasted_on_a_thing(pack: Dictionary) -> void:
 
 
 func _planned(rig, offers: Array) -> Array:
-	return PlannedOffers.of(offers, rig.owners.experience, rig.owners.drives, rig.owners.emotions, rig.content, rig.source.surroundings())
+	return PlannedOffers.of(offers, rig.owners.experience, rig.owners.drives, rig.owners.emotions, rig.content, rig.source.surroundings().merged(rig.project_source.wanted()))
 
 
 func _others(offer) -> Array:
