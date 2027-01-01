@@ -83,6 +83,7 @@
 		"pain": {"clip": "frustrated"},
 		"sickness": {"clip": "nauseous"},
 		"embarrassment": {"clip": "embarrassed"},
+		"give_up": {"clip": "shrug"},
 		"disgust": {"clip": "nauseous"}, "amusement": {"clip": "laugh_short"}, "relief": {"clip": "relief"}, "look": {"clip": "look_closer"},
 		"get_up": {"clip": "get_up"},
 		"stand_up": {"clip": "stand_up"}

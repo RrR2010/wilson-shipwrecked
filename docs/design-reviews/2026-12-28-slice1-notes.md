@@ -19,7 +19,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **4. Shadow run**: gate accepted by the owner | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states, with row 2 at 65%: see "Gate of part 4, accepted" |
 | [x] **5. Prepared scene** | the scenario of section 4 as a bootstrap definition, with its one-change variants | - | loads and restores; may run beside 2 and 3, and is used by 4 (`prepared_scene_test`) |
 | [x] **6. Goal motives** | open requirements of the active project as `filled:` motives with insistence 0.5; `pull(t)` as a pure function (3.7); `blocked` derived, not yet saved | 3 | 4.3 row 5: met (`goal_motives_test`, `gate_rows.gd`) |
-| [ ] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12 |
+| [x] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12: met in every life tried (`goal_over_time_test`) |
 | [ ] **8. Sign and pause** | `sign` on needs, arming, the two moments; pause after relief (3.2, 3.7) | - | 4.3 row 11, first half |
 | [ ] **9. Venting** | an anger ends for a reason, halving, sweeter joy after vain tries (3.2); 4.3 row 9 unchanged | - | its own test, with 4.3 row 9 |
 | [ ] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | pursuit test |
@@ -126,6 +126,17 @@ of the live game: the planner runs beside today's sources and only logs.
 - **Cost:** where he knows no way at all, a decision with 70 offers takes about 12 ms for one such part and 24 ms for four (median, this
   machine). It belongs to the open item on row 15, to be settled before part 13.
 - The goal reason of the planner is keyed by work and slot, not by the kind of work: the words for it come with part 13.
+
+- Part 7 is behind one switch, `AutonomyComposition.pull_over_time()`, which the game does not ask for: interest still fades
+  there. With the switch, the count of seconds runs to two days, in the field the save already has.
+- With it on, time and blows shelve nothing. A work is given up at two days, or when blows leave no interest. It may be taken up
+  again on coming back to the site beside a part that serves, and the two days start anew. Shelved works count the time as well.
+- **The moment** (`give_up`) waits until his hands are free, then shows: a shrug, and "Desistiu disso" in the panel. The balloon with
+  the work crossed out is part 13's. A moment still waiting when the game is saved would be lost: part 12.
+- **Row 12** (`no_roof`: hut under way, no roof to be had): five whole lives, seeds 1 to 5. In each the hut was given up two days after it was
+  left, and its moment came at once or within five steps. Not run: the 100 lives of 4.3.
+- **The live game is the same** after parts 6 and 7: 700 steps of the scene and of the first island, two seeds each, save the
+  same text as before them.
 
 ## Gate of part 4: rows 2 to 4 are missed
 

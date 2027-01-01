@@ -78,7 +78,8 @@ const AMBITION_EFFORT_SHARE := 0.4
 const PAUSED_PROJECT_SHARE := 0.5
 ## How a work left alone draws him, by the seconds since its last progress: as ever for
 ## a while, more from day to day, then less until nothing is left of it. The times are
-## the days of GUARDS_AND_CALIBRATION.md §11.11. Read by the backward planner only.
+## the days of GUARDS_AND_CALIBRATION.md §11.11. Today interest fades instead
+## and no count passes PULL_STEADY.
 const PULL_STEADY := 300.0
 const PULL_FULL := 960.0
 const PULL_FALLS := 1600.0
@@ -152,6 +153,8 @@ static func goal_pressure(interest: float, stage_done: float, lack: float, idle_
 	var pull := goal_pull(idle_seconds)
 	if pull <= 0.0:
 		return 0.0
+	if pull == 1.0:
+		return goal_value(interest, stage_done, lack, ambition)
 	return minf(TERM_MAX[Term.GOAL], GOAL_INTEREST * pull * _unit(interest) + goal_value(0.0, stage_done, lack, ambition))
 
 

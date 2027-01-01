@@ -12,7 +12,8 @@ var subject_bindings
 var contribution_count: int
 ## Site projects only (the project system proposal §6).
 var interest := 1.0
-## Seconds since a part was last set, counted up to the grace.
+## Seconds since a part was last set, counted up to the grace, or as long as the work
+## still draws him (SiteProjectProgressService.pull_over_time).
 var idle_seconds := 0.0
 ## Seconds before seeing it again may revive interest.
 var revive_wait := 0.0

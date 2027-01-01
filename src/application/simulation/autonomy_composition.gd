@@ -175,6 +175,12 @@ func decide_in_shadow() -> ShadowDecisions:
 	return router.shadow
 
 
+## From now on a work left alone calls him, and is given up after two days. Nothing in
+## the game asks for it until a save holds all that goes with it.
+func pull_over_time() -> void:
+	progress.pull_over_time = true
+
+
 ## What a run carries from step to step and no owner holds: the step counter (it
 ## sets the periodic review and names each step), what location perception saw at
 ## its last look, and the motion port's walk. A save keeps it beside the owners

@@ -413,6 +413,9 @@ func advance(step):
 	if _attention != null:
 		var ended: bool = busy_with != null and _activity_query.current_intention() == null
 		_attention.learned(recorded)
+		if _project_contribution != null and _project_contribution.has_method("take_given_up"):
+			for site in _project_contribution.take_given_up():
+				_attention.gives_up(site)
 		if ended:
 			_attention.activity_ended(busy_with)
 		raw_triggers = _attention.settle(raw_triggers, step.elapsed, raised_emotions, ended, ended and only_walking, noticed)

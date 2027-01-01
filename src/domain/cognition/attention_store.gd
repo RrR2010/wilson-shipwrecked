@@ -14,6 +14,8 @@ const LOOK: StringName = &"look"
 const LOOK_AROUND: StringName = &"look_around"
 ## Stopped before something unlike what he knows.
 const NOTICE: StringName = &"notice"
+## He looks at a work of his and lets it go.
+const GIVE_UP: StringName = &"give_up"
 
 const MAX_MOMENTS := 3
 const MOMENT_SECONDS := 8.0

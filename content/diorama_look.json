@@ -98,6 +98,7 @@
 		"look": "look_down",
 		"look_around": "look_around",
 		"notice": "lean_in",
+		"give_up": "look_down",
 		"surprise": "startled",
 		"wonder": "think",
 		"serenity": "look_far",

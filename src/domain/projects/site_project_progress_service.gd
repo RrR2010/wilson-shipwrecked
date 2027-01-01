@@ -6,7 +6,9 @@ extends RefCounted
 ## completes it. Interest grows with each part and falls with a failed install, a loss
 ## he sees and time without a part; low interest shelves, none abandons, and coming
 ## back to the site beside a part that serves revives. It tells the idea service what
-## stayed up and what did not. It mutates the ProjectStore, and reads Wilson's beliefs, plus
+## stayed up and what did not. By `pull_over_time` interest moves with progress and
+## setbacks only: a work left alone calls him more, then less (DecisionRules.goal_pull),
+## and is given up when nothing of that is left. It mutates the ProjectStore, and reads Wilson's beliefs, plus
 ## where he is for what he has in view.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
@@ -18,6 +20,7 @@ const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
+const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
 const ProjectUnlock = preload("res://src/domain/projects/project_unlock.gd")
 const SiteInstalls = preload("res://src/domain/projects/site_installs.gd")
@@ -62,6 +65,9 @@ var _ideas
 ## he saw lose a part.
 var _completions: Array = []
 var _losses: Array = []
+var _given_up: Array = []
+## Until a save holds all that goes with it the game leaves this off, and interest fades.
+var pull_over_time := false
 
 
 func _init(projects, ledger, drives, world_query, entities, content, beliefs, self_state, ideas) -> void:
@@ -134,6 +140,13 @@ func take_completions() -> Array:
 func take_losses() -> Array:
 	var result := _losses
 	_losses = []
+	return result
+
+
+## Sites of the works he has lost heart for since last asked.
+func take_given_up() -> Array:
+	var result := _given_up
+	_given_up = []
 	return result
 
 
@@ -260,6 +273,9 @@ func _take_up(instance) -> void:
 ## Interest fading over `elapsed`, cut where the active project is shelved so that one
 ## long step ends like many short ones.
 func _pass_time(instances: Array, elapsed: float) -> void:
+	if pull_over_time:
+		_leave_alone(instances, elapsed)
+		return
 	var left := elapsed
 	while left > 0.0:
 		var span := left
@@ -278,15 +294,32 @@ func _pass_time(instances: Array, elapsed: float) -> void:
 		_keep_limits()
 
 
+## Time alone shelves nothing: it only brings the day he gives the work up.
+func _leave_alone(instances: Array, elapsed: float) -> void:
+	for instance in instances:
+		instance.revive_wait = maxf(0.0, instance.revive_wait - elapsed)
+		if not instance.is_open():
+			continue
+		instance.idle_seconds = minf(Rules.PULL_GONE, instance.idle_seconds + elapsed)
+		if instance.idle_seconds >= Rules.PULL_GONE:
+			_give_up(instance)
+
+
+func _give_up(instance) -> void:
+	_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
+	if pull_over_time and instance.subject_bindings.has(SITE_ROLE):
+		_given_up.append(instance.subject_bindings.get_subject(SITE_ROLE))
+
+
 func _lower(instance, value: float) -> void:
 	var before: float = instance.interest
 	instance.interest = clampf(value, 0.0, 1.0)
 	if instance.interest <= EPSILON:
 		instance.interest = 0.0
 		# What he finished stays finished, however little he cares for its repair.
-		if instance.lifecycle != ProjectInstance.Lifecycle.COMPLETED:
-			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
-	elif instance.is_active() and before > SHELVE_BELOW + EPSILON and instance.interest <= SHELVE_BELOW + EPSILON:
+		if instance.is_open():
+			_give_up(instance)
+	elif not pull_over_time and instance.is_active() and before > SHELVE_BELOW + EPSILON and instance.interest <= SHELVE_BELOW + EPSILON:
 		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.PAUSED)
 
 
@@ -331,9 +364,13 @@ func _notice_site(instance, believed) -> void:
 	if not instance.away_from_site or not _part_in_view(instance, believed):
 		return
 	instance.away_from_site = false
-	if instance.revive_wait > 0.0 or instance.interest >= REVIVED_INTEREST:
+	# What he gave up with time he may have liked as much as ever.
+	var taken_up: bool = pull_over_time and instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED
+	if instance.revive_wait > 0.0 or (instance.interest >= REVIVED_INTEREST and not taken_up):
 		return
-	instance.interest = REVIVED_INTEREST
+	instance.interest = maxf(instance.interest, REVIVED_INTEREST)
+	if taken_up:
+		instance.idle_seconds = 0.0
 	instance.revive_wait = REVIVE_WAIT_SECONDS
 	if instance.lifecycle == ProjectInstance.Lifecycle.COMPLETED:
 		return
