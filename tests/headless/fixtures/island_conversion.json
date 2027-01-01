@@ -48,7 +48,7 @@
 		{"object": "coconut_half", "capability": "floats", "kept": false, "reason": "new capability: light, or hollow and tight"},
 		{"object": "coconut_half", "capability": "liquid_container", "kept": false, "reason": "new capability: a hollow that keeps water in"},
 		{"object": "coconut_half", "capability": "receives_impact", "kept": true, "reason": "stiff and hollow or brittle, so it can be struck; never written"},
-		{"object": "coconut_half", "capability": "edible", "kept": true, "reason": "its pulp is eaten once the water is drunk"},
+		{"object": "coconut_half", "capability": "edible", "kept": false, "reason": "since A2b he may eat the pulp of an opened half, which fills him a little"},
 		{"object": "drained_half", "capability": "floats", "kept": false, "reason": "new capability: light, or hollow and tight"},
 		{"object": "drained_half", "capability": "liquid_container", "kept": false, "reason": "new capability: a hollow that keeps water in"},
 		{"object": "drained_half", "capability": "receives_impact", "kept": true, "reason": "stiff and hollow or brittle, so it can be struck; never written"},
@@ -170,6 +170,23 @@
 		{"object": "round_stone", "capability": "kickable", "kept": false, "reason": "new capability: round and light, or small and hard"},
 		{"object": "shell_bowl", "capability": "kickable", "kept": false, "reason": "new capability: round and light, or small and hard"},
 		{"object": "shell_bowl", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
-		{"object": "ship_bell", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"}
+		{"object": "ship_bell", "capability": "shakeable", "kept": false, "reason": "new capability: hollow or round, and small enough to shake"},
+		{"object": "broken_mirror", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "coconut_half", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "conch", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "crate", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "drained_half", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "driftwood", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "flat_stone", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "green_coconut", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "old_coin", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "pipe_salvage", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "plank", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "pole", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "round_stone", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "sharp_flint", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "shell_bowl", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "ship_bell", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"},
+		{"object": "stake", "capability": "holds_him_up", "kept": false, "reason": "new capability (A2b): rigid and heavy enough for him to try sitting on"}
 	]
 }

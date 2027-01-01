@@ -317,6 +317,8 @@ func _a_fall_from_his_head_is_felt_and_learned() -> void:
 	if rig == null:
 		return
 	for step in 3000:
+		# Only what this step raised: a mild embarrassment is otherwise pushed out by four stronger feelings.
+		rig.owners.emotions.clear()
 		var trace = rig.step()
 		if not _of(trace.stage_results.get(&"committed_events", []), "slipped_off").is_empty():
 			expect(rig.owners.emotions.active().any(func(state): return state.emotion == &"embarrassment"), "he is embarrassed")
