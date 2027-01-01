@@ -3,6 +3,8 @@ extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const Possession = preload("res://src/domain/world/possession.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
 const PredicateEvaluationResult = preload("res://src/domain/actions/predicate_evaluation_result.gd")
 const EffectivePropertyValueResolver = preload("res://src/domain/physical/effective_property_value_resolver.gd")
@@ -69,6 +71,14 @@ func _evaluate_node(predicate, bindings):
 				not negated.passed,
 				["NOT(%s) => %s" % [negated.diagnostics, not negated.passed]]
 			)
+
+		RequirementPredicate.Kind.HELD_IF:
+			var carried = _evaluate_node(predicate.children[0], bindings)
+			# A part of something is not carried off: it is handled where it is.
+			if not carried.passed or _world_query.find_relations(null, _require_role(bindings, predicate.role_name), null).any(func(relation):
+					return RelationTypes.has_trait(relation.relation_type.value, RelationType.BINDS_PART)):
+				return PredicateEvaluationResult.success(["HELD_IF: acted on where it is"])
+			return _evaluate_node(predicate.children[1], bindings)
 
 		RequirementPredicate.Kind.HAS_CAPABILITY:
 			predicate.semantic_id.assert_kind(DomainId.Kind.CAPABILITY)

@@ -42,6 +42,11 @@ function matrix(){
   D.traits.forEach(x=>{const c=a.by[x]||[],ds=[...new Set(c.flatMap(o=>o.does))],td=el('td',{title:c.map(o=>o.rule+': '+o.does.join(', ')).join('\n')});
    if(ds.length){td.append(list(ds.slice(0,2)));if(ds.length>2)td.append(el('span',{className:'mut'},' +'+(ds.length-2)))}r.append(td)});b.append(r)}
  t.append(b);const w=el('div',{className:'wrap'},t);document.getElementById('matrix').append(w,el('details',{},el('summary',{},empty.length+' atos sem regra de característica'),empty.map(a=>act(a.id)+(a.quiet?' (de propósito)':'')).join(', ')))}
+function holds(){
+ const R={target:'a coisa',tool:'a ferramenta',component:'a peça',handle:'o cabo',head:'a cabeça',binding:'a amarra'},M={always:'sim',if_carried:'se der para carregar'};
+ const tb=el('tbody');[...D.acts].sort((a,b)=>act(a.id).localeCompare(act(b.id))).forEach(a=>{const k=Object.entries(a.holds);
+  tb.append(el('tr',{},el('td',{},act(a.id)),el('td',{},k.length?k.map(([r,m])=>(R[r]||r)+': '+M[m]).join('; '):'não')))});
+ document.getElementById('matrix').append(el('h2',{},'Exige pegar?'),el('div',{className:'wrap'},el('table',{},el('thead',{},el('tr',{},el('th',{},'Ato'),el('th',{},'Pega antes'))),tb)))}
 function things(){
  const s=el('select',{ariaLabel:'Coisa'}),out=el('div');[...D.things].sort((a,b)=>thing(a.id).localeCompare(thing(b.id))).forEach(t=>s.append(el('option',{value:t.id},thing(t.id))));
  const show=()=>{const t=D.things.find(x=>x.id==s.value),tb=el('tbody');
@@ -51,6 +56,6 @@ function things(){
    t.answers.length?el('div',{className:'wrap'},el('table',{},el('thead',{},el('tr',{},...['Ato','O que acontece','Dá para fazer','Tipo','Regra'].map(x=>el('th',{},x)))),tb)):el('p',{},'Não responde a nada.'))};
  s.onchange=show;document.getElementById('things').append(s,out);show()}
 function flags(){const o=document.getElementById('flags');for(const f in D.flags)o.append(el('details',{open:D.flags[f].length>0&&D.flags[f].length<12},el('summary',{},(FLAG[f]||f)+': '+D.flags[f].length),D.flags[f].join(', ')||'nenhum'))}
-matrix();things();flags();
+matrix();holds();things();flags();
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x==b));document.querySelectorAll('section').forEach(x=>x.hidden=x.id!=b.dataset.v)});
 </script></main></body></html>

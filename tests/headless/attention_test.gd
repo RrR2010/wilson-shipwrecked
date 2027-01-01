@@ -235,6 +235,8 @@ func _meets_what_is_unlike_all_he_knows() -> void:
 	expect_equal(told.call(FirstEncounter.offers([sniff, hit, _offer("sniff", "lid")], _thing("jug"), FirstEncounter.Stage.SENSE, groups)), [&"sniff"], "senses first, on that thing alone")
 	expect_equal(told.call(FirstEncounter.offers([sniff, hit], _thing("jug"), FirstEncounter.Stage.TRY, groups)), [&"sniff", &"hit"], "then whatever he thinks best")
 	expect_equal(told.call(FirstEncounter.offers([hit], _thing("jug"), FirstEncounter.Stage.SENSE, groups)), [&"hit"], "a thing his senses cannot try is tried at once")
+	# The stage is the service's own scene: break that cycle, or the engine reports leaked resources.
+	stage.service = null
 
 
 class Grouped:

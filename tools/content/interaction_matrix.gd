@@ -5,7 +5,7 @@ extends SceneTree
 #
 #   godot --headless --path . --script tools/content/interaction_matrix.gd -- --pack=res://path/pack.json --out=<folder> [--words=res://content/words_pt.json]
 #
-# Prints one FLAG line per finding and the count of each. The page is not kept in the
+# Prints one HOLD line per act (what it asks to have in hand), one FLAG line per finding and the count of each. The page is not kept in the
 # repository. Exit 2 for usage errors, 3 when the pack does not load. Changes no state.
 
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
@@ -34,6 +34,8 @@ func _init() -> void:
 		words = {}
 	var data: Dictionary = InteractionMatrix.of(loaded.value, words.get("results", {}))
 	data["words"] = {"acts": words.get("acts", {}), "things": words.get("things", {})}
+	for act in data.acts:
+		print("HOLD %s %s" % [act.id, "no" if act.holds.is_empty() else ", ".join(act.holds.keys().map(func(role): return "%s=%s" % [role, act.holds[role]]))])
 	for flag in data.flags:
 		for what in data.flags[flag]:
 			print("FLAG %s %s" % [flag, what])

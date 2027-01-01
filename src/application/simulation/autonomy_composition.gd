@@ -290,7 +290,9 @@ func _wire(view, impact_rules: Array) -> void:
 	var reactor = runtime.world_advance.get("reactor") if runtime.world_advance != null else null
 	if reactor != null and reactor.luck != null:
 		var bodily: Array = content.weakening_definitions().map(func(each): return each.need_id).filter(func(need_id): return need_id != &"")
-		reactor.luck.worst_need = func(): return bodily.reduce(func(most, need_id): return maxf(most, owners.drives.value(need_id)), 0.0)
+		# Capture the drives store only: capturing owners closes a cycle back to this lambda and leaks the whole run.
+		var drives = owners.drives
+		reactor.luck.worst_need = func(): return bodily.reduce(func(most, need_id): return maxf(most, drives.value(need_id)), 0.0)
 	recorder = ExperienceRecorder.new(owners.experience, owners.beliefs, content, owners.drives)
 	executor = ActivityStepExecutor.new(motion, runtime.action_execution, owners.current_intention, content, RuntimeWorldRef.wilson(), &"actor", owners.happenings,
 		runtime.world_query, owners.attention if content.attention != null else null)
