@@ -134,7 +134,7 @@ of the live game: the planner runs beside today's sources and only logs.
 - **The moment** (`give_up`) waits until his hands are free, then shows: a shrug, and "Desistiu disso" in the panel. The balloon with
   the work crossed out is part 13's. A moment still waiting when the game is saved would be lost: part 12.
 - **Row 12** (`no_roof`: hut under way, no roof to be had): five whole lives, seeds 1 to 5. In each the hut was given up two days after it was
-  left, and its moment came at once or within five steps. Not run: the 100 lives of 4.3.
+  left, and its moment came at once or within eleven steps (6 s). Not run: the 100 lives of 4.3.
 - **The live game is the same** after parts 6 and 7: 700 steps of the scene and of the first island, two seeds each, save the
   same text as before them.
 
