@@ -1503,6 +1503,10 @@ func _load_actions(records, registry) -> MutationResult:
 			var fit_result = _parse_predicate(record["looks_fit"])
 			if not fit_result.ok: return fit_result
 			definition.looks_fit = fit_result.value
+		if record.has("confronts"):
+			var confronts_result = _parse_predicate(record["confronts"])
+			if not confronts_result.ok: return confronts_result
+			definition.confronts = confronts_result.value
 		var daylight = record.get("daylight", {})
 		if not (daylight is Dictionary) or not daylight.values().all(func(factor): return _is_number(factor) and float(factor) >= 0.0 and float(factor) <= 4.0):
 			return _shape_failure("action daylight maps a phase of the day to a factor within [0,4]")

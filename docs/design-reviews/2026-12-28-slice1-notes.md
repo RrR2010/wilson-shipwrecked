@@ -16,8 +16,8 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **1. Motives** | `Motive`; `MotiveProjection` for needs and emotions, with the quotas (3.4); `condition` on `WorthReason`, one condition counts once across terms (3.5) | - | `motive_projection_test` |
 | [x] **2. What he expects of an act** | one read interface over the ledger for the planner: which acts he believes give a condition, chance `p`, firmness, leading cue; authored requirements as conditions (3.3, 3.5) | 1 | every believed act for a condition in stable order; nothing hidden from the World (`act_expectations_test`) |
 | [x] **3. Backward planner** | `backward_planner.gd`: OR/AND over conditions, 0.9 a step, insistence, one doubt once, 4 acts, 48 conditions, no cycles; the formula table of 3.5 as test cases (3.5) | 2 | table values; 4.3 row 1 (equal to 1e-6) met; row 15: counts met, the 5 ms only typically (see below) (`backward_planner_test`) |
-| [ ] **4. Shadow run** | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states |
-| [ ] **5. Prepared scene** | the scenario of section 4 as a bootstrap definition, with its one-change variants | - | loads and restores; may run beside 2 and 3, and is used by 4 |
+| [ ] **4. Shadow run**: built, **gate not met** | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states: all three missed, see "Gate of part 4" |
+| [x] **5. Prepared scene** | the scenario of section 4 as a bootstrap definition, with its one-change variants | - | loads and restores; may run beside 2 and 3, and is used by 4 (`prepared_scene_test`) |
 | [ ] **6. Goal motives** | open requirements of the active project as `filled:` motives with insistence 0.5; `pull(t)` as a pure function (3.7); `blocked` derived, not yet saved | 3 | 4.3 row 5 |
 | [ ] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12 |
 | [ ] **8. Sign and pause** | `sign` on needs, arming, the two moments; pause after relief (3.2, 3.7) | - | 4.3 row 11, first half |
@@ -95,3 +95,51 @@ of the live game: the planner runs beside today's sources and only logs.
 - He remembers where at most 64 things are (`MAX_REMEMBERED_LOCATIONS`), so with 219 things in sight he
   forgets what hangs, and the planner with it. The measurement gives it all that hangs.
 - Not in part 3: "blocked" and "no way known: investigate" (part 6), and `tool_motives` and `_from_tries`.
+- The 5 ms bound (row 15) is judged on the median for now. The worst case is **open** and must be settled
+  before part 13.
+- Part 5 is `content/scenarios/coconut_scene.json`. It may declare through the common bootstrap what he
+  already believes, the striking hunch included. Ordinary play gives him no such starting knowledge.
+- Part 4 is `planned_offers.gd` and `shadow_decisions.gd`, switched on by
+  `AutonomyComposition.decide_in_shadow()`; nothing in the game calls it. 150 steps with and without it
+  save the same text in two variants (`shadow_decisions_test`).
+- `confronts` on `strike` and `slam` is read by the shadow only. "Things only" is said as
+  `receives_impact`, which no animal shows: he cannot perceive a category, so "not an animal" stayed unknown.
+- **Map corrected:** it did not apply what he sees of places from where he stands, so hanging coconuts
+  were only "in the grove". Maps made before this may lack options that depend on it.
+- Before part 13: a blow in anger does not yet cost a tired body more, as a kick does today; emotions
+  about no body stay with today's source; anger and frustration about one thing count once.
+
+## Gate of part 4: rows 2 to 4 are missed
+
+`tools/decision_map/coconut_scene_map.json` is row 4; rows 2 and 3 are the same with variants `hungry`
+and `other_food`, hunger 0.60 to 0.75 and no anger. Mean over 30 states and 3 profiles.
+
+| Row | Asked | Live | Planned | Planned, discount 1.0 |
+|---|---|---|---|---|
+| 2. step to food, hungry | at least 70% | 0% | shake 17.8% | 25.8% |
+| 3. same, other food near | 25 to 50% | 0% | shake 17.1% | 23.3% |
+| 4. strike or slam among answers to anger | at least 60% | 0% | 26.4 + 14.6 = 41.0% | 42.0% |
+
+In row 2 a search of the beach, also for the need, takes 56.6% more; it is not the step the row asks for.
+
+- The direction is right: the planner finds shake, strike, eat, and blows that the live game does not offer.
+  The amounts are too small.
+- Of the three numbers that may move (4.4), only the discount reaches these rows: insistence is 0 for
+  needs and emotions, and pursuit is not built. At its limit of 1.0 all three still fail. It was put back to 0.9.
+- **Cause in rows 2 and 3:** the need curve (exponent 1.5) gives hunger 0.60 a pressure of about 0.14,
+  where section 4 reckoned 0.46. The chain's chance is 0.47, so the shake is worth about 0.10. Novelty
+  alone is worth 0.30 to an act he has not done here.
+- **Cause in row 4:** the meal behind the blow is worth 0.08, not the 0.20 reckoned. Shouting is new to
+  him (0.30) and costs no effort, so it draws level with the blow.
+- Not the whole cause (shares of all choices): with curiosity 0 the three are 13.6%, 3.9% and 44.5%. With hunger 0.80 to 0.95
+  they are 19.9%, 19.3% and 61.6%: only row 4 passes, in states it was not meant for.
+- With a made-up past instead of none, rows 2 and 3 are the same live and planned: in that past his
+  shakes brought nothing down.
+- **Consequence under 4.4:** one of the two allowed rounds is used, and a second cannot change the result
+  for these rows. Parts 6 on wait for the operator.
+
+## Would he learn the striking hunch by himself?
+
+Four lives of 1,500 steps on the first island (seeds 1 to 4, shadow on): none learned that striking
+gives something to eat, and no blow with a tool (strike) is in what they tried. One slammed a dry coconut open once. The shadow
+differed in 5 of 1,162 decisions, so without the hunch the planner changes almost nothing in ordinary play.

@@ -10,6 +10,8 @@ extends RefCounted
 ## lived is a ledger filled through its own record/teach commands. Nothing else is
 ## written to an owner and no time passes in the World.
 
+const CoarseView = preload("res://src/application/simulation/coarse_view.gd")
+const LocationPerceptionSource = preload("res://src/application/simulation/location_perception_source.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
@@ -70,6 +72,8 @@ func load_pack(p_config: Dictionary) -> String:
 	if not (pack is Dictionary) or not (profiles is Dictionary):
 		return "cannot read the pack or the profiles"
 	pack["profiles"] = profiles["profiles"]
+	if config.has("variant"):
+		pack = ScenarioLayoutLoader.varied(pack, config["variant"])
 	var only: Array = config.get("only_placements", [])
 	if not only.is_empty():
 		pack["scenario"]["placements"] = pack["scenario"]["placements"].filter(
@@ -258,6 +262,12 @@ func _look(history: Dictionary, world_of: Array) -> Array:
 	var learning = AutonomyComposition.learning_for(owners.beliefs)
 	learning.process(CoarseSightPerceptionSource.new(world, owners.entities, claims, owners.beliefs).collect(
 		SimulationStepContext.new(&"map_look", 0.5, 0.5, null, [], [])))
+	# As in the run: with points he also takes in where each thing is, hanging or lying.
+	if owners.wilson_world_state.point != null:
+		var in_sight = CoarseView.new(world, owners.entities)
+		learning.process(LocationPerceptionSource.new(
+			in_sight, world, in_sight, RuntimeWorldRef.wilson(), AutonomyComposition.VIEW_DISTANCE
+		).collect(SimulationStepContext.new(&"map_look", 0.5, 0.5, null, [], [])))
 	learning.process(PlaceVisitPerceptionSource.new(world, owners.beliefs).collect(
 		SimulationStepContext.new(&"map_look", 0.5, 0.5, null, [], [])))
 	var routes: Array = history.get("routes", ["look"])

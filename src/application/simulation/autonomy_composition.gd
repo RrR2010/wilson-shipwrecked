@@ -13,6 +13,7 @@ extends RefCounted
 
 const OrchestratorParts = preload("res://src/application/simulation/orchestrator_parts.gd")
 const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
+const ShadowDecisions = preload("res://src/application/simulation/shadow_decisions.gd")
 const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
 const BeliefReconciliationService = preload("res://src/domain/cognition/belief_reconciliation_service.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
@@ -165,6 +166,13 @@ func _set_pace() -> void:
 	var current = owners.current_intention.current()
 	hurried = content.movement.hurried(affect, need, &"" if current == null else current.intention_id.value)
 	motion.speed = content.movement.run if hurried else content.movement.walk
+
+
+## The switch of the shadow run: from now on each choice is also asked of the backward
+## planner and noted in what this returns. What he does stays the same.
+func decide_in_shadow() -> ShadowDecisions:
+	router.shadow = ShadowDecisions.new(source, DecisionParts.Mind.of(owners), content)
+	return router.shadow
 
 
 ## What a run carries from step to step and no owner holds: the step counter (it

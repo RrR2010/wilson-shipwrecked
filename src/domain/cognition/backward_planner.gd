@@ -14,6 +14,7 @@ const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.g
 const ActExpectations = preload("res://src/domain/cognition/act_expectations.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
+const EmotionDefinition = preload("res://src/domain/content/emotion_definition.gd")
 const Motive = preload("res://src/domain/cognition/motive.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
@@ -205,7 +206,7 @@ func _reason(motive, found: Plan):
 		return null
 	var acts: Array = found.acts.values().map(func(act): return String(act))
 	acts.reverse()
-	var key := StringName(String(motive.condition).get_slice(":", 1))
+	var key := StringName(String(motive.condition).substr(String(motive.condition).find(":") + 1))
 	var reason = WorthReason.new(term, value, &"planner", key, {
 		"acts": acts, "chance": found.likely(), "share": found.gain, "trust": found.trusted(),
 	}, motive.condition)
@@ -322,6 +323,8 @@ static func _conditions_in(needs: Array, result: Array) -> void:
 
 
 func _ways_to(condition: StringName, further: bool) -> Array:
+	if String(condition).begins_with(Motive.CONFRONTED + ":"):
+		return _confrontations(String(condition).trim_prefix(Motive.CONFRONTED + ":"))
 	var down = _down.get(condition)
 	var asked: Array = [condition] if down == null else [StringName(DOWN)] + down.features
 	var ways := {}  # key -> Way, the likeliest reading of it
@@ -340,6 +343,29 @@ func _ways_to(condition: StringName, further: bool) -> Array:
 				_measure(found, effect, expected)
 				ways[way.key] = found
 	return ways.values()
+
+
+## What he could do to it now, out of what answers a wrong: it needs no belief, only the
+## thing itself. What has no body is left to its own source.
+func _confrontations(whom: String) -> Array:
+	var result: Array = []
+	for index in range(_offers.size()):
+		var offer = _offers[index]
+		var definition = _content.get_action_definition_by_name(offer.intention_id.value)
+		if definition == null or not offer.bindings.has(Responses.TARGET) or offer.bindings.get_subject(Responses.TARGET).sort_key() != whom:
+			continue
+		if not definition.responses.has(EmotionDefinition.CONFRONT) and (definition.confronts == null
+				or _view.evaluator.evaluate(definition.confronts, offer.bindings) != Evaluator.Truth.TRUE):
+			continue
+		var way := Way.new()
+		way.action = definition.id.value
+		way.key = offer.stable_key()
+		way.start = index
+		way.chance = 1.0
+		way.firm = 1.0
+		way.cue = "act:%s" % way.action
+		result.append(way)
+	return result
 
 
 ## With one in front of him that shows it already there is nothing to gain.

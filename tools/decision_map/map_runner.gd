@@ -11,6 +11,7 @@ extends RefCounted
 ## the config; a random one is a pure function of its number, so a large random run
 ## is never held as a plan.
 
+const PlannedOffers = preload("res://src/domain/cognition/planned_offers.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const Core = preload("res://src/domain/cognition/decision_core.gd")
 const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
@@ -295,6 +296,14 @@ func _state_of(point: Point) -> Dictionary:
 	return state
 
 
+## The offers as today's source gives them, or as the backward planner thinks of them
+## when the map is asked for that (`planned`).
+func _as_planned(offers: Array, mind, content, source) -> Array:
+	if not config.get("planned", false):
+		return offers
+	return PlannedOffers.of(offers, mind.experience, mind.drives, mind.emotions, content, source.surroundings())
+
+
 func _evaluate(point: Point) -> String:
 	var state := _state_of(point)
 	var built: Dictionary = states.view(state) if reuse else states.build(state)
@@ -331,6 +340,7 @@ func _evaluate(point: Point) -> String:
 	var busy_act: String = config["busy_act"]
 	var busy_asked := 0
 	var asked: Array = []
+	var planned: Array = []
 	var record = null
 	for index in range(turns.size()):
 		var turn: int = turns[index]
@@ -346,7 +356,8 @@ func _evaluate(point: Point) -> String:
 		)
 		var repeated := reuse and record != null and candidates == asked
 		if not repeated:
-			router.resolve(candidates)
+			planned = _as_planned(candidates, mind, content, source)
+			router.resolve(planned)
 			record = router.last_record
 			asked = candidates
 		_keep(point, record, believed, turns.size(), labels)
@@ -355,7 +366,7 @@ func _evaluate(point: Point) -> String:
 			continue
 		var current = null
 		var current_key := ""
-		for candidate in candidates:
+		for candidate in planned:
 			if _label(candidate, believed, labels) == busy_act and (current == null or candidate.stable_key() < current_key):
 				current = candidate
 				current_key = candidate.stable_key()
@@ -363,7 +374,7 @@ func _evaluate(point: Point) -> String:
 			continue
 		busy_asked += 1
 		router.last_record = null
-		router.resolve(candidates, current)
+		router.resolve(planned, current)
 		if router.last_record != null and router.last_record.verdict != Core.VERDICT_KEEP:
 			var to := _label(router.last_record.winner, believed, labels)
 			point.switch_to[to] = point.switch_to.get(to, 0) + 1

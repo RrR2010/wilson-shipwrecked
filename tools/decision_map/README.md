@@ -13,6 +13,10 @@ defaults to two thirds of the logical processors (on the laptop it was measured
 on, more processes were slower). The output does not depend on the number of
 processes.
 
+Two optional settings of a configuration: `variant` applies one of the pack's `variants`, and
+`"planned": true` values the options with the backward planner as well, as the shadow run does
+(`coconut_scene_map.json` uses both; its figures are not what the live game chooses).
+
 ## Two layers
 
 **Layer 1, per scenario** (world, history, profile, and optionally weather and

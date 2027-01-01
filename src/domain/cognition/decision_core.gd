@@ -249,7 +249,7 @@ func _desperate(merged: Array, mind) -> bool:
 ## Relief he never felt from an act and no longer counts on: a case of it (a try in
 ## vain) does not make it a way to meet the need.
 func _only_faintly_hoped(reason) -> bool:
-	return reason.source == &"knowledge" and reason.detail["chance"] < Rules.FAMILIAR_HUNCH
+	return reason.source in [&"knowledge", &"planner"] and reason.detail["chance"] < Rules.FAMILIAR_HUNCH
 
 
 func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool = false) -> Array:

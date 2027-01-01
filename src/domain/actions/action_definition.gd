@@ -35,6 +35,9 @@ var leisure := false
 ## What it takes to look made for this act, on top of being possible; null when whatever
 ## it can be done to is. Done to anything else it is an odd act, for the fun of it.
 var looks_fit = null
+## What it must be done to for it to answer a wrong, beside `responses`; null for nothing.
+## Only the backward planner reads it.
+var confronts = null
 ## Its branch in the tree of acts, for whoever lists them.
 var group: StringName = &""
 ## It rightly does nothing to anyone.

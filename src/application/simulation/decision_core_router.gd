@@ -5,6 +5,7 @@ extends RefCounted
 ## "is this worth stopping for?" when he is busy. The mind is derived from his own
 ## needs, curiosity and ledger at each decision.
 
+const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const Core = preload("res://src/domain/cognition/decision_core.gd")
 const DecisionMind = preload("res://src/domain/cognition/decision_mind.gd")
 const DecisionSelectionResult = preload("res://src/domain/cognition/decision_selection_result.gd")
@@ -38,6 +39,9 @@ var _planner = null
 var _steadiness := 0.5
 ## CoverKnowledge, or null: weather weighs on the offers.
 var cover = null
+## ShadowDecisions, or null as in the game: the same question asked of another reading,
+## noted there and never acted on.
+var shadow = null
 ## Trace of the last decision.
 var last_record = null
 
@@ -107,6 +111,19 @@ func _occurring(candidates: Array, current) -> Array:
 
 
 func resolve(all_candidates: Array, current = null) -> DecisionSelectionResult:
+	if shadow == null:
+		return _decide(all_candidates, current, _random)
+	var own_draws = RunRandomState.new(_random.run_seed, _random.decision_number)
+	var decision: int = _random.decision_number
+	var other: Array = shadow.offers(all_candidates)
+	var result := _decide(all_candidates, current, _random)
+	var record = last_record
+	shadow.note(decision, result, _decide(other, current, own_draws))
+	last_record = record
+	return result
+
+
+func _decide(all_candidates: Array, current, random) -> DecisionSelectionResult:
 	var candidates := _occurring(all_candidates, current)
 	var mind = _mind()
 	var change = AgendaChange.new()
@@ -136,7 +153,7 @@ func resolve(all_candidates: Array, current = null) -> DecisionSelectionResult:
 	if current == null:
 		# A meal goes on until he has had enough, while there is more at hand.
 		var seeing_to: StringName = _drives.relief_need()
-		last_record = _core.what_now(offers, mind, _random, seeing_to, _drives.relief_acts(), left_recently, &"",
+		last_record = _core.what_now(offers, mind, random, seeing_to, _drives.relief_acts(), left_recently, &"",
 				Rules.MAX_CONTINUATIONS if seeing_to == &"" else _drives.most_relief_acts(seeing_to))
 		if _agenda != null:
 			change.runners_up = AgendaPolicy.runners_up(last_record, own_offers)
