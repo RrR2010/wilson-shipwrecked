@@ -71,11 +71,14 @@ var place := ""
 ## "place|id" or "thing|kind" -> times met. Bounded by what content holds.
 var _met: Dictionary = {}
 ## Need -> the highest band (DriveState) it has shown since it was last calm, whether he
-## has just been eased enough for a pause, and the seconds since the last one. Not saved
-## yet: nothing in the game sets them (AutonomyComposition.show_needs).
+## has just been eased enough for a pause, and the seconds since the last one.
 var shown_needs: Dictionary = {}
 var eased := false
 var pause_age := PAUSE_APART
+## The site of a work he has just given up, or null, and whether he let go of what he was
+## only after: each waits for his hands to be free, then has its moment.
+var giving_up = null
+var dropping := false
 
 
 func moment():
@@ -234,6 +237,8 @@ func snapshot_entries() -> Dictionary:
 		"stay_at": stay_at, "stay_seconds": stay_seconds, "place": place,
 		"strange": strange.duplicate(), "encounter": encounter, "encounter_stage": encounter_stage, "encounter_age": encounter_age,
 		"met": _met.keys().map(func(what): return [what, _met[what]]),
+		"shown_needs": shown_needs.keys().map(func(need_id): return [need_id, shown_needs[need_id]]), "eased": eased, "pause_age": pause_age,
+		"giving_up": giving_up, "dropping": dropping,
 	}
 
 
@@ -261,6 +266,13 @@ func restore(entries: Dictionary) -> void:
 	encounter = entries.encounter
 	encounter_stage = entries.encounter_stage
 	encounter_age = entries.encounter_age
+	shown_needs = {}
+	for pair in entries.shown_needs:
+		shown_needs[pair[0]] = pair[1]
+	eased = entries.eased
+	pause_age = entries.pause_age
+	giving_up = entries.giving_up
+	dropping = entries.dropping
 	_met = {}
 	for pair in entries.met:
 		_met[pair[0]] = pair[1]

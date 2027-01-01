@@ -13,6 +13,7 @@ var met: Array = []
 var parts_set := 0
 var ordinal := 0
 var setbacks := 0
+var blocked := false
 var away_from_site := false
 
 

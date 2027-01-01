@@ -24,7 +24,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **9. Venting** | an anger ends for a reason, halving, sweeter joy after vain tries (3.2); 4.3 row 9 unchanged | - | its own test, with 4.3 row 9: met (`anger_ends_test`) |
 | [x] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | `pursuit_test`: met |
 | [x] **11. Dreams**: built, one control to read | goal format in the loader, seeds, `waiting`, `blocked`, raft sheet, `wreck` tag (3.7) | 6, 8 | 4.3 row 6: met; row 7: met, its control only for a man who has handled things, see below (`dreams_test`, `vain_lives.gd`, `gate_rows.gd`) |
-| [ ] **12. Save version** | one snapshot version for 7 to 11 (4.2); until then those fields are not saved, so 7 to 11 stay off `main` | 7 to 11 | save and restore at each beat |
+| [x] **12. Save version** | one snapshot version for 7 to 11 (4.2): v33 | 7 to 11 | save and restore at each beat: met (`saved_beats_test`) |
 | [ ] **13. Live** | planner replaces the bodily and project reasons, which are deleted with the switch; balloon rows | 12 | 4.3 rows 8, 10, 13, 14; the operator watches (4.5) |
 | [ ] **14. Canon and full suite** | documents named in 4.2, PR text | 13 | full suite |
 
@@ -36,7 +36,10 @@ of the live game: the planner runs beside today's sources and only logs.
 - In anger he never throws stones at animals: `confront` on `strike` and `slam` is for things only.
 - **Decisions of 12 to 24 ms are accepted** as long as the game does not visibly freeze; that he takes longer to act is fine. The 5 ms of
   row 15 is therefore no blocker. Check for stutter at part 13.
-- The wording of row 11 (first half) is still open with the owner. The rule stays as it is.
+- **Row 11, first half:** the pause rule stays as it is, and the row counts only the reliefs at which the rule allows a pause.
+  This pause must later become part of the contemplation system already discussed; it is not to grow into a mechanism of its own.
+- **After the three logs:** nothing is authored for what follows until the raft has a site. Given up after two days, as built.
+- **Dropping what he was after** shows with the same shrug and "Desistiu disso" as giving up a work.
 
 ## Decisions and findings
 
@@ -197,6 +200,10 @@ of the live game: the planner runs beside today's sources and only logs.
   up after two days. Proposed: leave it so until the raft has a site of its own.
 - **The live game is the same** after part 11: 500 steps of the scene and of the first island, two seeds each, save the same text.
 - **Part 12 must save** the seeds, `WAITING` and `blocked` of a record, the records of goals without a site with what counted (`met`), and a moment's `thought`.
+- Part 12 is snapshot version 33. Older saves are refused, as with every version before. It holds all that parts 7 to 11 listed, and what he has yet to let
+  go of (`giving_up` and `dropping`), which moved from `AttentionService` to `AttentionStore` because it can wait over many steps.
+- Two lives of the scene, with everything switched on, were saved at the first of each beat and loaded: the loaded run made the same choices and had
+  the same state to the bit 12 steps later. What those lives did not come to (what waits for a pursuit, a shelved work) is tested field by field.
 
 ## Gate of part 4: rows 2 to 4 are missed
 

@@ -10,7 +10,7 @@ const SimulationSnapshotBootstrapDecoder = preload("res://src/infrastructure/per
 const SimulationOwnerSections = preload("res://src/infrastructure/persistence/simulation_owner_sections.gd")
 const SimulationOwnerBootstrapper = preload("res://src/application/bootstrap/simulation_owner_bootstrapper.gd")
 
-const SCHEMA_VERSION := 32
+const SCHEMA_VERSION := 33
 
 var _codec
 

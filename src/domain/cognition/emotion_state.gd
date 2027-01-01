@@ -18,7 +18,7 @@ var action: StringName = &""
 var harm: float = 0.0
 ## Set once a response was acted out; it is not acted out again until raised anew.
 var answered := false
-## How often he has confronted it in vain. Not saved yet (AutonomyComposition.end_anger_for_a_reason).
+## How often he has confronted it in vain.
 var blows := 0
 
 

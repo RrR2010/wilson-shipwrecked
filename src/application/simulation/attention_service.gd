@@ -75,10 +75,6 @@ var dreams = null
 
 ## The new thing he comes upon in this step, until its moments are given.
 var _facing = null
-## The work he has just given up, until he has had his moment about it.
-var _let_go = null
-## The same for what he was only after.
-var _dropped := false
 ## The get-up owed by the activity that just ended, until this step's moments are given.
 var _rise: Dictionary = {}
 ## The act that just ended, until this step's moments are given.
@@ -229,11 +225,11 @@ func activity_ended(intention) -> void:
 ## Leaving in the middle of an act that has him sitting or lying, he gets up first.
 ## It waits for him to have his hands free.
 func gives_up(site) -> void:
-	_let_go = site
+	_store.giving_up = site
 
 
 func drops_pursuit() -> void:
-	_dropped = true
+	_store.dropping = true
 
 
 ## Asked before he leaves it: the moment that takes, or empty.
@@ -267,6 +263,8 @@ func took_up(record) -> void:
 ## does any more. `ended` says an activity ended in this step, `arrived` that it was
 ## only a walk, `noticed` that something new to him began, `raised` what he felt.
 func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived: bool, noticed: bool) -> Array:
+	var done := _done
+	_done = &""
 	if shows_needs:
 		for definition in _needs_that_show():
 			if _drives.value(definition.id) < CALM_BELOW:
@@ -291,10 +289,10 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 			after.push_front({"kind": StringName(_rise["moment"]), "left": float(_rise["seconds"]), "subject": null})
 			_rise = {}
 		_add_pause(after)
-		_add_thought(after)
+		_add_thought(after, done)
 		_store.give(after)
 		_store.regard = 0.0
-	elif (moved or noticed or _let_go != null or _dropped or _need_to_show() != null) and not _executor.is_acting():
+	elif (moved or noticed or _store.giving_up != null or _store.dropping or _need_to_show() != null) and not _executor.is_acting():
 		_store.give(_moments_for(false))
 		if holds():
 			_executor.pause()
@@ -309,13 +307,13 @@ func _moments_for(arrived: bool) -> Array:
 		var left: float = _happenings.left(_store.watching)
 		if left > 0.0:
 			result.append({"kind": AttentionStore.WATCH, "left": left, "subject": _store.watching})
-	if _let_go != null:
-		result.append({"kind": AttentionStore.GIVE_UP, "left": _content.attention.look_seconds + _content.attention.reaction_seconds, "subject": _let_go})
-		_let_go = null
-		_dropped = false
-	elif _dropped:
+	if _store.giving_up != null:
+		result.append({"kind": AttentionStore.GIVE_UP, "left": _content.attention.look_seconds + _content.attention.reaction_seconds, "subject": _store.giving_up})
+		_store.giving_up = null
+		_store.dropping = false
+	elif _store.dropping:
 		result.append({"kind": AttentionStore.GIVE_UP, "left": _content.attention.look_seconds + _content.attention.reaction_seconds, "subject": null})
-		_dropped = false
+		_store.dropping = false
 	var pace: float = 0.7 + 0.6 * (0.5 if _traits == null else _traits.expressiveness)
 	var urgent := PRESSED_SHARE if _pressed() else 1.0
 	var numbers = _content.attention
@@ -400,9 +398,7 @@ func _add_pause(moments: Array) -> void:
 
 
 ## What he has just done may bring a seed to mind too; nothing else does.
-func _add_thought(moments: Array) -> void:
-	var done := _done
-	_done = &""
+func _add_thought(moments: Array, done: StringName) -> void:
 	if dreams == null or done == &"" or not moments.is_empty():
 		return
 	var goal: StringName = dreams.comes_to_mind(done)

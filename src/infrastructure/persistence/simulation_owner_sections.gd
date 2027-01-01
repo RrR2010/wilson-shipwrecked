@@ -14,6 +14,7 @@ const BeliefProposition = preload("res://src/domain/cognition/belief_proposition
 const TraitProfile = preload("res://src/domain/cognition/trait_profile.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const AgendaWant = preload("res://src/domain/cognition/agenda_want.gd")
+const Pursuit = preload("res://src/domain/cognition/pursuit.gd")
 const EmotionState = preload("res://src/domain/cognition/emotion_state.gd")
 const SuspicionStore = preload("res://src/domain/cognition/suspicion_store.gd")
 const ProjectIdeaStore = preload("res://src/domain/cognition/project_idea_store.gd")
@@ -83,7 +84,7 @@ static func all() -> Array:
 		Section.new(&"wilson_world_state", ["wilson_world"], _capture_wilson_world, _decode_wilson_world, none),
 		Section.new(&"wilson_body_state", ["wilson_body"], _capture_wilson_body, _decode_wilson_body, none, &"wilson_body"),
 		Section.new(&"beliefs", ["beliefs"], _capture_beliefs, _decode_beliefs, none),
-		Section.new(&"current_intention", ["current_intention", "wants"], _capture_intentions, _decode_intentions, none),
+		Section.new(&"current_intention", ["current_intention", "wants", "pursuit"], _capture_intentions, _decode_intentions, none),
 		Section.new(&"drives", ["drives", "felt_needs", "relief_under_way"], _capture_drives, _decode_drives, DriveState.new),
 		Section.new(&"projects", ["projects"], _capture_projects, _decode_projects, ProjectStore.new),
 		Section.new(&"project_ideas", ["project_ideas"], _capture_project_ideas, _decode_project_ideas, ProjectIdeaStore.new),
@@ -201,7 +202,15 @@ static func _capture_intentions(store, codec) -> Dictionary:
 			}),
 			"step_elapsed": held.step_elapsed,
 		}
+	var after = store.pursuit()
 	return {
+		"pursuit": null if after == null else {
+			"condition": String(after.condition), "source": String(after.source), "age": after.age, "failures": after.failures,
+			"act": String(after.act), "sought": after.sought.duplicate(),
+			"returns_to": null if after.returns_to == null else {
+				"condition": String(after.returns_to["condition"]), "source": String(after.returns_to["source"]), "left": after.returns_to["left"],
+			},
+		},
 		"current_intention": current,
 		"wants": store.snapshot_entries()["wants"].map(func(want): return {
 			"intention_id": codec.encode(want.intention_id),
@@ -227,6 +236,18 @@ static func _decode_intentions(snapshot: Dictionary, definition, codec, context:
 			codec.decode(record["intention_id"]), _decode_binding(record["bindings"], codec), StringName(record["reason"]),
 			float(record["strength"]), record["facts"], float(record["age"])
 		))
+	assert(snapshot.has("pursuit"), "Snapshot missing what he is after")
+	var held = snapshot["pursuit"]
+	if held != null:
+		var pursuit = Pursuit.new(StringName(held["condition"]), StringName(held["source"]))
+		pursuit.age = float(held["age"])
+		pursuit.failures = int(held["failures"])
+		pursuit.act = StringName(held["act"])
+		pursuit.sought = Array(held["sought"]).duplicate()
+		if held["returns_to"] != null:
+			var before: Dictionary = held["returns_to"]
+			pursuit.returns_to = {"condition": StringName(before["condition"]), "source": StringName(before["source"]), "left": float(before["left"])}
+		definition.pursuit = pursuit
 
 
 static func _capture_drives(drives, _codec) -> Dictionary:
@@ -270,6 +291,7 @@ static func _capture_projects(project_store, codec) -> Dictionary:
 			"ordinal": project.ordinal,
 			"away_from_site": project.away_from_site,
 			"setbacks": project.setbacks,
+			"blocked": project.blocked,
 		})
 	return {"projects": result}
 
@@ -285,11 +307,12 @@ static func _decode_projects(snapshot: Dictionary, definition, codec, context: D
 		seed_record.ordinal = int(record["ordinal"])
 		seed_record.away_from_site = bool(record["away_from_site"])
 		seed_record.setbacks = int(record["setbacks"])
+		seed_record.blocked = bool(record["blocked"])
 		definition.project_seeds.append(seed_record)
 
 
 static func _capture_project_ideas(store, codec) -> Dictionary:
-	return {"project_ideas": {"wait": store.wait, "ideas": store.snapshot_entries().map(func(idea): return {
+	return {"project_ideas": {"wait": store.wait, "seeds": store.seeds().map(func(left): return [codec.encode(left[0]), codec.encode(left[1])]), "ideas": store.snapshot_entries().map(func(idea): return {
 		"definition_id": codec.encode(idea.definition_id),
 		"inspiration": codec.encode(idea.inspiration),
 		"status": idea.status,
@@ -314,6 +337,8 @@ static func _decode_project_ideas(snapshot: Dictionary, definition, codec, conte
 		for slot_id in record["tried"]:
 			idea.tried[StringName(slot_id)] = Array(record["tried"][slot_id]).duplicate()
 		ideas.append(idea)
+	for left in idea_record["seeds"]:
+		definition.dream_seeds.append([codec.decode(left[0]), codec.decode(left[1])])
 	definition.project_ideas = {"wait": float(idea_record["wait"]), "ideas": ideas}
 
 
@@ -596,6 +621,7 @@ static func _capture_emotions(emotion_store, codec) -> Dictionary:
 		"action": String(state.action),
 		"harm": state.harm,
 		"answered": state.answered,
+		"blows": state.blows,
 	})}
 
 
@@ -613,6 +639,7 @@ static func _decode_emotions(snapshot: Dictionary, definition, codec, context: D
 		state.action = StringName(record["action"])
 		state.harm = float(record["harm"])
 		state.answered = bool(record["answered"])
+		state.blows = int(record["blows"])
 		definition.emotion_seeds.append(state)
 
 
@@ -710,6 +737,7 @@ static func _capture_attention(store, codec) -> Dictionary:
 	var record := {
 		"moments": held.moments.map(func(one): return {
 			"kind": String(one.kind), "left": one.left, "subject": null if one.subject == null else codec.encode(one.subject),
+			"thought": String(one.get("thought", "")),
 		}),
 		"trail": held.trail.map(func(done): return {
 			"action": String(done.action), "subjects": done.subjects.map(func(subject): return codec.encode(subject)),
@@ -719,6 +747,8 @@ static func _capture_attention(store, codec) -> Dictionary:
 		"watching": null if held.watching == null else codec.encode(held.watching), "intent": held.intent,
 		"strange": held.strange.map(func(subject): return codec.encode(subject)), "encounter": null if held.encounter == null else codec.encode(held.encounter),
 		"encounter_stage": held.encounter_stage, "encounter_age": held.encounter_age,
+		"shown_needs": held.shown_needs.map(func(pair): return [String(pair[0]), pair[1]]), "eased": held.eased, "pause_age": held.pause_age,
+		"giving_up": null if held.giving_up == null else codec.encode(held.giving_up), "dropping": held.dropping,
 	}
 	# Only content that says how boredom behaves writes these.
 	if held.stay_seconds > 0.0 or held.stay_at != null or not held.met.is_empty():
@@ -732,7 +762,10 @@ static func _decode_attention(snapshot: Dictionary, definition, codec, _context:
 	definition.attention = {
 		"moments": record["moments"].map(func(one): return {
 			"kind": StringName(one["kind"]), "left": float(one["left"]), "subject": null if one["subject"] == null else codec.decode(one["subject"]),
-		}),
+		}.merged({} if one["thought"] == "" else {"thought": StringName(one["thought"])})),
+		"shown_needs": record["shown_needs"].map(func(pair): return [StringName(pair[0]), int(pair[1])]),
+		"eased": bool(record["eased"]), "pause_age": float(record["pause_age"]),
+		"giving_up": null if record["giving_up"] == null else codec.decode(record["giving_up"]), "dropping": bool(record["dropping"]),
 		"trail": record["trail"].map(func(done): return {
 			"action": StringName(done["action"]), "subjects": done["subjects"].map(func(subject): return codec.decode(subject)),
 			"kinds": done["kinds"].map(func(kind): return StringName(kind)), "purpose": String(done["purpose"]), "regard": float(done["regard"]), "age": float(done["age"]),

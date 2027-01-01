@@ -106,6 +106,16 @@ func pursue(served: Dictionary) -> void:
 	_pursuit.sought = served["sought"].duplicate()
 
 
+## Puts back a saved one as it was.
+func restore_pursuit(held):
+	var before = held.returns_to
+	if not is_finite(held.age) or held.age < 0.0 or held.left() <= 0.0 or held.failures < 0 or held.failures >= Pursuit.MAX_FAILURES \
+			or before != null and (not is_finite(before["left"]) or before["left"] <= 0.0 or before["left"] > Pursuit.LASTS or before["condition"] == held.condition):
+		return MutationResult.failure(&"invalid_pursuit", ["Invalid pursuit: %s" % held.condition])
+	_pursuit = held
+	return MutationResult.success(&"pursuit_restored", held)
+
+
 ## What is no longer wanted (`wanted`: condition -> true) is over, reached or calmed.
 func review_pursuit(wanted: Dictionary) -> void:
 	if _pursuit == null:
