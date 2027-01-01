@@ -33,7 +33,12 @@
 		"works": [
 			{"project": "rain_shelter", "site": "hut_1", "parts": {"shelter_post_a": "post_1", "shelter_post_b": "post_2"}}
 		],
+		"seeds": [{"goal": "raft", "from": "wreck_1"}],
 		"variants": {
+			"driftwood": {"with": [
+				{"id": "log_1", "type": "driftwood", "place": "grove", "point": [-6, 13]},
+				{"id": "log_2", "type": "driftwood", "place": "grove", "point": [-7, 12]}
+			]},
 			"hungry": {"needs": {"hunger": 0.65}},
 			"other_food": {"with": [{"id": "bush_1", "type": "berry_bush", "place": "grove", "point": [-9, 14], "quantity": 6}]},
 			"coconut_down": {"with": [{"id": "coconut_1", "type": "green_coconut", "place": "grove", "point": [-9, 9]}]},

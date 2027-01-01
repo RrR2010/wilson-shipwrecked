@@ -11,6 +11,9 @@ extends RefCounted
 ## nothing else leads there (the goal is then `blocked`), and where he knows no way at
 ## all he looks into what resembles the thing he lacks.
 
+const ActionEffect = preload("res://src/domain/actions/action_effect.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
 const HunchTable = preload("res://src/domain/cognition/hunch_table.gd")
@@ -408,6 +411,8 @@ func _fillings(condition: StringName, further: bool) -> Array:
 	var fill = _view.get("fills", {}).get(condition)
 	if fill == null:
 		return []
+	if fill.has("gathers"):
+		return _gatherings(fill)
 	var result: Array = []
 	for way in _starts_of(fill.action):
 		if way.subjects.any(func(subject): return subject.equals(fill.site)):
@@ -432,6 +437,28 @@ func _fillings(condition: StringName, further: bool) -> Array:
 		way.key = "%s|?" % way.action
 		way.needs = needs
 		result.append(_staying(way, fill))
+	return result
+
+
+## Taking up a thing that counts towards the goal.
+func _gatherings(fill: Dictionary) -> Array:
+	var result: Array = []
+	for index in range(_offers.size()):
+		var offer = _offers[index]
+		var definition = _content.get_action_definition_by_name(offer.intention_id.value)
+		if definition == null or offer.steps.is_empty() or not offer.bindings.has(Responses.TARGET) \
+				or not fill.gathers.call(offer.bindings.get_subject(Responses.TARGET)):
+			continue
+		var resolution = _content.get_action_resolution_definition(offer.steps.back().resolution_id)
+		if resolution == null or not resolution.effects.any(func(effect):
+				return effect.kind == ActionEffect.Kind.CREATE_RELATION and effect.subject_role == Responses.TARGET \
+					and effect.object_role == _actor_role and RelationTypes.has_trait(effect.semantic_id.value, RelationType.IN_HAND)):
+			continue
+		var way := _start_with(index, definition)
+		way.chance = 1.0
+		way.firm = 1.0
+		way.cue = "act:%s" % way.action
+		result.append(way)
 	return result
 
 

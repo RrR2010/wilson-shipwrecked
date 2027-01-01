@@ -35,11 +35,13 @@ const WORK_SECONDS := 120.0
 const GRIPPING: Array[StringName] = [EmotionDefinition.CONFRONT, EmotionDefinition.AVOID]
 
 
+## Leaves in `view` as `blocked` the goals every way he knows has failed him for.
 static func of(candidates: Array, ledger, drives, emotions, content, view: Dictionary) -> Array:
 	var planner = BackwardPlanner.new(ActExpectations.new(ledger, content), content, drives, view)
 	var planned := {}
-	for found in planner.plan(MotiveProjection.project(drives, emotions, content, view.get("goals", [])), candidates):
+	for found in planner.plan(MotiveProjection.project(drives, emotions, content, view.get("goals", [])) + view.get("asides", []), candidates):
 		planned[found.stable_key()] = found.reasons
+	view["blocked"] = planner.blocked
 	var with_body := {}
 	for state in emotions.active():
 		with_body[StringName(state.key())] = state.subject != null
@@ -49,9 +51,9 @@ static func of(candidates: Array, ledger, drives, emotions, content, view: Dicti
 	var result: Array = candidates.map(func(candidate):
 		var reasons: Array = planned.get(candidate.stable_key(), [])
 		var install := _installs(candidate, content)
-		var of_goal: bool = install and view.get("site") != null and candidate.bindings.role_names().any(
-				func(role): return candidate.bindings.get_subject(role).equals(view.site))
-		return _thought_over(candidate, reasons, with_body, serving if _serves(reasons, drives) else aside, install, of_goal))
+		var shut: bool = install and _about(candidate, view.get("shut", []))
+		var of_goal: bool = shut or install and view.get("site") != null and _about(candidate, [view.site])
+		return _thought_over(candidate, reasons, with_body, serving if _serves(reasons, drives) else aside, install and not shut, of_goal))
 	return _urged(result, drives, content, view)
 
 
@@ -82,6 +84,11 @@ static func _relieves(offer, needs: Array, but_from: Array = []) -> bool:
 
 static func _of_what_is_new(reason) -> bool:
 	return reason.term == Rules.Term.CURIOSITY or reason.term == Rules.Term.BOREDOM_RELIEF and NOVEL.has(reason.source)
+
+
+static func _about(candidate, things: Array) -> bool:
+	return candidate.bindings.role_names().any(func(role):
+		return things.any(func(thing): return candidate.bindings.get_subject(role).equals(thing)))
 
 
 ## Whether it ends in setting a part in a site.

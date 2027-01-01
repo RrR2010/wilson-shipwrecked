@@ -69,6 +69,8 @@ var _self_state
 var _likeness
 ## Whether his needs show and a large relief leaves him a pause.
 var shows_needs := false
+## DreamService, or null: what a pause brings to mind.
+var dreams = null
 
 
 ## The new thing he comes upon in this step, until its moments are given.
@@ -79,6 +81,8 @@ var _let_go = null
 var _dropped := false
 ## The get-up owed by the activity that just ended, until this step's moments are given.
 var _rise: Dictionary = {}
+## The act that just ended, until this step's moments are given.
+var _done: StringName = &""
 
 
 func _init(store, happenings, content, intentions, beliefs, drives, traits, executor, emotions, self_state = null, likeness = null) -> void:
@@ -217,6 +221,7 @@ func activity_ended(intention) -> void:
 		if _store.encounter_stage == FirstEncounter.Stage.TRY:
 			_store.encounter = null
 		_store.encounter_stage = FirstEncounter.Stage.TRY
+	_done = intention.intention_id.value
 	if purpose == Purpose.LEISURE:
 		_store.leisure_age = 0.0
 
@@ -286,6 +291,7 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 			after.push_front({"kind": StringName(_rise["moment"]), "left": float(_rise["seconds"]), "subject": null})
 			_rise = {}
 		_add_pause(after)
+		_add_thought(after)
 		_store.give(after)
 		_store.regard = 0.0
 	elif (moved or noticed or _let_go != null or _dropped or _need_to_show() != null) and not _executor.is_acting():
@@ -387,7 +393,21 @@ func _add_pause(moments: Array) -> void:
 		moments.resize(AttentionStore.MAX_MOMENTS - 1)
 	var dreamy: float = 0.5 if _traits == null else _traits.dreaminess
 	moments.append({"kind": AttentionStore.PAUSE, "left": PAUSE_SECONDS + PAUSE_DREAMY_SECONDS * dreamy, "subject": null})
+	var goal: StringName = &"" if dreams == null else dreams.comes_to_mind()
+	if goal != &"":
+		moments[-1]["thought"] = goal
 	_store.pause_age = 0.0
+
+
+## What he has just done may bring a seed to mind too; nothing else does.
+func _add_thought(moments: Array) -> void:
+	var done := _done
+	_done = &""
+	if dreams == null or done == &"" or not moments.is_empty():
+		return
+	var goal: StringName = dreams.comes_to_mind(done)
+	if goal != &"":
+		moments.append({"kind": AttentionStore.PAUSE, "left": _content.attention.look_seconds, "subject": null, "thought": goal})
 
 
 func _pressed() -> bool:

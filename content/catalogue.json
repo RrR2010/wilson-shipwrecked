@@ -465,6 +465,9 @@
 		{"id": "amusement", "fade_seconds": 40, "appraisals": [], "responses": []},
 		{"id": "relief", "fade_seconds": 40, "appraisals": [], "responses": []}
 	],
+	"goals": [
+		{"id": "raft", "meaning": "leaving", "scale": "dream", "born_from": [{"sees": {"tag": "wreck"}}, {"sees": {"form": "log", "place": "beach"}}], "shown_by": "look_at_sea", "requires": [{"id": "logs", "part": {"role": "float", "count": 3, "fits": {"form": "log"}}}]}
+	],
 	"projects": [
 		{"id": "rain_shelter", "outcome": "comfort", "serves": "comfort", "assembly": "shelter_frame", "requires_known": [{"action": "drive_in", "event": "driven_in"}, {"action": "spread", "event": "spread_out"}, {"action": "lash", "event": "lashed_on"}], "stages": [["shelter_post_a", "shelter_post_b"], ["shelter_roof"], ["shelter_tie"]]},
 		{"id": "rain_catch", "outcome": "utility", "serves": "thirst", "assembly": "rain_collector", "requires_known": [{"action": "set_out", "event": "set_out_done"}, {"action": "spread", "event": "spread_out"}], "stages": [["collector_post"], ["collector_funnel"], ["collector_vessel"]]},

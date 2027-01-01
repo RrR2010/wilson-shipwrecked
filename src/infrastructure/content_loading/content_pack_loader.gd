@@ -65,6 +65,7 @@ const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "respon
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
 const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots", "keeps_host", "install", "functions"]
+const GoalRecordLoader = preload("res://src/infrastructure/content_loading/goal_record_loader.gd")
 const PROJECT_KEYS: Array[String] = ["id", "outcome", "serves", "requires_known", "assembly", "stages"]
 const EXPOSURE_KEYS: Array[String] = ["need", "condition", "per_second", "unless_capability"]
 const INSTALL_KEYS: Array[String] = ["found", "add", "fitted", "failed", "duration", "commit_fraction"]
@@ -93,7 +94,7 @@ const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
 	"actions", "actors", "assemblies", "attention", "boredom", "composition", "day", "dynamic_processes", "emotions",
-	"entities", "environmental_responses", "events", "exposures", "feelings", "growth", "hands", "knocks", "materials", "movement",
+	"entities", "environmental_responses", "events", "exposures", "feelings", "goals", "growth", "hands", "knocks", "materials", "movement",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
 	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
@@ -248,6 +249,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	result = _load_weakenings(pack.get("weakenings", []), registry)
 	if not result.ok: return result
 	result = _load_exposures(pack.get("exposures", []), registry)
+	if not result.ok: return result
+	result = GoalRecordLoader.load_into(pack.get("goals", []), registry)
 	if not result.ok: return result
 	result = _load_projects(pack.get("projects", []), registry)
 	if not result.ok: return result

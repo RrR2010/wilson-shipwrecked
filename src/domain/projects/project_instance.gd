@@ -3,7 +3,7 @@ extends RefCounted
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 
-enum Lifecycle { ACTIVE, PAUSED, COMPLETED, ABANDONED }
+enum Lifecycle { ACTIVE, PAUSED, COMPLETED, ABANDONED, WAITING }
 
 var id
 var definition_id
@@ -19,6 +19,8 @@ var idle_seconds := 0.0
 var revive_wait := 0.0
 ## Keys of the requirements he last knew to be met, so that a loss counts once.
 var met: Array[StringName] = []
+## Shelved because every way he knows failed him, until there is another.
+var blocked := false
 ## Parts set since it was last whole: with its setbacks, what finishing it is worth.
 var parts_set := 0
 ## Tells the works of one kind apart, and which is older.
@@ -35,7 +37,7 @@ func _init(p_id, p_definition_id, p_subject_bindings, p_lifecycle: int = Lifecyc
 	assert(p_definition_id != null, "ProjectInstance requires definition id")
 	p_definition_id.assert_kind(DomainId.Kind.PROJECT_DEFINITION)
 	assert(p_subject_bindings != null, "ProjectInstance requires subject bindings")
-	assert(p_lifecycle >= Lifecycle.ACTIVE and p_lifecycle <= Lifecycle.ABANDONED, "Invalid project lifecycle")
+	assert(p_lifecycle >= Lifecycle.ACTIVE and p_lifecycle <= Lifecycle.WAITING, "Invalid project lifecycle")
 	assert(p_contribution_count >= 0, "Project contribution count must be non-negative")
 	id = p_id
 	definition_id = p_definition_id
@@ -49,9 +51,9 @@ static func requirement(word: StringName, name: StringName) -> StringName:
 	return StringName("%s:%s" % [word, name])
 
 
-## It is under way, or something of it is still there.
+## It is under way or waits its turn, or something of it is still there.
 func stands() -> bool:
-	return is_open() or not met.is_empty()
+	return is_open() or lifecycle == Lifecycle.WAITING or not met.is_empty()
 
 
 func is_open() -> bool:

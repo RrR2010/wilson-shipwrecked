@@ -418,6 +418,8 @@ func advance(step):
 		if _project_contribution != null and _project_contribution.has_method("take_given_up"):
 			for site in _project_contribution.take_given_up():
 				_attention.gives_up(site)
+		if _project_contribution != null and _project_contribution.has_method("take_let_go") and _project_contribution.take_let_go():
+			_attention.drops_pursuit()
 		if _decision_commit.has_method("take_let_go") and _decision_commit.take_let_go():
 			_attention.drops_pursuit()
 		if ended:
@@ -472,6 +474,8 @@ func advance(step):
 		if _project_contribution != null and _project_contribution.has_method("take_up_selected") \
 				and intention_commit != null and intention_commit.ok:
 			_project_contribution.take_up_selected(_activity_query.current_intention())
+		if _project_contribution != null and _project_contribution.has_method("review_blocked") and decision_result.agenda != null:
+			_project_contribution.review_blocked(decision_result.agenda.blocked_works)
 		if intention_commit != null and intention_commit.ok and not rise.is_empty():
 			_attention.rises(rise)
 		elif _selected_intention_executor != null and intention_commit != null and intention_commit.ok:

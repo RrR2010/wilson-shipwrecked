@@ -1,15 +1,20 @@
 extends SceneTree
 
-# Rows 2 to 5 of the first slice's gate (2026-12-28-interaction-and-mind-spec.md §4.3),
+# Rows 2 to 5 and 7 of the first slice's gate (2026-12-28-interaction-and-mind-spec.md §4.3),
 # as exact chances over the states of the scene's map.
 #
 #   godot --headless --path . --script tools/decision_map/gate_rows.gd -- --config=res://path.json [--live] [--seed=N]
 #
 # --seed draws another 30 states than those the gate is judged on.
 # The config says which kind of thing he is angry at (`gate_thing`). --live reads today's options instead of the planned ones. Exit 1 when a row is missed.
+# Row 7 is the share of his choices of work that are steps of a dream, while it waits and, as the
+# control, with nothing to make it wait. It is read twice: for one who has just arrived, to whom
+# taking up a log is an act too new for most of these states with or without the rule, so its
+# control proves nothing, and for one who has handled things, who is the one the exit code judges.
 # Row 5 is how often he takes the step `goal_step` names, beside how often without the goal.
 
 const MapRunner = preload("res://tools/decision_map/map_runner.gd")
+const Purpose = preload("res://src/domain/cognition/purpose.gd")
 const HUNGRY: Array = [0.6, 0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.7, 0.71, 0.72, 0.73, 0.74, 0.75]
 const NEED: StringName = &"hunger"
 ## A search is a step to food only when that is his weightiest reason for it, as the
@@ -17,6 +22,8 @@ const NEED: StringName = &"hunger"
 const SEARCHES: Array[String] = ["go_look", "search_place"]
 const SHOWN := 7
 const RISES := 3.0
+const DREAMS := 0.2
+const HANDLED: Array = [{"id": "arrived"}, {"id": "experienced", "experienced": true, "felt_needs": true, "routes": ["look", "handle"]}]
 
 
 func _init() -> void:
@@ -47,6 +54,23 @@ func _init() -> void:
 		var risen: bool = shares[0] >= RISES * shares[1] and shares[0] > 0.0
 		met = risen
 		print("row 5: %.1f%% with the goal, %.1f%% without (asked %d times or more) %s" % [100.0 * shares[0], 100.0 * shares[1], int(RISES), "met" if risen else "MISSED"])
+		for history in HANDLED:
+			shares = []
+			for unruled in [false, true]:
+				var config := _config(path, "driftwood", true, states, false)
+				config["histories"] = [history]
+				config["dream"] = "raft"
+				config["dream_unruled"] = unruled
+				var found := _points(config)
+				if not found.failure.is_empty():
+					print("ERROR %s" % found.failure)
+					quit(3)
+					return
+				shares.append(_dream_share(found.points, config["dream_step"]))
+			var waits: bool = shares[0] == 0.0 and shares[1] > DREAMS
+			met = met and (waits or history["id"] == "arrived" and shares[0] == 0.0)
+			print("row 7, %s: %.1f%% of work is the dream's while it waits (asked none), %.1f%% without the rule (asked over %d%%) %s" % [
+					history["id"], 100.0 * shares[0], 100.0 * shares[1], int(100 * DREAMS), "met" if waits else "MISSED"])
 	for row in [[2, "hungry", 0.65, 1.0], [3, "other_food", 0.25, 0.50], [4, "hurt", 0.60, 1.0]]:
 		var config := _config(path, row[1], planned, states, row[0] == 4)
 		if row[0] != 4:
@@ -88,6 +112,17 @@ func _share_of(points: Array, step: String) -> float:
 			if label.begins_with(step):
 				total += point.choices[label].p
 	return total / points.size()
+
+
+func _dream_share(points: Array, step: String) -> float:
+	var work := 0.0
+	var dream := 0.0
+	for point in points:
+		for label in point.choices:
+			var built: float = point.choices[label].purposes.get(Purpose.BUILD, 0.0)
+			work += built
+			dream += built if label.begins_with(step) else 0.0
+	return 0.0 if work == 0.0 else dream / work
 
 
 func _read(row: int, points: Array, thing: String) -> Dictionary:

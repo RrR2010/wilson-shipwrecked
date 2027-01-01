@@ -53,6 +53,7 @@ var _emotion_definitions: Dictionary = {}
 var _weakening_definitions: Array = []
 var _need_exposure_definitions: Array = []
 var _site_project_definitions: Dictionary = {}
+var _goal_definitions: Dictionary = {}
 ## The vocabulary objects are composed from (CompositionCatalogue), or null.
 var composition = null
 ## AttentionDefinition, or null: then he goes from one thing straight to the next.
@@ -361,6 +362,20 @@ func register_site_project_definition(definition) -> MutationResult:
 	return MutationResult.success(&"project_definition_registered", definition)
 
 
+func register_goal_definition(definition) -> MutationResult:
+	if _sealed:
+		return _sealed_failure()
+	if _goal_definitions.has(definition.id.key()) or _site_project_definitions.has(definition.id.key()):
+		return MutationResult.failure(&"duplicate_goal_definition", ["Duplicate goal: %s" % definition.id.sort_key()])
+	_goal_definitions[definition.id.key()] = definition
+	return MutationResult.success(&"goal_definition_registered", definition)
+
+
+## In stable id order.
+func goal_definitions() -> Array:
+	return _sorted_nominal_definitions(_goal_definitions)
+
+
 func need_exposure_definitions() -> Array:
 	return _need_exposure_definitions.duplicate()
 
@@ -595,6 +610,9 @@ func _validate_site_projects() -> MutationResult:
 				return MutationResult.failure(&"invalid_project_interaction", ["Project %s requires no authored act of its own: %s" % [label, required["action"]]])
 			if get_event_definition(DomainId.event_definition(required["event"])) == null:
 				return MutationResult.failure(&"missing_event_definition", ["Project %s requires unknown event %s" % [label, required["event"]]])
+	for definition in _goal_definitions.values():
+		if definition.shown_by != &"" and get_action_definition_by_name(definition.shown_by) == null:
+			return MutationResult.failure(&"missing_action_definition", ["Goal %s is shown by unknown act %s" % [definition.id.sort_key(), definition.shown_by]])
 	return MutationResult.success(&"projects_valid")
 
 

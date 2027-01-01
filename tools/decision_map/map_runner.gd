@@ -16,6 +16,10 @@ const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const Core = preload("res://src/domain/cognition/decision_core.gd")
 const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
+const GoalMotives = preload("res://src/domain/projects/goal_motives.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const SuggestedWorthSource = preload("res://src/domain/player/suggested_worth_source.gd")
 const PlayerRunState = preload("res://src/domain/player/player_run_state.gd")
@@ -307,6 +311,16 @@ func _as_planned(offers: Array, mind, content, source, projects) -> Array:
 	var wanted: Dictionary = projects.wanted()
 	if config.get("without_goal", false):
 		wanted.goals = []
+	# A dream of his beside the work: waiting, or as if nothing made it wait.
+	if config.has("dream"):
+		var id := StringName(config["dream"])
+		var dream = ProjectInstance.new(DomainId.new(DomainId.Kind.PROJECT_INSTANCE, id), DomainId.new(DomainId.Kind.PROJECT_DEFINITION, id),
+				RoleBinding.new(), ProjectInstance.Lifecycle.WAITING)
+		if mind.projects.get_instance(dream.id) == null:
+			mind.projects.add(dream)
+			wanted = projects.wanted()
+		if config.get("dream_unruled", false):
+			wanted.goals.append_array(GoalMotives.of_dream(dream, content, BelievedWorld.of(mind.beliefs), wanted.fills))
 	return PlannedOffers.of(offers, mind.experience, mind.drives, mind.emotions, content, source.surroundings().merged(wanted))
 
 

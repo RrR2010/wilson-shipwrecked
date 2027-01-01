@@ -60,6 +60,7 @@ const BoredomService = preload("res://src/application/simulation/boredom_service
 const ThingLikeness = preload("res://src/domain/cognition/thing_likeness.gd")
 const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const DreamService = preload("res://src/domain/projects/dream_service.gd")
 const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 
 const STEP_SECONDS := 0.5
@@ -194,6 +195,15 @@ func show_needs() -> void:
 ## holds what he is after.
 func hold_pursuit() -> void:
 	router.holds_pursuit = true
+
+
+## From now on what he sees may leave the seed of a dream, which a pause brings to mind and
+## which waits while a work is under way; a work every way has failed him for is shelved.
+## Nothing in the game asks for it until a save holds what goes with it.
+func dream() -> void:
+	progress.dreams = DreamService.new(owners.project_ideas, owners.projects, owners.beliefs, content, DecisionParts.Hands.new(runtime.world_query))
+	if attention != null:
+		attention.dreams = progress.dreams
 
 
 ## From now on anger ends because what he is angry at gave way, he tried often enough or

@@ -3,6 +3,7 @@
 	"variant": "hurt",
 	"gate_thing": "green_coconut",
 	"goal_step": "shake target=frond_palm",
+	"dream_step": "take target=driftwood",
 	"planned": true,
 	"profiles_path": "res://content/wilson_profiles.json",
 	"profiles": ["explorer", "cautious", "stubborn"],

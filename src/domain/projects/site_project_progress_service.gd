@@ -68,6 +68,10 @@ var _losses: Array = []
 var _given_up: Array = []
 ## Until a save holds all that goes with it the game leaves this off, and interest fades.
 var pull_over_time := false
+## DreamService, or null as in the game until a save holds what goes with it: then works
+## are not shelved as blocked and nothing he sees leaves a seed.
+var dreams = null
+var _let_go := false
 
 
 func _init(projects, ledger, drives, world_query, entities, content, beliefs, self_state, ideas) -> void:
@@ -126,6 +130,8 @@ func apply_grounded(outcome, commit_result) -> Array:
 ## Before he learns from the step: what he explored, for the idea he may get.
 func notice(perception_result, recorded: Array) -> void:
 	_ideas.notice(perception_result, recorded)
+	if dreams != null:
+		dreams.notice(perception_result)
 
 
 ## [{site, kind, action, effort}] of work finished since last asked: the parts it took
@@ -155,6 +161,37 @@ func take_given_up() -> Array:
 ## can revive it.
 func advance_interest(elapsed: float) -> void:
 	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
+	_advance_works(elapsed)
+	if dreams != null:
+		_let_go = dreams.advance(elapsed) or _let_go
+
+
+## Whether he let go of a dream since last asked.
+func take_let_go() -> bool:
+	var result := _let_go
+	_let_go = false
+	return result
+
+
+## What a decision found of his works (GoalMotives.blocked_works): one that every way he
+## knows has failed him for is shelved, and goes on when there is another way.
+func review_blocked(works: Dictionary) -> void:
+	if dreams == null:
+		return
+	for instance in _site_instances():
+		if not works.has(instance.id.value):
+			continue
+		if instance.is_active() and works[instance.id.value]:
+			_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.PAUSED)
+			instance.blocked = true
+			_keep_limits()
+		elif instance.blocked and not works[instance.id.value]:
+			instance.blocked = false
+			if instance.lifecycle == ProjectInstance.Lifecycle.PAUSED and active_instance(_projects, _content) == null:
+				_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ACTIVE)
+
+
+func _advance_works(elapsed: float) -> void:
 	for definition in _ideas.advance(elapsed):
 		_return_to(definition)
 	_ideas.consider()
@@ -267,6 +304,7 @@ func _take_up(instance) -> void:
 	if active != null and active != instance:
 		_projects.set_lifecycle(active.id, ProjectInstance.Lifecycle.PAUSED)
 	_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ACTIVE)
+	instance.blocked = false
 	_keep_limits()
 
 

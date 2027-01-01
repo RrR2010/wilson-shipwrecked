@@ -193,6 +193,9 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	if not is_finite(idea_wait) or idea_wait < 0.0:
 		return SimulationBootstrapResult.failure(&"invalid_project_idea", ["Invalid wait between ideas"])
 	project_ideas.wait = idea_wait
+	for left in definition.dream_seeds:
+		if not project_ideas.sow(left[0], left[1]):
+			return SimulationBootstrapResult.failure(&"duplicate_dream_seed", ["A goal has one seed: %s" % left[0].sort_key()])
 	for idea in definition.project_ideas.get("ideas", []):
 		if idea.failures < 0 or not project_ideas.add(idea):
 			return SimulationBootstrapResult.failure(&"invalid_project_idea", ["Invalid idea: %s" % idea.definition_id.sort_key()])

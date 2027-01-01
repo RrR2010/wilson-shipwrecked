@@ -91,6 +91,9 @@ func give(moments: Array) -> void:
 	for one in moments.slice(0, MAX_MOMENTS):
 		assert(one.kind != &"" and is_finite(one.left) and one.left > 0.0, "A moment has a kind and lasts")
 		_moments.append({"kind": one.kind, "left": minf(one.left, MOMENT_SECONDS), "subject": one.subject})
+		# The goal a pause brought to mind.
+		if one.has("thought"):
+			_moments[-1]["thought"] = one.thought
 
 
 func drop_moments() -> void:

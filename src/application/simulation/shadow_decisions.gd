@@ -6,6 +6,7 @@ extends RefCounted
 ## the last ones.
 
 const PlannedOffers = preload("res://src/domain/cognition/planned_offers.gd")
+const GoalMotives = preload("res://src/domain/projects/goal_motives.gd")
 const MotiveProjection = preload("res://src/domain/cognition/motive_projection.gd")
 
 const KEPT := 256
@@ -16,6 +17,8 @@ var choices: Array = []
 var leads := false
 ## What he wanted at the last question: condition -> true.
 var wanted := {}
+## Work id -> whether every way he knows to go on with it has failed him.
+var blocked_works := {}
 var asked := 0
 var differed := 0
 var _source
@@ -38,7 +41,9 @@ func offers(candidates: Array) -> Array:
 	wanted = {}
 	for motive in MotiveProjection.every(_mind.drives, _mind.emotions, _content, view.goals):
 		wanted[motive.condition] = true
-	return PlannedOffers.of(candidates, _mind.experience, _mind.drives, _mind.emotions, _content, view)
+	var result := PlannedOffers.of(candidates, _mind.experience, _mind.drives, _mind.emotions, _content, view)
+	blocked_works = GoalMotives.blocked_works(view.goals + view.asides, view.blocked)
+	return result
 
 
 func note(decision: int, live, shadow) -> void:

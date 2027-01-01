@@ -27,6 +27,7 @@ const SCHEMA_VERSION := 1
 ## action relieves a need (KnowledgeRecordLoader).
 ## A prepared scene may also say how he is: "needs" (need -> value), "works" already
 ## begun ({project, site, parts: {slot: placement}}), and "emotions" about a placement.
+## "seeds" are goals something he saw may bring to mind ({goal, from: placement}).
 ## "variants" are named changes to it: needs to set, placements "without" and "with",
 ## emotions to add. varied() applies one.
 
@@ -148,6 +149,12 @@ func _prepare(simulation, scenario: Dictionary, placements: Array) -> String:
 		var project := StringName(work["project"])
 		simulation.project_seeds.append(ProjectBootstrapSeed.new(DomainId.new(DomainId.Kind.PROJECT_INSTANCE, project),
 			DomainId.new(DomainId.Kind.PROJECT_DEFINITION, project), bindings, ProjectInstance.Lifecycle.ACTIVE, work["parts"].size()))
+	var seeds = scenario.get("seeds", [])
+	if not (seeds is Array) or not seeds.all(func(one): return one is Dictionary and one.size() == 2 and one.has_all(["goal", "from"]) \
+			and one["goal"] is String and one["goal"] != "" and types.has(one["from"])):
+		return "scenario seeds take exactly goal and from, of a placement that exists"
+	for one in seeds:
+		simulation.dream_seeds.append([DomainId.new(DomainId.Kind.PROJECT_DEFINITION, StringName(one["goal"])), _placed(one["from"])])
 	var emotions = scenario.get("emotions", [])
 	if not (emotions is Array):
 		return "scenario emotions must be an Array"

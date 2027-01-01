@@ -125,6 +125,7 @@ func resolve(all_candidates: Array, current = null) -> DecisionSelectionResult:
 	var planned := _decide(other, current, own_draws, shadow.wanted if holds_pursuit else null)
 	shadow.note(decision, result, planned)
 	if shadow.leads:
+		planned.agenda.blocked_works = shadow.blocked_works
 		return planned
 	last_record = record
 	return result

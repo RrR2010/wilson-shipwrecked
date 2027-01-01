@@ -16,3 +16,5 @@ var refused: Dictionary = {}
 var wanted = null
 ## What the winner is for (Pursuit.served_by).
 var pursued: Dictionary = {}
+## Work id -> whether every way he knows to go on with it has failed him.
+var blocked_works: Dictionary = {}

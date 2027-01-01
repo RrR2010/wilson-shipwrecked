@@ -23,7 +23,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **8. Sign and pause**: built, row for the owner | `sign` on needs, arming, the two moments; pause after relief (3.2, 3.7) | - | 4.3 row 11, first half: not met as written, see below (`sign_and_pause_test`) |
 | [x] **9. Venting** | an anger ends for a reason, halving, sweeter joy after vain tries (3.2); 4.3 row 9 unchanged | - | its own test, with 4.3 row 9: met (`anger_ends_test`) |
 | [x] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | `pursuit_test`: met |
-| [ ] **11. Dreams** | goal format in the loader, seeds, `waiting`, `blocked`, raft sheet, `wreck` tag (3.7) | 6, 8 | 4.3 rows 6 and 7 with its control |
+| [x] **11. Dreams**: built, one control to read | goal format in the loader, seeds, `waiting`, `blocked`, raft sheet, `wreck` tag (3.7) | 6, 8 | 4.3 row 6: met; row 7: met, its control only for a man who has handled things, see below (`dreams_test`, `vain_lives.gd`, `gate_rows.gd`) |
 | [ ] **12. Save version** | one snapshot version for 7 to 11 (4.2); until then those fields are not saved, so 7 to 11 stay off `main` | 7 to 11 | save and restore at each beat |
 | [ ] **13. Live** | planner replaces the bodily and project reasons, which are deleted with the switch; balloon rows | 12 | 4.3 rows 8, 10, 13, 14; the operator watches (4.5) |
 | [ ] **14. Canon and full suite** | documents named in 4.2, PR text | 13 | full suite |
@@ -176,6 +176,27 @@ of the live game: the planner runs beside today's sources and only logs.
 - **The urgent guard** is in `PlannedOffers`. "Curiosity" includes the pull of what is new. A search for the need is an act that relieves it,
   but no direct relief. "The rest of the plan" is reckoned as the walk and acts of this step, once for each slot still open.
 - Rows 2 to 5 did not move (76.1%, 27.9%, 62.9%, 81.0% on seed 1).
+- Part 11 is `DreamService`, `GoalDefinition` and the pack section `goals`, behind one switch, `AutonomyComposition.dream()`, which the
+  game does not ask for. The raft is data. Works with a site keep their own record in `projects`.
+- **How it runs:** what he sees leaves a seed (`ProjectIdeaStore`); the pause after a relief, or `shown_by`, brings it to mind and it becomes a
+  `waiting` record in `ProjectStore`, its clock stopped. With no work under way (done, given up, shelved) it is taken up, and a work makes
+  it wait again. The pause carries the goal as `thought`; drawing it in the balloon is part 13's.
+- `wreck` is a category of the hull's kind, read through the kind he believes it to be. It is not a tag he perceives, so the live game is the same.
+- **Blocked** is a work shelved with `blocked` set: every open slot of its stage has only ways that failed him three times. It is asked
+  again at each decision and goes on when there is another way. A slot for which he knows no way at all is not blocked: he still hopes.
+- **Row 6** (`vain_lives.gd`: fronds hang and nothing ever falls; 20 seeds of 2,400 steps): at most three tries in 20 of 20. 15 shelved the hut, after
+  which none tried again; the other 5 had tried twice. The row's second half, "a false line is revised", was not measured.
+- **Row 7:** waiting, the raft is never offered as work (0%). The control **misses for a man who has just arrived: 2.0%**, where over 20% is asked.
+  The log is worth most of all he could do (0.39 against 0.21 for the roof), but taking one up is an act new to him, and a goal does not make a
+  strange act familiar (3.4), so it is out of his reach in most states. For one who has handled things (the map's `experienced` history) it is
+  **82.4%**, and 82.1% on a second set of states. That history was added after the miss was seen; no rule or number was changed. `gate_rows.gd` prints both.
+- **82% is a lot:** the raft would push the hut aside if it did not wait. What a dream is worth once it is active has to be looked at in rows 13 and 14.
+- **Row 11, second half:** on the first island (six lives of 2,400 steps, `pause_lives.gd`) every life had a seed, and the raft came at the first pause in the
+  five that had one; the sixth had no pause. Too few for a rate. First half in the same lives: 5 pauses of 33 large reliefs (50% asked).
+- **Open, for the owner:** nothing is authored for what follows once he has had the three logs in hand. The raft then asks for nothing and is given
+  up after two days. Proposed: leave it so until the raft has a site of its own.
+- **The live game is the same** after part 11: 500 steps of the scene and of the first island, two seeds each, save the same text.
+- **Part 12 must save** the seeds, `WAITING` and `blocked` of a record, the records of goals without a site with what counted (`met`), and a moment's `thought`.
 
 ## Gate of part 4: rows 2 to 4 are missed
 

@@ -43,6 +43,25 @@ class Idea:
 ## Seconds before he can have another idea.
 var wait: float = 0.0
 var _ideas: Dictionary = {}
+## Goal key -> the thing he saw that may one day bring it to mind.
+var _seeds: Dictionary = {}
+
+
+func sow(definition_id, inspiration) -> bool:
+	assert(definition_id != null and inspiration != null, "A seed requires a goal and what left it")
+	if _seeds.has(definition_id.key()):
+		return false
+	_seeds[definition_id.key()] = inspiration
+	return true
+
+
+## What left the seed of that goal, or null.
+func seed_of(definition_id):
+	return _seeds.get(definition_id.key())
+
+
+func take_seed(definition_id) -> void:
+	_seeds.erase(definition_id.key())
 
 
 func add(idea) -> bool:
