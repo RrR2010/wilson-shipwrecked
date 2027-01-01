@@ -260,8 +260,9 @@ func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool =
 		entry.candidate = candidate
 		entry.rung = candidate.rung
 		entry.reasons = candidate.reasons
-		entry.terms = _terms(candidate.reasons, mind)
-		entry.weights = _weights(candidate.reasons, mind)
+		var counted := _one_per_condition(candidate.reasons)
+		entry.terms = _terms(counted, mind)
+		entry.weights = _weights(counted, mind)
 		entry.worth = Rules.worth(entry.terms, entry.weights, desperate)
 		entry.curiosity_unshrunk = entry.worth > Rules.worth(entry.terms, entry.weights)
 		if recently_left.has(entry.key):
@@ -270,6 +271,18 @@ func _evaluate(merged: Array, mind, recently_left: Dictionary, desperate: bool =
 			entry.worth -= entry.just_left_penalty
 		entries.append(entry)
 	return entries
+
+
+## Of the reasons that declare the same condition, the strongest alone, whatever
+## their terms; reasons that declare none all stay.
+func _one_per_condition(reasons: Array) -> Array:
+	var strongest := {}
+	for reason in reasons:
+		if reason.condition != &"" and (not strongest.has(reason.condition) or absf(reason.value) > absf(strongest[reason.condition].value)):
+			strongest[reason.condition] = reason
+	if strongest.is_empty():
+		return reasons
+	return reasons.filter(func(reason): return reason.condition == &"" or strongest[reason.condition] == reason)
 
 
 ## Per term: one value per fact (the strongest report of it), facts added, then

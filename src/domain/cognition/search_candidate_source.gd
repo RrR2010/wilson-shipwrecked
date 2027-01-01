@@ -46,7 +46,7 @@ func generate(wants: Array, curiosity: float, distance_to: Callable, tiredness: 
 		var unsearched := 1.0 - float(searched) / LocationMemory.MAX_SEARCHED
 		var reasons: Array = []
 		for reason in want["reasons"]:
-			reasons.append(WorthReason.new(reason.term, reason.value * unsearched, reason.source, reason.key, reason.detail))
+			reasons.append(reason.with_value(reason.value * unsearched, reason.detail))
 		reasons.append(WorthReason.new(
 			Rules.Term.CURIOSITY, Rules.curiosity_value(curiosity, unsearched), &"search", subject.key(), {"searched": searched}
 		))

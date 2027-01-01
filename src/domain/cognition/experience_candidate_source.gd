@@ -866,7 +866,7 @@ func _weigh_by_memory(reasons: Array, bindings) -> void:
 		if reason.term in [Rules.Term.BODILY_NEED, Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
 			var detail: Dictionary = reason.detail.duplicate()
 			detail["firmness"] = firmness
-			reasons[index] = WorthReason.new(reason.term, reason.value * firmness, reason.source, reason.key, detail)
+			reasons[index] = reason.with_value(reason.value * firmness, detail)
 
 
 func _hope(action: StringName, bindings) -> float:
@@ -884,7 +884,7 @@ func _weigh_by_tries(reasons: Array, action: StringName, bindings) -> void:
 		if reason.term in [Rules.Term.BODILY_NEED, Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
 			var detail: Dictionary = reason.detail.duplicate()
 			detail["hope"] = hope
-			reasons[index] = WorthReason.new(reason.term, reason.value * hope, reason.source, reason.key, detail)
+			reasons[index] = reason.with_value(reason.value * hope, detail)
 
 
 ## Mere interest in a thing thins out with the way to it; a need does not.
@@ -897,7 +897,7 @@ func _weigh_by_nearness(reasons: Array, metres: float) -> void:
 		if reason.term in [Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
 			var detail: Dictionary = reason.detail.duplicate()
 			detail["nearness"] = nearness
-			reasons[index] = WorthReason.new(reason.term, reason.value * nearness, reason.source, reason.key, detail)
+			reasons[index] = reason.with_value(reason.value * nearness, detail)
 
 
 ## What he holds about one act with these participants; no need, body, trait or
