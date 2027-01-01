@@ -2,996 +2,610 @@ Status: OPEN
 
 # Interaction core and actor mind core: one specification
 
-- **Date:** 2026-12-28. **Base:** `main` at `b08973f`; blueprint `docs/system-model-blueprint` (PR 273); [gap analysis](2026-12-27-interaction-gap-analysis.md) (PR 274).
-- **Nature:** design only. No code, content or canonical file changed. Every number is a starting point; the numbers of section 4 come from a throwaway paper model, not from the game.
-- **Rule of precedence:** the base is the format the game already has, extended. The blueprint is direction. Where this document and a 2026-12-27 design disagree, this document says so.
-- **Reuses:** [interaction rules](2026-12-27-interaction-rules-design.md), [experience engine](2026-12-27-interaction-experience-memory-engine-design.md), [memory v2](2026-12-27-memory-v2-design.md), [needs, ambition and works](2026-12-27-needs-ambition-and-works-design.md), [contemplation](2026-12-27-contemplation-design.md).
+- **Date:** 2026-12-28, revised 2027-01-01 after the [adversarial review](https://github.com/RrR2010/wilson-shipwrecked/pull/297) (PR 297) and six decisions of the operator. **Base:** `main` at `1bd66a2`; [blueprint](system-model-blueprint/README.md) (PR 273); [gap analysis](2026-12-27-interaction-gap-analysis.md) (PR 274).
+- **Nature:** design only. No code, content or canonical file changed, and nothing ran for this revision. Numbers are starting points. "Calculated" means worked out from the formulas of the code; "measured" names who ran what.
+- **Precedence:** the format the game already has, extended. The blueprint is direction. Section 8 says where this changes the 2026-12-27 designs.
 
 ## 0. Para o operador
 
-**O que é:** a especificação única dos dois núcleos, o de interação (o mundo) e o da mente. Só documento: nada de código nem conteúdo, e nada rodou no jogo.
+**O que é:** o plano único de como o mundo reage e de como o Wilson pensa. Ainda é só documento. Uma revisão independente encontrou problemas sérios. Conferi cada um no código e corrigi o plano.
 
-### A ideia em quatro linhas
+### O que mudou
 
-1. **Tudo o que age manda um estímulo.** Mão, pinça, coco caindo, maré e fogo falam a mesma língua.
-2. **Tudo o que sofre ação é feito de partes e material,** inclusive Wilson e os bichos.
-3. **Tudo o que quer alguma coisa diz do mesmo jeito:** qual condição e quanto vale. Fome, curiosidade, emoção, objetivo e ambição usam a mesma moeda.
-4. **Um só planejador** anda de trás para frente, da condição até o primeiro ato. Cada dono continua guardando o seu estado.
-
-### Curto e longo prazo
-
-| Pergunta | Resposta |
+| Antes | Agora |
 |---|---|
-| Como um objetivo torna interessante um ato pequeno? | Falta um requisito e ele não sabe como conseguir: passa a investigar o que parece servir. O cipó vale 0,115 sem o varal e 0,21 com ele |
-| Como o acaso ajuda? | A maré deixa a corda (janela), algo dá certo sem querer, ou um acidente ensina um caminho novo |
-| Como nasce uma ambição? | Pelo acúmulo de momentos, como no desenho de obras, ou de uma vez por uma grande descoberta |
-| Por que o longo prazo não perde sempre para a fome? | Uma ida serve às duas coisas, o objetivo parado passa a chamar (impaciência) e ele volta ao que fazia. Com necessidade em 0,80 ou mais, a urgência vence |
+| A jangada passaria na frente da cabana | Fica como sonho. Ele olha o mar e pensa nela, mas só trabalha nela quando a cabana acabar, travar ou for abandonada |
+| A obra parada perdia a graça em um dia e meio, sem chamar | Ela chama mais forte por quase dois dias. Depois ele desiste, e dá para ver |
+| A jangada podia surgir do nada | Nasce de algo que ele viu (destroço, madeira na praia) e se revela numa pausa olhando o mar |
+| O plano se desfazia a cada ato | Ele lembra o que estava fazendo e volta depois de comer |
+| Insistia até no que já sabia que não funciona | Insiste só no que ainda não sabe. Depois de três falhas, considera travado |
+| A lona ficava "presa no poste", sem corda | A corda existe: molha, gasta, arrebenta e pode ser cortada |
+| A sujeira ficava no balde | A sujeira fica na água e vai junto com ela |
+| Bichos com mente completa | Primeiro reações e lugares lembrados |
+| A parte mais arriscada vinha em sexto lugar | Vem primeiro, com a sua cena do coco |
 
-As três histórias com números estão na seção 4. Elas são contas no papel, não o jogo.
+Saíram por ora: raio, vidro acendendo palha, direção do vento (volta com o fogo) e a tabela que aumentava a piada na terceira vez. Cavar e areia também ficam para depois.
 
-### As 160 situações
+### A primeira fatia: a sua cena
 
-**132 cabem, 21 em parte, 7 não** (hoje: 12 acontecem, 17 cabem, 131 não). "Cabe" quer dizer que o modelo consegue expressar com dados depois de construído, não que já aconteça. Não cabem: escrever, contar no papel, dar nome e fazer funeral, resposta numa garrafa, fogo se espalhando e mesa torta.
+Primeiro sem imagem, para medir. Depois você assiste. Usa só coisas que já estão na ilha.
 
-### Graça e avaliação
+1. Ele constrói a cabana. A fome aperta, **a barriga dá sinal** e ele olha em volta.
+2. Escolhe comida. Pode ser o coqueiro.
+3. **De vez em quando** o coco cai na cabeça: dor, susto e raiva. Com fome, bater nele com a pedra passa a valer pelas duas coisas, raiva e comida.
+4. O coco abre, ele comemora, bebe e come. A raiva passa **porque deu certo**.
+5. Satisfeito, para e olha o mar. Se já viu o destroço ou a madeira, a jangada aparece no balão.
+6. Volta para a cabana.
 
-- **A graça vem de três coisas,** sem cena roteirizada: erro com causa visível, repetição (na terceira vez ele explode, na quarta desiste ou se protege) e plateia (um bicho olha, ele percebe).
-- **Portão de diversão:** três avaliadores independentes, o que se vê separado do porquê, sequências e comparação de duas versões. Há modelo do pacote, instruções e um exemplo em `experience-gate/`.
-- **Para você:** 20 comparações em [experience-gate/operator-cases.md](experience-gate/operator-cases.md), para calibrar os avaliadores. Não abra o arquivo de gabarito antes.
+Fome, comer e voltar devem acontecer em 9 de cada 10 vezes. A cena inteira, com o coco na cabeça, perto de 1 em cada 12. Para mostrar a alguém, o jogo começa de um ponto preparado, sem roteiro.
 
-### Escolhas para você
+**Se não funcionar** depois de mexer em no máximo três números, duas vezes, paramos e repensamos. Nada mais terá sido construído em cima.
+
+### O que é bom saber
+
+- **Hoje ele quase nunca começa a cabana sozinho:** nenhuma vez nas seis vidas medidas. Por isso a primeira fatia começa com a cabana já em andamento. Fazer ele chegar lá sozinho é trabalho seguinte.
+- **As 160 situações:** eu tinha dito que 132 cabiam. Foi otimista. Com o plano corrigido, calculo perto de **110** (entre 86 e 122), depois de tudo construído. Hoje acontecem 12.
+- **Desempenho:** melhorou (de 216 para cerca de 55 milésimos de segundo por passo na ilha atual), mas com cinco vezes mais coisas volta ao limite. Há uma etapa só para isso antes dos bichos.
+
+### O que ainda falta você decidir
+
+Nenhuma trava o começo. Sem resposta, sigo a recomendação.
 
 | # | Pergunta | Recomendo |
 |---|---|---|
-| 1 | O fogo se espalha? | Não, por enquanto (como você já tinha aceito) |
-| 2 | Formato da regra com mais participantes | Acrescentar uma lista `with` à regra de hoje |
-| 3 | O que os bichos lembram | Linhas pequenas: a gaivota volta, aprende a temer um grito |
-| 4 | Quanto ele insiste num objetivo adotado, apesar da dúvida | Meio termo (0,5) |
-| 5 | Uma grande descoberta funda um sonho sozinha? | Sim |
-| 6 | Impaciência por objetivo ou uma só | Por objetivo |
-| 7 | Planejador ou memória v2 primeiro | Planejador |
-| 8 | Vento com direção | Oito direções, só para fumaça e coisas à deriva |
-| 9 | Maré | Duas por dia, mais alta conforme o clima |
-
-### Riscos
-
-- **Desempenho:** o passo já custa mais que o orçamento com muitas coisas na ilha. A etapa de desempenho deve vir antes do vento, da maré e dos bichos.
-- **Calibração:** no modelo de papel, o objetivo toma muito mais tempo que a meta. Os pesos de impaciência e ambição precisam ser ajustados no jogo.
+| 1 | Depois de desistir da cabana, ele pode retomar um dia? | Sim, se voltar ao lugar e vir uma peça que serve |
+| 2 | Com raiva, ele pode bater com pedra em bicho? | Não. Só em coisas. Com bicho ele grita ou corre atrás |
 
 ## 1. The whole in one page
 
 ```text
-INTERACTION CORE (World)                         MIND CORE (one per being that has one)
+INTERACTION CORE (World)                          MIND CORE (one per being that has one)
 
-acts ─┐                                          senses ─> evidence ─> memory (lines, episodes, places)
-occurrences ─┤─> stimulus ─> rules ─> effects       │                        │
-processes ───┘   (queue: depth,       │            body, needs, emotion, goals, attention
-                  delay, origin)      │                        │  wants (derived, never stored)
-                       ^              v                        v
-                       └──── state bands, emits      planner (backwards from a want)
-                                      │                        │ candidates with reasons
-                            events + body facts ──> perception │
-                                                     decision: today's two questions
-                                                               │
-                                                             act ──> back to the World
+acts ─┐                                           senses ─> evidence ─> memory, beliefs, places
+occurrences ─┤─> stimulus ─> rules ─> effects        │                        │
+states ──────┘      ^                   │         body, needs, emotion, goals, attention
+                    └── bands, emits ───┘                                 │ motives (derived)
+                                        │                                 v
+                             events ────┴─> perception        planner (backwards from a condition)
+                                                                          │ candidates with reasons
+                                             act <── decision (today's two questions) + pursuit
 ```
 
-Three ideas hold it together.
+1. **Anything that acts sends a stimulus.** A hand, a claw, a falling coconut and the tide speak one language.
+2. **Anything that can be acted on is made of parts and materials,** beings included.
+3. **Anything that wants something names a condition and how hard it presses.** One planner works backwards from it. State stays with separate owners.
 
-1. **Anything that acts sends a stimulus.** A hand, a claw, a falling coconut, the tide and a burning log speak the same language, and one reactor answers all of them.
-2. **Anything that can be acted on is a participant.** Things and beings alike are made of parts and materials, so a rule about soft, wet or heavy covers Wilson, a crab and a cloth.
-3. **Anything that wants something states it the same way.** A need, a feeling, a doubt, a goal and an ambition each name a condition and what it is worth. One planner works backwards from that condition. Their state stays with separate owners.
-
-### What exists on `main` and what this adds
-
-| Piece | On `main` today | This spec |
+| Piece | On `main` | Added here |
 |---|---|---|
-| Rule | stimulus + one receiver (traits, state, stock), chance, rare; 57 rules | up to two more participants, effects on any of them |
-| Stimulus | from acts, exposure, state bands; queue, 32 a step | origin, depth, delay, cycle limit |
-| World causes | rain, dry air, passing time | wind gusts, tide, night, sun, lightning |
-| Body | `wilson` effects on whoever did the act | every being has a body; lasting states on it |
-| Animals | 4 actors, timed acts, flee | species as a set of mind pieces |
-| Decision | terms, rungs, two questions, merge of reasons | same core; reasons come from one want projection and one planner |
-| Goals | project record with requirements, goal pull | goals, ambitions, impatience, discovery |
-| Memory | ledger, hunches, beliefs, episodes, habits | memory v2 lines as the planner's operators |
+| Rule | stimulus + one receiver, chance, rare; 57 rules | up to two more participants |
+| Stimulus queue | first in, first out, 32 a step, saved | origin, due time |
+| Ties | `attached_to` in works only | a rope that is itself the tie |
+| Liquid | a number on the holder | a stock with kind and states |
+| Animals | four, timed acts, flee | reactions, remembered places |
+| Motives | sources and three consequence helpers | one motive shape, one planner |
+| Continuity | suspended intention, agenda wants, line of thought | one pursuit |
+| Goals | six building projects, interest that only fades | one interest curve, waiting dreams, blocked requirements |
 
 ## 2. Interaction core
 
 ### 2.1 Participants and relations
 
-| Participant | What it is | Example | Changes it go through |
-|---|---|---|---|
-| Thing | entity with parts | coconut, palm, husk, sail, spring, crate | World commands (today) |
-| Being | entity or Wilson **with a body** | Wilson, crab, gull, Gerald | World commands on its body |
-| Occurrence | a happening of the world, lives for one stimulus or a few seconds | gust, high water, dusk, lightning | none: it only sends |
-| Process | a state of a thing that keeps sending | burning, rotting, smoking | state change (today) |
+| Participant | What it is | Receives |
+|---|---|---|
+| Thing | entity with parts | yes |
+| Being | entity with a body; Wilson | yes |
+| Occurrence | gust, high water: lives for one stimulus or a few seconds | no. It may declare a **visible sign**: a placed sight that perception reads (a boat, a rainbow), pointed at but never acted on |
 
-Occurrences and processes are **sources**, never receivers. There is no `World` participant: every stimulus names what sent it, so a cause can always be shown.
+The ground receives nothing (operator decision 6). When digging matters, a diggable spot will be an ordinary entity, not a new kind of participant.
 
-**Relations** keep today's list (`held_by`, `carried_by`, `attached_to`, `inside`, `on_top_of`, `hangs_from`, `at_place`) plus one: **`tied_to`** (traits `bound`, `touches`, `seen_with_other_end`), which holds a thing against gust, tide and theft. A being may be the subject of `inside`, `on_top_of` and `hangs_from` (a gull in a basket, a crab on his foot, Wilson upside down in a failed swing).
+**A tie is a rope.** The cord is the subject and has one relation per end:
 
 ```json
-{"relation_type": "tied_to", "subject": "sail_1", "object": "post_2"}
-{"relation_type": "inside", "subject": "gull_thief", "object": "wicker_basket_1"}
+{"relation_type": "tied_to", "subject": "rope_1", "object": "sail_1"}
+{"relation_type": "tied_to", "subject": "rope_1", "object": "post_2"}
 ```
 
-| Item | Value |
+So the rope can wear, get wet, be cut or come back to his hands, and the tie goes with it. Rules never ask for `tied_to`. They ask the derived query **`secured`**: does a sound cord join this to something anchored, or is it a part of a standing work? A work's binding part (`attached_to`) answers through the same query. A being that is `secured` or closed in cannot walk or fly.
+
+Owner: `WorldRelationStore`. Save: relations already persist. Code: `core_relations.json`, a `SecuredQuery` beside `default_world_query.gd`.
+
+### 2.2 Rules
+
+Every new key is optional, so the 57 rules stay valid.
+
+| Key | Meaning |
 |---|---|
-| Owner | World: `EntityStore`, `WorldRelationStore` |
-| In | World commands: create, move, relate, unrelate, change state |
-| Out | read ports (`WorldQuery`), semantic change sets |
-| Cost | relation lookups by subject and object are already indexed by the reactor |
-| Save | relations are persisted; `tied_to` needs no new format |
-| Code | `core_relations.json` +1; bodies for beings (2.6) |
+| `with` | up to two other participants, each named by `as` |
+| `effects[].on` | any bound name; default the receiver |
+| `body` | `[{on, effect, amount}]` on any being; `wilson` stays as short for the doer |
 
-### 2.2 Rules: today's format, extended
+| Clause | Binds |
+|---|---|
+| `{"as": "source", "is": {...}}` | what sent the stimulus |
+| `{"as": "doer", "is": {...}}` | who acted |
+| `{"as": "x", "related": "on_top_of", "end": "above"\|"below", "is": {...}, "each": true}` | what rests on the receiver (`above`) or what it rests on (`below`); with `each`, all of them, at most 8 |
+| `{"none": "secured"}` | nothing: the receiver is not held |
 
-Every new key is optional, so the 57 rules stay valid and behave the same.
-
-| Key | Today | Added |
-|---|---|---|
-| `stimulus`, `receiver`, `compare`, `group`, `chance`, `rare` | exist | unchanged |
-| `with` | none | up to **two** other participants, each named by `as` |
-| `effects[].on` | always the receiver | any name bound by the rule; default the receiver |
-| `body` | `wilson` (the doer) | `[{on, effect, amount}]` on any being; `wilson` stays as short for `on: doer` |
-
-A `with` clause is one of five, a closed list:
-
-| Clause | Binds | Example |
-|---|---|---|
-| `{"as": "source", "is": {...}}` | what sent the stimulus | the tool, the falling stone, the fire |
-| `{"as": "doer", "is": {...}}` | who acted | a crab's claw as against a hand |
-| `{"as": "x", "related": "on_top_of", "end": "below"\|"above", "is": {...}}` | what the receiver is on, or what is on it | what a heavy stone presses |
-| `{"as": "x", "none": "tied_to"}` | nothing: asks that no such relation exists | loose cloth |
-| `{"as": "x", "near": 2.0, "is": {...}}` | the nearest match within metres | glass beside straw |
-
-Binding is deterministic: candidates in stable key order, the first that fits. A clause that finds nothing means the rule does not fit.
+Without `each`, the first match in stable key order. A clause that finds nothing means the rule does not fit.
 
 ```json
 {"id": "gust_takes_loose_cloth", "stimulus": "gust",
  "receiver": {"form": {"axis": "flat"}, "derived": {"bend": {"min": 0.35}}},
- "with": [{"as": "knot", "none": "tied_to"}],
- "compare": {"strength": "stimulus.strength", "against": "receiver.density"},
- "effects": [{"effect": "unrelate", "relation": "hangs_from"}, {"effect": "blow_away"}]}
+ "with": [{"none": "secured"}], "effects": [{"effect": "blow_away"}]}
 
-{"id": "weight_keeps_the_lid", "stimulus": "lift_lid",
- "receiver": {"form": {"id": "box"}},
- "with": [{"as": "load", "related": "on_top_of", "end": "above", "is": {"derived": {"weight": {"min": 4}}}}],
- "effects": [{"effect": "stay_shut"}], "body": [{"on": "doer", "effect": "startle", "amount": 0.1}]}
+{"id": "stack_comes_down", "stimulus": "taken_from_under", "receiver": {"size": {"max": "M"}},
+ "with": [{"as": "load", "related": "on_top_of", "end": "above", "each": true}],
+ "effects": [{"effect": "drop", "on": "load"}]}
 
-{"id": "stack_comes_down", "stimulus": "taken_from_under",
- "receiver": {"size": {"max": "M"}},
- "with": [{"as": "above", "related": "on_top_of", "end": "above"}],
- "effects": [{"effect": "unrelate", "on": "above", "relation": "on_top_of"}, {"effect": "drop", "on": "above"}]}
-
-{"id": "sun_through_glass_lights_straw", "stimulus": "sunlight",
- "receiver": {"derived": {"tinder": true}, "state": {"moisture": ["dry"]}},
- "with": [{"as": "lens", "near": 0.3, "is": {"material": {"id": "glass"}}}],
- "chance": 0.02,
- "effects": [{"effect": "catch_fire"}]}
-
-{"id": "coconut_on_a_crab", "stimulus": "fall",
- "receiver": {"material": {"id": "shell"}, "size": {"max": "S"}},
- "with": [{"as": "source", "is": {"derived": {"weight": {"min": 0.8}}}}],
- "body": [{"on": "receiver", "effect": "hurt", "amount": 0.1}, {"on": "receiver", "effect": "startle", "amount": 0.8}]}
+{"id": "claw_cuts_cord", "stimulus": "pinch", "receiver": {"form": {"id": "cord"}},
+ "effects": [{"effect": "fray", "amount": 0.35}]}
 ```
 
-**Several rules** follow today's order: different groups all apply; one group, the most specific (each `with` clause counts as one check); effects that end or transform the thing run last.
-
-| Item | Value |
-|---|---|
-| Owner | content (immutable); `InteractionReactor` reads it |
-| In | a stimulus + read ports |
-| Out | effect proposals, body facts, events |
-| Cost | rules are indexed by stimulus today. `related` and `none` are one indexed lookup; `near` is a spatial query, allowed only on stimuli marked `once` |
-| Save | nothing |
-| Code | `interaction_rule_definition.gd` (parse, validate, specificity), `interaction_reactor.gd` (bind before `_in_state`), `composition_content_rules.gd`, `interaction_matrix.gd` |
-
-**Options for the format.** (A) `with` clauses on today's rule: one format, 57 rules untouched. (B) a second rule kind for two-thing interactions: simpler parser, two places to look. (C) the blueprint's full role system with priority and cooldown: most general, rewrites every rule. **Recommended: A.** None of the 160 situations needs more than two extra participants.
+Order among rules, chance and rare results stay as today; each clause counts as one check of specificity. Cost: one indexed lookup per clause. Code: `interaction_rule_definition.gd`, `interaction_reactor.gd`, `composition_content_rules.gd`, `interaction_matrix.gd`.
 
 ### 2.3 Effects
 
-| Operation | Today | Change |
-|---|---|---|
-| `change_state`, `transfer`, `emit`, `remove`, `split`, `become`, `let_fall`, `move`, `strike_back` | carried out | `move` also sends `impact` to what it runs into (thing against thing) |
-| `unrelate` | only `parts` | any relation of the list |
-| `relate` | declared, not carried out | carried out: `{relation, to: <name>}` |
-| `create` | declared, not carried out | carried out: `{object, count, at: beside\|in\|hand}` |
-| `change_body` | declared, not carried out | replaced by `body` entries (2.2) and state axes on bodies (2.6) |
+| Operation | Change |
+|---|---|
+| `relate`, `create` | declared today, now carried out |
+| `unrelate` | any relation, not only `parts` |
+| `transfer` | also moves a stock with its states (2.5) |
+| `move` | also sends `impact` to what it runs into |
+| `change_body` | replaced by `body` entries |
+
+`create` takes only a catalogue object, only from a receiver that gives something up, up to the object's `at_once` on the island.
+
+### 2.4 Queue, chains and delay
+
+A stimulus gains `origin` (the first cause) and `due`. Depth is logged, not limited.
+
+- **Order:** by `due`, then **arrival**. With no delay this is exactly today's order, so draws do not move.
+- **Cycles:** the same rule on the same target fires once per origin, for stimuli of unit `once` only. What lasts (`per_second`: heat, smoke, rain) accumulates by time as today and has no such limit, so a fire goes on heating. The fired set is kept only while that origin has something waiting.
+- **Bounds:** 32 a step (today), 128 waiting; past that the newest is refused and logged.
+- **Later:** seconds use `after` on `emits`. Hours and days are a state axis that reaches a band, as rot does.
+- **Counting** is a state: three blows are `strain += 0.34`.
+
+Owner: `StimulusStore`. Save: `origin`, `due` and the fired set.
+
+### 2.5 States that reach others, and water
+
+A band's `gives_off` gains `to`: `area` (today), `touching`, or `holder`.
+
+**Water has an identity.** What a vessel holds is a **stock**, owned by the World on its holder:
 
 ```json
-{"id": "tie_around", "operation": "relate", "parameters": {"relation": "tied_to", "to": "with.post"}}
-{"id": "spit_an_ember", "operation": "create", "parameters": {"object": "ember", "count": 1, "at": "beside"}, "event": "ember_flew", "perceived_by": ["look", "hear"]}
-{"id": "blow_away", "operation": "move", "parameters": {"distance": 6.0}, "event": "blown_away", "event_traits": ["sudden"], "perceived_by": ["look"]}
+{"holder": "bucket_1", "stock": {"kind": "water", "amount": 3.0, "states": {"taint": 0.2}}}
 ```
 
-**`create` is bounded:** only a catalogue object; only from a rule whose receiver gives something up (a state, a part, stock); at most `at_once` of that object on the island (the sheet field of the needs design), counted by the World.
+- Pouring carries the states, mixed by amount: 2 clean + 1 at 0.6 gives 3 at 0.2. An emptied vessel keeps nothing of them.
+- "Drinkable" comes from the stock, not from the vessel. Straining and boiling lower `taint`; a rotten fruit inside (`to: holder`) raises it.
+- It replaces `EntityInstance.quantity` where that means liquid. One kind and one state to start. Coconut water, today a property of the half, moves to a stock in the same step.
 
-| Item | Value |
-|---|---|
-| Owner | the owner of what changes; only World effects here |
-| In | proposal from the reactor |
-| Out | commit, events with `perceived_by`, change set |
-| Cost | constant per effect |
-| Save | created things are entities; `created_ordinal` for stable ids |
-| Code | `effect_definition.gd` (carry out three operations), `default_world_command_port.gd` (relate, create), `coming_down.gd` (collision on the way) |
-
-### 2.4 Stimuli, chains, delay and the limit against cycles
-
-A stimulus today is `{stimulus, strength, source, target, doer, bindings}`. It gains three fields:
-
-| Field | Meaning |
-|---|---|
-| `origin` | id of the first cause: an act execution, an occurrence, or the entry into a state band |
-| `depth` | 0 for the first; a child is its parent + 1 |
-| `due` | simulation time from which it may be delivered |
-
-| Limit | Value | What happens at it |
-|---|---|---|
-| Links per step | one (today) | the next waits a step, so a chain can be seen |
-| Stimuli per step | 32 (today) | the rest wait |
-| Depth of a chain | 6 | dropped and logged |
-| The same rule on the same target within one origin | once | refused: this is what breaks A → B → A |
-| Waiting with `due` | 128 | the oldest harmless one is dropped and logged |
-
-```json
-{"stimulus": "fall", "strength": 0.8, "source": "coconut_4", "target": "crab_1", "origin": "occurrence:gust:day3:1", "depth": 2, "due": 2051.5}
-```
-
-**Two kinds of "later".** Seconds: `emits` takes `after` (the branch cracks, then falls 2 s later). Hours and days: a **state axis** that changes with `passing_time` and emits on entering a band, as decay does today. Rot in a post, a wound that festers and a rope that weakens in the sun are axes, not timers. Delivery reads conditions then, so a consequence whose cause was removed does not happen.
-
-**Counting is a state.** "The third blow" is `strain += 0.34`; the band `broken` emits. No rule counts.
-
-**A state may change traits.** A band may override derived numbers, which covers wet rope that tightens, wet sail that weighs more and a rusty blade that cuts less:
-
-```json
-{"id": "rust", "applies_when": {"material": {"id": "iron"}}, "bands": [{"id": "bright", "from": 0}, {"id": "rusty", "from": 0.5, "adds": {"derived.sharp": -0.4}}]}
-```
-
-| Item | Value |
-|---|---|
-| Owner | World: `StimulusStore` |
-| In | acts, occurrences, band entries, effects |
-| Out | delivery in (due, stable key) order |
-| Cost | bounded by the two caps; slow states keep today's 10 groups |
-| Save | the queue is persisted today; + `origin`, `depth`, `due` and the fired set of origins still waiting. One snapshot version |
-| Code | `stimulus_store.gd`, `interaction_reactor.gd` (`_deliver`, `_entered`), `state_axis_definition.gd` (`adds`) |
-
-### 2.5 Processes: states that reach others
-
-`gives_off` on a band already sends smell to an area. It gains a reach:
-
-| `to` | Reaches | Example |
-|---|---|---|
-| `area` (today) | what is within the stimulus's reach, downwind when wind has a direction | smell, smoke, warmth of a fire |
-| `touching` | what touches it | heat of a flame, wet cloth |
-| `holder` | what contains it | a rotten fruit fouling a spring or a bucket |
-
-```json
-{"id": "fire", "bands": [
-  {"id": "out", "from": 0},
-  {"id": "embers", "from": 0.1, "gives_off": [{"stimulus": "heat", "to": "touching", "strength": 0.2}]},
-  {"id": "burning", "from": 0.4, "gives_off": [{"stimulus": "heat", "to": "touching", "strength": 0.6}, {"stimulus": "smoke", "to": "area", "strength": 0.5}]}]}
-{"id": "taint", "applies_when": {"capability": "liquid_container"}, "bands": [{"id": "clean", "from": 0}, {"id": "foul", "from": 0.5}]}
-{"id": "fruit_fouls_water", "stimulus": "foulness", "receiver": {"form": {"cavity": {"min": 0.4}}, "stock": true}, "effects": [{"effect": "taint", "amount": 0.1}]}
-```
-
-| Item | Value |
-|---|---|
-| State owner | World: the state is on the thing |
-| In | state changes |
-| Out | stimuli to the area, to what touches, or to the holder |
-| Cost | only things in a band that gives off; today's 10 slow groups |
-| Save | states are persisted today |
-| Code | `state_axis_definition.gd` (`to`), `interaction_reactor.gd` (`_advance_group`, contacts index) |
-
-**Open choice: does fire spread?** The operator accepted "fire never spreads" (needs design 5.1).
-
-| Option | What it gives | Price |
-|---|---|---|
-| A. No spread (**recommended for now**) | A12, B14, B39 do not happen; the rest of fire works | none |
-| B. Only to dry tinder touching it, at most one new fire per origin | the roof scare, the blocked path | a new way to lose a work; needs the guards of 2.7 |
-| C. Free spread with a cap | dramatic | can wipe a camp while nobody looks |
-
-B needs no new mechanism: one rule on `heat` with `"chance"` does it, so it can be turned on by data later.
+**Fire does not spread** (operator decision). One rule on `heat` could allow it later.
 
 ### 2.6 Bodies
 
-A being has a body made like a thing, so the same rules reach it.
+- An animal's body axes live in `EntityInstance`, like the states of any thing. `ActorRuntimeState` gains nothing physical.
+- Wilson is not an entity, so the reactor cannot reach him. `WilsonBodyState` gains the same small read and change interface.
+- Instant facts (hurt, startle, taste) are felt and not stored. Lasting ones (`wound`, `chill`, `moisture`, `sick`) are axes.
+- **One cause for cold and wet:** the body state is the cause and `comfort` reads it. The rain exposure that raises `comfort` directly goes away in that step.
+
+Only the existing lifecycle decides death.
+
+### 2.7 Occurrences
 
 ```json
-{"id": "wilson", "body": {"parts": [{"role": "body", "form": "body", "material": "skin", "size": "L"}]}}
-{"id": "crab", "body": {"parts": [{"role": "shell", "form": "chunk", "material": "shell", "size": "S"}], "moves": ["walk", "dig"]}}
-{"id": "gull", "body": {"parts": [{"role": "body", "form": "chunk", "material": "feather", "size": "S"}], "moves": ["walk", "fly"]}}
-```
-
-| Kind of body fact | Examples | Stored |
-|---|---|---|
-| Instant (today) | hurt, startle, throw_down, taste, wet touch | not stored: felt, then over |
-| Lasting state | `wound`, `chill`, `sick`, `moisture` | state axes on the body, changed by `passing_time` |
-
-```json
-{"id": "wound", "applies_when": {"being": true}, "bands": [{"id": "none", "from": 0}, {"id": "cut", "from": 0.2}, {"id": "festering", "from": 0.6, "emits": [{"stimulus": "fever", "strength": 1.0}]}]}
-{"id": "aloe_soothes", "stimulus": "dressed", "receiver": {"being": true}, "with": [{"as": "source", "is": {"material": {"id": "aloe"}}}], "effects": [{"effect": "heal", "amount": -0.3}]}
-```
-
-| Item | Value |
-|---|---|
-| Owner | World: `WilsonBodyState` for him, `ActorRuntimeState` for animals |
-| In | body entries and state effects |
-| Out | felt facts to the mind of that being; perceptible bands to observers |
-| Cost | a handful of beings; same slow groups |
-| Save | new axes on bodies; one snapshot version |
-| Code | `wilson_body_state.gd`, `actor_runtime_state.gd`, `interaction_reactor.gd` (`_composition_of` accepts beings; `_feel` no longer requires the doer to be Wilson) |
-
-Death stays where it is: only the existing lifecycle decides it, and no new effect here lowers vitality below today's limits.
-
-### 2.7 Occurrences: wind and tide, pulled by the weather
-
-```json
-{"id": "gust", "sends": "gust", "strength": [0.3, 0.9],
- "per_day": {"clear": 0.3, "rain": 1.0, "storm": 6.0, "drought": 0.3},
- "warning": {"seconds": 8, "sign": "leaves_rustle"}, "reaches": "exposed", "picks": 3, "direction": true}
-
-{"id": "high_water", "sends": "sea", "at_day_fraction": [0.15, 0.65],
- "height": {"clear": 0.3, "rain": 0.4, "storm": 0.8, "drought": 0.2},
+{"id": "gust", "sends": "gust", "strength": [0.3, 0.9], "per_day": {"clear": 0.3, "rain": 1.0, "storm": 6.0},
+ "warning": {"seconds": 8, "sign": "leaves_rustle"}, "reaches": "exposed", "picks": 3}
+{"id": "high_water", "sends": "sea", "at_day_fraction": [0.15, 0.65], "height": {"clear": 0.3, "storm": 0.8},
  "warning": {"seconds": 20, "sign": "water_line"}, "reaches": "below_height"}
-
-{"id": "lightning", "sends": "strike", "per_day": {"storm": 0.2}, "warning": {"seconds": 3, "sign": "flash"}, "reaches": "tallest", "picks": 1}
-{"id": "sunshine", "sends": "sunlight", "while": {"weather": "clear", "phase": "day"}, "every": 30, "reaches": "exposed"}
-{"id": "nightfall", "sends": "cold", "while": {"phase": "night"}, "every": 30, "reaches": "uncovered"}
 ```
 
-- **Draws** are keyed by (run seed, day, occurrence, ordinal), so restore and time acceleration give the same weather and the same gusts.
-- **Tide** needs a height on each ground point. Points under the water line receive `sea`; a flooded point is slow to cross.
-- **Direction.** A gust or a day carries one of eight directions, used only for where smoke, smell and drifting things go.
+- Draws are keyed by run seed, day, occurrence and ordinal.
+- Night cold and sunshine are **not** occurrences. They use today's per-second exposures, spread over ten groups.
+- Two high waters a day, raised by weather (standing decision). The mussel renewal reads the same clock.
+- **Storm damage has one owner.** Today `storm_tears_cover` wears covers at 0.001 a second until a part gives way. The gust replaces that rate; slow rain wear stays.
 
-**Guards for what he built** (operator decision: rarely, in part, with a visible cause):
-
-| Guard | Value |
+| Guard for what he built (all causes together) | Value |
 |---|---|
-| Parts of a work one occurrence may break or take | 1 |
-| Costly losses a game day, all causes together | 1 (the existing `costly_at`) |
-| Warning before it | at least the `warning` above, on screen and audible |
-| Which part | only one that is loose, worn or exposed; a part well set, tied, covered or stored holds |
+| Parts one occurrence may take | 1 |
+| Costly losses a game day | 1 (`costly_at`, today) |
+| Warning first, visible and audible | as in the data |
+| Which part | only one that is loose, worn or exposed |
 | Game closed | nothing is lost |
 
-| Item | Value |
-|---|---|
-| Owner | World: new `OccurrenceStore` (name avoids today's `HappeningStore`, which times how an event unfolds) |
-| In | weather, day clock, run seed |
-| Out | stimuli with `origin` = the occurrence; a warning event |
-| Cost | a scan of exposed loose things only when one fires; `picks` bounds it |
-| Save | next due time per occurrence and the one under way. One snapshot version |
-| Code | new `occurrence_service.gd`, `occurrence_definition.gd`; `environment_state.gd` (direction); ground content (heights) |
+Owner: new `OccurrenceStore`; save: next due time and the one under way.
 
-### 2.8 Events: what the world tells the minds
+### 2.8 Events
 
-Effects already name an event and the senses that can catch it. Two additions:
-
-- **Cause chain.** An event keeps `origin`. Diagnostics and the presentation read it. A mind never does: it gets only what it perceived.
-- **Visible cause.** Perception marks an event `cause_seen` when the same observer also perceived the source within 2 s. Blame (memory) and comedy (3.9) use it.
-
-```json
-{"event": "blown_away", "target": "sail_1", "origin": "occurrence:gust:day6:1", "perceived_by": ["look"], "cause_seen": true}
-```
-
-| Item | Value |
-|---|---|
-| Owner | World emits; Perception builds evidence |
-| In | commits |
-| Out | `WorldEvent` → `PerceptualEvidence`, per observer |
-| Cost | only beings within a sense's range |
-| Save | nothing new (pending events resolve within the step) |
-| Code | `world_event.gd` (`origin`), `perception_access_resolver.gd` (hearing) |
+An event keeps `origin` for diagnostics and presentation; a mind never reads it. Perception marks `cause_seen` when the same observer also perceived the source within 2 s. Blame and staging use that mark.
 
 ## 3. Mind core
 
-### 3.1 Pieces, turned on by species
+### 3.1 Animals: reactions and places first
 
-A mind is a set of pieces. A species turns on only what it uses, in data. No piece knows a species by name.
-
-| Piece | Holds | Owner | Wilson | Gerald (parrot) | Gull | Crab |
-|---|---|---|---|---|---|---|
-| Body | parts, lasting states | World | yes | yes | yes | yes |
-| Senses | ranges by sense | content + perception | sight, hearing, smell, touch, taste | sight, hearing | sight, smell | touch, sight (short) |
-| Needs | bars and lacks | Cognition (`DriveState`) | 5 bars + lacks | hunger, stimulation, company | hunger, safety | hunger, safety |
-| Emotion | current emotions, mood | `EmotionStore`, `MoodStore` | full table | fear, joy, curiosity | fear, anger | fear |
-| Memory | lines, episodes, places | Cognition stores | 160 lines, episodes, places | 24 lines, 4 places | 12 lines, 3 places | 6 lines, home |
-| Decision | how it picks | derived | `full` | `opportunity` | `opportunity` | `reactive` |
-| Continuity | what it goes back to | intention, goals, habits | intention, agenda, goals, ambition | home, habits, one target | home, habits | home |
-| Expression | how it shows | content | balloon, face, voice | call, imitate, stare | call, hop, stare | claw tap, freeze, stare |
-
-| Tier | How it chooses |
-|---|---|
-| `reactive` | a stimulus or event triggers an act from a weighted list; no planning |
-| `opportunity` | wants from needs and emotion + the planner at depth 1 (one act on something it senses) |
-| `full` | all wants, the planner at depth 3, goals and ambition |
+Operator decision 5: no full minds yet. An animal has a body, senses, **a reaction list, a hunger timer and up to three remembered places** (good or bad).
 
 ```json
-{"id": "crab", "body": {"parts": [{"role": "shell", "form": "chunk", "material": "shell", "size": "S"}], "moves": ["walk", "dig"]},
- "mind": {"senses": {"touch": 0.2, "sight": 3}, "needs": ["hunger", "safety"], "emotions": ["fear"],
-          "memory": {"lines": 6, "places": 1}, "decision": "reactive", "home": "burrow", "react": ["claw_tap", "stare"]},
- "acts": [{"id": "crab_takes_cloth", "on": "seen_loose", "wants": ["covering"], "may_take": ["loose"], "then": "to_home"},
-          {"id": "crab_cuts_cord", "on": "in_reach", "wants": ["binding_component"], "stimulus": "pinch"}]}
-
-{"id": "gull_thief", "body": {"parts": [{"role": "body", "form": "chunk", "material": "feather", "size": "S"}], "moves": ["walk", "fly"]},
- "mind": {"senses": {"sight": 14, "smell": 6}, "needs": ["hunger", "safety"], "emotions": ["fear", "anger"],
-          "memory": {"lines": 12, "places": 3}, "decision": "opportunity", "habits": true, "react": ["call", "hop_away", "stare"]},
- "acts": [{"id": "gull_takes_food", "wants": ["edible", "graspable"], "on": "seen_unattended", "may_take": ["loose", "hanging", "held"]}]}
+{"id": "gull_thief", "senses": {"sight": 14, "smell": 6}, "places": 3, "hungry_every": 240,
+ "react": [{"to": "shout", "act": "fly_off", "marks_place": "bad"}, {"to": "thrown_down", "act": "stare"}],
+ "acts": [{"id": "gull_takes_food", "on": "hungry", "wants": ["edible", "graspable"], "may_take": ["loose", "hanging", "held"]}]}
 ```
 
-| Item | Value |
+- No motives, planner, emotion store or memory lines for animals. Small lines remain the approved later step, if places prove too little.
+- `ActorRelationshipStore` stays the only record of what an animal is to Wilson.
+- Every being draws from its own keyed stream, as animal acts already do. Nothing but Wilson advances `decision_number`.
+
+### 3.2 Needs and emotion
+
+Shapes stay. Additions, all general:
+
+| Rule | Owner |
 |---|---|
-| In | evidence, its own body facts |
-| Out | at most one intention |
-| Cost | `reactive` costs nothing between events; `opportunity` decides on its timer or on an event |
-| Save | per being: needs, emotions, lines, places, intention. One snapshot version |
-| Code | `actor_profile_definition.gd` (the `mind` block), `actor_act_definition.gd` (`on`, `may_take`; `every` stays as one trigger), `actor_act_service.gd`, `actor_runtime_state.gd`; `actor_behavior_rule.gd` goes with the old scene |
+| **A need shows before it acts.** Entering the pressing band (0.55) or the urgent one (0.80) opens a 2 s sign and a 2 s look around, at the end of the act under way. It arms again once the need falls below 0.45. Data: `"sign": "belly"` on the need | `AttentionStore` |
+| **An emotion ends for a reason.** Today one act vents anger for good, even a blow that misses, while the feeling goes on fading over 90 s. Now a confronting act vents it only if the thing gave way (opened, broke, was sent off), or after three tries. Venting halves what is left. A relief of 0.25 or more halves anger and frustration | `EmotionStore` |
+| **Winning after trying is sweeter:** joy x (1 + 0.15 x vain tries just ended, at most 3) | appraisal |
+| **Care:** a being in distress raises a motive to free it, `0.35 x expressiveness x (0.5 + 0.5 x relationship)` | derived |
 
-Non-Wilson state stays apart from Wilson's stores (`ActorRelationshipStore` is not `AssociationStore`), as `AGENTS.md` requires.
+### 3.3 Memory
 
-**Open choice: what animals remember.** (A) nothing: simplest, no habits. (B) **small lines** (recommended): the same memory structure, capped, so a gull returns where it once ate and learns to fear a shout. (C) Wilson's full memory: cost and no gain on screen.
+Memory v2 as designed, later (slice 5). Until then the planner reads today's ledger, which already holds `gives:`, `feels:` and `brings_down` lines, through one interface.
 
-### 3.2 Body and senses
+| Blueprint family | Owner |
+|---|---|
+| Working | `AttentionStore` |
+| Episodic | `EpisodeStore` |
+| Facts and places | `BeliefStore`, location memory |
+| Causal | `ExperienceLedger` and `HunchTable`, later memory v2 lines |
+| Liking | lines for kinds; `AssociationStore` for one individual |
+| Habits | `HabitStore`, only for a time or a place |
 
-| | Body | Senses |
-|---|---|---|
-| State owner | World (2.6) | none: ranges are content; what was sensed is evidence |
-| In | effects | stimuli, events, world queries |
-| Out | felt facts; visible states | `PerceptualEvidence` per observer |
-| Data | `{"body": ...}` | `{"senses": {"sight": 14, "hearing": 10}}` |
-| Cost | slow groups | sight and smell exist; hearing runs only on events that declare `hear` |
-| Save | state axes | nothing |
-| Code | 2.6 | `perception_access_resolver.gd`, a hearing source beside `smell_perception_source.gd` |
+A line says what a result goes with. What an act **requires** is its authored requirement. The planner needs both and never takes one for the other. Starting knowledge belongs to memory v2's first part, not to this document.
 
-### 3.3 Needs, emotion, mood
+### 3.4 Motives
 
-Unchanged in shape. Needs and lacks follow the needs design (bands, meals, lacks); emotion follows `FeltEquation`.
-
-| | Needs | Emotion and mood |
-|---|---|---|
-| State owner | `DriveState` | `EmotionStore`, new `MoodStore` |
-| In | time, grounded consequences | felt facts, surprise, goal progress, appraisals |
-| Out | pressure per need | emotions; pressures from mood |
-| Example | hunger 0.60 → pressure 0.60^1.5 = 0.46 | coconut on the head: pain 0.49, fear 0.33 (engine design §6) |
-| Cost | constant | per felt occurrence |
-| Save | exists | exists; + mood marks (at most 6) |
-| Code | `core_needs.json` | `emotion_appraisal_service.gd` (world as agent; care) |
-
-One emotion-born want is new: **care**. A being in distress that he perceives (a bird in a net, a fish stranded) raises a want to free it, worth `0.35 x expressiveness x (0.5 + 0.5 x relationship)`.
-
-### 3.4 Memory
-
-Memory v2 as designed, with two settled points.
-
-**Mapping onto the blueprint's families** (the gap analysis left it open):
-
-| Blueprint family | Here | Owner |
-|---|---|---|
-| Working | attention moments, "on his mind" | `AttentionStore` |
-| Episodic | episodes | `EpisodeStore` |
-| Semantic, facts | beliefs, places | `BeliefStore`, location memory |
-| Semantic, causal | **memory v2 lines** (cue → effect) | `ExperienceLedger` with `HunchTable` as main store |
-| Associative and affective | `pleases` lines; attachment to one thing or animal | the same lines; `AssociationStore` |
-| Procedural | habits; skills | `HabitStore`; new `GrowthStore` |
-
-**Lines are the planner's operators.** A line `strike + round + husk → gives:water (0.75, firm 0.5)` is read forwards to expect and backwards to plan. A wrong line makes a wrong plan, and that is wanted.
+A **motive** is what anything that wants something hands to the planner. It is derived at each decision and stored by nobody. The name `want` stays with `AgendaWant`.
 
 ```json
-{"act": "strike", "effect": "breaks", "cues": {"shape:round": {"weight": 0.46, "firm": 0.5}, "material:husk": {"weight": 0.38, "firm": 0.4}, "tool:stone": {"weight": 0.2, "firm": 0.2}}}
-{"act": "occurrence:sea", "effect": "brings:binding", "cues": {"place:shore": {"weight": 0.4, "firm": 0.2}}}
+{"condition": "relieved:hunger", "pressure": 0.46, "band": 1, "insistence": 0.0, "source": "need"}
+{"condition": "filled:rain_shelter~1/roof", "pressure": 0.41, "band": 2, "insistence": 0.5, "source": "goal"}
+{"condition": "confronted:coconut_2", "pressure": 0.39, "band": 2, "insistence": 0.0, "source": "emotion"}
 ```
 
-| Item | Value |
-|---|---|
-| In | perceived outcomes only |
-| Out | expectation, surprise, operators, liking |
-| Cost | 160 lines x 12 cues; budget 0.5 ms a decision (to be measured) |
-| Save | memory v2's sections |
-| Code | as memory v2 §7 |
+It says what and how hard, never what an act would give. Chance, share of the deficit and how unknown something is belong to the act.
 
-No starting knowledge is designed here (operator decision: none for now). Today's birth memories and survival links stay as they are.
-
-### 3.5 One currency and one planner
-
-This is the centre of the design: short and long term are not two systems.
-
-**A want** is what anything that wants something hands to the planner. It is derived at each decision and stored by nobody.
-
-```json
-{"condition": "relieved:hunger", "stake": 0.46, "band": 1, "commitment": 0.0, "source": "need"}
-{"condition": "filled:clothes_line/tie", "stake": 0.38, "band": 2, "commitment": 0.5, "source": "goal"}
-{"condition": "holds:capability:binding_component", "stake": 0.16, "band": 2, "commitment": 0.0, "source": "curiosity", "perishes_in": 120}
-```
-
-**Unit of the currency:** today's worth. 1.0 is the full relief of a need that presses as hard as it can. Effort, danger, the idle floor (0.12) and the draw do not change.
-
-**Who states wants** (the state never moves):
-
-| Source | State owner | Condition | Stake | Commitment |
+| Source | State owner | Condition | Pressure | In slice 1 |
 |---|---|---|---|---|
-| Need | `DriveState` | `relieved:<need>` | pressure x share of deficit x believed chance (today) | 0 |
-| Emotion | `EmotionStore` | `away_from`, `confronted`, `freed` | 0.75 x intensity x fit (today); care as 3.3 | 0 |
-| Curiosity | ledger (tried) | `knows:<kind>` | 0.35 x curiosity x unknown (today) | 0 |
-| Boredom | `DriveState`, ledger | `relieved:stimulation` | today's | 0 |
-| Liking, habit | lines, `HabitStore` | the liked act | today's | 0 |
-| Goal | `ProjectStore` | its unmet requirements | see below | 0.5 |
-| Ambition | `ProjectStore` (+ `ThemeStore`) | its required goals | lends 0.15 to them | 0.5 |
-| Attention | `AttentionStore` | what is on his mind | up to +0.08 (contemplation) | - |
-| Suggestion | player state | the suggested act | today's | 0 |
+| Need | `DriveState` | `relieved:<need>` | today's curve | hunger, thirst |
+| Emotion | `EmotionStore` | `confronted`, `away_from`, `freed` | 0.75 x intensity | confronted |
+| Goal | `ProjectStore` | its open requirements | 3.7 | the hut |
+| Curiosity, boredom, liking, habit, suggestion | as today | as today | as today | stay in today's source |
+| Expected loss | beliefs, lines | `safe:<thing>` | value of the thing x believed chance | no: with the tide |
 
-**A goal's stake** (today's `goal_value` plus one input):
+**At most 12 motives are planned for, by quota:** needs 4, goals 4, curiosity 2, emotion and suggestion 2. Unused places pass on in that order. One list by size would leave curiosity out.
 
-```text
-V = 0.35 interest + 0.10 stage + 0.15 lack it answers + 0.15 serves ambition + 0.15 impatience     (at most 0.75)
-```
+### 3.5 The planner
 
-**The planner** works backwards from a condition. It replaces `OneStepConsequence` and its two sisters, and the separate path derivation of goals.
+It works over conditions, not once per motive. A condition is an OR (acts that give it). An act is an AND (its own requirements).
 
 ```text
-plan(want):
-  operators = known lines that give the condition
-            | requirement words (part: fetch+install, stock: fetch+put_in, visit, practise, know)
-            | moves (walk, take, put down)
-            | if none: investigate what looks fit (look, touch, try)          <- the gap
-  value(first act) = stake x (c + (1 - c) x product(expected)) x (0.9 + 0.1 c)^(k - 1)
-  only the first act becomes a candidate; it is chosen or not by today's draw
+Q(condition) = 1                                             if he believes it holds
+             = max over acts a of  p(a) x 0.9 x product of Q(r) over its unmet requirements r
+value of a plan = pressure x share x Q / 0.9                 (one act left = no discount)
+p(a) = p + insistence x (1 - firm) x (1 - p)                 p, firm: what he expects and how sure he is
 ```
+
+- **A plan of one act gives exactly today's `need_relief`:** pressure x share x chance.
+- **A met requirement costs nothing.** A missing one is priced by its best way. Each missing part offers its first act, and the nearest or easiest wins by effort.
+- **Where things are** counts: the believed location's firmness multiplies, as today.
+- **One doubt counts once.** Steps that rest on the same leading cue take the lower chance, not the product.
+- **Insistence** is 0.5 for an adopted goal and 0 elsewhere (standing decision). It is hope about what he does not know, so it fades as he learns, and a sure zero stays zero.
+- **Blocked:** after three informative failures in a row with no other way, a requirement is `blocked`. A new line about it or a new kind of thing clears it. Stored on the goal.
+- **No way known:** investigate what looks fit, worth `pressure x looks fit x 0.6 x (1 - firmness of that line)`. The second vine tempts less than the first.
+- **Output:** the first act, with its fetches, as today's `WorthCandidate`. It keeps **its own rung**: a goal does not make a strange act familiar.
 
 | Bound | Value |
 |---|---|
-| Depth | 3 known acts (memory v2); committed plan stays 3 fetches + 1 act |
-| Beyond the first act | only lines expected at 0.5 or more, except a goal's own requirements |
-| Wants considered | 12, highest stake first |
-| Cache | until a line, a need band, a goal or a known thing changes |
+| Acts in a chain | 4, for every source. The owner's scene already needs three (shake, strike, eat) |
+| Conditions opened per decision | 48; the rest are dropped and counted |
+| Fetches inside one act | 3 (today) |
 
-`c` is the commitment: how much of the stake survives doubt. With c = 0 a long chain of doubtful steps is worth little, which is right for a hungry man. With c = 0.5 he keeps at a goal he adopted:
+What insistence does, for a raft whose pressure is 0.55 (calculated):
 
-| Raft, stake 0.55 | Chain of expected results | c = 0 | c = 0.5 |
-|---|---|---|---|
-| push a log to the shore | 1.0 | 0.55 | 0.55 |
-| chop the young palm | 0.6, 1.0 | 0.29 | 0.41 |
-| haft a hatchet | 0.8, 0.6, 1.0 | 0.21 | 0.36 |
-| knap a stone | 0.5, 0.8, 0.6, 1.0 | 0.10 (never starts) | 0.29 |
-
-**From want to candidate.** The planner's output is today's `WorthCandidate` with `WorthReason`s: the term is the source (`bodily_need`, `curiosity`, `goal`...), the reason's `key` is the condition. Today's merge then does the rest: two conditions served by one act add up; the same condition from two sources counts once.
-
-| Item | Value |
-|---|---|
-| State owner | none: derived |
-| In | wants, lines, beliefs, places, requirement words |
-| Out | candidates with reasons and the chain, shown in the why-panel |
-| Cost | 12 wants x about 12 lines x 12 things; memory v2 estimated 5,000 look-ups and 0.5 ms; to be measured |
-| Save | nothing |
-| Code | new `want.gd`, `want_projection.gd`, `backward_planner.gd` in `domain/cognition`; retires `one_step_consequence.gd`, `lesson_consequences.gd` uses; `drive_candidate_source.gd`, `site_project_candidate_source.gd`, `believed_opportunity_candidate_source.gd` become want sources; `decision_core.gd` unchanged |
-
-**Open choice: commitment.** (A) c = 0 for all: nothing long ever starts. (B) **c = 0.5 for adopted goals** (recommended). (C) c = 1: he pursues hopeless chains and never doubts.
-
-### 3.6 How the two horizons meet
-
-**A goal makes a small act interesting.** When no operator gives a requirement, the gap becomes a reason to investigate: `V x looks fit x 0.6`. A vine he would not bother to tug (curiosity 0.115, under the floor) is worth 0.21 when a clothes line needs a tie (story 1).
-
-**Chance advances a goal**, three ways:
-1. *A window.* Something that meets an open condition appears near and may not stay (a rope left by the tide, gulls about): +0.20 in today's `window` term, and the effort of a fetch is small.
-2. *Done by accident.* A requirement is a state of the world or of his record, however it came about. A coconut that falls and splits counts for "open it in one go" only if he did it; a plank the sea leaves on the site counts when he sets it.
-3. *A lesson.* The accident teaches a line, and the line is a new operator: after a coconut breaks on a rock by itself, "drop it on a rock" can be planned.
-
-**A discovery creates an ambition.** The needs design raises theme weights by importance (size x zest) until a theme reaches 0.6. That stays. One addition:
-
-| Option | Rule |
-|---|---|
-| A. Accumulation only | a single great discovery cannot found a dream |
-| B. **Milestone** (recommended) | a discovery of importance 0.75 or more that a sheet lists in `lived.discovery` founds that ambition at once; it is born on screen at the next pause |
-
-**The long term does not always lose to hunger.**
-
-| Mechanism | Effect | Where from |
-|---|---|---|
-| A band never weighs zero | at hunger pressure 0.72 a band-4 want still weighs 0.46 | today |
-| Meals go on to 0.15 | long stretches with no body want | needs design |
-| One act, two wants | a fetch that feeds him and fills the pantry adds both | today's merge + planner |
-| Effort counts 0.4 on the way to an ambition | the far part is still worth going for | needs design |
-| **Impatience** (new) | +0.25 per waking day without progress while hunger and thirst are under 0.45; x0.3 on progress; adds up to 0.15 to the goal | owner `ProjectStore`, saved |
-| He goes back | suspended intention, agenda, line of thought | today |
-| **Guard: urgent is urgent** | with a body need at 0.80 or more, goal and curiosity reasons count only on acts that also relieve it (desperation curiosity kept) | today's `URGENT_ENTER` |
-
-**Open choice: impatience.** (A) per goal (recommended): the neglected one calls. (B) one global drive to dream: simpler, but nothing says which dream. (C) none: rely on the other six.
-
-### 3.7 Decision
-
-| Item | Value |
-|---|---|
-| State owner | `CurrentIntentionStore`; the run's decision counter |
-| In | candidates with reasons, the mind's band weights |
-| Out | one intention; a record that explains it |
-| Data | unchanged |
-| Cost | at most 64 candidates (today) |
-| Save | unchanged |
-| Code | `decision_core.gd` keeps both questions, rungs, floors and draw. `decision_rules.gd` gains the urgent guard. The frozen `decision_router.gd` is deleted as already planned |
-
-### 3.8 Continuity: intention, goals, ambition
-
-One goal model (needs design §4): `goal = meaning + requirements + [trial] + effects`. Platforms, traps and clothes lines are **works** in this model (operator decision), not free relations.
-
-```json
-{"id": "clothes_line", "name_pt": "varal", "meaning": "safety", "scale": "minor", "answers": "dry_cover",
- "requires": [{"id": "posts", "part": {"role": "support", "count": 2, "fits": {"capability": "structural_member"}}},
-              {"id": "tie", "part": {"role": "line", "count": 1, "fits": {"capability": "binding_component"}}}],
- "structure": "lashing", "site": {"near": "camp"}, "undone_by": ["gust", "wear"],
- "idea_from": ["soaked_through", "binding_component"],
- "leaves": [{"serves": "dries"}],
- "trial": {"risks": [{"cause": "loose", "slot": "tie", "effect": "part_falls"}]}}
-```
-
-| Item | Value |
-|---|---|
-| State owner | `ProjectStore` (goals, ambition, impatience), `ThemeStore` (theme weights), `CurrentIntentionStore`, agenda |
-| In | grounded commits, perception, importance |
-| Out | wants |
-| Cost | per goal, per decision; at most 1 active + 2 shelved with parts, 1 without, 1 ambition |
-| Save | `projects` section + requirements met, impatience; new `themes` |
-| Code | `project_instance.gd`, `project_store.gd`, `site_project_definition.gd` (requirement words), new `theme_store.gd`, one ambition service |
-
-### 3.9 How something gets funny
-
-Nothing is inserted as a joke. Comedy comes from three things the model already produces, made visible.
-
-| Ingredient | Mechanism | Numbers |
-|---|---|---|
-| **Error with a visible cause** | a wrong belief or a rare result raised by something on screen; surprise from memory; amusement = odd x surprise (today's table) | rare 3% → 15% with its cause (rules design §6.2) |
-| **Repetition** | a count of the same (result, partner) in the last 10 minutes, derived from episodes and the ledger | below |
-| **Audience** | a being that perceives it reacts; if he sees it looking, that is one more beat | below |
-
-**The third time.** Repetition changes the size and then the plan:
-
-| Time | What he does | Intensity |
-|---|---|---|
-| 1st | surprise | x1.0 |
-| 2nd | recognition: looks at the partner before anything else | x1.15 |
-| 3rd | the big reaction: shout, throw down, laugh | x1.4 |
-| 4th and on | resignation: a shrug, and the planner moves: avoid it, guard against it (`safe_from`), or a goal (a lid) | x0.7 |
-
-Repetition arises from the world, not from a script: the gull remembers where it ate, round things keep rolling, his superstition keeps him trying.
-
-**Audience.** An animal with `react` answers events it perceives with one of its acts (stare, call, imitate, claw tap). If Wilson perceives the watcher within 2 s: a short exchange of looks (an attention moment), and after a fall `embarrassment` grows with company (today's table). A witness changes no outcome.
-
-**Presentation.** A gag is staged (gesture, sound, balloon, camera nudge) only when its cause was perceived (`cause_seen`, 2.8). An unseen cause shows as a plain mishap.
-
-```json
-{"recurrence": {"window_seconds": 600, "intensity": [1.0, 1.15, 1.4, 0.7]}}
-{"id": "gerald_parrot", "react": [{"to": "thing_shattered", "act": "imitate_sound"}, {"to": "thrown_down", "act": "call"}]}
-```
-
-| Guard | Value |
-|---|---|
-| Costly rare results | 1 a game day |
-| Same gag shown big | at most 2 in 10 minutes |
-| Odd acts, of all acts | under 10% |
-| Health lost to experiments | under 0.15 a day |
-
-| Item | Value |
-|---|---|
-| State owner | none new: recurrence is derived from episodes and ledger |
-| In | events with `cause_seen`, witnesses |
-| Out | intensity multiplier, reaction acts, staging hints |
-| Cost | a lookup by (result, partner) |
-| Save | nothing |
-| Code | `emotion_appraisal_service.gd` (recurrence), `actor_act_service.gd` (`react`), `attention_service.gd` (caught looking); presentation only maps |
-
-## 4. Three stories, with numbers
-
-The story events are chosen by hand. The worth and draw shares come from the formulas of 3.5 and 3.6, computed by a throwaway script that reuses the game's constants. **Nothing here ran in the game.** "Draw" is the share among the options listed.
-
-### 4.1 The clothes line: a goal makes a small act interesting
-
-| Day | What happens | Numbers |
-|---|---|---|
-| 1 | It rains. His husk cloth soaks; wearing it wets him. A vine hangs by the camp; he has no reason to touch it | tug the vine **0.115** (curiosity 0.35 x 0.60 x 0.55): under the floor of 0.12. Play with a shell 77%, idle 23% |
-| 1, night | The cloth is still wet; he wakes chilled (`chill` on his body) | remembered shortage of dry cover |
-| 2 | He sees the cloth on a branch drying: idea `clothes_line`. Stake 0.38. No line gives a tie, so the gap asks him to investigate what looks like binding (looks 0.7) | tug the vine: (0.12 + 0.16) x band 0.85 - effort 0.03 = **0.21, 62%**. Shell 25%, idle 12% |
-| 2 | The vine is dry and brittle: it breaks and he lands on his back. The crab watched | lesson "dry vine breaks"; embarrassment; he looks at the crab, the crab taps a claw |
-| 3 | A stormy night tide leaves rope from the wreck. A gull is near | fetch: goal 0.41 x 0.72 + window 0.20 x 0.72 - effort 0.15 = **about 0.28, 83%**; eat (hunger 0.52) 0.17, 17% |
-| 4 | Posts in, rope tied. First rain is the trial: it dries | pride; impatience reset; line "tied cloth dries" |
-| 6 | Gust: leaves rustle 8 s, one knot was tied while tired (loose). The cloth flies into the pool | one part, visible cause; repair is offered; he may blame the clouds, not the knot |
-
-Without the goal, day 3's rope is one more object: curiosity alone, at or under the floor, and no fetch.
-
-### 4.2 The raft: a discovery creates an ambition
-
-| Day | What happens | Numbers |
-|---|---|---|
-| 2 | He drops a plank into the pool while kicking it about. It floats, with the crab on top | discovery "wood floats": importance = size 0.8 x zest 1.0 = **0.80** |
-| 2, pause | Milestone rule (3.6 B): ambition `leave` is born. On screen: he looks at the sea; balloon with a raft. A sketch in the sand | ambition lends 0.15; raft stake **0.55** |
-| 3 | Plans backwards: raft ← logs ← a felled palm ← a hatchet ← handle + knapped stone + tie | values with c = 0.5: log 0.55, chop 0.41, haft 0.36, knap 0.29. With c = 0, knap is 0.10: he would never start |
-| 3 | Knocks two stones; learns which one flakes | line `strike stone + flint → gives:edge` |
-| 4 | Thirst 0.40 (not yet asking). Handle and stone in hand | haft: 0.36 x 0.75 - effort 0.06 = **0.21**; stroll to the sea 0.07, under the floor |
-| 5 | Chops the young palm. It falls; a coconut lands beside Gerald, who shrieks and imitates the thud for the rest of the day | repetition by Gerald; 3rd imitation: Wilson shouts |
-| 6-7 | Drags one log, then another, to the shore. The high water lifts a loose one and drops it back | one window, one setback, both with the tide visible |
-| 8 | The crab keeps getting into the knot of his rope. The fourth time in ten minutes, he does not shout; he sighs and waits | 4th recurrence: x0.7 |
-| about 10 | Departure attempt (needs design): the sea returns him and some logs | the ambition closes as reached; a story, not an ending |
-
-### 4.3 Never hungry again: the long term against hunger
-
-| Day | What happens | Numbers |
-|---|---|---|
-| 1 | A storm strips the palms; he goes hungry (0.86) | shortage of level 3: theme `plenty` +0.28 = **0.28** |
-| 2 | Hungry again, and the gull takes a half coconut | 0.28 x 0.79 (half-life 3 days) + 0.28 = **0.50** |
-| 3 | Third shortage | 0.50 x 0.79 + 0.28 = **0.68 ≥ 0.6**: ambition "never go hungry again"; pantry stake 0.69 |
-| 3, hunger 0.55 | | set a pantry part **0.42, 72%**; fetch coconuts, eat one and keep one 0.30, 28%; only eat 0.20, 0% |
-| 4, hunger 0.60, impatience 0.6 | | part 0.43, 56%; eat and keep 0.35, 32%; eat 0.26, 12% |
-| 4, hunger 0.72 | | part 0.35, 19%; **eat and keep 0.48, 51%**; eat 0.40, 30% |
-| 4, hunger 0.85, impatience 1.0 | urgent: the guard closes pure goal work | **eat and keep 0.64, 58%**; eat 0.58, 42%; part 0.25, 0% |
-| 5 | The crab takes from the open pantry, three times | 1st surprise; 2nd he stares at the crab; 3rd he throws his hat at it. Then: `safe_from:crab`, a lid |
-| 6 | Lid on. The crab sits on the lid. Gerald watches | he looks at Gerald, Gerald at him |
-
-### 4.4 A check over many days
-
-The same formulas, 200 seeds of 5 days each, choosing between eating, drinking, a goal step, play and idling. The goal step is offered 6 times in 10 (a part is not always at hand).
-
-| Food at | Model | Goal steps a day | Time on the goal | Time on body | Time with a need at 0.80 or more |
+| First act | Chain of chances | Without | With 0.5, all unknown | With 0.5, half sure | Sure |
 |---|---|---|---|---|---|
-| 25 m | today-like | 6.8 | 39% | 43% | 0.0% |
-| 25 m | proposed | 9.1 | 52% | 39% | 0.8% |
-| 45 m | today-like | 6.0 | 35% | 50% | 0.2% |
-| 45 m | proposed | 9.0 | 52% | 39% | 0.7% |
+| push a log | 1.0 | 0.55 | 0.55 | 0.55 | 0.55 |
+| chop a young palm | 0.6, 1.0 | 0.30 | 0.40 | 0.35 | 0.30 |
+| haft a hatchet | 0.8, 0.6, 1.0 | 0.21 | 0.32 | 0.27 | 0.21 |
+| knap a stone | 0.5, 0.8, 0.6, 1.0 | 0.10 | 0.22 | 0.15 | 0.10 |
 
-Read it only as a direction. The toy has no sleep, reactions, walking for play or waiting, so its shares are far above the needs design's target of 8 to 18% for dreams. What it shows: the goal advances more, the body is still served, and urgency stays under 1% of the time. The impatience and ambition weights must be calibrated in the game.
+**One act for two motives.** `WorthReason` gains a `condition`. The same condition counts once across terms (the strongest), different conditions add up. By default it is the term plus today's key, so today's results do not move. Striking a coconut that hurt him while he is hungry adds `confronted` and `relieved:hunger` with no special case.
 
-## 5. Paper test against the 160 situations
+The merge does **not** join "eat this" and "store this": those are different acts, and one coconut cannot do both. When two plans begin with the same fetch and there is enough for both, the fetch alone becomes the candidate, with both reasons. That comes with storage (slice 5).
 
-**Criterion, as in the gap analysis:** the class judges the link from cause to effect in the world, plus Wilson only where the situation is mostly his behaviour. **yes** means the model can express it with data once the parts are built; it does not mean the content exists or that it happens. The thought a line puts in his head ("as if it had betrayed him") is shown only as gesture and balloon. **partly** means the core link fits and a part of the line does not. One reader, one pass, nothing run.
+**What is kept between decisions:** only the shape (which acts lead to which condition), until a line or a known kind changes. Values are worked out each time.
 
-Letters in **Uses**: R rules with more participants, L relations, O occurrences, S states that reach others, N created things, B bodies, C state and counting axes, A animal minds, G goals and works, W wants and planner, M memory lines, F comedy (reaction, audience), K stock.
+Code: new `motive.gd`, `motive_projection.gd`, `backward_planner.gd` in `domain/cognition`. It replaces the bodily reasons of `ExperienceCandidateSource` and `OneStepConsequence` (`motives`, `tool_motives`, `bringing_down_motives`), then the requirement derivation of `SiteProjectCandidateSource`. Explore, cover and leisure stay as sources. `DriveCandidateSource` and `BelievedOpportunityCandidateSource` serve only the frozen old scene and its tests, and go with it.
 
-**Totals:** yes **132**, partly **21**, no **7** (today: 12 happen, 17 fit the format, 131 do not).
+### 3.6 Holding a plan together
 
-### A. Wilson and things
+Only the first act is chosen, so four steps in a row at 60% each would happen 13% of the time. One small record prevents it:
 
-| # | Fit | Uses | What does not fit, or a remark |
-|---|---|---|---|
-| A1 | yes | R M F |  |
-| A2 | yes | R S | matches are content; fire starts by spark |
-| A3 | yes | A L F | the gull's "present" is not an intention he states |
-| A4 | yes | C L M |  |
-| A5 | yes | L O G A |  |
-| A6 | partly | O G L | water covers the path, but a raft built on the spot does not fit: a dream takes days; he waits or wades |
-| A7 | yes | O L F |  |
-| A8 | yes | O L M |  |
-| A9 | partly | A M F | a bowl cannot go inside itself |
-| A10 | yes | O G W |  |
-| A11 | yes | N R F |  |
-| A12 | no | S | needs spread (2.5, option B) |
-| A13 | yes | R |  |
-| A14 | yes | S R K |  |
-| A15 | yes | A M |  |
-| A16 | yes | R B G |  |
-| A17 | partly | L R | he can always lift what he lifted |
-| A18 | yes | O N S G | the boat is a new occurrence |
-| A19 | yes | R C K |  |
-| A20 | yes | C K M G |  |
-| A21 | partly | A R F | feigning not to see is not modelled |
-| A22 | yes | O G | the platform is a work |
-| A23 | yes | A F | needs an imitate act |
-| A24 | yes | S N L |  |
-| A25 | yes | L R |  |
-| A26 | yes | C R M | the mark is his memory, not a sign |
-| A27 | yes | G C L |  |
-| A28 | yes | M |  |
-| A29 | yes | R A F |  |
-| A30 | yes | B S R |  |
-| A31 | yes | G L F |  |
-| A32 | partly | K M W | he saves when stocks look low; no rationing rule and no tally on the stone |
-| A33 | yes | O G M |  |
-| A34 | yes | O M W |  |
-| A35 | yes | R F |  |
-| A36 | yes | A L |  |
-| A37 | yes | O L S F |  |
-| A38 | yes | R S |  |
-| A39 | yes | A L F |  |
-| A40 | partly | R G | no inventory or counting of goods; compost does fit |
-| A41 | yes | G M |  |
-| A42 | yes | R M | writing it down does not fit |
-| A43 | yes | S R F |  |
-| A44 | yes | O A S |  |
-| A45 | yes | O L G |  |
-| A46 | yes | B O S |  |
-| A47 | yes | G C L |  |
-| A48 | yes | O C N |  |
-| A49 | yes | A F |  |
-| A50 | yes | A L G |  |
-| A51 | yes | R |  |
-| A52 | yes | W K |  |
-| A53 | yes | S R B |  |
-| A54 | partly | G | collects and builds from the wreck; sorting into piles as such does not |
-| A55 | yes | O L F |  |
-| A56 | partly | O S G | smoke follows the wind; moving a built fireplace is take apart and build again |
-| A57 | yes | N A G |  |
-| A58 | yes | O W |  |
-| A59 | yes | G A L |  |
-| A60 | yes | O L A W | release is a care want |
-| A61 | yes | A F |  |
-| A62 | partly | G | the line dries; guiding him in a storm needs getting lost, which is not modelled |
-| A63 | yes | R F |  |
-| A64 | no |  | a table is not level or unlevel |
-| A65 | yes | R A F |  |
-| A66 | yes | S R |  |
-| A67 | yes | O L F |  |
-| A68 | yes | S R C |  |
-| A69 | yes | R K |  |
-| A70 | yes | O C G |  |
-| A71 | yes | G C L F |  |
-| A72 | partly | L M | he keeps the bottle; reading and writing do not fit |
-| A73 | yes | S R M |  |
-| A74 | yes | B G N | salt is a new need in data |
-| A75 | yes | A L F |  |
-| A76 | yes | N S W |  |
-| A77 | partly | R L A | the fall and the fish fit; offering as an apology is only a care want |
-| A78 | partly | G M | he plans and retries; making a list does not fit |
-| A79 | no |  | naming stones and holding a funeral: no names, no rites |
-| A80 | no |  | writing a tally: no marks that mean something |
+```json
+{"pursuit": {"condition": "relieved:hunger", "source": "need", "since": 2031.0, "failures": 0,
+             "returns_to": {"condition": "filled:rain_shelter~1/roof", "source": "goal", "left": 210}}}
+```
 
-### B. The living island
+- **Owner:** `CurrentIntentionStore`. Saved.
+- First acts that serve the same condition gain 0.15 in today's `thread` term. Line of thought uses the same term and the stronger counts, so they never add up.
+- It ends when reached, when the need calms, after 300 s, or after two failures. Dropping it shows.
+- `returns_to` holds **one** earlier pursuit with its clock stopped. A third replaces it. It is not a stack, and it gives a pull, not an automatic return.
 
-| # | Fit | Uses | What does not fit, or a remark |
-|---|---|---|---|
-| B1 | yes | R | a moving thing now hits others |
-| B2 | yes | C |  |
-| B3 | yes | O L |  |
-| B4 | yes | A L F |  |
-| B5 | yes | A M |  |
-| B6 | yes | O L |  |
-| B7 | partly | O M | he can suspect an agent only through the presence work, not designed here |
-| B8 | yes | L A F |  |
-| B9 | yes | O B A |  |
-| B10 | yes | C |  |
-| B11 | yes | A C |  |
-| B12 | yes | A F |  |
-| B13 | partly | O S | the spring fouls; digging a new one does not fit |
-| B14 | no | S | needs spread |
-| B15 | yes | A L F |  |
-| B16 | yes | A |  |
-| B17 | yes | O S |  |
-| B18 | yes | O R |  |
-| B19 | yes | A |  |
-| B20 | partly | O A | animals go to light; danger to him from them is not modelled |
-| B21 | yes | O C |  |
-| B22 | yes | C L A |  |
-| B23 | yes | A L F |  |
-| B24 | yes | S R |  |
-| B25 | yes | O B R |  |
-| B26 | partly | A | needs a territory habit; blocking him from a side of the beach is only his fear |
-| B27 | yes | A C | the shelter tilts; there is no door to jam |
-| B28 | yes | O A F |  |
-| B29 | yes | R B |  |
-| B30 | yes | O L M G |  |
-| B31 | yes | A L M |  |
-| B32 | yes | O L S |  |
-| B33 | yes | R M |  |
-| B34 | yes | A L F |  |
-| B35 | yes | S K B |  |
-| B36 | yes | O | a sight that moves away as he goes to it |
-| B37 | yes | C O |  |
-| B38 | yes | A L |  |
-| B39 | no | S | needs spread |
-| B40 | yes | S R N |  |
-| B41 | yes | A M F |  |
-| B42 | yes | A |  |
-| B43 | yes | C |  |
-| B44 | partly | M O | learning the gull as a rain sign fits; missing its absence does not |
-| B45 | yes | C R |  |
-| B46 | partly | A | the crab keeps the shell; offering a trade does not fit |
-| B47 | yes | O A |  |
-| B48 | partly | A M | no debts or favours between beings |
-| B49 | yes | S |  |
-| B50 | yes | A L |  |
-| B51 | yes | O A M |  |
-| B52 | yes | C O B |  |
-| B53 | yes | C R G |  |
-| B54 | yes | A L F |  |
-| B55 | yes | O K |  |
-| B56 | partly | O L | the tide wipes the marks; counting days does not fit |
-| B57 | yes | A |  |
-| B58 | yes | A S |  |
-| B59 | yes | O A |  |
-| B60 | yes | S B |  |
-| B61 | yes | O L C |  |
-| B62 | yes | A L F |  |
-| B63 | yes | S B |  |
-| B64 | yes | A L |  |
-| B65 | yes | S C |  |
-| B66 | yes | A L |  |
-| B67 | yes | O A |  |
-| B68 | yes | S B K |  |
-| B69 | no |  | a written reply needs another author |
-| B70 | yes | A L B F |  |
-| B71 | yes | O L |  |
-| B72 | yes | S C M |  |
-| B73 | yes | C |  |
-| B74 | yes | A L C |  |
-| B75 | yes | O A F |  |
-| B76 | yes | O C A |  |
-| B77 | yes | O L |  |
-| B78 | yes | A L |  |
-| B79 | partly | O G | by the operator's decision a cyclone takes one part at a time, not the whole shelter |
-| B80 | yes | A |  |
+What brings him back is then three things: the suspended slot (threats only), the pursuit and the goal's own record. Agenda wants and line of thought stay in slice 1 and are measured; whichever adds nothing goes.
 
-### What does not fit yet
+**Urgent guard.** With a body need at 0.80 or more, goal and curiosity reasons count only on acts that relieve it. Exception: a goal that `answers` that need, when he knows no direct relief and the rest of the plan fits in 120 s.
 
-| Missing | Situations | Would take |
+### 3.7 Goals: one interest curve, and dreams that wait
+
+```text
+goal pressure = 0.35 x pull(t) x interest + 0.10 stage + 0.15 lack it answers + 0.15 serves ambition    (at most 0.75)
+```
+
+`interest` is stored as today and moves only with progress and setbacks. `pull(t)` is derived from the seconds since the last progress (`idle_seconds`, stored today):
+
+| Since last progress | `pull` | What is seen |
 |---|---|---|
-| Marks that mean something: writing, tallying, inventory, naming, rites, letters | no: A79, A80, B69; partly: A40, A72, A78, B56 | a representation system; nothing here leads to it |
-| Fire spreading | no: A12, B14, B39 | option B of 2.5, one rule |
-| Exchange, debt and apology between beings | partly: A77, B46, B48 | a social ledger per relationship |
-| Feigning; suspecting an unseen agent | partly: A21, B7 | expression choices; the presence work |
-| Acting on the spot what is a days-long work; moving a built thing | partly: A6, A56 | small "improvised" works; relocation |
-| Getting lost; a level or unlevel table | partly: A62; no: A64 | disorientation; surface levelness. Neither seems worth a system |
-| Animals dangerous to him; territory; reading an absence | partly: B20, B26, B44 | animal attack acts; a territory habit; memory of what stopped happening |
-| Digging a new spring; rationing | partly: B13, A32 | terrain water sources; a "spend less" preference |
-| Literal limits | partly: A9, A17 | none: physics says no |
-| By decision | partly: B79 | a cyclone takes one part at a time |
+| up to 300 s | 1.00 | working, or off for a meal |
+| 300 to 960 s (one day) | rises to 1.25 | he glances at it, goes back |
+| to 1,600 s | 1.25 | it calls |
+| 1,600 to 1,920 s (two days) | falls to 0 | he looks and turns away |
+| 1,920 s | given up | he looks at it, a shrug, a balloon with the work crossed out |
 
-## 6. Judging the fun
+There is no impatience state. Today's fade (1,500 s from full interest to abandoned) goes away. Time alone no longer shelves a work: it is shelved when blocked or when another is taken up. A given-up work may be taken up again as today, on seeing a part that serves.
 
-The gate is defined in [experience-gate/](experience-gate/README.md): three independent evaluators (spectator, critic who argues against, repetition and long run), evidence that separates what is seen from why, sequences rather than lone events, two versions compared, 20 comparisons judged by the operator to calibrate the evaluators, and numbers only as alarms. It comes with a template, the three instructions and a filled example.
+**A requirement is met when he believes it is** (`ProjectInstance.met`, as today). A plank the sea leaves on the site counts when he sees it there.
 
-Each step of section 7 that changes what is on screen passes it once: paper sequences before building, recorded ones after.
+**Dreams wait.** A goal has the states `waiting`, `active`, `paused` (with its reason), `completed` and `abandoned`. At most one work is active. A goal that appears while another is active is `waiting`: thought about, never offered as work. It may start when no work is active:
 
-## 7. Migration, with the game always running
+- the hut is finished;
+- the hut is blocked: every open requirement is `blocked`;
+- the hut was given up.
 
-Each row is one or a few PRs from `main`. A step that adds saved state bumps the snapshot version (32 today), and older saves are refused as they are now. "Golden" means: the same seed gives the same events as before the step.
+Today's code already founds no second site beside an active one. The rule keeps that and extends it to dreams.
 
-| # | Step | Why the game keeps running | Check | What the operator sees |
+**Where a dream comes from.** Something he saw leaves a **seed** in `ProjectIdeaStore`. A pause at the sea reveals it, and it becomes a `waiting` goal in `ProjectStore`. Without a seed the pause shows only the sea.
+
+```json
+{"id": "raft", "meaning": "leaving", "scale": "dream",
+ "born_from": [{"sees": {"tag": "wreck"}}, {"sees": {"form": "log", "place": "beach"}}],
+ "shown_by": "look_at_sea",
+ "requires": [{"id": "logs", "part": {"role": "float", "count": 3, "fits": {"form": "log"}}}]}
+```
+
+Themes come later as a second way in: they choose among seeds and make them ripen sooner. A great discovery adds enough to its theme to cross 0.6 at once, so it can still found a dream alone (standing decision) without a second rule.
+
+**The pause after relief.** A meal or drink that removes 0.25 or more, with no need above 0.45 and no threat, opens a pause of 6 to 8 s, at most once in 240 s. It is a moment of attention, not an option competing with the hut. The chain of thoughts of the contemplation design starts from it later. In slice 1 it holds one thought: a seed or a waiting dream, otherwise nothing.
+
+### 3.8 What makes it funny
+
+No joke is inserted. Three things the model already has are made visible.
+
+| Ingredient | Mechanism |
+|---|---|
+| An error with a visible cause | a wrong belief or a rare result whose source he and the viewer saw (`cause_seen`) |
+| The same culprit again | **not** a multiplier on surprise, which falls with repetition. A separate appraisal: the same culprit spoiled the same aim again, so anger or laughter grows by 0.2 each time, up to three. From the fourth he guards against it or gives up. Counted over his last four meetings with it within two days, from episodes |
+| Someone watching | an animal's `react`; if he sees the watcher within 2 s, a short exchange of looks |
+
+Guards: one costly mishap a day, the same gag shown big twice in 10 minutes at most, odd acts under 10%, under 0.15 of health a day.
+
+### 3.9 Cost
+
+| Case (existing step cost tool, single runs by the reviewer, seed 1, no drawing, machine in use) | Things | Steps | Mean per step |
+|---|---|---|---|
+| First island | 73 | 120 | 42 ms |
+| First island, longer | 76 | 1,000 | **55 ms** |
+| Things x3 | 214 | 120 | 102 ms |
+| Things x5 | 354 | 120 | 123 ms |
+
+- The 216 ms quoted before dates from 2026-12-25 and no longer describes the game. The budget is 125 ms a step at 4x **with drawing inside it**, so there is still no room at x3 to x5. Cost also grows with what he knows, and the larger cases ran only 120 steps.
+- **The old planner figure was wrong.** About 5,000 look-ups was for one wanted condition. Twelve planned apart would be about 62,000. Planning once over 48 conditions, with 12 things and 12 cues each, is at most about 6,900.
+- Nobody has built the planner, so its time is unknown. The slice counts the work and limits it.
+
+## 4. First slice: the owner's scene
+
+**Goal.** Prove that hunger, anger and a goal can share one currency, on things already on the island and on the final formats. What is added is data on existing things, one goal sheet and code that stays. The old reasons are deleted when the new ones pass.
+
+**Prepared state** (through the ordinary scenario bootstrap): he knows `drive_in`, `spread` and `lash`; the hut has two posts and no roof; hunger 0.50, thirst 0.30; a palm with two green coconuts within 15 m; a stone near it; a cloth or frond that serves as roof within reach; he has seen the wreck. Variants change one thing each.
+
+### 4.1 Beat by beat
+
+| # | Beat | What makes it happen | Exists | To build |
 |---|---|---|---|---|
-| 0 | Record the baseline: golden events and step cost | nothing changes | measurement tools that exist | nothing |
-| 1 | Rules: `with`, `on`, `body`; `relate`, `unrelate`, `create`; `tied_to` | every key is optional; 57 rules untouched | golden; one test per clause | then, by data: stacks fall, weights hold lids |
-| 2 | Queue: origin, depth, delay, cycle limit | same behaviour while nothing chains deeper | golden; a rule pair that would loop stops | nothing |
-| 3 | Bodies for beings; lasting states | no rule reaches a body until content says so | a blow reaches a crab | wounds, chill, animals that flinch |
-| 4 | Occurrences: gust first, then high water, then harm to works | each is one data entry; remove it to switch off | guards: one part, one costly loss a day, warning first | wind and tide with signs |
-| 5 | Animal minds, one species at a time: crab, gull, Gerald | `every` stays as one trigger | each species alone on the island | animals that answer, take, return |
-| 6 | Wants and planner, first in shadow | it computes beside today's sources and only logs; switch source by source: needs, goals, curiosity | shadow and live agree on need-only cases | then: small acts that serve a goal |
-| 7 | Memory v2 (M1, then M2) | the planner reads lines through one interface | memory v2's own tests | the blamed cue on screen |
-| 8 | Goals: requirement words; clothes line, platform, trap; impatience | goals are new sheets | pull table; a neglected goal returns | works that call him back |
-| 9 | Themes, ambition, milestone birth, mood | no sheet, no ambition | birth days over many seeds | dreams, hinted in pauses |
-| 10 | States that reach others; fire | new axes and rules | nothing spreads | smoke, warmth, foul water |
-| 11 | Recurrence, audience, cause seen; contemplation | presentation hints and intensity only | same gag cap; golden for World | running gags |
+| 1 | Builds the hut | goal motive | project, offers, parts | motive from the goal; `pull(t)` |
+| 2 | Hunger breaks in | hunger crosses 0.55 between two acts | needs, short acts | nothing |
+| 3 | Belly sign, looks around | the need's sign opens two moments | look-around moment, `look_around` pose | `sign` on the need; the moment; arming |
+| 4 | Decides in view | balloon: food, then the first thing of the plan | balloon | the plan's end and first step in the intention |
+| 5 | Shakes the palm **for food** | hunger ← eat ← open coconut ← coconut down ← shake | belief that shaking brings things down | planner |
+| 6 | It hits his head, or not | 30% for each that falls near | all | nothing: luck stays luck |
+| 7 | Pain, fright, anger | felt equation; hunger feeds anger (0.25 calm, 0.52 at hunger 0.60) | all | nothing |
+| 8 | Hits **that** coconut with the stone | `confronted` and `relieved:hunger` on one act | strike; the draw | `confront` on `strike` and `slam` in data, for things only; venting of 3.2 |
+| 9 | It opens | 45% a blow with a stone of hardness 0.7, 83% in three | all | nothing |
+| 10 | Celebrates | joy, sweeter after vain tries | `dance_at` | the bonus of 3.2 |
+| 11 | Drinks and eats | needs; two halves | all | pursuit keeps the subject |
+| 12 | Anger passes | it gave way, and he was relieved | slow fade | halving of 3.2 |
+| 13 | Looks at the sea | pause after relief | pose, act | the moment |
+| 14 | Thinks of a raft | a seed is revealed | balloon | seeds, raft sheet, `waiting` |
+| 15 | Back to the hut | goal pull + `returns_to` | goal pull | pursuit |
+| 16 | The raft waits | only one active work | rule for a second site | the same rule for dreams |
 
-- **Cost first.** The needs design measured 216 ms a step with about 390 things, against 125 ms at 4x. Its performance block should land before steps 4 and 5, which add moving parts.
-- **Order choice.** Steps 6 and 7 can swap. Planner first (recommended): it proves the currency on today's ledger. Memory first: the planner is born with better operators, but two large changes wait on each other.
-- **No mod work.** Nothing here prepares for mods beyond what good data already gives: stable ids, typed and validated records, no behaviour keyed to a name.
-- **Canon to update as each step lands:** `DOMAIN_MODEL.md`, `DOMAIN_OPERATIONS.md` §13 to §15, `DOMAIN_CATALOGS.md` §18, `MUTATION_AUTHORITY.md` (occurrences, themes), `GUARDS_AND_CALIBRATION.md`, `STATE_REQUIREMENTS.md`.
+**Beat 8, calculated.** At hunger 0.60: anger is worth 0.39 before its band weight of 0.65, and the meal behind the blow about 0.20. Strike comes to about 0.37 after fetching the stone and kick to 0.22, so strike takes about 80% between the two. Kick also carries some curiosity and boredom left out here, so the target below is lower. The traces of today that value anger near 0.6 start from thirst 0.7.
 
-## 8. Choices for the operator
+### 4.2 What is built, in order
 
-| # | Choice | Options | Recommended | Section |
-|---|---|---|---|---|
-| 1 | Does fire spread? | no; only to touching tinder; freely | no, for now | 2.5 |
-| 2 | Rule format | `with` clauses; second rule kind; full blueprint roles | `with` | 2.2 |
-| 3 | What animals remember | nothing; small lines; everything | small lines | 3.1 |
-| 4 | Commitment to an adopted goal | 0; 0.5; 1 | 0.5 | 3.5 |
-| 5 | Can one great discovery found a dream? | no; yes | yes | 3.6 |
-| 6 | Impatience | per goal; one global; none | per goal | 3.6 |
-| 7 | Planner or memory v2 first | planner; memory | planner | 7 |
-| 8 | Wind direction | none; eight directions | eight, for smoke and drift only | 2.7 |
-| 9 | Tide | two a day, raised by weather; only by weather | two a day, raised by weather | 2.7 |
+| Part | Contents | Check before going on |
+|---|---|---|
+| **1a. Planner in shadow** | `Motive`, projection, planner, `condition` on reasons, `confront` data. Runs beside today's source and only logs | 4.3, rows 1 to 5 and 15 |
+| **1b. The beats** | sign, pursuit, venting, pause, interest curve, seeds, `waiting`, blocked, raft sheet | rows 6 to 14, headless |
+| **1c. Live** | the planner replaces the old bodily and project reasons, which are deleted with the shadow switch; balloon rows | the operator watches (4.5) |
 
-## 9. Where this changes the 2026-12-27 designs
+- **Save:** one new snapshot version, in 1b (pursuit, seeds, `waiting`, `blocked`, blows on an emotion, `idle_seconds` past its present cap). Part 1a saves nothing.
+- **Content:** no new object or model. Data: `sign` on needs, `confront` on two acts, a `wreck` tag on the hull, the raft sheet with one requirement so that it can be priced. It is written in the goal format of the needs design, which the loader learns to read here; the hut keeps its present sheet until slice 2.
+- **Presentation:** existing clips (`hit_head`, `strike`, `cheer`, `frustrated`, `shrug`) and balloons. A hand on the belly has no clip yet: the sign uses the low posture and a hunger balloon until the art lane adds one.
+- **Canon when it lands:** `DOMAIN_OPERATIONS.md` §13 and §14, `GUARDS_AND_CALIBRATION.md` §11, `MUTATION_AUTHORITY.md`, `STATE_REQUIREMENTS.md`.
+
+### 4.3 It passes when
+
+Rows 1 to 5 and 7 read exact probabilities over 30 prepared states with the decision map tool, with no sampling. Row 6 repeats the try in 20 seeds. Rows 8 to 12 run the prepared scene 100 times (up to 600 s each): about ±6 points at 90%, ±10 at 50%. Rows 13 and 14 are six seeds of five days, the same seeds on `main` and on the branch.
+
+| # | Check | Threshold |
+|---|---|---|
+| 1 | Plans of one act give today's worth | equal to 1e-6 |
+| 2 | Hungry (0.60 to 0.75), laden palm near, no loose food: the first act is a step to food | 70% or more |
+| 3 | A palm he knows within 15 m, among other food: shaken for hunger | 25% to 50% |
+| 4 | Hurt by a coconut while hungry: a blow that may open it, against the other answers to anger | 60% or more |
+| 5 | A goal raises a small act he would otherwise ignore | 3 times its share or more |
+| 6 | A requirement that cannot be met stops being tried; a false line is revised | three vain tries at most |
+| 7 | Hut active and raft seeded: the raft is never offered as work. **Control:** with the waiting rule off, the raft takes over 20% of work choices | 0%; control holds |
+| 8 | **The frame:** hunger → sign → food eaten → next work is the same hut, within 180 s of eating | 90% or more |
+| 9 | Hit on the head, given a shake | 25% to 45%, as today |
+| 10 | The whole scene with the coconut on the head, per hunger episode | 4% to 15% |
+| 11 | Pause after a large relief; with a seed, the raft shown at that pause or the next two | 50%; 80% |
+| 12 | Hut left alone in a calm life: its offer grows, then it is given up at two days with its moment | every run |
+| 13 | Time on goals, of waking time | 8% to 25% |
+| 14 | Time with a need at 0.80 or more, against `main` | at most 0.5 points more |
+| 15 | Planner, worst decision, with 76 and 214 things | at most 48 conditions and 6,912 cue look-ups; under 5 ms here |
+
+If the control of row 7 fails, the check proves nothing and the raft's numbers must be looked at first.
+
+**Running time.** At about 50 ms a step of 0.5 s, 100 scenes are near 1.7 h and the long lives near 1 h for each side, on one process. Several processes cut that.
+
+### 4.4 Stop rule
+
+At most three numbers may move: insistence (0.5), discount (0.9) and the pursuit bonus (0.15). Two rounds. If rows 2, 4, 8 or 13 still fail, the one currency is wrong as designed. Work stops, the live game stays on today's reasons, and the operator gets the figures. No other slice starts before this one passes.
+
+### 4.5 What the operator watches
+
+Three runs of about four minutes from the prepared state, at normal speed, panel closed:
+
+1. **The frame**, without the accident.
+2. **The accident**, with a seed chosen because the coconut does fall on him. That is choosing the run, not scripting it.
+3. **Later that day:** the hut goes on; at a pause he thinks of the raft and returns to the hut.
+
+Three questions: Did you know he was hungry before he moved? Did you see why he hit the coconut? When he went back to the hut, did it look like his own idea? A "no" sends the beat back, even when the numbers pass.
+
+## 5. After the first slice
+
+| Slice | Contents | Why here |
+|---|---|---|
+| **2. Things that hold** | rope ties, `secured`, stock, `with`, `relate`, `create`, queue fields; clothes line **and** gust together; how the hut starts in ordinary play | the loss arrives with its answer |
+| **3. Performance** | the step cost at 214 and 354 things | before anything that moves |
+| **4. Crab, then gull, then Gerald** | reactions, places, bodies | one species at a time |
+| **5. The rest, one at a time** | memory v2 with starting knowledge; tide with expected loss and waiting; stores and shared fetches; themes, mood, contemplation; fire, smoke, wind direction | each needs the ones before |
+
+- Each slice bumps the snapshot version once.
+- Existing behaviour is checked with golden events where nothing should change (slice 2) and by distributions where it should.
+- **Gate:** the contrarian evaluator looks at each visible step; all three look at each slice. The definition stays in [experience-gate/](experience-gate/README.md).
+- **Waiting and looking ahead** come with the tide: the motive *expected loss* ("the sea takes what lies there" x the value of the thing), and one operator *wait*, only with a believed time and a limit.
+
+**Example for slice 2, calculated.** A vine hangs by the camp. Curiosity alone makes tugging it worth 0.115, under the idle floor of 0.12. Once a wet cloth gives him the idea of a clothes line (pressure 0.38), no known way to get a tie exists and the vine looks fit (0.7). Investigating it adds 0.16 and the tug becomes worth 0.21. After two vines that broke, he is surer and the third tempts less.
+
+**Long term against hunger is not proven.** The earlier story rested on one act that both ate and stored a coconut, which cannot happen. The earlier toy model also gave the goal 52% of his time, against a target of 8% to 18% for dreams. Rows 13 and 14 of the first slice are the first real test.
+
+## 6. The 160 situations, recounted
+
+| | Fits | In part | No |
+|---|---|---|---|
+| First version of this document | 132 | 21 | 7 |
+| The review's sample of 40, as I had marked it / as the reviewer did | 29 / 20 | 8 / 17 | 3 / 3 |
+| This revision, all rows read again | 116 | 37 | 7 |
+
+- The first count was too generous and applied its own rule unevenly. From the sample, about **91** really fitted that version (95% range 67 to 109).
+- Of the nine that fell in the sample, four return with the corrected model (A4, A36, A60, B36). Five of 29 still fall, which gives about **109 (86 to 122)**. Use that, not 116: my own reading was the generous one.
+- "Fits" means the finished design can express it with data, after all slices. It does not mean that it happens. Today 12 do.
+
+Every row not listed here fits.
+
+| Missing | In part | No |
+|---|---|---|
+| Marks that mean something: writing, counting, naming, rites | A5, A20, A40, A54, A72, A76, A78, B6, B56 | A79, A80, B69 |
+| Fire spreading (by decision) | | A12, B14, B39 |
+| Ground: digging, sand, shade (by decision, for now) | A11, A57, B9, B13, B76 | |
+| Exchange, offering, debt, apology | A15, A77, B46, B48 | |
+| Keeping still for another; feigning; checking daily on something hoped for | A8, A21, A49, B12 | |
+| Animals: danger to him, territory, following, marching in line | B20, B26, B59, B70 | |
+| Noticing an absence; suspecting an unseen agent | B7, B44, B66 | |
+| Improvised works; moving a built thing; getting lost | A6, A56, A62 | |
+| Sun through glass (cut) | B18 | |
+| Rationing; a level table | A32 | A64 |
+| Physics, or a guard by decision | A9, A17, B79 | |
+
+## 7. The review, finding by finding
+
+**Settled in this document**
+
+| Finding | Result | Section |
+|---|---|---|
+| P1 motive and act mixed | accepted | 3.4, 3.5 |
+| P2 joint requirements, depth | accepted, with one change: depth 2 for needs is **rejected**, because the owner's scene needs three acts | 3.5 |
+| P3 insistence on the hopeless | accepted; 0.5 kept with its new meaning | 3.5 |
+| P4 rope, P5 water, P6 cycles | accepted | 2.1, 2.5, 2.4 |
+| P7 two homes for a body, P8 ground and sights, P9 piles | accepted | 2.6, 2.1, 2.2 |
+| C1 nothing holds a plan | accepted, plus one remembered pursuit: a single slot would forget the hut at the first meal | 3.6 |
+| C2 one act, two wants | accepted; verified in `DecisionCore` | 3.5 |
+| C3, O1 two curves | accepted; the shape follows operator decision 2 | 3.7 |
+| C4 starving and dominating | accepted: quotas, guard exception, rung stated | 3.4 to 3.6 |
+| C5 truth and belief | accepted | 3.5, 3.7 |
+| C6 waiting, looking ahead | accepted, built with the tide | 5 |
+| O2, O3, O6, O7, O8, O9 double owners | accepted | 3.1 to 3.7 |
+| O4 storm twice, O5 repetition | accepted | 2.7, 3.8 |
+| M1, M2, M3, M5, M6 order and sources | accepted; M2 verified | 3.5, 4, 5 |
+| M4 shadow comparison | accepted | 4.3 |
+
+**Rejected or corrected**
+
+| The review says | Why not |
+|---|---|
+| Anger has only time to end it | `EmotionAppraisalService` already vents it at the first answering act, even a miss. The fix is when it vents |
+| `confronted` is met by any act that sends a blow | the existing `responses` list does it with one word of data. "Any blow" would also admit tapping, and stoning animals |
+| The first slice needs no save change | pursuit, seeds and waiting goals must survive a load. One version |
+| A raft sheet exists | none does; the slice adds it |
+| A gull's choice could change Wilson's draws (M8) | animal acts already use their own keyed stream. Kept as a rule, not a defect |
+
+**Cut, as the review proposed:** lightning, sun through glass and the `near` clause, full minds for gull and parrot, the intensity table, impatience as a state, bands that override derived numbers, the chain depth limit, the milestone rule, three evaluators at every step. Wind direction waits for smoke.
+
+**Deferred, with the slice that owns it**
+
+| Item | Slice |
+|---|---|
+| Ending the overlap of agenda wants and line of thought (O3) | measured in 1, decided in 2 |
+| Body states read by `comfort` (P7) | 4 |
+| Visible signs of occurrences (P8) | 5, with the first one that needs it |
+| Mussel renewal on the tide clock (O8) | 5, tide |
+| Themes ripening seeds (O9) | 5, themes |
+| Grouping of save changes (M7) | one version per slice |
+| Diggable spots | none planned |
+
+## 8. Standing decisions, and what changes in the 2026-12-27 designs
+
+**Standing:** fire does not spread; `with` clauses on today's rule; insistence 0.5; a great discovery can found a dream; planner before memory v2; two tides a day; works, not free relations; no mod work. **Replaced by the six new decisions:** impatience per goal, small memory lines for animals now, a raft that competes with the hut.
 
 | Design | Change |
 |---|---|
-| Interaction rules | the receiver is no longer the only participant; `wilson` effects reach any body |
-| Experience engine | stage 0 stays; its `hope` is now the planner's value |
-| Memory v2 | §5 (value flowing back) becomes the planner of 3.5, with commitment; lines unchanged |
-| Needs and works | impatience is a fifth input of the goal pull; the lack is paid through the goal that answers it; a milestone can found an ambition |
-| Contemplation | unchanged; "on his mind" is one more want source |
+| Interaction rules | more participants; body effects reach any being |
+| Experience engine | its `hope` stays for the short run; `blocked` covers the long one |
+| Memory v2 | §5 (value flowing back) becomes the planner; its thread becomes the pursuit |
+| Needs and works | interest no longer only fades; one curve; `waiting` goals; themes ripen seeds |
+| Contemplation | the pause after relief is one more way to start; a dream needs a seed or an open goal |
 
-## 10. Verified and assumed
+## 9. Verified and assumed
 
-**Verified by reading `main` at `b08973f`:** the rule, effect, stimulus and state formats; the reactor's delivery, grouping, chance and limits; the worth formula, merge, floors and draw; needs and their rates; actors and how they pick a target; occurrence-like weather and day data; the save version.
+**Verified in code or data at `1bd66a2`:** the merge key and facts per term; `need_relief`, goal value, bands and floors; interest fade and abandonment; no second site beside an active one; ideas and their store; venting of emotions; anger by distress and agent; strike odds, knock chance and `confront` data; the queue order; `_entity` being null for Wilson; `quantity` on entities; storm wear; the keyed stream of animal acts; which sources the running game uses; six project sheets and no raft, theme or ambition code.
 
-**Assumed or not checked:**
-- Nothing ran. All numbers of section 4 are from a paper model.
-- Ground points are assumed able to carry a height for the tide.
-- That blocks A1, A2 and A2b of the needs design are built is read from the files present, not from a run.
-- Costs are estimates, except the 216 ms figure, which the needs design measured.
-- The blueprint was read model by model, except the performance, content pack, scenario, pre-engine strategy, validation, player interaction, presentation and agent workflow documents, which were not read for this document.
+**Taken from the review, not run again:** the step costs (single runs) and the counts over six lives (one profile). **Calculated:** every worth, share and range in sections 3 to 6.
+
+**Assumed:**
+
+- that ground points can carry a height for the tide;
+- that the prepared state can be written with today's bootstrap seeds (`map_state.gd` already builds projects, beliefs and a ledger that way);
+- that the sample of 40 stands for the 160; both readings are one reader's;
+- that existing clips and balloons are enough to read the scene. Section 4.5 tests it.
