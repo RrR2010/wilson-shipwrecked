@@ -16,10 +16,11 @@ const INSISTENCE := 0.5
 
 
 ## {"goals": [Motive], "fills": {condition: {action, site, asked, feature, fitted,
-## failed}}, "site": the site of the work or null}. `asked` is what the slot requires of
+## failed}}, "site": the site of the work or null,
+## "answers": the need it serves, "slots_left": how many slots of it stand open}. `asked` is what the slot requires of
 ## a part; where he only guesses, `feature` is the cue he goes by instead.
 static func of(projects, content, ideas, drives, believed) -> Dictionary:
-	var result := {"goals": [], "fills": {}, "site": null}
+	var result := {"goals": [], "fills": {}, "site": null, "answers": &"", "slots_left": 0}
 	var instance = Progress.active_instance(projects, content)
 	if instance == null or not instance.subject_bindings.has(Progress.SITE_ROLE):
 		return result
@@ -29,6 +30,9 @@ static func of(projects, content, ideas, drives, believed) -> Dictionary:
 	var stage: Array = Progress.open_stage(definition, site, believed)
 	if stage.is_empty():
 		return result
+	result.answers = definition.serves
+	for each in definition.stages:
+		result.slots_left += each.filter(func(slot_id): return believed.slot_filled(site, slot_id.value) != true).size()
 	var assembly = content.get_assembly_definition(definition.assembly_id)
 	var done: int = stage.filter(func(slot_id): return believed.slot_filled(site, slot_id.value) == true).size()
 	var lack: float = drives.pressure(definition.serves) if definition.serves != &"" and drives.has_need(definition.serves) else 0.0

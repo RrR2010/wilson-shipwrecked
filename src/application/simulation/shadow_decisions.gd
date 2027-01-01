@@ -6,6 +6,7 @@ extends RefCounted
 ## the last ones.
 
 const PlannedOffers = preload("res://src/domain/cognition/planned_offers.gd")
+const MotiveProjection = preload("res://src/domain/cognition/motive_projection.gd")
 
 const KEPT := 256
 
@@ -13,6 +14,8 @@ const KEPT := 256
 var choices: Array = []
 ## A tool's switch to measure a life led by these choices. The game never sets it.
 var leads := false
+## What he wanted at the last question: condition -> true.
+var wanted := {}
 var asked := 0
 var differed := 0
 var _source
@@ -31,7 +34,11 @@ func _init(source, works, mind, content) -> void:
 
 
 func offers(candidates: Array) -> Array:
-	return PlannedOffers.of(candidates, _mind.experience, _mind.drives, _mind.emotions, _content, _source.surroundings().merged(_works.wanted()))
+	var view: Dictionary = _source.surroundings().merged(_works.wanted())
+	wanted = {}
+	for motive in MotiveProjection.every(_mind.drives, _mind.emotions, _content, view.goals):
+		wanted[motive.condition] = true
+	return PlannedOffers.of(candidates, _mind.experience, _mind.drives, _mind.emotions, _content, view)
 
 
 func note(decision: int, live, shadow) -> void:

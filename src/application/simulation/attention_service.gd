@@ -75,6 +75,8 @@ var shows_needs := false
 var _facing = null
 ## The work he has just given up, until he has had his moment about it.
 var _let_go = null
+## The same for what he was only after.
+var _dropped := false
 ## The get-up owed by the activity that just ended, until this step's moments are given.
 var _rise: Dictionary = {}
 
@@ -225,6 +227,10 @@ func gives_up(site) -> void:
 	_let_go = site
 
 
+func drops_pursuit() -> void:
+	_dropped = true
+
+
 ## Asked before he leaves it: the moment that takes, or empty.
 func rise_from(intention) -> Dictionary:
 	if intention == null or _content.movement == null or _executor.acting() != intention.intention_id.value:
@@ -282,7 +288,7 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 		_add_pause(after)
 		_store.give(after)
 		_store.regard = 0.0
-	elif (moved or noticed or _let_go != null or _need_to_show() != null) and not _executor.is_acting():
+	elif (moved or noticed or _let_go != null or _dropped or _need_to_show() != null) and not _executor.is_acting():
 		_store.give(_moments_for(false))
 		if holds():
 			_executor.pause()
@@ -300,6 +306,10 @@ func _moments_for(arrived: bool) -> Array:
 	if _let_go != null:
 		result.append({"kind": AttentionStore.GIVE_UP, "left": _content.attention.look_seconds + _content.attention.reaction_seconds, "subject": _let_go})
 		_let_go = null
+		_dropped = false
+	elif _dropped:
+		result.append({"kind": AttentionStore.GIVE_UP, "left": _content.attention.look_seconds + _content.attention.reaction_seconds, "subject": null})
+		_dropped = false
 	var pace: float = 0.7 + 0.6 * (0.5 if _traits == null else _traits.expressiveness)
 	var urgent := PRESSED_SHARE if _pressed() else 1.0
 	var numbers = _content.attention

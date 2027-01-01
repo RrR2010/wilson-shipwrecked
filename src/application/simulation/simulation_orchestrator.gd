@@ -376,6 +376,8 @@ func advance(step):
 
 	if _decision_commit.has_method("advance_agenda"):
 		_decision_commit.advance_agenda(step.elapsed)
+	if _decision_commit.has_method("note_tries"):
+		_decision_commit.note_tries(recorded)
 
 	var drive_progress = null
 	if _drive_progression != null:
@@ -416,6 +418,8 @@ func advance(step):
 		if _project_contribution != null and _project_contribution.has_method("take_given_up"):
 			for site in _project_contribution.take_given_up():
 				_attention.gives_up(site)
+		if _decision_commit.has_method("take_let_go") and _decision_commit.take_let_go():
+			_attention.drops_pursuit()
 		if ended:
 			_attention.activity_ended(busy_with)
 		raw_triggers = _attention.settle(raw_triggers, step.elapsed, raised_emotions, ended, ended and only_walking, noticed)

@@ -22,7 +22,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12: met in every life tried (`goal_over_time_test`) |
 | [x] **8. Sign and pause**: built, row for the owner | `sign` on needs, arming, the two moments; pause after relief (3.2, 3.7) | - | 4.3 row 11, first half: not met as written, see below (`sign_and_pause_test`) |
 | [x] **9. Venting** | an anger ends for a reason, halving, sweeter joy after vain tries (3.2); 4.3 row 9 unchanged | - | its own test, with 4.3 row 9: met (`anger_ends_test`) |
-| [ ] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | pursuit test |
+| [x] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | `pursuit_test`: met |
 | [ ] **11. Dreams** | goal format in the loader, seeds, `waiting`, `blocked`, raft sheet, `wreck` tag (3.7) | 6, 8 | 4.3 rows 6 and 7 with its control |
 | [ ] **12. Save version** | one snapshot version for 7 to 11 (4.2); until then those fields are not saved, so 7 to 11 stay off `main` | 7 to 11 | save and restore at each beat |
 | [ ] **13. Live** | planner replaces the bodily and project reasons, which are deleted with the switch; balloon rows | 12 | 4.3 rows 8, 10, 13, 14; the operator watches (4.5) |
@@ -34,6 +34,9 @@ of the live game: the planner runs beside today's sources and only logs.
 - **Gate of part 4 accepted:** the step factor is 1.0 and row 2 asks for 65%. Rows 3 and 4 stay as they were. Steps of a
   plan keep the full pull of what is new; only what serves no plan is damped.
 - In anger he never throws stones at animals: `confront` on `strike` and `slam` is for things only.
+- **Decisions of 12 to 24 ms are accepted** as long as the game does not visibly freeze; that he takes longer to act is fine. The 5 ms of
+  row 15 is therefore no blocker. Check for stutter at part 13.
+- The wording of row 11 (first half) is still open with the owner. The rule stays as it is.
 
 ## Decisions and findings
 
@@ -161,6 +164,18 @@ of the live game: the planner runs beside today's sources and only logs.
 - **Found, not mended:** two runs started from one loaded layout share the emotions it lists, so the second finds them faded or answered.
   Load the layout again for each run.
 - **The live game is the same** after parts 8 and 9: 500 steps of the scene and of the first island, two seeds each, save the same text.
+- Part 10 is `pursuit.gd` (`Pursuit`), owned by `CurrentIntentionStore`, behind one switch, `AutonomyComposition.hold_pursuit()`, which
+  the game does not ask for. It acts on choices the planner leads; today's choices pursue nothing.
+- It keeps `age`, not `since`: no owner here knows the clock. Beside the fields of 3.6 it holds `act` and `sought`, what he is doing for it
+  and the effects that would show it led on, so that a failure can be told after a load. **Part 12 must save all of it**, `returns_to` too.
+- **Choices made here:** an act takes up something new to pursue only when it would bring about a fifth of what he wants
+  (`IN_EARNEST`), or when that is his weightiest reason; one that also serves what he is after never changes it. A failure is a try that
+  happened and showed none of what it was for. When a pursuit ends, what waited takes its place for the seconds it had left.
+- "Dropping it shows" uses the moment of giving up (the shrug, "Desistiu disso"), after two failures, or after 300 s when he had turned to
+  something else. At it to the end, or reached or calmed, nothing shows.
+- **The urgent guard** is in `PlannedOffers`. "Curiosity" includes the pull of what is new. A search for the need is an act that relieves it,
+  but no direct relief. "The rest of the plan" is reckoned as the walk and acts of this step, once for each slot still open.
+- Rows 2 to 5 did not move (76.1%, 27.9%, 62.9%, 81.0% on seed 1).
 
 ## Gate of part 4: rows 2 to 4 are missed
 

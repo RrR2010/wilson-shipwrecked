@@ -12,3 +12,7 @@ var left = null
 var runners_up: Array = []
 ## Want keys that do not serve an overwhelming need: nothing may keep them.
 var refused: Dictionary = {}
+## What he wants at this moment (condition -> true), or null where no pursuit is held.
+var wanted = null
+## What the winner is for (Pursuit.served_by).
+var pursued: Dictionary = {}

@@ -176,7 +176,22 @@ func surroundings() -> Dictionary:
 		"hope": _hope,
 		"possible": func(action): return _resolution_of(action.id) != null and action.bodiless_causes.is_empty(),
 		"daylight": &"" if environment == null else environment.daylight_phase,
+		"seconds": _seconds_of,
 	}
+
+
+## How long an offer with the acts that come after it may take him, by where he
+## remembers things: the walk, and what each act lasts. The ways after it are not known.
+func _seconds_of(offer, further: Array) -> float:
+	var metres: float = _planner.walk_distance(offer.bindings, offer.steps)
+	var result: float = metres / _content.movement.walk if _content.movement != null else metres
+	for step in offer.steps:
+		if step.resolution_id != &"":
+			result += _content.get_action_resolution_definition(step.resolution_id).duration
+	for action_id in further:
+		var resolution = _resolution_of(DomainId.action(action_id))
+		result += 0.0 if resolution == null else resolution.duration
+	return result
 
 
 func _believed():

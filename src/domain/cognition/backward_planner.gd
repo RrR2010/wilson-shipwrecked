@@ -235,6 +235,7 @@ func _reason(motive, found: Plan):
 	var key := StringName(String(motive.condition).substr(String(motive.condition).find(":") + 1))
 	var reason = WorthReason.new(term, value, &"planner", key, {
 		"acts": acts, "chance": found.likely(), "share": found.gain, "trust": found.trusted(),
+		"through": found.through.keys().map(func(condition): return String(condition)),
 	}, motive.condition)
 	reason.band = motive.band
 	return reason

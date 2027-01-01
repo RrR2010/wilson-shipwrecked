@@ -51,14 +51,14 @@ func apply(decision_result, step_id: StringName):
 	if result.ok:
 		# Winning is the only way a want returns, and it is then no longer one.
 		_intention_store.drop_want("%s|%s" % [selected.intention_id.sort_key(), selected.bindings.stable_key()], &"chosen")
-		_apply_additions(decision_result.agenda)
+		_apply_additions(decision_result.agenda, true)
 	return result
 
 
 ## Applies what a decision asks of the wants, with or without a selection.
 func apply_agenda(decision_result) -> void:
 	_apply_drops(decision_result.agenda)
-	_apply_additions(decision_result.agenda)
+	_apply_additions(decision_result.agenda, decision_result.has_selection())
 
 
 func _apply_drops(change) -> void:
@@ -68,9 +68,13 @@ func _apply_drops(change) -> void:
 		_intention_store.drop_want(drop[0], drop[1])
 
 
-func _apply_additions(change) -> void:
+func _apply_additions(change, chosen: bool) -> void:
 	if change == null:
 		return
+	if change.wanted != null:
+		_intention_store.review_pursuit(change.wanted)
+		if chosen:
+			_intention_store.pursue(change.pursued)
 	var taken: Array = [] if change.left == null else [change.left]
 	for want in taken + change.runners_up:
 		if not change.refused.has(want.key()):
@@ -80,6 +84,19 @@ func _apply_additions(change) -> void:
 ## Wants fade whether or not a decision is due.
 func advance_agenda(elapsed: float) -> void:
 	_intention_store.advance_wants(elapsed)
+	_intention_store.advance_pursuit(elapsed)
+
+
+## What his tries of this step (ExperienceRecorder entries) mean for what he is after.
+func note_tries(recorded: Array) -> void:
+	for entry in recorded:
+		var held = _intention_store.pursuit()
+		if held != null and entry["lesson"].tried and held.in_vain(entry["action"], entry["lesson"].effects):
+			_intention_store.pursuit_failed()
+
+
+func take_let_go() -> bool:
+	return _intention_store.take_let_go()
 
 
 ## Named owner-local cancellation for an observed invalid intention. Selection

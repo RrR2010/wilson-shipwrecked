@@ -189,6 +189,13 @@ func show_needs() -> void:
 		attention.shows_needs = true
 
 
+## From now on what he is after holds the acts of its plan together, in choices of the
+## planner (decide_in_shadow, leading). Nothing in the game asks for it until a save
+## holds what he is after.
+func hold_pursuit() -> void:
+	router.holds_pursuit = true
+
+
 ## From now on anger ends because what he is angry at gave way, he tried often enough or
 ## he was eased, not at his first answer. Nothing in the game asks for it until a save
 ## holds how often he tried.

@@ -16,6 +16,7 @@ const LineOfThought = preload("res://src/domain/cognition/line_of_thought.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FirstEncounter = preload("res://src/domain/cognition/first_encounter.gd")
 const OfferLimits = preload("res://src/domain/cognition/offer_limits.gd")
+const Pursuit = preload("res://src/domain/cognition/pursuit.gd")
 const Planner = preload("res://src/domain/cognition/activity_planner.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 
@@ -42,6 +43,9 @@ var cover = null
 ## ShadowDecisions, or null as in the game: the same question asked of another reading,
 ## noted there and never acted on.
 var shadow = null
+## Whether what he is after holds the acts of its plan together, in choices of the
+## planner alone; the game does not ask for it yet.
+var holds_pursuit := false
 ## Trace of the last decision.
 var last_record = null
 
@@ -118,7 +122,7 @@ func resolve(all_candidates: Array, current = null) -> DecisionSelectionResult:
 	var other: Array = shadow.offers(all_candidates)
 	var result := _decide(all_candidates, current, _random)
 	var record = last_record
-	var planned := _decide(other, current, own_draws)
+	var planned := _decide(other, current, own_draws, shadow.wanted if holds_pursuit else null)
 	shadow.note(decision, result, planned)
 	if shadow.leads:
 		return planned
@@ -126,10 +130,13 @@ func resolve(all_candidates: Array, current = null) -> DecisionSelectionResult:
 	return result
 
 
-func _decide(all_candidates: Array, current, random) -> DecisionSelectionResult:
+## `wanted` is what he wants now (condition -> true), or null to hold no pursuit.
+func _decide(all_candidates: Array, current, random, wanted = null) -> DecisionSelectionResult:
 	var candidates := _occurring(all_candidates, current)
 	var mind = _mind()
 	var change = AgendaChange.new()
+	change.wanted = wanted
+	var pursued: StringName = &"" if wanted == null or _agenda == null else Pursuit.pulling(_agenda.pursuit(), wanted)
 	var wants: Array = [] if _agenda == null else _agenda.wants()
 	var overwhelming := AgendaPolicy.overwhelming_needs(mind.inputs["need_urgencies"], _need_set.boredom_ids(), mind.inputs["curves"])
 	var offered := AgendaPolicy.by_key(candidates)
@@ -148,7 +155,7 @@ func _decide(all_candidates: Array, current, random) -> DecisionSelectionResult:
 		if not AgendaPolicy.serves(offers, overwhelming) or (overcome and not AgendaPolicy.answers_emotion(offers)):
 			change.refused[candidate.stable_key()] = true
 	var own_offers: Array = candidates + AgendaPolicy.reminders(kept, offered)
-	var offers: Array = own_offers + _thread(candidates) + ([] if cover == null else cover.offers(candidates))
+	var offers: Array = own_offers + Pursuit.offers(candidates, _thread(candidates), pursued) + ([] if cover == null else cover.offers(candidates))
 	if _attention != null and _attention.encounter != null and _content != null:
 		offers.append_array(FirstEncounter.offers(candidates, _attention.encounter, _attention.encounter_stage, _content))
 	var left_recently := AgendaPolicy.just_left(kept, offered)
@@ -162,7 +169,7 @@ func _decide(all_candidates: Array, current, random) -> DecisionSelectionResult:
 			change.runners_up = AgendaPolicy.runners_up(last_record, own_offers)
 		if last_record.winner == null or last_record.winner.is_idle():
 			return _result(null, &"idle", change)
-		return _result(last_record.winner, &"what_now", change)
+		return _result(last_record.winner, &"what_now", change, pursued)
 
 	var key := "%s|%s" % [current.intention_id.sort_key(), current.bindings.stable_key()]
 	var running = null
@@ -190,12 +197,14 @@ func _decide(all_candidates: Array, current, random) -> DecisionSelectionResult:
 		change.left = AgendaPolicy.want_for(
 			running, AgendaWant.JUMPED_FROM, last_record.current_worth, AgendaPolicy.offers_of(offered, key)
 		)
-	return _result(last_record.winner, &"switch", change)
+	return _result(last_record.winner, &"switch", change, pursued)
 
 
-func _result(winner, regime: StringName, change) -> DecisionSelectionResult:
+func _result(winner, regime: StringName, change, pursued: StringName = &"") -> DecisionSelectionResult:
 	var result := DecisionSelectionResult.new(winner, regime)
 	result.agenda = change
+	if winner != null and change.wanted != null:
+		change.pursued = Pursuit.served_by(winner, pursued)
 	return result
 
 
