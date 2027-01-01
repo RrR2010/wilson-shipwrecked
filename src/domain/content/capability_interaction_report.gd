@@ -229,6 +229,8 @@ func _collect_leaves(node, site: String, leaves: Array) -> void:
 		RequirementPredicate.Kind.ALL_OF, RequirementPredicate.Kind.ANY_OF, RequirementPredicate.Kind.NOT:
 			for child in node.children:
 				_collect_leaves(child, site, leaves)
+		RequirementPredicate.Kind.HELD_IF:
+			_collect_leaves(node.children[0], site, leaves)
 		RequirementPredicate.Kind.HAS_CAPABILITY, RequirementPredicate.Kind.HAS_CATEGORY, RequirementPredicate.Kind.PROPERTY_COMPARE:
 			_consume(site, node.semantic_id.key())
 			leaves.append({"node": node, "key": _leaf_key(node)})
@@ -273,6 +275,9 @@ func _evaluate(node, free_index: Dictionary, mask: int) -> bool:
 			return false
 		RequirementPredicate.Kind.NOT:
 			return not _evaluate(node.children[0], free_index, mask)
+		RequirementPredicate.Kind.HELD_IF:
+			# Never excludes a thing: it can be taken first, or acted on where it is.
+			return true
 	if _is_forced_false({"node": node}):
 		return false
 	return ((mask >> int(free_index[_leaf_key(node)])) & 1) == 1
