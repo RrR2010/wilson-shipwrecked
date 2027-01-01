@@ -23,6 +23,10 @@ static func problems(knowledge: Array, content) -> Array[String]:
 			if action == null:
 				diagnostics.append("Knowledge of what an act brings down names no authored action: %s" % known["action"])
 			continue
+		if known.get("gives", &"") != &"":
+			if action == null or not content.knows_capability(known["gives"]):
+				diagnostics.append("Knowledge of what an act gives names no authored action or capability: %s %s" % [known["action"], known["gives"]])
+			continue
 		if known.get("quality", &"") != &"":
 			if action == null or not action.roles.has(known["role"]) or content.composition == null or content.composition.quality(known["quality"]) == null:
 				diagnostics.append("Knowledge of harm names no authored action, role or quality: %s %s %s" % [known["action"], known["role"], known["quality"]])
@@ -45,6 +49,8 @@ static func hunches(knowledge: Array, content) -> Array:
 	return knowledge.map(func(known):
 		if known.get("brings_down", false):
 			return {"action": known["action"], "effect": ExperienceLedger.BRINGS_DOWN, "cue": "act", "weight": known["confidence"], "size": 0.0}
+		if known.get("gives", &"") != &"":
+			return {"action": known["action"], "effect": ExperienceLedger.GIVES + String(known["gives"]), "cue": "act", "weight": known["confidence"], "size": 0.0}
 		if known.get("quality", &"") != &"":
 			return {
 				"action": known["action"], "effect": ExperienceLedger.HURTS,

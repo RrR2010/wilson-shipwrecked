@@ -6,7 +6,8 @@ extends RefCounted
 ## capability, or a property value, in a role. A low confidence is an intuition. A
 ## record with "harm" in place of a need says instead that the action hurts, with
 ## whatever is of a quality (QualityDefinition): what he minds from birth. One with
-## "brings_down" says that the action brings down what hangs from the thing.
+## "brings_down" says that the action brings down what hangs from the thing. One with
+## "gives" says that the action makes something that shows that capability.
 
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 
@@ -14,6 +15,7 @@ const KEYS: Array[String] = ["action", "need", "confidence", "expected_relief", 
 
 
 const HARM_KEYS: Array[String] = ["action", "role", "quality", "confidence", "harm"]
+const GIVES_KEYS: Array[String] = ["action", "confidence", "gives"]
 
 
 static func load_records(records) -> MutationResult:
@@ -29,6 +31,16 @@ static func load_records(records) -> MutationResult:
 			result.append({
 				"action": StringName(record["action"]), "need": &"", "confidence": float(sure), "expected_relief": 0.0,
 				"role": &"", "capability": &"", "property": &"", "value": "", "quality": &"", "brings_down": true,
+			})
+			continue
+		if record is Dictionary and record.has("gives"):
+			var sure = record.get("confidence")
+			if record.size() != GIVES_KEYS.size() or not record.has_all(GIVES_KEYS) or not record["gives"] is String or String(record["gives"]).is_empty() \
+					or not (sure is int or sure is float) or not (float(sure) > 0.0 and float(sure) <= 1.0):
+				return _failure("knowledge of what an act gives requires exactly action, confidence within (0,1] and the capability it gives")
+			result.append({
+				"action": StringName(record["action"]), "need": &"", "confidence": float(sure), "expected_relief": 0.0,
+				"role": &"", "capability": &"", "property": &"", "value": "", "quality": &"", "gives": StringName(record["gives"]),
 			})
 			continue
 		if record is Dictionary and record.has("harm"):
