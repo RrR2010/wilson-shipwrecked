@@ -164,6 +164,21 @@ func generate(_perception_result = null) -> Array:
 	return result
 
 
+## What a planner asks about his surroundings (BackwardPlanner), as this source
+## sees them for one decision.
+func surroundings() -> Dictionary:
+	var believed = _believed()
+	var placed: bool = _planner.own_point() != null
+	return {
+		"evaluator": Evaluator.new(believed, _self_state, _actor_role, _content.composition),
+		"present": _planner.at_hand(believed), "hung": _planner.hung(believed),
+		"firmness": func(subject): return _firmness_in(subject, believed) if placed else 1.0,
+		"hope": _hope,
+		"possible": func(action): return _resolution_of(action.id) != null and action.bodiless_causes.is_empty(),
+		"daylight": &"" if environment == null else environment.daylight_phase,
+	}
+
+
 func _believed():
 	if memo == null:
 		return BelievedWorld.of(_beliefs)
@@ -460,9 +475,11 @@ func known_answers(hoped: float) -> Dictionary:
 ## How firmly he holds where a thing is. A landmark stays where it is; where
 ## content has no points he has no walk to misremember.
 func firmness_of(subject) -> float:
-	if _planner.own_point() == null:
-		return 1.0
-	var kind: StringName = _believed().kind_of(subject)
+	return 1.0 if _planner.own_point() == null else _firmness_in(subject, _believed())
+
+
+func _firmness_in(subject, believed) -> float:
+	var kind: StringName = believed.kind_of(subject)
 	var definition = null if kind == &"" else _content.get_entity_definition(DomainId.entity_type(kind))
 	return 1.0 if definition != null and definition.landmark else _memory.firmness(subject)
 

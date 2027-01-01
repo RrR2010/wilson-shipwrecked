@@ -84,10 +84,11 @@ func expect(action: StringName, condition: StringName, kinds: Dictionary = {}, c
 	if effect.is_empty():
 		return result
 	var line = _line(action, effect)
-	var own = null if kinds.is_empty() else _ledger.entry(action, kinds)
+	# Only an act on nothing has tries of its own without a kind.
+	var own = _ledger.entry(action, kinds)
 	result.chance = _ledger.predict(action, effect, cues) if own == null else _ledger.chance(action, kinds, effect, cues)
 	var tests := 0
-	if not kinds.is_empty():
+	if own != null or not kinds.is_empty():
 		tests = 0 if own == null else own.tests_of(effect)
 	elif line != null:
 		tests = line.uses

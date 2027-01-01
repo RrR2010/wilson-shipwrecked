@@ -197,6 +197,16 @@ static func hanging_in(beliefs, believed, content) -> Dictionary:
 	return result
 
 
+## [thing, subject key of what it hangs from] of each, in stable order.
+func hung(believed) -> Array:
+	var result: Array = []
+	for subject in believed.known_subjects():
+		var last = _beliefs.location_entry(subject)
+		if last != null and not last.missing and _hangs(last):
+			result.append([subject, last.proposition.claim.object.key()])
+	return result
+
+
 static func _hangs(last) -> bool:
 	return RelationTypes.has_trait(last.proposition.claim.semantic_id.value, RelationType.OUT_OF_REACH)
 
