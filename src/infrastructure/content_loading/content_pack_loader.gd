@@ -290,7 +290,7 @@ func _load_events(records, registry) -> MutationResult:
 			return MutationResult.failure(&"unknown_event_access_scope", [String(record.get("access_scope"))])
 		if record.has("means"):
 			return _shape_failure("event 'means' was replaced by takes_target and unexplained_gain")
-		for trait_key in ["takes_target", "unexplained_gain", "sudden", "mishap"]:
+		for trait_key in ["takes_target", "unexplained_gain", "sudden", "mishap", "sends_off"]:
 			if record.has(trait_key) and not (record[trait_key] is bool):
 				return _shape_failure("event %s must be a boolean" % trait_key)
 		var definition = EventDefinition.new(
@@ -308,6 +308,7 @@ func _load_events(records, registry) -> MutationResult:
 		definition.emissions = emissions.value
 		definition.sudden = record.get("sudden", false)
 		definition.mishap = record.get("mishap", false)
+		definition.sends_off = record.get("sends_off", false)
 		var unfolds = record.get("unfolds", 0.0)
 		if not _is_number(unfolds) or float(unfolds) < 0.0 or float(unfolds) > EventDefinition.LONGEST:
 			return _shape_failure("event unfolds must be seconds within [0,%d]" % EventDefinition.LONGEST)

@@ -58,6 +58,7 @@ const SmellPerceptionSource = preload("res://src/application/simulation/smell_pe
 const AreaSense = preload("res://src/domain/world/area_sense.gd")
 const BoredomService = preload("res://src/application/simulation/boredom_service.gd")
 const ThingLikeness = preload("res://src/domain/cognition/thing_likeness.gd")
+const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 
@@ -186,6 +187,18 @@ func pull_over_time() -> void:
 func show_needs() -> void:
 	if attention != null:
 		attention.shows_needs = true
+
+
+## From now on anger ends because what he is angry at gave way, he tried often enough or
+## he was eased, not at his first answer. Nothing in the game asks for it until a save
+## holds how often he tried.
+func end_anger_for_a_reason() -> void:
+	var beliefs = owners.beliefs
+	var composed = content.composition
+	var hands = DecisionParts.Hands.new(runtime.world_query)
+	appraisal.answers_a_wrong = func(action, bindings) -> bool:
+		return action.confronts != null and Evaluator.new(BelievedWorld.of(beliefs), hands, &"actor", composed).evaluate(action.confronts, bindings) == Evaluator.Truth.TRUE
+	appraisal.ends_for_a_reason = true
 
 
 ## What a run carries from step to step and no owner holds: the step counter (it

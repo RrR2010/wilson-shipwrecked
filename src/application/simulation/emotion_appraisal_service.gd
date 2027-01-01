@@ -58,6 +58,14 @@ const RELIEF: StringName = &"relief"
 const ANGER: StringName = &"anger"
 const FEAR: StringName = &"fear"
 
+## Confronting it in vain so often vents it all the same.
+const VAIN_BLOWS := 3
+## One act that eases his body this much takes half of his anger.
+const SOOTHED_FROM := 0.25
+## What he is glad or proud of is sweeter for each vain try just before, to a point.
+const SWEETER_PER_TRY := 0.15
+const SWEETER_TRIES := 3
+
 const SOURCE_ROLE: StringName = &"source"
 
 var _emotions
@@ -81,6 +89,12 @@ var _source: Dictionary = {}
 var felt_state = null
 ## His state as this step found him, before it moved him.
 var _state: Dictionary = {}
+## Whether anger ends for a reason instead of at his first answer, and, called with an
+## act and its bindings, whether content lets that act answer a wrong done by a thing.
+var ends_for_a_reason := false
+var answers_a_wrong := Callable()
+## How much sweeter what he now reached is for the tries before it.
+var _sweeter := 1.0
 
 
 func _init(emotions, content, beliefs, associations, drives, intention_store, actor_role: StringName = &"actor", projects = null, attention = null) -> void:
@@ -106,16 +120,23 @@ func appraise(perception_result, records: Array, elapsed: float, body_effects: A
 	_state = {} if felt_state == null else felt_state.read()
 	var raised: Array = []
 	var own: Array = records.filter(func(record): return record["lesson"].origin != Lesson.SUFFERED)
+	var wrongs := {}
 	for record in own:
+		if ends_for_a_reason:
+			wrongs[record["lesson"]] = _confronted(record)
 		_answer(record)
 	var changed: Dictionary = {} if _attention == null else _appraise_changes(perception_result, raised)
 	for record in records:
+		_sweeter = 1.0
 		_source = {"event": record["lesson"].event_type, "id": record["lesson"].execution_id, "modality": record["lesson"].modality}
 		if record["lesson"].origin == Lesson.SUFFERED:
 			_appraise_suffered(record, raised)
 		else:
 			_appraise_own(record, raised, changed, body_effects)
 			_appraise_body(record, body_effects, raised)
+		_sweeter = 1.0
+		if wrongs.has(record["lesson"]):
+			_vent(record, wrongs[record["lesson"]], changed)
 	var believed = null
 	for observed in perception_result.observed_events:
 		var struck = observed.perceived_bindings.get(Responses.TARGET)
@@ -179,7 +200,49 @@ func _answer(record: Dictionary) -> void:
 	if action == null:
 		return
 	for called in Responses.called_for(_emotions, _content, action, record["bindings"], record["kinds"]):
-		_emotions.mark_answered(called[0])
+		if not ends_for_a_reason or called[1] != Emotion.CONFRONT:
+			_emotions.mark_answered(called[0])
+
+
+## Keys of the emotions this act confronted someone or something over, as they were
+## before it raised anything.
+func _confronted(record: Dictionary) -> Array:
+	var action = _content.get_action_definition_by_name(record["action"])
+	if action == null or not record["lesson"].tried:
+		return []
+	return _emotions.active().filter(func(state):
+		var definition = _content.get_emotion_definition(state.emotion)
+		if definition == null or state.answered or not definition.calls_for(Emotion.CONFRONT, state.intensity()):
+			return false
+		if Responses.concerns(state, Emotion.CONFRONT, action, record["bindings"], record["kinds"]):
+			return true
+		return action.confronts != null and state.subject != null and record["bindings"].has(Responses.TARGET) \
+				and record["bindings"].get_subject(Responses.TARGET).equals(state.subject)
+	).map(func(state): return state.key())
+
+
+## He is rid of it when it gave way or he has tried often enough, and a relief of his
+## body takes half of every such feeling, whoever it is about.
+func _vent(record: Dictionary, wrongs: Array, changed: Dictionary) -> void:
+	var event = _content.get_event_definition(record["lesson"].event_type)
+	for state in _emotions.active():
+		if not wrongs.has(state.key()):
+			continue
+		var gave_way: bool = (event != null and event.sends_off) or (state.subject != null and changed.has(state.subject.key()))
+		if not gave_way:
+			var action = _content.get_action_definition_by_name(record["action"])
+			if not action.responses.has(Emotion.CONFRONT) and not answers_a_wrong.call(action, record["bindings"]):
+				continue
+			if _emotions.count_blow(state) < VAIN_BLOWS:
+				continue
+		_emotions.mark_answered(state)
+		_emotions.halve(state)
+	var boredom: Array = _content.need_set().boredom_ids()
+	if record["relief"].keys().any(func(need_id): return not boredom.has(need_id) and float(record["relief"][need_id]) >= SOOTHED_FROM - 0.0001):
+		for state in _emotions.active():
+			var definition = _content.get_emotion_definition(state.emotion)
+			if definition != null and definition.responses.has(Emotion.CONFRONT):
+				_emotions.halve(state)
 
 
 func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary, body_effects: Array) -> void:
@@ -217,6 +280,8 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary, body_
 		var what: String = AttentionStore.try_of(action, record["bindings"])
 		if got or not _comes_to_nothing(record["outcome"]):
 			effort = _attention.end_tries(what)
+			if ends_for_a_reason:
+				_sweeter = 1.0 + SWEETER_PER_TRY * mini(effort, SWEETER_TRIES)
 			times = 0
 		elif record["lesson"].tried:
 			times = _attention.count_try(what)
@@ -413,6 +478,8 @@ func _apply(definition, appraisal: StringName, stake: float, felt_about, raised:
 	var pleasant: bool = PLEASANT.has(appraisal)
 	var scale := 1.0 + ASSOCIATION_SCALE * maxf(0.0, valence if pleasant else -valence)
 	var intensity: float = definition.appraisals[appraisal]["intensity"] * (0.5 + 0.5 * clampf(stake, 0.0, 1.0)) * scale * clampf(zest, 0.0, 1.0)
+	if pleasant and definition.responses.has(Emotion.CELEBRATE):
+		intensity *= _sweeter
 	if _content.feelings != null:
 		# His state makes the same thing more or less to him.
 		intensity *= FeltEquation.gain(_content.feelings, FeltEquation.GOOD if pleasant else (FeltEquation.SURPRISE if STARTLING.has(appraisal) else FeltEquation.BAD), _state)

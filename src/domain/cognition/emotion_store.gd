@@ -34,6 +34,8 @@ func raise(emotion: StringName, appraisal: StringName, intensity: float, fade: f
 		if state.peak < held.intensity():
 			held.harm = state.harm
 			return held
+		if not held.answered:
+			state.blows = held.blows
 	_states[state.key()] = state
 	_record(&"raised", state)
 	while _states.size() > MAX_ACTIVE:
@@ -93,6 +95,18 @@ func mark_answered(state) -> void:
 	if not state.answered:
 		state.answered = true
 		_record(&"answered", state)
+
+
+## A reason to feel it less: half of what is left of it goes, and it fades as it did.
+func halve(state) -> void:
+	state.peak *= 0.5
+	_record(&"eased", state)
+
+
+## Returns how often he has now confronted it in vain.
+func count_blow(state) -> int:
+	state.blows += 1
+	return state.blows
 
 
 func clear() -> void:

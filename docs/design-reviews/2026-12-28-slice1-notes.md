@@ -21,7 +21,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **6. Goal motives** | open requirements of the active project as `filled:` motives with insistence 0.5; `pull(t)` as a pure function (3.7); `blocked` derived, not yet saved | 3 | 4.3 row 5: met (`goal_motives_test`, `gate_rows.gd`) |
 | [x] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12: met in every life tried (`goal_over_time_test`) |
 | [x] **8. Sign and pause**: built, row for the owner | `sign` on needs, arming, the two moments; pause after relief (3.2, 3.7) | - | 4.3 row 11, first half: not met as written, see below (`sign_and_pause_test`) |
-| [ ] **9. Venting** | an anger ends for a reason, halving, sweeter joy after vain tries (3.2); 4.3 row 9 unchanged | - | its own test, with 4.3 row 9 |
+| [x] **9. Venting** | an anger ends for a reason, halving, sweeter joy after vain tries (3.2); 4.3 row 9 unchanged | - | its own test, with 4.3 row 9: met (`anger_ends_test`) |
 | [ ] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | pursuit test |
 | [ ] **11. Dreams** | goal format in the loader, seeds, `waiting`, `blocked`, raft sheet, `wreck` tag (3.7) | 6, 8 | 4.3 rows 6 and 7 with its control |
 | [ ] **12. Save version** | one snapshot version for 7 to 11 (4.2); until then those fields are not saved, so 7 to 11 stay off `main` | 7 to 11 | save and restore at each beat |
@@ -149,6 +149,18 @@ of the live game: the planner runs beside today's sources and only logs.
   means the reliefs at which the rule allows a pause (recommended), or whether the 0.45 is raised. Of 8 blocked reliefs looked at
   closely, 2 would pass at 0.55.
 - Parts 8 and 9 add to what part 12 must save: `shown_needs`, `eased` and `pause_age` of `AttentionStore`, and `blows` of an emotion.
+- Part 9 is behind one switch, `AutonomyComposition.end_anger_for_a_reason()`, which the game does not ask for. An emotion that calls for
+  confronting is vented when its subject changes all at once before his eyes (split, broke, rolled off), when the event says `sends_off`
+  (only `chased` does), or at the third answer in vain. A blow allowed by `confronts` counts as an answer. Venting marks it answered, as
+  today, and halves it. Other answers (celebrating, keeping away) end as today.
+- A fresh cause keeps the count of vain answers, or failing at the thing he is angry at would never let it end.
+- "A relief" is one act that eases a need of the body by 0.25; what is only fun soothes nothing. It halves without answering.
+- "Joy" is every emotion that calls for celebrating (joy and pride), when it follows vain tries of the same act on the same things.
+- **In the scene** (`hurt`, 8 seeds, led by the planner) his anger ended in all 8 because the coconut gave way.
+- **Row 9** (one shake of `palm_1`, 120 seeds): he is hit in 52 (43%), the same with the switches of parts 8 and 9 and without.
+- **Found, not mended:** two runs started from one loaded layout share the emotions it lists, so the second finds them faded or answered.
+  Load the layout again for each run.
+- **The live game is the same** after parts 8 and 9: 500 steps of the scene and of the first island, two seeds each, save the same text.
 
 ## Gate of part 4: rows 2 to 4 are missed
 

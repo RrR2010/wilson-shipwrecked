@@ -72,7 +72,7 @@
 		{"id": "snatched", "perceptible_roles": ["actor", "target", "source"], "modalities": ["vision"], "takes_target": true},
 		{"id": "nibbled", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "shouted", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
-		{"id": "chased", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "chased", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "sends_off": true},
 		{"id": "cheered", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "looked_closer", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "lingered", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
