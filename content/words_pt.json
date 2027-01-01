@@ -19,7 +19,7 @@
 		"emotion:surprise": "Quer entender o que houve", "emotion:wonder": "Quer ver melhor", "emotion:serenity": "Está em paz", "emotion:pride": "Está orgulhoso"
 	},
 	"moments": {
-		"watch": "Esperando para ver", "look": "Vendo o que deu", "look_around": "Olhando em volta", "notice": "Que é isso?", "give_up": "Desistiu disso", "get_up": "Levantando", "stand_up": "Levantando",
+		"watch": "Esperando para ver", "look": "Vendo o que deu", "look_around": "Olhando em volta", "notice": "Que é isso?", "give_up": "Desistiu disso", "belly": "A barriga roncou", "dry_mouth": "Está com a boca seca", "pause": "Aproveitando a calma", "get_up": "Levantando", "stand_up": "Levantando",
 		"surprise": "Levou um susto!", "wonder": "Descobriu uma coisa!", "serenity": "Em paz", "delight": "Que delícia!", "pride": "Todo orgulhoso!", "pain": "Ai!", "sickness": "Passando mal...", "embarrassment": "Caiu... ninguém viu, né?", "disgust": "Eca!", "amusement": "Achando graça!", "relief": "Que alívio...", "joy": "Comemorando!", "frustration": "Que frustração...",
 		"anger": "Com raiva!", "fear": "Com medo!", "sadness": "Triste", "longing": "Com saudade"
 	},

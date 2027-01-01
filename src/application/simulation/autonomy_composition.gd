@@ -181,6 +181,13 @@ func pull_over_time() -> void:
 	progress.pull_over_time = true
 
 
+## From now on a need shows before it acts, and a large relief leaves him a pause.
+## Nothing in the game asks for it until a save holds what goes with it.
+func show_needs() -> void:
+	if attention != null:
+		attention.shows_needs = true
+
+
 ## What a run carries from step to step and no owner holds: the step counter (it
 ## sets the periodic review and names each step), what location perception saw at
 ## its last look, and the motion port's walk. A save keeps it beside the owners

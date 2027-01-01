@@ -20,7 +20,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **5. Prepared scene** | the scenario of section 4 as a bootstrap definition, with its one-change variants | - | loads and restores; may run beside 2 and 3, and is used by 4 (`prepared_scene_test`) |
 | [x] **6. Goal motives** | open requirements of the active project as `filled:` motives with insistence 0.5; `pull(t)` as a pure function (3.7); `blocked` derived, not yet saved | 3 | 4.3 row 5: met (`goal_motives_test`, `gate_rows.gd`) |
 | [x] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12: met in every life tried (`goal_over_time_test`) |
-| [ ] **8. Sign and pause** | `sign` on needs, arming, the two moments; pause after relief (3.2, 3.7) | - | 4.3 row 11, first half |
+| [x] **8. Sign and pause**: built, row for the owner | `sign` on needs, arming, the two moments; pause after relief (3.2, 3.7) | - | 4.3 row 11, first half: not met as written, see below (`sign_and_pause_test`) |
 | [ ] **9. Venting** | an anger ends for a reason, halving, sweeter joy after vain tries (3.2); 4.3 row 9 unchanged | - | its own test, with 4.3 row 9 |
 | [ ] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | pursuit test |
 | [ ] **11. Dreams** | goal format in the loader, seeds, `waiting`, `blocked`, raft sheet, `wreck` tag (3.7) | 6, 8 | 4.3 rows 6 and 7 with its control |
@@ -137,6 +137,18 @@ of the live game: the planner runs beside today's sources and only logs.
   left, and its moment came at once or within eleven steps (6 s). Not run: the 100 lives of 4.3.
 - **The live game is the same** after parts 6 and 7: 700 steps of the scene and of the first island, two seeds each, save the
   same text as before them.
+- Part 8 is behind one switch, `AutonomyComposition.show_needs()`, which the game does not ask for. `sign` on a need is the name of its
+  moment; hunger has `belly` and thirst `dry_mouth`, the others none (**thirst is a choice made here**). The sign and the look around wait
+  for free hands, as giving up does, and for an end that moves him in no other way. Rising through both bands at once is one sign.
+- **The pause** follows one act that eases by 0.25 or more a need that has a sign, so neither sleep nor play. "No need above 0.45" leaves
+  boredom out, as what presses on his body does elsewhere; "no threat" is no fear of harm that shows. It lasts 6 s, up to 8 s the dreamier he is.
+  It holds no thought yet: seeds and waiting dreams are part 11's.
+- **Row 11, first half, is not met as written** (`tools/decision_map/pause_lives.gd`, first island, seven lives of 2,400 steps led by the
+  planner): 6 of 38 large reliefs (16%) had their pause. At 25 another need was still above 0.45, most often energy or thirst; 5 came within
+  240 s of a pause; at 8 nothing stood in the way. The rule was left as the specification has it: **the owner decides** whether the row
+  means the reliefs at which the rule allows a pause (recommended), or whether the 0.45 is raised. Of 8 blocked reliefs looked at
+  closely, 2 would pass at 0.55.
+- Parts 8 and 9 add to what part 12 must save: `shown_needs`, `eased` and `pause_age` of `AttentionStore`, and `blows` of an emotion.
 
 ## Gate of part 4: rows 2 to 4 are missed
 

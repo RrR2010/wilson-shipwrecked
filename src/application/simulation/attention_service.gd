@@ -16,6 +16,7 @@ const Purpose = preload("res://src/domain/cognition/purpose.gd")
 const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const Emotion = preload("res://src/domain/content/emotion_definition.gd")
 const Responses = preload("res://src/domain/cognition/emotion_responses.gd")
+const DriveState = preload("res://src/domain/cognition/drive_state.gd")
 const FirstEncounter = preload("res://src/domain/cognition/first_encounter.gd")
 
 ## A feeling weaker than this does not show.
@@ -43,6 +44,16 @@ const GOOD_GUESS := 0.5
 const SHORTEST_LOOK := 0.4
 ## He stops for a new thing within this share of what counts as nearby.
 const NEAR_SHARE := 0.6
+## A need shows for so long, then he looks about for so long.
+const SIGN_SECONDS := 2.0
+const SIGN_LOOK_SECONDS := 2.0
+## A need below this is calm: it may show again, and leaves room for a pause.
+const CALM_BELOW := 0.45
+## One act that eases a need this much leaves him a pause, at least so long and longer
+## the dreamier he is.
+const EASED_FROM := 0.25
+const PAUSE_SECONDS := 6.0
+const PAUSE_DREAMY_SECONDS := 2.0
 
 var _store
 var _happenings
@@ -56,6 +67,8 @@ var _emotions
 ## Where he is, and what a thing is like to him; without them nothing strikes him as new.
 var _self_state
 var _likeness
+## Whether his needs show and a large relief leaves him a pause.
+var shows_needs := false
 
 
 ## The new thing he comes upon in this step, until its moments are given.
@@ -158,6 +171,8 @@ func learned(recorded: Array) -> void:
 	for entry in recorded:
 		if entry["lesson"].origin != Lesson.SUFFERED:
 			_store.regard = maxf(_store.regard, regard_of(entry))
+		if shows_needs and _needs_that_show().any(func(definition): return float(entry["relief"].get(definition.id, 0.0)) >= EASED_FROM - 0.0001):
+			_store.eased = true
 
 
 ## A first try and a result never seen before are taken in; what went as it always
@@ -241,6 +256,10 @@ func took_up(record) -> void:
 ## does any more. `ended` says an activity ended in this step, `arrived` that it was
 ## only a walk, `noticed` that something new to him began, `raised` what he felt.
 func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived: bool, noticed: bool) -> Array:
+	if shows_needs:
+		for definition in _needs_that_show():
+			if _drives.value(definition.id) < CALM_BELOW:
+				_store.shown_needs.erase(definition.id)
 	if triggers.has(ReconsiderationGate.Trigger.THREAT):
 		_store.drop_moments()
 		_store.encounter = null
@@ -260,9 +279,10 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 		if not _rise.is_empty():
 			after.push_front({"kind": StringName(_rise["moment"]), "left": float(_rise["seconds"]), "subject": null})
 			_rise = {}
+		_add_pause(after)
 		_store.give(after)
 		_store.regard = 0.0
-	elif (moved or noticed or _let_go != null) and not _executor.is_acting():
+	elif (moved or noticed or _let_go != null or _need_to_show() != null) and not _executor.is_acting():
 		_store.give(_moments_for(false))
 		if holds():
 			_executor.pause()
@@ -304,7 +324,60 @@ func _moments_for(arrived: bool) -> Array:
 			result.append({"kind": AttentionStore.LOOK_AROUND, "left": numbers.arrival_seconds * (0.6 + 0.8 * dreamy) * urgent, "subject": null})
 		elif numbers.look_seconds * _store.regard >= SHORTEST_LOOK:
 			result.append({"kind": AttentionStore.LOOK, "left": numbers.look_seconds * _store.regard * urgent, "subject": null})
-	return result.filter(func(one): return one.left > 0.0)
+	result = result.filter(func(one): return one.left > 0.0)
+	_add_sign(result)
+	return result
+
+
+func _needs_that_show() -> Array:
+	return _content.need_set().definitions().filter(func(definition): return definition.sign != &"" and _drives.has_need(definition.id))
+
+
+## The need that has risen into a band it has not shown yet, the worst one, or null.
+func _need_to_show():
+	if not shows_needs:
+		return null
+	var result = null
+	for definition in _needs_that_show():
+		if _band_reached(definition.id) > _store.shown_needs.get(definition.id, 0) \
+				and (result == null or _drives.value(definition.id) > _drives.value(result.id)):
+			result = definition
+	return result
+
+
+func _band_reached(need_id: StringName) -> int:
+	var value: float = _drives.value(need_id)
+	return 2 if value >= DriveState.URGENT_ENTER else (1 if value >= DriveState.PRESSING_ENTER else 0)
+
+
+## It shows and he looks about, where nothing else moves him; else it waits. A plain look
+## makes way for it.
+func _add_sign(moments: Array) -> void:
+	var need = _need_to_show()
+	if need == null or moments.any(func(one): return one.kind != AttentionStore.LOOK and one.kind != AttentionStore.LOOK_AROUND):
+		return
+	_store.shown_needs[need.id] = _band_reached(need.id)
+	moments.clear()
+	moments.append({"kind": need.sign, "left": SIGN_SECONDS, "subject": null})
+	moments.append({"kind": AttentionStore.LOOK_AROUND, "left": SIGN_LOOK_SECONDS, "subject": null})
+
+
+## Eased, with no need and no fear on him, he lets the world be for a while. It comes
+## after the rest; what he owes to a second feeling gives way to it.
+func _add_pause(moments: Array) -> void:
+	var eased: bool = _store.eased
+	_store.eased = false
+	if not eased or _store.pause_age < AttentionStore.PAUSE_APART:
+		return
+	var boredom: Array = _content.need_set().boredom_ids()
+	if _drives.need_ids().any(func(need_id): return not boredom.has(need_id) and _drives.value(need_id) > CALM_BELOW) \
+			or _emotions.active().any(func(state): return state.harm > 0.0 and state.intensity() >= SHOWS_FROM):
+		return
+	if moments.size() >= AttentionStore.MAX_MOMENTS:
+		moments.resize(AttentionStore.MAX_MOMENTS - 1)
+	var dreamy: float = 0.5 if _traits == null else _traits.dreaminess
+	moments.append({"kind": AttentionStore.PAUSE, "left": PAUSE_SECONDS + PAUSE_DREAMY_SECONDS * dreamy, "subject": null})
+	_store.pause_age = 0.0
 
 
 func _pressed() -> bool:

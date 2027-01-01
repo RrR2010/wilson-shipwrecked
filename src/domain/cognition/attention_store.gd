@@ -16,6 +16,8 @@ const LOOK_AROUND: StringName = &"look_around"
 const NOTICE: StringName = &"notice"
 ## He looks at a work of his and lets it go.
 const GIVE_UP: StringName = &"give_up"
+## Nothing is the matter after a good meal: he lets the world be.
+const PAUSE: StringName = &"pause"
 
 const MAX_MOMENTS := 3
 const MOMENT_SECONDS := 8.0
@@ -31,6 +33,8 @@ const ODD_APART := 9
 const ENCOUNTER_SECONDS := 30.0
 const ENCOUNTER_APART := 60.0
 const MAX_STRANGE := 12
+## So long after one pause before he takes another.
+const PAUSE_APART := 240.0
 
 ## What he is giving a moment to, the present one first: {kind, left, subject}. `kind`
 ## is one of the above or an emotion; `subject` a RuntimeWorldRef or null.
@@ -66,6 +70,12 @@ var stay_seconds := 0.0
 var place := ""
 ## "place|id" or "thing|kind" -> times met. Bounded by what content holds.
 var _met: Dictionary = {}
+## Need -> the highest band (DriveState) it has shown since it was last calm, whether he
+## has just been eased enough for a pause, and the seconds since the last one. Not saved
+## yet: nothing in the game sets them (AutonomyComposition.show_needs).
+var shown_needs: Dictionary = {}
+var eased := false
+var pause_age := PAUSE_APART
 
 
 func moment():
@@ -102,6 +112,7 @@ func advance(elapsed: float) -> void:
 	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
 	leisure_age = minf(leisure_age + elapsed, 3600.0)
 	encounter_age = minf(encounter_age + elapsed, ENCOUNTER_APART)
+	pause_age = minf(pause_age + elapsed, PAUSE_APART)
 	if encounter_age >= ENCOUNTER_SECONDS:
 		encounter = null
 	for done in _trail:
