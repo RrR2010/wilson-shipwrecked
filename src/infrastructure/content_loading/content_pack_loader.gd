@@ -1661,6 +1661,10 @@ func _parse_predicate(record) -> MutationResult:
 			if not record.has("role") or not _is_number(amount) or float(amount) < 0.0:
 				return _shape_failure("quantity_at_least requires role and a non-negative amount")
 			return MutationResult.success(&"predicate_parsed", RequirementPredicate.quantity_at_least(StringName(record["role"]), amount))
+		"held_if":
+			if not record.has_all(["role", "capability", "relation", "object_role"]):
+				return _shape_failure("held_if requires role/capability/relation/object_role")
+			return MutationResult.success(&"predicate_parsed", RequirementPredicate.held_if(StringName(record["role"]), DomainId.capability(StringName(record["capability"])), DomainId.relation_type(StringName(record["relation"])), StringName(record["object_role"])))
 		"has_relation":
 			if not record.has("subject_role") or not record.has("relation") or not record.has("object_role"):
 				return _shape_failure("has_relation requires subject_role/relation/object_role")

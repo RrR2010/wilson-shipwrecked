@@ -7,6 +7,8 @@ extends RefCounted
 ## hangs on a place, a relation or an amount is told as "may".
 
 const Predicate = preload("res://src/domain/actions/requirement_predicate.gd")
+const RelationTypes = preload("res://src/domain/content/relation_types.gd")
+const RelationType = preload("res://src/domain/content/relation_type_definition.gd")
 const TraitSchema = preload("res://src/domain/composition/trait_schema.gd")
 const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
 const FeltEquation = preload("res://src/domain/cognition/felt_equation.gd")
@@ -60,7 +62,7 @@ func _read_acts() -> void:
 				_sent.get_or_add(name, []).append({"role": emission.to, "stimulus": emission.stimulus, "strength": emission.strength, "event": outcome.event_type.value})
 
 
-## One row per act: {id, group, quiet, by: {trait: [{rule, does}]}}.
+## One row per act: {id, group, quiet, holds: {role: mode}, by: {trait: [{rule, does}]}}.
 func _acts() -> Array:
 	var result: Array = []
 	for action in _content.action_definitions():
@@ -73,7 +75,7 @@ func _acts() -> Array:
 					var cell: Array = by.get_or_add(asked, [])
 					if not cell.any(func(one): return one.rule == String(rule.id)):
 						cell.append({"rule": String(rule.id), "does": _does(rule), "role": String(sent.role)})
-		result.append({"id": String(action.id.value), "group": String(action.group), "quiet": action.quiet, "by": by})
+		result.append({"id": String(action.id.value), "group": String(action.group), "quiet": action.quiet, "holds": _holds(action.requirements, {}), "by": by})
 	result.sort_custom(func(a, b): return a.group + "|" + a.id < b.group + "|" + b.id)
 	return result
 
@@ -138,6 +140,20 @@ static func _told(strength: float, reaction: Dictionary) -> bool:
 	return reaction.rule.against == &"" or strength - reaction.against > -0.1
 
 
+## What the act asks to have in his hand: role -> "always", or "if_carried" when what
+## cannot be carried is acted on where it is. Empty when nothing has to be held.
+static func _holds(predicate, result: Dictionary = {}) -> Dictionary:
+	if predicate.kind == Predicate.Kind.HELD_IF:
+		result[String(predicate.role_name)] = "if_carried"
+		return result
+	if predicate.kind == Predicate.Kind.HAS_RELATION and predicate.other_role_name == ACTOR and RelationTypes.has_trait(predicate.semantic_id.value, RelationType.IN_HAND):
+		result[String(predicate.role_name)] = "always"
+	if predicate.kind != Predicate.Kind.NOT:
+		for child in predicate.children:
+			_holds(child, result)
+	return result
+
+
 ## Whether the thing could stand in this role; what is not about the thing alone is MAY.
 func _could(predicate, definition, role: StringName) -> int:
 	match predicate.kind:
@@ -147,6 +163,8 @@ func _could(predicate, definition, role: StringName) -> int:
 			return predicate.children.reduce(func(most, child): return maxi(most, _could(child, definition, role)), Can.NO)
 		Predicate.Kind.NOT:
 			return Can.YES - _could(predicate.children[0], definition, role)
+		Predicate.Kind.HELD_IF:
+			return Can.YES
 	if predicate.role_name != role:
 		return Can.MAY
 	match predicate.kind:

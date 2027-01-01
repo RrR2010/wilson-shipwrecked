@@ -72,6 +72,7 @@ func _one_thing_after_the_other() -> void:
 	var saved := {}
 	var copies: Array = []
 	for index in 360:
+		var tried: Dictionary = _tries(rig)
 		rig.step()
 		for copy in copies:
 			copy[0].step()
@@ -82,7 +83,10 @@ func _one_thing_after_the_other() -> void:
 		var current = rig.owners.current_intention.current()
 		var now: String = "" if current == null else String(current.selected_step_id)
 		if before != "" and now != "" and now != before and rig.owners.current_intention.wants().all(func(want): return want.reason != &"jumped_from"):
-			at_once += 1
+			# Since A2b only what was new to him earns a look: a repeat lets him go straight on.
+			var after_it: Dictionary = _tries(rig)
+			if after_it.keys().any(func(key): return not tried.has(key)):
+				at_once += 1
 		before = now
 		strolled = strolled or (current != null and current.intention_id.value in [&"stroll", &"look_at_sea", &"look_at_sky", &"admire"])
 		var moment = rig.owners.attention.moment()
@@ -96,7 +100,7 @@ func _one_thing_after_the_other() -> void:
 			saved[what] = true
 			copies.append([rig.restored_copy(), what, index + 30])
 	print("moments: %s, at once: %d, leisure: %s" % [moments.keys(), at_once, strolled])
-	_expect(at_once == 0, "%d activities began in the step another one ended" % at_once)
+	_expect(at_once == 0, "%d activities began in the step a first try ended" % at_once)
 	_expect(moments.has(&"look") and moments.size() >= 3, "he takes things in, in more than one way: %s" % [moments.keys()])
 
 
@@ -175,7 +179,9 @@ func _two_hands() -> void:
 	_bring(rig, things)
 	rig.step()
 	for thing in things:
-		while rig.owners.attention.moment() != null:
+		# An act of his own may still be running (he gazes at things since A2): let it end first.
+		while rig.owners.attention.moment() != null or rig.runtime.action_execution.active_states().any(func(state):
+				return state.bindings.get_subject(&"actor").equals(RuntimeWorldRef.wilson())):
 			rig.owners.current_intention.clear(&"test")
 			rig.step()
 		_make_him(rig, &"take", {&"target": thing}, &"take_default")
@@ -216,6 +222,14 @@ func _make_him(rig, intention: StringName, bound: Dictionary, resolution: String
 	rig.owners.current_intention.clear(&"test")
 	rig.owners.current_intention.select(DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, intention), bindings,
 			StringName("made_%s_%d" % [intention, rig.clock]), [ActivityStep.act(resolution, &"target")])
+
+
+## Every act on a kind he has tried so far, with how often.
+func _tries(rig) -> Dictionary:
+	var result := {}
+	for entry in rig.owners.experience.entries():
+		result["%s|%s" % [entry.action, entry.kinds]] = entry.outcomes.duplicate()
+	return result
 
 
 func _state(rig) -> String:

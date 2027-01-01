@@ -4,7 +4,7 @@
 
 | Case | What differs | Design choice it informs |
 |---|---|---|
-| 1 | reaction grows with repetition, or not | recurrence table (spec 3.9) |
+| 1 | reaction grows with repetition, or not | same culprit again (spec 3.8) |
 | 2 | cause of a rare result visible, or not | rare outcomes; `cause_seen` |
 | 3 | a witness, or not | audience |
 | 4 | the goal is shown before a small act, or not | showing the gap (3.6) |
