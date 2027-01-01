@@ -41,7 +41,8 @@ func _through_his_own_decision() -> void:
 		var before: Array = []
 		var belief := 0.0
 		var entry = null
-		for index in range(60):
+		var shouts := 0
+		for index in range(120):
 			rig.step()
 			if entry == null:
 				entry = rig.owners.suspicions.get_entry(_entity("fig_1"))
@@ -59,7 +60,12 @@ func _through_his_own_decision() -> void:
 				_expect_equal(heard["outcome"], &"shouted", "he is heard shouting")
 				_expect_equal(_world(rig), before, "nothing else changed")
 				_expect_equal(rig.owners.presence.presence_belief, belief, "shouting teaches nothing of the presence")
-				_expect(rig.emotions.active().all(func(state): return state.emotion != &"anger" or state.answered), "vented")
+				# Nothing gives way up there: the third shout is the last.
+				shouts += 1
+				var vented: bool = rig.emotions.active().all(func(state): return state.emotion != &"anger" or state.answered or state.blows < 3)
+				_expect(vented, "three are enough")
+				if shouts < 3:
+					continue
 				_expect(not _acts(rig).has(ACT), "not offered again")
 				return
 	_failures.append("no seed shouts at the sky")

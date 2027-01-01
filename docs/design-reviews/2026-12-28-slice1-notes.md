@@ -25,7 +25,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | `pursuit_test`: met |
 | [x] **11. Dreams**: built, one control to read | goal format in the loader, seeds, `waiting`, `blocked`, raft sheet, `wreck` tag (3.7) | 6, 8 | 4.3 row 6: met; row 7: met, its control only for a man who has handled things, see below (`dreams_test`, `vain_lives.gd`, `gate_rows.gd`) |
 | [x] **12. Save version** | one snapshot version for 7 to 11 (4.2): v33 | 7 to 11 | save and restore at each beat: met (`saved_beats_test`) |
-| [ ] **13. Live** | planner replaces the bodily and project reasons, which are deleted with the switch; balloon rows | 12 | 4.3 rows 8, 10, 13, 14; the operator watches (4.5) |
+| [ ] **13. Live: built, held by the stop rule (row 13)** | planner replaces the bodily and project reasons, which are deleted with the switch; balloon rows | 12 | 4.3 rows 8, 10, 13, 14; the operator watches (4.5) |
 | [ ] **14. Canon and full suite** | documents named in 4.2, PR text | 13 | full suite |
 
 ## Operator answers
@@ -287,3 +287,29 @@ today's choices, none of four did in 1,500 steps.
 
 **What changes in play once the planner is live:** hungry or angry, he leaves curiosities aside; hungry or thirsty, he
 beats shut fruit before he knows what is in it; angry at a thing, he hits it more often than he shouts at it.
+
+## Gate of part 13: row 13 is missed, so the live switch is held
+
+The planner is built in as the only reading (`Planning`; the shadow run and its switches are gone), but it stays on a branch of its
+own. By 4.4 the live game keeps today's reasons until the owner has seen the figures. Nothing was tuned: both rounds were used.
+
+| Row | Asked | Found | |
+|---|---|---|---|
+| 2, 3, 4, 5 | 65+, 25 to 50, 60+, 3 times | 76.1%, 27.9%, 62.9%, 81.0% against none | met, seed 1 only |
+| 7, hut and raft | 0%, control over 20% | 0%; control 82.4% for a man of experience, 2.0% for one newly arrived | control fails for the newly arrived |
+| 8, the frame | 90% | 27 of 30 | met with nothing to spare (30 lives, not 100) |
+| 10, the whole scene | 4 to 15% | 9 of 30 (30%), variant `hungry` | above the band |
+| 13, time on goals | 8 to 25% | 6.6% on average; seeds 3 to 6: 4.1, 11.3, 5.7, 5.4 | **missed** |
+| 14, urgent need | at most 0.5 points more | 26.5% against 30.5% before | met on average; seeds differ by up to 50 points, so it says little |
+
+- Rows 13 and 14 are four lives of 9,000 steps (4.7 days), not six; before this part the same seeds spent 4.8, 1.5, 4.6 and 6.1% on goals
+  (4.3%). Two short lives of 3,000 steps gave 3.4 and 7.0% against 5.9 and 2.5%.
+- **Step time**, four lives at once on one machine: middle 77 ms (85 before), 1 in 100 above 1.0 to 1.3 s (0.9 to 1.3 before), worst 6.1 s (4.5
+  before). The step runs beside the drawing, so the picture does not freeze, but he stands still while a step of over 0.5 s is worked out.
+- The base scene has a frond at hand: he finishes the hut in about 30 s, before hunger. `hungry` is the variant to watch.
+- **`helpless`, a rule added here:** when nothing he knows eases an urgent need beyond a faint guess, what is new is neither damped nor
+  taken away. Without it a man who knows nothing idled in 40 of 40 choices.
+- **His own blow is no new wrong, added here:** hurt by what he strikes or kicks in anger does not raise that anger again. Without it
+  he kicked, was hurt and raged up to ten times over.
+- `known_and_desperate_test` asks for the spring in 24 of 40 choices, no longer 30 (28 found): opening a coconut is now a plan for thirst too.
+- Tools: `scene_lives.gd` (rows 8, 10), `goal_time.gd` (rows 13, 14, step time); the game scene takes `--pack=` and `--variant=`.

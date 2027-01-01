@@ -2,7 +2,7 @@ extends "res://tests/headless/support/emotion_case.gd"
 
 ## What he sees may leave the seed of a dream; a pause brings it to mind, and it waits
 ## while a work is under way. A work that every way has failed him for is shelved, and
-## goes on when there is another. Off, as the game has it, none of this happens.
+## goes on when there is another.
 
 const SCENE := "res://content/scenarios/coconut_scene.json"
 const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
@@ -25,7 +25,6 @@ func _run() -> void:
 	_it_waits_its_turn(pack)
 	_what_it_takes(pack)
 	_a_blocked_work_is_shelved(pack)
-	_off_there_are_no_dreams(pack)
 	_completed = true
 
 
@@ -136,34 +135,23 @@ func _a_blocked_work_is_shelved(pack: Dictionary) -> void:
 		return
 	_look(rig)
 	rig.composition.progress.dreams.comes_to_mind()
-	var shadow = rig.composition.decide_in_shadow()
+	var planning = rig.composition.router.planning
 	for tried in range(4):
-		shadow.offers(rig.source.generate())
-		rig.composition.progress.review_blocked(shadow.blocked_works)
+		planning.offers(rig.source.generate())
+		rig.composition.progress.review_blocked(planning.blocked_works)
 		_expect_equal([_hut(rig).lifecycle, _hut(rig).blocked], [Life.ACTIVE, false] if tried < 3 else [Life.PAUSED, true], "after %d vain tries" % tried)
 		rig.owners.experience.teach(&"shake", SHAKEN, ["act"], {})
 	rig.composition.progress.advance_interest(0.5)
 	_expect_equal(_dream(rig).lifecycle, Life.ACTIVE, "the raft has its turn")
-	shadow.offers(rig.source.generate())
-	rig.composition.progress.review_blocked(shadow.blocked_works)
+	planning.offers(rig.source.generate())
+	rig.composition.progress.review_blocked(planning.blocked_works)
 	_expect(_hut(rig).blocked, "nothing new, and it stays as it is")
 	rig.owners.experience.seed_hunch(&"kick", "gives:what_hangs", "act", 0.6, 0.0)
-	shadow.offers(rig.source.generate())
-	rig.composition.progress.review_blocked(shadow.blocked_works)
+	planning.offers(rig.source.generate())
+	rig.composition.progress.review_blocked(planning.blocked_works)
 	_expect_equal([_hut(rig).lifecycle, _hut(rig).blocked], [Life.ACTIVE, false], "another way: on with it")
 	rig.composition.progress.advance_interest(0.5)
 	_expect_equal(_dream(rig).lifecycle, Life.WAITING, "and the raft waits")
-
-
-func _off_there_are_no_dreams(pack: Dictionary) -> void:
-	var rig = _rig_from(pack)
-	if rig == null:
-		return
-	rig.composition.show_needs()
-	_look(rig)
-	_expect_equal(_after_a_meal(rig), [[AttentionStore.PAUSE, &""]], "a pause, and no thought")
-	rig.composition.progress.review_blocked({_hut(rig).id.value: true})
-	_expect_equal([_hut(rig).lifecycle, Dreams.dreams(rig.owners.projects, rig.content)], [Life.ACTIVE, []], "nothing is shelved as blocked")
 
 
 ## Hands with one thing in them.
@@ -180,9 +168,6 @@ class Holding:
 
 func _start(pack: Dictionary):
 	var rig = _rig_from(pack)
-	if rig != null:
-		rig.composition.show_needs()
-		rig.composition.dream()
 	return rig
 
 

@@ -68,6 +68,10 @@ func generate(_perception_result = null) -> Array:
 			if instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED or not instance.subject_bindings.has(Progress.SITE_ROLE):
 				continue
 			var share := Rules.PAUSED_PROJECT_SHARE if instance.lifecycle == ProjectInstance.Lifecycle.PAUSED else 1.0
+			# What the work under way is worth the planner thinks out from its open slots,
+			# and a blocked one is worth nothing until there is another way.
+			if instance.is_active() or instance.blocked:
+				share = 0.0
 			result.append_array(_work(definition, instance.subject_bindings.get_subject(Progress.SITE_ROLE), instance.interest, instance.idle_seconds, share, believed))
 	# One active project: no second site is founded beside it.
 	if Progress.active_instance(_projects, _content) != null:

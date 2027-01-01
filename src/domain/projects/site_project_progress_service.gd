@@ -3,12 +3,10 @@ extends RefCounted
 
 ## The life of site projects (the project system proposal §6, GUARDS §11.11). His own
 ## install at a site of an unlocked project starts it, and filling every essential slot
-## completes it. Interest grows with each part and falls with a failed install, a loss
-## he sees and time without a part; low interest shelves, none abandons, and coming
-## back to the site beside a part that serves revives. It tells the idea service what
-## stayed up and what did not. By `pull_over_time` interest moves with progress and
-## setbacks only: a work left alone calls him more, then less (DecisionRules.goal_pull),
-## and is given up when nothing of that is left. It mutates the ProjectStore, and reads Wilson's beliefs, plus
+## completes it. Interest grows with each part and falls with a failed install or a loss he
+## sees; a work left alone calls him more, then less (DecisionRules.goal_pull), and is given
+## up when nothing of either is left. Coming back to the site beside a part that serves
+## revives. It tells the idea service what stayed up and what did not. It mutates the ProjectStore, and reads Wilson's beliefs, plus
 ## where he is for what he has in view.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
@@ -34,10 +32,8 @@ const SITE_TARGET_ROLE: StringName = &"target"
 ## GUARDS_AND_CALIBRATION.md §11.11
 const PART_SET_GAIN := 0.35
 const BLOW_LOSS := 0.10
+## Without a part for so long, a work has been set aside for other things.
 const GRACE_SECONDS := 300.0
-## All of it in twenty minutes without a part, after the grace.
-const FADE_PER_SECOND := 1.0 / 1200.0
-const SHELVE_BELOW := 0.25
 const REVIVED_INTEREST := 0.5
 const REVIVE_WAIT_SECONDS := 600.0
 const MAX_SHELVED := 2
@@ -66,10 +62,7 @@ var _ideas
 var _completions: Array = []
 var _losses: Array = []
 var _given_up: Array = []
-## Until a save holds all that goes with it the game leaves this off, and interest fades.
-var pull_over_time := false
-## DreamService, or null as in the game until a save holds what goes with it: then works
-## are not shelved as blocked and nothing he sees leaves a seed.
+## DreamService, or null where he has no dreams.
 var dreams = null
 var _let_go := false
 
@@ -176,8 +169,6 @@ func take_let_go() -> bool:
 ## What a decision found of his works (GoalMotives.blocked_works): one that every way he
 ## knows has failed him for is shelved, and goes on when there is another way.
 func review_blocked(works: Dictionary) -> void:
-	if dreams == null:
-		return
 	for instance in _site_instances():
 		if not works.has(instance.id.value):
 			continue
@@ -198,7 +189,7 @@ func _advance_works(elapsed: float) -> void:
 	var instances: Array = _site_instances()
 	if instances.is_empty():
 		return
-	_pass_time(instances, elapsed)
+	_leave_alone(instances, elapsed)
 	var believed = BelievedWorld.of(_beliefs)
 	for instance in instances:
 		if instance.subject_bindings.has(SITE_ROLE):
@@ -308,30 +299,6 @@ func _take_up(instance) -> void:
 	_keep_limits()
 
 
-## Interest fading over `elapsed`, cut where the active project is shelved so that one
-## long step ends like many short ones.
-func _pass_time(instances: Array, elapsed: float) -> void:
-	if pull_over_time:
-		_leave_alone(instances, elapsed)
-		return
-	var left := elapsed
-	while left > 0.0:
-		var span := left
-		var active = active_instance(_projects, _content)
-		if active != null and active.interest > SHELVE_BELOW + EPSILON:
-			span = minf(left, maxf(0.0, GRACE_SECONDS - active.idle_seconds) + (active.interest - SHELVE_BELOW) / FADE_PER_SECOND)
-		for instance in instances:
-			instance.revive_wait = maxf(0.0, instance.revive_wait - span)
-			if instance.lifecycle != ProjectInstance.Lifecycle.ACTIVE and instance.lifecycle != ProjectInstance.Lifecycle.PAUSED:
-				continue
-			var fading := maxf(0.0, span - maxf(0.0, GRACE_SECONDS - instance.idle_seconds))
-			# Past the grace there is nothing more to count.
-			instance.idle_seconds = minf(GRACE_SECONDS, instance.idle_seconds + span)
-			_lower(instance, instance.interest - FADE_PER_SECOND * fading)
-		left -= span
-		_keep_limits()
-
-
 ## Time alone shelves nothing: it only brings the day he gives the work up.
 func _leave_alone(instances: Array, elapsed: float) -> void:
 	for instance in instances:
@@ -345,7 +312,7 @@ func _leave_alone(instances: Array, elapsed: float) -> void:
 
 func _give_up(instance) -> void:
 	_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.ABANDONED)
-	if pull_over_time and instance.subject_bindings.has(SITE_ROLE):
+	if instance.subject_bindings.has(SITE_ROLE):
 		_given_up.append(instance.subject_bindings.get_subject(SITE_ROLE))
 
 
@@ -357,8 +324,7 @@ func _lower(instance, value: float) -> void:
 		# What he finished stays finished, however little he cares for its repair.
 		if instance.is_open():
 			_give_up(instance)
-	elif not pull_over_time and instance.is_active() and before > SHELVE_BELOW + EPSILON and instance.interest <= SHELVE_BELOW + EPSILON:
-		_projects.set_lifecycle(instance.id, ProjectInstance.Lifecycle.PAUSED)
+
 
 
 ## Never more than two shelved: the least interesting is abandoned.
@@ -403,7 +369,7 @@ func _notice_site(instance, believed) -> void:
 		return
 	instance.away_from_site = false
 	# What he gave up with time he may have liked as much as ever.
-	var taken_up: bool = pull_over_time and instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED
+	var taken_up: bool = instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED
 	if instance.revive_wait > 0.0 or (instance.interest >= REVIVED_INTEREST and not taken_up):
 		return
 	instance.interest = maxf(instance.interest, REVIVED_INTEREST)

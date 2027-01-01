@@ -19,7 +19,7 @@ func _run() -> void:
 	var pack: Dictionary = ContentPackLoader.read(SCENE)
 	_the_pull_of_a_work_left_alone()
 	_the_open_slot_is_what_he_wants(pack)
-	_a_part_at_hand_is_worth_what_it_is_today(pack)
+	_a_part_at_hand_is_worth_the_roof(pack)
 	_a_part_to_be_had_offers_its_first_act(pack)
 	_three_vain_tries_and_no_other_way(pack)
 	_a_part_that_never_stays(pack)
@@ -48,20 +48,20 @@ func _the_open_slot_is_what_he_wants(pack: Dictionary) -> void:
 	_expect_equal(rig.project_source.wanted().goals, [], "a shelved work wants nothing")
 
 
-func _a_part_at_hand_is_worth_what_it_is_today(pack: Dictionary) -> void:
+func _a_part_at_hand_is_worth_the_roof(pack: Dictionary) -> void:
 	var rig = _scene(pack, "hungry")
 	if rig == null:
 		return
 	var offers: Array = rig.project_source.generate()
 	var planned := _planned(rig, offers)
 	var compared := 0
+	var roof = rig.project_source.wanted().goals[0]
 	for index in range(offers.size()):
-		var was = _goal(offers[index])
-		if was == null:
+		var now = _goal(planned[index])
+		if now == null:
 			continue
 		compared += 1
-		var now = _goal(planned[index])
-		_expect(now != null and now.source == &"planner" and absf(now.value - was.value) < 1e-6, "%s: %s" % [offers[index].stable_key(), now])
+		_expect(now.source == &"planner" and now.value <= roof.pressure and (now.detail.acts.size() > 1 or is_equal_approx(now.value, roof.pressure * now.detail.chance)), "%s: %f of %f" % [offers[index].stable_key(), now.value, roof.pressure])
 		_expect_equal(planned[index].reasons.filter(func(reason): return reason.term == Rules.Term.GOAL).size(), 1, "one goal counts once")
 	_expect(compared >= 1, "the frond is offered")
 	# What is shelved keeps today's reason, at its share.

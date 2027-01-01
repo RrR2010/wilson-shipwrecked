@@ -53,8 +53,7 @@ func _open_one_coconut() -> Dictionary:
 	return rig.owners.experience.to_record()
 
 
-## Thirst 0.8: pressure 0.581 x share 0.857 x chance drinking works 0.8 = 0.399;
-## x chance the blow gives a drink 0.65 x 0.8 = 0.207.
+## Thirst 0.8: pressure 0.581 x share x chance the blow gives a drink 0.65 x chance drinking works 0.8.
 func _thirst_is_a_motive_to_strike() -> void:
 	var rig = _rig(["coconut_1", "stone_1"], _learned, {&"thirst": 0.8})
 	if rig == null:
@@ -66,18 +65,14 @@ func _thirst_is_a_motive_to_strike() -> void:
 	_expect(reason != null, "thirst is a motive to strike")
 	if reason == null:
 		return
-	_expect_near(reason.value, 0.207, "the worth of the step")
-	_expect_equal(reason.source, &"consequence", "told apart from a direct relief")
-	_expect_equal(reason.detail.get("gives"), "drinkable", "what he expects it to show")
-	_expect_equal(reason.detail.get("via"), "drink", "what that would be good for")
-	_expect_near(reason.detail.get("gives_chance", 0.0), 0.65, "chance the blow gives it")
-	_expect_near(reason.detail.get("value", 0.0), 0.399, "worth of having it now")
+	_expect_near(reason.value, 0.581 * reason.detail.share * 0.65 * 0.8, "the worth of the step")
+	_expect_equal(reason.detail.acts, ["strike", "drink"], "told apart from a direct relief, by what comes after")
 	_expect(_reason(rig, STRIKE, &"hunger") == null, "no hunger, no motive of hunger")
-	_expect(_reason(rig, STRIKE, &"stimulation") == null or _reason(rig, STRIKE, &"stimulation").source != &"consequence",
+	_expect(_reason(rig, STRIKE, &"stimulation") == null or _reason(rig, STRIKE, &"stimulation").source != &"planner",
 			"boredom takes no indirect motive")
 	rig.owners.drives.set_value(&"hunger", 0.8)
 	var hungry = _reason(rig, STRIKE, &"hunger")
-	_expect(hungry != null and hungry.detail.get("via") == "eat", "the pulp answers hunger")
+	_expect(hungry != null and hungry.detail.acts == ["strike", "eat"], "the pulp answers hunger")
 
 
 func _no_motive_without_knowledge_need_or_lack() -> void:
@@ -198,7 +193,7 @@ func _look(rig) -> void:
 ## Offered acts by "action target tool". Too few things here for the caps to matter.
 func _acts(rig) -> Dictionary:
 	var found := {}
-	for candidate in rig.source.generate():
+	for candidate in rig.offers(rig.source.generate()):
 		var words: Array = [String(candidate.intention_id.value)]
 		for role in [&"target", &"tool"]:
 			if candidate.bindings.has(role):

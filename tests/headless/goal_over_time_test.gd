@@ -20,7 +20,6 @@ func _run() -> void:
 	_a_part_that_serves_brings_it_back(pack)
 	_blows_alone_shelve_nothing(pack)
 	_it_is_the_same_after_a_load(pack)
-	_off_it_is_as_before(pack)
 	_completed = true
 
 
@@ -116,22 +115,10 @@ func _it_is_the_same_after_a_load(pack: Dictionary) -> void:
 		_expect_equal(_work(again).idle_seconds, _work(rig).idle_seconds, "how long it was left alone is kept")
 
 
-func _off_it_is_as_before(pack: Dictionary) -> void:
-	var rig = _scene(pack, "no_roof", 1, false)
-	if rig == null:
-		return
-	_wait(rig, 900.0)
-	_expect(_work(rig).idle_seconds == 300.0 and absf(_work(rig).interest - 0.5) < 0.01, "interest fades after the grace")
-	_wait(rig, 5000.0)
-	_expect_equal([_work(rig).lifecycle, rig.progress.take_given_up()], [ABANDONED, []], "and ends without a word")
-
-
-func _scene(pack: Dictionary, variant: String, seed := 1, over_time := true):
+func _scene(pack: Dictionary, variant: String, seed := 1):
 	var rig = _rig_from(ScenarioLayoutLoader.varied(pack, variant), seed)
 	if rig == null:
 		return null
-	if over_time:
-		rig.composition.pull_over_time()
 	_look(rig)
 	_work(rig).idle_seconds = 0.0
 	return rig
@@ -145,9 +132,9 @@ func _work(rig):
 	return rig.owners.projects.instances()[0]
 
 
-## What the roof is worth to him now, as the work's own source offers it.
+## What the roof is worth to him now.
 func _offer(rig) -> float:
 	var most := 0.0
-	for offer in rig.project_source.generate():
+	for offer in rig.composition.router.planning.offers(rig.project_source.generate()):
 		most = maxf(most, _term(offer, Rules.Term.GOAL))
 	return most

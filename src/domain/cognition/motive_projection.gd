@@ -52,7 +52,9 @@ static func of_emotions(emotions, content) -> Array:
 		if definition == null or state.answered or not definition.calls_for(EmotionDefinition.CONFRONT, state.intensity()):
 			continue
 		var whom: String = "kind/%s" % state.kind if state.subject == null else state.subject.sort_key()
-		result.append(Motive.new(Motive.condition_of(Motive.CONFRONTED, whom), Rules.emotion_value(state.intensity(), 1.0), band, Motive.EMOTION))
+		var motive = Motive.new(Motive.condition_of(Motive.CONFRONTED, whom), Rules.emotion_value(state.intensity(), 1.0), band, Motive.EMOTION)
+		motive.emotion = state.emotion
+		result.append(motive)
 	return result
 
 

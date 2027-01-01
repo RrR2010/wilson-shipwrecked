@@ -23,6 +23,8 @@ var band: int
 ## Hope about what he does not know; only an adopted goal has any.
 var insistence: float
 var source: StringName
+## The emotion it comes from, or empty.
+var emotion: StringName = &""
 
 
 func _init(p_condition: StringName, p_pressure: float, p_band: int, p_source: StringName, p_insistence: float = 0.0) -> void:

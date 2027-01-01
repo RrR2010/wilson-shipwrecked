@@ -41,6 +41,8 @@ const CLEARING := 1.7
 const HEAD := Vector3(0, 1.95, 0)
 
 @export_file("*.json") var pack_path: String
+## One of the changes the pack's scenario lists, or empty for the scenario as it is.
+@export var variant := ""
 @export_file("*.json") var ground_path: String
 @export_file("*.json") var look_path: String
 @export_file("*.json") var words_path: String
@@ -97,6 +99,10 @@ func _ready() -> void:
 			run_seed = int(argument.trim_prefix("--seed="))
 		elif argument == "--figure=solids":
 			figure_path = ""
+		elif argument.begins_with("--pack="):
+			pack_path = argument.trim_prefix("--pack=")
+		elif argument.begins_with("--variant="):
+			variant = argument.trim_prefix("--variant=")
 		elif argument.begins_with("--profile="):
 			profile = StringName(argument.trim_prefix("--profile="))
 	var failure := _start()
@@ -109,6 +115,10 @@ func _start() -> String:
 	var pack = ContentPackLoader.read(pack_path)
 	if not pack is Dictionary:
 		return "no pack at %s" % pack_path
+	if variant != "":
+		pack = ScenarioLayoutLoader.varied(pack, variant)
+		if pack == null:
+			return "no variant %s" % variant
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	var layout = ScenarioLayoutLoader.new().load_dictionary(pack)
 	if not content.ok or not layout.ok:

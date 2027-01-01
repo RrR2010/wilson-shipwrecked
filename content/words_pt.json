@@ -38,10 +38,12 @@
 		"suggestion": "uma ideia que lhe veio",
 		"liking:leisure": "nada o apressa",
 		"goal": "quer terminar o que começou",
+		"goal:*": "leva adiante: {work}",
 		"thread": "continua no assunto",
 		"thread:nearby": "já está por perto",
 		"window": "é agora ou nunca",
 		"effort": "dá trabalho",
+		"effort:strain": "está cansado",
 		"danger": "pode dar errado",
 		"danger:exposure": "vai pegar o tempo ruim"
 	},

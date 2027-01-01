@@ -43,6 +43,8 @@
 		"watch": "wait",
 		"look_around": "look",
 		"notice": "find_out",
+		"give_up": "put_down",
+		"pause": "serenity",
 		"store": "store",
 		"set_in": "store",
 		"set_down": "store",
@@ -101,6 +103,14 @@
 		"decay:rotten": "rotten",
 		"integrity:broken": "broken",
 		"contents:empty": "empty"
+	},
+	"work": {
+		"rain_shelter": "build",
+		"rain_catch": "build",
+		"sleeping_place": "sleep",
+		"food_rack": "build",
+		"beach_guardian": "build",
+		"shiny_ornament": "build"
 	},
 	"need": {
 		"hunger": "hunger",

@@ -87,7 +87,7 @@ func time_passes(rig, seconds: float) -> void:
 
 func offered(rig) -> Dictionary:
 	var found := {}
-	for candidate in rig.source.generate():
+	for candidate in rig.offers(rig.source.generate()):
 		var words: Array = [String(candidate.intention_id.value)]
 		for role in [&"target", &"component"]:
 			if candidate.bindings.has(role):

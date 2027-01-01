@@ -67,8 +67,6 @@ var _emotions
 ## Where he is, and what a thing is like to him; without them nothing strikes him as new.
 var _self_state
 var _likeness
-## Whether his needs show and a large relief leaves him a pause.
-var shows_needs := false
 ## DreamService, or null: what a pause brings to mind.
 var dreams = null
 
@@ -173,7 +171,7 @@ func learned(recorded: Array) -> void:
 	for entry in recorded:
 		if entry["lesson"].origin != Lesson.SUFFERED:
 			_store.regard = maxf(_store.regard, regard_of(entry))
-		if shows_needs and _needs_that_show().any(func(definition): return float(entry["relief"].get(definition.id, 0.0)) >= EASED_FROM - 0.0001):
+		if _needs_that_show().any(func(definition): return float(entry["relief"].get(definition.id, 0.0)) >= EASED_FROM - 0.0001):
 			_store.eased = true
 
 
@@ -265,10 +263,9 @@ func took_up(record) -> void:
 func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived: bool, noticed: bool) -> Array:
 	var done := _done
 	_done = &""
-	if shows_needs:
-		for definition in _needs_that_show():
-			if _drives.value(definition.id) < CALM_BELOW:
-				_store.shown_needs.erase(definition.id)
+	for definition in _needs_that_show():
+		if _drives.value(definition.id) < CALM_BELOW:
+			_store.shown_needs.erase(definition.id)
 	if triggers.has(ReconsiderationGate.Trigger.THREAT):
 		_store.drop_moments()
 		_store.encounter = null
@@ -349,8 +346,6 @@ func _needs_that_show() -> Array:
 
 ## The need that has risen into a band it has not shown yet, the worst one, or null.
 func _need_to_show():
-	if not shows_needs:
-		return null
 	var result = null
 	for definition in _needs_that_show():
 		if _band_reached(definition.id) > _store.shown_needs.get(definition.id, 0) \

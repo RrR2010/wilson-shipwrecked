@@ -44,11 +44,6 @@ func _init() -> void:
 			print("ERROR %s" % error)
 			quit(3)
 			return
-		rig.composition.decide_in_shadow().leads = true
-		rig.composition.pull_over_time()
-		rig.composition.show_needs()
-		rig.composition.hold_pursuit()
-		rig.composition.dream()
 		var showing: Array = content.value.need_set().definitions().filter(func(definition): return definition.sign != &"")
 		var signs := {}
 		var meals := 0

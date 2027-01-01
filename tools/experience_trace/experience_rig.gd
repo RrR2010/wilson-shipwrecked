@@ -48,6 +48,12 @@ func restored_copy():
 	return copy
 
 
+## What he could do and what it is worth to him, as the decision weighs it; `of` takes the
+## place of what the sources give.
+func offers(of = null) -> Array:
+	return router.planning.offers(source.generate() + project_source.generate() if of == null else of)
+
+
 func _wire() -> void:
 	super()
 	source = composition.source

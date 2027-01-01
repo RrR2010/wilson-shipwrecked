@@ -11,6 +11,7 @@ const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const FeatureCues = preload("res://src/domain/cognition/feature_cues.gd")
 const ThingLikeness = preload("res://src/domain/cognition/thing_likeness.gd")
+const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const Thought = preload("res://src/domain/cognition/thought.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const Emotion = preload("res://src/domain/content/emotion_definition.gd")
@@ -29,6 +30,8 @@ var _actor_role: StringName
 var _likeness
 ## AttentionStore, read only: what he is giving a moment to; null in content without pace.
 var _attention
+## ProjectStore, read only: which work of his stands at a site.
+var _projects
 var _passing: float = 0.0
 ## The need behind the intention under way, from the decision that took it up.
 var _need: StringName = &""
@@ -37,7 +40,8 @@ var _need_of: String = ""
 var current = null
 
 
-func _init(content, beliefs, intention_store, actor_role: StringName = &"actor", attention = null) -> void:
+func _init(content, beliefs, intention_store, actor_role: StringName = &"actor", attention = null, projects = null) -> void:
+	_projects = projects
 	_attention = attention
 	assert(content != null and beliefs != null and intention_store != null, "ThoughtService requires content, beliefs and agenda")
 	_content = content
@@ -98,16 +102,37 @@ func _intended(action_name: StringName, bindings):
 ## What he is taking in: something still going on, a feeling about it, or a look.
 func _dwelt_on(moment: Dictionary):
 	var thought = Thought.new()
-	thought.id = "moment|%s|%s" % [moment.kind, "" if moment.subject == null else moment.subject.sort_key()]
+	thought.id = "moment|%s|%s%s" % [moment.kind, "" if moment.subject == null else moment.subject.sort_key(), moment.get("thought", "")]
 	if _content.get_emotion_definition(moment.kind) != null:
 		thought.mode = Thought.FEELING
 		thought.emotion = moment.kind
 	else:
 		thought.mode = Thought.THINKING
-		thought.intent = moment.kind
-	if moment.subject != null:
+		thought.need = _need_shown_by(moment.kind)
+		thought.work = moment.get("thought", &"")
+		thought.over = moment.kind == AttentionStore.GIVE_UP
+		if thought.over and moment.subject != null:
+			thought.work = _work_at(moment.subject)
+		if thought.need == &"" and thought.work == &"":
+			thought.intent = moment.kind
+	if moment.subject != null and thought.work == &"":
 		thought.target = _shown(moment.subject, BelievedWorld.of(_beliefs))
 	return thought
+
+
+## The need this moment is the sign of, or empty.
+func _need_shown_by(kind: StringName) -> StringName:
+	for definition in _content.need_set().definitions():
+		if definition.sign == kind and kind != &"":
+			return definition.id
+	return &""
+
+
+func _work_at(site) -> StringName:
+	for instance in [] if _projects == null else _projects.instances():
+		if instance.subject_bindings.role_names().any(func(role): return instance.subject_bindings.get_subject(role).equals(site)):
+			return instance.definition_id.value
+	return &""
 
 
 static func _intent_id(action_name: StringName, bindings) -> String:

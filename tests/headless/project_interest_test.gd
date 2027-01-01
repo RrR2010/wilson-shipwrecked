@@ -1,8 +1,8 @@
 extends SceneTree
 
-## Project system, PR 4 (#154): interest in a site project grows with each part, fades
-## after a while without one, shelves and abandons it, and comes back when Wilson sees
-## the site and a part that serves again (proposal §6 and test 8).
+## Project system, PR 4 (#154): interest in a site project grows with each part and falls
+## with each blow, and comes back when Wilson sees the site and a part that serves again
+## (proposal §6 and test 8). How time weighs on it is goal_over_time_test's.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
@@ -46,8 +46,6 @@ func _init() -> void:
 
 
 func _run() -> void:
-	_interest_fades_after_the_grace_and_shelves_then_abandons()
-	_one_long_step_gives_the_same_curve_as_many_short_ones()
 	_parts_and_failures_move_interest()
 	_a_lost_part_counts_only_when_he_sees_it()
 	_coming_back_to_the_site_and_a_part_revives_it()
@@ -55,53 +53,7 @@ func _run() -> void:
 	_the_shelved_one_he_chooses_becomes_the_active_one()
 	_an_earlier_site_is_adopted_by_his_next_install()
 	_it_is_the_same_after_a_load()
-	_completed = _finished == 9
-
-
-func _interest_fades_after_the_grace_and_shelves_then_abandons() -> void:
-	var rig = _rig()
-	if rig == null:
-		return
-	var project = _founded(rig)
-	if project == null:
-		return
-	_expect_state(project, 1.0, ACTIVE, "founded")
-	rig.progress.advance_interest(300.0)
-	_expect_state(project, 1.0, ACTIVE, "five minutes of grace")
-	rig.progress.advance_interest(600.0)
-	_expect_state(project, 0.5, ACTIVE, "a straight line: all of it in twenty minutes")
-	rig.progress.advance_interest(299.0)
-	_expect_equal(project.lifecycle, ACTIVE, "still above a quarter")
-	rig.progress.advance_interest(2.0)
-	_expect_equal(project.lifecycle, PAUSED, "below a quarter: shelved")
-	rig.progress.advance_interest(298.0)
-	_expect_equal(project.lifecycle, PAUSED, "shelved ones keep fading")
-	rig.progress.advance_interest(2.0)
-	_expect_state(project, 0.0, ABANDONED, "nothing left: abandoned")
-	rig.progress.advance_interest(1.0e9)
-	_expect_state(project, 0.0, ABANDONED, "never below zero")
-	_expect(project.idle_seconds <= 300.0 and project.revive_wait >= 0.0, "bounded: %s %s" % [project.idle_seconds, project.revive_wait])
-	_expect_equal(_offers(rig).filter(func(offer): return offer.begins_with("fix")), [], "abandoned: no work")
-	_finished += 1
-
-
-func _one_long_step_gives_the_same_curve_as_many_short_ones() -> void:
-	for seconds in [450.0, 1300.0, 1700.0]:
-		var long = _rig()
-		var short = _rig()
-		if long == null or short == null:
-			return
-		var one = _founded(long)
-		var many = _founded(short)
-		if one == null or many == null:
-			return
-		long.progress.advance_interest(seconds)
-		for index in range(int(seconds / 2.5)):
-			short.progress.advance_interest(2.5)
-		_expect(is_equal_approx(one.interest, many.interest) and one.lifecycle == many.lifecycle
-			and is_equal_approx(one.idle_seconds, many.idle_seconds) and one.interest >= 0.0 and one.interest <= 1.0,
-			"%s s: %s/%s against %s/%s" % [seconds, one.interest, one.lifecycle, many.interest, many.lifecycle])
-	_finished += 1
+	_completed = _finished == 7
 
 
 func _parts_and_failures_move_interest() -> void:
@@ -111,9 +63,10 @@ func _parts_and_failures_move_interest() -> void:
 	var project = _founded(rig)
 	if project == null:
 		return
+	project.interest = 0.5
 	rig.progress.advance_interest(900.0)
 	_build(rig, ["post_b"])
-	_expect(absf(project.interest - 0.85) < 0.01, "a part set: +0.35, from about half: %s" % project.interest)
+	_expect(absf(project.interest - 0.85) < 0.01, "a part set: +0.35: %s" % project.interest)
 	_expect(project.idle_seconds < 30.0, "and the grace starts again: %s" % project.idle_seconds)
 	var before: float = project.interest
 	_fail_install(rig, &"vine_1")
@@ -159,7 +112,7 @@ func _coming_back_to_the_site_and_a_part_revives_it() -> void:
 		return
 	_look(rig)
 	rig.progress.advance_interest(1201.0)
-	_expect_equal(project.lifecycle, PAUSED, "shelved")
+	_shelve(rig, project)
 	print("trace: shelved      interest %.3f" % project.interest)
 	rig.progress.advance_interest(1.0)
 	_expect(project.lifecycle == PAUSED and project.interest < 0.25, "staying beside it does not revive it")
@@ -170,6 +123,7 @@ func _coming_back_to_the_site_and_a_part_revives_it() -> void:
 	_expect_equal(project.lifecycle, ACTIVE, "back, with a post in view: his again")
 	_expect(absf(project.interest - 0.5) < 0.01, "at one half: %s" % project.interest)
 	print("trace: reanimated   interest %.3f on seeing the site and a part that serves" % project.interest)
+	_shelve(rig, project)
 	rig.progress.advance_interest(200.0)
 	_go(rig, &"grove")
 	rig.progress.advance_interest(1.0)
@@ -177,7 +131,9 @@ func _coming_back_to_the_site_and_a_part_revives_it() -> void:
 	rig.progress.advance_interest(1.0)
 	_expect(project.interest < 0.4, "at most once in ten minutes: %s" % project.interest)
 	rig.progress.advance_interest(500.0)
-	_expect_state(project, 0.0, ABANDONED, "left alone again, abandoned")
+	for index in range(4):
+		_fail_install(rig, &"vine_1")
+	_expect_state(project, 0.0, ABANDONED, "blow after blow, abandoned")
 	print("trace: abandoned    interest %.3f" % project.interest)
 	_go(rig, &"grove")
 	rig.progress.advance_interest(1.0)
@@ -203,7 +159,7 @@ func _coming_back_to_the_site_and_a_part_revives_it() -> void:
 	var other = _founded(bare)
 	_destroy(bare, &"pole_2")
 	_look(bare)
-	bare.progress.advance_interest(1201.0)
+	_shelve(bare, other)
 	_go(bare, &"grove")
 	bare.progress.advance_interest(1.0)
 	_go(bare, &"beach")
@@ -225,9 +181,8 @@ func _never_two_active_nor_three_shelved() -> void:
 		return
 	var second = _add(rig, "second_frame", PAUSED, 0.6, &"spring_1")
 	var third = _add(rig, "third_frame", PAUSED, 0.4, &"vine_1")
-	first.interest = 0.26
-	first.idle_seconds = 300.0
-	rig.progress.advance_interest(24.0)
+	_shelve(rig, first)
+	rig.progress.advance_interest(1.0)
 	_expect_equal([first.lifecycle, second.lifecycle, third.lifecycle], [ABANDONED, PAUSED, PAUSED],
 		"a third shelved one: the least interesting is abandoned")
 	var fourth = _add(rig, "yet_another_frame", ACTIVE, 1.0, &"leaf_1")
@@ -256,7 +211,7 @@ func _the_shelved_one_he_chooses_becomes_the_active_one() -> void:
 	rig.owners.projects.set_lifecycle(project.id, PAUSED)
 	var other = _add(rig, "second_frame", ACTIVE, 0.9)
 	var offer = null
-	for candidate in rig.project_source.generate():
+	for candidate in rig.offers(rig.project_source.generate()):
 		if candidate.intention_id.value == &"fix":
 			offer = candidate
 	_expect(offer != null, "shelved work is still offered")
@@ -307,7 +262,7 @@ func _it_is_the_same_after_a_load() -> void:
 	_expect(is_equal_approx(restored.interest, project.interest) and restored.lifecycle == project.lifecycle
 		and restored.idle_seconds == project.idle_seconds and restored.met == project.met and restored.parts_set == project.parts_set,
 		"same curve, same loss, after a load: %s/%s against %s/%s" % [restored.interest, restored.lifecycle, project.interest, project.lifecycle])
-	_expect(project.interest < 0.4, "the loss seen after the load still counts: %s" % project.interest)
+	_expect(absf(project.interest - 0.9) < 0.01, "the loss seen after the load still counts: %s" % project.interest)
 	_finished += 1
 
 
@@ -378,9 +333,9 @@ func _go(rig, place: StringName) -> void:
 	rig.owners.wilson_world_state.move_to(DomainId.place(place))
 
 
-func _offers(rig) -> Array:
-	return rig.project_source.generate().map(func(candidate): return "%s %s" % [
-		candidate.intention_id.value, candidate.bindings.get_subject(&"component").id.value])
+func _shelve(rig, project) -> void:
+	rig.owners.projects.set_lifecycle(project.id, PAUSED)
+	project.interest = 0.2
 
 
 func _build(rig, slots: Array) -> void:

@@ -61,7 +61,7 @@ func _learn(rig) -> void:
 ## The strongest pull a need gives to making something.
 func _wanted(rig) -> float:
 	var result := 0.0
-	for candidate in rig.source.generate():
+	for candidate in rig.offers(rig.source.generate()):
 		if candidate.intention_id.value != &"haft":
 			continue
 		for reason in candidate.reasons:

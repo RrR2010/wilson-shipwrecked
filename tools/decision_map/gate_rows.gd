@@ -3,10 +3,10 @@ extends SceneTree
 # Rows 2 to 5 and 7 of the first slice's gate (2026-12-28-interaction-and-mind-spec.md §4.3),
 # as exact chances over the states of the scene's map.
 #
-#   godot --headless --path . --script tools/decision_map/gate_rows.gd -- --config=res://path.json [--live] [--seed=N]
+#   godot --headless --path . --script tools/decision_map/gate_rows.gd -- --config=res://path.json [--seed=N]
 #
 # --seed draws another 30 states than those the gate is judged on.
-# The config says which kind of thing he is angry at (`gate_thing`). --live reads today's options instead of the planned ones. Exit 1 when a row is missed.
+# The config says which kind of thing he is angry at (`gate_thing`). Exit 1 when a row is missed.
 # Row 7 is the share of his choices of work that are steps of a dream, while it waits and, as the
 # control, with nothing to make it wait. It is read twice: for one who has just arrived, to whom
 # taking up a log is an act too new for most of these states with or without the rule, so its
@@ -27,7 +27,6 @@ const HANDLED: Array = [{"id": "arrived"}, {"id": "experienced", "experienced": 
 
 
 func _init() -> void:
-	var planned := not OS.get_cmdline_user_args().has("--live")
 	var met := true
 	var states := 0
 	var path := ""
@@ -37,42 +36,41 @@ func _init() -> void:
 		if argument.begins_with("--seed="):
 			states = int(argument.trim_prefix("--seed="))
 	if not FileAccess.file_exists(path):
-		print("USAGE: -- --config=res://path.json [--live] [--seed=N]")
+		print("USAGE: -- --config=res://path.json [--seed=N]")
 		quit(2)
 		return
-	if planned:
-		var shares: Array = []
-		for without in [false, true]:
-			var config := _config(path, "roof_hangs", true, states, false)
-			config["without_goal"] = without
+	var shares: Array = []
+	for without in [false, true]:
+		var config := _config(path, "roof_hangs", states, false)
+		config["without_goal"] = without
+		var found := _points(config)
+		if not found.failure.is_empty():
+			print("ERROR %s" % found.failure)
+			quit(3)
+			return
+		shares.append(_share_of(found.points, config["goal_step"]))
+	var risen: bool = shares[0] >= RISES * shares[1] and shares[0] > 0.0
+	met = risen
+	print("row 5: %.1f%% with the goal, %.1f%% without (asked %d times or more) %s" % [100.0 * shares[0], 100.0 * shares[1], int(RISES), "met" if risen else "MISSED"])
+	for history in HANDLED:
+		shares = []
+		for unruled in [false, true]:
+			var config := _config(path, "driftwood", states, false)
+			config["histories"] = [history]
+			config["dream"] = "raft"
+			config["dream_unruled"] = unruled
 			var found := _points(config)
 			if not found.failure.is_empty():
 				print("ERROR %s" % found.failure)
 				quit(3)
 				return
-			shares.append(_share_of(found.points, config["goal_step"]))
-		var risen: bool = shares[0] >= RISES * shares[1] and shares[0] > 0.0
-		met = risen
-		print("row 5: %.1f%% with the goal, %.1f%% without (asked %d times or more) %s" % [100.0 * shares[0], 100.0 * shares[1], int(RISES), "met" if risen else "MISSED"])
-		for history in HANDLED:
-			shares = []
-			for unruled in [false, true]:
-				var config := _config(path, "driftwood", true, states, false)
-				config["histories"] = [history]
-				config["dream"] = "raft"
-				config["dream_unruled"] = unruled
-				var found := _points(config)
-				if not found.failure.is_empty():
-					print("ERROR %s" % found.failure)
-					quit(3)
-					return
-				shares.append(_dream_share(found.points, config["dream_step"]))
-			var waits: bool = shares[0] == 0.0 and shares[1] > DREAMS
-			met = met and (waits or history["id"] == "arrived" and shares[0] == 0.0)
-			print("row 7, %s: %.1f%% of work is the dream's while it waits (asked none), %.1f%% without the rule (asked over %d%%) %s" % [
-					history["id"], 100.0 * shares[0], 100.0 * shares[1], int(100 * DREAMS), "met" if waits else "MISSED"])
+			shares.append(_dream_share(found.points, config["dream_step"]))
+		var waits: bool = shares[0] == 0.0 and shares[1] > DREAMS
+		met = met and (waits or history["id"] == "arrived" and shares[0] == 0.0)
+		print("row 7, %s: %.1f%% of work is the dream's while it waits (asked none), %.1f%% without the rule (asked over %d%%) %s" % [
+				history["id"], 100.0 * shares[0], 100.0 * shares[1], int(100 * DREAMS), "met" if waits else "MISSED"])
 	for row in [[2, "hungry", 0.65, 1.0], [3, "other_food", 0.25, 0.50], [4, "hurt", 0.60, 1.0]]:
-		var config := _config(path, row[1], planned, states, row[0] == 4)
+		var config := _config(path, row[1], states, row[0] == 4)
 		if row[0] != 4:
 			config["axes"].filter(func(axis): return axis["id"] == String(NEED))[0]["values"] = HUNGRY
 		var found := _points(config)
@@ -88,10 +86,9 @@ func _init() -> void:
 	quit(0 if met else 1)
 
 
-func _config(path: String, variant: String, planned: bool, states: int, angry: bool) -> Dictionary:
+func _config(path: String, variant: String, states: int, angry: bool) -> Dictionary:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	config["variant"] = variant
-	config["planned"] = planned
 	if states > 0:
 		config["random"]["seed"] = states
 	if not angry:

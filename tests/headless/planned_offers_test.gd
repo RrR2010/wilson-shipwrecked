@@ -1,8 +1,8 @@
 extends "res://tests/headless/support/emotion_case.gd"
 
-## The backward planner asked beside what he really decides: nothing he does changes,
-## one act is worth what it is today, further acts come in, and a blow answers a wrong
-## done by a thing, never by an animal.
+## What he is offered, thought of backwards from what he wants: further acts come in, a
+## blow answers a wrong done by a thing, never by an animal, and what is new pulls less
+## while something has hold of him.
 
 const SCENE := "res://content/scenarios/coconut_scene.json"
 const PlannedOffers = preload("res://src/domain/cognition/planned_offers.gd")
@@ -12,29 +12,12 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 
 func _run() -> void:
 	var pack: Dictionary = ContentPackLoader.read(SCENE)
-	_nothing_he_does_changes(pack)
 	_a_step_to_food(pack)
 	_a_blow_answers_a_thing(pack)
 	_what_is_new_pulls_less()
 	_he_supposes_what_a_shut_fruit_hides(pack)
 	_words_are_wasted_on_a_thing(pack)
 	_completed = true
-
-
-func _nothing_he_does_changes(pack: Dictionary) -> void:
-	for variant in ["hungry", "hurt"]:
-		var changed = ScenarioLayoutLoader.varied(pack, variant)
-		var alone = _rig_from(changed)
-		var watched = _rig_from(changed)
-		if alone == null or watched == null:
-			return
-		var shadow = watched.composition.decide_in_shadow()
-		for index in range(150):
-			alone.step()
-			watched.step()
-		_expect_equal(watched.save_text(), alone.save_text(), "%s: he lives the same with the shadow on" % variant)
-		_expect(shadow.asked > 0 and shadow.choices.size() <= shadow.KEPT, "%s: each choice is noted" % variant)
-		_expect(shadow.choices.all(func(choice): return choice.has_all(["decision", "regime", "live", "shadow"])), "with both answers")
 
 
 func _a_step_to_food(pack: Dictionary) -> void:
@@ -67,11 +50,11 @@ func _a_blow_answers_a_thing(pack: Dictionary) -> void:
 		var blow = _act(planned, act, "coconut_1")
 		_expect(blow != null and _reason(blow, Rules.Term.EMOTION, &"planner") != null, "%s answers his anger" % act)
 		_expect(blow == null or blow.rung == Rules.Rung.ROUTINE, "%s takes no reach" % act)
-	_expect(_reason(_act(offers, &"strike", "coconut_1"), Rules.Term.EMOTION) == null, "the live blow does not")
+	_expect(_reason(_act(offers, &"strike", "coconut_1"), Rules.Term.EMOTION) == null, "it is no reason of the offer itself")
 	_expect(_reason(_act(planned, &"kick", "coconut_1"), Rules.Term.EMOTION, &"emotion") == null, "one anger counts once")
 	_expect(_reason(_act(planned, &"shake", "palm_1"), Rules.Term.EMOTION) == null, "another thing is not blamed")
 	var content = rig.content
-	_expect(not content.get_action_definition_by_name(&"strike").responses.has(&"confront"), "the live answers are as before")
+	_expect(not content.get_action_definition_by_name(&"strike").responses.has(&"confront"), "strike is not for confronting alone")
 	# The same wrong done by an animal.
 	var gull: Dictionary = pack.duplicate(true)
 	gull.scenario.placements.append({"id": "gull_1", "type": "gull", "place": "grove", "point": [-6, 9]})
@@ -105,7 +88,7 @@ func _he_supposes_what_a_shut_fruit_hides(pack: Dictionary) -> void:
 	var before: Array = rig.owners.experience.hunches().map(func(line): return [line.action, line.effect])
 	var offers: Array = rig.source.generate()
 	var planned := _planned(rig, offers)
-	_expect(_reason(_act(offers, &"strike", "coconut_1"), Rules.Term.BODILY_NEED) == null, "the live game is as before")
+	_expect(_reason(_act(offers, &"strike", "coconut_1"), Rules.Term.BODILY_NEED) == null, "the offer itself says nothing of it")
 	var blow = _reason(_act(planned, &"strike", "coconut_1"), Rules.Term.BODILY_NEED, &"planner")
 	_expect(blow != null and blow.detail.acts == ["strike", "eat"], "hungry, he would try to open it")
 	_expect(_reason(_act(planned, &"tap", "coconut_1"), Rules.Term.BODILY_NEED) == null, "tapping opens nothing")

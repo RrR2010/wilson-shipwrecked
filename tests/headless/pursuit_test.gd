@@ -142,9 +142,6 @@ func _he_lives_with_it(pack: Dictionary) -> void:
 	var rig = _rig_from(ScenarioLayoutLoader.varied(pack, "hungry"), 1)
 	if rig == null:
 		return
-	rig.composition.decide_in_shadow().leads = true
-	rig.composition.show_needs()
-	rig.composition.hold_pursuit()
 	for index in range(340):
 		rig.step()
 		var held = rig.owners.current_intention.pursuit()
@@ -152,14 +149,6 @@ func _he_lives_with_it(pack: Dictionary) -> void:
 			saw[held.source] = true
 			_expect(held.left() > 0.0 and held.failures < Pursuit.MAX_FAILURES, "never past its end")
 	_expect(saw.has(Motive.NEED) and saw.has(Motive.GOAL), "he pursues food and the hut: %s" % [saw])
-	rig = _rig_from(pack)
-	if rig == null:
-		return
-	rig.composition.decide_in_shadow()
-	rig.composition.hold_pursuit()
-	for index in range(100):
-		rig.step()
-	_expect_equal(rig.owners.current_intention.pursuit(), null, "today's choices pursue nothing")
 
 
 func _scene(pack: Dictionary, drives: Dictionary):

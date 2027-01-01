@@ -18,7 +18,9 @@ static func of(record: Dictionary) -> Array:
 	# Where it takes him; a place he has not been to stays unknown.
 	if record.has("place"):
 		row.append({"place": "where", "family": "place", "key": record["place"]["id"], "known": record["place"]["known"]})
-	if not target.is_empty():
+	if record.has("work"):
+		row.append({"place": "target", "family": "work", "key": record["work"], "over": record.get("over", false)})
+	elif not target.is_empty():
 		_add_thing(row, "target", target)
 	elif record.has("need") and row.is_empty():
 		_add(row, "target", "need", record["need"])

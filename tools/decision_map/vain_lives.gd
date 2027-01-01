@@ -61,12 +61,6 @@ func _init() -> void:
 			print("ERROR %s" % error)
 			quit(3)
 			return
-		rig.composition.decide_in_shadow().leads = true
-		rig.composition.pull_over_time()
-		rig.composition.show_needs()
-		rig.composition.end_anger_for_a_reason()
-		rig.composition.hold_pursuit()
-		rig.composition.dream()
 		var tries := {}
 		var after := 0
 		var shelved := -1

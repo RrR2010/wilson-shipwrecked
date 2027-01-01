@@ -172,25 +172,13 @@ func _start(pack: Dictionary, variant: String = ""):
 	_expect(failure.is_empty(), "the run starts: %s" % failure)
 	if not failure.is_empty():
 		return null
-	_all_of_it(rig)
 	return rig
 
 
 func _loaded(rig):
 	var copy = rig.restored_copy()
 	_expect(copy != null, "it loads")
-	if copy != null:
-		_all_of_it(copy)
 	return copy
-
-
-func _all_of_it(rig) -> void:
-	rig.composition.decide_in_shadow().leads = true
-	rig.composition.pull_over_time()
-	rig.composition.show_needs()
-	rig.composition.end_anger_for_a_reason()
-	rig.composition.hold_pursuit()
-	rig.composition.dream()
 
 
 func _choice(rig) -> String:

@@ -25,7 +25,7 @@ func _fear_stays_on_its_subject() -> void:
 	_expect(_term(afraid["eat mushroom_1"], DecisionRules.Term.DANGER) > 0.0, "the feared thing looks dangerous")
 	for act in calm:
 		if not act.ends_with("mushroom_1"):
-			_expect_equal(_worth_terms(afraid[act]), _worth_terms(calm[act]), "fear leaves %s alone" % act)
+			_expect_equal(_worth_terms(afraid[act], true), _worth_terms(calm[act], true), "fear leaves %s alone, but for what is new" % act)
 	_expect(_term(afraid["back_away mushroom_1"], DecisionRules.Term.EMOTION) > 0.0, "he may back away from it")
 	_expect_equal(_term(afraid["back_away mushroom_1"], DecisionRules.Term.DANGER), 0.0, "backing away is not dangerous")
 	_expect_equal(_term(afraid["back_away spring_1"], DecisionRules.Term.EMOTION), 0.0, "not from the spring")
@@ -48,13 +48,16 @@ func _an_outburst_needs_an_extreme_state_and_competes() -> void:
 	_expect_equal(kick.rung, DecisionRules.Rung.ROUTINE, "an outburst needs no reach")
 	_expect_equal(_term(offered["kick stone_1"], DecisionRules.Term.EMOTION), 0.0, "only the thing that frustrates him")
 	var mind = DecisionMind.derive({&"thirst": rig.owners.drives.urgency(&"thirst")}, 0.85, 0.0, [])
-	var record = DecisionCore.new().what_now(rig.source.generate(), mind, rig.owners.run_random)
+	var record = DecisionCore.new().what_now(rig.offers(rig.source.generate()), mind, rig.owners.run_random)
 	var kicked = record.entry(kick.stable_key())
 	var drink = record.entry(offered["drink spring_1"].stable_key())
 	_expect(drink.exclusion == &"" and drink.worth > kicked.worth, "urgent thirst outweighs the outburst: %s %s" % [drink.worth, kicked.worth])
-	_choose(rig, "kick coconut_1")
-	_finish(rig)
-	_expect_equal(_term(_acts(rig)["kick coconut_1"], DecisionRules.Term.EMOTION), 0.0, "vented once, not again")
+	# Three kicks in vain are enough; it may give way sooner.
+	for index in range(3):
+		if _term(_acts(rig)["kick coconut_1"], DecisionRules.Term.EMOTION) > 0.0:
+			_choose(rig, "kick coconut_1")
+			_finish(rig)
+	_expect_equal(_term(_acts(rig)["kick coconut_1"], DecisionRules.Term.EMOTION), 0.0, "vented, not again")
 	_expect(rig.emotions.strongest() > 0.0, "he is still angry until it fades")
 
 
@@ -72,5 +75,5 @@ func _joy_repeats_and_widens_reach() -> void:
 	_expect(rig.emotions.reach_shift(rig.content) > 0.0 and rig.emotions.reach_shift(rig.content) <= 0.15, "joy widens reach a little")
 
 
-func _worth_terms(candidate) -> Array:
-	return candidate.reasons.map(func(reason): return "%d %s %.6f" % [reason.term, reason.key, reason.value])
+func _worth_terms(candidate, but_new := false) -> Array:
+	return candidate.reasons.filter(func(reason): return not but_new or reason.term != DecisionRules.Term.CURIOSITY).map(func(reason): return "%d %s %.6f" % [reason.term, reason.key, reason.value])

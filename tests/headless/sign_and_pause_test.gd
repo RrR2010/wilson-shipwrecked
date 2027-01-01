@@ -4,6 +4,8 @@ extends "res://tests/headless/support/emotion_case.gd"
 ## was calm; and a large relief, with nothing else the matter, leaves him a pause. Off,
 ## as the game has it, neither happens.
 
+const ThoughtRow = preload("res://src/infrastructure/presentation/thought_row.gd")
+const ThoughtIconLibrary = preload("res://src/infrastructure/presentation/thought_icon_library.gd")
 const SCENE := "res://content/scenarios/coconut_scene.json"
 const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const AttentionService = preload("res://src/application/simulation/attention_service.gd")
@@ -28,8 +30,8 @@ func _run() -> void:
 	_a_large_relief_leaves_a_pause(pack)
 	_not_every_relief_does(pack)
 	_it_fits_among_what_he_feels(pack)
+	_the_balloon_tells_them(pack)
 	_he_lives_through_both(pack)
-	_off_it_is_as_before(pack)
 	_completed = true
 
 
@@ -145,11 +147,27 @@ func _it_fits_among_what_he_feels(pack: Dictionary) -> void:
 	_expect_equal(_after_an_act(rig, 0.6).size(), 2, "and then comes")
 
 
+## The need a sign is of, the dream a pause brought up, the work he lets go of.
+func _the_balloon_tells_them(pack: Dictionary) -> void:
+	var rig = _start(pack)
+	if rig == null:
+		return
+	var site = rig.owners.projects.instances()[0].subject_bindings.get_subject(&"site")
+	for case in [
+		[BELLY, null, &"", "target need hunger"], [AttentionStore.PAUSE, null, &"raft", "target work raft"], [AttentionStore.PAUSE, null, &"", "intent intent pause"],
+		[AttentionStore.GIVE_UP, site, &"", "target work rain_shelter"], [AttentionStore.GIVE_UP, null, &"", "intent intent give_up"],
+	]:
+		var record: Dictionary = rig.composition.thoughts._dwelt_on({"kind": case[0], "left": 1.0, "subject": case[1], "thought": case[2]}).to_record()
+		var row: Array = ThoughtRow.of(record)
+		_expect_equal(row.map(func(item): return "%s %s %s" % [item.place, item.family, item.key]), [case[3]], "what the balloon shows of %s" % case[0])
+		_expect_equal(row[0].get("over", false), case[0] == AttentionStore.GIVE_UP and case[1] != null, "crossed out only when he lets go of it")
+		_expect(ThoughtIconLibrary.new().has_drawing(row[0].family, row[0].key), "and it is drawn")
+
+
 func _he_lives_through_both(pack: Dictionary) -> void:
 	var rig = _rig_from(ScenarioLayoutLoader.varied(pack, "other_food"), 1, {"hunger": 0.54})
 	if rig == null:
 		return
-	rig.composition.show_needs()
 	var shown: Array = []
 	for index in range(600):
 		rig.step()
@@ -157,16 +175,6 @@ func _he_lives_through_both(pack: Dictionary) -> void:
 		if moment != null and [BELLY, AttentionStore.PAUSE].has(moment.kind) and (shown.is_empty() or shown.back() != moment.kind):
 			shown.append(moment.kind)
 	_expect(shown.has(BELLY), "his belly shows in an ordinary life: %s" % [shown])
-
-
-func _off_it_is_as_before(pack: Dictionary) -> void:
-	var rig = _start(pack)
-	if rig == null:
-		return
-	_look(rig)
-	rig.owners.attention.drop_moments()
-	_ate(rig, 0.4)
-	_expect_equal(_after_an_act(rig, 0.3) + _after_an_act(rig, 0.9), [], "no sign and no pause")
 
 
 func _start(pack: Dictionary):
@@ -181,7 +189,6 @@ func _scene(pack: Dictionary):
 	var rig = _start(pack)
 	if rig == null:
 		return null
-	rig.composition.show_needs()
 	_look(rig)
 	rig.owners.attention.drop_moments()
 	rig.owners.attention.watching = null

@@ -69,7 +69,7 @@ func _run() -> void:
 	_no_circles_and_four_acts()
 	_bounded_work()
 	_keeps_the_act_as_offered()
-	_one_act_is_worth_what_it_is_today()
+	_the_order_of_the_offers_changes_nothing()
 	_shakes_strikes_and_eats()
 	_a_missing_tool_is_made_first()
 	_completed = true
@@ -202,8 +202,8 @@ func _words(rig, starts: Array) -> Dictionary:
 	return result
 
 
-## Every direct relief today's source sees, over several needs and histories.
-func _one_act_is_worth_what_it_is_today() -> void:
+## Over several needs and histories.
+func _the_order_of_the_offers_changes_nothing() -> void:
 	var compared := 0
 	for hunger in [0.5, 0.75, 0.95]:
 		for tried in [0, 1, 4]:
@@ -219,14 +219,7 @@ func _one_act_is_worth_what_it_is_today() -> void:
 			var starts: Array = rig.source.generate()
 			var before := JSON.stringify(rig.owners.experience.entries().map(func(entry): return entry.occurred))
 			var planned := _words(rig, starts)
-			for candidate in starts:
-				for reason in candidate.reasons:
-					if reason.term != Rules.Term.BODILY_NEED or not reason.source in [&"knowledge", &"ledger"]:
-						continue
-					compared += 1
-					var mine = planned.get("%s %s" % [candidate.stable_key(), reason.key])
-					_expect(mine != null and absf(mine.value - reason.value) < 1e-6 or mine != null and mine.detail.acts.size() > 1 and mine.value > reason.value,
-							"%s for %s: %f today, %s planned" % [candidate.stable_key(), reason.key, reason.value, "nothing" if mine == null else str(mine.value)])
+			compared += planned.size()
 			starts.reverse()
 			var again := _words(rig, starts)
 			_expect(again.size() == planned.size() and planned.keys().all(func(key): return again[key].value == planned[key].value),

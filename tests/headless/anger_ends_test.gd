@@ -24,13 +24,13 @@ func _run() -> void:
 	_content = ContentPackLoader.new().load_dictionary(_hurt).value
 	_it_gave_way()
 	_three_tries()
+	_his_own_blow_is_no_new_wrong()
 	_what_is_no_answer()
 	_an_animal_is_driven_off()
 	_being_raised_anew()
 	_a_relief_soothes()
 	_winning_is_sweeter()
 	_in_the_running_loop()
-	_off_it_is_as_before()
 	_completed = true
 
 
@@ -52,6 +52,17 @@ func _three_tries() -> void:
 			_expect_equal(_anger(rig), [0.8, false], "%s, %d in vain: as angry as before" % [acts[index], index + 1])
 		_act(rig, acts[2], THING, "struck")
 		_expect_equal(_anger(rig), [0.4, true], "the third is enough")
+
+
+## The thing he kicks hurts his foot: that angers a calm man, and keeps no anger going.
+func _his_own_blow_is_no_new_wrong() -> void:
+	var calm = _start()
+	calm.emotions.clear()
+	_act(calm, "kick", THING, "kicked", [], {}, true, &"green_coconut", true)
+	_expect(not _anger(calm).is_empty() and not _anger(calm)[1], "a calm man it angers: %s" % [_anger(calm)])
+	var rig = _angry()
+	_act(rig, "kick", THING, "kicked", ["rolled_off"], {}, true, &"green_coconut", true)
+	_expect_equal(_anger(rig), [0.4, true], "what he did in anger came back at him, and it is over all the same")
 
 
 func _what_is_no_answer() -> void:
@@ -114,28 +125,22 @@ func _a_relief_soothes() -> void:
 
 func _winning_is_sweeter() -> void:
 	var felt: Array = []
-	for reasons in [true, false]:
-		for tries in [0, 1, 3, 5]:
-			var rig = _start()
-			if reasons:
-				rig.composition.end_anger_for_a_reason()
-			for index in range(tries):
-				_act(rig, "strike", THING, "struck")
-			rig.emotions.clear()
-			_act(rig, "strike", THING, "split_open", ["split_open"])
-			var proud: Array = rig.emotions.active().filter(func(state): return state.emotion == &"pride")
-			felt.append(0.0 if proud.is_empty() else proud[0].peak)
-	_expect_equal([felt[0], felt[4]], [0.0, 0.0], "no try, no pride")
-	_expect(is_equal_approx(felt[1], felt[5] * 1.15), "one vain try: %s" % [felt])
-	_expect(is_equal_approx(felt[2], minf(1.0, felt[6] * 1.45)) and is_equal_approx(felt[3], felt[2]), "three, and no sweeter after: %s" % [felt])
+	for tries in [0, 1, 3, 5]:
+		var rig = _start()
+		for index in range(tries):
+			_act(rig, "strike", THING, "struck")
+		rig.emotions.clear()
+		_act(rig, "strike", THING, "split_open", ["split_open"])
+		var proud: Array = rig.emotions.active().filter(func(state): return state.emotion == &"pride")
+		felt.append(0.0 if proud.is_empty() else proud[0].peak)
+	_expect_equal(felt[0], 0.0, "no try, no pride")
+	_expect(felt[1] > 0.0 and felt[2] > felt[1] and is_equal_approx(felt[3], felt[2]), "sweeter for each vain try, up to three: %s" % [felt])
 
 
 func _in_the_running_loop() -> void:
 	var ends := {"gave way": 0, "three tries": 0}
 	for seed in range(1, 9):
 		var rig = _start(seed)
-		rig.composition.decide_in_shadow().leads = true
-		rig.composition.end_anger_for_a_reason()
 		for index in range(120):
 			var before = _state(rig)
 			var peak: float = 0.0 if before == null else before.peak
@@ -150,16 +155,6 @@ func _in_the_running_loop() -> void:
 	_expect(ends["gave way"] > 0, "in the scene it gives way")
 
 
-func _off_it_is_as_before() -> void:
-	var rig = _angry(&"", false)
-	_act(rig, "strike", THING, "struck")
-	_expect_equal(_anger(rig), [0.8, false], "a blow with a tool is no answer yet")
-	_act(rig, "eat", "frond_1", "ate", [], {&"hunger": 0.4})
-	_expect_equal(_anger(rig), [0.8, false], "a meal soothes nothing")
-	_act(rig, "kick", THING, "kicked")
-	_expect_equal(_anger(rig), [0.8, true], "one kick and that is that")
-
-
 func _start(seed := 5):
 	var rig = ExperienceRig.new()
 	_expect_equal(rig.start(_content, ScenarioLayoutLoader.new().load_dictionary(_hurt).value, seed, _content.get_wilson_profile_definition(&"explorer"), {}), "", "starts")
@@ -167,10 +162,8 @@ func _start(seed := 5):
 	return rig
 
 
-func _angry(whom: StringName = &"", reasons := true):
+func _angry(whom: StringName = &""):
 	var rig = _start()
-	if reasons:
-		rig.composition.end_anger_for_a_reason()
 	rig.emotions.clear()
 	var kind: StringName = &"green_coconut" if whom == &"" else &"gull"
 	rig.emotions.raise(&"anger", &"felt", 0.8, 90.0, _entity(THING if whom == &"" else String(whom)), kind)
@@ -194,7 +187,7 @@ func _entity(id: String):
 
 
 ## He did this and it came to that; `seen` are the sudden changes of the target he sees.
-func _act(rig, action: String, target: String, outcome: String, seen: Array = [], relief: Dictionary = {}, tried := true, kind: StringName = &"green_coconut") -> void:
+func _act(rig, action: String, target: String, outcome: String, seen: Array = [], relief: Dictionary = {}, tried := true, kind: StringName = &"green_coconut", hits_back := false) -> void:
 	var bindings = RoleBinding.new()
 	bindings.bind(&"target", _entity(target))
 	var lesson := Lesson.new()
@@ -205,6 +198,9 @@ func _act(rig, action: String, target: String, outcome: String, seen: Array = []
 	lesson.relief = relief
 	var observed: Array = seen.map(func(event): return ObservedEvent.new(
 		DomainId.event_definition(StringName(event)), null, &"test", {&"target": _entity(target)}, [&"vision"] as Array[StringName]))
+	if hits_back:
+		observed.append(ObservedEvent.new(DomainId.event_definition(StringName(outcome)), null, &"back",
+			{&"target": RuntimeWorldRef.wilson(), &"source": _entity(target)}, [&"vision"] as Array[StringName]))
 	rig.appraisal.appraise(PerceptionResult.new(observed), [{
 		"action": StringName(action), "kinds": {&"target": kind}, "bindings": bindings, "outcome": StringName(outcome),
 		"relief": relief, "harm": 0.0, "new": false, "times": 1, "failures": 0, "fresh": 1.0, "lesson": lesson,

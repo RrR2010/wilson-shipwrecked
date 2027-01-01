@@ -302,12 +302,9 @@ func _state_of(point: Point) -> Dictionary:
 	return state
 
 
-## The offers as today's source gives them, or as the backward planner thinks of them
-## when the map is asked for that (`planned`); `without_goal` takes away what the work
+## The offers as the backward planner thinks of them, like in the game; `without_goal` takes away what the work
 ## under way is worth and leaves all else.
 func _as_planned(offers: Array, mind, content, source, projects) -> Array:
-	if not config.get("planned", false):
-		return offers
 	var wanted: Dictionary = projects.wanted()
 	if config.get("without_goal", false):
 		wanted.goals = []

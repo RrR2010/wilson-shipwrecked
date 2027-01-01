@@ -177,6 +177,7 @@ func surroundings() -> Dictionary:
 		"possible": func(action): return _resolution_of(action.id) != null and action.bodiless_causes.is_empty(),
 		"daylight": &"" if environment == null else environment.daylight_phase,
 		"seconds": _seconds_of,
+		"tiredness": Planner.tiredness(_drives, _body),
 	}
 
 
@@ -757,9 +758,8 @@ func _candidate(action, bindings, steps: Array, believed):
 
 	var reasons: Array = []
 	_add_need_reasons(reasons, action.id.value, known)
-	# Beside a direct relief of the same need only the stronger counts.
-	for motive in _consequence.motives(action.id.value, kinds, cues, bindings, believed, known.gives):
-		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"consequence", motive.need, motive.detail)
+	# What an act does for his body, now or later, the planner thinks out from the need.
+	reasons = reasons.filter(func(reason): return reason.term != Rules.Term.BODILY_NEED)
 	for motive in _tool_motives(action):
 		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"tool", motive.need, motive.detail)
 	# What hangs there tempts him for as long as he thinks this brings it down.
@@ -767,8 +767,6 @@ func _candidate(action, bindings, steps: Array, believed):
 	for role in bindings.role_names():
 		if _hanging.has(bindings.get_subject(role).key()):
 			tempting = _ledger.chance(action.id.value, kinds, ExperienceLedger.BRINGS_DOWN, cues)
-			for motive in _consequence.bringing_down_motives(action.id.value, kinds, tempting, cues, _hanging[bindings.get_subject(role).key()]):
-				_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"bringing_down", motive.need, motive.detail)
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
 	if tempting > unknown:
 		_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, tempting), &"curiosity", &"hanging", {"chance": tempting})
@@ -801,9 +799,11 @@ func _candidate(action, bindings, steps: Array, believed):
 	if _emotions != null:
 		for called in Responses.called_for(_emotions, _content, action, bindings, kinds):
 			var state = called[0]
-			_add(reasons, Rules.Term.EMOTION, Rules.emotion_value(state.intensity(), 1.0), &"emotion", StringName(state.key()), {
-				"emotion": state.emotion, "response": called[1], "intensity": state.intensity(),
-			})
+			# Confronting someone or something is the planner's too.
+			if called[1] != EmotionDefinition.CONFRONT or state.subject == null:
+				_add(reasons, Rules.Term.EMOTION, Rules.emotion_value(state.intensity(), 1.0), &"emotion", StringName(state.key()), {
+					"emotion": state.emotion, "response": called[1], "intensity": state.intensity(),
+				})
 			# Acting on an emotion takes no reach; doing it again keeps its own rung.
 			if called[1] != EmotionDefinition.REPEAT:
 				rung = Rules.Rung.ROUTINE
@@ -831,7 +831,7 @@ func _candidate(action, bindings, steps: Array, believed):
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
 	)
 	candidate.steps = steps
-	candidate.goals = _goals(reasons, rung, metres)
+	candidate.goals = [] as Array[StringName] if odd else _goals(rung, metres)
 	candidate.odd = odd
 	if memo != null:
 		_built[key] = candidate
@@ -874,14 +874,12 @@ func _made_for_rest(believed):
 	return best
 
 
-## The needs this act goes on relieving: a familiar way, with nothing far to walk to.
-func _goals(reasons: Array, rung: int, metres: float) -> Array[StringName]:
+## The needs this act may go on relieving, a familiar way with nothing far to walk to. The
+## planner keeps those it does relieve (PlannedOffers).
+func _goals(rung: int, metres: float) -> Array[StringName]:
 	var result: Array[StringName] = []
-	if rung > Rules.Rung.FAMILIAR or (_content.attention != null and metres > _content.attention.nearby_metres):
-		return result
-	for reason in reasons:
-		if reason.term == Rules.Term.BODILY_NEED and not result.has(reason.key):
-			result.append(reason.key)
+	if rung <= Rules.Rung.FAMILIAR and (_content.attention == null or metres <= _content.attention.nearby_metres):
+		result.assign(_drives.need_ids())
 	return result
 
 

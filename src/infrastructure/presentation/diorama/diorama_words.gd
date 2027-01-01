@@ -33,7 +33,7 @@ func has(family: String, id: String) -> bool:
 func reason(record: Dictionary) -> String:
 	for id in ["%s:%s" % [record.term, record.key], "%s:*" % record.term]:
 		if _data["reasons"].has(id):
-			return _data["reasons"][id].replace("{need}", _named("needs", record.key)).replace("{emotion}", _named("emotions", String(record.key).get_slice("|", 0)))
+			return _data["reasons"][id].replace("{need}", _named("needs", record.key)).replace("{emotion}", _named("emotions", String(record.key).get_slice("|", 0))).replace("{work}", _named("works", record.key))
 	return of("reasons", record.term)
 
 

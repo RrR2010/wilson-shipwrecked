@@ -117,7 +117,7 @@ func _he_makes_the_hatchet_and_fells_a_palm_with_it() -> void:
 		return
 	_calm(rig)
 	rig.owners.drives.set_value(&"stimulation", 0.9)
-	var hafting := _of(rig.source.generate(), &"haft")
+	var hafting := _of(rig.offers(rig.source.generate()), &"haft")
 	_expect(not hafting.is_empty(), "hafting is offered")
 	if hafting.is_empty():
 		return
@@ -138,7 +138,7 @@ func _he_makes_the_hatchet_and_fells_a_palm_with_it() -> void:
 		if part.kind == RuntimeWorldRef.Kind.ENTITY and rig.runtime.world_query.find_relations(DomainId.relation_type(&"attached_to"), part).size() > 0:
 			_expect(rig.believed().is_bound(part), "he sees that %s is part of it now" % part.key())
 	rig.owners.drives.set_value(&"stimulation", 0.9)
-	var felling: Array = _of(rig.source.generate(), &"chop").filter(
+	var felling: Array = _of(rig.offers(rig.source.generate()), &"chop").filter(
 		func(candidate): return candidate.bindings.get_subject(&"tool").equals(hatchet))
 	_expect(not felling.is_empty(), "he may chop with it")
 	if felling.is_empty():

@@ -3,9 +3,8 @@ extends SceneTree
 # Lives in a content pack from ordinary starting knowledge: does he find out by
 # himself that a rough act gives something to eat or drink?
 #
-#   godot --headless --path . --script tools/decision_map/hunch_lives.gd -- --pack=res://content/first_island.json --from=1 --to=4 [--steps=3000] [--live]
+#   godot --headless --path . --script tools/decision_map/hunch_lives.gd -- --pack=res://content/first_island.json --from=1 --to=4 [--steps=3000]
 #
-# He lives by the planned choices, which the game never does yet; --live by today's.
 
 const Probe = preload("res://tools/step_cost/step_cost_probe.gd")
 const ContentPackLoader = preload("res://src/infrastructure/content_loading/content_pack_loader.gd")
@@ -19,7 +18,6 @@ const EVERY := 20
 
 func _init() -> void:
 	var options := {"from": 1, "to": 1, "steps": 3000}
-	var live := false
 	var path := ""
 	for argument in OS.get_cmdline_user_args():
 		var parts: PackedStringArray = argument.trim_prefix("--").split("=")
@@ -27,9 +25,8 @@ func _init() -> void:
 			options[parts[0]] = int(parts[1])
 		if argument.begins_with("--pack="):
 			path = argument.trim_prefix("--pack=")
-		live = live or argument == "--live"
 	if not FileAccess.file_exists(path):
-		print("USAGE: -- --pack=res://path.json --from=N --to=N [--steps=N] [--live]")
+		print("USAGE: -- --pack=res://path.json --from=N --to=N [--steps=N]")
 		quit(2)
 		return
 	for run_seed in range(options.from, options.to + 1):
@@ -43,8 +40,6 @@ func _init() -> void:
 			print("ERROR %s" % error)
 			quit(3)
 			return
-		if not live:
-			rig.composition.decide_in_shadow().leads = true
 		var rough: Array = content.value.action_definitions().filter(func(action): return action.forces).map(func(action): return action.id.value)
 		var learned := -1
 		for index in range(options.steps):

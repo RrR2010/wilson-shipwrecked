@@ -1,10 +1,10 @@
 class_name PlannedOffers
 extends RefCounted
 
-## The offers of one decision with their reasons of need, confrontation and the work
+## The offers of one decision with what they do for his needs, his anger and the work
 ## under way (`goals`, `fills` and `site` of the view, see GoalMotives) thought of
-## backwards from what he wants, as new candidates: the ones given are not touched. Every
-## other reason, the steps and the goals stay. An odd act serves no plan. What is new pulls
+## backwards from what he wants, as new candidates: the ones given are not touched. The
+## reasons they come with and the steps stay. An odd act serves no plan. What is new pulls
 ## him less while a need or a strong emotion has hold of him; a need leaves him curious
 ## about what may serve it, an emotion about nothing. While his body urges him, work and
 ## what is new count only on what relieves it.
@@ -20,11 +20,6 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 
-## Sources of ExperienceCandidateSource whose reasons of need the planner gives instead.
-const REPLACED: Array[StringName] = [&"knowledge", &"ledger", &"consequence", &"bringing_down"]
-
-## Source of the pull of a work in SiteProjectCandidateSource.
-const WORK: StringName = &"project"
 ## Reasons of what is new, beside all of Term.CURIOSITY.
 const NOVEL: Array[StringName] = [&"novelty", &"explore"]
 ## Sources that only look for what may ease a need.
@@ -42,25 +37,30 @@ static func of(candidates: Array, ledger, drives, emotions, content, view: Dicti
 	for found in planner.plan(MotiveProjection.project(drives, emotions, content, view.get("goals", [])) + view.get("asides", []), candidates):
 		planned[found.stable_key()] = found.reasons
 	view["blocked"] = planner.blocked
-	var with_body := {}
-	for state in emotions.active():
-		with_body[StringName(state.key())] = state.subject != null
 	var held := gripped(drives, emotions, content)
+	var urgent := _urgent(drives, content)
+	# Nothing he knows or could look for eases what urges him: then what is new is all he has.
+	var helpless: bool = not urgent.is_empty() and not candidates.any(func(candidate):
+		return _eases((candidate.reasons + planned.get(candidate.stable_key(), [])).filter(_is_more_than_a_guess), urgent))
+	if helpless:
+		held[0] = 0.0
 	var aside := Rules.novelty_left(held[0], held[1])
 	var serving := Rules.novelty_left(0.0, held[1])
 	var result: Array = candidates.map(func(candidate):
 		var reasons: Array = planned.get(candidate.stable_key(), [])
-		var install := _installs(candidate, content)
-		var shut: bool = install and _about(candidate, view.get("shut", []))
-		var of_goal: bool = shut or install and view.get("site") != null and _about(candidate, [view.site])
-		return _thought_over(candidate, reasons, with_body, serving if _serves(reasons, drives) else aside, install and not shut, of_goal))
-	return _urged(result, drives, content, view)
+		var shut: bool = _installs(candidate, content) and _about(candidate, view.get("shut", []))
+		return _thought_over(candidate, reasons, serving if _serves(reasons, drives) else aside, shut,
+				_strain(candidate, reasons, content, view.get("tiredness", 0.0))))
+	return _urged(result, urgent, helpless, content, view)
 
 
-static func _urged(offers: Array, drives, content, view: Dictionary) -> Array:
+static func _urgent(drives, content) -> Array:
 	var boredom: Array = content.need_set().boredom_ids()
-	var urgent: Array = drives.need_ids().filter(func(need_id):
+	return drives.need_ids().filter(func(need_id):
 		return not boredom.has(need_id) and drives.value(need_id) >= DriveState.URGENT_ENTER)
+
+
+static func _urged(offers: Array, urgent: Array, helpless: bool, content, view: Dictionary) -> Array:
 	if urgent.is_empty():
 		return offers
 	var answers: StringName = view.get("answers", &"")
@@ -73,12 +73,21 @@ static func _urged(offers: Array, drives, content, view: Dictionary) -> Array:
 			if reason.term == Rules.Term.GOAL:
 				return by_work and reason.source == &"planner" \
 						and view.seconds.call(offer, reason.detail.acts.slice(1)) * view.slots_left <= WORK_SECONDS
-			return not _of_what_is_new(reason))
+			return helpless or not _of_what_is_new(reason))
 		return offer if kept.size() == offer.reasons.size() else _with(offer, kept))
 
 
 static func _relieves(offer, needs: Array, but_from: Array = []) -> bool:
-	return offer.reasons.any(func(reason):
+	return _eases(offer.reasons, needs, but_from)
+
+
+## An act he only faintly hopes will do is no way to meet the need; a plan of several is.
+static func _is_more_than_a_guess(reason) -> bool:
+	return reason.source != &"planner" or reason.detail.acts.size() > 1 or reason.detail.chance >= Rules.FAMILIAR_HUNCH
+
+
+static func _eases(reasons: Array, needs: Array, but_from: Array = []) -> bool:
+	return reasons.any(func(reason):
 		return reason.term == Rules.Term.BODILY_NEED and reason.value > 0.0 and needs.has(reason.key) and not but_from.has(reason.source))
 
 
@@ -120,20 +129,30 @@ static func gripped(drives, emotions, content) -> Array:
 	return [need, grip]
 
 
-static func _thought_over(candidate, planned: Array, with_body: Dictionary, novelty: float, install: bool, of_goal: bool):
+## A blow struck in anger costs a tired body more, like going after someone does (that is
+## already in the effort of an act that only confronts).
+static func _strain(candidate, planned: Array, content, tiredness: float) -> float:
+	var action = content.get_action_definition_by_name(candidate.intention_id.value)
+	var hits: bool = action != null and action.confronts != null and not action.at_range and not action.responses.has(EmotionDefinition.CONFRONT)
+	return Rules.EFFORT_TIRED * tiredness if hits and planned.any(func(reason): return reason.term == Rules.Term.EMOTION) else 0.0
+
+
+static func _thought_over(candidate, planned: Array, novelty: float, shut: bool, strain: float):
+	var effort := 0.0
 	var reasons: Array = []
 	for reason in candidate.reasons:
 		if novelty < 1.0 and _of_what_is_new(reason):
 			reasons.append(reason.with_value(reason.value * novelty, reason.detail.merged({"novelty_left": novelty})))
 			continue
-		if of_goal and reason.term == Rules.Term.GOAL and reason.source == WORK:
+		# Nothing of a blocked work tempts him, what its last part is worth included.
+		if shut and reason.term == Rules.Term.BODILY_NEED:
 			continue
-		# What the last part of a work is worth is the work's own reason.
-		if reason.term == Rules.Term.BODILY_NEED and REPLACED.has(reason.source) and not install:
-			continue
-		if reason.term == Rules.Term.EMOTION and reason.detail.get("response", &"") == EmotionDefinition.CONFRONT and with_body.get(reason.key, false):
-			continue
+		if reason.term == Rules.Term.EFFORT:
+			effort += reason.value
 		reasons.append(_for_one_need(reason) if reason.term == Rules.Term.BODILY_NEED and reason.source == &"tool" else reason)
+	strain = minf(strain, Rules.TERM_MAX[Rules.Term.EFFORT] - effort)
+	if strain > 0.0:
+		reasons.append(WorthReason.new(Rules.Term.EFFORT, strain, &"effort", &"strain"))
 	var result = _with(candidate, reasons + planned)
 	# Acting on an emotion takes no reach.
 	if planned.any(func(reason): return reason.term == Rules.Term.EMOTION):
@@ -143,7 +162,8 @@ static func _thought_over(candidate, planned: Array, with_body: Dictionary, nove
 
 static func _with(candidate, reasons: Array):
 	var result = WorthCandidate.new(candidate.intention_id, candidate.bindings, candidate.rung, reasons)
-	result.goals = candidate.goals.duplicate()
+	result.goals = candidate.goals.filter(func(need_id):
+		return reasons.any(func(reason): return reason.term == Rules.Term.BODILY_NEED and reason.key == need_id))
 	result.odd = candidate.odd
 	result.steps = candidate.steps
 	result.scope = candidate.scope

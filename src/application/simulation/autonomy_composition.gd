@@ -13,7 +13,7 @@ extends RefCounted
 
 const OrchestratorParts = preload("res://src/application/simulation/orchestrator_parts.gd")
 const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
-const ShadowDecisions = preload("res://src/application/simulation/shadow_decisions.gd")
+const Planning = preload("res://src/application/simulation/planning.gd")
 const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
 const BeliefReconciliationService = preload("res://src/domain/cognition/belief_reconciliation_service.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
@@ -170,54 +170,6 @@ func _set_pace() -> void:
 	motion.speed = content.movement.run if hurried else content.movement.walk
 
 
-## The switch of the shadow run: from now on each choice is also asked of the backward
-## planner and noted in what this returns. What he does stays the same.
-func decide_in_shadow() -> ShadowDecisions:
-	router.shadow = ShadowDecisions.new(source, project_source, DecisionParts.Mind.of(owners), content)
-	return router.shadow
-
-
-## From now on a work left alone calls him, and is given up after two days. Nothing in
-## the game asks for it until a save holds all that goes with it.
-func pull_over_time() -> void:
-	progress.pull_over_time = true
-
-
-## From now on a need shows before it acts, and a large relief leaves him a pause.
-## Nothing in the game asks for it until a save holds what goes with it.
-func show_needs() -> void:
-	if attention != null:
-		attention.shows_needs = true
-
-
-## From now on what he is after holds the acts of its plan together, in choices of the
-## planner (decide_in_shadow, leading). Nothing in the game asks for it until a save
-## holds what he is after.
-func hold_pursuit() -> void:
-	router.holds_pursuit = true
-
-
-## From now on what he sees may leave the seed of a dream, which a pause brings to mind and
-## which waits while a work is under way; a work every way has failed him for is shelved.
-## Nothing in the game asks for it until a save holds what goes with it.
-func dream() -> void:
-	progress.dreams = DreamService.new(owners.project_ideas, owners.projects, owners.beliefs, content, DecisionParts.Hands.new(runtime.world_query))
-	if attention != null:
-		attention.dreams = progress.dreams
-
-
-## From now on anger ends because what he is angry at gave way, he tried often enough or
-## he was eased, not at his first answer. Nothing in the game asks for it until a save
-## holds how often he tried.
-func end_anger_for_a_reason() -> void:
-	var beliefs = owners.beliefs
-	var composed = content.composition
-	var hands = DecisionParts.Hands.new(runtime.world_query)
-	appraisal.answers_a_wrong = func(action, bindings) -> bool:
-		return action.confronts != null and Evaluator.new(BelievedWorld.of(beliefs), hands, &"actor", composed).evaluate(action.confronts, bindings) == Evaluator.Truth.TRUE
-	appraisal.ends_for_a_reason = true
-
-
 ## What a run carries from step to step and no owner holds: the step counter (it
 ## sets the periodic review and names each step), what location perception saw at
 ## its last look, and the motion port's walk. A save keeps it beside the owners
@@ -329,12 +281,20 @@ func _wire(view, impact_rules: Array) -> void:
 		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
 		owners.beliefs, decisions.hands, ideas
 	)
+	progress.dreams = DreamService.new(owners.project_ideas, owners.projects, owners.beliefs, content, decisions.hands)
 	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random, decisions.hands, decisions.cover)
+	router.planning = Planning.new(source, project_source, mind, content)
 	emotions = owners.emotions
 	appraisal = EmotionAppraisalService.new(
 		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects,
 		owners.attention if content.attention != null else null
 	)
+	# Capture the beliefs only: see the drives below.
+	var beliefs = owners.beliefs
+	var composed = content.composition
+	var hands = decisions.hands
+	appraisal.answers_a_wrong = func(action, bindings) -> bool:
+		return action.confronts != null and Evaluator.new(BelievedWorld.of(beliefs), hands, &"actor", composed).evaluate(action.confronts, bindings) == Evaluator.Truth.TRUE
 	if content.feelings != null:
 		appraisal.felt_state = FeltState.new(content, owners.drives, emotions, owners.associations, owners.beliefs, owners.environment, decisions.hands)
 	weakening = BodyWeakeningService.new(mind.body, owners.drives, content.weakening_definitions(), content.knocks)
@@ -354,7 +314,7 @@ func _wire(view, impact_rules: Array) -> void:
 	var tag_claims = PerceivableTagClaimSource.new(runtime.world_query, owners.entities, content)
 	var sight = CoarseSightPerceptionSource.new(runtime.world_query, owners.entities, tag_claims, owners.beliefs)
 	memory = EpisodicMemoryService.new(owners.episodes, emotions, owners.beliefs, content)
-	thoughts = ThoughtService.new(content, owners.beliefs, owners.current_intention, &"actor", owners.attention if content.attention != null else null)
+	thoughts = ThoughtService.new(content, owners.beliefs, owners.current_intention, &"actor", owners.attention if content.attention != null else null, owners.projects)
 	suspicion = SuspicionService.new(
 		owners.suspicions, owners.beliefs, owners.presence, content, owners.run_random, owners.traits.presence_growth
 	)
@@ -430,5 +390,6 @@ func _wire(view, impact_rules: Array) -> void:
 			owners.attention, owners.happenings, content, owners.current_intention, owners.beliefs, owners.drives,
 			owners.traits, executor, emotions, decisions.hands, null if content.composition == null else ThingLikeness.new(content)
 		)
+		attention.dreams = progress.dreams
 		parts.attention = attention
 	orchestrator = parts.build()

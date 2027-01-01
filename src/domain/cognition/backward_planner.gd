@@ -240,6 +240,8 @@ func _reason(motive, found: Plan):
 		"acts": acts, "chance": found.likely(), "share": found.gain, "trust": found.trusted(),
 		"through": found.through.keys().map(func(condition): return String(condition)),
 	}, motive.condition)
+	if motive.emotion != &"":
+		reason.detail["emotion"] = motive.emotion
 	reason.band = motive.band
 	return reason
 

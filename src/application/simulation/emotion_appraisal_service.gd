@@ -89,9 +89,8 @@ var _source: Dictionary = {}
 var felt_state = null
 ## His state as this step found him, before it moved him.
 var _state: Dictionary = {}
-## Whether anger ends for a reason instead of at his first answer, and, called with an
-## act and its bindings, whether content lets that act answer a wrong done by a thing.
-var ends_for_a_reason := false
+## Called with an act and its bindings: whether content lets that act answer a wrong done
+## by a thing. Without it only acts that confront do.
 var answers_a_wrong := Callable()
 ## How much sweeter what he now reached is for the tries before it.
 var _sweeter := 1.0
@@ -122,8 +121,7 @@ func appraise(perception_result, records: Array, elapsed: float, body_effects: A
 	var own: Array = records.filter(func(record): return record["lesson"].origin != Lesson.SUFFERED)
 	var wrongs := {}
 	for record in own:
-		if ends_for_a_reason:
-			wrongs[record["lesson"]] = _confronted(record)
+		wrongs[record["lesson"]] = _confronted(record)
 		_answer(record)
 	var changed: Dictionary = {} if _attention == null else _appraise_changes(perception_result, raised)
 	for record in records:
@@ -145,7 +143,9 @@ func appraise(perception_result, records: Array, elapsed: float, body_effects: A
 			var cause = observed.perceived_bindings.get(SOURCE_ROLE)
 			_raise_on_event(Emotion.HURT, observed.event_type.value, -1, func(_rule): return 1.0, cause, raised,
 				[cause, &"" if cause == null else BelievedWorld.of(_beliefs).kind_of(cause), &"", 0.0])
-			_blame(cause, raised)
+			# His own blow that came back at him is no new wrong, or the anger would never end.
+			if cause == null or not wrongs.values().any(func(keys): return keys.any(func(key): return _is_anger_at(key, cause))):
+				_blame(cause, raised)
 		var actor = observed.perceived_bindings.get(_actor_role)
 		if actor == null or actor.equals(RuntimeWorldRef.wilson()):
 			continue
@@ -200,7 +200,7 @@ func _answer(record: Dictionary) -> void:
 	if action == null:
 		return
 	for called in Responses.called_for(_emotions, _content, action, record["bindings"], record["kinds"]):
-		if not ends_for_a_reason or called[1] != Emotion.CONFRONT:
+		if called[1] != Emotion.CONFRONT:
 			_emotions.mark_answered(called[0])
 
 
@@ -224,14 +224,14 @@ func _confronted(record: Dictionary) -> Array:
 ## He is rid of it when it gave way or he has tried often enough, and a relief of his
 ## body takes half of every such feeling, whoever it is about.
 func _vent(record: Dictionary, wrongs: Array, changed: Dictionary) -> void:
-	var event = _content.get_event_definition(record["lesson"].event_type)
+	var event = null if record["lesson"].event_type == null else _content.get_event_definition(record["lesson"].event_type)
 	for state in _emotions.active():
 		if not wrongs.has(state.key()):
 			continue
 		var gave_way: bool = (event != null and event.sends_off) or (state.subject != null and changed.has(state.subject.key()))
 		if not gave_way:
 			var action = _content.get_action_definition_by_name(record["action"])
-			if not action.responses.has(Emotion.CONFRONT) and not answers_a_wrong.call(action, record["bindings"]):
+			if not action.responses.has(Emotion.CONFRONT) and not (answers_a_wrong.is_valid() and answers_a_wrong.call(action, record["bindings"])):
 				continue
 			if _emotions.count_blow(state) < VAIN_BLOWS:
 				continue
@@ -280,8 +280,7 @@ func _appraise_own(record: Dictionary, raised: Array, changed: Dictionary, body_
 		var what: String = AttentionStore.try_of(action, record["bindings"])
 		if got or not _comes_to_nothing(record["outcome"]):
 			effort = _attention.end_tries(what)
-			if ends_for_a_reason:
-				_sweeter = 1.0 + SWEETER_PER_TRY * mini(effort, SWEETER_TRIES)
+			_sweeter = 1.0 + SWEETER_PER_TRY * mini(effort, SWEETER_TRIES)
 			times = 0
 		elif record["lesson"].tried:
 			times = _attention.count_try(what)
@@ -348,6 +347,10 @@ func _appraise_body(record: Dictionary, body_effects: Array, raised: Array) -> v
 			var is_fear: bool = found[index].emotion == FEAR
 			_feel(found[index].emotion, maxf(found[index].intensity, LEAST_SEEN if index == 0 else 0.0), raised,
 				[null if is_fear and kind != &"" else target, kind if kind != &"" else record["action"], record["action"], hurt if is_fear else 0.0])
+
+
+static func _is_anger_at(key: String, cause) -> bool:
+	return key.begins_with("%s|%s|" % [ANGER, cause.sort_key()])
 
 
 ## A blow angers him at whose fault it is: more the worse off he is.

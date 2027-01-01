@@ -65,7 +65,7 @@ static func of(run, before: Dictionary, committed: Array = [], felt: Array = [])
 		"hurried": composition.hurried,
 		"vitality": owners.wilson_body_state.vitality,
 		"thought": {} if thought == null else _placed(thought.to_record(), current, known),
-		"why": _why(composition.router.last_record, current, before.get("why", {})),
+		"why": _why(composition.router.last_record, current, before.get("why", {}), owners.projects),
 		"known": known,
 		"daylight": &"" if owners.environment == null else owners.environment.daylight_phase,
 		"day": 0 if owners.environment == null or run.content.day == null else run.content.day.number_at(owners.environment.day_elapsed),
@@ -233,7 +233,7 @@ static func _happenings(happenings: Array) -> Dictionary:
 
 ## {act, about: [names of kinds or places], reasons: [{term, key, source, value}],
 ## others: [{act, about}], key}: why he does what he does, as the decision saw it.
-static func _why(record, current, before: Dictionary) -> Dictionary:
+static func _why(record, current, before: Dictionary, projects) -> Dictionary:
 	if record != null and record.winner != null:
 		var entry = record.entry(record.winner.stable_key())
 		if entry != null:
@@ -244,7 +244,7 @@ static func _why(record, current, before: Dictionary) -> Dictionary:
 			why["key"] = record.winner.stable_key()
 			why["idle"] = record.winner.is_idle()
 			why["purpose"] = Purpose.of(entry.reasons)
-			why["reasons"] = _reasons(entry)
+			why["reasons"] = _reasons(entry, projects)
 			why["others"] = ranked.slice(0, OTHERS).map(func(other): return _named(other.candidate))
 			before = why
 	if current == null:
@@ -275,14 +275,27 @@ static func _about(bindings) -> Array:
 	return result
 
 
-## The weightiest reasons, for and against, one per term and key.
-static func _reasons(entry) -> Array:
+## The weightiest reasons, for and against, one per term and key. What the planner says of a
+## part of a work or of whom to confront is told by the work and by the emotion.
+static func _reasons(entry, projects) -> Array:
 	var held := {}
 	for reason in entry.reasons:
-		var name := "%d|%s" % [reason.term, reason.key]
+		var about := String(reason.key)
+		if reason.source == &"planner" and reason.term == Rules.Term.GOAL:
+			about = _work_of(projects, about.get_slice("/", 0))
+		elif reason.source == &"planner" and reason.term == Rules.Term.EMOTION:
+			about = String(reason.detail.emotion)
+		var name := "%d|%s" % [reason.term, about]
 		if not held.has(name):
-			held[name] = {"term": Rules.TERM_NAMES[reason.term], "key": String(reason.key), "source": String(reason.source), "value": 0.0}
+			held[name] = {"term": Rules.TERM_NAMES[reason.term], "key": about, "source": String(reason.source), "value": 0.0}
 		held[name].value += reason.value
 	var result: Array = held.values().filter(func(reason): return absf(reason.value) >= 0.01)
 	result.sort_custom(func(a, b): return a.term < b.term if absf(a.value) == absf(b.value) else absf(a.value) > absf(b.value))
 	return result.slice(0, REASONS)
+
+
+static func _work_of(projects, instance_id: String) -> String:
+	for instance in [] if projects == null else projects.instances():
+		if String(instance.id.value) == instance_id:
+			return String(instance.definition_id.value)
+	return instance_id

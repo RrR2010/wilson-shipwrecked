@@ -57,7 +57,7 @@ func show_thought(record: Dictionary) -> void:
 		var name := "%s|%s|%s|%s" % [item.place, item.family, item.key, sign]
 		var place = held.get(name)
 		if place == null:
-			place = {"name": name, "picture": null, "spot": null, "ring": false, "age": 0.0 if same else TREMBLE_SECONDS}
+			place = {"name": name, "picture": null, "spot": null, "ring": false, "over": item.get("over", false), "age": 0.0 if same else TREMBLE_SECONDS}
 			if sign != "":
 				place.picture = load("%s%s.svg" % [markers["folder"], sign])
 			elif item.family == "object" and not _studio.can_picture(item.key) and _library.has_drawing("category", item.category):
@@ -135,6 +135,9 @@ func _draw() -> void:
 		var box := Rect2(PAD + index * (ICON + GAP) + sin(place.age * 60.0) * 5.0 * shake, PAD, ICON, ICON)
 		if place.picture != null:
 			draw_texture_rect(place.picture, box, false)
+			if place.over:
+				draw_line(box.position + Vector2(8, 8), box.end - Vector2(8, 8), INK, 9.0, true)
+				draw_line(Vector2(box.end.x - 8, box.position.y + 8), Vector2(box.position.x + 8, box.end.y - 8), INK, 9.0, true)
 		elif place.spot != null:
 			draw_circle(box.get_center(), ICON * 0.3, place.spot, true, -1.0, true)
 			draw_circle(box.get_center(), ICON * 0.3, INK, false, 5.0, true)
