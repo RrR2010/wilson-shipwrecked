@@ -38,6 +38,11 @@ var looks_fit = null
 ## What it must be done to for it to answer a wrong, beside `responses`; null for nothing.
 ## Only the backward planner reads it.
 var confronts = null
+## What it is wasted on as an answer to a wrong, like words on a thing; null for nothing.
+## Only the backward planner reads it.
+var wasted_on = null
+## Rough enough to open what is shut. Only the backward planner reads it.
+var forces := false
 ## Its branch in the tree of acts, for whoever lists them.
 var group: StringName = &""
 ## It rightly does nothing to anyone.

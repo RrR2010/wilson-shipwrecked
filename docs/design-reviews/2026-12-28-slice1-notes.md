@@ -16,7 +16,7 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **1. Motives** | `Motive`; `MotiveProjection` for needs and emotions, with the quotas (3.4); `condition` on `WorthReason`, one condition counts once across terms (3.5) | - | `motive_projection_test` |
 | [x] **2. What he expects of an act** | one read interface over the ledger for the planner: which acts he believes give a condition, chance `p`, firmness, leading cue; authored requirements as conditions (3.3, 3.5) | 1 | every believed act for a condition in stable order; nothing hidden from the World (`act_expectations_test`) |
 | [x] **3. Backward planner** | `backward_planner.gd`: OR/AND over conditions, 0.9 a step, insistence, one doubt once, 4 acts, 48 conditions, no cycles; the formula table of 3.5 as test cases (3.5) | 2 | table values; 4.3 row 1 (equal to 1e-6) met; row 15: counts met, the 5 ms only typically (see below) (`backward_planner_test`) |
-| [ ] **4. Shadow run**: built, **gate not met** | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states: all three missed, see "Gate of part 4" |
+| [ ] **4. Shadow run**: built, **gate not met** | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states: still not met after the approved changes, see "Gate of part 4, second round" |
 | [x] **5. Prepared scene** | the scenario of section 4 as a bootstrap definition, with its one-change variants | - | loads and restores; may run beside 2 and 3, and is used by 4 (`prepared_scene_test`) |
 | [ ] **6. Goal motives** | open requirements of the active project as `filled:` motives with insistence 0.5; `pull(t)` as a pure function (3.7); `blocked` derived, not yet saved | 3 | 4.3 row 5 |
 | [ ] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12 |
@@ -143,3 +143,46 @@ In row 2 a search of the beach, also for the need, takes 56.6% more; it is not t
 Four lives of 1,500 steps on the first island (seeds 1 to 4, shadow on): none learned that striking
 gives something to eat, and no blow with a tool (strike) is in what they tried. One slammed a dry coconut open once. The shadow
 differed in 5 of 1,162 decisions, so without the hunch the planner changes almost nothing in ordinary play.
+
+## Gate of part 4, second round: not met
+
+The owner approved three changes. All of them are read by the planner only, so the live game is as before.
+
+- **New things pull less** (`PlannedOffers`, `Rules.novelty_left`): curiosity and novelty keep 1.0 to 0.2 of their
+  pull, by the strongest need (from 0.45 to 0.80 of its value) or the strongest emotion that calls for confronting
+  or avoiding. Need curves are untouched. **A choice made here:** a step of a plan for the need keeps its pull, since a
+  need narrows interest to what serves it; an emotion spares nothing. Damping everything alike gave rows 2 to 4
+  62.0%, 13.3% and 61.4%.
+- **He supposes** (`ActExpectations`): a look may carry `hints` (`shut_husk` in `core_composition.json`: edible,
+  drinkable). On such a thing an act marked `forces` (strike, slam) is given a chance of 0.35, as one try beside
+  his own. Nothing is stored, and only a need that asks makes use of it. Frustration reaches the same blows through `confronts`.
+- **Words on a thing** count half as an answer to anger (`wasted_on` on `shout_at`).
+- **A search counts as a step to food** only when food is his weightiest reason for it. Most of the 56.6% of
+  the first round was a wish to see the beach. The spec's arithmetic now uses the real need curve.
+
+`tools/decision_map/gate_rows.gd` reads the rows. Seed 1 is the gate's own 30 states, the others are a check:
+
+| Discount | States | Row 2 (70 or more) | Row 3 (25 to 50) | Row 4 (60 or more) |
+|---|---|---|---|---|
+| 0.9 (kept) | seed 1 | 69.4% | 21.0% | 61.6% |
+| 0.95 | seed 1 | 72.9% | 24.3% | 62.3% |
+| 0.98 | seed 1 | 74.9% | 26.5% | 62.6% |
+| 0.98 | seeds 2, 3 | 65.4%, 66.4% | 24.7%, 25.0% | 61.4%, 61.5% |
+| 1.0 | seed 1 | 76.1% | 27.9% | 62.9% |
+| 1.0 | seeds 2 to 5 | 66.7 to 68.3% | 26.0 to 26.6% | 61.6 to 62.1% |
+
+- **Row 4 holds** everywhere. **Row 3** holds only with the discount at its limit, where a further act costs nothing.
+- **Row 2 passes only on the states the discount was chosen on**, and misses by 2 to 3 points on four other sets. It is not
+  counted as met.
+- What takes the rest in row 2: work on the hut (about 18%), seeing the beach (about 6%), idling (about 5%).
+- Both tuning rounds of 4.4 are used. The discount stays at 0.9 and part 6 was not begun: the owner decides.
+
+## Does he learn to open a coconut with no prior knowledge?
+
+Six lives of 2,500 steps on the first island, seeds 1 to 6, led by the planner (`tools/decision_map/hunch_lives.gd`,
+a switch the game never sets), discount 0.9: **five of six** found it, at steps 480 to 920 (4 to 8 minutes). In all
+five slamming did it, in two also striking. The sixth slammed four times in vain. In the first round, led by
+today's choices, none of four did in 1,500 steps.
+
+**What changes in play once the planner is live:** hungry or angry, he leaves curiosities aside; hungry or thirsty, he
+beats shut fruit before he knows what is in it; angry at a thing, he hits it more often than he shouts at it.

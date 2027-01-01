@@ -1507,6 +1507,13 @@ func _load_actions(records, registry) -> MutationResult:
 			var confronts_result = _parse_predicate(record["confronts"])
 			if not confronts_result.ok: return confronts_result
 			definition.confronts = confronts_result.value
+		if record.has("wasted_on"):
+			var wasted_result = _parse_predicate(record["wasted_on"])
+			if not wasted_result.ok: return wasted_result
+			definition.wasted_on = wasted_result.value
+		var forces_result = _flag(record, "forces")
+		if not forces_result.ok: return forces_result
+		definition.forces = forces_result.value
 		var daylight = record.get("daylight", {})
 		if not (daylight is Dictionary) or not daylight.values().all(func(factor): return _is_number(factor) and float(factor) >= 0.0 and float(factor) <= 4.0):
 			return _shape_failure("action daylight maps a phase of the day to a factor within [0,4]")

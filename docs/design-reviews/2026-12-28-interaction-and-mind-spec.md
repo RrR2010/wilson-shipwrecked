@@ -267,7 +267,7 @@ A line says what a result goes with. What an act **requires** is its authored re
 A **motive** is what anything that wants something hands to the planner. It is derived at each decision and stored by nobody. The name `want` stays with `AgendaWant`.
 
 ```json
-{"condition": "relieved:hunger", "pressure": 0.46, "band": 1, "insistence": 0.0, "source": "need"}
+{"condition": "relieved:hunger", "pressure": 0.14, "band": 1, "insistence": 0.0, "source": "need"}
 {"condition": "filled:rain_shelter~1/roof", "pressure": 0.41, "band": 2, "insistence": 0.5, "source": "goal"}
 {"condition": "confronted:coconut_2", "pressure": 0.39, "band": 2, "insistence": 0.0, "source": "emotion"}
 ```
@@ -438,7 +438,7 @@ Guards: one costly mishap a day, the same gag shown big twice in 10 minutes at m
 | 15 | Back to the hut | goal pull + `returns_to` | goal pull | pursuit |
 | 16 | The raft waits | only one active work | rule for a second site | the same rule for dreams |
 
-**Beat 8, calculated.** At hunger 0.60: anger is worth 0.39 before its band weight of 0.65, and the meal behind the blow about 0.20. Strike comes to about 0.37 after fetching the stone and kick to 0.22, so strike takes about 80% between the two. Kick also carries some curiosity and boredom left out here, so the target below is lower. The traces of today that value anger near 0.6 start from thirst 0.7.
+**Beat 8, calculated.** At hunger 0.60 the need curve gives a pressure of 0.14 (an earlier version reckoned 0.46). Anger is worth 0.39 before its band weight of 0.89, and the meal behind the blow about 0.08. Strike comes to about 0.34 after fetching the stone and kick to 0.31, so strike takes about 57% between the two. Kick also carries some curiosity and boredom left out here, so the target below is lower. The traces of today that value anger near 0.6 start from thirst 0.7.
 
 ### 4.2 What is built, in order
 
@@ -460,7 +460,7 @@ Rows 1 to 5 and 7 read exact probabilities over 30 prepared states with the deci
 | # | Check | Threshold |
 |---|---|---|
 | 1 | Plans of one act give today's worth | equal to 1e-6 |
-| 2 | Hungry (0.60 to 0.75), laden palm near, no loose food: the first act is a step to food | 70% or more |
+| 2 | Hungry (0.60 to 0.75), laden palm near, no loose food: the first act is a step to food, a search made first of all for food included | 70% or more |
 | 3 | A palm he knows within 15 m, among other food: shaken for hunger | 25% to 50% |
 | 4 | Hurt by a coconut while hungry: a blow that may open it, against the other answers to anger | 60% or more |
 | 5 | A goal raises a small act he would otherwise ignore | 3 times its share or more |

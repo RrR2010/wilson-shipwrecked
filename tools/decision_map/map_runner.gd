@@ -20,6 +20,7 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const SuggestedWorthSource = preload("res://src/domain/player/suggested_worth_source.gd")
 const PlayerRunState = preload("res://src/domain/player/player_run_state.gd")
 const PlayerSuggestion = preload("res://src/domain/player/player_suggestion.gd")
+const Purpose = preload("res://src/domain/cognition/purpose.gd")
 const MapState = preload("res://tools/decision_map/map_state.gd")
 const MapReport = preload("res://tools/decision_map/map_report.gd")
 
@@ -68,7 +69,8 @@ class Point:
 	var profile: StringName
 	## axis id -> value
 	var values: Dictionary
-	## choice label -> {p, offered, open, worth, rung}
+	## choice label -> {p, offered, open, worth, rung}; `purposes` and `needs` split p by
+	## the weightiest reason, and by each bodily need among the reasons.
 	var choices: Dictionary = {}
 	var focus: float
 	var reach: float
@@ -429,13 +431,23 @@ func _keep(point: Point, record, believed, rotations: int, labels: Dictionary) -
 	for entry in record.entries:
 		var label := _label(entry.candidate, believed, labels)
 		if not point.choices.has(label):
-			point.choices[label] = {"p": 0.0, "peak": 0.0, "offered": 0, "worth": -INF, "rung": entry.rung, "excluded": ""}
+			point.choices[label] = {"p": 0.0, "peak": 0.0, "offered": 0, "worth": -INF, "rung": entry.rung, "excluded": "", "purposes": {}, "needs": {}}
 		var choice: Dictionary = point.choices[label]
 		var act := String(entry.candidate.intention_id.value)
 		point.terms[act + "|"] = true
 		for term in entry.terms:
 			point.terms[act + "|" + Rules.TERM_NAMES[term]] = true
-		choice.p += chances[entry.key] / rotations
+		var share: float = chances[entry.key] / rotations
+		var served := {}
+		choice.p += share
+		if share > 0.0:
+			var purpose := Purpose.of(entry.reasons)
+			choice.purposes[purpose] = choice.purposes.get(purpose, 0.0) + share
+			for reason in entry.reasons:
+				if reason.term == Rules.Term.BODILY_NEED and reason.value > 0.0:
+					served[reason.key] = true
+			for need_id in served:
+				choice.needs[need_id] = choice.needs.get(need_id, 0.0) + share
 		window[label] = window.get(label, 0.0) + chances[entry.key]
 		choice.worth = maxf(choice.worth, entry.worth)
 		choice.rung = mini(choice.rung, entry.rung)

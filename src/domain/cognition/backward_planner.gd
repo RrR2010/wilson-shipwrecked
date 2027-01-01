@@ -27,6 +27,9 @@ const MAX_LOOKUPS := 6912
 ## Kinds of thing at hand that one act, lacking something else, is thought of with.
 const MAX_KINDS := 6
 const STEP := 0.9
+## What an answer is worth on what it is wasted on: shouting at a thing relieves him,
+## but less than laying hands on it.
+const WASTED := 0.5
 const TERMS := {
 	Motive.NEED: Rules.Term.BODILY_NEED, Motive.GOAL: Rules.Term.GOAL,
 	Motive.CURIOSITY: Rules.Term.CURIOSITY, Motive.EMOTION: Rules.Term.EMOTION,
@@ -362,6 +365,8 @@ func _confrontations(whom: String) -> Array:
 		way.key = offer.stable_key()
 		way.start = index
 		way.chance = 1.0
+		if definition.wasted_on != null and _view.evaluator.evaluate(definition.wasted_on, offer.bindings) == Evaluator.Truth.TRUE:
+			way.gain = WASTED
 		way.firm = 1.0
 		way.cue = "act:%s" % way.action
 		result.append(way)

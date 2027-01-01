@@ -29,6 +29,9 @@ const OUTING_DAMPING := 0.9
 const HARM_DAMPING := 0.4
 ## The fact of a danger reason that is about being out, not about the act's harm.
 const OUTING_DANGER: StringName = &"exposure"
+## How much a mind wholly taken up by a need or a strong emotion loses of the pull of
+## what is new (GUARDS_AND_CALIBRATION.md §11). Read by the backward planner only.
+const NOVELTY_PRESS := 0.8
 
 enum Rung { ROUTINE, FAMILIAR, SIMILAR, NEW, WHIM }
 const RUNG_NAMES: Array[String] = ["routine", "familiar", "similar", "new", "whim"]
@@ -87,6 +90,14 @@ static func pressure(urgency: float) -> float:
 ## Bounded: nothing is ever muted entirely.
 static func band_weight(below: float) -> float:
 	return 1.0 - BAND_PRESS * _unit(below)
+
+
+## What is left of the pull of what is new, by what has hold of him: a need (its value)
+## from where it starts to ask to where it is urgent, or a strong emotion (its
+## intensity). Apart from the need's pressure, which weighs the acts that relieve it.
+static func novelty_left(need_value: float, intensity: float) -> float:
+	var asked := (_unit(need_value) - DriveState.PRESSING_EXIT) / (DriveState.URGENT_ENTER - DriveState.PRESSING_EXIT)
+	return 1.0 - NOVELTY_PRESS * maxf(clampf(asked, 0.0, 1.0), _unit(intensity))
 
 
 ## Share of the deficit above `calm`, where the need stops asking, that an expected

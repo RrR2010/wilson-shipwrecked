@@ -1,6 +1,7 @@
 {
 	"pack": "res://content/scenarios/coconut_scene.json",
 	"variant": "hurt",
+	"gate_thing": "green_coconut",
 	"planned": true,
 	"profiles_path": "res://content/wilson_profiles.json",
 	"profiles": ["explorer", "cautious", "stubborn"],

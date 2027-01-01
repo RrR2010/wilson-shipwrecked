@@ -118,7 +118,10 @@ func resolve(all_candidates: Array, current = null) -> DecisionSelectionResult:
 	var other: Array = shadow.offers(all_candidates)
 	var result := _decide(all_candidates, current, _random)
 	var record = last_record
-	shadow.note(decision, result, _decide(other, current, own_draws))
+	var planned := _decide(other, current, own_draws)
+	shadow.note(decision, result, planned)
+	if shadow.leads:
+		return planned
 	last_record = record
 	return result
 

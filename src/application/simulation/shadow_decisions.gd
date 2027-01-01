@@ -2,7 +2,8 @@ class_name ShadowDecisions
 extends RefCounted
 
 ## What he would have chosen with the backward planner, beside what he chose. Read by
-## tools and tests only: it changes no choice, is not saved, and keeps the last ones.
+## tools and tests only: it changes no choice unless it `leads`, is not saved, and keeps
+## the last ones.
 
 const PlannedOffers = preload("res://src/domain/cognition/planned_offers.gd")
 
@@ -10,6 +11,8 @@ const KEPT := 256
 
 ## [{decision, regime, live, shadow, shadow_regime}]; "" where nothing new is taken up.
 var choices: Array = []
+## A tool's switch to measure a life led by these choices. The game never sets it.
+var leads := false
 var asked := 0
 var differed := 0
 var _source

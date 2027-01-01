@@ -102,3 +102,5 @@ print(per_point.groupby(points["profile"], observed=True).mean().T)
 ```
 
 For a table that does not fit in memory, pass `chunksize=` to `read_csv`.
+
+`gate_rows.gd` reads rows 2 to 4 of the first slice's gate from `coconut_scene_map.json`; `hunch_lives.gd` counts in how many lives he learns by himself to open what is shut. Usage is in each file.

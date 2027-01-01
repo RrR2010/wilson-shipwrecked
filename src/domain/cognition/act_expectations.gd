@@ -6,7 +6,10 @@ extends RefCounted
 ## requires, as conditions to be made true first. What an act gives is his own
 ## experience; what it requires is authored. The one is never read for the other, and
 ## nothing here reads the World. Changes nothing: make one for each decision.
+## A thing that looks shut over something good lets him suppose that a rough act may
+## give it. That is no knowledge: his own tries settle it, and nothing is stored.
 
+const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RequirementPredicate = preload("res://src/domain/actions/requirement_predicate.gd")
 const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const HunchTable = preload("res://src/domain/cognition/hunch_table.gd")
@@ -15,6 +18,9 @@ const Motive = preload("res://src/domain/cognition/motive.gd")
 
 ## A thing that shows this is there for him. It is the ledger's own word.
 const GIVEN := "given"
+const TARGET: StringName = &"target"
+## The chance he supposes, counted as one try beside his own.
+const SUPPOSED := 0.35
 ## Share of what is unsure that one fair test settles, as memory v2 has it.
 const FIRMING := 0.30
 
@@ -99,7 +105,23 @@ func expect(action: StringName, condition: StringName, kinds: Dictionary = {}, c
 		result.size = hoped if own == null else own.expected_drop(need_id, hoped)
 	if line != null:
 		result.leading_cue = _leading(line, cues, result.leading_cue)
+	if _hinted(action, effect, kinds):
+		var came: int = 0 if own == null else int(own.occurred.get(effect, 0))
+		var supposed := (SUPPOSED + came) / (1.0 + tests)
+		if supposed > result.chance:
+			result.chance = supposed
+			result.leading_cue = "hint:%s" % kinds[TARGET]
 	return result
+
+
+## Whether what he sees of the kind is a sign that forcing it may give this.
+func _hinted(action: StringName, effect: String, kinds: Dictionary) -> bool:
+	if not effect.begins_with(ExperienceLedger.GIVES) or kinds.get(TARGET, &"") == &"":
+		return false
+	var definition = _content.get_action_definition_by_name(action)
+	var kind = _content.get_entity_definition(DomainId.entity_type(kinds[TARGET]))
+	return definition != null and definition.forces and kind != null and kind.composition != null \
+			and kind.composition.hints.has(StringName(effect.trim_prefix(ExperienceLedger.GIVES)))
 
 
 ## All that the act requires, each to be true. `evaluator` holds his beliefs.
@@ -158,6 +180,10 @@ func _index() -> Dictionary:
 		var effects: Dictionary = tried.get(action, {}).duplicate()
 		for line in _ledger.hunches_of(action):
 			effects[line.effect] = true
+		if definition.forces and _content.composition != null:
+			for look in _content.composition.looks():
+				for name in look.hints:
+					effects[ExperienceLedger.GIVES + String(name)] = true
 		for effect in effects:
 			result.get_or_add(effect, []).append(action)
 	return result
