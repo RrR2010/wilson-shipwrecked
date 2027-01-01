@@ -14,6 +14,11 @@ const FACE_EASE := 7.0
 ## Seconds either side of a contact over which the arm is led to the thing.
 const REACH_SECONDS := 0.35
 const HEAD_EYES := 1.45
+## A blink: how long it takes, and the least and most seconds from one to the next.
+const BLINK_SECONDS := 0.18
+const BLINK_GAP := Vector2(2.0, 5.5)
+## The lid shapes a blink takes over, so that they do not add up past a shut eye.
+const LIDS := ["eye_wide", "eye_half", "eye_smile", "lid_angry", "lid_sad"]
 
 ## Where what he holds goes: the right hand, then the left.
 var hands: Array[Node3D] = [Node3D.new(), Node3D.new()]
@@ -52,6 +57,8 @@ var _tail: Dictionary = {}
 ## Per hand: the basis that makes a held thing stand upright when he stands still.
 var _grips: Array = []
 var _event_seconds := -1.0
+var _blink_at := BLINK_GAP.x
+var _blinks := 0
 
 
 ## Null when the model or the file is missing.
@@ -238,7 +245,12 @@ func _reach(now: Dictionary) -> void:
 
 func _show_face(now: Dictionary, delta: float) -> void:
 	var moment: String = now.key.get_slice(":", 1) if now.key.begins_with("moment:") else ""
-	var wanted: Dictionary = cues.face(_standing, moment).duplicate()
+	var clip: String = parts[0][0] if parts.size() == 1 else ""
+	var wanted: Dictionary = cues.face(_standing, moment, now.get("entry", {}), clip).duplicate()
+	if now.key == "idle":
+		var passing := cues.flourish(_standing, "happy" if _mood.happy > 0.5 else "neutral", _clock)
+		if not passing.is_empty():
+			wanted = passing.duplicate()
 	if now.has("entry"):
 		var entry: Dictionary = now.entry
 		for shape in Body.FACE_SHAPES:
@@ -249,7 +261,25 @@ func _show_face(now: Dictionary, delta: float) -> void:
 	var eased := 1.0 - exp(-FACE_EASE * delta)
 	for key in Body.FACE_SHAPES + ["brow_lift", "brow_tilt"]:
 		_face[key] = lerpf(_face.get(key, 0.0), wanted.get(key, 0.0), eased)
-	body.show_face(_face)
+	body.show_face(_blinked(_face))
+
+
+## `face` with the eyelids of a blink over it, when one is under way.
+func _blinked(face: Dictionary) -> Dictionary:
+	var into := _clock - _blink_at
+	if into < 0.0:
+		return face
+	if into >= BLINK_SECONDS:
+		_blinks += 1
+		_blink_at = _clock + lerpf(BLINK_GAP.x, BLINK_GAP.y, posmod(hash(_blinks), 1000) / 1000.0)
+		return face
+	var shut := sin(PI * into / BLINK_SECONDS)
+	var result := face.duplicate()
+	for key in LIDS:
+		result[key] = result.get(key, 0.0) * (1.0 - shut)
+	for key in ["blink_l", "blink_r"]:
+		result[key] = maxf(result.get(key, 0.0), shut)
+	return result
 
 
 ## Puts the holders of things where the hands and the head are.
