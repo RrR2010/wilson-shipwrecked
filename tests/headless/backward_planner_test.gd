@@ -105,15 +105,15 @@ func _chain(chances: Array, firm: float) -> Dictionary:
 func _the_table_of_the_specification() -> void:
 	var rows := [
 		[[1.0], [0.55, 0.55, 0.55, 0.55]],
-		[[0.6, 1.0], [0.30, 0.40, 0.35, 0.30]],
-		[[0.8, 0.6, 1.0], [0.21, 0.32, 0.27, 0.21]],
-		[[0.5, 0.8, 0.6, 1.0], [0.10, 0.22, 0.15, 0.10]],
+		[[0.6, 1.0], [0.33, 0.44, 0.385, 0.33]],
+		[[0.8, 0.6, 1.0], [0.264, 0.396, 0.327, 0.264]],
+		[[0.5, 0.8, 0.6, 1.0], [0.132, 0.297, 0.205, 0.132]],
 	]
 	var columns := [[0.0, 0.0], [0.5, 0.0], [0.5, 0.5], [0.5, 1.0]]
 	for row in rows:
 		for index in range(columns.size()):
 			var worth: float = _worths(_chain(row[0], columns[index][1]), [&"act_0"], columns[index][0]).get(&"act_0", 0.0)
-			_expect(absf(worth - row[1][index]) <= 0.0051, "chances %s, column %d: %f for %f" % [row[0], index, worth, row[1][index]])
+			_expect(absf(worth - row[1][index]) <= 0.00051, "chances %s, column %d: %f for %f" % [row[0], index, worth, row[1][index]])
 
 
 func _hope_moves_no_sure_zero() -> void:
@@ -124,10 +124,10 @@ func _hope_moves_no_sure_zero() -> void:
 
 func _one_doubt_counts_once() -> void:
 	var acts := _chain([0.5, 0.6], 1.0)
-	_expect(is_equal_approx(_worths(acts, [&"act_0"])[&"act_0"], RAFT * 0.9 * 0.3), "two doubts multiply")
+	_expect(is_equal_approx(_worths(acts, [&"act_0"])[&"act_0"], RAFT * 0.3), "two doubts multiply")
 	for act in acts:
 		acts[act]["cue"] = "target.hollow"
-	_expect(is_equal_approx(_worths(acts, [&"act_0"])[&"act_0"], RAFT * 0.9 * 0.5), "one doubt is the lower chance")
+	_expect(is_equal_approx(_worths(acts, [&"act_0"])[&"act_0"], RAFT * 0.5), "one doubt is the lower chance")
 
 
 func _every_missing_part_offers_its_act() -> void:
@@ -139,12 +139,12 @@ func _every_missing_part_offers_its_act() -> void:
 	}
 	var found := _worths(acts, [&"knap", &"grind", &"cut"])
 	_expect_equal(found.size(), 3, "either part may come first, by any way")
-	_expect(is_equal_approx(found[&"knap"], RAFT * 0.81 * 0.4) and is_equal_approx(found[&"cut"], found[&"knap"]), "the whole plan is what it is worth")
-	_expect(is_equal_approx(found[&"grind"], RAFT * 0.81 * 0.32), "the worse way with its own chance")
+	_expect(is_equal_approx(found[&"knap"], RAFT * 0.4) and is_equal_approx(found[&"cut"], found[&"knap"]), "the whole plan is what it is worth")
+	_expect(is_equal_approx(found[&"grind"], RAFT * 0.32), "the worse way with its own chance")
 	_expect_equal(_worths(acts, [&"knap"]), {}, "a part with no way to it makes the plan worth nothing")
 	# One act that gives both is done once.
 	acts[&"knap"].gives.append(&"given:handle")
-	_expect(is_equal_approx(_worths(acts, [&"knap"])[&"knap"], RAFT * 0.9 * 0.5), "one act for both parts")
+	_expect(is_equal_approx(_worths(acts, [&"knap"])[&"knap"], RAFT * 0.5), "one act for both parts")
 
 
 func _no_circles_and_four_acts() -> void:

@@ -15,8 +15,8 @@ of the live game: the planner runs beside today's sources and only logs.
 |---|---|---|---|
 | [x] **1. Motives** | `Motive`; `MotiveProjection` for needs and emotions, with the quotas (3.4); `condition` on `WorthReason`, one condition counts once across terms (3.5) | - | `motive_projection_test` |
 | [x] **2. What he expects of an act** | one read interface over the ledger for the planner: which acts he believes give a condition, chance `p`, firmness, leading cue; authored requirements as conditions (3.3, 3.5) | 1 | every believed act for a condition in stable order; nothing hidden from the World (`act_expectations_test`) |
-| [x] **3. Backward planner** | `backward_planner.gd`: OR/AND over conditions, 0.9 a step, insistence, one doubt once, 4 acts, 48 conditions, no cycles; the formula table of 3.5 as test cases (3.5) | 2 | table values; 4.3 row 1 (equal to 1e-6) met; row 15: counts met, the 5 ms only typically (see below) (`backward_planner_test`) |
-| [ ] **4. Shadow run**: built, **gate not met** | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states: still not met after the approved changes, see "Gate of part 4, second round" |
+| [x] **3. Backward planner** | `backward_planner.gd`: OR/AND over conditions, a step factor (1.0), insistence, one doubt once, 4 acts, 48 conditions, no cycles; the formula table of 3.5 as test cases (3.5) | 2 | table values; 4.3 row 1 (equal to 1e-6) met; row 15: counts met, the 5 ms only typically (see below) (`backward_planner_test`) |
+| [x] **4. Shadow run**: gate accepted by the owner | planner composed beside today's source behind one switch, its choices logged; `confront` on `strike` and `slam`, for things only, in the shadow reading (4.1 beat 8) | 3 | 4.3 rows 2 to 4 with the decision map, over 30 prepared states, with row 2 at 65%: see "Gate of part 4, accepted" |
 | [x] **5. Prepared scene** | the scenario of section 4 as a bootstrap definition, with its one-change variants | - | loads and restores; may run beside 2 and 3, and is used by 4 (`prepared_scene_test`) |
 | [ ] **6. Goal motives** | open requirements of the active project as `filled:` motives with insistence 0.5; `pull(t)` as a pure function (3.7); `blocked` derived, not yet saved | 3 | 4.3 row 5 |
 | [ ] **7. Interest curve and giving up** | `pull(t)` replaces today's fade; given up at two days with its moment; taken up again on seeing a part that serves (3.7) | 6 | 4.3 row 12 |
@@ -31,6 +31,8 @@ of the live game: the planner runs beside today's sources and only logs.
 ## Operator answers
 
 - A given-up hut may be taken up again if he sees a part that serves.
+- **Gate of part 4 accepted:** the step factor is 1.0 and row 2 asks for 65%. Rows 3 and 4 stay as they were. Steps of a
+  plan keep the full pull of what is new; only what serves no plan is damped.
 - In anger he never throws stones at animals: `confront` on `strike` and `slam` is for things only.
 
 ## Decisions and findings
@@ -70,7 +72,7 @@ of the live game: the planner runs beside today's sources and only logs.
 - An act is thought of in four ways: as offered; on a thing at hand with a tool missing (one of each
   kind, at most 6); on one of each kind that hangs out of reach; on a thing he only imagines. So food
   at hand does not make a closed fruit worthless. Of an imagined thing only the base cue speaks.
-- The planner discounts by 0.9 a step; `INDIRECT_DISCOUNT` of today's source is 0.8 and was not changed.
+- The planner discounted by 0.9 a step until the owner set it at 1.0; `INDIRECT_DISCOUNT` of today's source is 0.8 and was not changed.
   Plans of one act are equal to today's, longer ones are not.
 - **Found in part 2 and corrected there:** `expect` took an act on nothing (rest) for one on an imagined
   thing and left out his own tries with it.
@@ -164,7 +166,7 @@ The owner approved three changes. All of them are read by the planner only, so t
 
 | Discount | States | Row 2 (70 or more) | Row 3 (25 to 50) | Row 4 (60 or more) |
 |---|---|---|---|---|
-| 0.9 (kept) | seed 1 | 69.4% | 21.0% | 61.6% |
+| 0.9 (then) | seed 1 | 69.4% | 21.0% | 61.6% |
 | 0.95 | seed 1 | 72.9% | 24.3% | 62.3% |
 | 0.98 | seed 1 | 74.9% | 26.5% | 62.6% |
 | 0.98 | seeds 2, 3 | 65.4%, 66.4% | 24.7%, 25.0% | 61.4%, 61.5% |
@@ -175,7 +177,12 @@ The owner approved three changes. All of them are read by the planner only, so t
 - **Row 2 passes only on the states the discount was chosen on**, and misses by 2 to 3 points on four other sets. It is not
   counted as met.
 - What takes the rest in row 2: work on the hut (about 18%), seeing the beach (about 6%), idling (about 5%).
-- Both tuning rounds of 4.4 are used. The discount stays at 0.9 and part 6 was not begun: the owner decides.
+- Both tuning rounds of 4.4 are used.
+
+### Gate of part 4, accepted
+
+The owner set the discount at 1.0 and row 2 at 65%. On the last two rows of the table above all three rows then hold, on
+all five sets of states. Of the three numbers of 4.4 the discount is now at its limit and cannot move again.
 
 ## Does he learn to open a coconut with no prior knowledge?
 

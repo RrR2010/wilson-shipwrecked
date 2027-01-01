@@ -31,7 +31,7 @@ func _init() -> void:
 		print("USAGE: -- --config=res://path.json [--live] [--seed=N]")
 		quit(2)
 		return
-	for row in [[2, "hungry", 0.70, 1.0], [3, "other_food", 0.25, 0.50], [4, "hurt", 0.60, 1.0]]:
+	for row in [[2, "hungry", 0.65, 1.0], [3, "other_food", 0.25, 0.50], [4, "hurt", 0.60, 1.0]]:
 		var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 		config["variant"] = row[1]
 		config["planned"] = planned

@@ -3,7 +3,8 @@ extends RefCounted
 
 ## Works backwards from what he wants to what he could begin now. A condition is an OR
 ## over the acts he believes give it; an act is an AND over what it still requires.
-## One act left is worth exactly today's relief; every act more costs a tenth. Each
+## One act left is worth exactly today's relief; a further act costs only its doubt
+## (the owner set the step at 1.0), and of two plans worth the same the shorter stays. Each
 ## missing part offers its own first act. Changes nothing, and knows only what his
 ## expectations and his view of the surroundings say. Make one for each decision.
 
@@ -26,7 +27,7 @@ const MAX_CONDITIONS := 48
 const MAX_LOOKUPS := 6912
 ## Kinds of thing at hand that one act, lacking something else, is thought of with.
 const MAX_KINDS := 6
-const STEP := 0.9
+const STEP := 1.0
 ## What an answer is worth on what it is wasted on: shouting at a thing relieves him,
 ## but less than laying hands on it.
 const WASTED := 0.5
@@ -649,5 +650,6 @@ static func _best(plans: Dictionary) -> Plan:
 
 
 static func _keep(plans: Dictionary, found: Plan) -> void:
-	if not plans.has(found.start) or found.worth > plans[found.start].worth:
+	var held = plans.get(found.start)
+	if held == null or found.worth > held.worth or found.worth == held.worth and found.acts.size() < held.acts.size():
 		plans[found.start] = found
