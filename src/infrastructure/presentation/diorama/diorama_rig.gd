@@ -8,21 +8,26 @@ extends RefCounted
 ## Seconds a blink and a burst take.
 const BLINK := 0.18
 const BURST := 0.9
+const TEETER := 1.8
 const AXES := {"x": Vector3.RIGHT, "y": Vector3.UP, "z": Vector3.BACK}
 ## Which range of a ball joint limits a turn about an axis.
 const RANGES := {"x": "pitch_deg", "y": "yaw_deg", "z": "roll_deg"}
 
 
-## `joints` is name -> {"node", "rest", "extras"}; `moves` the "idle" of a look.
-static func pose(joints: Dictionary, moves: Array, time: float) -> void:
+## `joints` is name -> {"node", "rest", "extras"}; `moves` the "idle" of a look and
+## `moving` its "moving" moves; `gait` 0..1 fades from the first to the second.
+static func pose(joints: Dictionary, moves: Array, time: float, moving: Array = [], gait: float = 0.0) -> void:
 	var turns := {}
-	for move in moves:
+	for index in moves.size() + moving.size():
+		var move: Dictionary = moves[index] if index < moves.size() else moving[index - moves.size()]
+		# Eyes go on blinking on the way; the rest of the idling fades out.
+		var share: float = gait if index >= moves.size() else (1.0 if move["move"] == "blink" else 1.0 - gait)
 		for name in move["nodes"]:
 			if not joints.has(name):
 				continue
 			var extras: Dictionary = joints[name].extras
 			var axis: String = move.get("axis", extras.get("axis", "x"))
-			var degrees := _within(extras, axis, angle(move, extras, time))
+			var degrees := _within(extras, axis, angle(move, extras, time) * share)
 			var held: Basis = turns.get(name, joints[name].rest)
 			turns[name] = held * Basis(AXES[axis], deg_to_rad(degrees))
 	for name in turns:
@@ -34,6 +39,15 @@ static func angle(move: Dictionary, extras: Dictionary, time: float) -> float:
 	var every: float = move["every"]
 	var into := fposmod(time, every)
 	match move["move"]:
+		"wave":
+			# To and fro about "base"; "phase" is a share of the beat, for legs that take turns.
+			return float(move.get("base", 0.0)) + float(move["deg"]) * sin((time / every + float(move.get("phase", 0.0))) * TAU)
+		"dips":
+			# Two quick pecks, then nothing until the next turn.
+			return float(move["deg"]) * (absf(sin(into / BURST * TAU)) if into < BURST else 0.0)
+		"teeter":
+			# Loses its balance and finds it again, dying out.
+			return float(move["deg"]) * sin(into * TAU * 1.6) * maxf(0.0, 1.0 - into / TEETER)
 		"blink":
 			return float(extras.get("closed_deg", 0.0)) * (sin(into / BLINK * PI) if into < BLINK else 0.0)
 		"burst":
