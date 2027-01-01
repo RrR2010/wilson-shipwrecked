@@ -478,6 +478,9 @@ func advance(step):
 			_project_contribution.review_blocked(decision_result.agenda.blocked_works)
 		if intention_commit != null and intention_commit.ok and not rise.is_empty():
 			_attention.rises(rise)
+		elif _attention != null and intention_commit != null and intention_commit.ok and "last_record" in _decision_router \
+				and _attention.shows_first(_decision_router.last_record):
+			pass
 		elif _selected_intention_executor != null and intention_commit != null and intention_commit.ok:
 			intention_execution = _selected_intention_executor.apply(_activity_query.current_intention())
 		trace.record_result(&"intention_execution", intention_execution)

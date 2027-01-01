@@ -20,6 +20,8 @@ var harm: float = 0.0
 var answered := false
 ## How often he has confronted it in vain.
 var blows := 0
+## Whether it has had its moment, or gave way to the reaction to something weightier.
+var shown := false
 
 
 func intensity() -> float:

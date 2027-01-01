@@ -93,6 +93,7 @@
 		"look_at_sky": "look_up",
 		"admire": "look_far"
 	},
+	"faces_water": ["look_at_sea"],
 	"moments": {
 		"watch": "look_far",
 		"look": "look_down",

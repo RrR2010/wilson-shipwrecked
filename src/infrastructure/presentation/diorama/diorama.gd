@@ -279,6 +279,16 @@ func _stand(state: Dictionary) -> void:
 		_heard = state
 
 
+## The way from here to the nearest water's edge.
+func _to_water(at: Vector2) -> Vector2:
+	var nearest := Vector2.INF
+	for index in plan.outline.size():
+		var edge := Geometry2D.get_closest_point_to_segment(at, plan.outline[index], plan.outline[(index + 1) % plan.outline.size()])
+		if edge.distance_squared_to(at) < nearest.distance_squared_to(at):
+			nearest = edge
+	return nearest - at
+
+
 ## The words for {"thing" or "place": id} of the view.
 func _name(about: Dictionary) -> String:
 	if about.has("place"):
@@ -308,6 +318,8 @@ func _draw_between(share: float, delta: float) -> void:
 		var target = things.point_of(busy.target)
 		if target != null and target.distance_to(at) > 0.05:
 			heading = target - at
+		elif look.data.get("faces_water", []).has(busy.get("act", "")):
+			heading = _to_water(at)
 		var seat = things.seat_of(busy.target) if pose == &"sit" else null
 		if seat != null:
 			stands = seat - Vector3(0, _seat_height, 0)

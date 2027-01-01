@@ -26,8 +26,6 @@ const NOVEL: Array[StringName] = [&"novelty", &"explore"]
 const LOOKING: Array[StringName] = [&"explore", &"search"]
 ## A work that answers an urgent need still counts when it may stand within this time.
 const WORK_SECONDS := 120.0
-## What a strong emotion calls for when it takes him up; one that makes him look closer does not.
-const GRIPPING: Array[StringName] = [EmotionDefinition.CONFRONT, EmotionDefinition.AVOID]
 
 
 ## Leaves in `view` as `blocked` the goals every way he knows has failed him for.
@@ -49,7 +47,7 @@ static func of(candidates: Array, ledger, drives, emotions, content, view: Dicti
 	var result: Array = candidates.map(func(candidate):
 		var reasons: Array = planned.get(candidate.stable_key(), [])
 		var shut: bool = _installs(candidate, content) and _about(candidate, view.get("shut", []))
-		return _thought_over(candidate, reasons, serving if _serves(reasons, drives) else aside, shut,
+		return _thought_over(candidate, reasons, serving if _serves(reasons, drives) else aside, serving, shut,
 				_strain(candidate, reasons, content, view.get("tiredness", 0.0))))
 	return _urged(result, urgent, helpless, content, view)
 
@@ -124,7 +122,7 @@ static func gripped(drives, emotions, content) -> Array:
 	var grip := 0.0
 	for state in emotions.active():
 		var definition = content.get_emotion_definition(state.emotion)
-		if definition != null and GRIPPING.any(func(response): return definition.calls_for(response, state.intensity())):
+		if definition != null and definition.grips(state.intensity()):
 			grip = maxf(grip, state.intensity())
 	return [need, grip]
 
@@ -137,12 +135,16 @@ static func _strain(candidate, planned: Array, content, tiredness: float) -> flo
 	return Rules.EFFORT_TIRED * tiredness if hits and planned.any(func(reason): return reason.term == Rules.Term.EMOTION) else 0.0
 
 
-static func _thought_over(candidate, planned: Array, novelty: float, shut: bool, strain: float):
+static func _thought_over(candidate, planned: Array, novelty: float, looking: float, shut: bool, strain: float):
 	var effort := 0.0
 	var reasons: Array = []
 	for reason in candidate.reasons:
 		if novelty < 1.0 and _of_what_is_new(reason):
 			reasons.append(reason.with_value(reason.value * novelty, reason.detail.merged({"novelty_left": novelty})))
+			continue
+		# A strong emotion leaves little wish to look closer at what startled him.
+		if looking < 1.0 and reason.term == Rules.Term.EMOTION and reason.detail.get("response") == EmotionDefinition.EXAMINE:
+			reasons.append(reason.with_value(reason.value * looking, reason.detail.merged({"novelty_left": looking})))
 			continue
 		# Nothing of a blocked work tempts him, what its last part is worth included.
 		if shut and reason.term == Rules.Term.BODILY_NEED:

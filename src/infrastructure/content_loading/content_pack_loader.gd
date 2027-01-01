@@ -61,7 +61,7 @@ const SiteProjectDefinition = preload("res://src/domain/projects/site_project_de
 
 ## Suspects nothing can be aimed at.
 const BODILESS_CAUSES: Array[StringName] = [SuspicionStore.UNSEEN_PRESENCE, SuspicionStore.NATURE]
-const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift"]
+const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift", "mild"]
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
 const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots", "keeps_host", "install", "functions"]
@@ -331,6 +331,9 @@ func _load_places(records, registry) -> MutationResult:
 		var place = PlaceDefinition.new(
 			DomainId.place(StringName(record["id"])), ScenarioLayoutLoader.point_of(record["point"]), neighbours.value
 		)
+		var overlooks = _string_name_array(record.get("overlooks", []), "place overlooks")
+		if not overlooks.ok: return overlooks
+		place.overlooks.assign(overlooks.value)
 		var shelters = record.get("shelters", {})
 		if not (shelters is Dictionary):
 			return _shape_failure("place shelters must map what it keeps off to a share")
@@ -1226,9 +1229,17 @@ func _load_emotions(records, registry) -> MutationResult:
 		if suspected != null and EmotionDefinition.EVENT_APPRAISALS.any(func(name):
 				return appraisals.has(name) and suspected["intensity"] >= appraisals[name]["intensity"]):
 			return _shape_failure("%s must be weaker than what is seen" % EmotionDefinition.SUSPECTED)
-		var result = registry.register_emotion_definition(EmotionDefinition.new(
+		var definition = EmotionDefinition.new(
 			StringName(record["id"]), float(record["fade_seconds"]), appraisals, responses, float(shift), limits
-		))
+		)
+		if record.has("mild"):
+			var mild = record["mild"]
+			if not (mild is Dictionary) or mild.size() != 2 or not _positive(mild.get("below")) or not (mild.get("shows") is String) \
+					or not records.any(func(other): return other is Dictionary and other.get("id") == mild["shows"]):
+				return _shape_failure("emotion %s is mild below a strength and then shows as another emotion" % record["id"])
+			definition.mild_below = float(mild["below"])
+			definition.mild_shows = StringName(mild["shows"])
+		var result = registry.register_emotion_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_emotions_loaded")
 
@@ -1483,6 +1494,13 @@ func _load_actions(records, registry) -> MutationResult:
 		var causes_result = _bodiless_causes(record, roles_result.value, expressive_result.value, responses, at_range_result.value)
 		if not causes_result.ok: return causes_result
 		var causes: Array[StringName] = causes_result.value
+		var reads_from = record.get("reads_from", 0.0)
+		if not _is_number(reads_from) or float(reads_from) < 0.0 or (record.has("reads_from") and not at_range_result.value):
+			return _shape_failure("action reads_from is the metres from which an at_range act is done")
+		var overlooks = record.get("overlooks", "")
+		if not (overlooks is String): return _shape_failure("action overlooks names what a place overlooks")
+		var empty_handed_result = _flag(record, "empty_handed")
+		if not empty_handed_result.ok: return empty_handed_result
 		var aside_result = _flag(record, "aside")
 		if not aside_result.ok: return aside_result
 		var leisure_result = _flag(record, "leisure")
@@ -1493,6 +1511,9 @@ func _load_actions(records, registry) -> MutationResult:
 		)
 		definition.aside = aside_result.value
 		definition.leisure = leisure_result.value
+		definition.reads_from = float(reads_from)
+		definition.overlooks = StringName(overlooks)
+		definition.empty_handed = empty_handed_result.value
 		var asleep_result = _flag(record, "asleep")
 		if not asleep_result.ok: return asleep_result
 		definition.asleep = asleep_result.value

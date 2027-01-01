@@ -622,6 +622,7 @@ static func _capture_emotions(emotion_store, codec) -> Dictionary:
 		"harm": state.harm,
 		"answered": state.answered,
 		"blows": state.blows,
+		"shown": state.shown,
 	})}
 
 
@@ -640,6 +641,7 @@ static func _decode_emotions(snapshot: Dictionary, definition, codec, context: D
 		state.harm = float(record["harm"])
 		state.answered = bool(record["answered"])
 		state.blows = int(record["blows"])
+		state.shown = bool(record["shown"])
 		definition.emotion_seeds.append(state)
 
 

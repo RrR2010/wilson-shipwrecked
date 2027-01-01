@@ -37,6 +37,7 @@ const AttentionStore = preload("res://src/domain/cognition/attention_store.gd")
 const Lesson = preload("res://src/domain/cognition/lesson.gd")
 const ExperienceRecorder = preload("res://src/application/simulation/experience_recorder.gd")
 
+const ExperienceLedger = preload("res://src/domain/cognition/experience_ledger.gd")
 const FeltEquation = preload("res://src/domain/cognition/felt_equation.gd")
 const BodyEffect = preload("res://src/domain/composition/body_effect.gd")
 const DomainId = preload("res://src/domain/core/domain_id.gd")
@@ -123,7 +124,7 @@ func appraise(perception_result, records: Array, elapsed: float, body_effects: A
 	for record in own:
 		wrongs[record["lesson"]] = _confronted(record)
 		_answer(record)
-	var changed: Dictionary = {} if _attention == null else _appraise_changes(perception_result, raised)
+	var changed: Dictionary = {} if _attention == null else _appraise_changes(perception_result, raised, own)
 	for record in records:
 		_sweeter = 1.0
 		_source = {"event": record["lesson"].event_type, "id": record["lesson"].execution_id, "modality": record["lesson"].modality}
@@ -383,8 +384,8 @@ func _comes_to_nothing(outcome: StringName) -> bool:
 
 
 ## Everything he sees change at once: how little of that he has seen before is how much
-## it surprises him. Returns subject key -> what changed.
-func _appraise_changes(perception_result, raised: Array) -> Dictionary:
+## it surprises him, less what he counted on of his own act. Returns subject key -> what changed.
+func _appraise_changes(perception_result, raised: Array, own: Array) -> Dictionary:
 	var result := {}
 	_first = {}
 	var believed = BelievedWorld.of(_beliefs)
@@ -394,8 +395,10 @@ func _appraise_changes(perception_result, raised: Array) -> Dictionary:
 		if definition == null or not definition.sudden or subject == null:
 			continue
 		var source = observed.perceived_bindings.get(SOURCE_ROLE)
+		var unforeseen := 1.0 - _counted_on(own, subject, source)
 		if subject.equals(RuntimeWorldRef.wilson()):
-			# What happened to him startles him about its cause.
+			# What happened to him startles him about its cause, and he never meant it.
+			unforeseen = 1.0
 			if source == null:
 				continue
 			subject = source
@@ -409,8 +412,23 @@ func _appraise_changes(perception_result, raised: Array) -> Dictionary:
 			_first[source.key()] = before == 0
 		_source = {"event": observed.event_type, "id": observed.execution_id, "modality": &"vision" if observed.modalities.is_empty() else observed.modalities[0]}
 		if before < SURPRISES:
-			_raise(Emotion.UNEXPECTED_CHANGE, 1.0, subject, raised, [subject, kind, &"", 0.0], Novelty.worth_left(before))
+			_raise(Emotion.UNEXPECTED_CHANGE, 1.0, subject, raised, [subject, kind, &"", 0.0], Novelty.worth_left(before) * unforeseen)
 	return result
+
+
+## How sure he was that his own act would bring about such a change to this thing, or to
+## what comes from the other: the surest of what it then gave.
+static func _counted_on(own: Array, subject, source) -> float:
+	var result := 0.0
+	for record in own:
+		var bindings = record["bindings"]
+		if not record["lesson"].tried or not bindings.role_names().any(func(role):
+				return bindings.get_subject(role).equals(subject) or (source != null and bindings.get_subject(role).equals(source))):
+			continue
+		for effect in record["lesson"].effects:
+			if effect["occurred"] and String(effect["effect"]).begins_with(ExperienceLedger.GIVES):
+				result = maxf(result, effect["expected"])
+	return clampf(result, 0.0, 1.0)
 
 
 func _first_change(subject, changed: Dictionary) -> bool:

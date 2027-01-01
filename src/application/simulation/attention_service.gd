@@ -27,9 +27,7 @@ const STOPS_FROM := 0.45
 const FRESH_SECONDS := 2.5
 ## What hurt or frightened him does not hold him where he is.
 const ALARM_SHARE := 0.35
-## What comes over him before anything he makes of it, the first of them last.
-const FELT_FIRST: Array[StringName] = [Emotion.HURT, Emotion.UNEXPECTED_CHANGE]
-## A second feeling about the same moment takes this share of its time.
+## A feeling that drives him on, after his first reaction, takes this share of its time.
 const SECOND_SHARE := 0.6
 ## What he has seen happen this often no longer stops him on his way.
 const WATCHED_BEFORE := 3
@@ -144,6 +142,9 @@ func _comes_upon(perception) -> bool:
 		return false
 	if _store.strange.is_empty() or holds() or _executor.is_acting() or _store.encounter_age < AttentionStore.ENCOUNTER_APART:
 		return false
+	# Nor does he stop for it while something else makes him angry or curious: that comes first.
+	if _emotions.active().any(func(state): return not state.answered and (_calls_for(state, Emotion.CONFRONT) or _calls_for(state, Emotion.EXAMINE))):
+		return false
 	var here = _self_state.point()
 	for subject in _store.strange.duplicate():
 		var where = _beliefs.location_entry(subject)
@@ -253,7 +254,20 @@ func took_up(record) -> void:
 		if _store.intent.of != key:
 			_store.regard = 0.0
 			_store.take_up(entry.candidate.odd)
+			_has_to_do_with(current)
 		_store.intent = {"of": key, "purpose": Purpose.of(entry.reasons)}
+
+
+## What he sets his hand to is nothing he would then stop at in wonder.
+func _has_to_do_with(current) -> void:
+	if current.steps.is_empty() or current.steps[-1].resolution_id == &"":
+		return
+	var resolution = _content.get_action_resolution_definition(current.steps[-1].resolution_id)
+	var believed = BelievedWorld.of(_beliefs)
+	for role in _content.get_action_definition(resolution.action_id).roles:
+		var kind: StringName = believed.kind_of(current.bindings.get_subject(role)) if current.bindings.has(role) else &""
+		if kind != &"":
+			_store.meet("faced|%s" % kind)
 
 
 ## Decides whether he may think of something new in this step. Returns the triggers
@@ -300,7 +314,9 @@ func settle(triggers: Array, elapsed: float, raised: Array, ended: bool, arrived
 ## it ended, as far as that showed him anything.
 func _moments_for(arrived: bool) -> Array:
 	var result: Array = []
-	if _store.watching != null:
+	var felt: Array = _reactions()
+	# Hurt himself, he has no eyes for what else goes on.
+	if _store.watching != null and not felt.any(func(state): return state.appraisal == Emotion.HURT):
 		var left: float = _happenings.left(_store.watching)
 		if left > 0.0:
 			result.append({"kind": AttentionStore.WATCH, "left": left, "subject": _store.watching})
@@ -311,20 +327,12 @@ func _moments_for(arrived: bool) -> Array:
 	elif _store.dropping:
 		result.append({"kind": AttentionStore.GIVE_UP, "left": _content.attention.look_seconds + _content.attention.reaction_seconds, "subject": null})
 		_store.dropping = false
-	var pace: float = 0.7 + 0.6 * (0.5 if _traits == null else _traits.expressiveness)
+	var pace := _pace()
 	var urgent := PRESSED_SHARE if _pressed() else 1.0
 	var numbers = _content.attention
-	var felt: Array = _emotions.active().filter(func(state):
-		return state.appraisal != Emotion.REMINDED and state.age <= FRESH_SECONDS and state.intensity() >= SHOWS_FROM)
-	felt.sort_custom(func(a, b):
-		# He starts, and it hurts, before he knows what he makes of it.
-		if FELT_FIRST.find(a.appraisal) != FELT_FIRST.find(b.appraisal):
-			return FELT_FIRST.find(a.appraisal) > FELT_FIRST.find(b.appraisal)
-		return a.key() < b.key() if a.intensity() == b.intensity() else a.intensity() > b.intensity())
 	var share := 1.0
-	for state in felt.slice(0, 2):
-		var seconds: float = (numbers.look_seconds + numbers.reaction_seconds * state.intensity()) * pace * urgent * share
-		result.append({"kind": state.emotion, "left": seconds * (ALARM_SHARE if state.harm > 0.0 else 1.0), "subject": state.subject})
+	for state in felt:
+		result.append(_moment_of(state, pace * urgent * share))
 		share = SECOND_SHARE
 	if _facing != null:
 		result.append({"kind": AttentionStore.NOTICE, "left": numbers.look_seconds * urgent, "subject": _facing})
@@ -338,6 +346,69 @@ func _moments_for(arrived: bool) -> Array:
 	result = result.filter(func(one): return one.left > 0.0)
 	_add_sign(result)
 	return result
+
+
+## What shows of all he freshly feels: one reaction to what just happened, pain before
+## all else and then the strongest, and after it only what has him go against someone or
+## keep away. The rest gives way to it for good, but what would drive him still has to
+## show before he acts on it (`shows_first`).
+func _reactions() -> Array:
+	var felt: Array = _emotions.active().filter(func(state):
+		return not state.shown and state.appraisal != Emotion.REMINDED and state.age <= FRESH_SECONDS and state.intensity() >= SHOWS_FROM)
+	if felt.is_empty():
+		return felt
+	felt.sort_custom(func(a, b):
+		if (a.appraisal == Emotion.HURT) != (b.appraisal == Emotion.HURT):
+			return a.appraisal == Emotion.HURT
+		return a.key() < b.key() if a.intensity() == b.intensity() else a.intensity() > b.intensity())
+	var driving: Array = felt.filter(_grips)
+	var result: Array = [felt[0]]
+	if not driving.is_empty() and not _grips(felt[0]):
+		result.append(driving[0])
+	for state in felt:
+		state.shown = result.has(state) or not driving.has(state)
+	return result
+
+
+func _grips(state) -> bool:
+	var definition = _content.get_emotion_definition(state.emotion)
+	return definition != null and definition.grips(state.intensity())
+
+
+func _calls_for(state, response: StringName) -> bool:
+	var definition = _content.get_emotion_definition(state.emotion)
+	return definition != null and definition.calls_for(response, state.intensity())
+
+
+func _moment_of(state, share: float) -> Dictionary:
+	var numbers = _content.attention
+	var definition = _content.get_emotion_definition(state.emotion)
+	var seconds: float = (numbers.look_seconds + numbers.reaction_seconds * state.intensity()) * share
+	return {"kind": state.emotion if definition == null else definition.shows_as(state.intensity()),
+		"left": seconds * (ALARM_SHARE if state.harm > 0.0 else 1.0), "subject": state.subject}
+
+
+## Asked as he is about to begin what he chose: whether he first lets the anger show that
+## has him do it, where it has had no moment of its own yet.
+func shows_first(record) -> bool:
+	if record == null or record.winner == null or holds() or _executor.is_acting():
+		return false
+	var entry = record.entry(record.winner.stable_key())
+	var purpose: String = "" if entry == null else Purpose.of(entry.reasons)
+	if not purpose.begins_with(Purpose.EMOTION):
+		return false
+	for state in _emotions.active():
+		if purpose == Purpose.EMOTION + String(state.emotion) and not state.shown and state.intensity() >= SHOWS_FROM \
+				and _calls_for(state, Emotion.CONFRONT):
+			state.shown = true
+			_store.give([_moment_of(state, _pace())])
+			_executor.pause()
+			return true
+	return false
+
+
+func _pace() -> float:
+	return 0.7 + 0.6 * (0.5 if _traits == null else _traits.expressiveness)
 
 
 func _needs_that_show() -> Array:

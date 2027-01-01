@@ -3,7 +3,8 @@ extends "res://src/domain/cognition/decision_candidate_source.gd"
 
 ## Strolling with nowhere to be, and stopping to look at the world: ordinary options
 ## that any real need or interest outweighs. The acts are the content's `leisure`
-## ones; an act with a target is aimed at something tall he remembers in view.
+## ones; an act with a target is aimed at something tall he remembers in view, and one
+## that asks for an outlook has him walk to a place he knows to have it.
 
 const DomainId = preload("res://src/domain/core/domain_id.gd")
 const RuntimeWorldRef = preload("res://src/domain/core/runtime_world_ref.gd")
@@ -14,6 +15,10 @@ const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
 const ActivityStep = preload("res://src/domain/cognition/activity_step.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
+
+const BeliefStore = preload("res://src/domain/cognition/belief_store.gd")
+const BeliefProposition = preload("res://src/domain/cognition/belief_proposition.gd")
+const EpistemicClaim = preload("res://src/domain/cognition/epistemic_claim.gd")
 
 const SOURCE: StringName = &"leisure"
 const STROLL: StringName = &"stroll"
@@ -26,6 +31,8 @@ const FARTHEST := 18.0
 ## Something tall can be gazed at from here.
 const IN_VIEW := 25.0
 const STROLLS := 2
+## This near the point of a place he sees from it what it overlooks.
+const AT_OUTLOOK := 2.0
 
 var _beliefs
 var _drives
@@ -75,13 +82,30 @@ func generate(_perception_result = null) -> Array:
 	var result: Array = []
 	for resolution in acts:
 		var bindings = RoleBinding.new()
-		if _content.get_action_definition(resolution.action_id).roles.has(TARGET):
+		var action = _content.get_action_definition(resolution.action_id)
+		var steps: Array = [ActivityStep.act(resolution.definition_id)]
+		var metres := 0.0
+		if action.roles.has(TARGET):
 			if tall.is_empty():
 				continue
-			bindings.bind(TARGET, tall[posmod(turn, tall.size())])
-		result.append(_offer(resolution.action_id.value, bindings, [ActivityStep.act(resolution.definition_id)], worth, 0.0))
+			var subject = tall[posmod(turn, tall.size())]
+			bindings.bind(TARGET, subject)
+			if action.reads_from > 0.0:
+				steps = [ActivityStep.act(resolution.definition_id, TARGET)]
+				metres = maxf(0.0, from.distance_to(_beliefs.location_entry(subject).point) - action.reads_from)
+		if action.overlooks != &"":
+			var outlook = _outlook(action.overlooks, from)
+			if outlook == null:
+				continue
+			metres = from.distance_to(outlook.point)
+			if metres > AT_OUTLOOK:
+				bindings.bind(TOWARD, RuntimeWorldRef.place(outlook.id))
+				steps.push_front(ActivityStep.move(TOWARD))
+		result.append(_offer(resolution.action_id.value, bindings, steps, worth, metres))
 	# At the end of a stroll he looks at something that needs no more than himself.
-	var alone: Array = acts.filter(func(resolution): return not _content.get_action_definition(resolution.action_id).roles.has(TARGET))
+	var alone: Array = acts.filter(func(resolution):
+		var action = _content.get_action_definition(resolution.action_id)
+		return not action.roles.has(TARGET) and action.overlooks == &"")
 	for index in range(mini(STROLLS, ahead.size()) if not alone.is_empty() else 0):
 		var found: Array = ahead[posmod(turn * STROLLS + index, ahead.size())]
 		var bindings = RoleBinding.new()
@@ -89,6 +113,18 @@ func generate(_perception_result = null) -> Array:
 		result.append(_offer(STROLL, bindings, [
 			ActivityStep.move(TOWARD), ActivityStep.act(alone[posmod(turn, alone.size())].definition_id),
 		], worth, found[1]))
+	return result
+
+
+## The nearest place in view that overlooks it, of those he has been to; or null.
+func _outlook(what: StringName, from: Vector2):
+	var result = null
+	for definition in _content.place_definitions():
+		var far: float = from.distance_to(definition.point)
+		if definition.overlooks.has(what) and far <= IN_VIEW and (result == null or far < from.distance_to(result.point)) \
+				and _beliefs.get_entry(BeliefProposition.new(EpistemicClaim.property_claim(
+					RuntimeWorldRef.place(definition.id), DomainId.property(BeliefStore.VISITED_PROPERTY), true))) != null:
+			result = definition
 	return result
 
 

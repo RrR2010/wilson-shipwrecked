@@ -313,3 +313,16 @@ own. By 4.4 the live game keeps today's reasons until the owner has seen the fig
   he kicked, was hurt and raged up to ten times over.
 - `known_and_desperate_test` asks for the spring in 24 of 40 choices, no longer 30 (28 found): opening a coconut is now a plan for thirst too.
 - Tools: `scene_lives.gd` (rows 8, 10), `goal_time.gd` (rows 13, 14, step time); the game scene takes `--pack=` and `--variant=`.
+
+## Part 14: what the owner saw in the coconut scene (on the held branch, seed 3, `hungry`)
+
+- **Two startles:** one per falling coconut, each a surprise though he was shaking the palm for them. Now one reaction per cause: a hurt
+  first, then a second only if it makes him hit or flee. What his own act was expected to do surprises less; a small surprise shows as wonder.
+- **Anger from nowhere:** pain and anger were felt, but two surprises took the two places. An anger that drives an act now shows before it.
+  While angry he neither studies nor stops for new things.
+- **Hands:** eating, drinking and sleeping ask for empty hands (`empty_handed`); he puts the rest down first.
+- **Looking from afar:** `reads_from` (admire, 8 m) and `overlooks` (the sea, from a beach he has been to).
+- **Two joys:** a bite raised joy and delight, both shown. Only the stronger shows.
+- **Open:** in three lives of 15 minutes he admired from 8 m or less every time, but never looked at the sea: the walk costs more than looking
+  at the sky, which is free. `project_disaster_test` fails ("it did not stay"); it fails on part 13 too. The gate rows were not run again.
+- Tool: `tools/experience_trace/beat_trace.gd` prints what is drawn, beat by beat.

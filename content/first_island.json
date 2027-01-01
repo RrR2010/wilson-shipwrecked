@@ -2,7 +2,7 @@
 	"schema_version": 1,
 	"base": ["res://content/catalogue.json", "res://content/wilson_profiles.json"],
 	"places": [
-		{"id": "beach", "point": [-4, 21], "neighbours": ["grove", "rocky_coast"]},
+		{"id": "beach", "point": [-4, 21], "neighbours": ["grove", "rocky_coast"], "overlooks": ["sea"]},
 		{"id": "grove", "point": [-2, 5], "neighbours": ["spring_wood", "rocky_coast"]},
 		{"id": "spring_wood", "point": [-22.5, -16.5]},
 		{"id": "rocky_coast", "point": [22, 1.5], "neighbours": ["cave_mouth"]},
