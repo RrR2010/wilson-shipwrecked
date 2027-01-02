@@ -53,7 +53,7 @@ func _offers_only_what_he_perceived() -> void:
 	)
 	if rig == null:
 		return
-	_expect_equal(rig.source.generate(), [], "nothing is offered before he has perceived anything")
+	_expect_equal(rig.offers(rig.source.generate()), [], "nothing is offered before he has perceived anything")
 	_look(rig)
 	var offered := _acts(rig)
 	var ordinary := ["drink spring_1", "eat bush_1", "strike coconut_1 stone_1", "take stone_1", "tap coconut_1"]
@@ -154,7 +154,7 @@ func _gathers_at_most_three_things() -> void:
 		if rig == null:
 			return
 		_look(rig)
-		var assembling: Array = rig.source.generate().filter(func(candidate): return candidate.intention_id.value == &"assemble")
+		var assembling: Array = rig.offers(rig.source.generate()).filter(func(candidate): return candidate.intention_id.value == &"assemble")
 		if parts == 4:
 			_expect(assembling.is_empty(), "four fetches are not a plan")
 			continue
@@ -244,7 +244,7 @@ func _ref(id: StringName):
 ## Offered acts by "action target tool", in that order.
 func _acts(rig) -> Dictionary:
 	var found := {}
-	for candidate in rig.source.generate():
+	for candidate in rig.offers(rig.source.generate()):
 		var words: Array = [String(candidate.intention_id.value)]
 		for role in [&"target", &"tool"]:
 			if candidate.bindings.has(role):

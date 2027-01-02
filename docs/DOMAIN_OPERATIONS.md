@@ -613,6 +613,15 @@ A want is an act (intention and bindings), why it is kept, its worth then and it
 - **Just left:** an option left by a jump loses the penalty of `GUARDS_AND_CALIBRATION.md` §11.3, unless a reason for it has since appeared or gone (values drifting is not a change).
 - **Leaves**, always with a reason: `chosen`, `expired`, `overwhelming_need` (the current offer of the act does not relieve that bodily need; boredom is never overwhelming) or `displaced` (a full agenda drops the weakest).
 
+## The planner (in the running scene)
+
+The reasons about bodily needs, works and `confronted` emotions come from one backward planner over conditions (`design-reviews/2026-12-28-interaction-and-mind-spec.md` §3.4 to §3.7), not from a source for each. A **motive** (`relieved:<need>`, `filled:<work>/<slot>`, `confronted:<thing>`) is derived at each decision and stored by nobody. The planner reads only what Wilson believes and perceives, and offers the first act of a plan as an ordinary candidate that keeps its own rung. A plan is at most four acts. One condition counts once across terms.
+
+- **Pursuit:** `CurrentIntentionStore` holds what he is after across the acts of a plan, and at most one earlier one to return to. It adds to the `thread` term; it is not a stack.
+- **Works:** interest in a work follows the time since its last progress, and it is given up at two days. At most one work is active; a dream waits; a work whose every way has failed is shelved as blocked.
+- **Anger** ends for a reason: its cause changed before his eyes, was chased off, or three answers in vain.
+- **Saved:** all of this (snapshot v33).
+
 ## Mental state (derived per decision)
 
 ```text

@@ -35,8 +35,10 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var text := FileAccess.get_file_as_string(PACK)
-	var pack: Dictionary = JSON.parse_string(text)
+	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PACK))
+	# No food about, or he would have eaten before it asks.
+	pack.scenario.placements = pack.scenario.placements.filter(func(placed): return placed.type != "berry_bush")
+	var text := JSON.stringify(pack)
 	pack["profiles"] = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))["profiles"]
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	_expect(content.ok, "content loads: %s" % [content.diagnostics])

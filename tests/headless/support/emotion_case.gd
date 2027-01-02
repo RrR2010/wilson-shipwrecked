@@ -73,7 +73,7 @@ func _look(rig) -> void:
 ## Offered acts by "action target tool".
 func _acts(rig) -> Dictionary:
 	var found := {}
-	for candidate in rig.source.generate():
+	for candidate in rig.offers(rig.source.generate()):
 		var words: Array = [String(candidate.intention_id.value)]
 		for role in [&"target", &"tool"]:
 			if candidate.bindings.has(role):

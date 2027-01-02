@@ -256,14 +256,14 @@ func _idea_island(wanted: Callable = Callable(), serves: bool = true):
 ## part id -> founding offer of the project.
 func _founding(rig) -> Dictionary:
 	var result := {}
-	for candidate in rig.project_source.generate():
+	for candidate in rig.offers(rig.project_source.generate()):
 		if candidate.intention_id.value == &"raise":
 			result[String(candidate.bindings.get_subject(&"component").id.value)] = candidate
 	return result
 
 
 func _offered_parts(rig) -> Array:
-	return rig.project_source.generate().map(func(candidate): return String(candidate.bindings.get_subject(&"component").id.value))
+	return rig.offers(rig.project_source.generate()).map(func(candidate): return String(candidate.bindings.get_subject(&"component").id.value))
 
 
 func _cue_of(part: String) -> String:

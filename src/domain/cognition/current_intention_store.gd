@@ -4,6 +4,7 @@ extends "res://src/domain/core/state_owner.gd"
 const MutationResult = preload("res://src/domain/core/mutation_result.gd")
 const CurrentIntentionState = preload("res://src/domain/cognition/current_intention_state.gd")
 const AgendaWant = preload("res://src/domain/cognition/agenda_want.gd")
+const Pursuit = preload("res://src/domain/cognition/pursuit.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 
 ## Wilson cognition owner of the agenda: the currently committed intention, the
@@ -17,6 +18,10 @@ const EVENT_LIMIT := 32
 var _current = null
 var _suspended = null
 var _wants: Array = []
+## Pursuit, or null.
+var _pursuit = null
+## He let go of what he was after in this step.
+var _let_go := false
 var _events: Array = []
 
 
@@ -75,6 +80,87 @@ func advance_wants(elapsed: float) -> void:
 		want.age += elapsed
 		if want.age >= Rules.WANT_LIFETIME:
 			drop_want(want.key(), &"expired")
+
+
+## What he is after, or null. Read-only use.
+func pursuit():
+	return _pursuit
+
+
+## What he has just chosen is for this (Pursuit.served_by), or for nothing when empty.
+## What he was after waits with its clock stopped, in place of whatever waited before.
+func pursue(served: Dictionary) -> void:
+	if served.is_empty():
+		if _pursuit != null:
+			_pursuit.act = &""
+			_pursuit.sought = []
+		return
+	if _pursuit == null or _pursuit.condition != served["condition"]:
+		var before = _pursuit
+		_pursuit = Pursuit.new(served["condition"], served["source"])
+		if before != null:
+			if before.returns_to != null and before.returns_to["condition"] == _pursuit.condition:
+				_pursuit.age = Pursuit.LASTS - before.returns_to["left"]
+			_pursuit.returns_to = {"condition": before.condition, "source": before.source, "left": before.left()}
+	_pursuit.act = served["act"]
+	_pursuit.sought = served["sought"].duplicate()
+
+
+## Puts back a saved one as it was.
+func restore_pursuit(held):
+	var before = held.returns_to
+	if not is_finite(held.age) or held.age < 0.0 or held.left() <= 0.0 or held.failures < 0 or held.failures >= Pursuit.MAX_FAILURES \
+			or before != null and (not is_finite(before["left"]) or before["left"] <= 0.0 or before["left"] > Pursuit.LASTS or before["condition"] == held.condition):
+		return MutationResult.failure(&"invalid_pursuit", ["Invalid pursuit: %s" % held.condition])
+	_pursuit = held
+	return MutationResult.success(&"pursuit_restored", held)
+
+
+## What is no longer wanted (`wanted`: condition -> true) is over, reached or calmed.
+func review_pursuit(wanted: Dictionary) -> void:
+	if _pursuit == null:
+		return
+	if _pursuit.returns_to != null and not wanted.has(_pursuit.returns_to["condition"]):
+		_pursuit.returns_to = null
+	if not wanted.has(_pursuit.condition):
+		_end_pursuit()
+
+
+func advance_pursuit(elapsed: float) -> void:
+	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
+	if _pursuit == null:
+		return
+	_pursuit.age += elapsed
+	if _pursuit.left() <= 0.0:
+		# At it to the end, he has nothing to let go of.
+		_let_go = _let_go or _pursuit.act == &""
+		_end_pursuit()
+
+
+## A try for what he is after that led nowhere.
+func pursuit_failed() -> void:
+	if _pursuit == null:
+		return
+	_pursuit.failures += 1
+	if _pursuit.failures >= Pursuit.MAX_FAILURES:
+		_let_go = true
+		_end_pursuit()
+
+
+## Whether he let go of what he was after since the last call.
+func take_let_go() -> bool:
+	var result := _let_go
+	_let_go = false
+	return result
+
+
+## What waited takes its place again, for the time it had left.
+func _end_pursuit() -> void:
+	var before = _pursuit.returns_to
+	_pursuit = null
+	if before != null:
+		_pursuit = Pursuit.new(before["condition"], before["source"])
+		_pursuit.age = Pursuit.LASTS - before["left"]
 
 
 ## Agenda changes since the last call, oldest first.

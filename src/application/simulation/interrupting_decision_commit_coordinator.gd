@@ -85,6 +85,15 @@ func advance_agenda(elapsed: float) -> void:
 		_decision_commit.advance_agenda(elapsed)
 
 
+func note_tries(recorded: Array) -> void:
+	if _decision_commit.has_method("note_tries"):
+		_decision_commit.note_tries(recorded)
+
+
+func take_let_go() -> bool:
+	return _decision_commit.has_method("take_let_go") and _decision_commit.take_let_go()
+
+
 func _apply_agenda(decision_result) -> void:
 	if _decision_commit.has_method("apply_agenda"):
 		_decision_commit.apply_agenda(decision_result)

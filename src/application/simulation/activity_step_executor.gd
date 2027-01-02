@@ -106,7 +106,7 @@ func _drive(current, elapsed: float, may_finish: bool) -> Dictionary:
 	if may_finish and current.step_elapsed > step.time_limit:
 		return _fail(&"step_timed_out")
 
-	if step.role_name != &"" and not _from_afar(step):
+	if step.role_name != &"" and not _from_afar(current, step):
 		if not current.bindings.has(step.role_name):
 			return _fail(&"missing_participant") if may_finish else _result(true, &"missing_participant")
 		var target_ref = current.bindings.get_subject(step.role_name)
@@ -127,6 +127,9 @@ func _drive(current, elapsed: float, may_finish: bool) -> Dictionary:
 
 	if step.kind == ActivityStep.Kind.MOVE:
 		return _finish_step() if may_finish else _result(true, &"arrived")
+	if step.role_name != &"" and _motion.get_status(_actor_ref) == MotionPort.MotionStatus.MOVING:
+		# Near enough to see it well.
+		_motion.cancel_move(_actor_ref)
 	return _start_action(current, step, execution_id, may_finish)
 
 
@@ -151,6 +154,9 @@ func _to_put_down(current, step):
 		return null
 	var bound: Array = current.bindings.role_names().map(func(role): return current.bindings.get_subject(role))
 	var spare: Array = held.filter(func(subject): return not _has(bound, subject))
+	var act = _act_of(step)
+	if act != null and act.empty_handed and not spare.is_empty():
+		return spare[0]
 	var lately: Array = _attention.trail().slice(0, KEPT_ACTIVITIES)
 	for subject in spare:
 		if not lately.any(func(done): return _has(done.subjects, subject)):
@@ -220,12 +226,23 @@ func _put_down(current, subject) -> Dictionary:
 	return result
 
 
-func _from_afar(step) -> bool:
-	if step.kind != ActivityStep.Kind.ACT:
+func _from_afar(current, step) -> bool:
+	var definition = _act_of(step)
+	if definition == null or not definition.at_range:
 		return false
-	var resolution = _content.get_action_resolution_definition(step.resolution_id)
-	var definition = null if resolution == null else _content.get_action_definition(resolution.action_id)
-	return definition != null and definition.at_range
+	if definition.reads_from <= 0.0 or _world == null or not current.bindings.has(step.role_name):
+		return true
+	var here = _motion.get_point(_actor_ref) if _motion.get_status(_actor_ref) == MotionPort.MotionStatus.MOVING else null
+	if here == null:
+		here = _world.get_runtime_point(_actor_ref)
+	var there = _world.get_runtime_point(current.bindings.get_subject(step.role_name))
+	return here == null or there == null or here.distance_to(there) <= definition.reads_from
+
+
+## The action of an ACT step, or null.
+func _act_of(step):
+	var resolution = _content.get_action_resolution_definition(step.resolution_id) if step.kind == ActivityStep.Kind.ACT else null
+	return null if resolution == null else _content.get_action_definition(resolution.action_id)
 
 
 func _start_action(current, step, execution_id: StringName, may_finish: bool) -> Dictionary:

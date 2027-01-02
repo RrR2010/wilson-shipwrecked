@@ -53,6 +53,9 @@ var responses: Dictionary
 var response_limits: Dictionary
 ## How far full intensity widens reach.
 var reach_shift: float
+## Felt less than this it shows as the other emotion named, a smaller reaction; empty for none.
+var mild_below := 0.0
+var mild_shows: StringName = &""
 
 
 func _init(p_id: StringName, p_fade_seconds: float, p_appraisals: Dictionary, p_responses: Dictionary, p_reach_shift: float = 0.0, p_response_limits: Dictionary = {}) -> void:
@@ -64,6 +67,16 @@ func _init(p_id: StringName, p_fade_seconds: float, p_appraisals: Dictionary, p_
 	responses = p_responses.duplicate()
 	reach_shift = p_reach_shift
 	response_limits = p_response_limits.duplicate()
+
+
+## The emotion whose reaction it has when felt this strongly.
+func shows_as(intensity: float) -> StringName:
+	return mild_shows if mild_shows != &"" and intensity < mild_below else id
+
+
+## Whether it then has him go against someone or something, or keep away from it.
+func grips(intensity: float) -> bool:
+	return calls_for(CONFRONT, intensity) or calls_for(AVOID, intensity)
 
 
 func calls_for(response: StringName, intensity: float) -> bool:

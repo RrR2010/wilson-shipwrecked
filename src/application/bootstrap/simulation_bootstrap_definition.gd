@@ -10,7 +10,11 @@ var belief_seeds: Array
 var intention_seed
 ## AgendaWant list, oldest first; only a restored run has any.
 var want_seeds: Array = []
+## Pursuit, or null; only a restored run has one.
+var pursuit = null
 ## EmotionState list; only a restored run has any.
+## [goal id, the thing he saw that may bring it to mind]
+var dream_seeds: Array = []
 var emotion_seeds: Array = []
 var wilson_body_vitality: float
 var drive_values: Dictionary

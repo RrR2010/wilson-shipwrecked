@@ -32,9 +32,23 @@ var bodiless_causes: Array[StringName] = []
 var aside := false
 ## Just looking at the world: offered by LeisureCandidateSource alone.
 var leisure := false
+## An act done at range is done from this near, in metres; 0 from wherever he is.
+var reads_from := 0.0
+## What a place must overlook for it to be done there; empty for anywhere.
+var overlooks: StringName = &""
+## He first puts down whatever the act has no use for.
+var empty_handed := false
 ## What it takes to look made for this act, on top of being possible; null when whatever
 ## it can be done to is. Done to anything else it is an odd act, for the fun of it.
 var looks_fit = null
+## What it must be done to for it to answer a wrong, beside `responses`; null for nothing.
+## Only the backward planner reads it.
+var confronts = null
+## What it is wasted on as an answer to a wrong, like words on a thing; null for nothing.
+## Only the backward planner reads it.
+var wasted_on = null
+## Rough enough to open what is shut. Only the backward planner reads it.
+var forces := false
 ## Its branch in the tree of acts, for whoever lists them.
 var group: StringName = &""
 ## It rightly does nothing to anyone.

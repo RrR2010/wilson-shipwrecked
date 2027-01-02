@@ -3,8 +3,8 @@
 		"curiosity": 2, "liking": 2, "emotion": 2, "suggestion": 2, "window": 2, "thread": 2, "goal": 2
 	},
 	"needs": [
-		{"id": "hunger", "kind": "bodily", "rate_per_second": 0.0020, "band": 1, "pressure_exponent": 1.5, "asleep_share": 0.5, "satisfied_at": 0.15, "in_a_row": 6},
-		{"id": "thirst", "kind": "bodily", "rate_per_second": 0.0026, "band": 1, "pressure_exponent": 1.2, "asleep_share": 0.5, "satisfied_at": 0.15, "in_a_row": 6},
+		{"id": "hunger", "kind": "bodily", "rate_per_second": 0.0020, "band": 1, "pressure_exponent": 1.5, "asleep_share": 0.5, "satisfied_at": 0.15, "in_a_row": 6, "sign": "belly"},
+		{"id": "thirst", "kind": "bodily", "rate_per_second": 0.0026, "band": 1, "pressure_exponent": 1.2, "asleep_share": 0.5, "satisfied_at": 0.15, "in_a_row": 6, "sign": "dry_mouth"},
 		{"id": "energy", "kind": "bodily", "rate_per_second": 0.0012, "band": 1, "pressure_exponent": 1.5, "asleep_share": 0.0, "satisfied_at": 0.15, "in_a_row": 1, "hurries": false},
 		{"id": "comfort", "kind": "bodily", "rate_per_second": 0.0, "band": 2, "pressure_exponent": 1.5},
 		{"id": "stimulation", "kind": "boredom", "rate_per_second": 0.0035, "band": 2, "pressure_exponent": 1.5, "asleep_share": 0.0, "presses": 0.25}

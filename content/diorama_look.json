@@ -93,11 +93,16 @@
 		"look_at_sky": "look_up",
 		"admire": "look_far"
 	},
+	"faces_water": ["look_at_sea"],
 	"moments": {
 		"watch": "look_far",
 		"look": "look_down",
 		"look_around": "look_around",
 		"notice": "lean_in",
+		"give_up": "look_down",
+		"belly": "look_down",
+		"dry_mouth": "look_down",
+		"pause": "look_far",
 		"surprise": "startled",
 		"wonder": "think",
 		"serenity": "look_far",

@@ -105,23 +105,6 @@ func tool_motives(made: StringName, present_kinds: Dictionary) -> Array:
 		Rules.INDIRECT_DISCOUNT, {"makes": String(made)})
 
 
-## Things of these kinds hang out of reach from a participant: worth what using one
-## did in his own tries, times the chance that the act brings one down.
-func bringing_down_motives(action: StringName, kinds: Dictionary, down_chance: float, cues: Array, hanging: Dictionary) -> Array:
-	var best := {}
-	for kind in hanging:
-		var chance := down_chance
-		for capability in hanging[kind]:
-			chance = maxf(chance, _ledger.chance(action, kinds, ExperienceLedger.GIVES + String(capability), cues))
-		if chance <= 0.0:
-			continue
-		for motive in _from_tries(func(entry): return entry.kinds.get(Responses.TARGET) == kind,
-				Rules.INDIRECT_DISCOUNT * chance, {"brings_down": String(kind)}):
-			if not best.has(motive.need) or motive.value > best[motive.need].value:
-				best[motive.need] = motive
-	return _drives.need_ids().filter(func(need_id): return best.has(need_id)).map(func(need_id): return best[need_id])
-
-
 ## Per pressing bodily need the best his own tries that `fits` admits did for it,
 ## times `factor`.
 func _from_tries(fits: Callable, factor: float, about: Dictionary) -> Array:

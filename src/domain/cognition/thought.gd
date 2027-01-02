@@ -28,6 +28,9 @@ var happened: StringName = &""
 ## An emotion, or CONFUSION.
 var emotion: StringName = &""
 var need: StringName = &""
+## A work or goal of his it is about, by its definition; `over` when he lets go of it.
+var work: StringName = &""
+var over := false
 ## What it is for (Purpose), or empty.
 var purpose: String = ""
 
@@ -38,9 +41,11 @@ func to_record() -> Dictionary:
 	for name in ["target", "held", "obstacle"]:
 		if not get(name).is_empty():
 			result[name] = get(name).duplicate()
-	for name in ["intent", "happened", "emotion", "need"]:
+	for name in ["intent", "happened", "emotion", "need", "work"]:
 		if get(name) != &"":
 			result[name] = String(get(name))
 	if purpose != "":
 		result["purpose"] = purpose
+	if over:
+		result["over"] = true
 	return result

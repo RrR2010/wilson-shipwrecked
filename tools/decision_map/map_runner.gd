@@ -11,14 +11,20 @@ extends RefCounted
 ## the config; a random one is a pure function of its number, so a large random run
 ## is never held as a plan.
 
+const PlannedOffers = preload("res://src/domain/cognition/planned_offers.gd")
 const RunRandomState = preload("res://src/domain/core/run_random_state.gd")
 const Core = preload("res://src/domain/cognition/decision_core.gd")
 const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const DomainId = preload("res://src/domain/core/domain_id.gd")
+const RoleBinding = preload("res://src/domain/actions/role_binding.gd")
+const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
+const GoalMotives = preload("res://src/domain/projects/goal_motives.gd")
 const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const SuggestedWorthSource = preload("res://src/domain/player/suggested_worth_source.gd")
 const PlayerRunState = preload("res://src/domain/player/player_run_state.gd")
 const PlayerSuggestion = preload("res://src/domain/player/player_suggestion.gd")
+const Purpose = preload("res://src/domain/cognition/purpose.gd")
 const MapState = preload("res://tools/decision_map/map_state.gd")
 const MapReport = preload("res://tools/decision_map/map_report.gd")
 
@@ -67,7 +73,8 @@ class Point:
 	var profile: StringName
 	## axis id -> value
 	var values: Dictionary
-	## choice label -> {p, offered, open, worth, rung}
+	## choice label -> {p, offered, open, worth, rung}; `purposes` and `needs` split p by
+	## the weightiest reason, and by each bodily need among the reasons.
 	var choices: Dictionary = {}
 	var focus: float
 	var reach: float
@@ -295,6 +302,25 @@ func _state_of(point: Point) -> Dictionary:
 	return state
 
 
+## The offers as the backward planner thinks of them, like in the game; `without_goal` takes away what the work
+## under way is worth and leaves all else.
+func _as_planned(offers: Array, mind, content, source, projects) -> Array:
+	var wanted: Dictionary = projects.wanted()
+	if config.get("without_goal", false):
+		wanted.goals = []
+	# A dream of his beside the work: waiting, or as if nothing made it wait.
+	if config.has("dream"):
+		var id := StringName(config["dream"])
+		var dream = ProjectInstance.new(DomainId.new(DomainId.Kind.PROJECT_INSTANCE, id), DomainId.new(DomainId.Kind.PROJECT_DEFINITION, id),
+				RoleBinding.new(), ProjectInstance.Lifecycle.WAITING)
+		if mind.projects.get_instance(dream.id) == null:
+			mind.projects.add(dream)
+			wanted = projects.wanted()
+		if config.get("dream_unruled", false):
+			wanted.goals.append_array(GoalMotives.of_dream(dream, content, BelievedWorld.of(mind.beliefs), wanted.fills))
+	return PlannedOffers.of(offers, mind.experience, mind.drives, mind.emotions, content, source.surroundings().merged(wanted))
+
+
 func _evaluate(point: Point) -> String:
 	var state := _state_of(point)
 	var built: Dictionary = states.view(state) if reuse else states.build(state)
@@ -331,6 +357,7 @@ func _evaluate(point: Point) -> String:
 	var busy_act: String = config["busy_act"]
 	var busy_asked := 0
 	var asked: Array = []
+	var planned: Array = []
 	var record = null
 	for index in range(turns.size()):
 		var turn: int = turns[index]
@@ -346,7 +373,8 @@ func _evaluate(point: Point) -> String:
 		)
 		var repeated := reuse and record != null and candidates == asked
 		if not repeated:
-			router.resolve(candidates)
+			planned = _as_planned(candidates, mind, content, source, projects)
+			router.resolve(planned)
 			record = router.last_record
 			asked = candidates
 		_keep(point, record, believed, turns.size(), labels)
@@ -355,7 +383,7 @@ func _evaluate(point: Point) -> String:
 			continue
 		var current = null
 		var current_key := ""
-		for candidate in candidates:
+		for candidate in planned:
 			if _label(candidate, believed, labels) == busy_act and (current == null or candidate.stable_key() < current_key):
 				current = candidate
 				current_key = candidate.stable_key()
@@ -363,7 +391,7 @@ func _evaluate(point: Point) -> String:
 			continue
 		busy_asked += 1
 		router.last_record = null
-		router.resolve(candidates, current)
+		router.resolve(planned, current)
 		if router.last_record != null and router.last_record.verdict != Core.VERDICT_KEEP:
 			var to := _label(router.last_record.winner, believed, labels)
 			point.switch_to[to] = point.switch_to.get(to, 0) + 1
@@ -418,13 +446,23 @@ func _keep(point: Point, record, believed, rotations: int, labels: Dictionary) -
 	for entry in record.entries:
 		var label := _label(entry.candidate, believed, labels)
 		if not point.choices.has(label):
-			point.choices[label] = {"p": 0.0, "peak": 0.0, "offered": 0, "worth": -INF, "rung": entry.rung, "excluded": ""}
+			point.choices[label] = {"p": 0.0, "peak": 0.0, "offered": 0, "worth": -INF, "rung": entry.rung, "excluded": "", "purposes": {}, "needs": {}}
 		var choice: Dictionary = point.choices[label]
 		var act := String(entry.candidate.intention_id.value)
 		point.terms[act + "|"] = true
 		for term in entry.terms:
 			point.terms[act + "|" + Rules.TERM_NAMES[term]] = true
-		choice.p += chances[entry.key] / rotations
+		var share: float = chances[entry.key] / rotations
+		var served := {}
+		choice.p += share
+		if share > 0.0:
+			var purpose := Purpose.of(entry.reasons)
+			choice.purposes[purpose] = choice.purposes.get(purpose, 0.0) + share
+			for reason in entry.reasons:
+				if reason.term == Rules.Term.BODILY_NEED and reason.value > 0.0:
+					served[reason.key] = true
+			for need_id in served:
+				choice.needs[need_id] = choice.needs.get(need_id, 0.0) + share
 		window[label] = window.get(label, 0.0) + chances[entry.key]
 		choice.worth = maxf(choice.worth, entry.worth)
 		choice.rung = mini(choice.rung, entry.rung)

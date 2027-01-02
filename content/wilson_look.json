@@ -80,9 +80,11 @@
 		"serenity": {"clip": "idle_happy", "cycle": true},
 		"delight": {"clip": "cheer"},
 		"pride": {"clip": "cheer"},
-		"pain": {"clip": "frustrated"},
+		"pain": {"clip": "idle_low", "cycle": true},
 		"sickness": {"clip": "nauseous"},
 		"embarrassment": {"clip": "embarrassed"},
+		"give_up": {"clip": "shrug"},
+		"belly": {"clip": "idle_low", "cycle": true}, "dry_mouth": {"clip": "idle_low", "cycle": true}, "pause": {"clip": "idle_happy", "cycle": true},
 		"disgust": {"clip": "nauseous"}, "amusement": {"clip": "laugh_short"}, "relief": {"clip": "relief"}, "look": {"clip": "look_closer"},
 		"get_up": {"clip": "get_up"},
 		"stand_up": {"clip": "stand_up"}

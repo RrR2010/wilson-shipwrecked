@@ -14,6 +14,10 @@ const LOOK: StringName = &"look"
 const LOOK_AROUND: StringName = &"look_around"
 ## Stopped before something unlike what he knows.
 const NOTICE: StringName = &"notice"
+## He looks at a work of his and lets it go.
+const GIVE_UP: StringName = &"give_up"
+## Nothing is the matter after a good meal: he lets the world be.
+const PAUSE: StringName = &"pause"
 
 const MAX_MOMENTS := 3
 const MOMENT_SECONDS := 8.0
@@ -29,6 +33,8 @@ const ODD_APART := 9
 const ENCOUNTER_SECONDS := 30.0
 const ENCOUNTER_APART := 60.0
 const MAX_STRANGE := 12
+## So long after one pause before he takes another.
+const PAUSE_APART := 240.0
 
 ## What he is giving a moment to, the present one first: {kind, left, subject}. `kind`
 ## is one of the above or an emotion; `subject` a RuntimeWorldRef or null.
@@ -64,6 +70,15 @@ var stay_seconds := 0.0
 var place := ""
 ## "place|id" or "thing|kind" -> times met. Bounded by what content holds.
 var _met: Dictionary = {}
+## Need -> the highest band (DriveState) it has shown since it was last calm, whether he
+## has just been eased enough for a pause, and the seconds since the last one.
+var shown_needs: Dictionary = {}
+var eased := false
+var pause_age := PAUSE_APART
+## The site of a work he has just given up, or null, and whether he let go of what he was
+## only after: each waits for his hands to be free, then has its moment.
+var giving_up = null
+var dropping := false
 
 
 func moment():
@@ -79,6 +94,9 @@ func give(moments: Array) -> void:
 	for one in moments.slice(0, MAX_MOMENTS):
 		assert(one.kind != &"" and is_finite(one.left) and one.left > 0.0, "A moment has a kind and lasts")
 		_moments.append({"kind": one.kind, "left": minf(one.left, MOMENT_SECONDS), "subject": one.subject})
+		# The goal a pause brought to mind.
+		if one.has("thought"):
+			_moments[-1]["thought"] = one.thought
 
 
 func drop_moments() -> void:
@@ -100,6 +118,7 @@ func advance(elapsed: float) -> void:
 	assert(is_finite(elapsed) and elapsed >= 0.0, "elapsed must be finite and >= 0")
 	leisure_age = minf(leisure_age + elapsed, 3600.0)
 	encounter_age = minf(encounter_age + elapsed, ENCOUNTER_APART)
+	pause_age = minf(pause_age + elapsed, PAUSE_APART)
 	if encounter_age >= ENCOUNTER_SECONDS:
 		encounter = null
 	for done in _trail:
@@ -218,6 +237,8 @@ func snapshot_entries() -> Dictionary:
 		"stay_at": stay_at, "stay_seconds": stay_seconds, "place": place,
 		"strange": strange.duplicate(), "encounter": encounter, "encounter_stage": encounter_stage, "encounter_age": encounter_age,
 		"met": _met.keys().map(func(what): return [what, _met[what]]),
+		"shown_needs": shown_needs.keys().map(func(need_id): return [need_id, shown_needs[need_id]]), "eased": eased, "pause_age": pause_age,
+		"giving_up": giving_up, "dropping": dropping,
 	}
 
 
@@ -245,6 +266,13 @@ func restore(entries: Dictionary) -> void:
 	encounter = entries.encounter
 	encounter_stage = entries.encounter_stage
 	encounter_age = entries.encounter_age
+	shown_needs = {}
+	for pair in entries.shown_needs:
+		shown_needs[pair[0]] = pair[1]
+	eased = entries.eased
+	pause_age = entries.pause_age
+	giving_up = entries.giving_up
+	dropping = entries.dropping
 	_met = {}
 	for pair in entries.met:
 		_met[pair[0]] = pair[1]

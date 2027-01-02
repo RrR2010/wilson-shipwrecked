@@ -17,6 +17,7 @@ const Rules = preload("res://src/domain/cognition/decision_rules.gd")
 const WorthReason = preload("res://src/domain/cognition/worth_reason.gd")
 const WorthCandidate = preload("res://src/domain/cognition/worth_candidate.gd")
 const ProjectInstance = preload("res://src/domain/projects/project_instance.gd")
+const GoalMotives = preload("res://src/domain/projects/goal_motives.gd")
 const Progress = preload("res://src/domain/projects/site_project_progress_service.gd")
 
 ## GUARDS_AND_CALIBRATION.md §11.1
@@ -67,7 +68,11 @@ func generate(_perception_result = null) -> Array:
 			if instance.lifecycle == ProjectInstance.Lifecycle.ABANDONED or not instance.subject_bindings.has(Progress.SITE_ROLE):
 				continue
 			var share := Rules.PAUSED_PROJECT_SHARE if instance.lifecycle == ProjectInstance.Lifecycle.PAUSED else 1.0
-			result.append_array(_work(definition, instance.subject_bindings.get_subject(Progress.SITE_ROLE), instance.interest, share, believed))
+			# What the work under way is worth the planner thinks out from its open slots,
+			# and a blocked one is worth nothing until there is another way.
+			if instance.is_active() or instance.blocked:
+				share = 0.0
+			result.append_array(_work(definition, instance.subject_bindings.get_subject(Progress.SITE_ROLE), instance.interest, instance.idle_seconds, share, believed))
 	# One active project: no second site is founded beside it.
 	if Progress.active_instance(_projects, _content) != null:
 		return result
@@ -77,8 +82,13 @@ func generate(_perception_result = null) -> Array:
 		if founded.has(assembly_key) or not _wants_one(definition):
 			continue
 		founded[assembly_key] = true
-		result.append_array(_work(definition, null, 1.0, 1.0, believed))
+		result.append_array(_work(definition, null, 1.0, 0.0, 1.0, believed))
 	return result
+
+
+## What the work under way still asks for, for the backward planner.
+func wanted() -> Dictionary:
+	return GoalMotives.of(_projects, _content, _ideas, _drives, _believed())
 
 
 ## The first of a kind he may always think of; another only while what it answers is
@@ -112,13 +122,13 @@ func _believed():
 
 
 ## The offers for one project; `site` is null before the first part stands.
-func _work(definition, site, interest: float, share: float, believed) -> Array:
+func _work(definition, site, interest: float, idle: float, share: float, believed) -> Array:
 	var assembly = _content.get_assembly_definition(definition.assembly_id)
 	var stage: Array = Progress.open_stage(definition, site, believed)
 	if stage.is_empty():
 		return []
 	var filled: int = stage.filter(func(slot_id): return _filled(site, slot_id, believed)).size()
-	var pull := Rules.goal_value(interest, float(filled) / stage.size(), _lack(definition)) * share
+	var pull := Rules.goal_pressure(interest, float(filled) / stage.size(), _lack(definition), idle) * share
 	var missing: Array = assembly.slots.filter(func(slot): return not slot.optional and not _filled(site, slot.id, believed))
 	var form := "found" if site == null else "add"
 	var evaluator = Evaluator.new(believed, _self_state, _actor_role, _content.composition)

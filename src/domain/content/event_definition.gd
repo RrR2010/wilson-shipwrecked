@@ -28,6 +28,8 @@ var emissions: Array = []
 var sudden := false
 ## An own act that ends so went wrong: what else it changed is nothing he was after.
 var mishap := false
+## Whoever it happens to is driven off: who was angry at him has had his way.
+var sends_off := false
 ## Seconds it goes on after it began (HappeningStore); 0 when it is over at once.
 var unfolds := 0.0
 const LONGEST := 8.0

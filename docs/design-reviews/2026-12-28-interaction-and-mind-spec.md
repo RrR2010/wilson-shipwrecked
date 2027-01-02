@@ -267,7 +267,7 @@ A line says what a result goes with. What an act **requires** is its authored re
 A **motive** is what anything that wants something hands to the planner. It is derived at each decision and stored by nobody. The name `want` stays with `AgendaWant`.
 
 ```json
-{"condition": "relieved:hunger", "pressure": 0.46, "band": 1, "insistence": 0.0, "source": "need"}
+{"condition": "relieved:hunger", "pressure": 0.14, "band": 1, "insistence": 0.0, "source": "need"}
 {"condition": "filled:rain_shelter~1/roof", "pressure": 0.41, "band": 2, "insistence": 0.5, "source": "goal"}
 {"condition": "confronted:coconut_2", "pressure": 0.39, "band": 2, "insistence": 0.0, "source": "emotion"}
 ```
@@ -290,8 +290,8 @@ It works over conditions, not once per motive. A condition is an OR (acts that g
 
 ```text
 Q(condition) = 1                                             if he believes it holds
-             = max over acts a of  p(a) x 0.9 x product of Q(r) over its unmet requirements r
-value of a plan = pressure x share x Q / 0.9                 (one act left = no discount)
+             = max over acts a of  p(a) x 1.0 x product of Q(r) over its unmet requirements r
+value of a plan = pressure x share x Q                       (the step factor is 1.0 since part 4; it was 0.9)
 p(a) = p + insistence x (1 - firm) x (1 - p)                 p, firm: what he expects and how sure he is
 ```
 
@@ -315,9 +315,9 @@ What insistence does, for a raft whose pressure is 0.55 (calculated):
 | First act | Chain of chances | Without | With 0.5, all unknown | With 0.5, half sure | Sure |
 |---|---|---|---|---|---|
 | push a log | 1.0 | 0.55 | 0.55 | 0.55 | 0.55 |
-| chop a young palm | 0.6, 1.0 | 0.30 | 0.40 | 0.35 | 0.30 |
-| haft a hatchet | 0.8, 0.6, 1.0 | 0.21 | 0.32 | 0.27 | 0.21 |
-| knap a stone | 0.5, 0.8, 0.6, 1.0 | 0.10 | 0.22 | 0.15 | 0.10 |
+| chop a young palm | 0.6, 1.0 | 0.33 | 0.44 | 0.39 | 0.33 |
+| haft a hatchet | 0.8, 0.6, 1.0 | 0.26 | 0.40 | 0.33 | 0.26 |
+| knap a stone | 0.5, 0.8, 0.6, 1.0 | 0.13 | 0.30 | 0.20 | 0.13 |
 
 **One act for two motives.** `WorthReason` gains a `condition`. The same condition counts once across terms (the strongest), different conditions add up. By default it is the term plus today's key, so today's results do not move. Striking a coconut that hurt him while he is hungry adds `confronted` and `relieved:hunger` with no special case.
 
@@ -438,7 +438,7 @@ Guards: one costly mishap a day, the same gag shown big twice in 10 minutes at m
 | 15 | Back to the hut | goal pull + `returns_to` | goal pull | pursuit |
 | 16 | The raft waits | only one active work | rule for a second site | the same rule for dreams |
 
-**Beat 8, calculated.** At hunger 0.60: anger is worth 0.39 before its band weight of 0.65, and the meal behind the blow about 0.20. Strike comes to about 0.37 after fetching the stone and kick to 0.22, so strike takes about 80% between the two. Kick also carries some curiosity and boredom left out here, so the target below is lower. The traces of today that value anger near 0.6 start from thirst 0.7.
+**Beat 8, calculated.** At hunger 0.60 the need curve gives a pressure of 0.14 (an earlier version reckoned 0.46). Anger is worth 0.39 before its band weight of 0.89, and the meal behind the blow about 0.08. Strike comes to about 0.34 after fetching the stone and kick to 0.31, so strike takes about 57% between the two. Kick also carries some curiosity and boredom left out here, so the target below is lower. The traces of today that value anger near 0.6 start from thirst 0.7.
 
 ### 4.2 What is built, in order
 
@@ -460,7 +460,7 @@ Rows 1 to 5 and 7 read exact probabilities over 30 prepared states with the deci
 | # | Check | Threshold |
 |---|---|---|
 | 1 | Plans of one act give today's worth | equal to 1e-6 |
-| 2 | Hungry (0.60 to 0.75), laden palm near, no loose food: the first act is a step to food | 70% or more |
+| 2 | Hungry (0.60 to 0.75), laden palm near, no loose food: the first act is a step to food, a search made first of all for food included | 65% or more (owner; it was 70%) |
 | 3 | A palm he knows within 15 m, among other food: shaken for hunger | 25% to 50% |
 | 4 | Hurt by a coconut while hungry: a blow that may open it, against the other answers to anger | 60% or more |
 | 5 | A goal raises a small act he would otherwise ignore | 3 times its share or more |
@@ -481,7 +481,7 @@ If the control of row 7 fails, the check proves nothing and the raft's numbers m
 
 ### 4.4 Stop rule
 
-At most three numbers may move: insistence (0.5), discount (0.9) and the pursuit bonus (0.15). Two rounds. If rows 2, 4, 8 or 13 still fail, the one currency is wrong as designed. Work stops, the live game stays on today's reasons, and the operator gets the figures. No other slice starts before this one passes.
+At most three numbers may move: insistence (0.5), discount (settled at 1.0, its limit) and the pursuit bonus (0.15). Two rounds. If rows 2, 4, 8 or 13 still fail, the one currency is wrong as designed. Work stops, the live game stays on today's reasons, and the operator gets the figures. No other slice starts before this one passes.
 
 ### 4.5 What the operator watches
 

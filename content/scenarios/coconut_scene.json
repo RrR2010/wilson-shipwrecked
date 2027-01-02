@@ -1,0 +1,58 @@
+{
+	"schema_version": 1,
+	"base": ["res://content/first_island.json"],
+	"scenario": {
+		"name": "coconut_scene",
+		"gameplay_seed": 1,
+		"wilson_place": "grove",
+		"wilson_point": [-4, 10],
+		"needs": {"hunger": 0.5, "thirst": 0.3},
+		"knowledge": [
+			{"action": "rest", "need": "energy", "confidence": 0.8, "expected_relief": 0.05},
+			{"action": "sleep", "need": "energy", "confidence": 0.8, "expected_relief": 0.7},
+			{"action": "drink", "role": "target", "capability": "drinkable", "need": "thirst", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "eat", "role": "target", "capability": "edible", "need": "hunger", "confidence": 0.8, "expected_relief": 0.3},
+			{"action": "eat", "role": "target", "quality": "rotten", "confidence": 0.8, "harm": 0.5},
+			{"action": "spread", "role": "target", "capability": "covering", "need": "stimulation", "confidence": 0.8, "expected_relief": 0.12},
+			{"action": "drive_in", "role": "target", "capability": "structural_member", "need": "stimulation", "confidence": 0.8, "expected_relief": 0.12},
+			{"action": "lash", "role": "target", "capability": "binding_component", "need": "stimulation", "confidence": 0.8, "expected_relief": 0.12},
+			{"action": "shake", "confidence": 0.9, "brings_down": true},
+			{"action": "strike", "confidence": 0.8, "gives": "edible"}
+		],
+		"placements": [
+			{"id": "palm_1", "type": "coconut_palm", "place": "grove", "point": [-10, 8]},
+			{"id": "hanging_1", "type": "green_coconut", "place": "grove", "point": [-10, 8], "related": {"relation": "hangs_from", "to": "palm_1"}},
+			{"id": "hanging_2", "type": "green_coconut", "place": "grove", "point": [-10, 8], "related": {"relation": "hangs_from", "to": "palm_1"}},
+			{"id": "stone_1", "type": "round_stone", "place": "grove", "point": [-7.5, 8.6]},
+			{"id": "hut_1", "type": "shelter_site", "place": "grove", "point": [-3, 13]},
+			{"id": "post_1", "type": "stake", "place": "grove", "point": [-3, 13]},
+			{"id": "post_2", "type": "stake", "place": "grove", "point": [-3, 13]},
+			{"id": "frond_1", "type": "palm_frond", "place": "grove", "point": [1, 9]},
+			{"id": "wreck_1", "type": "wreck_hull", "place": "beach", "point": [-23, 23]}
+		],
+		"works": [
+			{"project": "rain_shelter", "site": "hut_1", "parts": {"shelter_post_a": "post_1", "shelter_post_b": "post_2"}}
+		],
+		"seeds": [{"goal": "raft", "from": "wreck_1"}],
+		"variants": {
+			"driftwood": {"with": [
+				{"id": "log_1", "type": "driftwood", "place": "grove", "point": [-6, 13]},
+				{"id": "log_2", "type": "driftwood", "place": "grove", "point": [-7, 12]}
+			]},
+			"hungry": {"needs": {"hunger": 0.65}},
+			"other_food": {"with": [{"id": "bush_1", "type": "berry_bush", "place": "grove", "point": [-9, 14], "quantity": 6}]},
+			"coconut_down": {"with": [{"id": "coconut_1", "type": "green_coconut", "place": "grove", "point": [-9, 9]}]},
+			"hurt": {
+				"with": [{"id": "coconut_1", "type": "green_coconut", "place": "grove", "point": [-9, 9]}],
+				"needs": {"hunger": 0.6},
+				"emotions": [{"emotion": "anger", "appraisal": "felt", "intensity": 0.52, "fade_seconds": 90, "about": "coconut_1"}]
+			},
+			"no_stone": {"without": ["stone_1"]},
+			"no_roof": {"without": ["frond_1"]},
+			"roof_hangs": {"without": ["frond_1"], "with": [
+				{"id": "palm_2", "type": "frond_palm", "place": "grove", "point": [1, 14]},
+				{"id": "frond_2", "type": "palm_frond", "place": "grove", "point": [1, 14], "related": {"relation": "hangs_from", "to": "palm_2"}}
+			]}
+		}
+	}
+}

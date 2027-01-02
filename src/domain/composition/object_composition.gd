@@ -31,6 +31,8 @@ var weight := 0.0
 var axes: Array = []
 ## What it strikes the eye as: ids of looks, in order.
 var looks: Array = []
+## Capabilities its looks are a sign of inside it, in order.
+var hints: Array = []
 ## stimulus id -> [{rule, effects: [{effect, axis, values, results}], against: float,
 ## fits: the parts it applies to, weakest: of those, the one that gives first,
 ## turns: the thing is not what it was after it}], the most specific rule first. `results` is what the thing turns into (PieceBook).
@@ -55,7 +57,11 @@ func _init(p_parts: Array, catalogue) -> void:
 	var exposed: Array = parts.filter(func(part): return part.is_exposed())
 	for look in catalogue.looks():
 		if exposed.any(func(part): return look.shown_by(_facts(part))):
-			looks.append(look.id)
+			if look.hints.is_empty():
+				looks.append(look.id)
+			for name in look.hints:
+				if not hints.has(name):
+					hints.append(name)
 	for axis in catalogue.axes():
 		var held := 0.0
 		var applies := false

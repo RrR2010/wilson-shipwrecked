@@ -5,6 +5,7 @@ extends RefCounted
 ## none is remembered in `missing` and never stops anything.
 
 const FOLDER := "res://assets/icons/thought/"
+const WORKS := "res://assets/icons/works/"
 const FAMILIES: Array[String] = ["purpose", "intent", "state", "need", "emotion", "happened", "category", "cause"]
 const Attention = preload("res://src/domain/cognition/attention_store.gd")
 const FEATURE := "feature:"
@@ -21,17 +22,23 @@ func _init(map = null) -> void:
 
 ## Null when there is no drawing for it.
 func drawn(family: String, key: String) -> Texture2D:
-	var name = _map.get(family, {}).get(key)
-	var path := "%s%s.svg" % [FOLDER, name]
-	if name == null or not ResourceLoader.exists(path):
+	var path := _path(family, key)
+	if path == "" or not ResourceLoader.exists(path):
 		missing["%s:%s" % [family, key]] = true
 		return null
 	return load(path)
 
 
 func has_drawing(family: String, key: String) -> bool:
+	return ResourceLoader.exists(_path(family, key))
+
+
+## A work has the drawing of its own id, unless the map names another.
+func _path(family: String, key: String) -> String:
 	var name = _map.get(family, {}).get(key)
-	return name != null and ResourceLoader.exists("%s%s.svg" % [FOLDER, name])
+	if name != null:
+		return "%s%s.svg" % [FOLDER, name]
+	return "%s%s.svg" % [WORKS, key] if family == "work" else ""
 
 
 ## The model of a kind of thing, or null: then a plain shape stands for it.
@@ -67,8 +74,12 @@ func missing_for(content) -> Array:
 	for name in preload("res://src/domain/cognition/purpose.gd").NAMES:
 		asked.append(["purpose", name])
 	if content.attention != null:
-		for name in [Attention.WATCH, Attention.LOOK, Attention.LOOK_AROUND, Attention.NOTICE, preload("res://src/domain/cognition/leisure_candidate_source.gd").STROLL]:
+		for name in [Attention.WATCH, Attention.LOOK, Attention.LOOK_AROUND, Attention.NOTICE, Attention.GIVE_UP, Attention.PAUSE, preload("res://src/domain/cognition/leisure_candidate_source.gd").STROLL]:
 			asked.append(["intent", name])
+	for goal in content.goal_definitions():
+		asked.append(["work", goal.id.value])
+	for work in content.site_project_definitions():
+		asked.append(["work", work.id.value])
 	for emotion in content.emotion_definitions():
 		asked.append(["emotion", emotion.id])
 	asked.append(["emotion", preload("res://src/domain/cognition/thought.gd").CONFUSION])

@@ -376,6 +376,8 @@ func advance(step):
 
 	if _decision_commit.has_method("advance_agenda"):
 		_decision_commit.advance_agenda(step.elapsed)
+	if _decision_commit.has_method("note_tries"):
+		_decision_commit.note_tries(recorded)
 
 	var drive_progress = null
 	if _drive_progression != null:
@@ -413,6 +415,13 @@ func advance(step):
 	if _attention != null:
 		var ended: bool = busy_with != null and _activity_query.current_intention() == null
 		_attention.learned(recorded)
+		if _project_contribution != null and _project_contribution.has_method("take_given_up"):
+			for site in _project_contribution.take_given_up():
+				_attention.gives_up(site)
+		if _project_contribution != null and _project_contribution.has_method("take_let_go") and _project_contribution.take_let_go():
+			_attention.drops_pursuit()
+		if _decision_commit.has_method("take_let_go") and _decision_commit.take_let_go():
+			_attention.drops_pursuit()
 		if ended:
 			_attention.activity_ended(busy_with)
 		raw_triggers = _attention.settle(raw_triggers, step.elapsed, raised_emotions, ended, ended and only_walking, noticed)
@@ -465,8 +474,13 @@ func advance(step):
 		if _project_contribution != null and _project_contribution.has_method("take_up_selected") \
 				and intention_commit != null and intention_commit.ok:
 			_project_contribution.take_up_selected(_activity_query.current_intention())
+		if _project_contribution != null and _project_contribution.has_method("review_blocked") and decision_result.agenda != null:
+			_project_contribution.review_blocked(decision_result.agenda.blocked_works)
 		if intention_commit != null and intention_commit.ok and not rise.is_empty():
 			_attention.rises(rise)
+		elif _attention != null and intention_commit != null and intention_commit.ok and "last_record" in _decision_router \
+				and _attention.shows_first(_decision_router.last_record):
+			pass
 		elif _selected_intention_executor != null and intention_commit != null and intention_commit.ok:
 			intention_execution = _selected_intention_executor.apply(_activity_query.current_intention())
 		trace.record_result(&"intention_execution", intention_execution)

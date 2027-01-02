@@ -13,6 +13,7 @@ extends RefCounted
 
 const OrchestratorParts = preload("res://src/application/simulation/orchestrator_parts.gd")
 const DecisionParts = preload("res://src/application/simulation/decision_parts.gd")
+const Planning = preload("res://src/application/simulation/planning.gd")
 const BeliefLearningService = preload("res://src/domain/cognition/belief_learning_service.gd")
 const BeliefReconciliationService = preload("res://src/domain/cognition/belief_reconciliation_service.gd")
 const BeliefLearningCoordinator = preload("res://src/application/simulation/belief_learning_coordinator.gd")
@@ -57,7 +58,9 @@ const SmellPerceptionSource = preload("res://src/application/simulation/smell_pe
 const AreaSense = preload("res://src/domain/world/area_sense.gd")
 const BoredomService = preload("res://src/application/simulation/boredom_service.gd")
 const ThingLikeness = preload("res://src/domain/cognition/thing_likeness.gd")
+const Evaluator = preload("res://src/domain/cognition/believed_requirement_evaluator.gd")
 const BelievedWorld = preload("res://src/domain/cognition/believed_world.gd")
+const DreamService = preload("res://src/domain/projects/dream_service.gd")
 const PlaceVisitPerceptionSource = preload("res://src/application/simulation/place_visit_perception_source.gd")
 
 const STEP_SECONDS := 0.5
@@ -278,12 +281,20 @@ func _wire(view, impact_rules: Array) -> void:
 		owners.projects, owners.experience, owners.drives, runtime.world_query, owners.entities, content,
 		owners.beliefs, decisions.hands, ideas
 	)
+	progress.dreams = DreamService.new(owners.project_ideas, owners.projects, owners.beliefs, content, decisions.hands)
 	router = DecisionParts.router(content, mind, runtime.action_execution, owners.current_intention, owners.run_random, decisions.hands, decisions.cover)
+	router.planning = Planning.new(source, project_source, mind, content)
 	emotions = owners.emotions
 	appraisal = EmotionAppraisalService.new(
 		emotions, content, owners.beliefs, owners.associations, owners.drives, owners.current_intention, &"actor", owners.projects,
 		owners.attention if content.attention != null else null
 	)
+	# Capture the beliefs only: see the drives below.
+	var beliefs = owners.beliefs
+	var composed = content.composition
+	var hands = decisions.hands
+	appraisal.answers_a_wrong = func(action, bindings) -> bool:
+		return action.confronts != null and Evaluator.new(BelievedWorld.of(beliefs), hands, &"actor", composed).evaluate(action.confronts, bindings) == Evaluator.Truth.TRUE
 	if content.feelings != null:
 		appraisal.felt_state = FeltState.new(content, owners.drives, emotions, owners.associations, owners.beliefs, owners.environment, decisions.hands)
 	weakening = BodyWeakeningService.new(mind.body, owners.drives, content.weakening_definitions(), content.knocks)
@@ -303,7 +314,7 @@ func _wire(view, impact_rules: Array) -> void:
 	var tag_claims = PerceivableTagClaimSource.new(runtime.world_query, owners.entities, content)
 	var sight = CoarseSightPerceptionSource.new(runtime.world_query, owners.entities, tag_claims, owners.beliefs)
 	memory = EpisodicMemoryService.new(owners.episodes, emotions, owners.beliefs, content)
-	thoughts = ThoughtService.new(content, owners.beliefs, owners.current_intention, &"actor", owners.attention if content.attention != null else null)
+	thoughts = ThoughtService.new(content, owners.beliefs, owners.current_intention, &"actor", owners.attention if content.attention != null else null, owners.projects)
 	suspicion = SuspicionService.new(
 		owners.suspicions, owners.beliefs, owners.presence, content, owners.run_random, owners.traits.presence_growth
 	)
@@ -379,5 +390,6 @@ func _wire(view, impact_rules: Array) -> void:
 			owners.attention, owners.happenings, content, owners.current_intention, owners.beliefs, owners.drives,
 			owners.traits, executor, emotions, decisions.hands, null if content.composition == null else ThingLikeness.new(content)
 		)
+		attention.dreams = progress.dreams
 		parts.attention = attention
 	orchestrator = parts.build()

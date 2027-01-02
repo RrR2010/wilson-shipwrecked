@@ -18,6 +18,10 @@ var action: StringName = &""
 var harm: float = 0.0
 ## Set once a response was acted out; it is not acted out again until raised anew.
 var answered := false
+## How often he has confronted it in vain.
+var blows := 0
+## Whether it has had its moment, or gave way to the reaction to something weightier.
+var shown := false
 
 
 func intensity() -> float:

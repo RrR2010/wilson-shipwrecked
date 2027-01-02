@@ -29,4 +29,4 @@ end learned drink target=spring: drank x2
 end learned eat target=berry_bush: ate x2
 end learned eat target=red_mushroom: felt_sick x1
 end learned rest : rested x1
-end saved sha256 628e1eb498f83d5f50785c02c0e0c340f3a90202ffd1588d0c53a4d9bf212dd4
+end saved sha256 208a712fea54562a56db2d5bd0f17f43ff72570e5c040000103d8d500e32d011

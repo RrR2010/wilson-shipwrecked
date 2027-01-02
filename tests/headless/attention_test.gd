@@ -151,7 +151,7 @@ func _what_it_is_for() -> void:
 func _danger_ends_the_moment() -> void:
 	var store := AttentionStore.new()
 	var stub := RefCounted.new()
-	var service = AttentionService.new(store, HappeningStore.new(), {"attention": stub}, stub, BeliefStore.new(), stub, null, stub, stub)
+	var service = AttentionService.new(store, HappeningStore.new(), Paced.new(stub), stub, BeliefStore.new(), Calm.new(), null, stub, stub)
 	store.give([{"kind": &"joy", "left": 5.0, "subject": null}])
 	expect_equal(service.settle([Gate.Trigger.PERIODIC_REVIEW], 0.5, [], false, false, false), [], "nothing is weighed while it lasts")
 	expect(service.holds(), "it goes on")
@@ -309,4 +309,6 @@ class Paced:
 	func need_set():
 		return self
 	func boredom_ids() -> Array:
+		return []
+	func definitions() -> Array:
 		return []

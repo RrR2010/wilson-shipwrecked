@@ -32,6 +32,8 @@ var satisfied_at := NEVER
 var in_a_row := DEFAULT_IN_A_ROW
 ## Whether he runs when it presses hard.
 var hurries := true
+## The moment by which it shows when it begins to press, by name; empty when it does not.
+var sign: StringName = &""
 
 
 func _init(p_id: StringName, p_kind: StringName, p_rate_per_second: float, p_pressure_exponent: float = DEFAULT_EXPONENT, p_band: int = 0) -> void:
@@ -73,12 +75,15 @@ static func from_record(record: Variant):
 	var turns = record.get("in_a_row", DEFAULT_IN_A_ROW)
 	if not (turns is int or turns is float) or int(turns) != turns or int(turns) < 1 or not (record.get("hurries", true) is bool):
 		return null
+	if record.has("sign") and (not (record["sign"] is String) or record["sign"].is_empty()):
+		return null
 	var result = new(StringName(record["id"]), StringName(record["kind"]), float(rate), float(exponent), int(p_band))
 	result.presses = float(record.get("presses", 1.0))
 	result.asleep_share = float(record.get("asleep_share", 1.0))
 	result.satisfied_at = float(record.get("satisfied_at", NEVER))
 	result.in_a_row = int(turns)
 	result.hurries = record.get("hurries", true)
+	result.sign = StringName(record.get("sign", ""))
 	return result
 
 

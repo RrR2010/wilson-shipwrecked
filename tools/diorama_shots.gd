@@ -73,7 +73,7 @@ func _moments(options: Dictionary) -> void:
 	while _scene.view.seconds < float(options.moments):
 		_scene.step_now()
 		var state: Dictionary = _scene.view
-		var what: String = "moment_" + state.moment.kind if not state.moment.is_empty() \
+		var what: String = ("moment_%s_%s" % [state.moment.kind, state.thought.get("work", "")]).trim_suffix("_") if not state.moment.is_empty() \
 				else ("purpose_" + state.why.get("purpose", "") if state.thought.has("purpose") else "")
 		if state.happenings.size() > 0 and not seen.has("happening"):
 			what = "happening"

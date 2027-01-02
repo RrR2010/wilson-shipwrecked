@@ -41,6 +41,8 @@ const CLEARING := 1.7
 const HEAD := Vector3(0, 1.95, 0)
 
 @export_file("*.json") var pack_path: String
+## One of the changes the pack's scenario lists, or empty for the scenario as it is.
+@export var variant := ""
 @export_file("*.json") var ground_path: String
 @export_file("*.json") var look_path: String
 @export_file("*.json") var words_path: String
@@ -97,6 +99,10 @@ func _ready() -> void:
 			run_seed = int(argument.trim_prefix("--seed="))
 		elif argument == "--figure=solids":
 			figure_path = ""
+		elif argument.begins_with("--pack="):
+			pack_path = argument.trim_prefix("--pack=")
+		elif argument.begins_with("--variant="):
+			variant = argument.trim_prefix("--variant=")
 		elif argument.begins_with("--profile="):
 			profile = StringName(argument.trim_prefix("--profile="))
 	var failure := _start()
@@ -109,6 +115,10 @@ func _start() -> String:
 	var pack = ContentPackLoader.read(pack_path)
 	if not pack is Dictionary:
 		return "no pack at %s" % pack_path
+	if variant != "":
+		pack = ScenarioLayoutLoader.varied(pack, variant)
+		if pack == null:
+			return "no variant %s" % variant
 	var content = ContentPackLoader.new().load_dictionary(pack)
 	var layout = ScenarioLayoutLoader.new().load_dictionary(pack)
 	if not content.ok or not layout.ok:
@@ -269,6 +279,16 @@ func _stand(state: Dictionary) -> void:
 		_heard = state
 
 
+## The way from here to the nearest water's edge.
+func _to_water(at: Vector2) -> Vector2:
+	var nearest := Vector2.INF
+	for index in plan.outline.size():
+		var edge := Geometry2D.get_closest_point_to_segment(at, plan.outline[index], plan.outline[(index + 1) % plan.outline.size()])
+		if edge.distance_squared_to(at) < nearest.distance_squared_to(at):
+			nearest = edge
+	return nearest - at
+
+
 ## The words for {"thing" or "place": id} of the view.
 func _name(about: Dictionary) -> String:
 	if about.has("place"):
@@ -298,6 +318,8 @@ func _draw_between(share: float, delta: float) -> void:
 		var target = things.point_of(busy.target)
 		if target != null and target.distance_to(at) > 0.05:
 			heading = target - at
+		elif look.data.get("faces_water", []).has(busy.get("act", "")):
+			heading = _to_water(at)
 		var seat = things.seat_of(busy.target) if pose == &"sit" else null
 		if seat != null:
 			stands = seat - Vector3(0, _seat_height, 0)

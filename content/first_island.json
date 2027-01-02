@@ -2,7 +2,7 @@
 	"schema_version": 1,
 	"base": ["res://content/catalogue.json", "res://content/wilson_profiles.json"],
 	"places": [
-		{"id": "beach", "point": [-4, 21], "neighbours": ["grove", "rocky_coast"]},
+		{"id": "beach", "point": [-4, 21], "neighbours": ["grove", "rocky_coast"], "overlooks": ["sea"]},
 		{"id": "grove", "point": [-2, 5], "neighbours": ["spring_wood", "rocky_coast"]},
 		{"id": "spring_wood", "point": [-22.5, -16.5]},
 		{"id": "rocky_coast", "point": [22, 1.5], "neighbours": ["cave_mouth"]},
@@ -13,7 +13,7 @@
 	],
 	"entities": [
 		{"id": "big_palm", "landmark": true, "parts": [{"role": "trunk", "form": "trunk", "material": "wood", "size": "L"}, {"role": "crown", "form": "crown", "material": "leaf", "size": "L", "joined_to": "trunk"}], "capabilities": ["growth_substrate"], "base_properties": {"grows": "coconut", "colour": "green", "canopy": 1.0}, "perceivable": [{"property": "colour", "how": "look"}, {"property": "canopy", "how": "look"}]},
-		{"id": "wreck_hull", "landmark": true, "base_properties": {"colour": "brown"}, "perceivable": [{"property": "colour", "how": "look"}]},
+		{"id": "wreck_hull", "categories": ["wreck"], "landmark": true, "base_properties": {"colour": "brown"}, "perceivable": [{"property": "colour", "how": "look"}]},
 		{"id": "cave_mouth", "landmark": true, "base_properties": {"colour": "black", "canopy": 1.0}, "perceivable": [{"property": "colour", "how": "look"}, {"property": "canopy", "how": "look"}]},
 		{"id": "tide_pool", "base_properties": {"colour": "blue"}, "perceivable": [{"property": "colour", "how": "look"}]},
 		{"id": "sea_rock", "landmark": true, "parts": [{"role": "body", "form": "block", "material": "stone", "size": "L"}], "perceivable": [{"capability": "sittable", "how": "look"}]}

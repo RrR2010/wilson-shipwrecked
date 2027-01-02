@@ -15,9 +15,12 @@ var key: StringName
 var detail: Dictionary
 ## The band it speaks from; 0 takes that of its need or its term.
 var band := 0
+## What it would bring about (Motive.condition). Across terms one condition counts
+## once, the strongest. Empty: the fact is its term and key.
+var condition: StringName = &""
 
 
-func _init(p_term: int, p_value: float, p_source: StringName, p_key: StringName = &"", p_detail: Dictionary = {}) -> void:
+func _init(p_term: int, p_value: float, p_source: StringName, p_key: StringName = &"", p_detail: Dictionary = {}, p_condition: StringName = &"") -> void:
 	assert(p_term >= 0 and p_term < Rules.Term.size(), "Unknown worth term")
 	assert(is_finite(p_value), "Worth values must be finite")
 	assert(
@@ -30,16 +33,27 @@ func _init(p_term: int, p_value: float, p_source: StringName, p_key: StringName 
 	source = p_source
 	key = p_key
 	detail = p_detail.duplicate(true)
+	condition = p_condition
+
+
+## The same reason, weighed anew.
+func with_value(p_value: float, p_detail: Dictionary):
+	var result = new(term, p_value, source, key, p_detail, condition)
+	result.band = band
+	return result
 
 
 func to_dictionary() -> Dictionary:
-	return {
+	var result := {
 		"term": Rules.TERM_NAMES[term],
 		"value": value,
 		"source": String(source),
 		"key": String(key),
 		"detail": detail.duplicate(true),
 	}
+	if condition != &"":
+		result["condition"] = String(condition)
+	return result
 
 
 ## Stable order independent of the order sources were asked.
@@ -52,4 +66,6 @@ static func less(a, b) -> bool:
 		return String(a.source) < String(b.source)
 	if a.value != b.value:
 		return a.value < b.value
+	if a.condition != b.condition:
+		return String(a.condition) < String(b.condition)
 	return str(a.detail) < str(b.detail)

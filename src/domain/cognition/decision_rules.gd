@@ -29,6 +29,9 @@ const OUTING_DAMPING := 0.9
 const HARM_DAMPING := 0.4
 ## The fact of a danger reason that is about being out, not about the act's harm.
 const OUTING_DANGER: StringName = &"exposure"
+## How much a mind wholly taken up by a need or a strong emotion loses of the pull of
+## what is new (GUARDS_AND_CALIBRATION.md §11). Read by the backward planner only.
+const NOVELTY_PRESS := 0.8
 
 enum Rung { ROUTINE, FAMILIAR, SIMILAR, NEW, WHIM }
 const RUNG_NAMES: Array[String] = ["routine", "familiar", "similar", "new", "whim"]
@@ -73,6 +76,15 @@ const GOAL_AMBITION := 0.15
 ## What the way to a step of his ambition counts for.
 const AMBITION_EFFORT_SHARE := 0.4
 const PAUSED_PROJECT_SHARE := 0.5
+## How a work left alone draws him, by the seconds since its last progress: as ever for
+## a while, more from day to day, then less until nothing is left of it. The times are
+## the days of GUARDS_AND_CALIBRATION.md §11.11. Today interest fades instead
+## and no count passes PULL_STEADY.
+const PULL_STEADY := 300.0
+const PULL_FULL := 960.0
+const PULL_FALLS := 1600.0
+const PULL_GONE := 1920.0
+const PULL_MOST := 1.25
 ## Effort of one fetch, and of acting while exhausted.
 const EFFORT_PER_FETCH := 0.05
 const EFFORT_TIRED := 0.10
@@ -87,6 +99,14 @@ static func pressure(urgency: float) -> float:
 ## Bounded: nothing is ever muted entirely.
 static func band_weight(below: float) -> float:
 	return 1.0 - BAND_PRESS * _unit(below)
+
+
+## What is left of the pull of what is new, by what has hold of him: a need (its value)
+## from where it starts to ask to where it is urgent, or a strong emotion (its
+## intensity). Apart from the need's pressure, which weighs the acts that relieve it.
+static func novelty_left(need_value: float, intensity: float) -> float:
+	var asked := (_unit(need_value) - DriveState.PRESSING_EXIT) / (DriveState.URGENT_ENTER - DriveState.PRESSING_EXIT)
+	return 1.0 - NOVELTY_PRESS * maxf(clampf(asked, 0.0, 1.0), _unit(intensity))
 
 
 ## Share of the deficit above `calm`, where the need stops asking, that an expected
@@ -119,6 +139,23 @@ static func liking_value(habit: float, association: float) -> float:
 
 static func goal_value(interest: float, stage_done: float, lack: float = 0.0, ambition: float = 0.0) -> float:
 	return GOAL_INTEREST * _unit(interest) + GOAL_STAGE * _unit(stage_done) + GOAL_LACK * _unit(lack) + GOAL_AMBITION * _unit(ambition)
+
+
+static func goal_pull(idle_seconds: float) -> float:
+	assert(is_finite(idle_seconds) and idle_seconds >= 0.0, "Idle seconds must be finite and >= 0")
+	if idle_seconds <= PULL_FULL:
+		return lerpf(1.0, PULL_MOST, clampf((idle_seconds - PULL_STEADY) / (PULL_FULL - PULL_STEADY), 0.0, 1.0))
+	return PULL_MOST * (1.0 - clampf((idle_seconds - PULL_FALLS) / (PULL_GONE - PULL_FALLS), 0.0, 1.0))
+
+
+## goal_value with the call of what was left alone. Nothing is left once the pull is gone.
+static func goal_pressure(interest: float, stage_done: float, lack: float, idle_seconds: float, ambition: float = 0.0) -> float:
+	var pull := goal_pull(idle_seconds)
+	if pull <= 0.0:
+		return 0.0
+	if pull == 1.0:
+		return goal_value(interest, stage_done, lack, ambition)
+	return minf(TERM_MAX[Term.GOAL], GOAL_INTEREST * pull * _unit(interest) + goal_value(0.0, stage_done, lack, ambition))
 
 
 static func emotion_value(intensity: float, fit: float) -> float:

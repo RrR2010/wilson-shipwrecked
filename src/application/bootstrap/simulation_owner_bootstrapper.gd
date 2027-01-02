@@ -83,6 +83,10 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		var want_result = intentions.add_want(want.intention_id, want.bindings, want.reason, want.strength, want.facts, want.age)
 		if not want_result.ok:
 			return SimulationBootstrapResult.failure(want_result.code, want_result.diagnostics)
+	if definition.pursuit != null:
+		var pursuit_result = intentions.restore_pursuit(definition.pursuit)
+		if not pursuit_result.ok:
+			return SimulationBootstrapResult.failure(pursuit_result.code, pursuit_result.diagnostics)
 	# Restoring is not a change to the agenda.
 	intentions.drain_events()
 	if definition.intention_seed != null:
@@ -114,6 +118,7 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 		project.ordinal = seed.ordinal
 		project.setbacks = seed.setbacks
 		project.away_from_site = seed.away_from_site
+		project.blocked = seed.blocked
 		if not projects.add(project):
 			return SimulationBootstrapResult.failure(&"duplicate_project_instance", ["Duplicate project instance: %s" % seed.id.sort_key()])
 
@@ -193,6 +198,9 @@ func bootstrap(definition, run_random = null, need_set = null, starting_hunches:
 	if not is_finite(idea_wait) or idea_wait < 0.0:
 		return SimulationBootstrapResult.failure(&"invalid_project_idea", ["Invalid wait between ideas"])
 	project_ideas.wait = idea_wait
+	for left in definition.dream_seeds:
+		if not project_ideas.sow(left[0], left[1]):
+			return SimulationBootstrapResult.failure(&"duplicate_dream_seed", ["A goal has one seed: %s" % left[0].sort_key()])
 	for idea in definition.project_ideas.get("ideas", []):
 		if idea.failures < 0 or not project_ideas.add(idea):
 			return SimulationBootstrapResult.failure(&"invalid_project_idea", ["Invalid idea: %s" % idea.definition_id.sort_key()])

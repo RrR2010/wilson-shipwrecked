@@ -33,13 +33,13 @@ func _init(make_motion: Callable) -> void:
 
 
 ## `definition` is a DeterministicScenarioDefinition; the seed, profile and initial
-## needs are bootstrap inputs. Returns "" or why it could not start.
+## needs are bootstrap inputs; a need given here replaces the scene's own. Returns "" or why it could not start.
 func start(p_content, definition, run_seed: int, profile, drive_values: Dictionary = {}) -> String:
 	content = p_content
 	definition.simulation.traits = profile.create_traits()
 	definition.simulation.profile_knowledge = profile.knowledge
 	definition.simulation.profile_memories = profile.memories
-	definition.simulation.drive_values = drive_values.duplicate()
+	definition.simulation.drive_values = definition.simulation.drive_values.merged(drive_values, true)
 	var boot = DeterministicScenarioBootstrapService.new().bootstrap(
 		DeterministicScenarioDefinition.new(definition.scenario_name, run_seed, definition.simulation), content
 	)

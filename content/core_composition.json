@@ -63,7 +63,8 @@
 	],
 	"looks": [
 		{"id": "round", "when": {"form": {"axis": "compact", "roll": {"min": 0.6}, "mouth": "none"}}},
-		{"id": "shiny", "when": {"material": {"shine": {"min": 0.6}}}}
+		{"id": "shiny", "when": {"material": {"shine": {"min": 0.6}}}},
+		{"id": "shut_husk", "when": {"form": {"cavity": {"min": 0.4}, "mouth": "none"}, "material": {"id": ["husk", "green_husk"]}}, "hints": ["edible", "drinkable"]}
 	],
 	"affordances": [
 		{"id": "graspable", "perceived_by": "look", "when": [{"form": {"axis": ["compact", "flat", "long"]}, "derived": {"weight": {"max": 4}}, "size": {"max": "M"}}, {"form": {"axis": ["compact", "flat", "long"], "thinness": {"min": 0.95}}, "derived": {"weight": {"max": 4}}}]},

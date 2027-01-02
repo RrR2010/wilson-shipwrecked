@@ -149,7 +149,7 @@ func _an_installed_part_is_not_offered_again_until_seen_loose() -> void:
 	_feel(rig)
 	_build(rig, ["post_a"])
 	_expect(not _offers(rig).has("fix pole_1"), "the post in place is not fetched again")
-	var tugs: Array = rig.source.generate().filter(func(candidate): return String(candidate.intention_id.value) == "take") \
+	var tugs: Array = rig.offers(rig.source.generate()).filter(func(candidate): return String(candidate.intention_id.value) == "take") \
 		.map(func(candidate): return String(candidate.bindings.get_subject(&"target").id.value))
 	_expect(tugs.has("pole_2") and not tugs.has("pole_1"), "and nothing else tries to take it: %s" % str(tugs))
 	var restored = rig.restored_copy()
@@ -370,14 +370,14 @@ func _look(rig) -> void:
 
 ## "action part" for every offer, in order.
 func _offers(rig) -> Array:
-	var result: Array = rig.project_source.generate().map(func(candidate): return "%s %s" % [
+	var result: Array = rig.offers(rig.project_source.generate()).map(func(candidate): return "%s %s" % [
 		candidate.intention_id.value, candidate.bindings.get_subject(&"component").id.value])
 	result.sort()
 	return result
 
 
 func _offer(rig, action: String, part: StringName):
-	for candidate in rig.project_source.generate():
+	for candidate in rig.offers(rig.project_source.generate()):
 		if String(candidate.intention_id.value) == action and candidate.bindings.get_subject(&"component").id.value == part:
 			return candidate
 	_failures.append("no offer %s %s in %s" % [action, part, _offers(rig)])

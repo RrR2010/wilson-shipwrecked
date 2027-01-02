@@ -159,10 +159,20 @@ func _a_storm_loosens_a_part_and_he_may_shout_at_the_sky() -> void:
 		# The worn part does not stay up again: a failure he sees, not an endless repair.
 		var interest: float = project.interest
 		_finish(rig)
+		# Angry, he takes the next free step to shout: let the shout end, or it refuses the install set up here.
+		rig.owners.emotions.clear()
+		_finish(rig)
 		_go(rig, &"beach")
 		_build(rig, ["cover"])
-		_expect(_slot(rig, "cover") == "" and project.interest < interest and project.setbacks == 2,
+		# He tries again by himself at once, so more than one try may be counted by now.
+		_expect(_slot(rig, "cover") == "" and project.interest < interest and project.setbacks >= 2,
 			"worn: it did not stay: %s %s" % [project.interest, project.setbacks])
+		for index in range(200):
+			rig.clock = 1
+			rig.step()
+		print("trace: storm         setbacks %d after 200 steps more" % project.setbacks)
+		# The loss and three tries, then the work is blocked.
+		_expect(_slot(rig, "cover") == "" and project.setbacks <= 4, "not an endless repair: %d" % project.setbacks)
 	_expect(shouted and causes.has(SuspicionStore.UNKNOWN), "both blaming the weather and not knowing happen: %s" % [causes.keys()])
 
 

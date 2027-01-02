@@ -72,7 +72,7 @@
 		{"id": "snatched", "perceptible_roles": ["actor", "target", "source"], "modalities": ["vision"], "takes_target": true},
 		{"id": "nibbled", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "shouted", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
-		{"id": "chased", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
+		{"id": "chased", "perceptible_roles": ["actor", "target"], "modalities": ["vision"], "sends_off": true},
 		{"id": "cheered", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "looked_closer", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
 		{"id": "lingered", "perceptible_roles": ["actor", "target"], "modalities": ["vision"]},
@@ -243,18 +243,18 @@
 	],
 	"actions": [
 		{"id": "rest", "group": "posture", "quiet": true, "roles": ["actor"], "requirements": {"kind": "all_of"}},
-		{"id": "sleep", "group": "posture", "quiet": true, "roles": ["actor"], "requirements": {"kind": "all_of"}, "asleep": true, "daylight": {"day": 0.25, "dusk": 1.3, "night": 1.6, "dawn": 0.6}},
+		{"id": "sleep", "group": "posture", "quiet": true, "empty_handed": true, "roles": ["actor"], "requirements": {"kind": "all_of"}, "asleep": true, "daylight": {"day": 0.25, "dusk": 1.3, "night": 1.6, "dawn": 0.6}},
 		{"id": "take", "group": "handle", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "graspable"}},
-		{"id": "drink", "group": "handle", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "drinkable"}},
-		{"id": "eat", "group": "handle", "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "edible"}},
+		{"id": "drink", "group": "handle", "empty_handed": true, "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "drinkable"}},
+		{"id": "eat", "group": "handle", "empty_handed": true, "roles": ["actor", "target"], "requirements": {"kind": "has_capability", "role": "target", "capability": "edible"}},
 		{"id": "strike", "group": "hit", "roles": ["actor", "target", "tool"], "requirements": {"kind": "all_of", "children": [
 			{"kind": "has_capability", "role": "tool", "capability": "impact_surface"},
 			{"kind": "has_capability", "role": "target", "capability": "receives_impact"},
 			{"kind": "has_relation", "subject_role": "tool", "relation": "held_by", "object_role": "actor"}
-		]}},
+		]}, "confronts": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}, "forces": true},
 		{"id": "tap", "group": "hit", "roles": ["actor", "target"], "requirements": {"kind": "any_of", "children": [{"kind": "has_capability", "role": "target", "capability": "receives_impact"}, {"kind": "has_capability", "role": "target", "capability": "graspable"}]}, "looks_fit": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}},
 		{"id": "sniff", "group": "senses", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [{"kind": "any_of", "children": [{"kind": "has_capability", "role": "target", "capability": "edible"}, {"kind": "has_capability", "role": "target", "capability": "graspable"}]}, {"kind": "held_if", "role": "target", "capability": "graspable", "relation": "held_by", "object_role": "actor"}]}, "expressive": true, "pose": "lean_in"},
-		{"id": "slam", "group": "hit", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "target", "capability": "graspable"}, {"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]}, "looks_fit": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}},
+		{"id": "slam", "group": "hit", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "target", "capability": "graspable"}, {"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}]}, "looks_fit": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}, "confronts": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}, "forces": true},
 		{"id": "talk_to", "group": "voice", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "expressive": true, "pose": "lean_in"},
 		{"id": "lick", "group": "senses", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "target", "capability": "graspable"}, {"kind": "held_if", "role": "target", "capability": "graspable", "relation": "held_by", "object_role": "actor"}]}, "looks_fit": {"kind": "has_capability", "role": "target", "capability": "edible"}, "expressive": true, "pose": "bring_to_mouth"},
 		{"id": "balance_on_head", "group": "posture", "roles": ["actor", "target"], "requirements": {"kind": "all_of", "children": [
@@ -285,7 +285,7 @@
 		{"id": "hang_on", "group": "making", "quiet": true, "roles": ["actor", "component", "target"], "requirements": {"kind": "has_relation", "subject_role": "component", "relation": "held_by", "object_role": "actor"}},
 
 		{"id": "chase", "group": "voice", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "has_category", "role": "target", "category": "animal"}, "responses": ["confront"], "expressive": true, "pose": "run"},
-		{"id": "shout_at", "group": "voice", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "expressive": true, "pose": "arms_out", "at_range": true},
+		{"id": "shout_at", "group": "voice", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "expressive": true, "pose": "arms_out", "at_range": true, "wasted_on": {"kind": "has_capability", "role": "target", "capability": "receives_impact"}},
 		{"id": "shout_at_sky", "group": "voice", "quiet": true, "roles": ["actor"], "requirements": {"kind": "all_of"}, "responses": ["confront"], "bodiless_causes": ["unseen_presence", "nature"], "expressive": true, "pose": "arms_out", "at_range": true},
 		{"id": "dance_at", "group": "voice", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["celebrate"], "expressive": true, "pose": "arms_out", "at_range": true},
 		{"id": "look_closer", "group": "senses", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "responses": ["examine"], "expressive": true, "pose": "lean_in"},
@@ -295,9 +295,9 @@
 		{"id": "haft", "group": "making", "roles": ["actor", "handle", "head", "binding"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "handle", "capability": "structural_member"}, {"kind": "has_capability", "role": "head", "capability": "cutting_edge"}, {"kind": "property_compare", "role": "head", "property": "knapped", "op": "==", "value": true}, {"kind": "has_capability", "role": "binding", "capability": "binding_component"}, {"kind": "has_relation", "subject_role": "handle", "relation": "held_by", "object_role": "actor"}, {"kind": "has_relation", "subject_role": "head", "relation": "held_by", "object_role": "actor"}]}},
 		{"id": "chop", "group": "hit", "roles": ["actor", "target", "tool"], "requirements": {"kind": "all_of", "children": [{"kind": "has_capability", "role": "target", "capability": "harvestable"}, {"kind": "has_capability", "role": "tool", "capability": "cutting_edge"}, {"kind": "has_capability", "role": "tool", "capability": "structural_member"}, {"kind": "has_relation", "subject_role": "tool", "relation": "held_by", "object_role": "actor"}]}},
 		{"id": "put_down", "group": "handle", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "has_relation", "subject_role": "target", "relation": "held_by", "object_role": "actor"}, "aside": true},
-		{"id": "look_at_sea", "group": "senses", "quiet": true, "roles": ["actor"], "requirements": {"kind": "all_of"}, "expressive": true, "pose": "look_far", "at_range": true, "leisure": true},
+		{"id": "look_at_sea", "group": "senses", "quiet": true, "roles": ["actor"], "requirements": {"kind": "all_of"}, "expressive": true, "pose": "look_far", "at_range": true, "leisure": true, "overlooks": "sea"},
 		{"id": "look_at_sky", "group": "senses", "quiet": true, "roles": ["actor"], "requirements": {"kind": "all_of"}, "expressive": true, "pose": "look_up", "at_range": true, "leisure": true},
-		{"id": "admire", "group": "senses", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "expressive": true, "pose": "look_far", "at_range": true, "leisure": true}
+		{"id": "admire", "group": "senses", "quiet": true, "roles": ["actor", "target"], "requirements": {"kind": "all_of"}, "expressive": true, "pose": "look_far", "at_range": true, "leisure": true, "reads_from": 8}
 	],
 	"resolutions": [
 		{"id": "rest_default", "action": "rest", "duration": 4.8, "commit_fraction": 0.64, "event": "rested", "effects": []},
@@ -452,7 +452,7 @@
 		{"id": "anger", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_blocked_by_actor", "intensity": 0.7, "events": ["snatched"]}, {"appraisal": "lost_something_valued", "intensity": 0.8, "events": ["snatched"]}, {"appraisal": "suspected_of_taking", "intensity": 0.55}], "responses": [{"response": "confront", "from": 0.35}]},
 		{"id": "frustration", "fade_seconds": 90, "appraisals": [{"appraisal": "goal_failed", "intensity": 0.7, "events": ["attempt_missed", "found_nothing", "struck", "struck_hard", "slipped_off", "did_not_stay"], "after": 2}, {"appraisal": "lost_work", "intensity": 0.7}], "responses": [{"response": "confront", "from": 0.6}]},
 		{"id": "joy", "fade_seconds": 120, "appraisals": [{"appraisal": "better_than_expected", "intensity": 0.6}], "responses": [{"response": "repeat", "from": 0.4}, {"response": "celebrate", "from": 0.5}]},
-		{"id": "surprise", "fade_seconds": 45, "appraisals": [{"appraisal": "unexpected_change", "intensity": 0.75}], "responses": [{"response": "examine", "from": 0.3}]},
+		{"id": "surprise", "fade_seconds": 45, "mild": {"below": 0.5, "shows": "wonder"}, "appraisals": [{"appraisal": "unexpected_change", "intensity": 0.75}], "responses": [{"response": "examine", "from": 0.3}]},
 		{"id": "wonder", "fade_seconds": 60, "appraisals": [{"appraisal": "discovered", "intensity": 0.6}], "responses": [{"response": "examine", "from": 0.35}]},
 		{"id": "serenity", "fade_seconds": 60, "appraisals": [{"appraisal": "savoured", "intensity": 0.5, "events": ["took_it_in", "admired", "lingered"]}], "responses": []},
 		{"id": "delight", "fade_seconds": 40, "appraisals": [{"appraisal": "savoured", "intensity": 0.5, "events": ["ate", "drank"]}], "responses": []},
@@ -464,6 +464,9 @@
 		{"id": "disgust", "fade_seconds": 30, "appraisals": [], "responses": [{"response": "avoid", "from": 0.6}]},
 		{"id": "amusement", "fade_seconds": 40, "appraisals": [], "responses": []},
 		{"id": "relief", "fade_seconds": 40, "appraisals": [], "responses": []}
+	],
+	"goals": [
+		{"id": "raft", "meaning": "leaving", "scale": "dream", "born_from": [{"sees": {"tag": "wreck"}}, {"sees": {"form": "log", "place": "beach"}}], "shown_by": "look_at_sea", "requires": [{"id": "logs", "part": {"role": "float", "count": 3, "fits": {"form": "log"}}}]}
 	],
 	"projects": [
 		{"id": "rain_shelter", "outcome": "comfort", "serves": "comfort", "assembly": "shelter_frame", "requires_known": [{"action": "drive_in", "event": "driven_in"}, {"action": "spread", "event": "spread_out"}, {"action": "lash", "event": "lashed_on"}], "stages": [["shelter_post_a", "shelter_post_b"], ["shelter_roof"], ["shelter_tie"]]},

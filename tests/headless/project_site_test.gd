@@ -393,7 +393,7 @@ func _look(rig) -> void:
 
 
 func _acts(rig) -> Array:
-	return rig.source.generate().map(func(candidate): return String(candidate.intention_id.value))
+	return rig.offers(rig.source.generate()).map(func(candidate): return String(candidate.intention_id.value))
 
 
 func _run_until_free(rig) -> void:

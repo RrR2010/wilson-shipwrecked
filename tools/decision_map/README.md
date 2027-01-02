@@ -13,6 +13,9 @@ defaults to two thirds of the logical processors (on the laptop it was measured
 on, more processes were slower). The output does not depend on the number of
 processes.
 
+One optional setting of a configuration: `variant` applies one of the pack's `variants` (`coconut_scene_map.json`
+uses it). The options are valued by the backward planner, as in the game.
+
 ## Two layers
 
 **Layer 1, per scenario** (world, history, profile, and optionally weather and
@@ -98,3 +101,5 @@ print(per_point.groupby(points["profile"], observed=True).mean().T)
 ```
 
 For a table that does not fit in memory, pass `chunksize=` to `read_csv`.
+
+`gate_rows.gd` reads rows 2 to 4 of the first slice's gate from `coconut_scene_map.json`; `hunch_lives.gd` counts in how many lives he learns by himself to open what is shut; `scene_lives.gd` reads rows 8 and 10, `goal_time.gd` rows 13 and 14. Usage is in each file.

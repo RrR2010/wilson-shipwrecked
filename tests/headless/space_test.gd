@@ -98,7 +98,7 @@ func _test_effort_from_distance() -> void:
 
 
 func _effort(rig, id: StringName) -> float:
-	for candidate in rig.source.generate():
+	for candidate in rig.offers(rig.source.generate()):
 		if candidate.intention_id.value == &"talk_to" and candidate.bindings.get_subject(&"target").equals(_thing(id)):
 			for reason in candidate.reasons:
 				if reason.term == DecisionRules.Term.EFFORT:

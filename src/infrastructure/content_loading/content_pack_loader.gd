@@ -61,10 +61,11 @@ const SiteProjectDefinition = preload("res://src/domain/projects/site_project_de
 
 ## Suspects nothing can be aimed at.
 const BODILESS_CAUSES: Array[StringName] = [SuspicionStore.UNSEEN_PRESENCE, SuspicionStore.NATURE]
-const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift"]
+const EMOTION_KEYS: Array[String] = ["id", "fade_seconds", "appraisals", "responses", "reach_shift", "mild"]
 
 const TRANSFORMATION_KEYS: Array[String] = ["id", "source", "trigger", "result", "quantity", "properties", "relations", "requirement", "by_products"]
 const ASSEMBLY_KEYS: Array[String] = ["id", "host", "slots", "keeps_host", "install", "functions"]
+const GoalRecordLoader = preload("res://src/infrastructure/content_loading/goal_record_loader.gd")
 const PROJECT_KEYS: Array[String] = ["id", "outcome", "serves", "requires_known", "assembly", "stages"]
 const EXPOSURE_KEYS: Array[String] = ["need", "condition", "per_second", "unless_capability"]
 const INSTALL_KEYS: Array[String] = ["found", "add", "fitted", "failed", "duration", "commit_fraction"]
@@ -93,7 +94,7 @@ const BASE := "base"
 ## The sections of a pack. "scenario" is read by ScenarioLayoutLoader.
 const SECTIONS: Array[String] = [
 	"actions", "actors", "assemblies", "attention", "boredom", "composition", "day", "dynamic_processes", "emotions",
-	"entities", "environmental_responses", "events", "exposures", "feelings", "growth", "hands", "knocks", "materials", "movement",
+	"entities", "environmental_responses", "events", "exposures", "feelings", "goals", "growth", "hands", "knocks", "materials", "movement",
 	"need_reliefs", "needs", "places", "profiles", "projects", "properties",
 	"property_derivations", "protection_rules", "relation_failures", "renewals", "resolutions", "scenario",
 	"schema_version", "transformations", "weakenings", "weather", "weather_transitions",
@@ -249,6 +250,8 @@ func load_dictionary(pack: Dictionary) -> MutationResult:
 	if not result.ok: return result
 	result = _load_exposures(pack.get("exposures", []), registry)
 	if not result.ok: return result
+	result = GoalRecordLoader.load_into(pack.get("goals", []), registry)
+	if not result.ok: return result
 	result = _load_projects(pack.get("projects", []), registry)
 	if not result.ok: return result
 	var seal_result = registry.seal()
@@ -290,7 +293,7 @@ func _load_events(records, registry) -> MutationResult:
 			return MutationResult.failure(&"unknown_event_access_scope", [String(record.get("access_scope"))])
 		if record.has("means"):
 			return _shape_failure("event 'means' was replaced by takes_target and unexplained_gain")
-		for trait_key in ["takes_target", "unexplained_gain", "sudden", "mishap"]:
+		for trait_key in ["takes_target", "unexplained_gain", "sudden", "mishap", "sends_off"]:
 			if record.has(trait_key) and not (record[trait_key] is bool):
 				return _shape_failure("event %s must be a boolean" % trait_key)
 		var definition = EventDefinition.new(
@@ -308,6 +311,7 @@ func _load_events(records, registry) -> MutationResult:
 		definition.emissions = emissions.value
 		definition.sudden = record.get("sudden", false)
 		definition.mishap = record.get("mishap", false)
+		definition.sends_off = record.get("sends_off", false)
 		var unfolds = record.get("unfolds", 0.0)
 		if not _is_number(unfolds) or float(unfolds) < 0.0 or float(unfolds) > EventDefinition.LONGEST:
 			return _shape_failure("event unfolds must be seconds within [0,%d]" % EventDefinition.LONGEST)
@@ -327,6 +331,9 @@ func _load_places(records, registry) -> MutationResult:
 		var place = PlaceDefinition.new(
 			DomainId.place(StringName(record["id"])), ScenarioLayoutLoader.point_of(record["point"]), neighbours.value
 		)
+		var overlooks = _string_name_array(record.get("overlooks", []), "place overlooks")
+		if not overlooks.ok: return overlooks
+		place.overlooks.assign(overlooks.value)
 		var shelters = record.get("shelters", {})
 		if not (shelters is Dictionary):
 			return _shape_failure("place shelters must map what it keeps off to a share")
@@ -1222,9 +1229,17 @@ func _load_emotions(records, registry) -> MutationResult:
 		if suspected != null and EmotionDefinition.EVENT_APPRAISALS.any(func(name):
 				return appraisals.has(name) and suspected["intensity"] >= appraisals[name]["intensity"]):
 			return _shape_failure("%s must be weaker than what is seen" % EmotionDefinition.SUSPECTED)
-		var result = registry.register_emotion_definition(EmotionDefinition.new(
+		var definition = EmotionDefinition.new(
 			StringName(record["id"]), float(record["fade_seconds"]), appraisals, responses, float(shift), limits
-		))
+		)
+		if record.has("mild"):
+			var mild = record["mild"]
+			if not (mild is Dictionary) or mild.size() != 2 or not _positive(mild.get("below")) or not (mild.get("shows") is String) \
+					or not records.any(func(other): return other is Dictionary and other.get("id") == mild["shows"]):
+				return _shape_failure("emotion %s is mild below a strength and then shows as another emotion" % record["id"])
+			definition.mild_below = float(mild["below"])
+			definition.mild_shows = StringName(mild["shows"])
+		var result = registry.register_emotion_definition(definition)
 		if not result.ok: return result
 	return MutationResult.success(&"content_emotions_loaded")
 
@@ -1479,6 +1494,13 @@ func _load_actions(records, registry) -> MutationResult:
 		var causes_result = _bodiless_causes(record, roles_result.value, expressive_result.value, responses, at_range_result.value)
 		if not causes_result.ok: return causes_result
 		var causes: Array[StringName] = causes_result.value
+		var reads_from = record.get("reads_from", 0.0)
+		if not _is_number(reads_from) or float(reads_from) < 0.0 or (record.has("reads_from") and not at_range_result.value):
+			return _shape_failure("action reads_from is the metres from which an at_range act is done")
+		var overlooks = record.get("overlooks", "")
+		if not (overlooks is String): return _shape_failure("action overlooks names what a place overlooks")
+		var empty_handed_result = _flag(record, "empty_handed")
+		if not empty_handed_result.ok: return empty_handed_result
 		var aside_result = _flag(record, "aside")
 		if not aside_result.ok: return aside_result
 		var leisure_result = _flag(record, "leisure")
@@ -1489,6 +1511,9 @@ func _load_actions(records, registry) -> MutationResult:
 		)
 		definition.aside = aside_result.value
 		definition.leisure = leisure_result.value
+		definition.reads_from = float(reads_from)
+		definition.overlooks = StringName(overlooks)
+		definition.empty_handed = empty_handed_result.value
 		var asleep_result = _flag(record, "asleep")
 		if not asleep_result.ok: return asleep_result
 		definition.asleep = asleep_result.value
@@ -1503,6 +1528,17 @@ func _load_actions(records, registry) -> MutationResult:
 			var fit_result = _parse_predicate(record["looks_fit"])
 			if not fit_result.ok: return fit_result
 			definition.looks_fit = fit_result.value
+		if record.has("confronts"):
+			var confronts_result = _parse_predicate(record["confronts"])
+			if not confronts_result.ok: return confronts_result
+			definition.confronts = confronts_result.value
+		if record.has("wasted_on"):
+			var wasted_result = _parse_predicate(record["wasted_on"])
+			if not wasted_result.ok: return wasted_result
+			definition.wasted_on = wasted_result.value
+		var forces_result = _flag(record, "forces")
+		if not forces_result.ok: return forces_result
+		definition.forces = forces_result.value
 		var daylight = record.get("daylight", {})
 		if not (daylight is Dictionary) or not daylight.values().all(func(factor): return _is_number(factor) and float(factor) >= 0.0 and float(factor) <= 4.0):
 			return _shape_failure("action daylight maps a phase of the day to a factor within [0,4]")

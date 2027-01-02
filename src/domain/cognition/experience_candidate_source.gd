@@ -164,6 +164,37 @@ func generate(_perception_result = null) -> Array:
 	return result
 
 
+## What a planner asks about his surroundings (BackwardPlanner), as this source
+## sees them for one decision.
+func surroundings() -> Dictionary:
+	var believed = _believed()
+	var placed: bool = _planner.own_point() != null
+	return {
+		"evaluator": Evaluator.new(believed, _self_state, _actor_role, _content.composition),
+		"present": _planner.at_hand(believed), "hung": _planner.hung(believed),
+		"firmness": func(subject): return _firmness_in(subject, believed) if placed else 1.0,
+		"hope": _hope,
+		"possible": func(action): return _resolution_of(action.id) != null and action.bodiless_causes.is_empty(),
+		"daylight": &"" if environment == null else environment.daylight_phase,
+		"seconds": _seconds_of,
+		"tiredness": Planner.tiredness(_drives, _body),
+	}
+
+
+## How long an offer with the acts that come after it may take him, by where he
+## remembers things: the walk, and what each act lasts. The ways after it are not known.
+func _seconds_of(offer, further: Array) -> float:
+	var metres: float = _planner.walk_distance(offer.bindings, offer.steps)
+	var result: float = metres / _content.movement.walk if _content.movement != null else metres
+	for step in offer.steps:
+		if step.resolution_id != &"":
+			result += _content.get_action_resolution_definition(step.resolution_id).duration
+	for action_id in further:
+		var resolution = _resolution_of(DomainId.action(action_id))
+		result += 0.0 if resolution == null else resolution.duration
+	return result
+
+
 func _believed():
 	if memo == null:
 		return BelievedWorld.of(_beliefs)
@@ -460,9 +491,11 @@ func known_answers(hoped: float) -> Dictionary:
 ## How firmly he holds where a thing is. A landmark stays where it is; where
 ## content has no points he has no walk to misremember.
 func firmness_of(subject) -> float:
-	if _planner.own_point() == null:
-		return 1.0
-	var kind: StringName = _believed().kind_of(subject)
+	return 1.0 if _planner.own_point() == null else _firmness_in(subject, _believed())
+
+
+func _firmness_in(subject, believed) -> float:
+	var kind: StringName = believed.kind_of(subject)
 	var definition = null if kind == &"" else _content.get_entity_definition(DomainId.entity_type(kind))
 	return 1.0 if definition != null and definition.landmark else _memory.firmness(subject)
 
@@ -725,9 +758,8 @@ func _candidate(action, bindings, steps: Array, believed):
 
 	var reasons: Array = []
 	_add_need_reasons(reasons, action.id.value, known)
-	# Beside a direct relief of the same need only the stronger counts.
-	for motive in _consequence.motives(action.id.value, kinds, cues, bindings, believed, known.gives):
-		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"consequence", motive.need, motive.detail)
+	# What an act does for his body, now or later, the planner thinks out from the need.
+	reasons = reasons.filter(func(reason): return reason.term != Rules.Term.BODILY_NEED)
 	for motive in _tool_motives(action):
 		_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"tool", motive.need, motive.detail)
 	# What hangs there tempts him for as long as he thinks this brings it down.
@@ -735,8 +767,6 @@ func _candidate(action, bindings, steps: Array, believed):
 	for role in bindings.role_names():
 		if _hanging.has(bindings.get_subject(role).key()):
 			tempting = _ledger.chance(action.id.value, kinds, ExperienceLedger.BRINGS_DOWN, cues)
-			for motive in _consequence.bringing_down_motives(action.id.value, kinds, tempting, cues, _hanging[bindings.get_subject(role).key()]):
-				_add(reasons, Rules.Term.BODILY_NEED, motive.value, &"bringing_down", motive.need, motive.detail)
 	var unknown := 1.0 if own == null else 1.0 / (1.0 + float(own.total()) / float(maxi(1, own.outcomes.size())))
 	if tempting > unknown:
 		_add(reasons, Rules.Term.CURIOSITY, Rules.curiosity_value(_curiosity, tempting), &"curiosity", &"hanging", {"chance": tempting})
@@ -769,9 +799,11 @@ func _candidate(action, bindings, steps: Array, believed):
 	if _emotions != null:
 		for called in Responses.called_for(_emotions, _content, action, bindings, kinds):
 			var state = called[0]
-			_add(reasons, Rules.Term.EMOTION, Rules.emotion_value(state.intensity(), 1.0), &"emotion", StringName(state.key()), {
-				"emotion": state.emotion, "response": called[1], "intensity": state.intensity(),
-			})
+			# Confronting someone or something is the planner's too.
+			if called[1] != EmotionDefinition.CONFRONT or state.subject == null:
+				_add(reasons, Rules.Term.EMOTION, Rules.emotion_value(state.intensity(), 1.0), &"emotion", StringName(state.key()), {
+					"emotion": state.emotion, "response": called[1], "intensity": state.intensity(),
+				})
 			# Acting on an emotion takes no reach; doing it again keeps its own rung.
 			if called[1] != EmotionDefinition.REPEAT:
 				rung = Rules.Rung.ROUTINE
@@ -799,7 +831,7 @@ func _candidate(action, bindings, steps: Array, believed):
 		DomainId.new(DomainId.Kind.SEMANTIC_INTENTION, action.id.value), bindings, rung, reasons
 	)
 	candidate.steps = steps
-	candidate.goals = _goals(reasons, rung, metres)
+	candidate.goals = [] as Array[StringName] if odd else _goals(rung, metres)
 	candidate.odd = odd
 	if memo != null:
 		_built[key] = candidate
@@ -842,14 +874,12 @@ func _made_for_rest(believed):
 	return best
 
 
-## The needs this act goes on relieving: a familiar way, with nothing far to walk to.
-func _goals(reasons: Array, rung: int, metres: float) -> Array[StringName]:
+## The needs this act may go on relieving, a familiar way with nothing far to walk to. The
+## planner keeps those it does relieve (PlannedOffers).
+func _goals(rung: int, metres: float) -> Array[StringName]:
 	var result: Array[StringName] = []
-	if rung > Rules.Rung.FAMILIAR or (_content.attention != null and metres > _content.attention.nearby_metres):
-		return result
-	for reason in reasons:
-		if reason.term == Rules.Term.BODILY_NEED and not result.has(reason.key):
-			result.append(reason.key)
+	if rung <= Rules.Rung.FAMILIAR and (_content.attention == null or metres <= _content.attention.nearby_metres):
+		result.assign(_drives.need_ids())
 	return result
 
 
@@ -866,7 +896,7 @@ func _weigh_by_memory(reasons: Array, bindings) -> void:
 		if reason.term in [Rules.Term.BODILY_NEED, Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
 			var detail: Dictionary = reason.detail.duplicate()
 			detail["firmness"] = firmness
-			reasons[index] = WorthReason.new(reason.term, reason.value * firmness, reason.source, reason.key, detail)
+			reasons[index] = reason.with_value(reason.value * firmness, detail)
 
 
 func _hope(action: StringName, bindings) -> float:
@@ -884,7 +914,7 @@ func _weigh_by_tries(reasons: Array, action: StringName, bindings) -> void:
 		if reason.term in [Rules.Term.BODILY_NEED, Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
 			var detail: Dictionary = reason.detail.duplicate()
 			detail["hope"] = hope
-			reasons[index] = WorthReason.new(reason.term, reason.value * hope, reason.source, reason.key, detail)
+			reasons[index] = reason.with_value(reason.value * hope, detail)
 
 
 ## Mere interest in a thing thins out with the way to it; a need does not.
@@ -897,7 +927,7 @@ func _weigh_by_nearness(reasons: Array, metres: float) -> void:
 		if reason.term in [Rules.Term.BOREDOM_RELIEF, Rules.Term.CURIOSITY]:
 			var detail: Dictionary = reason.detail.duplicate()
 			detail["nearness"] = nearness
-			reasons[index] = WorthReason.new(reason.term, reason.value * nearness, reason.source, reason.key, detail)
+			reasons[index] = reason.with_value(reason.value * nearness, detail)
 
 
 ## What he holds about one act with these participants; no need, body, trait or
