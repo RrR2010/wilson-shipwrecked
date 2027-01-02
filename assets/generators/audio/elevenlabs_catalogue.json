@@ -89,7 +89,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_curious_short_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_curious_short_02",
@@ -106,7 +107,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_curious_short_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_curious_short_03",
@@ -123,7 +125,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_curious_short_03.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_curious_short_04",
@@ -140,7 +143,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_curious_short_04.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_surprise_short_01",
@@ -157,7 +161,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_surprise_short_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_surprise_short_02",
@@ -174,7 +179,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_surprise_short_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_surprise_short_03",
@@ -191,7 +197,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_surprise_short_03.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_surprise_short_04",
@@ -208,7 +215,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_surprise_short_04.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_frustrated_short_01",
@@ -225,7 +233,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_frustrated_short_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_frustrated_short_02",
@@ -242,7 +251,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_frustrated_short_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_frustrated_short_03",
@@ -259,7 +269,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_frustrated_short_03.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_frustrated_short_04",
@@ -276,7 +287,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_frustrated_short_04.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_joy_short_01",
@@ -293,7 +305,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_joy_short_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_joy_short_02",
@@ -310,7 +323,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_joy_short_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_joy_short_03",
@@ -327,7 +341,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_joy_short_03.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_joy_short_04",
@@ -344,7 +359,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_joy_short_04.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_effort_short_01",
@@ -361,7 +377,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_effort_short_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_effort_short_02",
@@ -378,7 +395,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_effort_short_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_effort_short_03",
@@ -395,7 +413,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_effort_short_03.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_effort_short_04",
@@ -412,7 +431,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_effort_short_04.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_satisfied_short_01",
@@ -429,7 +449,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_satisfied_short_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_satisfied_short_02",
@@ -446,7 +467,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_satisfied_short_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_satisfied_short_03",
@@ -463,7 +485,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_satisfied_short_03.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_satisfied_short_04",
@@ -480,7 +503,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_satisfied_short_04.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_curious_aloud_02",
@@ -497,7 +521,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_curious_aloud_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_frustrated_aloud_02",
@@ -514,7 +539,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_frustrated_aloud_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_joy_aloud_02",
@@ -531,7 +557,8 @@
 			"loop": false,
 			"files": [
 				"assets/audio/voice/voice_joy_aloud_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "amb_surf_near",
@@ -552,7 +579,8 @@
 			"files": [
 				"assets/audio/ambience/amb_surf_near_01.ogg",
 				"assets/audio/ambience/amb_surf_near_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "amb_leaves",
@@ -573,7 +601,8 @@
 			"files": [
 				"assets/audio/ambience/amb_leaves_01.ogg",
 				"assets/audio/ambience/amb_leaves_02.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "amb_forest_life",
@@ -593,7 +622,8 @@
 			"loop": true,
 			"files": [
 				"assets/audio/ambience/amb_forest_life_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "spring_water",
@@ -613,7 +643,8 @@
 			"loop": true,
 			"files": [
 				"assets/audio/ambience/spring_water_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "rain_leaves",
@@ -633,7 +664,8 @@
 			"loop": true,
 			"files": [
 				"assets/audio/ambience/rain_leaves_01.ogg"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "thunder_far",
@@ -655,7 +687,8 @@
 				"assets/audio/ambience/thunder_far_01.wav",
 				"assets/audio/ambience/thunder_far_02.wav",
 				"assets/audio/ambience/thunder_far_03.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "step_sand",
@@ -679,7 +712,8 @@
 				"assets/audio/actors/step_sand_03.wav",
 				"assets/audio/actors/step_sand_04.wav",
 				"assets/audio/actors/step_sand_05.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "step_wet_sand",
@@ -703,7 +737,8 @@
 				"assets/audio/actors/step_wet_sand_03.wav",
 				"assets/audio/actors/step_wet_sand_04.wav",
 				"assets/audio/actors/step_wet_sand_05.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "step_leaves",
@@ -727,7 +762,8 @@
 				"assets/audio/actors/step_leaves_03.wav",
 				"assets/audio/actors/step_leaves_04.wav",
 				"assets/audio/actors/step_leaves_05.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "step_rock",
@@ -751,7 +787,8 @@
 				"assets/audio/actors/step_rock_03.wav",
 				"assets/audio/actors/step_rock_04.wav",
 				"assets/audio/actors/step_rock_05.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "hit_sand",
@@ -774,7 +811,8 @@
 				"assets/audio/world/hit_sand_02.wav",
 				"assets/audio/world/hit_sand_03.wav",
 				"assets/audio/world/hit_sand_04.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "hit_water",
@@ -797,7 +835,8 @@
 				"assets/audio/world/hit_water_02.wav",
 				"assets/audio/world/hit_water_03.wav",
 				"assets/audio/world/hit_water_04.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "eat_crunch",
@@ -821,7 +860,8 @@
 				"assets/audio/actors/eat_crunch_03.wav",
 				"assets/audio/actors/eat_crunch_04.wav",
 				"assets/audio/actors/eat_crunch_05.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "drink_sip",
@@ -844,7 +884,8 @@
 				"assets/audio/actors/drink_sip_02.wav",
 				"assets/audio/actors/drink_sip_03.wav",
 				"assets/audio/actors/drink_sip_04.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "fall_rustle",
@@ -867,7 +908,8 @@
 				"assets/audio/world/fall_rustle_02.wav",
 				"assets/audio/world/fall_rustle_03.wav",
 				"assets/audio/world/fall_rustle_04.wav"
-			]
+			],
+			"already_generated": true
 		},
 		{
 			"id": "voice_object_aloud_01",
@@ -1871,6 +1913,159 @@
 			"files": [
 				"assets/audio/music/music_serenity_01.ogg",
 				"assets/audio/music/music_serenity_02.ogg"
+			]
+		},
+		{
+			"id": "voice_neutral_short_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[calm] Mm. Ru.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_neutral_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_neutral_short_02",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[calm] Noma...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_neutral_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_neutral_short_03",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[calm] Hm, mabo.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_neutral_short_03.ogg"
+			]
+		},
+		{
+			"id": "voice_neutral_short_04",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[calm] Ti lu.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_neutral_short_04.ogg"
+			]
+		},
+		{
+			"id": "voice_longing_short_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[wistful] [sighs] Noma...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_longing_short_01.ogg"
+			]
+		},
+		{
+			"id": "voice_longing_short_02",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[wistful] Mabo ru...",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_longing_short_02.ogg"
+			]
+		},
+		{
+			"id": "voice_fear_aloud_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[scared] Ka nu, ka nu! Mabo... mabo ke?! [gasps]",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_fear_aloud_01.ogg"
+			]
+		},
+		{
+			"id": "voice_satisfied_aloud_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[satisfied] [sighs] Tikela... noma ru tipa. Mmm.",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_satisfied_aloud_01.ogg"
+			]
+		},
+		{
+			"id": "voice_surprise_aloud_01",
+			"wave": 2,
+			"kind": "speech",
+			"node_type": "tts",
+			"model_id": "eleven_v4",
+			"voice_id": "VjgsT5aF5XmdS15rVG4F",
+			"prompt": "[surprised] Oh! Mabo?! Noma... tikanu ru pelu?",
+			"settings": {},
+			"duration_seconds": null,
+			"takes": 1,
+			"generations": 2,
+			"loop": false,
+			"files": [
+				"assets/audio/voice/voice_surprise_aloud_01.ogg"
 			]
 		}
 	]
