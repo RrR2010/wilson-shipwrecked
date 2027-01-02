@@ -38,7 +38,8 @@ float threshold(vec2 pixel) {
 }
 
 void fragment() {
-	if (clearing > 0.0 && !IN_SHADOW_PASS) {
+	// Only the camera that clears is let through: the one on his face sees things whole.
+	if (clearing > 0.0 && !IN_SHADOW_PASS && distance(CAMERA_POSITION_WORLD, camera_at) < 0.5) {
 		vec3 line = watched_at - camera_at;
 		float along = dot(at - camera_at, line) / dot(line, line);
 		float aside = distance(at, camera_at + line * along);

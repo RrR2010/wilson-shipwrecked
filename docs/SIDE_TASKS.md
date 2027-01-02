@@ -82,10 +82,10 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 | id | tarefa | depende de | status |
 |---|---|---|---|
 | 6.1 | Estilo da interface com liberdade criativa: surpreender o dono com um visual marcante que combine com a proposta do jogo (náufrago, diorama vivo, assistido no canto da tela). Entregar uma proposta principal caprichada, em imagens, e se quiser até duas alternativas. Implementar só depois da aprovação. | – | a fazer |
-| 6.2 | Barra inferior com o estado de Wilson (necessidades, humor, ação atual). Ideia do dono, no espírito de jogos de vida, sem copiar nenhum jogo. | 6.1 | a fazer |
-| 6.3 | Avatar de Wilson na barra: retrato que mostra o estado e a expressão. | 6.1, 6.2 | a fazer |
-| 6.4 | Melhorar menu e pausa já existentes no estilo escolhido; controle de velocidade do tempo na tela. | 6.1 | a fazer |
-| 6.5 | Molduras do balão nos três modos (pensar, lembrar, sentir), como arte, sem mudar a regra. | 6.1 | a fazer |
+| 6.2 | Barra inferior com o estado de Wilson (necessidades, humor, ação atual). Ideia do dono, no espírito de jogos de vida, sem copiar nenhum jogo. | 6.1 | em revisão (PR 283) |
+| 6.3 | Avatar de Wilson na barra: retrato que mostra o estado e a expressão. | 6.1, 6.2 | em revisão (PR 283) |
+| 6.4 | Melhorar menu e pausa já existentes no estilo escolhido; controle de velocidade do tempo na tela. | 6.1 | em revisão (PR 283) |
+| 6.5 | Molduras do balão nos três modos (pensar, lembrar, sentir), como arte, sem mudar a regra. | 6.1 | em revisão (PR 283) |
 
 ## Bloco 7: Ícones e balões
 
@@ -94,7 +94,7 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 | id | tarefa | depende de | status |
 |---|---|---|---|
 | 7.1 | Ícones dos objetos da leva 2.1 e 2.3 (mesmo padrão dos ícones que já existem). | 2.1, 2.3 | a fazer |
-| 7.2 | Ícones de necessidade e de estado para a barra da 6.2. | 6.1 | a fazer |
+| 7.2 | Ícones de necessidade e de estado para a barra da 6.2. | 6.1 | em revisão (PR 283) |
 | 7.3 | Ícones de lugares que faltam na ilha, a partir do resultado da 1.2. | 1.2 | a fazer |
 
 ## Bloco 8: Sons (só lista, nada gerado)
