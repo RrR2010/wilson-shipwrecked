@@ -15,6 +15,7 @@ func _initialize() -> void:
 	await process_frame
 	_spring_dries_with_its_thing()
 	_a_fall_lands_once()
+	_what_falls_on_him_hits_his_head()
 	_fire_goes_out_and_budget_holds()
 	for failure in _failures:
 		push_error(failure)
@@ -46,6 +47,30 @@ func _a_fall_lands_once() -> void:
 		things._unfold(held, {"from": Vector2.ZERO, "share": share, "seconds": 2.0}, 0.0)
 	_expect(landings.size() == 1 and landings[0] == 1.0, "one landing per fall: %s" % [landings])
 	held.node.free()
+	things.free()
+
+
+func _what_falls_on_him_hits_his_head() -> void:
+	var things := Things.new()
+	things._plan = preload("res://src/infrastructure/spatial/ground_plan.gd").new()
+	var head := Node3D.new()
+	root.add_child(head)
+	head.position = Vector3(0.3, 1.6, 0.2)
+	things._head = head
+	var landings: Array[float] = []
+	things.landed.connect(func(at: Vector3, _size: float): landings.append(at.y))
+	var held := {"node": Node3D.new(), "from": Vector2(1.1, 0.2), "facing": 0.0}
+	var fall := {"from": Vector2.ZERO, "share": 0.0, "seconds": 2.0, "on_him": true}
+	var heights := {}
+	for share in [0.0, 0.2, Things.FALLING, 0.5, 0.8, 1.0]:
+		fall.share = share
+		things._unfold(held, fall, 0.0)
+		heights[share] = held.node.position
+	_expect(heights[Things.FALLING].distance_to(head.position) < 0.01, "it meets his head: %s" % heights[Things.FALLING])
+	_expect(heights[1.0].distance_to(Vector3(1.1, 0, 0.2)) < 0.01, "and ends where it lies: %s" % heights[1.0])
+	_expect(landings.size() == 1 and absf(landings[0]) < 0.01, "dust only once, on the ground: %s" % [landings])
+	held.node.free()
+	head.free()
 	things.free()
 
 

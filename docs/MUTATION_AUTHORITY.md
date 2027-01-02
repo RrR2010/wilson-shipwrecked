@@ -148,6 +148,8 @@ emotions, experience ledger, project ideas
 Presence relationship
 ```
 
+The agenda (`CurrentIntentionStore`) also owns the one pursuit record of what he is after. Motives and plans are derived at each decision and have no owner.
+
 Decision may propose a selected intention transition; the intentional owner commits it.
 
 Learning derives owner-specific proposals:

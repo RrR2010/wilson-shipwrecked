@@ -60,7 +60,7 @@ static func of(run, before: Dictionary, committed: Array = [], felt: Array = [])
 		"at": owners.wilson_world_state.point if stands == null else stands,
 		"doing": _doing(run, wilson),
 		"moment": _moment(owners.attention.moment()),
-		"happenings": _happenings(owners.happenings.happenings()),
+		"happenings": _happenings(owners.happenings.happenings(), run.content.knocks, committed),
 		"needs": needs,
 		"hurried": composition.hurried,
 		"vitality": owners.wilson_body_state.vitality,
@@ -222,12 +222,18 @@ static func _moment(moment) -> Dictionary:
 	}
 
 
-## thing -> {from: where it came from or null, share: how much of it is over, seconds}.
-static func _happenings(happenings: Array) -> Dictionary:
+## thing -> {from: where it came from or null, share: how much of it is over, seconds,
+## on_him: it hits him on the way, said in the step of the blow}.
+static func _happenings(happenings: Array, knocks, committed: Array) -> Dictionary:
+	var on_him := {}
+	for event in committed:
+		if knocks != null and event.event_type.value == knocks.event and event.bindings.has(&"source") \
+				and event.bindings.get_subject(Responses.TARGET).equals(RuntimeWorldRef.wilson()):
+			on_him[event.bindings.get_subject(&"source").key()] = true
 	var result := {}
 	for held in happenings:
 		if held.subject.kind == RuntimeWorldRef.Kind.ENTITY:
-			result[String(held.subject.id.value)] = {"from": held.from, "share": held.elapsed / held.seconds, "seconds": held.seconds}
+			result[String(held.subject.id.value)] = {"from": held.from, "share": held.elapsed / held.seconds, "seconds": held.seconds, "on_him": on_him.has(held.subject.key())}
 	return result
 
 

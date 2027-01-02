@@ -57,6 +57,7 @@ Examples:
 - selected episodes;
 - habits;
 - active/suspended intentional continuity;
+- the pursuit (what he is after, and one to return to), waiting and blocked works, seeds of dreams, needs already shown;
 - project desire/history where not already carried by the world result;
 - presence relationship.
 

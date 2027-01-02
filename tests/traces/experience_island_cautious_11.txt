@@ -21,4 +21,4 @@ end intention -
 end learned drink target=spring: drank x2
 end learned eat target=berry_bush: ate x1
 end learned rest : rested x1
-end saved sha256 ec9dcf0365754aaa8dcd9a90fc7445a1e85bca0f5c1dd6d4ff1b13cba665ed26
+end saved sha256 ecaaf917c2e0a7a0c775fc1eff114459c01c4d9e75cdf5990ebba89f2068e20d

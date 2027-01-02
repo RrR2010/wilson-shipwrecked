@@ -21,6 +21,8 @@ const STEP := preload("res://src/infrastructure/runtime/autonomous_run.gd").STEP
 ## A fall takes this share of its time, from this many metres up; the rest is rolling.
 const FALLING := 0.35
 const FALL_HEIGHT := 3.4
+## What hit him takes this share of the time left to get from his head to the ground.
+const OFF_HEAD := 0.3
 
 var _look
 var _plan
@@ -111,6 +113,8 @@ func show_between(share: float, delta: float) -> void:
 				_unfold(held, _happenings[id], share)
 			else:
 				held.erase("done")
+				held.erase("on_him")
+				held.erase("met")
 		elif held.shows == RunView.PERCHED:
 			var host = _held.get(held.host)
 			if host != null:
@@ -134,7 +138,14 @@ func _unfold(held: Dictionary, happening: Dictionary, share: float) -> void:
 		held.node.position.y += absf(sin(done * PI * 2.0)) * 0.22 * (1.0 - done)
 		held.node.rotation.z = sin(done * 38.0) * 0.2 * (1.0 - done)
 		return
+	# Only the step of the blow says so: it is kept while the fall lasts.
+	if happening.get("on_him", false) and _head != null:
+		held["on_him"] = true
 	var way: Vector2 = held.from - happening.from
+	if held.get("on_him", false):
+		_onto_his_head(held, happening.from, done, was)
+		held.node.rotation = Vector3((1.0 - done) * way.length() * 4.0, held.facing, 0)
+		return
 	var rolled: float = done * (2.0 - done)
 	held.node.position = _on_ground(happening.from + way * rolled)
 	if was < FALLING and done >= FALLING:
@@ -145,6 +156,28 @@ func _unfold(held: Dictionary, happening: Dictionary, share: float) -> void:
 		var after := (done - FALLING) / (1.0 - FALLING)
 		held.node.position.y += absf(sin(after * PI * 2.0)) * 0.35 * pow(1.0 - after, 2.0)
 	held.node.rotation = Vector3((1.0 - done) * way.length() * 4.0, held.facing, 0)
+
+
+## It comes down on his head, follows him there until it arrives, and drops off to
+## where it lies.
+func _onto_his_head(held: Dictionary, from: Vector2, done: float, was: float) -> void:
+	if done < FALLING or not held.has("met"):
+		held["met"] = _head.global_position
+	var met: Vector3 = held.met
+	if done < FALLING:
+		var share := done / FALLING
+		var at := _on_ground(from) + Vector3(0, FALL_HEIGHT, 0)
+		held.node.position = Vector3(lerpf(at.x, met.x, share), lerpf(at.y, met.y, share * share), lerpf(at.z, met.z, share))
+		return
+	var grounded := FALLING + (1.0 - FALLING) * OFF_HEAD
+	var drop := clampf((done - FALLING) / (grounded - FALLING), 0.0, 1.0)
+	var end := _on_ground(held.from)
+	held.node.position = Vector3(lerpf(met.x, end.x, drop), lerpf(met.y, end.y, drop * drop), lerpf(met.z, end.z, drop))
+	if was < grounded and done >= grounded:
+		landed.emit(held.node.position, 1.0)
+	if done >= grounded:
+		var after := (done - grounded) / (1.0 - grounded)
+		held.node.position.y += absf(sin(after * PI * 2.0)) * 0.2 * pow(1.0 - after, 2.0)
 
 
 ## Where he sits on this thing, or null.

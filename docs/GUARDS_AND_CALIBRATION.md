@@ -862,6 +862,19 @@ Content declares (`content/catalogue.json`, `boredom`, `exposures[].cover`, `mov
 
 This rule is the place to swap in the measure of importance (`design-reviews/2026-12-26-long-term-fun-and-content.md` §4.1). The line of thought keeps its own `REPEATED`/`ENOUGH` shares (§11.19): they bound continuity, not relief.
 
+## 11.22 Planner, pursuit and goals (in the running scene; calibration goes on)
+
+| Value | Start |
+|---|---|
+| step factor of a plan; acts in a chain; conditions opened per decision | 1.0; 4; 48 |
+| motives planned for (needs, goals, curiosity, emotion and suggestion) | 12 (4, 4, 2, 2) |
+| insistence of an adopted goal | 0.5 |
+| fair tests without success before a requirement is blocked | 3 |
+| pursuit: `thread` gain, seconds it lasts, failures, share that takes it up | 0.15, 300 s, 2, 0.2 |
+| urgent guard: body need from which goal and curiosity count only on acts that relieve it | 0.80 |
+| work pull since last progress | 1.0 to 300 s, up to 1.25 at 960 s, down from 1,600 s, given up at 1,920 s |
+| pause after a relief of 0.25 or more | 6 to 8 s, at most once in 240 s |
+
 # 12. Memory growth guards
 
 Memory is a storage and behavioral runaway risk.

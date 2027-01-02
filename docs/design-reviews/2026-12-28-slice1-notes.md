@@ -25,8 +25,8 @@ of the live game: the planner runs beside today's sources and only logs.
 | [x] **10. Pursuit** | the one record with `returns_to` in `CurrentIntentionStore`, the `thread` gain (3.6), urgent guard | 4, 6 | `pursuit_test`: met |
 | [x] **11. Dreams**: built, one control to read | goal format in the loader, seeds, `waiting`, `blocked`, raft sheet, `wreck` tag (3.7) | 6, 8 | 4.3 row 6: met; row 7: met, its control only for a man who has handled things, see below (`dreams_test`, `vain_lives.gd`, `gate_rows.gd`) |
 | [x] **12. Save version** | one snapshot version for 7 to 11 (4.2): v33 | 7 to 11 | save and restore at each beat: met (`saved_beats_test`) |
-| [ ] **13. Live: built, held by the stop rule (row 13)** | planner replaces the bodily and project reasons, which are deleted with the switch; balloon rows | 12 | 4.3 rows 8, 10, 13, 14; the operator watches (4.5) |
-| [ ] **14. Canon and full suite** | documents named in 4.2, PR text | 13 | full suite |
+| [x] **13. Live**: built, merged with row 13 missed (operator) | planner replaces the bodily and project reasons, which are deleted with the switch; balloon rows | 12 | 4.3 rows 8, 10, 13, 14; the operator watches (4.5) |
+| [x] **14. Canon and full suite** | documents named in 4.2, PR text, what the owner saw | 13 | full suite |
 
 ## Operator answers
 
@@ -326,3 +326,11 @@ own. By 4.4 the live game keeps today's reasons until the owner has seen the fig
 - **Open:** in three lives of 15 minutes he admired from 8 m or less every time, but never looked at the sea: the walk costs more than looking
   at the sky, which is free. `project_disaster_test` fails ("it did not stay"); it fails on part 13 too. The gate rows were not run again.
 - Tool: `tools/experience_trace/beat_trace.gd` prints what is drawn, beat by beat.
+
+## Merge of slice 1
+
+- **Accepted by the operator:** he watched the scene and accepts the merge with row 13 missed (6.6% against 8). The stop rule of 4.4 no longer holds the switch.
+- **Open, for a later cheap task:** the walk to look at the sea is now rare (make a viewpoint walk cheap when nothing presses).
+- **Open, same task or another:** the drained shell is studied as a new thing.
+- **Mended: anger with no cause on screen.** A coconut that hit his head (pain, then anger) was drawn falling to the ground. What the knock event names is now drawn down onto his head and then to where it lies, for any falling thing; odds and outcomes did not change. The pain shows at the step of the blow, about half a second before the thing arrives.
+- **Suite:** `project_disaster_test` was changed on purpose (angry, he shouts when given a free step, and after a part does not stay he tries again by himself until blocked); the reference traces were recorded anew, since the planner leads every choice.
