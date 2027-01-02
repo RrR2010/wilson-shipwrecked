@@ -1,7 +1,7 @@
 {
 	"audio_folder": "wilson-shipwrecked-audio",
 	"manifests": ["assets/game/manifest.json", "assets/audio/manifest.json"],
-	"mix": {"master": 0.0, "rain": 0.0, "thunder": 0.0, "sea": 0.0, "leaves": 0.0, "animals": 0.0, "spring": 0.0},
+	"mix": {"master": 0.0, "rain": 0.0, "thunder": 0.0, "sea": 0.0, "leaves": 0.0, "animals": 0.0, "spring": 0.0, "wind": 0.0},
 	"buses": {"World": 0.0, "Voice": -1.0, "Ambience": -4.0},
 	"paused_ambience_db": -8.0,
 	"listener": {"unit_size": 9.0, "max_distance": 60.0, "layer_unit_size": 16.0, "layer_max_distance": 120.0, "lift": 0.35, "lift_max": 12.0},
@@ -77,6 +77,8 @@
 	},
 	"layers": [
 		{"groups": ["amb_surf_near"], "category": "sea", "at": "shore", "db": -1.0},
+		{"groups": ["amb_wind"], "category": "wind", "not_weather": ["rain", "storm"], "db": -9.0},
+		{"groups": ["amb_wind_strong"], "category": "wind", "weather": ["rain", "storm"], "db": -5.0},
 		{"groups": ["amb_leaves"], "category": "leaves", "patches": ["grove", "forest"], "db": -4.0},
 		{"groups": ["amb_forest_life"], "category": "animals", "patches": ["forest"], "daylight": ["day"], "not_weather": ["rain", "storm"], "db": -4.0},
 		{"groups": ["spring_water"], "category": "spring", "kind": "spring", "by_quantity": true, "db": -2.0},
