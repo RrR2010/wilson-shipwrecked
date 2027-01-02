@@ -377,6 +377,7 @@ func _draw_between(share: float, delta: float) -> void:
 		_sun.directional_shadow_max_distance = eye.distance() + eye.height * 2.0 + 10.0
 		markers.place(eye, plan, eye.wide)
 		panel.place_balloon(eye.unproject_position(figure.position + HEAD), seen)
+		panel.face.follow(figure, delta)
 	_show_weather(delta)
 	if figure.footfalls != _footfalls:
 		_footfalls = figure.footfalls

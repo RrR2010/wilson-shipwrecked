@@ -16,6 +16,7 @@ const Probe = preload("res://src/infrastructure/presentation/stats/stats_probe.g
 const Stats = preload("res://src/infrastructure/presentation/stats/run_stats.gd")
 const Report = preload("res://src/infrastructure/presentation/stats/stats_report.gd")
 const View = preload("res://src/infrastructure/presentation/stats/stats_view.gd")
+const Kit = preload("res://src/infrastructure/presentation/hud/sail_kit.gd")
 
 const CONFIG := "res://content/stats_look.json"
 const RHYTHM := "res://src/infrastructure/presentation/stats/rhythm.json"
@@ -50,7 +51,7 @@ func build(p_words, p_header: String) -> void:
 	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	panel.offset_left = -WIDTH
 	panel.offset_top = 66
-	panel.offset_bottom = -12
+	panel.offset_bottom = -90
 	panel.offset_right = -12
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.mouse_force_pass_scroll_events = false
@@ -141,25 +142,25 @@ func _process(delta: float) -> void:
 		refresh()
 
 
+## The ship's log book: cream pages in a leather cover, tabs like ribbons.
 static func _theme() -> Theme:
 	var theme := Theme.new()
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = Color(1.0, 0.99, 0.96, 0.97)
-	paper.set_corner_radius_all(12)
-	paper.set_content_margin_all(14)
-	theme.set_stylebox(&"panel", &"PanelContainer", paper)
-	for state in [["normal", Color(0.17, 0.14, 0.13, 0.08)], ["hover", Color(0.17, 0.14, 0.13, 0.16)], ["pressed", Color("#EBC23C")]]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = state[1]
-		box.set_corner_radius_all(6)
-		box.set_content_margin_all(6)
-		box.content_margin_left = 10
-		box.content_margin_right = 10
+	var page := Kit.patch(Color("#FBF4DF"), 14, 9.0)
+	page.border_color = Color("#6E3F2C")
+	page.set_content_margin_all(20)
+	theme.set_stylebox(&"panel", &"PanelContainer", page)
+	for state in [["normal", Kit.CANVAS], ["hover", Color.WHITE], ["pressed", Kit.SUN]]:
+		var box := Kit.patch(state[1], 6, 2.0)
+		box.shadow_size = 0
+		box.set_content_margin_all(5)
+		box.content_margin_left = 9
+		box.content_margin_right = 9
 		theme.set_stylebox(StringName(state[0]), &"Button", box)
+	theme.default_font = Kit.hand()
 	for colour in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		theme.set_color(colour, &"Button", View.INK)
 	theme.set_color(&"font_color", &"Label", View.INK)
-	theme.set_font_size(&"font_size", &"Button", 14)
+	theme.set_font_size(&"font_size", &"Button", 15)
 	return theme
 
 
