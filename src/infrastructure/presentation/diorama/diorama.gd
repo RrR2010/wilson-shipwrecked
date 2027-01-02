@@ -327,6 +327,13 @@ func _draw_between(share: float, delta: float) -> void:
 		if seat != null:
 			stands = seat - Vector3(0, _seat_height, 0)
 			heading = Vector2.from_angle(PI * 0.5 - things.facing_of(busy.target))
+		var hollow = things.hollow_of(busy.get("target", "")) if pose == &"lie" else null
+		if hollow != null:
+			# He lies along it, a little towards his feet so that his body is centred.
+			heading = Vector2.from_angle(-things.facing_of(busy.target))
+			stands = hollow + Vector3(heading.x, 0, heading.y) * 0.3
+	var rains: bool = look.data["weather"].get(String(view.weather), {}).get("falls", false)
+	things.tend(busy.get("target", "") if pace == 0.0 else "", busy.get("act", ""), pose, pace > 0.0, rains)
 	var jump := figure.position.distance_to(stands)
 	figure.position = stands if jump > 4.0 or pace > 0.0 else figure.position.lerp(stands, 1.0 - exp(-9.0 * delta))
 	if figure.has_method(&"cue"):
