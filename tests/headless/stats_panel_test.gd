@@ -73,6 +73,7 @@ func _measures_the_rhythm() -> void:
 	var stats = Stats.new({
 		"rhythm": {"asleep_acts": ["nap"], "one_activity_acts": ["eat"], "body_needs": ["wish"], "long_walk_seconds": 3, "hole_seconds": 6, "long_hole_seconds": 10},
 		"face": {"faces": {"joy": {}, "fear": {}, "neutral": {}, "happy": {}, "low": {}}, "face_from": 0.2,
+			"grades": {"strong_from": 2.0, "soft_below": 0.0},
 			"mood": {"full_at": 1.0, "happy": {}, "low": {}, "low_needs": {}}},
 	})
 	var at := [0.0]
