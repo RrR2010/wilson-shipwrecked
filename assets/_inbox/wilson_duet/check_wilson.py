@@ -13,7 +13,7 @@ from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
 import review_wilson as review
-from generate_wilson import HEAD_SCALE, K
+from generate_wilson import HEAD_SCALE, K, KEYS
 
 ROOT: Path = Path(__file__).resolve().parent
 # Bone names demanded by the brief.
@@ -108,7 +108,7 @@ def run(rig: bpy.types.Object, parts: dict[str, bpy.types.Object]) -> None:
     keys = body.data.shape_keys.key_blocks
     moved = {k.name: max((a.co - b.co).length for a, b in zip(k.data, keys["Basis"].data)) for k in keys[1:]}
     check("Shape keys (largest move, m)", ", ".join(f"{k} {v:.3f}" for k, v in moved.items()),
-          sorted(moved) == ["mouth_frown", "mouth_o", "mouth_open", "mouth_smile"] and min(moved.values()) > .01)
+          sorted(moved) == sorted(KEYS) and min(moved.values()) > .002)
     sockets = {o.name: o.parent_bone for o in bpy.data.objects if o.name.startswith("SOCKET_")}
     check("Sockets on bones", ", ".join(f"{k} -> {v}" for k, v in sorted(sockets.items())), len(sockets) == 4)
     most = max(len(v.groups) for o in parts.values() for v in o.data.vertices)
@@ -143,7 +143,7 @@ def run(rig: bpy.types.Object, parts: dict[str, bpy.types.Object]) -> None:
         for dx in np.linspace(-.026, .026, 9) * HEAD_SCALE:
             for dz in np.linspace(-.024, .024, 9) * HEAD_SCALE:
                 index = tree.ray_cast(eye + Vector((dx, -.3, dz)), Vector((0, 1, 0)))[2]
-                bare += index is not None and mats_of[index] != "mat_skin"
+                bare += index is not None and mats_of[index] not in ("mat_skin", "mat_mouth")
     check("Blink shuts the eyes (front rays that reach anything but skin, of 162)", str(bare), bare == 0)
     pokes, lows = {}, {}
     for name, _ in review.POSES:
@@ -164,7 +164,7 @@ def run(rig: bpy.types.Object, parts: dict[str, bpy.types.Object]) -> None:
     targets = meshes["body"].get("extras", {}).get("targetNames", [])
     check("GLB: skin, shape keys, no animation", f"{len(doc['skins'])} skin, {len(doc['skins'][0]['joints'])} joints, "
           f"targets {targets}, animations {len(doc.get('animations', []))}",
-          len(doc["skins"][0]["joints"]) == len(names) and len(targets) == 4 and not doc.get("animations"))
+          len(doc["skins"][0]["joints"]) == len(names) and targets == list(KEYS) and not doc.get("animations"))
     toe, heel, hand = (world[n].translation for n in ("LeftToeBase", "LeftFoot", "LeftHand"))
     check("GLB: faces +Z and Left is +X", f"LeftToeBase z {toe.z:.3f} > LeftFoot z {heel.z:.3f}; LeftHand x {hand.x:.3f}",
           toe.z > heel.z and hand.x > 0)
@@ -185,8 +185,10 @@ Blender 5.2.1 LTS, run through the `bpy` module (Python). **Not verified:** `ble
 import, Mixamo retargeting in Godot, and any animation beyond the still test poses.
 Brief: docs/art/briefs/BRIEF_WILSON.md. Concept: docs/art/reference/wilson/wilson_concept.webp.
 
-Files: `generate_wilson.py` (model, rig, export), `review_wilson.py` (poses, expressions, sheets), `check_wilson.py`
-(checklist), `glb/wilson.glb`, `blend/wilson.blend`, `previews/` (`wilson_150px.png`: figure 150 px high).
+Files: `generate_wilson.py` (model, rig, export), `face_shapes.py` (face shape keys),
+`face_sheets.py` (renders them as the interface face camera sees them), `review_wilson.py` (poses, sheets),
+`check_wilson.py` (checklist), `glb/wilson.glb`, `blend/wilson.blend`, `previews/` (`wilson_150px.png`: figure 150 px
+high; `faces_*.png`: before and after and new expressions).
 
 ## Checklist (measured by the script)
 
@@ -203,7 +205,20 @@ Files: `generate_wilson.py` (model, rig, export), `review_wilson.py` (poses, exp
 - Body is one closed surface under the clothes (neck, torso, arms, legs); head, fingers, feet and face parts are
   closed shells overlapping it.
 - Eyes, lids and brows are inside `body`, skinned 100% to their own bones. Lids close by turning about X.
-- Expressions use the four shape keys plus the face bones; the values are in `FACES` (review_wilson.py).
-- The greenish tone and the drops of the sick face are engine effects and are not modelled.
+- Expressions are shape keys plus the two brow bones; the values are in `content/wilson_look.json`, `faces` (the
+  test poses of `review_wilson.py` still use the bones). Eyes, mouth, brows and cheeks are separate keys, so faces can be mixed.
+- Tear, sweat drop and blush strokes are tiny meshes that wait inside the head until their key brings them out.
+- The greenish tone of the sick face is an engine effect and is not modelled.
 - The coconut in the drinking pose is a preview prop taken from the coconut batch; it is not part of the asset.
+
+## In the game
+
+- `content/wilson_look.json` holds the expressions (`faces`) and when each is worn: `grades` (soft and strong by the
+  amount of a feeling), `clip_faces` (asleep, yawn), `need_faces` (tired, bored), `flourish` (a wink now and then)
+  and a `face` on some acts, events and poses. `wilson_cues.gd` picks, `wilson_figure.gd` eases and blinks.
+- `assets/models/characters/wilson/wilson.glb` is `anim/glb/wilson_anim.glb`, baked with the clips of PR 280.
+- A dark rim around the lips keeps a closed mouth readable in the game's flat light.
+- Checked with Godot 4.7.2 on Linux (software Vulkan): figure, scene, menu, architecture and engine boundary tests,
+  and pictures of the interface face camera of PR 283. Not checked: web, phone, Windows, the cost of 29 shape keys
+  there (`glb/wilson.glb` went from 0.96 to 2.35 MB). On a figure 150 px high only the big changes read.
 """

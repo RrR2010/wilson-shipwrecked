@@ -1,7 +1,7 @@
 # Wilson animations: notes
 
 Model: `../generate_wilson.py`, bone names unchanged. Blender 5.2.1 through the `bpy` module; Godot 4.7.2, Linux.
-49 clips: the 26 of the first batch, 14 new gestures and 9 variations. The game loads a copy of the GLB:
+54 clips: the 26 of the first batch, 14 new gestures, 9 variations and the 5 of the third batch. The game loads a copy of the GLB:
 `assets/models/characters/wilson/wilson.glb`.
 
 Files: `animate_wilson.py` (solver, first batch, bake, export), `moves.py` (second batch), `render_sheets.py`
@@ -38,6 +38,22 @@ Suggested mapping (content/ was not touched):
 
 `tests/headless/wilson_figure_test.gd` expects `get_up` to start where `lie_down` ends; change it with the mapping.
 Choosing a variation at random needs a small change in `wilson_cues.gd`.
+
+## Third batch (side task 4.1, `moves_extra.py`)
+
+Not played by the game yet: no action or event asks for them.
+
+| Clip | Seconds | Would answer |
+|---|---|---|
+| pinched | 2.5 | a crab's pinch |
+| stumble_carry (starts and ends carrying) | 2.0 | a trip while carrying |
+| hug | 3.0 | holding something he is fond of |
+| lean | 4.0 | resting against a trunk or a rock on his right |
+| crouch_look | 4.0 | watching something at his feet |
+
+`get_up` was also retimed: its wrists crossed more than a quarter turn in one frame at 1.7 s and 2.1 s. Length and
+both end poses are unchanged; the other 48 clips are byte identical. All 54 were recorded playing in Godot
+(`godot/shoot_motion.gd`, `previews/motion_1.gif` to `motion_3.gif`).
 
 ## Changes to the first batch (these show in the game as soon as the GLB is merged)
 

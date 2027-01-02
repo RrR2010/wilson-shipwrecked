@@ -13,6 +13,8 @@ signal landed(at: Vector3, size: float)
 const RunView = preload("res://src/infrastructure/presentation/diorama/run_view.gd")
 const Look = preload("res://src/infrastructure/presentation/diorama/diorama_look.gd")
 const Rig = preload("res://src/infrastructure/presentation/diorama/diorama_rig.gd")
+const Working = preload("res://src/infrastructure/presentation/diorama/diorama_working.gd")
+const Surface = preload("res://src/infrastructure/presentation/diorama/surface_state.gd")
 ## A thing that moved farther than this in one step was put there, not walking.
 const WALKED := 3.0
 ## Shown on his head; only this picture knows of it.
@@ -23,15 +25,24 @@ const FALLING := 0.35
 const FALL_HEIGHT := 3.4
 ## What hit him takes this share of the time left to get from his head to the ground.
 const OFF_HEAD := 0.3
+## How fast a creature gets into its stride and out of it, per second.
+const GAIT_EASE := 4.0
+## Where the sea lies, and how far a floating thing sinks into it.
+const SEA_LEVEL := preload("res://src/infrastructure/presentation/diorama/diorama_ground.gd").SEA_LEVEL
+const DRAUGHT := 0.08
 
 var _look
 var _plan
 var _hands: Array[Node3D]
 var _head: Node3D
+## Vector2 -> the kind of ground there; without it nothing floats.
+var surface := Callable()
 ## thing -> what is happening to it (RunView), as the view shown has it.
 var _happenings: Dictionary = {}
 ## Seconds seen, for what moves on its own; still while time is.
 var _time := 0.0
+## What Wilson is at, for the things whose parts work.
+var _busy := {"target": "", "act": "", "pose": &"stand", "walking": false, "raining": false}
 ## id -> {"node", "kind", "from", "to", "shows"}
 var _held: Dictionary = {}
 
@@ -61,6 +72,8 @@ func show_view(view: Dictionary, next: Dictionary) -> void:
 			held = {"node": _look.build(thing.kind, _variant(id)), "kind": thing.kind, "from": thing.at, "to": thing.at, "shows": &"", "facing": hash(id) % 360 / 360.0 * TAU}
 			_held[id] = held
 			add_child(held.node)
+			if _look.of(thing.kind).get("works", false) and held.node.has_meta("joints"):
+				held["works"] = Working.new(held.node.get_meta("joints"), held.node)
 			built.emit(held.node, thing.kind, float(_look.of(thing.kind).get("scale", 1.0)))
 			if _look.of(thing.kind).has("facing"):
 				held.facing = deg_to_rad(_look.of(thing.kind)["facing"])
@@ -70,6 +83,10 @@ func show_view(view: Dictionary, next: Dictionary) -> void:
 		held.shows = thing.shows
 		held.node.visible = thing.shows != RunView.HIDDEN
 		Look.show_quantity(held.node, thing.quantity)
+		var surface: Array = view.get("surfaces", {}).get(id, [&"", 0.0])
+		if surface != held.get("surface", [&"", 0.0]):
+			Surface.lay(held.node, surface[0], surface[1])
+			held["surface"] = surface
 		# Some acts have what they are aimed at on his head, while they last.
 		var worn: bool = _head != null and view.get("doing", {}).get("target", "") == id \
 				and _look.data.get("on_head", []).has(view.doing.act) and thing.shows != RunView.HIDDEN
@@ -97,19 +114,31 @@ func show_between(share: float, delta: float) -> void:
 	_time += delta
 	for id in _held:
 		var held: Dictionary = _held[id]
+		var moved: Vector2 = held.to - held.from
+		var going: bool = held.shows == RunView.GROUND and moved.length_squared() > 0.0001
+		held["gait"] = move_toward(held.get("gait", 0.0), 1.0 if going else 0.0, delta * GAIT_EASE)
 		if held.node.has_meta("joints"):
-			Rig.pose(held.node.get_meta("joints"), _look.of(held.kind).get("idle", []), _time + _variant(id) % 97 * 0.31)
+			var look: Dictionary = _look.of(held.kind)
+			Rig.pose(held.node.get_meta("joints"), look.get("idle", []), _time + _variant(id) % 97 * 0.31, look.get("moving", []), held.gait)
+		if held.has("works"):
+			held.works.drive(id == _busy.target, _busy.act, _busy.pose, held.shows == RunView.HAND, _busy.walking, _busy.raining, _happenings.has(id))
+			held.works.advance(delta)
 		if held.shows == WORN:
 			# It teeters but stays on.
 			held.node.rotation = Vector3(sin(_time * 3.1) * 0.08, 0, sin(_time * 4.4 + 1.0) * 0.14)
 		elif held.shows == RunView.GROUND:
 			var at: Vector2 = held.from.lerp(held.to, share)
-			var moved: Vector2 = held.to - held.from
-			if moved.length_squared() > 0.0001:
-				held.facing = lerp_angle(held.facing, atan2(moved.x, moved.y), minf(1.0, delta * 10.0))
+			var look: Dictionary = _look.of(held.kind)
+			if going:
+				# "sidle" degrees turn it away from the way it goes: a crab walks sideways.
+				held.facing = lerp_angle(held.facing, atan2(moved.x, moved.y) + deg_to_rad(look.get("sidle", 0.0)), minf(1.0, delta * 10.0))
 			held.node.position = _on_ground(at)
 			held.node.rotation = Vector3(0, held.facing, 0)
-			if _happenings.has(id):
+			if look.has("flight"):
+				_fly(held, look["flight"])
+			if look.get("floats", false) and surface.is_valid() and surface.call(at) == "sea":
+				_bob(held.node, _time + _variant(id) % 61 * 0.2)
+			elif _happenings.has(id):
 				_unfold(held, _happenings[id], share)
 			else:
 				held.erase("done")
@@ -146,6 +175,9 @@ func _unfold(held: Dictionary, happening: Dictionary, share: float) -> void:
 		_onto_his_head(held, happening.from, done, was)
 		held.node.rotation = Vector3((1.0 - done) * way.length() * 4.0, held.facing, 0)
 		return
+	if _look != null and _look.of(held.get("kind", "")).get("flutter", false):
+		_flutter(held, happening.from, way, done)
+		return
 	var rolled: float = done * (2.0 - done)
 	held.node.position = _on_ground(happening.from + way * rolled)
 	if was < FALLING and done >= FALLING:
@@ -180,10 +212,48 @@ func _onto_his_head(held: Dictionary, from: Vector2, done: float, was: float) ->
 		held.node.position.y += absf(sin(after * PI * 2.0)) * 0.2 * pow(1.0 - after, 2.0)
 
 
+## A leaf does not drop: it swings from side to side on the way down and settles flat.
+func _flutter(held: Dictionary, from: Vector2, way: Vector2, done: float) -> void:
+	var left := 1.0 - done
+	var swing := sin(done * TAU * 2.5) * left
+	held.node.position = _on_ground(from + way * done) + Vector3(swing * 0.5, FALL_HEIGHT * left * left, 0)
+	held.node.rotation = Vector3(cos(done * TAU * 2.5) * 0.4 * left, held.facing + swing, swing * 0.9)
+
+
+## Up off the ground while it is on its way, with the other pair of wings out.
+func _fly(held: Dictionary, flight: Dictionary) -> void:
+	var up: float = smoothstep(0.0, 1.0, held.gait)
+	held.node.position.y += up * float(flight["lift"])
+	var joints: Dictionary = held.node.get_meta("joints", {})
+	for name in flight["open"] + flight["folded"]:
+		if joints.has(name):
+			joints[name].node.visible = flight["open"].has(name) == (up > 0.3)
+
+
+## Afloat: it rides the water and rocks.
+static func _bob(node: Node3D, time: float) -> void:
+	node.position.y = SEA_LEVEL - DRAUGHT + sin(time * 1.9) * 0.06
+	node.rotation += Vector3(sin(time * 1.3) * 0.12, 0, cos(time * 1.7) * 0.16)
+
+
+## What Wilson does now and to which thing, and whether it rains on him.
+func tend(target: String, act: String, pose: StringName, walking: bool, raining: bool) -> void:
+	_busy = {"target": target, "act": act, "pose": pose, "walking": walking, "raining": raining}
+
+
+## The middle of a thing that gives under weight, at the height it has gone down to, or null.
+func hollow_of(id: String):
+	var held = _held.get(id)
+	var seat = seat_of(id) if held != null and held.has("works") and held.works.bears() else null
+	return null if seat == null else Vector3(held.node.position.x, seat.y, held.node.position.z)
+
+
 ## Where he sits on this thing, or null.
 func seat_of(id: String):
 	var held = _held.get(id)
 	var seat = null if held == null or held.shows != RunView.GROUND else _look.seat(held.kind, _variant(id))
+	if seat != null and held.has("works"):
+		seat.y -= held.works.seat_drop(seat.y)
 	return null if seat == null else held.node.transform * seat
 
 

@@ -5,6 +5,8 @@ shader_type spatial;
 uniform vec3 paint : source_color = vec3(0.6);
 uniform float roughness_value = 0.92;
 uniform float sway = 0.0;
+// How hard it blows: 1 on a clear day.
+uniform float wind = 1.0;
 // Each placed copy differs this much in lightness.
 uniform float variety = 0.08;
 uniform vec3 camera_at;
@@ -25,7 +27,7 @@ void vertex() {
 	if (sway > 0.0) {
 		float height = max(world.y - 0.05, 0.0);
 		float gust = sin(TIME * 1.3 + origin.x * 0.35 + origin.z * 0.27) + 0.4 * sin(TIME * 3.1 + world.x * 1.7 + world.z);
-		VERTEX += (inverse(mat3(MODEL_MATRIX)) * vec3(gust, 0.0, gust * 0.5)) * sway * height;
+		VERTEX += (inverse(mat3(MODEL_MATRIX)) * vec3(gust, 0.0, gust * 0.5)) * sway * wind * height;
 	}
 	at = world;
 }
@@ -38,7 +40,8 @@ float threshold(vec2 pixel) {
 }
 
 void fragment() {
-	if (clearing > 0.0 && !IN_SHADOW_PASS) {
+	// Only the camera that clears is let through: the one on his face sees things whole.
+	if (clearing > 0.0 && !IN_SHADOW_PASS && distance(CAMERA_POSITION_WORLD, camera_at) < 0.5) {
 		vec3 line = watched_at - camera_at;
 		float along = dot(at - camera_at, line) / dot(line, line);
 		float aside = distance(at, camera_at + line * along);

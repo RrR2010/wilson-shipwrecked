@@ -29,9 +29,16 @@ BED_LOUD = -24.0
 CEILING, BED_CEILING = -1.5, -3.0
 SEAM_SECONDS = 2.0
 # Bank name -> loops.
-LOOPS = re.compile(r"^(amb_|rain_|spring_)")
+LOOPS = re.compile(r"^(amb_|rain_|spring_|tide_|cave_)")
 # Ids the operator listened to and wants as they are: they only change level.
 AS_IS = {"step_sand_05"}
+# The game applies no per-walker volume or fade: both are written into the files here.
+# Footsteps of the critters, dB over Wilson's own (banks "<walker>_step_<ground>").
+STEP_TRIM = {"turtle": -17.0, "hermit": -21.0, "monkey": -8.0, "boar": -5.0}
+# Steps the operator wants soft (dry sand for everyone, every ground for the hermit crab):
+# seconds of fade in, and the share of the file that fades out.
+SOFT = re.compile(r"^((turtle_|monkey_|boar_)?step_sand|hermit_step_\w+)$")
+FADE_IN, FADE_OUT = 0.05, 0.55
 
 
 def run(*args):
@@ -62,6 +69,16 @@ def encode(path):
     return ["-c:a", "libvorbis", "-q:a", "5"] if path.suffix == ".ogg" else ["-c:a", "pcm_s16le"]
 
 
+def shape(path, trim, soft):
+    """Rewrites a levelled one-shot with its fades and its walker's volume."""
+    length = seconds(path)
+    fades = [f"afade=t=in:d={FADE_IN}:curve=qsin",
+             f"afade=t=out:st={length * (1 - FADE_OUT):.3f}:d={length * FADE_OUT:.3f}:curve=qsin"] if soft else []
+    shaped = path.with_name("shaped_" + path.name)
+    run("ffmpeg", "-y", "-v", "error", "-i", str(path), "-af", ",".join([*fades, f"volume={trim:.2f}dB"]), *encode(shaped), str(shaped))
+    shaped.replace(path)
+
+
 def main():
     root = Path(sys.argv[1])
     manifest = json.loads((root / "assets/audio/manifest.json").read_text(encoding="utf8"))
@@ -76,25 +93,33 @@ def main():
         peak, mean = levels(source)
         momentary, integrated = loudness(source)
         loop = bool(LOOPS.match(bank))
-        wanted = STEP_LOUD if bank.startswith("step_") else LOUD[relative.parts[0]]
+        step = bool(re.search(r"(^|_)step_", bank))
+        wanted = STEP_LOUD if step else LOUD[relative.parts[0]]
         if loop:
             gain = BED_LOUD - integrated
             length = seconds(source)
-            graph = (f"[0]volume={gain:.2f}dB,{limit(BED_CEILING)},asplit[a][b];[a]atrim=start={SEAM_SECONDS},asetpts=PTS-STARTPTS[main];"
-                     f"[b]atrim=end={SEAM_SECONDS}[head];[main][head]acrossfade=d={SEAM_SECONDS}:c1=qsin:c2=qsin")
-            run("ffmpeg", "-y", "-v", "error", "-i", str(source), "-filter_complex", graph, *encode(target), str(target))
+            level = f"volume={gain:.2f}dB,{limit(BED_CEILING)}"
+            # The file is opened twice: splitting one input gave ffmpeg 6.1 an empty crossfade on a 20 s loop.
+            graph = (f"[0]{level},atrim=start={SEAM_SECONDS},asetpts=PTS-STARTPTS[main];"
+                     f"[1]{level},atrim=end={SEAM_SECONDS}[head];[main][head]acrossfade=d={SEAM_SECONDS}:c1=qsin:c2=qsin")
+            run("ffmpeg", "-y", "-v", "error", "-i", str(source), "-i", str(source), "-filter_complex", graph, *encode(target), str(target))
             note = f"gain {gain:+.1f} dB, {SEAM_SECONDS:g} s loop seam ({length:.1f} s to {seconds(target):.1f} s)"
         else:
             gain = wanted - momentary
             chain = [f"volume={gain:.2f}dB", limit(CEILING)]
             if entry["id"] not in AS_IS:
                 # A step must land with the foot: more of its run-up goes.
-                threshold = -30 if bank.startswith("step_") else -42
+                threshold = -30 if step else -42
                 # The high-pass takes out the rumble that a large gain would bring up.
                 chain = ["highpass=f=70", *chain, f"silenceremove=start_periods=1:start_threshold={threshold}dB:start_silence=0.01"]
             mono = [] if entry["id"] in AS_IS else ["-ac", "1"]
             run("ffmpeg", "-y", "-v", "error", "-i", str(source), "-af", ",".join(chain), *mono, *encode(target), str(target))
             note = f"gain {gain:+.1f} dB, limited" + ("" if entry["id"] in AS_IS else ", leading silence cut")
+            trim = STEP_TRIM.get(bank.split("_step_")[0], 0.0) if step else 0.0
+            soft = bool(SOFT.match(bank))
+            if trim or soft:
+                shape(target, trim, soft)
+                note += (f", trim {trim:+.0f} dB" if trim else "") + (", faded in and out" if soft else "")
         new_peak, new_mean = levels(target)
         made.append({"file": "assets/game/" + relative.as_posix(), "id": entry["id"], "from": entry["file"],
                      "processing": note, "loop": loop, "duration_s": round(seconds(target), 2),

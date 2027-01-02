@@ -119,24 +119,63 @@ static func clip_at(entry: Dictionary, lengths: Dictionary, elapsed: float, dura
 	return [clip, contact + clampf((elapsed - at) / (duration - at), 0.0, 1.0) * (length - contact), 0]
 
 
-## {shape key or brow value: amount}: the strongest feeling over the threshold, else
-## the mood.
-func face(view: Dictionary, moment: String) -> Dictionary:
+## {shape key or brow value: amount}. The first that applies wins:
+## the face of the clip playing (asleep), the moment's feeling, an overwhelming feeling,
+## the face named by the act, pose or event `entry`, the strongest feeling over the
+## threshold, a pressing need, and at last the mood.
+func face(view: Dictionary, moment: String, entry: Dictionary = {}, clip: String = "") -> Dictionary:
 	var faces: Dictionary = look["faces"]
+	var held: String = look.get("clip_faces", {}).get(clip, "")
+	if faces.has(held):
+		return faces[held]
+	var affect: Dictionary = view.get("affect", {})
 	if faces.has(moment):
-		return faces[moment]
+		return _graded(moment, affect.get(moment, -1.0))
 	var strongest := float(look["face_from"])
 	var found := ""
-	var affect: Dictionary = view.get("affect", {})
 	for emotion in affect:
 		if faces.has(emotion) and affect[emotion] > strongest:
 			strongest = affect[emotion]
 			found = emotion
+	if found != "" and strongest >= float(look["grades"]["strong_from"]):
+		return _graded(found, strongest)
+	if faces.has(entry.get("face", "")):
+		return faces[entry["face"]]
 	if found != "":
-		return faces[found]
+		return _graded(found, strongest)
+	var needs: Dictionary = view.get("needs", {})
+	for need in needs:
+		var rule: Dictionary = look.get("need_faces", {}).get(String(need), {})
+		if not rule.is_empty() and needs[need] >= float(rule["from"]):
+			return faces[rule["face"]]
 	var weights := mood(view)
 	var result := {}
 	for name in weights:
 		for key in faces[name]:
 			result[key] = result.get(key, 0.0) + faces[name][key] * weights[name]
 	return result
+
+
+## The soft, plain or strong face of a feeling, by its amount (negative: unknown).
+func _graded(name: String, amount: float) -> Dictionary:
+	var faces: Dictionary = look["faces"]
+	var grades: Dictionary = look["grades"]
+	var grade := ""
+	if amount >= float(grades["strong_from"]):
+		grade = "_strong"
+	elif amount >= 0.0 and amount < float(grades["soft_below"]):
+		grade = "_soft"
+	return faces.get(name + grade, faces[name])
+
+
+## A passing face (a wink) for this instant of standing about in a mood, or empty.
+## A feeling worth showing keeps its place: a great one while happy, any one otherwise.
+func flourish(view: Dictionary, mood_name: String, clock: float) -> Dictionary:
+	var limit := float(look["grades"]["strong_from"] if mood_name == "happy" else look["face_from"])
+	if view.get("affect", {}).values().any(func(amount): return amount >= limit):
+		return {}
+	var rule: Dictionary = look.get("flourish", {})
+	var names: Array = rule.get(mood_name, [])
+	if names.is_empty() or fposmod(clock, float(rule["every"])) < float(rule["every"]) - float(rule["seconds"]):
+		return {}
+	return look["faces"][names[posmod(int(clock / float(rule["every"])), names.size())]]

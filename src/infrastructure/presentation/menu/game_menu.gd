@@ -17,10 +17,11 @@ extends Node
 
 const Game = preload("res://src/infrastructure/presentation/diorama/diorama.gd")
 const Scale = preload("res://src/infrastructure/presentation/menu/screen_scale.gd")
+const HudPanel = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
+const Kit = preload("res://src/infrastructure/presentation/hud/sail_kit.gd")
+const Signs = preload("res://src/infrastructure/presentation/hud/hud_signs.gd")
+const DrawnButton = preload("res://src/infrastructure/presentation/hud/drawn_button.gd")
 const WORDS := "res://src/infrastructure/presentation/menu/menu_words.json"
-const INK := Color("#2B2320")
-const PAPER := Color(1.0, 0.99, 0.96, 0.95)
-const ACCENT := Color("#EBC23C")
 const WIDTH := 380.0
 ## A window lower than this (a phone held sideways) gets a tighter card.
 const LOW_WINDOW := 500.0
@@ -62,10 +63,15 @@ func _ready() -> void:
 	layer.layer = 10
 	add_child(layer)
 	var theme := _theme()
-	_open = _button(layer, "menu", open_pause)
-	_open.focus_mode = Control.FOCUS_NONE
-	_open.theme = theme
-	_open.position = Vector2(18, 18)
+	# The ship's wheel takes the last place among the game's buttons, top right.
+	_open = DrawnButton.new(Signs.cork.bind(&"menu"), Vector2(46, 46), _text["menu"]["menu"])
+	_open.pressed.connect(open_pause)
+	layer.add_child(_open)
+	_open.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_open.offset_left = -58
+	_open.offset_right = -12
+	_open.offset_top = 7
+	_open.offset_bottom = 53
 	# 3. The menu: a shade that keeps the pointer and the wheel from the camera, and a card.
 	_shade.color = Color(0.05, 0.12, 0.16, 0.35)
 	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -77,6 +83,11 @@ func _ready() -> void:
 	_shade.add_child(_frame)
 	_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_frame.add_child(_card)
+	# 4. The card is a sail hoisted on a mast, tied at its corners.
+	_shade.draw.connect(_draw_mast)
+	_card.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_card.draw.connect(func(): Kit.sail(_card, Rect2(Vector2.ZERO, _card.size), 14, [Rect2(18, _card.size.y - 46, 34, 26), Rect2(_card.size.x - 54, 16, 32, 24)], true, Kit.CANVAS, 4.0))
+	_card.item_rect_changed.connect(_shade.queue_redraw)
 	open_title()
 
 
@@ -129,9 +140,16 @@ func show_page(id: StringName) -> void:
 		child.queue_free()
 	var column := VBoxContainer.new()
 	column.custom_minimum_size.x = WIDTH
-	column.add_theme_constant_override(&"separation", 5 if _low else 10)
+	column.add_theme_constant_override(&"separation", 2 if _low else 10)
 	_card.add_child(column)
-	_label(column, _text["menu"][String(id)], 22 if _low else 28)
+	var room: StyleBox = _shade.theme.get_stylebox(&"panel", &"PanelContainer")
+	room.set_content_margin_all(12 if _low else 22)
+	if id == &"title":
+		var words: PackedStringArray = String(_text["menu"]["title"]).split(" ")
+		_heading(column, words[0], 28 if _low else 56, Kit.INK)
+		_heading(column, " ".join(words.slice(1)).to_upper(), 15 if _low else 26, Kit.RED)
+	else:
+		_heading(column, _text["menu"][String(id)], 22 if _low else 34, Kit.INK)
 	# 2. What each page holds.
 	match id:
 		&"title":
@@ -152,6 +170,14 @@ func show_page(id: StringName) -> void:
 			_button(column, "quit", get_tree().quit)
 	else:
 		_button(column, "back", show_page.bind(_home))
+	# The way forward is the one in red.
+	if id in [&"title", &"pause"]:
+		var first: Button = column.find_children("*", "Button", false, false)[0]
+		for state in [&"normal", &"hover", &"pressed"]:
+			first.add_theme_stylebox_override(state, Kit.patch(Kit.RED if state != &"hover" else Kit.RED.lightened(0.12)))
+		for colour in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
+			first.add_theme_color_override(colour, Kit.CANVAS)
+	_shade.queue_redraw()
 	# 4. The keyboard starts on the first control.
 	var reachable := column.find_children("*", "Control", true, false).filter(func(control): return control.focus_mode == Control.FOCUS_ALL)
 	_focus.call_deferred(reachable[0])
@@ -278,32 +304,58 @@ func _label(into: Node, text: String, size: int) -> Label:
 func _button(into: Node, word: String, pressed: Callable) -> Button:
 	var button := Button.new()
 	button.text = _text["menu"][word]
-	button.custom_minimum_size = Vector2(88, 36 if _low else 44)
+	button.custom_minimum_size = Vector2(88, 32 if _low else 44)
 	button.pressed.connect(pressed)
 	into.add_child(button)
 	return button
 
 
+## A heading in the hand of the sign painter, centred.
+func _heading(into: Node, text: String, size: int, colour: Color) -> void:
+	var label := _label(into, text, size)
+	label.add_theme_font_override(&"font", Kit.head())
+	label.add_theme_color_override(&"font_color", colour)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## The mast and its yard behind the card, with the ropes that hold the sail.
+func _draw_mast() -> void:
+	var card := _card.get_global_rect()
+	# The strip of the game, when it shows, stays in front of the mast.
+	var bottom := _shade.size.y + (-HudPanel.STRIP if game.panel.visible else 20.0)
+	var middle := card.get_center().x
+	Kit.board(_shade, Rect2(middle - 12, maxf(card.position.y - 46, -10), 24, bottom - card.position.y + 46), 11)
+	Kit.board(_shade, Rect2(card.position.x - 30, card.position.y - 15, card.size.x + 60, 20), 12)
+	for side in [-1.0, 1.0]:
+		var corner := Vector2(middle + side * (card.size.x * 0.5 - 14), card.end.y - 14)
+		Kit.rope(_shade, corner, Vector2(corner.x + side * 60, bottom), 4.0)
+
+
 static func _theme() -> Theme:
 	var theme := Theme.new()
-	var paper := _box(PAPER, 14)
-	paper.set_content_margin_all(16)
-	theme.set_stylebox(&"panel", &"PanelContainer", paper)
-	for state in [[&"normal", Color("#F1E9DA")], [&"hover", Color("#FFF6E0")], [&"pressed", ACCENT]]:
-		theme.set_stylebox(state[0], &"Button", _box(state[1], 8))
-	var focus := _box(Color.TRANSPARENT, 8)
-	focus.set_border_width_all(2)
-	focus.border_color = INK
+	# The sail itself is drawn by the card; the style only keeps the hem free.
+	var room := StyleBoxEmpty.new()
+	room.set_content_margin_all(22)
+	theme.set_stylebox(&"panel", &"PanelContainer", room)
+	theme.default_font = Kit.hand()
+	for state in [[&"normal", Color("#FBF2DA")], [&"hover", Color.WHITE], [&"pressed", Kit.SUN]]:
+		theme.set_stylebox(state[0], &"Button", Kit.patch(state[1]))
+	var focus := Kit.patch(Color.TRANSPARENT, 10, 3.0)
+	focus.draw_center = false
+	focus.shadow_size = 0
+	focus.set_expand_margin_all(4)
+	focus.border_color = Kit.STITCH
 	theme.set_stylebox(&"focus", &"Button", focus)
+	theme.set_font(&"font", &"Button", Kit.head())
 	for colour in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
-		theme.set_color(colour, &"Button", INK)
-		theme.set_color(colour, &"CheckButton", INK)
-	theme.set_color(&"font_color", &"Label", INK)
-	for part in [[&"slider", Color(INK, 0.15)], [&"grabber_area", ACCENT], [&"grabber_area_highlight", ACCENT]]:
+		theme.set_color(colour, &"Button", Kit.INK)
+		theme.set_color(colour, &"CheckButton", Kit.INK)
+	theme.set_color(&"font_color", &"Label", Kit.INK)
+	for part in [[&"slider", Color(Kit.INK, 0.15)], [&"grabber_area", Kit.SUN], [&"grabber_area_highlight", Kit.SUN]]:
 		var track := _box(part[1], 3)
 		track.set_content_margin_all(3)
 		theme.set_stylebox(part[0], &"HSlider", track)
-	for knob in [[&"grabber", INK], [&"grabber_highlight", Color("#B4573C")]]:
+	for knob in [[&"grabber", Kit.INK], [&"grabber_highlight", Kit.RED]]:
 		theme.set_icon(knob[0], &"HSlider", _dot(knob[1]))
 	return theme
 

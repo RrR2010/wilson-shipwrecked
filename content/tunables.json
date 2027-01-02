@@ -5,6 +5,7 @@
 		{"id": "rain", "file": "content/sound_look.json", "path": "mix.rain", "category": "Volume (dB)", "label": "Chuva", "min": -40, "max": 12, "step": 0.5},
 		{"id": "thunder", "file": "content/sound_look.json", "path": "mix.thunder", "category": "Volume (dB)", "label": "Trovão", "min": -40, "max": 12, "step": 0.5},
 		{"id": "sea", "file": "content/sound_look.json", "path": "mix.sea", "category": "Volume (dB)", "label": "Mar", "min": -40, "max": 12, "step": 0.5},
+		{"id": "wind", "file": "content/sound_look.json", "path": "mix.wind", "category": "Volume (dB)", "label": "Vento", "min": -40, "max": 12, "step": 0.5},
 		{"id": "leaves", "file": "content/sound_look.json", "path": "mix.leaves", "category": "Volume (dB)", "label": "Folhas", "min": -40, "max": 12, "step": 0.5},
 		{"id": "animals", "file": "content/sound_look.json", "path": "mix.animals", "category": "Volume (dB)", "label": "Bichos da mata", "min": -40, "max": 12, "step": 0.5},
 		{"id": "spring", "file": "content/sound_look.json", "path": "mix.spring", "category": "Volume (dB)", "label": "Nascente", "min": -40, "max": 12, "step": 0.5},

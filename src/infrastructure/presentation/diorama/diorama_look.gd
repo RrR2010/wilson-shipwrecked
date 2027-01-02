@@ -8,8 +8,10 @@ extends RefCounted
 ## File: {"kinds": {kind: {"models": [paths] or "shape": [solids], "scale", "sway",
 ## "seat": [x, y, z], "perch": [x, y, z], "always": [parts no quantity hides]}},
 ## A kind with "rig": true keeps the nodes of its model, turned by "turn" degrees, so
-## that named joints can move: "idle": [{"nodes", "move": "look"|"beat"|"burst"|"blink",
-## "axis", "deg", "every" (seconds)}].
+## that named joints can move: "idle": [{"nodes", "move": "look"|"beat"|"burst"|"blink"|
+## "wave"|"dips"|"teeter", "axis", "deg", "every" (seconds), "base", "phase"}], and
+## "moving": the same for while it walks. "sidle": degrees it turns from its way,
+## "flight": {"lift", "open", "folded"}, "floats": rides the sea, "flutter": falls like a leaf.
 ## "water": [names of materials or colours that move as water], "colours": {name: "#hex"},
 ## "perches": [starts of the names of anchors on which another thing may rest or hang,
 ## the preferred first], ...}
@@ -18,6 +20,8 @@ extends RefCounted
 
 const Paint = preload("res://src/infrastructure/presentation/diorama/solid_paint.gdshader")
 const WaterPaint = preload("res://src/infrastructure/presentation/diorama/diorama_water.gdshader")
+
+const Surface = preload("res://src/infrastructure/presentation/diorama/surface_state.gd")
 
 const SEAT := "ANCHOR_SIT"
 ## A part that shows only while there are that many left, or anything at all.
@@ -31,6 +35,7 @@ var _paints: Dictionary = {}
 ## kind|variant -> [{"part", "mesh", "at": Transform3D}]
 var _pieces: Dictionary = {}
 var _anchors: Dictionary = {}
+var _wind := 1.0
 
 
 ## `studio` gives plain_shape(kind) for kinds without a look.
@@ -94,7 +99,14 @@ func _rigged(root: Node3D, kind: String, variant: int) -> void:
 
 ## Shows of a thing what its quantity says is there.
 static func show_quantity(shown: Node3D, quantity) -> void:
-	for piece in shown.get_children():
+	# A rigged thing keeps its parts as joints, the others as children marked with their part.
+	var parts: Array = shown.get_children()
+	if shown.has_meta("joints"):
+		var joints: Dictionary = shown.get_meta("joints")
+		parts = joints.keys().map(func(name: String) -> Node:
+			joints[name].node.set_meta("part", name)
+			return joints[name].node)
+	for piece in parts:
 		var part := String(piece.get_meta("part", ""))
 		if part.begins_with(UNIT_PART):
 			piece.visible = quantity == null or float(quantity) >= float(part.trim_prefix(UNIT_PART).to_int())
@@ -164,12 +176,22 @@ func _anchors_of(kind: String, variant: int) -> Array:
 	return _anchors["%s|%d" % [kind, posmod(variant, of(kind).get("models", [1]).size())]]
 
 
+## How hard the wind bends what sways; 1 is a clear day.
+func blow(strength: float) -> void:
+	if is_equal_approx(strength, _wind):
+		return
+	_wind = strength
+	for paint_of in _paints.values():
+		paint_of.set_shader_parameter(&"wind", strength)
+
+
 ## Lets the eye through to `watched` from `camera`, `clearing` metres wide; 0 for none.
 func clear_view(camera: Vector3, watched: Vector3, clearing: float) -> void:
 	for paint in _paints.values():
 		paint.set_shader_parameter(&"camera_at", camera)
 		paint.set_shader_parameter(&"watched_at", watched)
 		paint.set_shader_parameter(&"clearing", clearing)
+	Surface.clear_view(camera, watched, clearing)
 
 
 func paint(tint: Color, sway: float = 0.0) -> ShaderMaterial:
@@ -179,6 +201,7 @@ func paint(tint: Color, sway: float = 0.0) -> ShaderMaterial:
 		made.shader = Paint
 		made.set_shader_parameter(&"paint", tint)
 		made.set_shader_parameter(&"sway", sway)
+		made.set_shader_parameter(&"wind", _wind)
 		_paints[key] = made
 	return _paints[key]
 

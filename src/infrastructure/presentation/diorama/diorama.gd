@@ -29,8 +29,11 @@ const Eye = preload("res://src/infrastructure/presentation/diorama/diorama_camer
 const Words = preload("res://src/infrastructure/presentation/diorama/diorama_words.gd")
 const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
 const Sound = preload("res://src/infrastructure/presentation/sound/sound_stage.gd")
+const Speech = preload("res://src/infrastructure/presentation/speech/speech_lines.gd")
 const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
 const Effects = preload("res://src/infrastructure/presentation/effects/diorama_effects.gd")
+const Marks = preload("res://src/infrastructure/presentation/diorama/diorama_marks.gd")
+const SmallLife = preload("res://src/infrastructure/presentation/effects/small_life.gd")
 const Tunables = preload("res://src/infrastructure/presentation/tuning/tunables.gd")
 const Tuning = preload("res://src/infrastructure/presentation/tuning/tuning_panel.gd")
 const Statistics = preload("res://src/infrastructure/presentation/stats/stats_panel.gd")
@@ -47,6 +50,7 @@ const HEAD := Vector3(0, 1.95, 0)
 @export_file("*.json") var look_path: String
 @export_file("*.json") var words_path: String
 @export_file("*.json") var sound_path: String = "res://content/sound_look.json"
+@export_file("*.json") var speech_path: String = "res://content/wilson_speech.json"
 ## The model of him; empty, or a missing model, gives the figure of plain solids.
 @export_file("*.json") var figure_path: String = "res://content/wilson_look.json"
 @export var profile: StringName = &"explorer"
@@ -90,7 +94,12 @@ var _sky := Environment.new()
 ## What the daylight gives now: the names of a phase in the look.
 var _light_now: Dictionary = {}
 var effects := Effects.new()
+var marks := Marks.new()
+## Fireflies, butterflies and fish: decoration only.
+var life := SmallLife.new()
 var _gloom := 0.0
+## How hard it blows now; follows the weather.
+var _wind := 1.0
 
 
 func _ready() -> void:
@@ -149,12 +158,17 @@ func _start() -> String:
 		_seat_height = float(figure.cues.look["seat_height"])
 	add_child(figure)
 	add_child(effects)
+	add_child(marks)
 	# Rain lands on the island's ground, and on the sea beyond its edge.
 	effects.rain.ground_at = func(point: Vector2): return plan.height_at(point) if ground.surface_at(point) != "sea" else Ground.SEA_LEVEL
+	effects.air.lay(plan.outline, plan.scenery, Ground.SEA_LEVEL)
 	things.built.connect(effects.dress)
 	things.landed.connect(func(at: Vector3, size: float): effects.land(at, ground.surface_at(Vector2(at.x, at.z)), size))
 	add_child(things)
+	add_child(life)
+	life.lay(plan, look, Ground.SEA_LEVEL)
 	things.build(look, plan, figure.hands, figure.head_top)
+	things.surface = ground.surface_at
 	add_child(markers)
 	var places := {}
 	for definition in content.value.place_definitions():
@@ -169,6 +183,8 @@ func _start() -> String:
 	add_child(sound)
 	heard["falling"] = Things.FALLING
 	sound.build(heard, sound.Bank.find_folder(heard["audio_folder"]), plan, ground.surface_at)
+	sound.speech = Speech.read(speech_path)
+	sound.said.connect(func(line: Dictionary): panel.show_line(line.pt))
 	panel.mute_asked.connect(func(): _mute(not sound.muted))
 	panel.show_muted(sound.muted)
 	view = RunView.of(run, {})
@@ -272,9 +288,11 @@ func _take_next(wait := false) -> bool:
 func _stand(state: Dictionary) -> void:
 	_standing = state
 	things.show_view(state, view)
+	_mark_moments(state)
 	panel.show_view(state, _name)
 	markers.show_view(state)
 	if not is_same(state, _heard):
+		effects.air.changes(_heard.get("things", {}), state.things, func(point: Vector2) -> Vector3: return Vector3(point.x, plan.height_at(point), point.y))
 		sound.hear(_heard, state)
 		_heard = state
 
@@ -287,6 +305,19 @@ func _to_water(at: Vector2) -> Vector2:
 		if edge.distance_squared_to(at) < nearest.distance_squared_to(at):
 			nearest = edge
 	return nearest - at
+
+
+## The moment and the idea already marked.
+var _felt: Array = ["", ""]
+
+
+## A new moment or a new idea leaves its mark at his head.
+func _mark_moments(state: Dictionary) -> void:
+	var felt: Array = [String(state.moment.get("kind", "")), "idea" if state.thought.get("purpose", "") == "idea" else ""]
+	for index in felt.size():
+		if felt[index] != _felt[index]:
+			effects.air.moment(felt[index], figure.head_top.global_position if figure.is_inside_tree() else figure.position + HEAD)
+	_felt = felt
 
 
 ## The words for {"thing" or "place": id} of the view.
@@ -324,12 +355,20 @@ func _draw_between(share: float, delta: float) -> void:
 		if seat != null:
 			stands = seat - Vector3(0, _seat_height, 0)
 			heading = Vector2.from_angle(PI * 0.5 - things.facing_of(busy.target))
+		var hollow = things.hollow_of(busy.get("target", "")) if pose == &"lie" else null
+		if hollow != null:
+			# He lies along it, a little towards his feet so that his body is centred.
+			heading = Vector2.from_angle(-things.facing_of(busy.target))
+			stands = hollow + Vector3(heading.x, 0, heading.y) * 0.3
+	var rains: bool = look.data["weather"].get(String(view.weather), {}).get("falls", false)
+	things.tend(busy.get("target", "") if pace == 0.0 else "", busy.get("act", ""), pose, pace > 0.0, rains)
 	var jump := figure.position.distance_to(stands)
 	figure.position = stands if jump > 4.0 or pace > 0.0 else figure.position.lerp(stands, 1.0 - exp(-9.0 * delta))
 	if figure.has_method(&"cue"):
 		var acted: String = busy.get("target", "") if busy.has("act") else view.doing.get("target", "")
 		figure.cue(_standing, view, _shown, _middle_of(acted))
 	figure.show_as(pose, heading, pace, delta * maxf(speed, 0.0))
+	figure.rotation.z = effects.air.tremor()
 	eye.watched = figure.position + Vector3(0, 0.8, 0)
 	look.clear_view(eye.global_position if eye.is_inside_tree() else Vector3.UP, figure.position + Vector3(0, 0.9, 0), 0.0 if eye.wide else CLEARING)
 	if eye.is_inside_tree():
@@ -338,10 +377,14 @@ func _draw_between(share: float, delta: float) -> void:
 		_sun.directional_shadow_max_distance = eye.distance() + eye.height * 2.0 + 10.0
 		markers.place(eye, plan, eye.wide)
 		panel.place_balloon(eye.unproject_position(figure.position + HEAD), seen)
+		panel.face.follow(figure, delta)
 	_show_weather(delta)
 	if figure.footfalls != _footfalls:
 		_footfalls = figure.footfalls
 		sound.footfall(Vector2(figure.position.x, figure.position.z))
+		marks.print_at(figure.position, figure.rotation.y, ground.surface_at(Vector2(figure.position.x, figure.position.z)))
+	marks.acting(String(busy.get("act", "")) if pace == 0.0 else "", _on_ground(at), look.data.get("leaves", {}), func(kind: String): return look.build(kind, 0))
+	marks.advance(delta * speed, bool(look.data["weather"].get(String(view.weather), {}).get("falls", false)))
 	sound.advance(delta, speed, eye.focus(), eye.height, eye.shown_turn())
 
 
@@ -421,6 +464,10 @@ func _show_weather(delta: float) -> void:
 	_sky.ambient_light_color = _light_now.ambient_color.lerp(_light_now.ambient_color * Color("#b0b9c2"), _gloom)
 	# It rains where the camera looks, which is on him unless it was moved by hand.
 	effects.weather(bool(seen.get("falls", false)), _gloom, eye.focus(), speed)
+	_wind = move_toward(_wind, float(seen.get("wind", 1.0)), delta * 0.8)
+	look.blow(_wind)
+	# Their pace never runs ahead of real time, however fast the run goes.
+	life.tick(delta * minf(speed, 1.0), eye.focus(), figure.position, view.daylight, bool(seen.get("falls", false)))
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,0 +1,120 @@
+# "@group|delivery tag for level 1|level 2|level 3" then one token per line of that group, in file order, split by ";".
+# Token: level (1 mild, 2 medium, 3 strong), then optionally ":sound" spoken before the line, or ":sound>" after it.
+@neutral|softly|calm|curious
+2; 2:Mm...; 1; 1:[sighs]; 1:Hmm...; 2; 3:Hmm...; 2
+@happy|softly|cheerful|excited
+2; 2; 1:Mm-mm...>; 3:[chuckles]>; 1; 3; 2:Haa...
+@low|quietly|downcast|dejected
+2:[sighs]; 2:Uff...; 1; 3:[sighs]; 3; 1:[sighs]
+@joy|happy|excited|ecstatic
+2:[laughs]>; 2; 2:Ha!; 2; 2; 2; 2; 2:Wee!
+@joy_soft|happy|excited|ecstatic
+1; 1:Mm.; 1:[chuckles]>; 1
+@joy_strong|happy|excited|ecstatic
+3:[laughs]>; 3; 3:[gasps]; 3:[laughs harder]>
+@surprise|mildly surprised|surprised|shocked
+2; 2:[gasps]; 2; 2; 2; 2
+@surprise_soft|mildly surprised|surprised|shocked
+1:Ha?; 1; 1
+@surprise_strong|mildly surprised|surprised|shocked
+3:[gasps]; 3; 3:[gasps]; 3
+@wonder|softly amazed|amazed|awestruck
+2; 2; 3:[gasps]; 1; 2:Oh...; 3:[exhales]; 1:[chuckles]>
+@serenity|softly|relaxed|dreamily
+2:Haa...; 1; 1; 2:Mm...; 3:[sighs]; 3:Mm-mm...>
+@fear|nervous|scared|terrified
+2; 2; 2; 2:[gasps]; 2; 2:[exhales]
+@fear_soft|nervous|scared|terrified
+1; 1; 1
+@fear_strong|nervous|scared|terrified
+3; 3; 3; 3:[crying]>
+@anger|annoyed|angry|furious shouting
+2; 2; 2; 2; 2:Tsc.; 2
+@anger_soft|annoyed|angry|furious shouting
+1:Tsc.; 1:[sighs]; 1
+@anger_strong|annoyed|angry|furious shouting
+3; 3; 3; 3
+@frustration|muttering|frustrated|exasperated
+2:Aaah...; 2:[sighs]; 3:[groans]; 1; 1:[sighs]; 1:Hmm...; 3:Arrgh!
+@sadness|quietly sad|sad|crying
+2:[sighs]>; 2; 2; 2; 2:[sighs]; 2
+@sadness_soft|quietly sad|sad|crying
+1:[sighs]; 1; 1
+@sadness_strong|quietly sad|sad|crying
+3; 3:[crying]>; 3
+@longing|softly|wistful|longing
+2:[sighs]; 2; 3:[sighs]>; 1; 1:[hums softly]>; 3
+@delight|pleased|delighted|thrilled
+3:Mmm!; 2; 1:[sniffs]; 1; 2:[chuckles]>
+@pride|pleased|proud|triumphant
+3:Ha-ha!; 2; 2; 1:[clears throat]; 1; 3:[laughs]>
+@pain|wincing|in pain|shouting in pain
+3; 3; 3:[gasps]; 1:Ssss...; 2
+@sickness|queasy|nauseous|groaning
+1; 3:[groans]; 2:Uugh...; 1:[sighs]
+@disgust|wary|disgusted|revolted
+3; 2:Uff...; 2; 1; 3:Pff!
+@amusement|amused|chuckling|laughing
+3:[laughs]>; 2:[chuckles]>; 2; 1:[snorts]; 3:[laughs harder]>
+@relief|quietly relieved|relieved|very relieved
+2:[exhales]; 3:[exhales]; 2; 1; 1:[sighs]
+@embarrassment|sheepish|embarrassed|mortified
+2:Ops...; 2; 3; 1:[clears throat]
+@confused|puzzled|confused|bewildered
+1; 1; 3; 2:Hmm...
+@thinking|mumbling|thoughtful|thinking aloud
+2:Hmm...; 2; 1; 2; 1:[mumbling]
+@focused|whispers|focused|straining
+1; 1; 2; 2:Hnn...
+@suspicious|low voice|suspicious|accusingly
+3; 2:Hmm...; 3; 1:[sniffs]
+@mischief|sly|mischievously|giggling
+1; 2; 2; 3:[giggles]>
+@wink|playful|playful|playful
+1; 1; 2:[chuckles]>
+@playful|playful|teasing|laughing
+2; 2:[giggles]>; 3:[laughs]>; 3
+@effort|strained|straining|grunting hard
+3:Hnnng!; 2:[grunts]; 3:Hup!; 3:[groans]
+@determined|firmly|determined|shouting
+2; 2; 2:[exhales]; 3
+@bored|flat|bored|very bored
+2:[sighs]; 1; 2; 3:[sighs]
+@tired|tired|weary|exhausted
+3:[exhales]; 2; 1:Uff...; 3:[groans]
+@yawn|sleepy|yawning|yawning
+2:[yawns]; 1; 1:[yawns]>
+@asleep|asleep|sleepy mumbling|sleepy mumbling
+2:[snores]>; 2; 2; 1:[snores]
+@chewing|mouth full|mouth full|mouth full
+2:Nham!; 1; 1; 2:[gulps]>
+@shy|shy|bashful|stammering
+2; 3:Eh...; 1:[clears throat]
+@discover|curious softly|curious|excited
+2:Hmm?; 1; 2; 1; 1:Hmm...; 1; 2; 3:[gasps]
+@shake|curious softly|curious|excited
+2; 2; 3; 1:Hmm...
+@inside|curious softly|curious|excited
+2:Hmm?; 2; 1:[grunts]; 1:[sighs]; 3:[gasps]
+@strike|focused|determined|shouting
+1; 2; 3:[grunts]; 3; 1:Ah...
+@smell|curious softly|curious|disgusted
+2:[sniffs]; 1; 3:Bleh!; 2; 1
+@food|hungry|hopeful|excited
+2; 2; 1:[sighs]; 3; 2:[chuckles]>; 1
+@drink|parched|hopeful|excited
+2:Uff...; 3:[gasps]; 2:[exhales]>; 1
+@carry|strained|casual|grunting
+2; 3:Hnnng!; 1; 1:Uff...; 3:Ops!
+@build|muttering|focused|excited
+3:[gasps]; 1; 2:[grunts]; 2; 1; 1; 3:[laughs]>
+@play|playful|excited|laughing
+2; 2; 2:[chuckles]>; 3:Uhuu!; 3:[laughs]>; 3
+@talk|softly|friendly|cheerful
+2; 2; 1:[whispers]; 2:[sighs]; 1
+@sea|softly|wistful|shouting
+1:[sighs]; 2; 3; 1:[sighs]
+@weather|quietly|alert|urgent
+2; 3; 2:Brr!; 1:[yawns]; 1
+@places|curious softly|curious|excited
+2; 2:Hmm...; 1; 1

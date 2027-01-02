@@ -1,0 +1,88 @@
+# Same format; the 4th field is the icon name in assets/icons/thought/.
+@discover|curious|Descobrir o que é
+ver de longe|O que é aquilo?|Sa mabo ke?|find_out
+chegar perto|Vou olhar de perto.|Mi miru nene nu.|look
+primeiro contato|E você, quem é?|Noma ni, ni ke?|talk
+origem|De onde isso veio?|Ti mabo bena ke?|sea
+função|Pra que será que serve?|Peru ti mako ke?|unknown
+comparar|Parece aquela outra coisa.|Ti mabo nu sa mabo.|similar
+perigo|Será que me come?|Peru muni mi ke?|doubt
+achado na praia|A maré deixou um presente.|Momo toka popi mabolu.|sea
+@shake|curious|Sacudir
+hipótese|E se chacoalhar?|Noma mi tumi ke?|tap
+escutar|Tem barulho aí dentro.|Ti boto bumu lu.|wonder
+mais forte|Vou sacudir com força.|Mi tumi mo mo nu.|tap
+nada|Não faz barulho nenhum.|Ka bumu, ka mabo nu.|empty
+@inside|curious|Olhar dentro
+pergunta|O que tem dentro?|Boto mabo ke?|look_round
+abrir|Como é que abre isso?|Kana bini ti ke?|open
+tentar|Vou tentar abrir.|Mi peru bini ti.|open
+vazio|Ah, está vazio.|Ha, boto ka mabo.|empty
+prêmio|Tem coisa boa aqui!|Ina tikela mabo!|wonder
+@strike|determined|Bater, golpear
+leve|Toc, toc... tem alguém?|Toc, toc... bibi ke?|tap
+pedra|Com uma pedra deve ir.|Tomo, peru dapi.|break
+forte|Toma essa!|Kopa ti pako!|break
+rachou|Rachou! Rachou!|Taka! Taka!|broken
+errou|Passou longe...|Pako rolo...|doubt
+@smell|curious, sniffing|Cheirar e provar
+cheirar|Que cheiro é esse?|Ti sumo ke nu?|find_out
+lamber|Só uma lambidinha.|Mika lami lu nu.|eat
+salgado|Salgado... muito salgado.|Sapi... mo mo sapi.|sea
+aprovar|Pode comer, eu acho.|Peru muni, mi muri.|food
+recusar|Melhor não arriscar.|Ka lami, lomi nu.|doubt
+@food|hopeful|Fome e comida
+fome|Minha barriga roncou.|Mi bubu bumu baru.|hunger
+procurar|Cadê o coco gostoso?|Nami koko ina ke?|search
+alto|Tá lá em cima...|Sana nulu ramu...|sky
+derrubar|Cai, coquinho, cai!|Pelu, kokolu, pelu!|food
+comer|Agora eu como.|Na mi muni nu.|eat
+guardar|Esse fica pra depois.|Ti mabo tela nomaru.|store
+@drink|thirsty|Sede e água
+sede|Que sede danada.|Mi nira mo wami.|thirst
+nascente|Tem água ali!|Wami sana nu!|find_out
+beber|Um golinho só.|Lupa mika lu.|drink
+chuva|Vou guardar a chuva.|Mi tela tiri wami.|store
+@carry|effort|Pegar e levar
+pegar|Vou levar isso.|Mi kopa ti mabo.|take
+peso|Pesa mais do que parece.|Ti mabota, mi ka muri.|take
+destino|Isso vai pra casa.|Ti wapa mi hopo.|store
+largar|Fica aí um pouco.|Ni moka ina mika.|put_down
+derrubar|Ops, escorregou!|Ha, ti pelu mani!|broken
+@build|focused|Construir
+ideia|Tive uma ideia!|Mi muri popi!|idea
+material|Preciso de mais madeira.|Mi nira mo boko lu.|search
+amarrar|Amarra aqui e aperta.|Lira ti, kopa nene.|tie
+cortar|Vou cortar este aqui.|Mi kata ti boko.|cut
+cobrir|Palha por cima, pronto.|Ramu nulu lu, ru tipa.|drape
+conferir|Será que fica de pé?|Peru moka paki ke?|doubt
+pronto|Minha obra-prima!|Mi baru mako mabo!|build
+@play|playful|Brincar
+chutar|E se eu der um chute?|Noma mi toka paki ke?|kick
+equilibrar|Aposto que fica na cabeça.|Peru ti moka mi kapi.|balance
+vestir|Que tal este chapéu?|Kana mi popi tapu?|drape
+jogar|Lá vai longe!|Toka rolo nu!|fun
+dançar|Dança comigo!|Lalo ru mi!|dance
+perseguir|Volta aqui, seu danado!|Bena ina, rako pelata!|chase
+@talk|friendly|Conversar
+Gerald|E aí, Gerald, tudo bem?|Oh, Geru, tiki ke?|talk
+objeto|Você também veio do mar?|Ni bena momo mopo ke?|talk
+segredo|Só você me entende.|Ni nu roku mi.|fond
+discussão|Não me olhe assim.|Ka miru mi, ka nu.|talk
+despedida|Até amanhã, amiguinho.|Nomaru sia, bibilu.|fond
+@sea|wistful|Mar e horizonte
+olhar|Vou olhar o mar um pouco.|Mi miru momo mika lu.|sea
+navio|Aquilo é um navio?|Sa mabo nabu ke?|find_out
+chamar|Ei! Aqui! Estou aqui!|Ha! Ina! Mi ina nu!|sea
+desistir|Era só uma nuvem.|Nulu mabolu nu.|sky
+@weather|reacting|Tempo e noite
+chuva chegando|Vem chuva aí.|Tiri bena nene.|sky
+abrigar|Corre pro abrigo!|Rapi mi hopo!|flee
+frio|Brr, que friozinho.|Brr, brr, mika lu.|sky
+noite|Hora de dormir.|Na muna, nana.|sleep
+amanhecer|Lá vem o sol.|Rana bena nu.|sky
+@places|curious|Explorar lugares
+ir|Vou ver o que tem lá.|Mi wapa miru sana nu.|explore
+caverna|Essa gruta me chama.|Sa boto muna nira mi.|explore
+procurar|Deve ter algo por aqui.|Peru mabo nene ina.|search
+voltar|Melhor voltar pra casa.|Mi wapa mopo mi hopo.|stroll

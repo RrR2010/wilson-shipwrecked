@@ -14,16 +14,19 @@ extends Node3D
 const Spring = preload("res://src/infrastructure/presentation/effects/spring_water.gd")
 const Rain = preload("res://src/infrastructure/presentation/effects/rain_fall.gd")
 const Dust = preload("res://src/infrastructure/presentation/effects/impact_dust.gd")
+const Air = preload("res://src/infrastructure/presentation/effects/air.gd")
 const DATA := "res://src/infrastructure/presentation/effects/effects.json"
 
 var rain := Rain.new()
 var dust := Dust.new()
 var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+var air := Air.new(data["air"])
 
 
 func _init() -> void:
 	add_child(rain)
 	add_child(dust)
+	add_child(air)
 
 
 ## Gives a newly built thing its effect, if its kind has one. `grown` is the scale the
@@ -48,6 +51,7 @@ func weather(raining: bool, gloom: float, watched: Vector3, pace: float) -> void
 	rain.follow(watched)
 	rain.fall(raining, clampf((gloom - 0.7) / 0.3, 0.0, 1.0))
 	var rate := 0.0 if pace == 0.0 else 1.0
+	air.follow(watched, raining, gloom, rate)
 	rain.set_time(rate)
 	dust.set_time(rate)
 	for water in get_tree().get_nodes_in_group(&"water_effects") if is_inside_tree() else []:

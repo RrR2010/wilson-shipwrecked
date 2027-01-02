@@ -14,7 +14,9 @@ const TAIL := 46.0
 const CORNER := 34.0
 const TREMBLE_SECONDS := 0.6
 const INK := Color("#2B2320")
-const PAPER := {"thinking": Color("#FFFDF7"), "remembering": Color("#F4E6C8"), "feeling": Color("#FFF0E6")}
+const PAPER := {"thinking": Color("#FBFFFD"), "remembering": Color("#FBF5E6"), "feeling": Color("#FFD9C9")}
+const PHOTO := Color("#E4D2A8")
+const TAPE := Color(0.94, 0.886, 0.714, 0.88)
 
 var _library
 var _studio
@@ -113,14 +115,24 @@ func _process(delta: float) -> void:
 			queue_redraw()
 
 
+## One frame per way of minding: sea foam (thinking), a photograph held with tape
+## (remembering), a splash (feeling). Only the art differs.
 func _draw() -> void:
 	var body := Rect2(6, 6, size.x - 12, size.y - TAIL - 12)
-	var outline := _outline(body)
-	draw_colored_polygon(outline, PAPER[_mode])
-	outline.append(outline[0])
-	outline.append(outline[1])
-	draw_polyline(outline, INK, 5.0, true)
 	var foot := Vector2(body.position.x + 46, body.end.y)
+	if _mode == "remembering":
+		draw_rect(body, PAPER[_mode])
+		draw_rect(body.grow(-12), PHOTO)
+		draw_rect(body, INK, false, 4.0)
+		draw_set_transform(Vector2(body.get_center().x, body.position.y), 0.05)
+		draw_rect(Rect2(-34, -10, 68, 22), TAPE)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		var outline := _outline(body)
+		draw_colored_polygon(outline, PAPER[_mode])
+		outline.append(outline[0])
+		outline.append(outline[1])
+		draw_polyline(outline, INK, 5.0, true)
 	if _mode == "feeling":
 		var tail := PackedVector2Array([foot + Vector2(-14, -10), foot + Vector2(-20, 34), foot + Vector2(18, -10)])
 		draw_colored_polygon(tail, PAPER[_mode])
@@ -148,13 +160,13 @@ func _draw() -> void:
 			draw_circle(box.get_center(), 7.0, Color(INK, 0.4), true, -1.0, true)
 
 
-## Smooth for thinking, a cloud for remembering, jagged for feeling.
+## Round bumps of foam for thinking, sharp drops of a splash for feeling.
 func _outline(body: Rect2) -> PackedVector2Array:
 	var inner := body.grow(-CORNER)
 	var straight := [inner.size.x, inner.size.y, inner.size.x, inner.size.y]
 	var bend := CORNER * PI * 0.5
 	var around := 2.0 * (inner.size.x + inner.size.y) + 4.0 * bend
-	var bumps := roundi(around / (34.0 if _mode == "remembering" else 20.0))
+	var bumps := roundi(around / (30.0 if _mode == "feeling" else 46.0))
 	var steps := bumps * 8
 	var points := PackedVector2Array()
 	for index in steps:
@@ -169,10 +181,8 @@ func _outline(body: Rect2) -> PackedVector2Array:
 		if left > straight[side]:
 			out = out.rotated((left - straight[side]) / CORNER)
 		var share := fposmod(index / 8.0, 1.0)
-		var wave := 0.0
-		if _mode == "remembering":
-			wave = sin(share * PI) * 9.0 - 6.0
-		elif _mode == "feeling":
-			wave = (1.0 - absf(share - 0.5) * 2.0) * 10.0 - 7.0
+		var wave := sin(share * PI) * 11.0 - 6.0
+		if _mode == "feeling":
+			wave = maxf(0.0, 1.0 - absf(share - 0.5) * 2.0) * 20.0 - 9.0
 		points.append(point + out * (CORNER + wave))
 	return points

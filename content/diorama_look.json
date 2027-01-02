@@ -20,7 +20,26 @@
 	"scatter": [
 		{"kind": "tideline", "shore": 0.75, "spacing": 4.5, "chance": 0.6, "size": [0.8, 1.2]},
 		{"kind": "branch", "patches": ["forest", "grove"], "count": 36, "size": [0.7, 1.1]},
-		{"kind": "coast_rock", "sea": [2.0, 5.0], "near": ["cliff", "rock"], "spacing": 6.5, "chance": 0.7, "size": [0.8, 1.3]}
+		{"kind": "coast_rock", "sea": [2.0, 5.0], "near": ["cliff", "rock"], "spacing": 6.5, "chance": 0.7, "size": [0.8, 1.3]},
+		{"kind": "sword_fern", "patches": ["forest"], "count": 46, "size": [0.8, 1.3]},
+		{"kind": "broadleaf", "patches": ["forest"], "count": 16, "size": [0.8, 1.2]},
+		{"kind": "fungi", "patches": ["forest"], "count": 18, "size": [0.8, 1.3]},
+		{"kind": "bush_bloom", "patches": ["forest", "grove", "belt"], "count": 14, "size": [0.7, 1.0]},
+		{"kind": "flowers", "patches": ["grove", "belt"], "count": 44, "size": [0.7, 1.1]},
+		{"kind": "sea_stack", "sea": [4.0, 7.0], "near": ["cliff", "rock"], "spacing": 17.0, "size": [0.85, 1.15]},
+		{"kind": "gull_tracks", "shore": 1.6, "spacing": 21.0, "chance": 0.6, "size": [0.9, 1.1]},
+		{"kind": "crab_tracks", "shore": 1.2, "spacing": 13.0, "chance": 0.5, "near": ["rock"], "size": [0.9, 1.1]},
+		{"kind": "cliff_wall", "spots": [[9.4, -25.2, 340, 1.1], [11.6, -27, 5, 1.3], [15.6, -27.2, 355, 1.4], [18, -25.4, 25, 1.15]]},
+		{"kind": "rock_pillar", "spots": [[8.6, -22.4, 40, 0.9], [19, -23, 200, 1.1]]},
+		{"kind": "stalagmites", "spots": [[10.6, -23.4, 0, 0.9], [16.6, -23, 130, 0.75]]},
+		{"kind": "glow_fungus", "spots": [[16.2, -21.6, 0, 1], [10.2, -22.2, 90, 0.8]]},
+		{"kind": "old_bones", "spots": [[15.6, -21, 215, 1]]},
+		{"kind": "nest_ledge", "spots": [[29.2, -7.6, 20, 1.1], [33, 1.2, 250, 0.9]]},
+		{"kind": "guano_rock", "spots": [[30.4, -6.6, 0, 1], [28.2, -8.8, 140, 0.8]]},
+		{"kind": "feather_litter", "spots": [[28, -6.8, 0, 1], [31.6, 1.8, 80, 0.9], [12.8, -16.6, 30, 0.8]]},
+		{"kind": "ash_ring", "spots": [[1.2, 9.4, 0, 1]]},
+		{"kind": "food_scraps", "spots": [[2.1, 9.9, 40, 1], [-0.2, 10.3, 200, 0.8]]},
+		{"kind": "sand_scratches", "spots": [[-6.6, 24, 15, 1.1]]}
 	],
 	"ground": {
 		"sand": "#DEC690",
@@ -43,18 +62,19 @@
 	},
 	"weather": {
 		"clear": {},
-		"drought": {},
-		"rain": {
+		"drought": {"wind": 0.4},
+		"rain": {"wind": 2.0, 
 			"gloom": 0.7,
 			"falls": true
 		},
-		"storm": {
+		"storm": {"wind": 3.6, 
 			"gloom": 1.0,
 			"falls": true
 		}
 	},
 	"view": {"height": 10.0, "tilt": 30.0, "lens": 55.0},
 	"balloon": {"scale": 0.36},
+	"leaves": {"eat": "food_scraps", "nibble": "food_scraps"},
 	"on_head": ["balance_on_head", "drape_on_head"],
 	"poses": {
 		"rest": "sit",
@@ -204,10 +224,10 @@
 			"models": ["res://assets/models/drafts/coconut/young_palm_a.glb", "res://assets/models/drafts/coconut/young_palm_b.glb"],
 			"sway": 0.02
 		},
-		"green_coconut": {
+		"green_coconut": {"floats": true,
 			"models": ["res://assets/models/drafts/coconut/green_coconut_a.glb", "res://assets/models/drafts/coconut/green_coconut_b.glb"]
 		},
-		"dry_coconut": {
+		"dry_coconut": {"floats": true,
 			"models": ["res://assets/models/drafts/coconut/dry_coconut_a.glb", "res://assets/models/drafts/coconut/dry_coconut_b.glb"]
 		},
 		"coconut_half": {
@@ -224,7 +244,7 @@
 			"models": ["res://assets/models/drafts/coconut/husk_cup_a.glb"],
 			"scale": 1.3
 		},
-		"palm_frond": {
+		"palm_frond": {"flutter": true,
 			"models": ["res://assets/models/drafts/coconut/palm_frond_a.glb", "res://assets/models/drafts/coconut/palm_frond_b.glb"]
 		},
 		"palm_heart": {
@@ -262,15 +282,39 @@
 		"ledge_b": {
 			"models": ["res://assets/models/drafts/rocks/flat_rock_b.glb"]
 		},
-		"crate": {
+		"suitcase_luggage": {
+			"models": ["res://assets/models/drafts/castaway/suitcase_luggage.glb"],
+			"rig": true,
+			"works": true,
+			"idle": []
+		},
+		"umbrella_found": {
+			"models": ["res://assets/models/drafts/castaway/umbrella_found_a.glb"],
+			"rig": true,
+			"works": true,
+			"idle": []
+		},
+		"bucket": {
+			"models": ["res://assets/models/drafts/castaway/bucket.glb"],
+			"rig": true,
+			"works": true,
+			"idle": []
+		},
+		"hammock": {
+			"models": ["res://assets/models/drafts/castaway/hammock.glb"],
+			"rig": true,
+			"works": true,
+			"idle": []
+		},
+		"crate": {"floats": true,
 			"models": ["res://assets/models/drafts/crate/crate.glb"]
 		},
-		"bottle": {
+		"bottle": {"floats": true,
 			"models": ["res://assets/models/drafts/crate/bottle.glb"],
 			"scale": 1.3,
 			"hide": ["PART_FILL_WATER_HALF"]
 		},
-		"plank": {
+		"plank": {"floats": true,
 			"models": ["res://assets/models/drafts/crate/plank.glb"],
 			"scale": 1.3
 		},
@@ -361,7 +405,7 @@
 			"models": ["res://assets/models/drafts/beach/gourd.glb"],
 			"scale": 1.2
 		},
-		"driftwood": {
+		"driftwood": {"floats": true,
 			"models": ["res://assets/models/drafts/wood_tools/driftwood.glb"]
 		},
 		"pole": {
@@ -379,7 +423,7 @@
 		"blanket_scrap": {
 			"models": ["res://assets/models/drafts/beach/blanket_scrap.glb"]
 		},
-		"buoy": {
+		"buoy": {"floats": true,
 			"models": ["res://assets/models/drafts/salvage/buoy.glb"]
 		},
 		"ship_bell": {
@@ -402,14 +446,14 @@
 			"models": ["res://assets/models/drafts/salvage/old_coin.glb"],
 			"scale": 1.8
 		},
-		"leather_ball": {
+		"leather_ball": {"floats": true,
 			"models": ["res://assets/models/drafts/salvage/leather_ball.glb"]
 		},
 		"conch": {
 			"models": ["res://assets/models/drafts/beach/conch.glb"],
 			"scale": 1.3
 		},
-		"feather": {
+		"feather": {"flutter": true,
 			"models": ["res://assets/models/drafts/beach/feather.glb"],
 			"scale": 1.3
 		},
@@ -419,6 +463,25 @@
 		"old_stump": {
 			"models": ["res://assets/models/drafts/wood_tools/old_stump.glb"]
 		},
+		"sword_fern": {"models": ["res://assets/models/drafts/wilds/fern_a.glb", "res://assets/models/drafts/wilds/fern_b.glb"], "sway": 0.02},
+		"flowers": {"models": ["res://assets/models/drafts/wilds/flowers_white.glb", "res://assets/models/drafts/wilds/flowers_coral.glb", "res://assets/models/drafts/wilds/flowers_yellow.glb"], "sway": 0.03},
+		"bush_bloom": {"models": ["res://assets/models/drafts/wilds/bush_bloom.glb"], "sway": 0.012},
+		"broadleaf": {"models": ["res://assets/models/drafts/wilds/broadleaf.glb"], "sway": 0.016},
+		"fungi": {"models": ["res://assets/models/drafts/wilds/mushroom_cluster.glb", "res://assets/models/drafts/wilds/shelf_fungus.glb"]},
+		"stalagmites": {"models": ["res://assets/models/drafts/wilds/stalagmites.glb"]},
+		"rock_pillar": {"models": ["res://assets/models/drafts/wilds/rock_pillar.glb"]},
+		"cliff_wall": {"models": ["res://assets/models/drafts/wilds/cliff_wall.glb"]},
+		"glow_fungus": {"models": ["res://assets/models/drafts/wilds/glow_fungus.glb"]},
+		"old_bones": {"models": ["res://assets/models/drafts/wilds/old_bones.glb"]},
+		"sea_stack": {"models": ["res://assets/models/drafts/wilds/sea_stack_a.glb", "res://assets/models/drafts/wilds/sea_stack_b.glb"]},
+		"nest_ledge": {"models": ["res://assets/models/drafts/wilds/nest_ledge.glb"]},
+		"guano_rock": {"models": ["res://assets/models/drafts/wilds/guano_rock.glb"]},
+		"feather_litter": {"models": ["res://assets/models/drafts/wilds/feather_litter.glb"]},
+		"ash_ring": {"models": ["res://assets/models/drafts/wilds/ash_ring.glb"]},
+		"food_scraps": {"models": ["res://assets/models/drafts/wilds/food_scraps.glb"]},
+		"sand_scratches": {"models": ["res://assets/models/drafts/wilds/sand_scratches.glb"]},
+		"gull_tracks": {"models": ["res://assets/models/drafts/wilds/gull_tracks.glb"]},
+		"crab_tracks": {"models": ["res://assets/models/drafts/wilds/crab_tracks.glb"]},
 		"tideline": {
 			"models": ["res://assets/models/drafts/scenery/tideline_a.glb", "res://assets/models/drafts/scenery/tideline_b.glb"]
 		},
@@ -458,12 +521,12 @@
 				{"mesh": "disc", "size": [1.4, 0.015, 1.4], "colour": "soil"}
 			]
 		},
-		"crab": {
+		"crab": {"sidle": 90, "moving": [{"nodes": ["PART_LEG_L_01", "PART_LEG_L_03", "PART_LEG_R_02"], "move": "wave", "axis": "x", "deg": 22, "every": 0.34}, {"nodes": ["PART_LEG_L_02", "PART_LEG_R_01", "PART_LEG_R_03"], "move": "wave", "axis": "x", "deg": 22, "every": 0.34, "phase": 0.5}, {"nodes": ["PART_ARM_L", "PART_ARM_R"], "move": "wave", "axis": "x", "deg": 5, "base": 26, "every": 0.68}, {"nodes": ["PART_PINCER_L", "PART_PINCER_R"], "move": "wave", "axis": "x", "deg": 20, "base": 22, "every": 0.5}, {"nodes": ["body"], "move": "wave", "axis": "z", "deg": 5, "every": 0.34}],
 			"models": ["res://assets/models/drafts/animals/crab.glb"],
 			"rig": true,
 			"turn": 180,
 			"scale": 1.3,
-			"idle": [
+			"idle": [{"nodes": ["PART_PINCER_R"], "move": "dips", "axis": "x", "deg": 42, "every": 6.1}, {"nodes": ["PART_ARM_R"], "move": "burst", "axis": "x", "deg": 45, "every": 6.1}, 
 				{"nodes": ["PART_ARM_L"], "move": "burst", "axis": "x", "deg": 30, "every": 5.0},
 				{"nodes": ["PART_ARM_R"], "move": "burst", "axis": "x", "deg": 30, "every": 6.7},
 				{"nodes": ["PART_PINCER_L", "PART_PINCER_R"], "move": "beat", "axis": "x", "deg": 30, "every": 2.4},
@@ -471,26 +534,26 @@
 				{"nodes": ["PART_LID_L", "PART_LID_R"], "move": "blink", "every": 4.6}
 			]
 		},
-		"gull": {
+		"gull": {"flight": {"lift": 0.9, "open": ["PART_WING_OPEN_L", "PART_WING_OPEN_R"], "folded": ["PART_WING_L", "PART_WING_R"]}, "moving": [{"nodes": ["PART_WING_OPEN_L", "PART_WING_OPEN_R"], "move": "wave", "axis": "x", "deg": 48, "base": 10, "every": 0.55}, {"nodes": ["PART_LEG_L", "PART_LEG_R"], "move": "wave", "axis": "x", "deg": 0, "base": -32, "every": 1}, {"nodes": ["body"], "move": "wave", "axis": "x", "deg": 6, "every": 0.55, "phase": 0.25}, {"nodes": ["PART_TAIL"], "move": "wave", "axis": "x", "deg": 10, "every": 0.55, "phase": 0.5}],
 			"models": ["res://assets/models/drafts/animals/gull.glb"],
 			"rig": true,
 			"turn": 180,
 			"scale": 1.3,
 			"hide": ["PART_WING_OPEN_L", "PART_WING_OPEN_R"],
-			"idle": [
+			"idle": [{"nodes": ["body"], "move": "dips", "axis": "x", "deg": -34, "every": 8.3}, {"nodes": ["PART_HEAD"], "move": "dips", "axis": "x", "deg": -30, "every": 8.3}, 
 				{"nodes": ["PART_HEAD"], "move": "look", "axis": "y", "deg": 40, "every": 4.3},
 				{"nodes": ["PART_HEAD"], "move": "look", "axis": "x", "deg": 14, "every": 6.1},
 				{"nodes": ["PART_TAIL"], "move": "beat", "axis": "x", "deg": 14, "every": 3.1},
 				{"nodes": ["PART_LID_L", "PART_LID_R"], "move": "blink", "every": 3.7}
 			]
 		},
-		"gerald": {
+		"gerald": {"moving": [{"nodes": ["PART_LEG_L"], "move": "wave", "axis": "x", "deg": 34, "every": 0.5}, {"nodes": ["PART_LEG_R"], "move": "wave", "axis": "x", "deg": 34, "every": 0.5, "phase": 0.5}, {"nodes": ["body"], "move": "wave", "axis": "z", "deg": 11, "every": 0.5}, {"nodes": ["PART_HEAD"], "move": "wave", "axis": "x", "deg": 10, "every": 0.25}, {"nodes": ["PART_TAIL"], "move": "wave", "axis": "x", "deg": 12, "every": 0.5, "phase": 0.25}, {"nodes": ["PART_WING_L", "PART_WING_R"], "move": "wave", "axis": "x", "deg": 10, "base": 10, "every": 0.25}, {"nodes": ["PART_CREST"], "move": "wave", "axis": "x", "deg": 8, "base": 14, "every": 0.5}],
 			"models": ["res://assets/models/drafts/animals/gerald.glb"],
 			"rig": true,
 			"turn": 180,
 			"scale": 1.35,
 			"hide": ["PART_WING_OPEN_L", "PART_WING_OPEN_R"],
-			"idle": [
+			"idle": [{"nodes": ["body"], "move": "teeter", "axis": "z", "deg": 16, "every": 11.0}, {"nodes": ["PART_WING_L", "PART_WING_R"], "move": "teeter", "axis": "x", "deg": 30, "every": 11.0}, {"nodes": ["PART_TAIL"], "move": "teeter", "axis": "x", "deg": 20, "every": 11.0}, {"nodes": ["body"], "move": "dips", "axis": "x", "deg": -30, "every": 13.7}, {"nodes": ["PART_HEAD"], "move": "dips", "axis": "x", "deg": -28, "every": 13.7}, 
 				{"nodes": ["PART_HEAD"], "move": "look", "axis": "y", "deg": 40, "every": 4.3},
 				{"nodes": ["PART_HEAD"], "move": "look", "axis": "x", "deg": 14, "every": 6.1},
 				{"nodes": ["PART_TAIL"], "move": "beat", "axis": "x", "deg": 14, "every": 3.1},

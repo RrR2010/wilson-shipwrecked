@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://src/infrastructure/presentation/diorama/surface_state.gdshader" id="1"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1")
+shader_parameter/first = Color(0.88, 0.83, 0.7, 0.45)
+shader_parameter/second = Color(0.93, 0.89, 0.78, 0.6)
+shader_parameter/cover = 0.3
+shader_parameter/scale = 19.0
+shader_parameter/stretch = Vector3(0.2, 1.8, 1.8)
+shader_parameter/soft = 0.02
+shader_parameter/roughness_of = 0.95
+shader_parameter/wash = 0.12
