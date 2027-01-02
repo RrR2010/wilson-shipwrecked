@@ -23,11 +23,18 @@ const FALLING := 0.35
 const FALL_HEIGHT := 3.4
 ## What hit him takes this share of the time left to get from his head to the ground.
 const OFF_HEAD := 0.3
+## How fast a creature gets into its stride and out of it, per second.
+const GAIT_EASE := 4.0
+## Where the sea lies, and how far a floating thing sinks into it.
+const SEA_LEVEL := preload("res://src/infrastructure/presentation/diorama/diorama_ground.gd").SEA_LEVEL
+const DRAUGHT := 0.08
 
 var _look
 var _plan
 var _hands: Array[Node3D]
 var _head: Node3D
+## Vector2 -> the kind of ground there; without it nothing floats.
+var surface := Callable()
 ## thing -> what is happening to it (RunView), as the view shown has it.
 var _happenings: Dictionary = {}
 ## Seconds seen, for what moves on its own; still while time is.
@@ -97,19 +104,28 @@ func show_between(share: float, delta: float) -> void:
 	_time += delta
 	for id in _held:
 		var held: Dictionary = _held[id]
+		var moved: Vector2 = held.to - held.from
+		var going: bool = held.shows == RunView.GROUND and moved.length_squared() > 0.0001
+		held["gait"] = move_toward(held.get("gait", 0.0), 1.0 if going else 0.0, delta * GAIT_EASE)
 		if held.node.has_meta("joints"):
-			Rig.pose(held.node.get_meta("joints"), _look.of(held.kind).get("idle", []), _time + _variant(id) % 97 * 0.31)
+			var look: Dictionary = _look.of(held.kind)
+			Rig.pose(held.node.get_meta("joints"), look.get("idle", []), _time + _variant(id) % 97 * 0.31, look.get("moving", []), held.gait)
 		if held.shows == WORN:
 			# It teeters but stays on.
 			held.node.rotation = Vector3(sin(_time * 3.1) * 0.08, 0, sin(_time * 4.4 + 1.0) * 0.14)
 		elif held.shows == RunView.GROUND:
 			var at: Vector2 = held.from.lerp(held.to, share)
-			var moved: Vector2 = held.to - held.from
-			if moved.length_squared() > 0.0001:
-				held.facing = lerp_angle(held.facing, atan2(moved.x, moved.y), minf(1.0, delta * 10.0))
+			var look: Dictionary = _look.of(held.kind)
+			if going:
+				# "sidle" degrees turn it away from the way it goes: a crab walks sideways.
+				held.facing = lerp_angle(held.facing, atan2(moved.x, moved.y) + deg_to_rad(look.get("sidle", 0.0)), minf(1.0, delta * 10.0))
 			held.node.position = _on_ground(at)
 			held.node.rotation = Vector3(0, held.facing, 0)
-			if _happenings.has(id):
+			if look.has("flight"):
+				_fly(held, look["flight"])
+			if look.get("floats", false) and surface.is_valid() and surface.call(at) == "sea":
+				_bob(held.node, _time + _variant(id) % 61 * 0.2)
+			elif _happenings.has(id):
 				_unfold(held, _happenings[id], share)
 			else:
 				held.erase("done")
@@ -146,6 +162,9 @@ func _unfold(held: Dictionary, happening: Dictionary, share: float) -> void:
 		_onto_his_head(held, happening.from, done, was)
 		held.node.rotation = Vector3((1.0 - done) * way.length() * 4.0, held.facing, 0)
 		return
+	if _look != null and _look.of(held.get("kind", "")).get("flutter", false):
+		_flutter(held, happening.from, way, done)
+		return
 	var rolled: float = done * (2.0 - done)
 	held.node.position = _on_ground(happening.from + way * rolled)
 	if was < FALLING and done >= FALLING:
@@ -178,6 +197,30 @@ func _onto_his_head(held: Dictionary, from: Vector2, done: float, was: float) ->
 	if done >= grounded:
 		var after := (done - grounded) / (1.0 - grounded)
 		held.node.position.y += absf(sin(after * PI * 2.0)) * 0.2 * pow(1.0 - after, 2.0)
+
+
+## A leaf does not drop: it swings from side to side on the way down and settles flat.
+func _flutter(held: Dictionary, from: Vector2, way: Vector2, done: float) -> void:
+	var left := 1.0 - done
+	var swing := sin(done * TAU * 2.5) * left
+	held.node.position = _on_ground(from + way * done) + Vector3(swing * 0.5, FALL_HEIGHT * left * left, 0)
+	held.node.rotation = Vector3(cos(done * TAU * 2.5) * 0.4 * left, held.facing + swing, swing * 0.9)
+
+
+## Up off the ground while it is on its way, with the other pair of wings out.
+func _fly(held: Dictionary, flight: Dictionary) -> void:
+	var up: float = smoothstep(0.0, 1.0, held.gait)
+	held.node.position.y += up * float(flight["lift"])
+	var joints: Dictionary = held.node.get_meta("joints", {})
+	for name in flight["open"] + flight["folded"]:
+		if joints.has(name):
+			joints[name].node.visible = flight["open"].has(name) == (up > 0.3)
+
+
+## Afloat: it rides the water and rocks.
+static func _bob(node: Node3D, time: float) -> void:
+	node.position.y = SEA_LEVEL - DRAUGHT + sin(time * 1.9) * 0.06
+	node.rotation += Vector3(sin(time * 1.3) * 0.12, 0, cos(time * 1.7) * 0.16)
 
 
 ## Where he sits on this thing, or null.

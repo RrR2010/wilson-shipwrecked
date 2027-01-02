@@ -91,6 +91,8 @@ var _sky := Environment.new()
 var _light_now: Dictionary = {}
 var effects := Effects.new()
 var _gloom := 0.0
+## How hard it blows now; follows the weather.
+var _wind := 1.0
 
 
 func _ready() -> void:
@@ -155,6 +157,7 @@ func _start() -> String:
 	things.landed.connect(func(at: Vector3, size: float): effects.land(at, ground.surface_at(Vector2(at.x, at.z)), size))
 	add_child(things)
 	things.build(look, plan, figure.hands, figure.head_top)
+	things.surface = ground.surface_at
 	add_child(markers)
 	var places := {}
 	for definition in content.value.place_definitions():
@@ -421,6 +424,8 @@ func _show_weather(delta: float) -> void:
 	_sky.ambient_light_color = _light_now.ambient_color.lerp(_light_now.ambient_color * Color("#b0b9c2"), _gloom)
 	# It rains where the camera looks, which is on him unless it was moved by hand.
 	effects.weather(bool(seen.get("falls", false)), _gloom, eye.focus(), speed)
+	_wind = move_toward(_wind, float(seen.get("wind", 1.0)), delta * 0.8)
+	look.blow(_wind)
 
 
 func _unhandled_input(event: InputEvent) -> void:

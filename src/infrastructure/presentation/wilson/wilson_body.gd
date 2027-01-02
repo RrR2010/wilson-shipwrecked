@@ -5,7 +5,11 @@ extends RefCounted
 ## one pose, so moods blend and nothing depends on a player running. Also turns the
 ## head and reaches with an arm over that pose.
 
-const FACE_SHAPES := ["mouth_open", "mouth_smile", "mouth_frown", "mouth_o"]
+## Every face shape key of the model: mouth, lids, gaze, brows, cheeks, nose and cartoon marks.
+const FACE_SHAPES := ["mouth_open", "mouth_smile", "mouth_frown", "mouth_o", "mouth_wide", "mouth_press",
+		"mouth_smirk_l", "mouth_smirk_r", "mouth_side", "tongue_out", "blink_l", "blink_r", "eye_wide", "eye_half",
+		"eye_smile", "lid_angry", "lid_sad", "look_left", "look_right", "look_up", "look_down", "brow_knit",
+		"brow_up_l", "brow_up_r", "cheek_puff", "nose_wrinkle", "tear", "sweat", "blush"]
 
 var root: Node3D
 var skeleton: Skeleton3D
