@@ -152,6 +152,11 @@ func scattered() -> Array:
 	var rules: Array = _look.data.get("scatter", [])
 	for number in rules.size():
 		var rule: Dictionary = rules[number]
+		# Hand placed: [x, y, turn in degrees, size] of each.
+		for spot in rule.get("spots", []):
+			result.append({"kind": rule["kind"], "point": Vector2(spot[0], spot[1]), "turn": deg_to_rad(spot[2]), "size": float(spot[3])})
+		if rule.has("spots"):
+			continue
 		var draw := RandomNumberGenerator.new()
 		draw.seed = SCATTER_SEED + number
 		var points: Array = _over_patches(rule, draw) if rule.has("patches") else _along_edge(rule, draw)

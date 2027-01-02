@@ -31,6 +31,7 @@ const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_p
 const Sound = preload("res://src/infrastructure/presentation/sound/sound_stage.gd")
 const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
 const Effects = preload("res://src/infrastructure/presentation/effects/diorama_effects.gd")
+const Marks = preload("res://src/infrastructure/presentation/diorama/diorama_marks.gd")
 const Tunables = preload("res://src/infrastructure/presentation/tuning/tunables.gd")
 const Tuning = preload("res://src/infrastructure/presentation/tuning/tuning_panel.gd")
 const Statistics = preload("res://src/infrastructure/presentation/stats/stats_panel.gd")
@@ -90,6 +91,7 @@ var _sky := Environment.new()
 ## What the daylight gives now: the names of a phase in the look.
 var _light_now: Dictionary = {}
 var effects := Effects.new()
+var marks := Marks.new()
 var _gloom := 0.0
 
 
@@ -149,6 +151,7 @@ func _start() -> String:
 		_seat_height = float(figure.cues.look["seat_height"])
 	add_child(figure)
 	add_child(effects)
+	add_child(marks)
 	# Rain lands on the island's ground, and on the sea beyond its edge.
 	effects.rain.ground_at = func(point: Vector2): return plan.height_at(point) if ground.surface_at(point) != "sea" else Ground.SEA_LEVEL
 	things.built.connect(effects.dress)
@@ -342,6 +345,9 @@ func _draw_between(share: float, delta: float) -> void:
 	if figure.footfalls != _footfalls:
 		_footfalls = figure.footfalls
 		sound.footfall(Vector2(figure.position.x, figure.position.z))
+		marks.print_at(figure.position, figure.rotation.y, ground.surface_at(Vector2(figure.position.x, figure.position.z)))
+	marks.acting(String(busy.get("act", "")) if pace == 0.0 else "", _on_ground(at), look.data.get("leaves", {}), func(kind: String): return look.build(kind, 0))
+	marks.advance(delta * speed, bool(look.data["weather"].get(String(view.weather), {}).get("falls", false)))
 	sound.advance(delta, speed, eye.focus(), eye.height, eye.shown_turn())
 
 
