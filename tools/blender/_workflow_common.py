@@ -352,12 +352,15 @@ def fit_orthographic_camera(
     aspect: float,
     margin: float,
 ) -> float:
-    inv = camera.matrix_world.inverted()
+    # matrix_world of a camera created just now is still identity; an unparented camera has it in matrix_basis.
+    inv = camera.matrix_basis.inverted()
     local = [inv @ point for point in bounds_corners(bounds)]
     width = max(p.x for p in local) - min(p.x for p in local)
     height = max(p.y for p in local) - min(p.y for p in local)
     required_vertical = max(height, width / max(aspect, 1e-6), 0.001)
     scale = required_vertical * margin
+    # The scale computed above is the vertical extent; the default AUTO fit would apply it to the width.
+    camera.data.sensor_fit = "VERTICAL"
     camera.data.ortho_scale = scale
     return scale
 
