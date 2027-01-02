@@ -45,6 +45,7 @@ static func of(run, before: Dictionary, committed: Array = [], felt: Array = [])
 	for entity in owners.entities.entities():
 		if entity.lifecycle == EntityInstance.Lifecycle.ACTIVE and entity.point != null:
 			things[String(entity.id.value)] = _thing(entity, run.runtime.world_query)
+			things[String(entity.id.value)]["wet"] = _wet(run, entity)
 	var needs := {}
 	for need in owners.drives.need_ids():
 		needs[need] = owners.drives.value(need)
@@ -188,6 +189,15 @@ static func _events(run, committed: Array) -> Array:
 			break
 		result.append(held)
 	return result
+
+
+## Whether its moisture stands above the band of a thing nothing has happened to.
+static func _wet(run, entity) -> bool:
+	var definition = run.content.get_entity_definition(entity.type_id)
+	for axis in [] if definition == null or definition.composition == null else definition.composition.axes:
+		if axis.id == &"moisture":
+			return axis.band_in(entity) != axis.resting_band()
+	return false
 
 
 static func _thing(entity, world) -> Dictionary:

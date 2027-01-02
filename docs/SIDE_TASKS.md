@@ -71,9 +71,9 @@ Ordem: primeiro o que tem mais valor e depende de menos coisas.
 
 | id | tarefa | depende de | status |
 |---|---|---|---|
-| 5.1 | Revisar em movimento os efeitos já feitos e completar o que faltar: respingo de onda, folhas caindo, brisa. | – | a fazer |
-| 5.2 | Efeitos de momento: brilho de descoberta, faísca de ideia, leve tremor de susto. | 5.1 | a fazer |
-| 5.3 | Efeito de objeto que muda de estado (quebrar, secar, brotar). | 2.2 | a fazer |
+| 5.1 | Revisar em movimento os efeitos já feitos e completar o que faltar: respingo de onda, folhas caindo, brisa. | – | em revisão (PR 281) |
+| 5.2 | Efeitos de momento: brilho de descoberta, faísca de ideia, leve tremor de susto. | 5.1 | em revisão (PR 281) |
+| 5.3 | Efeito de objeto que muda de estado (quebrar, secar, brotar). | 2.2 | em revisão (PR 281) |
 
 ## Bloco 6: Interface e estilo
 
