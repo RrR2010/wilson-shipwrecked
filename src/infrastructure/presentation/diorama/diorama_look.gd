@@ -19,6 +19,8 @@ extends RefCounted
 const Paint = preload("res://src/infrastructure/presentation/diorama/solid_paint.gdshader")
 const WaterPaint = preload("res://src/infrastructure/presentation/diorama/diorama_water.gdshader")
 
+const Surface = preload("res://src/infrastructure/presentation/diorama/surface_state.gd")
+
 const SEAT := "ANCHOR_SIT"
 ## A part that shows only while there are that many left, or anything at all.
 const UNIT_PART := "PART_UNIT_"
@@ -170,6 +172,7 @@ func clear_view(camera: Vector3, watched: Vector3, clearing: float) -> void:
 		paint.set_shader_parameter(&"camera_at", camera)
 		paint.set_shader_parameter(&"watched_at", watched)
 		paint.set_shader_parameter(&"clearing", clearing)
+	Surface.clear_view(camera, watched, clearing)
 
 
 func paint(tint: Color, sway: float = 0.0) -> ShaderMaterial:
