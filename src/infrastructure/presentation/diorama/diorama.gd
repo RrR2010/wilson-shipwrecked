@@ -32,6 +32,7 @@ const Sound = preload("res://src/infrastructure/presentation/sound/sound_stage.g
 const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
 const Effects = preload("res://src/infrastructure/presentation/effects/diorama_effects.gd")
 const Marks = preload("res://src/infrastructure/presentation/diorama/diorama_marks.gd")
+const SmallLife = preload("res://src/infrastructure/presentation/effects/small_life.gd")
 const Tunables = preload("res://src/infrastructure/presentation/tuning/tunables.gd")
 const Tuning = preload("res://src/infrastructure/presentation/tuning/tuning_panel.gd")
 const Statistics = preload("res://src/infrastructure/presentation/stats/stats_panel.gd")
@@ -92,6 +93,8 @@ var _sky := Environment.new()
 var _light_now: Dictionary = {}
 var effects := Effects.new()
 var marks := Marks.new()
+## Fireflies, butterflies and fish: decoration only.
+var life := SmallLife.new()
 var _gloom := 0.0
 ## How hard it blows now; follows the weather.
 var _wind := 1.0
@@ -160,6 +163,8 @@ func _start() -> String:
 	things.built.connect(effects.dress)
 	things.landed.connect(func(at: Vector3, size: float): effects.land(at, ground.surface_at(Vector2(at.x, at.z)), size))
 	add_child(things)
+	add_child(life)
+	life.lay(plan, look, Ground.SEA_LEVEL)
 	things.build(look, plan, figure.hands, figure.head_top)
 	things.surface = ground.surface_at
 	add_child(markers)
@@ -456,6 +461,8 @@ func _show_weather(delta: float) -> void:
 	effects.weather(bool(seen.get("falls", false)), _gloom, eye.focus(), speed)
 	_wind = move_toward(_wind, float(seen.get("wind", 1.0)), delta * 0.8)
 	look.blow(_wind)
+	# Their pace never runs ahead of real time, however fast the run goes.
+	life.tick(delta * minf(speed, 1.0), eye.focus(), figure.position, view.daylight, bool(seen.get("falls", false)))
 
 
 func _unhandled_input(event: InputEvent) -> void:
