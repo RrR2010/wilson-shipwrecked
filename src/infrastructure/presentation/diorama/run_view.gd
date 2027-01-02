@@ -29,6 +29,8 @@ const REASONS := 4
 const OTHERS := 2
 ## The latest works that are told of.
 const WORKS := 3
+## Band of a state -> what shows on the surface.
+const SURFACES := {&"damp": [&"wet", 0.55], &"soaked": [&"wet", 1.0], &"stale": [&"rotten", 0.55], &"rotten": [&"rotten", 1.0]}
 
 
 ## `before` is the view of the step before, or an empty one. What he is doing keeps
@@ -72,8 +74,26 @@ static func of(run, before: Dictionary, committed: Array = [], felt: Array = [])
 		"events": _events(run, committed) + _felt(felt),
 		"feelings": _feelings(owners.emotions),
 		"works": _works(owners.projects),
+		"surfaces": _surfaces(run),
 	}
 	return view
+
+
+## id -> [surface state, how far], for the things that are wet or going bad. Rot shows
+## over wet; the first band of each is half way, the second all the way.
+static func _surfaces(run) -> Dictionary:
+	var result := {}
+	for entity in run.owners.entities.entities():
+		var definition = run.content.get_entity_definition(entity.type_id)
+		if entity.lifecycle != EntityInstance.Lifecycle.ACTIVE or definition == null or definition.composition == null:
+			continue
+		var bands := {}
+		for axis in definition.composition.axes:
+			bands[axis.id] = axis.band_in(entity)
+		var shown: Array = SURFACES.get(bands.get(&"decay"), SURFACES.get(bands.get(&"moisture"), []))
+		if not shown.is_empty():
+			result[String(entity.id.value)] = shown
+	return result
 
 
 ## How a work of his stands, in a word: its lifecycle, or "set_aside" while it is under
