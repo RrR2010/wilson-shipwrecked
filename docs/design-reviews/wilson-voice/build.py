@@ -233,6 +233,9 @@ def main() -> None:
         new = {i["id"]: i["prompt"] for i in items}
         if changed := [i["id"] for i in json.loads((HERE / "falas.json").read_text(encoding="utf-8"))["lines"] if new.get(i["id"]) != i["prompt"]]:
             print(f"changed or removed since the last build (redo their audio): {', '.join(changed)}")
+    # Step 11: the game's catalogue: one key per feeling or act (the grade already says soft or strong).
+    game = [{"id": i["id"], "key": re.sub(r"_(soft|strong)$", "", i.get("face") or i["interaction"]), "grade": i["grade"], "pt": i["pt"], "icon": i["icon"]} for i in items]
+    (HERE / "../../../content/wilson_lines.json").write_text('{"lines": [\n' + ",\n".join(json.dumps(g, ensure_ascii=False) for g in game) + "\n]}\n", encoding="utf-8", newline="\n")
     (HERE / "falas.json").write_text(json.dumps({**VOICE, "lines": items}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (HERE / "README.md").write_text(markdown(lines, lexicon), encoding="utf-8")
     if sys.argv[1:]:

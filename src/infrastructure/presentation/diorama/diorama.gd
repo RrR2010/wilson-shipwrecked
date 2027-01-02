@@ -29,6 +29,7 @@ const Eye = preload("res://src/infrastructure/presentation/diorama/diorama_camer
 const Words = preload("res://src/infrastructure/presentation/diorama/diorama_words.gd")
 const Overlay = preload("res://src/infrastructure/presentation/diorama/diorama_panel.gd")
 const Sound = preload("res://src/infrastructure/presentation/sound/sound_stage.gd")
+const Speech = preload("res://src/infrastructure/presentation/speech/speech_lines.gd")
 const Markers = preload("res://src/infrastructure/presentation/diorama/diorama_markers.gd")
 const Effects = preload("res://src/infrastructure/presentation/effects/diorama_effects.gd")
 const Marks = preload("res://src/infrastructure/presentation/diorama/diorama_marks.gd")
@@ -49,6 +50,7 @@ const HEAD := Vector3(0, 1.95, 0)
 @export_file("*.json") var look_path: String
 @export_file("*.json") var words_path: String
 @export_file("*.json") var sound_path: String = "res://content/sound_look.json"
+@export_file("*.json") var speech_path: String = "res://content/wilson_speech.json"
 ## The model of him; empty, or a missing model, gives the figure of plain solids.
 @export_file("*.json") var figure_path: String = "res://content/wilson_look.json"
 @export var profile: StringName = &"explorer"
@@ -181,6 +183,8 @@ func _start() -> String:
 	add_child(sound)
 	heard["falling"] = Things.FALLING
 	sound.build(heard, sound.Bank.find_folder(heard["audio_folder"]), plan, ground.surface_at)
+	sound.speech = Speech.read(speech_path)
+	sound.said.connect(func(line: Dictionary): panel.show_line(line.pt))
 	panel.mute_asked.connect(func(): _mute(not sound.muted))
 	panel.show_muted(sound.muted)
 	view = RunView.of(run, {})
